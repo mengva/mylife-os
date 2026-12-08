@@ -1,0 +1,1 @@
+export const AUTH_TOKEN_NAME = "tok_auth";

@@ -1,0 +1,21 @@
+{
+  "topbar": {
+    "tagline": "ພື້ນທີ່ສະຫງົບສຳລັບຊີວິດ ແລະ ການເງິນ",
+    "searchPlaceholder": "ຄົ້ນຫາ…",
+    "newTransaction": "ເພີ່ມລາຍການໃໝ່",
+    "language": "ພາສາ",
+    "palette": "ຊຸດສີ",
+    "toggleTheme": "ປ່ຽນຮູບແບບສີ",
+    "notifications": "ການແຈ້ງເຕືອນ",
+    "openNavigation": "ເປີດເມນູ",
+    "closeNavigation": "ປິດເມນູ",
+    "openProfileMenu": "ເປີດເມນູໂປຣໄຟລ໌",
+    "greetingName": "ສະບາຍດີ",
+    "personalProfile": "ໂປຣໄຟລ໌ສ່ວນຕົວ",
+    "activityHistory": "ປະຫວັດກິດຈະກຳ",
+    "preferences": "ຄວາມມັກ",
+    "signOut": "ອອກຈາກລະບົບ",
+    "signOutSuccess": "ອອກຈາກລະບົບສຳເລັດແລ້ວ.",
+    "signOutError": "ບໍ່ສາມາດອອກຈາກລະບົບໄດ້."
+  }
+}

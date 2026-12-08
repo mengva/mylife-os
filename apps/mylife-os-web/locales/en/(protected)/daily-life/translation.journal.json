@@ -1,0 +1,27 @@
+{
+    "journal": {
+        "loc": "en-GB",
+        "h1": "Daily Journal",
+        "sub": "Write down your day, your wins and what you learned.",
+        "today": "Write today",
+        "search": "Search entries…",
+        "recent": "Recent entries",
+        "streak": "day streak",
+        "none": "No entries found",
+        "newEntry": "No entry for this day yet",
+        "hasEntry": "Editing entry",
+        "mood": "How are you feeling?",
+        "title": "Title",
+        "content": "Your day",
+        "high": "Highlights",
+        "grat": "Gratitude",
+        "less": "Lessons",
+        "save": "Save",
+        "cancel": "Cancel",
+        "del": "Delete",
+        "saved": "Saved",
+        "confirm": "Delete this entry?",
+        "words": "words",
+        "untitled": "Untitled"
+    }
+}

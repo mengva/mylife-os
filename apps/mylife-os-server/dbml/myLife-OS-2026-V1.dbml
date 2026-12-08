@@ -1,0 +1,1080 @@
+//// ------------------------------------------------------
+//// THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+//// ------------------------------------------------------
+
+Project "MyLife-OS-2026-V1" {
+  database_type: 'PostgreSQL'
+  Note: 'MyLife-OS-2026-V1 DB Schema'
+}
+
+Table users {
+  id Int [pk, increment]
+  email String [unique, not null]
+  phone String [unique, not null]
+  firstName String [not null]
+  lastName String [not null]
+  englishFirstName String
+  englishLastName String
+  nationality String
+  ethnicGroup String
+  religion String
+  username String [unique, not null]
+  role Role [not null, default: 'VIEWER']
+  isActive Boolean [not null, default: true]
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+  deletedAt DateTime
+  countryName String
+  provinceName String
+  districtName String
+  villageName String
+  idCardNumber String [unique]
+  idCardExpiryDate DateTime
+  idCardStatus DocumentStatus
+  passportNumber String [unique]
+  passportExpiryDate DateTime
+  passportStatus DocumentStatus
+  profile user_profiles
+  setting user_settings
+  authAccounts auth_accounts [not null]
+  auditLogs audit_logs [not null]
+  activityCategories activity_categories [not null]
+  activities activities [not null]
+  journals daily_journals [not null]
+  moods daily_moods [not null]
+  goals goals [not null]
+  habits habits [not null]
+  learningRecords learning_records [not null]
+  songs songs [not null]
+  songAudios song_audios [not null]
+  playlists playlists [not null]
+  listeningHistories listening_histories [not null]
+  financeCategories finance_categories [not null]
+  financeAccounts finance_accounts [not null]
+  monthlyBudgets monthly_budgets [not null]
+  transactions transactions [not null]
+  transfers transfers [not null]
+  recurringExpenses recurring_expenses [not null]
+  savingsGoals savings_goals [not null]
+  debts debts [not null]
+  userCredentials user_credentials
+}
+
+Table user_credentials {
+  id Int [pk, increment]
+  userId Int [unique, not null]
+  user users [not null]
+  password String [not null]
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+}
+
+Table user_profiles {
+  id Int [pk, increment]
+  userId Int [unique, not null]
+  user users [not null]
+  dateOfBirth DateTime
+  gender String
+  bio String
+  avatar String
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+}
+
+Table user_settings {
+  id Int [pk, increment]
+  userId Int [unique, not null]
+  user users [not null]
+  currencyCode String [not null, default: 'LAK']
+  locale String [not null, default: 'lo']
+  timezone String [not null, default: 'Asia/Vientiane']
+  dateFormat String [not null, default: 'DD/MM/YYYY']
+  theme String [not null, default: 'SYSTEM']
+  weekStartsOn Int [not null, default: 1]
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+}
+
+Table auth_accounts {
+  id Int [pk, increment]
+  accountId String [not null]
+  providerId String [not null]
+  userId Int [not null]
+  user users [not null]
+  accessToken String
+  refreshToken String
+  idToken String
+  accessTokenExpiresAt DateTime
+  refreshTokenExpiresAt DateTime
+  scope String
+  password String
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+
+  indexes {
+    (providerId, accountId) [unique]
+  }
+}
+
+Table verifications {
+  id String [pk]
+  identifier String [not null]
+  value String [not null]
+  expiresAt DateTime [not null]
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+}
+
+Table audit_logs {
+  id Int [pk, increment]
+  userId Int
+  user users
+  action AuditAction [not null]
+  entity String [not null]
+  entityId Int [not null]
+  oldData Json
+  newData Json
+  changedFields String[] [not null]
+  description String
+  ipAddress String
+  userAgent String
+  createdAt DateTime [default: `now()`, not null]
+}
+
+Table activity_categories {
+  id Int [pk, increment]
+  userId Int [not null]
+  user users [not null]
+  name String [not null]
+  icon String
+  color String
+  sortOrder Int [not null, default: 0]
+  isActive Boolean [not null, default: true]
+  activities activities [not null]
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+
+  indexes {
+    (userId, name) [unique]
+  }
+}
+
+Table activities {
+  id Int [pk, increment]
+  userId Int [not null]
+  user users [not null]
+  categoryId Int
+  category activity_categories
+  title String [not null]
+  description String
+  location String
+  startAt DateTime [not null]
+  endAt DateTime
+  isAllDay Boolean [not null, default: false]
+  color String
+  isCompleted Boolean [not null, default: false]
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+}
+
+Table daily_journals {
+  id Int [pk, increment]
+  userId Int [not null]
+  user users [not null]
+  date DateTime [not null]
+  title String
+  content String [not null]
+  highlights String
+  gratitude String
+  lessons String
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+  journalSongs journal_songs [not null]
+
+  indexes {
+    (userId, date) [unique]
+  }
+}
+
+Table daily_moods {
+  id Int [pk, increment]
+  userId Int [not null]
+  user users [not null]
+  date DateTime [not null]
+  mood MoodType [not null]
+  note String
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+
+  indexes {
+    (userId, date) [unique]
+  }
+}
+
+Table goals {
+  id Int [pk, increment]
+  userId Int [not null]
+  user users [not null]
+  title String [not null]
+  description String
+  status GoalStatus [not null, default: 'NOT_STARTED']
+  startDate DateTime
+  targetDate DateTime
+  completedAt DateTime
+  progress Int [not null, default: 0]
+  progressLogs goal_progress_logs [not null]
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+}
+
+Table goal_progress_logs {
+  id Int [pk, increment]
+  goalId Int [not null]
+  goal goals [not null]
+  previousProgress Int [not null]
+  progress Int [not null]
+  status GoalStatus
+  note String
+  createdAt DateTime [default: `now()`, not null]
+}
+
+Table habits {
+  id Int [pk, increment]
+  userId Int [not null]
+  user users [not null]
+  name String [not null]
+  description String
+  icon String
+  frequency HabitFrequency [not null, default: 'DAILY']
+  targetCount Int [not null, default: 1]
+  isActive Boolean [not null, default: true]
+  startDate DateTime [not null]
+  endDate DateTime
+  logs habit_logs [not null]
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+}
+
+Table habit_logs {
+  id Int [pk, increment]
+  habitId Int [not null]
+  habit habits [not null]
+  date DateTime [not null]
+  completed Boolean [not null, default: true]
+  count Int [not null, default: 1]
+  note String
+  createdAt DateTime [default: `now()`, not null]
+
+  indexes {
+    (habitId, date) [unique]
+  }
+}
+
+Table learning_records {
+  id Int [pk, increment]
+  userId Int [not null]
+  user users [not null]
+  title String [not null]
+  topic String
+  description String
+  resourceUrl String
+  learnedAt DateTime [default: `now()`, not null]
+  durationMinutes Int
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+}
+
+Table songs {
+  id String [pk]
+  userId Int [not null]
+  user users [not null]
+  title String [not null]
+  language SongLanguage [not null, default: 'LO']
+  status SongStatus [not null, default: 'IDEA']
+  genre String
+  mood MoodType
+  bpm Int
+  musicKey String
+  description String
+  coverUrl String
+  isFavorite Boolean [not null, default: false]
+  versions song_versions [not null]
+  audios song_audios [not null]
+  journals journal_songs [not null]
+  listeningHistories listening_histories [not null]
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+}
+
+Table song_versions {
+  id String [pk]
+  songId String [not null]
+  song songs [not null]
+  versionNumber Int [not null]
+  lyrics String [not null]
+  note String
+  audios song_audios [not null]
+  createdAt DateTime [default: `now()`, not null]
+
+  indexes {
+    (songId, versionNumber) [unique]
+  }
+}
+
+Table song_audios {
+  id String [pk]
+  userId Int [not null]
+  user users [not null]
+  songId String [not null]
+  song songs [not null]
+  versionId String
+  version song_versions
+  kind AudioKind [not null, default: 'DEMO']
+  title String
+  fileName String [not null]
+  storageKey String [unique, not null]
+  mimeType String [not null]
+  sizeBytes BigInt [not null]
+  durationSeconds Int
+  isPrimary Boolean [not null, default: false]
+  playlistItems playlist_items [not null]
+  createdAt DateTime [default: `now()`, not null]
+}
+
+Table playlists {
+  id String [pk]
+  userId Int [not null]
+  user users [not null]
+  name String [not null]
+  description String
+  items playlist_items [not null]
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+
+  indexes {
+    (userId, name) [unique]
+  }
+}
+
+Table playlist_items {
+  id String [pk]
+  playlistId String [not null]
+  playlist playlists [not null]
+  audioId String [not null]
+  audio song_audios [not null]
+  position Int [not null]
+  addedAt DateTime [default: `now()`, not null]
+
+  indexes {
+    (playlistId, audioId) [unique]
+  }
+}
+
+Table journal_songs {
+  journalId Int [not null]
+  journal daily_journals [not null]
+  songId String [not null]
+  song songs [not null]
+  createdAt DateTime [default: `now()`, not null]
+
+  indexes {
+    (journalId, songId) [pk]
+  }
+}
+
+Table listening_histories {
+  id Int [pk, increment]
+  userId Int [not null]
+  user users [not null]
+  songId String [not null]
+  song songs [not null]
+  status ListeningStatus [not null, default: 'PLAYING']
+  startedAt DateTime [default: `now()`, not null]
+  endedAt DateTime
+  lastPosition Int [not null, default: 0]
+  duration Int [not null, default: 0]
+  completionRate Float [not null, default: 0]
+  source String
+  sourceId String
+  device String
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+}
+
+Table finance_accounts {
+  id Int [pk, increment]
+  userId Int [not null]
+  user users [not null]
+  name String [not null]
+  type AccountType [not null, default: 'CASH']
+  currencyCode String [not null, default: 'LAK']
+  openingBalance BigInt [not null, default: 0]
+  note String
+  isDefault Boolean [not null, default: false]
+  isActive Boolean [not null, default: true]
+  transactions transactions [not null]
+  sentTransfers transfers [not null]
+  receivedTransfers transfers [not null]
+  recurringExpenses recurring_expenses [not null]
+  debtPayments debt_payments [not null]
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+}
+
+Table finance_categories {
+  id Int [pk, increment]
+  userId Int [not null]
+  user users [not null]
+  name String [not null]
+  type CategoryType [not null]
+  bucket BudgetBucket
+  icon String
+  color String
+  isShared Boolean [not null, default: false]
+  isActive Boolean [not null, default: true]
+  transactions transactions [not null]
+  recurringExpenses recurring_expenses [not null]
+  budgets category_budgets [not null]
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+
+  indexes {
+    (userId, name, type) [unique]
+  }
+}
+
+Table monthly_budgets {
+  id Int [pk, increment]
+  userId Int [not null]
+  user users [not null]
+  month Int [not null]
+  year Int [not null]
+  plannedIncomeAmount BigInt [not null, default: 0]
+  needsRatio Int [not null, default: 40]
+  wantsRatio Int [not null, default: 30]
+  savingsRatio Int [not null, default: 30]
+  categoryBudgets category_budgets [not null]
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+
+  indexes {
+    (userId, month, year) [unique]
+  }
+}
+
+Table category_budgets {
+  id Int [pk, increment]
+  monthlyBudgetId Int [not null]
+  monthlyBudget monthly_budgets [not null]
+  categoryId Int [not null]
+  category finance_categories [not null]
+  plannedAmount BigInt [not null]
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+
+  indexes {
+    (monthlyBudgetId, categoryId) [unique]
+  }
+}
+
+Table transactions {
+  id Int [pk, increment]
+  userId Int [not null]
+  user users [not null]
+  accountId Int [not null]
+  account finance_accounts [not null]
+  categoryId Int
+  category finance_categories
+  type TransactionType [not null]
+  bucket BudgetBucket
+  amount BigInt [not null]
+  note String
+  totalBillAmount BigInt
+  sharedWith String
+  isSettled Boolean [not null, default: true]
+  transactionAt DateTime [default: `now()`, not null]
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+  debtPayment debt_payments
+  recurringLog recurring_expense_logs
+}
+
+Table transfers {
+  id Int [pk, increment]
+  userId Int [not null]
+  user users [not null]
+  fromAccountId Int [not null]
+  fromAccount finance_accounts [not null]
+  toAccountId Int [not null]
+  toAccount finance_accounts [not null]
+  amount BigInt [not null]
+  note String
+  transferredAt DateTime [default: `now()`, not null]
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+}
+
+Table recurring_expenses {
+  id Int [pk, increment]
+  userId Int [not null]
+  user users [not null]
+  title String [not null]
+  type TransactionType [not null, default: 'EXPENSE']
+  amount BigInt [not null]
+  bucket BudgetBucket [not null, default: 'NEEDS']
+  categoryId Int
+  category finance_categories
+  accountId Int
+  account finance_accounts
+  interval RecurrenceInterval [not null, default: 'MONTHLY']
+  startDate DateTime [not null]
+  endDate DateTime
+  nextDueAt DateTime [not null]
+  lastGeneratedAt DateTime
+  sharedWith String
+  isActive Boolean [not null, default: true]
+  logs recurring_expense_logs [not null]
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+}
+
+Table recurring_expense_logs {
+  id Int [pk, increment]
+  recurringExpenseId Int [not null]
+  recurringExpense recurring_expenses [not null]
+  transactionId Int [unique]
+  transaction transactions
+  dueAt DateTime [not null]
+  generatedAt DateTime [default: `now()`, not null]
+  createdAt DateTime [default: `now()`, not null]
+
+  indexes {
+    (recurringExpenseId, dueAt) [unique]
+  }
+}
+
+Table savings_goals {
+  id Int [pk, increment]
+  userId Int [not null]
+  user users [not null]
+  title String [not null]
+  description String
+  targetAmount BigInt [not null]
+  targetDate DateTime
+  contributions savings_contributions [not null]
+  isCompleted Boolean [not null, default: false]
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+}
+
+Table savings_contributions {
+  id Int [pk, increment]
+  savingsGoalId Int [not null]
+  savingsGoal savings_goals [not null]
+  amount BigInt [not null]
+  note String
+  contributedAt DateTime [default: `now()`, not null]
+  createdAt DateTime [default: `now()`, not null]
+}
+
+Table debts {
+  id Int [pk, increment]
+  userId Int [not null]
+  user users [not null]
+  direction DebtDirection [not null]
+  personName String [not null]
+  title String
+  description String
+  principalAmount BigInt [not null]
+  dueDate DateTime
+  status DebtStatus [not null, default: 'ACTIVE']
+  payments debt_payments [not null]
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+}
+
+Table debt_payments {
+  id Int [pk, increment]
+  debtId Int [not null]
+  debt debts [not null]
+  accountId Int [not null]
+  account finance_accounts [not null]
+  transactionId Int [unique, not null]
+  transaction transactions [not null]
+  amount BigInt [not null]
+  paidAt DateTime [default: `now()`, not null]
+  note String
+  createdAt DateTime [default: `now()`, not null]
+}
+
+Enum Role {
+  SUPER_ADMIN
+  ADMIN
+  EDITOR
+  VIEWER
+}
+
+Enum ActionType {
+  CREATE
+  UPDATE
+  DELETE
+  PATCH
+}
+
+Enum AuditAction {
+  CREATE
+  UPDATE
+  DELETE
+}
+
+Enum BudgetBucket {
+  NEEDS
+  WANTS
+  SAVINGS
+}
+
+Enum TransactionType {
+  INCOME
+  EXPENSE
+}
+
+Enum CategoryType {
+  INCOME
+  EXPENSE
+}
+
+Enum RecurrenceInterval {
+  DAILY
+  WEEKLY
+  MONTHLY
+  YEARLY
+}
+
+Enum AccountType {
+  CASH
+  BANK
+  E_WALLET
+  SAVINGS
+  OTHER
+}
+
+Enum GoalStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+Enum HabitFrequency {
+  DAILY
+  WEEKLY
+  CUSTOM
+}
+
+Enum MoodType {
+  LAUGH_TEARS
+  ROLLING_LAUGH
+  GRINNING_SQUINT
+  VERY_HAPPY
+  BEAMING
+  WINK
+  SWEAT_SMILE
+  ZANY_SILLY
+  WINK_TONGUE
+  TONGUE_OUT
+  CLOWN
+  MONKEY_SEE_NO_EVIL
+  MONKEY_HEAR_NO_EVIL
+  MONKEY_SPEAK_NO_EVIL
+  GHOST
+  ALIEN
+  ROBOT
+  POOP
+  MELTING_FACE
+  SALUTING_FACE
+  RED_HEART
+  TWO_HEARTS
+  SPARKLING_HEART
+  GROWING_HEART
+  BEATING_HEART
+  REVOLVING_HEARTS
+  HEART_ARROW
+  HEART_GIFT
+  HEART_EYES_FACE
+  SMILING_HEARTS
+  FACE_BLOWING_KISS
+  HEART_CAT
+  HEART_HANDS
+  LOVE_LETTER
+  ROSE
+  TULIP
+  BOUQUET
+  STAR_STRUCK
+  FIRE
+  HIGH_VOLTAGE
+  SPARKLES_HYPE
+  COLLISION_IDEA
+  EXPLODING_HEAD
+  BRAIN
+  COOL_SUNGLASSES
+  PARTING_FACE
+  PARTY_POPPER
+  ROCKET
+  TROPHY
+  FLEXED_BICEPS
+  OK_HAND
+  RAISING_HANDS
+  NEUTRAL
+  EXPRESSIONLESS
+  EYE_ROLL
+  SMIRKING
+  UNAMUSED
+  WOOZY_CONFUSED
+  CONFUSED_FACE
+  DIAGONAL_MOUTH
+  THINKING
+  SHUSHING
+  SLEEPING
+  YAWNING
+  SLEEPY_FACE
+  TIRED_FACE
+  PERSEVERING
+  CONFOUNDED
+  FEARFUL
+  ANXIOUS_SWEAT
+  SCREAMING_FEAR
+  PENSIVE_SAD
+  DISAPPOINTED
+  WORRIED
+  CRYING
+  LOUDLY_CRYING
+  ENRAGED
+  SYMBOLS_MOUTH_ANGRY
+  HUFFING_ANGRY
+  BROKEN_HEART
+  SKULL_DEAD
+  HEADSTONE
+  CLOUD_RAIN_SAD
+  THUNDER_RAIN_SAD
+  MUSICAL_NOTE
+  MUSICAL_NOTES
+  MUSICAL_SCORE
+  MUSICAL_KEYBOARD
+  GUITAR
+  DRUM
+  SAXOPHONE
+  TRUMPET
+  VIOLIN
+  ACCORDION
+  MICROPHONE
+  HEADPHONE
+  RADIO
+  STUDIO_MICROPHONE
+  LEVEL_SLIDER
+  CONTROL_KNOBS
+  DVD
+  OPTICAL_DISC
+  VIDEOCASSETTE
+  SPEAKER_HIGH_VOLUME
+  SPEAKER_LOW_VOLUME
+  LOUDSPEAKER
+  MEGAHONE
+  MIRROR_BALL
+  CRESCENT_MOON
+  STAR
+  SPARKLES_MUSIC
+  DIZZY_STAR
+  NIGHT_WITH_STARS
+  MILKY_WAY
+  CANDLE
+  WINE_GLASS
+  HOT_BEVERAGE
+  CLOUD_RAIN_MUSIC
+  LAPTOP
+  DESKTOP_COMPUTER
+  KEYBOARD
+  COMPUTER_MOUSE
+  MOBILE_PHONE
+  WATCH
+  HAMMER_AND_WRENCH
+  WRENCH
+  GEAR
+  NUT_AND_BOLT
+  ALEMBIC_LAB
+  DNA
+  ANTENNA_BARS
+  ELECTRIC_PLUG
+  FLOPPY_DISK
+  CD_STORAGE
+  OPEN_FILE_FOLDER
+  FILE_FOLDER
+  MEMO
+  PUSHPIN
+  ROUND_PUSHPIN
+  COMPASS
+  WORLD_MAP
+  BAR_CHART
+  CHART_INCREASING
+  CHART_DECREASING
+  CHECK_MARK_BUTTON
+  CROSS_MARK
+  WARNING
+  STOP_SIGN
+  COUNTERCLOCKWISE_ARROWS
+  HOURGLASS_FLOWING
+  STOPWATCH
+  CHERRY_BLOSSOM
+  HIBISCUS
+  SUNFLOWER
+  BLOSSOM
+  TULIP_FLOWER
+  SEEDLING
+  HERB
+  FOUR_LEAF_CLOVER
+  EVERGREEN_TREE
+  DECIDUOUS_TREE
+  PALM_TREE
+  CACTUS
+  SHEAF_OF_RICE
+  FALLEN_LEAF
+  MAPLE_LEAF
+  MUSHROOM
+  WATER_WAVE
+  MOUNTAIN_SNOW
+  SUNRISE_OVER_MOUNTAIN
+  SUNRISE
+  SUN
+  SUN_BEHIND_SMALL_CLOUD
+  SUN_BEHIND_CLOUD
+  RAINBOW
+  MOTORCYCLE
+  AUTOMOBILE
+  TAXI
+  BUS
+  AIRPLANE
+  LOCOMOTIVE
+  BICYCLE
+  FUEL_PUMP
+  HOUSE
+  HOUSE_WITH_GARDEN
+  OFFICE_BUILDING
+  SCHOOL
+  CAMPING
+  BEACH_WITH_UMBRELLA
+  MOUNTAIN
+  JAPANESE_CASTLE
+  SHINTO_SHRINE
+  STATUE_OF_LIBERTY
+  STEAMING_BOWL
+  POT_OF_FOOD
+  CURRY_RICE
+  COOKED_RICE
+  RICE_BALL
+  SUSHI
+  FRIED_SHRIMP
+  DUMPLING
+  ODEN
+  HAMBURGER
+  PIZZA
+  FRENCH_FRIES
+  POULTRY_LEG
+  MEAT_ON_BONE
+  EGG
+  PANCAKES
+  CROISSANT
+  BREAD
+  GREEN_SALAD
+  SHAVED_ICE
+  SOFT_ICE_CREAM
+  SHORTCAKE
+  DOUGHNUT
+  COOKIE
+  CHOCOLATE_BAR
+  CANDY
+  BUBBLE_TEA
+  COFFEE_CUP
+  TEACUP_WITHOUT_HANDLE
+  CUP_WITH_STRAW
+  BEER_MUG
+  CLINKING_BEER_MUGS
+  CLINKING_GLASSES
+  THUMBS_UP
+  THUMBS_DOWN
+  CLAPPING_HANDS
+  RAISED_HANDS_GESTURE
+  HANDSHAKE
+  FOLDED_HANDS
+  CROSSED_FINGERS
+  VICTORY_HAND
+  LOVE_YOU_GESTURE
+  SIGN_OF_THE_HORNS
+  WAVING_HAND
+  HAND_WITH_FINGERS_SPLAYED
+  RAISED_HAND
+  VULCAN_SALUTE
+  BACKHAND_INDEX_POINTING_RIGHT
+  BACKHAND_INDEX_POINTING_LEFT
+  BACKHAND_INDEX_POINTING_UP
+  BACKHAND_INDEX_POINTING_DOWN
+  INDEX_POINTING_UP
+  LIGHT_BULB
+  KEY
+  LOCKED
+  UNLOCKED
+  BELL
+  BELL_WITH_SLASH
+  PIN_MARK
+  DIRECT_HIT
+  PUZZLE_PIECE
+  GAME_DIE
+  CHESS_PAWN
+  HOURGLASS_NOT_DONE
+  HOURGLASS_DONE
+  CALENDAR
+  SPIRAL_CALENDAR
+}
+
+Enum SongStatus {
+  IDEA
+  WRITING
+  RECORDING
+  FINISHED
+}
+
+Enum SongLanguage {
+  LO
+  EN
+  TH
+  HMN
+  OTHER
+}
+
+Enum ListeningStatus {
+  PLAYING
+  PAUSED
+  COMPLETED
+  SKIPPED
+  STOPPED
+}
+
+Enum AudioKind {
+  DEMO
+  RECORDING
+  MASTER
+  INSTRUMENTAL
+}
+
+Enum DebtDirection {
+  MONEY_I_OWE
+  MONEY_OWED_TO_ME
+}
+
+Enum DebtStatus {
+  ACTIVE
+  PAID
+  CANCELLED
+}
+
+Enum DocumentStatus {
+  PENDING_ISSUANCE
+  ISSUED
+  EXPIRED
+}
+
+Ref: user_credentials.userId - users.id
+
+Ref: user_profiles.userId - users.id [delete: Cascade]
+
+Ref: user_settings.userId - users.id [delete: Cascade]
+
+Ref: auth_accounts.userId > users.id [delete: Cascade]
+
+Ref: audit_logs.userId > users.id [delete: Set Null]
+
+Ref: activity_categories.userId > users.id [delete: Cascade]
+
+Ref: activities.userId > users.id [delete: Cascade]
+
+Ref: activities.categoryId > activity_categories.id [delete: Set Null]
+
+Ref: daily_journals.userId > users.id [delete: Cascade]
+
+Ref: daily_moods.userId > users.id [delete: Cascade]
+
+Ref: goals.userId > users.id [delete: Cascade]
+
+Ref: goal_progress_logs.goalId > goals.id [delete: Cascade]
+
+Ref: habits.userId > users.id [delete: Cascade]
+
+Ref: habit_logs.habitId > habits.id [delete: Cascade]
+
+Ref: learning_records.userId > users.id [delete: Cascade]
+
+Ref: songs.userId > users.id [delete: Cascade]
+
+Ref: song_versions.songId > songs.id [delete: Cascade]
+
+Ref: song_audios.userId > users.id [delete: Cascade]
+
+Ref: song_audios.songId > songs.id [delete: Cascade]
+
+Ref: song_audios.versionId > song_versions.id [delete: Set Null]
+
+Ref: playlists.userId > users.id [delete: Cascade]
+
+Ref: playlist_items.playlistId > playlists.id [delete: Cascade]
+
+Ref: playlist_items.audioId > song_audios.id [delete: Cascade]
+
+Ref: journal_songs.journalId > daily_journals.id [delete: Cascade]
+
+Ref: journal_songs.songId > songs.id [delete: Cascade]
+
+Ref: listening_histories.userId > users.id [delete: Cascade]
+
+Ref: listening_histories.songId > songs.id [delete: Cascade]
+
+Ref: finance_accounts.userId > users.id [delete: Cascade]
+
+Ref: finance_categories.userId > users.id [delete: Cascade]
+
+Ref: monthly_budgets.userId > users.id [delete: Cascade]
+
+Ref: category_budgets.monthlyBudgetId > monthly_budgets.id [delete: Cascade]
+
+Ref: category_budgets.categoryId > finance_categories.id [delete: Cascade]
+
+Ref: transactions.userId > users.id [delete: Cascade]
+
+Ref: transactions.accountId > finance_accounts.id [delete: Restrict]
+
+Ref: transactions.categoryId > finance_categories.id [delete: Set Null]
+
+Ref: transfers.userId > users.id [delete: Cascade]
+
+Ref: transfers.fromAccountId > finance_accounts.id [delete: Restrict]
+
+Ref: transfers.toAccountId > finance_accounts.id [delete: Restrict]
+
+Ref: recurring_expenses.userId > users.id [delete: Cascade]
+
+Ref: recurring_expenses.categoryId > finance_categories.id [delete: Set Null]
+
+Ref: recurring_expenses.accountId > finance_accounts.id [delete: Set Null]
+
+Ref: recurring_expense_logs.recurringExpenseId > recurring_expenses.id [delete: Cascade]
+
+Ref: recurring_expense_logs.transactionId - transactions.id [delete: Set Null]
+
+Ref: savings_goals.userId > users.id [delete: Cascade]
+
+Ref: savings_contributions.savingsGoalId > savings_goals.id [delete: Cascade]
+
+Ref: debts.userId > users.id [delete: Cascade]
+
+Ref: debt_payments.debtId > debts.id [delete: Cascade]
+
+Ref: debt_payments.accountId > finance_accounts.id [delete: Restrict]
+
+Ref: debt_payments.transactionId - transactions.id [delete: Restrict]

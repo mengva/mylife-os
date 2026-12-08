@@ -1,129 +1,947 @@
 @import "tailwindcss";
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
-@source "../../../apps/**/*.{ts,tsx}";
-@source "../../../components/**/*.{ts,tsx}";
-@source "../**/*.{ts,tsx}";
+@theme inline {
+    --color-border: var(--p-line);
+    --color-background: var(--p-bg);
+    --color-foreground: var(--p-ink);
+    --color-primary: var(--p-brand);
+    --color-primary-foreground: var(--p-brand-foreground);
+    --color-secondary: var(--p-soft);
+    --color-secondary-foreground: var(--p-ink);
+    --color-muted: var(--p-muted);
+    --color-muted-foreground: var(--p-muted-foreground);
+    --color-accent: var(--p-soft);
+    --color-accent-foreground: var(--p-ink);
+    --color-popover: var(--p-surface);
+    --color-popover-foreground: var(--p-ink);
+    --color-card: var(--p-surface);
+    --color-card-foreground: var(--p-ink);
+    --color-sidebar: var(--p-side);
+    --color-sidebar-foreground: var(--p-side-ink);
+    --color-sidebar-primary: var(--p-brand);
+    --color-sidebar-primary-foreground: var(--p-brand-foreground);
+    --color-sidebar-accent: var(--p-w1);
+    --color-sidebar-accent-foreground: #FFFFFF;
+    --color-sidebar-border: var(--p-w1);
+    --color-sidebar-ring: var(--p-brand);
+    --color-chart-1: var(--p-brand);
+    --color-chart-2: var(--p-needs);
+    --color-chart-3: var(--p-wants);
+    --color-chart-4: var(--p-income);
+    --color-chart-5: var(--p-expense);
+    --color-ring: var(--p-brand);
+    --color-destructive: var(--p-expense);
+    --color-input: var(--p-line);
+    --color-surface: var(--p-surface);
+    --color-tint: var(--p-tint);
+    --color-ink: var(--p-ink);
+    --color-brand: var(--p-brand);
+    --color-brand-soft: var(--p-soft);
+    --color-deep: var(--p-deep);
+    --color-income: var(--p-income);
+    --color-expense: var(--p-expense);
+    --color-needs: var(--p-needs);
+    --color-wants: var(--p-wants);
+    --color-savings: var(--p-savings);
+    --color-health: var(--p-sun);
+    --color-accent-2: var(--p-accent2);
+    --color-heatmap-1: var(--p-soft);
+    --color-heatmap-2: var(--p-brand);
+    --color-heatmap-3: var(--p-income);
+}
 
+/* ==================================================================
+   FONT TOKENS — come from next/font in layout.tsx:
+   --font-noto-sans-lao, --font-outfit, --font-phetsarath (set on <html>).
+   Plain names are only fallbacks.
+=================================================================== */
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.518 0.253 323.949);
-    --primary-foreground: oklch(0.977 0.017 320.058);
-    --secondary: oklch(0.967 0.001 286.375);
-    --secondary-foreground: oklch(0.21 0.006 285.885);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
-    --chart-1: oklch(0.809 0.105 251.813);
-    --chart-2: oklch(0.623 0.214 259.815);
-    --chart-3: oklch(0.546 0.245 262.881);
-    --chart-4: oklch(0.488 0.243 264.376);
-    --chart-5: oklch(0.424 0.199 265.638);
-    --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.591 0.293 322.896);
-    --sidebar-primary-foreground: oklch(0.977 0.017 320.058);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
+    --ui-font: var(--font-noto-sans-lao, "Noto Sans Lao"), var(--font-outfit, "Outfit"), system-ui, sans-serif;
+    --ui-display: var(--font-outfit, "Outfit"), var(--font-noto-sans-lao, "Noto Sans Lao"), system-ui, sans-serif;
+    --ui-app: var(--font-phetsarath, "Phetsarath"), system-ui, sans-serif;
+}
+
+/* ==================================================================
+   LOGIN PAGE — fonts are hardcoded (same as the HTML prototype) so
+   EN and LO render identically. No next/font variables, no inherit
+   from <body> (which is Phetsarath for the rest of the app).
+=================================================================== */
+.login-shell {
+    display: grid;
+    min-height: 100vh;
+    min-height: 100svh;
+    grid-template-columns: 1fr;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: var(--p-bg);
+    color: var(--p-ink);
+    font-family: var(--ui-font);
+    font-size: 14px;
+    line-height: 1.55;
+}
+
+.login-shell button,
+.login-shell input,
+.login-shell label {
+    font-family: var(--ui-font);
+}
+
+.login-shell button,
+.login-shell input {
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+    color: inherit;
+}
+
+/* Headings / logo / .font-display = Outfit first, like the HTML */
+.login-shell h1,
+.login-shell h2,
+.login-shell h3,
+.login-shell .font-display,
+.login-shell .brand-logo,
+.login-shell .login-form-title {
+    font-family: var(--ui-display);
+}
+
+.login-shell label {
+    color: var(--p-ink);
+}
+
+.brand-panel {
+    position: relative;
+    display: flex;
+    min-height: 230px;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    padding: 28px;
+    background: var(--p-deep);
+    color: #e6f4ef;
+    transition: background 250ms;
+}
+
+.brand-logo {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    width: fit-content;
+    align-items: center;
+    gap: 12px;
+    font-size: 22px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.brand-copy {
+    position: relative;
+    z-index: 1;
+}
+
+.brand-copy h1 {
+    max-width: 15ch;
+    font-size: clamp(34px, 4vw, 52px);
+    font-weight: 600;
+    line-height: 1.15;
+}
+
+.brand-copy p {
+    max-width: 42ch;
+    margin-top: 16px;
+    color: rgb(255 255 255 / 72%);
+}
+
+.brand-waves {
+    position: absolute;
+    inset: auto 0 0;
+    width: 100%;
+    height: 40%;
+    pointer-events: none;
+}
+
+.form-panel {
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+}
+
+.login-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+}
+
+.login-mode:hover {
+    border-color: var(--p-brand);
+}
+
+.login-language-control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--p-muted);
+}
+
+.form-center {
+    display: grid;
+    flex: 1;
+    place-items: center;
+}
+
+.login-form-container {
+    width: 100%;
+    max-width: 400px;
+}
+
+.login-form {
+    width: 100%;
+}
+
+.login-form-fields {
+    display: block;
+}
+
+.login-form-title {
+    font-size: 30px;
+    line-height: 1.2;
+}
+
+.login-form-subtitle {
+    margin: 6px 0 24px;
+    color: var(--p-muted);
+}
+
+.login-form-field {
+    display: block;
+    gap: 0;
+    margin-bottom: 16px;
+}
+
+.login-form-label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--p-ink);
+    font-weight: 500;
+}
+
+.login-form-control {
+    position: relative;
+}
+
+.login-form-control input:not([type="checkbox"]) {
+    width: 100%;
+    height: 46px;
+    padding: 0 14px;
+    border: 1px solid var(--p-line);
+    border-radius: 12px;
+    background: var(--p-surface);
+    color: var(--p-ink);
+}
+
+.login-form-control input:not([type="checkbox"]):focus {
+    border-color: var(--p-brand);
+}
+
+.login-password-toggle {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    display: grid;
+    width: 32px;
+    height: 32px;
+    place-items: center;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--p-muted);
+    cursor: pointer;
+}
+
+.login-error {
+    margin: -6px 0 12px;
+    color: var(--p-expense);
+    font-size: 13px;
+}
+
+.login-form-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+    color: var(--p-muted);
+    font-size: 14px;
+}
+
+.login-remember {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
+.login-remember input {
+    accent-color: var(--p-brand);
+}
+
+.login-forgot {
+    color: var(--p-brand);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.login-submit {
+    width: 100%;
+    height: 46px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--p-brand);
+    color: #fff;
+    font-weight: 600;
+    transition: filter 250ms;
+}
+
+.login-submit:hover {
+    filter: brightness(1.08);
+}
+
+.otp-code-input {
+    height: 64px !important;
+    padding-left: 0.7em !important;
+    font-family: var(--ui-display) !important;
+    font-size: 24px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.7em;
+    text-align: center;
+}
+
+.otp-resend {
+    color: var(--p-brand);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.otp-resend:disabled {
+    color: var(--p-muted);
+    cursor: not-allowed;
+}
+
+.login-form-area {
+    padding-bottom: 2rem;
+}
+
+/* ---------------- Language switch (ລາວ / EN) ---------------- */
+.login-language {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 3px;
+    border: 1px solid var(--p-line);
+    border-radius: 12px;
+    background: var(--p-surface);
+}
+
+.login-language::before {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    left: 3px;
+    width: calc(50% - 3px);
+    border-radius: 9px;
+    background: var(--p-brand);
+    content: "";
+    transition: transform 220ms ease;
+}
+
+.login-language[data-lang="en"]::before {
+    transform: translateX(100%);
+}
+
+.login-language button {
+    position: relative;
+    z-index: 1;
+    min-width: 64px;
+    height: 34px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--p-muted);
+    opacity: 1;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 200ms;
+}
+
+.login-language button[aria-pressed="true"] {
+    color: var(--p-brand-foreground);
+}
+
+.login-shell button.bg-brand {
+    color: var(--p-brand-foreground);
+}
+
+.login-language button:focus-visible {
+    outline: 2px solid var(--p-brand);
+    outline-offset: 2px;
+}
+
+/* ---------------- Palette dropdown ---------------- */
+.palette-dropdown {
+    position: relative;
+}
+
+.palette-dropdown-trigger,
+.login-mode {
+    display: flex;
+    height: 42px;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px;
+    border: 1px solid var(--p-line);
+    border-radius: 12px;
+    background: var(--p-surface);
+    color: var(--p-ink);
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 200ms;
+}
+
+.palette-dropdown-trigger:hover,
+.palette-dropdown-trigger[aria-expanded="true"] {
+    border-color: var(--p-brand);
+}
+
+.palette-dropdown-caption,
+.palette-dropdown-chevron {
+    color: var(--p-muted);
+}
+
+.palette-dropdown-caption {
+    font-size: 12px;
+}
+
+.palette-dropdown-chevron {
+    transition: transform 200ms;
+}
+
+.palette-dropdown-trigger[aria-expanded="true"] .palette-dropdown-chevron {
+    transform: rotate(180deg);
+}
+
+.palette-dropdown-dots {
+    display: flex;
+}
+
+.palette-dropdown-dots i {
+    width: 14px;
+    height: 14px;
+    margin-left: -4px;
+    border: 2px solid var(--p-surface);
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px var(--p-line);
+}
+
+.palette-dropdown-dots i:first-child {
+    margin-left: 0;
+}
+
+.palette-dropdown-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 30;
+    min-width: 260px;
+    margin: 0;
+    padding: 6px;
+    border: 1px solid var(--p-line);
+    border-radius: 14px;
+    background: var(--p-surface);
+    box-shadow: 0 12px 32px rgb(0 0 0 / 18%);
+    list-style: none;
+}
+
+.palette-dropdown-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.palette-dropdown-option:hover,
+.palette-dropdown-option[aria-selected="true"] {
+    background: var(--p-soft);
+}
+
+.palette-dropdown-option:focus-visible {
+    outline: 2px solid var(--p-brand);
+    outline-offset: -2px;
+}
+
+.palette-dropdown-swatches {
+    display: flex;
+    gap: 3px;
+}
+
+.palette-dropdown-swatches i {
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    box-shadow: 0 0 0 1px var(--p-line) inset;
+}
+
+.palette-dropdown-name {
+    flex: 1;
+    font-weight: 500;
+}
+
+.palette-dropdown-check {
+    visibility: hidden;
+    color: var(--p-brand);
+}
+
+.palette-dropdown-option[aria-selected="true"] .palette-dropdown-check {
+    visibility: visible;
+}
+
+.login-shell :focus-visible {
+    outline: 2px solid var(--p-brand);
+    outline-offset: 2px;
+}
+
+/* ---------------- Legacy palette picker (kept from old file) ---------------- */
+.palette-picker {
+    position: fixed;
+    z-index: 20;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    left: 16px;
+    max-width: calc(100vw - 32px);
+    padding: 10px 12px;
+    border: 1px solid var(--p-line);
+    border-radius: 16px;
+    background: var(--p-surface);
+    box-shadow: 0 8px 28px color-mix(in srgb, var(--p-ink) 18%, transparent);
+}
+
+.palette-picker-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 22px;
+}
+
+.palette-picker-title {
+    color: var(--p-muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.palette-picker-toggle {
+    display: grid;
+    width: 28px;
+    height: 28px;
+    place-items: center;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--p-muted);
+    cursor: pointer;
+}
+
+.palette-picker-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.palette-picker-chips[hidden] {
+    display: none;
+}
+
+.palette-picker-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 30px;
+    padding: 5px 12px 5px 6px;
+    border: 1px solid var(--p-line);
+    border-radius: 999px;
+    background: var(--p-bg);
+    color: var(--p-ink);
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.palette-picker-chip[aria-pressed="true"] {
+    border-color: var(--p-brand);
+    background: var(--p-soft);
+}
+
+.palette-picker-dots {
+    display: flex;
+}
+
+.palette-picker-dots i {
+    width: 14px;
+    height: 14px;
+    margin-left: -4px;
+    border: 2px solid var(--p-surface);
+    border-radius: 50%;
+}
+
+.palette-picker-dots i:first-child {
+    margin-left: 0;
+}
+
+.palette-picker :focus-visible {
+    outline: 2px solid var(--p-brand);
+    outline-offset: 2px;
+}
+
+.palette-picker button {
+    font-family: var(--ui-font);
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .login-language::before,
+    .login-language button,
+    .login-mode,
+    .palette-dropdown-trigger,
+    .palette-dropdown-chevron {
+        transition: none;
+    }
+}
+
+@media (max-width: 860px) {
+    .brand-waves {
+        height: 40%;
+    }
+
+    .palette-dropdown-menu {
+        right: auto;
+        left: 0;
+    }
+
+    .login-form-area {
+        padding-bottom: 150px;
+    }
+}
+
+@media (min-width: 861px) {
+    .login-shell {
+        grid-template-columns: 1.1fr 1fr;
+    }
+
+    .brand-panel {
+        min-height: 100vh;
+        min-height: 100svh;
+        padding: 48px;
+    }
+
+    .brand-waves {
+        height: 46%;
+    }
+
+    .form-panel {
+        padding: 24px 32px 32px;
+    }
+
+    .login-topbar {
+        justify-content: flex-end;
+    }
+}
+
+[data-chart] .recharts-cartesian-grid line,
+[data-chart] .recharts-polar-grid line,
+[data-chart] .recharts-reference-line line {
+    stroke: var(--p-line);
+}
+
+[data-chart] .recharts-dot,
+[data-chart] .recharts-sector {
+    stroke: var(--p-surface);
+}
+
+/* ==================================================================
+   THEME TOKENS
+=================================================================== */
+:root {
+    color-scheme: light;
+    --bg: #EEF3F0;
+    --surface: #FFFFFF;
+    --tint: #F5F8F6;
+    --ink: #12302D;
+    --muted: #5F7773;
+    --line: #DDE6E2;
+    --brand: #1F8A70;
+    --brand-soft: #DDF1EA;
+    --deep: #0F3D3A;
+    --accent: #E3A72F;
+    --accent-soft: #FBF0D5;
+    --income: #1F8A70;
+    --expense: #D8604C;
+    --needs: #2C6E9B;
+    --wants: #E3A72F;
+    --savings: #1F8A70;
+    --side: #0F3D3A;
+    --deep-2: var(--deep);
+    --deep-3: var(--brand);
+    --health: var(--accent);
+    --heatmap-1: var(--brand-soft);
+    --heatmap-2: var(--brand);
+    --heatmap-3: var(--income);
+    --side-ink: var(--ink);
+    --side-active: var(--brand);
+
+    --background: var(--bg);
+    --foreground: var(--ink);
+    --card: var(--surface);
+    --card-foreground: var(--ink);
+    --popover: var(--surface);
+    --popover-foreground: var(--ink);
+    --primary: var(--brand);
+    --primary-foreground: #FFFFFF;
+    --secondary: var(--tint);
+    --secondary-foreground: var(--ink);
+    --muted-foreground: var(--muted);
+    --accent-foreground: var(--deep);
+    --destructive: var(--expense);
+    --destructive-foreground: #FFFFFF;
+    --border: var(--line);
+    --input: var(--line);
+    --ring: var(--brand);
+    --chart-1: var(--income);
+    --chart-2: var(--expense);
+    --chart-3: var(--needs);
+    --chart-4: var(--wants);
+    --chart-5: var(--health);
+    --radius: 0.75rem;
+    --sidebar-background: var(--side);
+    --sidebar-foreground: var(--side-ink);
+    --sidebar-primary: var(--brand);
+    --sidebar-primary-foreground: #FFFFFF;
+    --sidebar-accent: var(--side-active);
+    --sidebar-accent-foreground: #FFFFFF;
+    --sidebar-border: var(--line);
+    --sidebar-ring: var(--brand);
+}
+
+/* Palette values are written by PaletteProvider. Semantic shadcn tokens always
+   point at those prefixed values so component styles update together. */
+:root {
+    --p-bg: #F3F6F4;
+    --p-surface: #FFFFFF;
+    --p-ink: #12302D;
+    --p-muted: #5F7773;
+    --p-line: #DDE6E2;
+    --p-brand: #1F8A70;
+    --p-soft: #DDF1EA;
+    --p-deep: #0F3D3A;
+    --p-expense: #D8604C;
+    --p-sun: #E3A72F;
+    --p-w1: #14524C;
+    --p-w2: #1B6B61;
+    --p-w3: #1F8A70;
+    --p-tint: #F5F8F6;
+    --p-side: #0F3D3A;
+    --p-accent2: #E3A72F;
+    --p-accent2-soft: #FBF0D5;
+    --p-income: #1F8A70;
+    --p-needs: #2C6E9B;
+    --p-wants: #E3A72F;
+    --p-savings: #1F8A70;
+    --p-brand-foreground: #FFFFFF;
+    --background: var(--p-bg);
+    --foreground: var(--p-ink);
+    --card: var(--p-surface);
+    --card-foreground: var(--p-ink);
+    --popover: var(--p-surface);
+    --popover-foreground: var(--p-ink);
+    --primary: var(--p-brand);
+    --primary-foreground: var(--p-brand-foreground);
+    --secondary: var(--p-soft);
+    --secondary-foreground: var(--p-ink);
+    --muted: var(--p-tint);
+    --muted-foreground: var(--p-muted);
+    --accent: var(--p-soft);
+    --accent-foreground: var(--p-ink);
+    --border: var(--p-line);
+    --input: var(--p-line);
+    --ring: var(--p-brand);
+    --destructive: var(--p-expense);
+    --chart-1: var(--p-brand);
+    --chart-2: var(--p-needs);
+    --chart-3: var(--p-wants);
+    --chart-4: var(--p-income);
+    --chart-5: var(--p-expense);
+    --sidebar-background: var(--p-side);
+    --sidebar-foreground: color-mix(in srgb, white 92%, transparent);
+    --sidebar-primary: var(--p-brand);
+    --sidebar-accent: var(--p-w1);
+    --sidebar-border: var(--p-w1);
+    --sidebar-ring: var(--p-brand);
+    accent-color: var(--p-brand);
+    scrollbar-color: var(--p-brand) var(--p-tint);
+}
+
+::selection {
+    background: var(--p-soft);
+    color: var(--p-ink);
 }
 
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.452 0.211 324.591);
-    --primary-foreground: oklch(0.977 0.017 320.058);
-    --secondary: oklch(0.274 0.006 286.033);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.809 0.105 251.813);
-    --chart-2: oklch(0.623 0.214 259.815);
-    --chart-3: oklch(0.546 0.245 262.881);
-    --chart-4: oklch(0.488 0.243 264.376);
-    --chart-5: oklch(0.424 0.199 265.638);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.667 0.295 322.15);
-    --sidebar-primary-foreground: oklch(0.977 0.017 320.058);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
+    color-scheme: dark;
+    --bg: #0A1917;
+    --surface: #112523;
+    --tint: #0E201E;
+    --ink: #E4F0EC;
+    --muted: #8DA8A2;
+    --line: #21403C;
+    --brand-soft: #17413A;
+    --accent-soft: #3A2F12;
+    --side: #08201E;
+    --side-active: #17413A;
+    --deep-2: var(--deep);
+    --deep-3: var(--brand);
+    --side-ink: var(--ink);
+
+    --background: var(--bg);
+    --foreground: var(--ink);
+    --card: var(--surface);
+    --card-foreground: var(--ink);
+    --popover: var(--surface);
+    --popover-foreground: var(--ink);
+    --secondary: var(--tint);
+    --secondary-foreground: var(--ink);
+    --muted-foreground: var(--muted);
+    --accent-foreground: var(--ink);
+    --border: var(--line);
+    --input: var(--line);
+    --sidebar-background: var(--side);
+    --sidebar-foreground: var(--side-ink);
+    --sidebar-accent: var(--side-active);
+    --sidebar-accent-foreground: #FFFFFF;
+    --sidebar-border: var(--line);
 }
 
-@theme inline {
-    --color-background: var(--background);
-    --color-foreground: var(--foreground);
-    --color-card: var(--card);
-    --color-card-foreground: var(--card-foreground);
-    --color-popover: var(--popover);
-    --color-popover-foreground: var(--popover-foreground);
-    --color-primary: var(--primary);
-    --color-primary-foreground: var(--primary-foreground);
-    --color-secondary: var(--secondary);
-    --color-secondary-foreground: var(--secondary-foreground);
-    --color-muted: var(--muted);
-    --color-muted-foreground: var(--muted-foreground);
-    --color-accent: var(--accent);
-    --color-accent-foreground: var(--accent-foreground);
-    --color-destructive: var(--destructive);
-    --color-border: var(--border);
-    --color-input: var(--input);
-    --color-ring: var(--ring);
-    --color-chart-1: var(--chart-1);
-    --color-chart-2: var(--chart-2);
-    --color-chart-3: var(--chart-3);
-    --color-chart-4: var(--chart-4);
-    --color-chart-5: var(--chart-5);
-    --radius-sm: calc(var(--radius) * 0.6);
-    --radius-md: calc(var(--radius) * 0.8);
-    --radius-lg: var(--radius);
-    --radius-xl: calc(var(--radius) * 1.4);
-    --radius-2xl: calc(var(--radius) * 1.8);
-    --radius-3xl: calc(var(--radius) * 2.2);
-    --radius-4xl: calc(var(--radius) * 2.6);
-    --color-sidebar: var(--sidebar);
-    --color-sidebar-foreground: var(--sidebar-foreground);
-    --color-sidebar-primary: var(--sidebar-primary);
-    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-    --color-sidebar-accent: var(--sidebar-accent);
-    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-    --color-sidebar-border: var(--sidebar-border);
-    --color-sidebar-ring: var(--sidebar-ring);
-    --font-sans: var(--font-sans);
-    --font-heading: var(--font-heading);
+html,
+body,
+*,
+*::before,
+*::after {
+    transition-property: background-color, color, border-color, fill, stroke;
+    transition-duration: 250ms;
+    transition-timing-function: ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    html,
+    body,
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+    }
 }
 
 @layer base {
-  * {
-    @apply border-border outline-ring/50;
+    * {
+        @apply border-border;
     }
-  body {
-    @apply bg-background text-foreground;
+
+    /* App-wide font (outside the login page) stays Phetsarath, as in the old file. */
+    html {
+        font-family: var(--ui-app);
     }
+
+    body {
+        @apply bg-background text-foreground;
+        font-family: var(--ui-app);
+    }
+
+    h1 {
+        @apply text-4xl font-bold;
+    }
+
+    h2 {
+        @apply text-3xl font-bold;
+    }
+
+    h3 {
+        @apply text-2xl font-bold;
+    }
+
+    h4 {
+        @apply text-xl font-semibold;
+    }
+
+    h5 {
+        @apply text-lg font-semibold;
+    }
+
+    h6 {
+        @apply text-sm font-semibold;
+    }
+}
+
+@layer utilities {
+    .text-balance {
+        text-wrap: balance;
+    }
+
+    .font-Phetsarath {
+        font-family: var(--ui-app);
+    }
+
+    .font-body {
+        font-family: var(--ui-font);
+    }
+
+    .font-display {
+        font-family: var(--ui-display);
+    }
+}
+
+/* Keep the semantic mapping above legacy variables declared earlier in this file. */
+:root,
+.dark {
+    --background: var(--p-bg);
+    --foreground: var(--p-ink);
+    --card: var(--p-surface);
+    --card-foreground: var(--p-ink);
+    --popover: var(--p-surface);
+    --popover-foreground: var(--p-ink);
+    --primary: var(--p-brand);
+    --primary-foreground: var(--p-brand-foreground);
+    --secondary: var(--p-soft);
+    --secondary-foreground: var(--p-ink);
+    --muted: var(--p-tint);
+    --muted-foreground: var(--p-muted);
+    --accent: var(--p-soft);
+    --accent-foreground: var(--p-ink);
+    --border: var(--p-line);
+    --input: var(--p-line);
+    --ring: var(--p-brand);
+    --destructive: var(--p-expense);
+    --chart-1: var(--p-brand);
+    --chart-2: var(--p-needs);
+    --chart-3: var(--p-wants);
+    --chart-4: var(--p-income);
+    --chart-5: var(--p-expense);
+    --sidebar-background: var(--p-side);
+    --sidebar-foreground: color-mix(in srgb, white 92%, transparent);
+    --sidebar-primary: var(--p-brand);
+    --sidebar-accent: var(--p-w1);
+    --sidebar-border: var(--p-w1);
+    --sidebar-ring: var(--p-brand);
 }

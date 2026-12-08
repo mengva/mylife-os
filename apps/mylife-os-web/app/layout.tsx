@@ -1,0 +1,100 @@
+import type { CSSProperties } from "react"
+import localFont from "next/font/local"
+import { Noto_Sans_Lao, Outfit } from "next/font/google"
+import "@workspace/ui/globals.css"
+import { cookies } from "next/headers"
+import { I18nProvider } from "next-i18next/client"
+import { Toaster } from "react-hot-toast"
+import { PaletteProvider } from "@/components/theme/palette-provider"
+import { ThemeProvider } from "@/components/theme/theme-provider"
+import { i18nResources } from "@/locales/resources"
+import {
+  createPaletteBootstrapScript,
+  DEFAULT_PALETTE,
+  getPaletteCssVariables,
+  isPaletteId,
+  type PaletteId,
+} from "@/theme/palettes"
+import { Metadata } from "next"
+import { TRPCProvider } from "./trpc"
+
+const notoSansLao = Noto_Sans_Lao({
+  subsets: ["lao", "latin"],
+  variable: "--font-noto-sans-lao",
+  weight: ["400", "500", "600", "700"],
+})
+
+const outfit = Outfit({
+  subsets: ["latin"],
+  variable: "--font-outfit",
+  weight: ["400", "500", "600", "700"],
+})
+
+const phetsarath = localFont({
+  src: "../../../packages/src/fonts/Phetsarath_OT.ttf",
+  variable: "--font-phetsarath",
+})
+
+export const metadata: Metadata = {
+  title: "mylifeOS",
+  description:
+    "mylifeOS is a personal life management system that helps you organize your daily activities, finances, and personal growth.",
+}
+
+export default async function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode
+}>) {
+  const cookieStore = await cookies()
+  const language = cookieStore.get("NEXT_LOCALE")?.value === "lo" ? "lo" : "en"
+  const paletteCookie = cookieStore.get("palette")?.value ?? null
+  const initialPalette: PaletteId = isPaletteId(paletteCookie)
+    ? paletteCookie
+    : DEFAULT_PALETTE
+  const initialPaletteStyle = getPaletteCssVariables(
+    initialPalette,
+    true
+  ) as CSSProperties
+
+  return (
+    <html
+      lang={language}
+      data-palette={initialPalette}
+      style={initialPaletteStyle}
+      className={`${notoSansLao.variable} ${outfit.variable} ${phetsarath.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: createPaletteBootstrapScript(),
+          }}
+        />
+      </head>
+      <body>
+        <ThemeProvider defaultTheme="dark" storageKey="mode">
+          <PaletteProvider initialPalette={initialPalette}>
+            <I18nProvider
+              language={language}
+              resources={i18nResources}
+              supportedLngs={["en", "lo"]}
+              defaultNS="translation"
+              fallbackLng="en"
+            >
+              <div
+                id="web"
+                className="fixed inset-0 h-screen w-full overflow-y-auto"
+              >
+                <TRPCProvider>
+                  {children}
+                  <Toaster position="bottom-right" />
+                </TRPCProvider>
+              </div>
+            </I18nProvider>
+          </PaletteProvider>
+        </ThemeProvider>
+      </body>
+    </html>
+  )
+}

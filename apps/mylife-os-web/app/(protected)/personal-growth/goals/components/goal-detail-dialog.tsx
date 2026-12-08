@@ -1,0 +1,146 @@
+"use client"
+
+import { useEffect, useState } from "react"
+import { Check, Pencil, Trash2 } from "lucide-react"
+import { useT } from "next-i18next/client"
+import { Button } from "@workspace/ui/components/button"
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@workspace/ui/components/dialog"
+import { Input } from "@workspace/ui/components/input"
+import { Label } from "@workspace/ui/components/label"
+import { NS } from "../lib/constants"
+import { dateLocale, formatDate } from "../lib/utils"
+import type { Goal } from "../interface"
+import { GoalDue } from "./goal-due"
+import { GoalStatusBadge } from "./goal-status-badge"
+
+interface Props {
+    goal: Goal | null
+    onClose: () => void
+    onUpdateProgress: (progress: number, note: string | null) => Promise<void>
+    onEdit: () => void
+    onDelete: () => Promise<void>
+}
+
+export function GoalDetailDialog({ goal, onClose, onUpdateProgress, onEdit, onDelete }: Props) {
+    const { t, i18n } = useT(NS)
+    const locale = dateLocale(i18n.language)
+    const [value, setValue] = useState(0)
+    const [note, setNote] = useState("")
+    const [busy, setBusy] = useState(false)
+
+    useEffect(() => {
+        if (goal) {
+            setValue(goal.progress)
+            setNote("")
+        }
+    }, [goal?.id, goal?.progress]) // eslint-disable-line react-hooks/exhaustive-deps
+
+    const saveProgress = async () => {
+        setBusy(true)
+        try {
+            await onUpdateProgress(value, note.trim() || null)
+        } finally {
+            setBusy(false)
+        }
+    }
+
+    const remove = async () => {
+        if (!window.confirm(t("confirmDelete"))) return
+        setBusy(true)
+        try {
+            await onDelete()
+        } finally {
+            setBusy(false)
+        }
+    }
+
+    const logs = goal?.progressLogs ?? []
+
+    return (
+        <Dialog open={goal !== null} onOpenChange={(o) => !o && onClose()}>
+            <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
+                {goal && (
+                    <>
+                        <DialogHeader className="items-start gap-2 text-left">
+                            <GoalStatusBadge status={goal.status} />
+                            <DialogTitle className="text-xl leading-snug">{goal.title}</DialogTitle>
+                        </DialogHeader>
+
+                        {goal.description && <p className="text-muted-foreground">{goal.description}</p>}
+
+                        <div className="grid grid-cols-1 gap-1 text-[13px] text-muted-foreground sm:grid-cols-2 sm:gap-3">
+                            <span>
+                                {t("form.start")}: {formatDate(goal.startDate, locale)}
+                            </span>
+                            <span>
+                                {t("form.target")}: {formatDate(goal.targetDate, locale)}
+                            </span>
+                        </div>
+
+                        <div className="space-y-3 rounded-xl bg-muted/50 p-3.5">
+                            <div className="flex items-center justify-between">
+                                <span className="text-3xl font-bold">{goal.progress}%</span>
+                                <span className="text-[13px] text-muted-foreground">
+                                    <GoalDue goal={goal} />
+                                </span>
+                            </div>
+                            <div className="h-2.5 overflow-hidden rounded-full bg-muted">
+                                <div className="h-full rounded-full bg-primary" style={{ width: `${goal.progress}%` }} />
+                            </div>
+
+                            <div className="space-y-2">
+                                <Label htmlFor="g-range">
+                                    {t("detail.updateProgress")}: <b>{value}%</b>
+                                </Label>
+                                {/* <Slider id="g-range" min={0} max={100} step={5} value={[value]} onValueChange={([n]) => setValue(n)} /> */}
+                                <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("detail.notePlaceholder")} />
+                            </div>
+
+                            <div className="flex justify-end">
+                                <Button size="sm" onClick={saveProgress} disabled={busy}>
+                                    <Check className="size-4" />
+                                    {t("save")}
+                                </Button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h3 className="mb-2 text-[15px] font-semibold">{t("detail.history")}</h3>
+                            {logs.length === 0 ? (
+                                <small className="text-muted-foreground">{t("detail.noHistory")}</small>
+                            ) : (
+                                <ul className="space-y-3">
+                                    {logs.map((l) => (
+                                        <li key={l.id} className="grid grid-cols-[14px_1fr] gap-2.5">
+                                            <span className="mt-1.5 size-2.5 rounded-full bg-primary" />
+                                            <div>
+                                                <b>
+                                                    {l.previousProgress}% → {l.progress}%
+                                                </b>
+                                                <small className="block text-muted-foreground">
+                                                    {formatDate(l.createdAt, locale)}
+                                                    {l.note ? ` · ${l.note}` : ""}
+                                                </small>
+                                            </div>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </div>
+
+                        <div className="flex flex-wrap justify-end gap-2.5">
+                            <Button variant="outline" size="sm" className="border-destructive text-destructive" onClick={remove} disabled={busy}>
+                                <Trash2 className="size-4" />
+                                {t("delete")}
+                            </Button>
+                            <Button variant="outline" size="sm" onClick={onEdit} disabled={busy}>
+                                <Pencil className="size-4" />
+                                {t("edit")}
+                            </Button>
+                        </div>
+                    </>
+                )}
+            </DialogContent>
+        </Dialog>
+    )
+}

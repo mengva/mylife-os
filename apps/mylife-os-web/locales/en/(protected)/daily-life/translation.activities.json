@@ -1,0 +1,48 @@
+{
+    "newActivity": "New activity",
+    "subtitle": "Plan, track, and complete your day.",
+    "today": "Today",
+    "searchPlaceholder": "Search activities…",
+    "allCategories": "All",
+    "allDay": "All day",
+    "edit": "Edit",
+    "toggleDone": "Mark as done",
+    "week": {
+        "prev": "Previous week",
+        "next": "Next week"
+    },
+    "status": {
+        "all": "All statuses",
+        "pending": "Pending",
+        "done": "Completed"
+    },
+    "summary": {
+        "title": "Progress",
+        "progress": "{{done}} of {{total}} done",
+        "byCategory": "By category"
+    },
+    "empty": {
+        "title": "No activities",
+        "description": "Press “New activity” to start planning this day."
+    },
+    "error": {
+        "load": "Could not load activities."
+    },
+    "dialog": {
+        "newTitle": "New activity",
+        "editTitle": "Edit activity",
+        "title": "Title",
+        "category": "Category",
+        "noCategory": "No category",
+        "date": "Date",
+        "allDay": "All-day activity",
+        "start": "Start",
+        "end": "End",
+        "location": "Location",
+        "description": "Description",
+        "save": "Save",
+        "cancel": "Cancel",
+        "delete": "Delete",
+        "confirmDelete": "Delete this activity?"
+    }
+}

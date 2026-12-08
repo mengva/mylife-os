@@ -1,0 +1,12 @@
+{
+  "locales": ["en", "lo"],
+  "defaultLocale": "en",
+  "strategies": {
+    "routing": "prefix_except_default",
+    "localeDetection": "path"
+  },
+  "paths": {
+    "translation": "locales/{{locale}}/{{ns}}.json",
+    "i18n": "i18n"
+  }
+}

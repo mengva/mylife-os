@@ -1,0 +1,77 @@
+"use client"
+
+import { usePathname } from "next/navigation"
+import { useEffect, useState } from "react"
+import { useT } from "next-i18next/client"
+import { UserRoleDto } from "@/interfaces/interface.constants"
+import { AppSidebar } from "./app-sidebar"
+import { AppTopbar } from "./app-topbar"
+
+type AppShellProps = {
+  children: React.ReactNode
+  userRole: UserRoleDto
+}
+
+export function AppShell({ children, userRole }: AppShellProps) {
+  const pathname = usePathname()
+  const { t: tTopbar } = useT("app/layout/translation.topbar")
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false)
+
+  // Close the mobile sidebar whenever the route changes
+  useEffect(() => {
+    setMobileSidebarOpen(false)
+  }, [pathname])
+
+  // Close the mobile sidebar with the Escape key
+  useEffect(() => {
+    if (!mobileSidebarOpen) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileSidebarOpen(false)
+    }
+    window.addEventListener("keydown", onKeyDown)
+    return () => window.removeEventListener("keydown", onKeyDown)
+  }, [mobileSidebarOpen])
+
+  const sidebarProps = {
+    collapsed: sidebarCollapsed,
+    onToggleCollapsed: () => setSidebarCollapsed((collapsed) => !collapsed),
+    onExpand: () => setSidebarCollapsed(false),
+    onNavigate: () => setMobileSidebarOpen(false),
+  }
+
+  return (
+    <div className="flex min-h-screen bg-background text-foreground">
+      {/* Desktop sidebar */}
+      <div className="sticky top-0 hidden h-screen shrink-0 md:flex">
+        <AppSidebar {...sidebarProps} />
+      </div>
+
+      {/* Mobile sidebar */}
+      {mobileSidebarOpen && (
+        <div className="fixed inset-0 z-40 md:hidden">
+          {/* Backdrop: clicking anywhere outside the sidebar closes it */}
+          <button
+            type="button"
+            className="absolute inset-0 z-0 bg-black/50"
+            aria-label={tTopbar("topbar.closeNavigation")}
+            onClick={() => setMobileSidebarOpen(false)}
+          />
+          {/* Wrapper width matches the sidebar so it doesn't cover the backdrop */}
+          <div className="relative z-10 h-full w-[268px] max-w-[85vw]">
+            <AppSidebar {...sidebarProps} />
+          </div>
+        </div>
+      )}
+
+      <div className="min-w-0 flex-1">
+        <AppTopbar
+          userRole={userRole}
+          onOpenSidebar={() => setMobileSidebarOpen(true)}
+        />
+
+        <main className="mx-auto w-full p-4">{children}</main>
+      </div>
+    </div>
+  )
+}

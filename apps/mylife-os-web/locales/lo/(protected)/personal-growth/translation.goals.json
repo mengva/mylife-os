@@ -1,0 +1,54 @@
+{
+    "title": "ເປົ້າໝາຍ",
+    "subtitle": "ຕັ້ງເປົ້າໝາຍ ແລ້ວຕິດຕາມຄວາມຄືບໜ້າທຸກມື້.",
+    "newGoal": "ເປົ້າໝາຍໃໝ່",
+    "searchPlaceholder": "ຄົ້ນຫາເປົ້າໝາຍ…",
+    "empty": "ບໍ່ພົບເປົ້າໝາຍ",
+    "save": "ບັນທຶກ",
+    "cancel": "ຍົກເລີກ",
+    "edit": "ແກ້ໄຂ",
+    "delete": "ລຶບ",
+    "confirmDelete": "ລຶບເປົ້າໝາຍນີ້ບໍ?",
+    "filter": {
+        "all": "ທັງໝົດ"
+    },
+    "status": {
+        "NOT_STARTED": "ຍັງບໍ່ເລີ່ມ",
+        "IN_PROGRESS": "ກຳລັງເຮັດ",
+        "COMPLETED": "ສຳເລັດ",
+        "CANCELLED": "ຍົກເລີກ"
+    },
+    "stats": {
+        "total": "ເປົ້າໝາຍທັງໝົດ",
+        "average": "ຄວາມຄືບໜ້າສະເລ່ຍ",
+        "completed": "ສຳເລັດແລ້ວ",
+        "overdue": "ເກີນກຳນົດ"
+    },
+    "due": {
+        "left": "{{count}} ມື້ ເຫຼືອ",
+        "overdue": "ເກີນ {{count}} ມື້",
+        "noDeadline": "ບໍ່ມີກຳນົດ",
+        "doneOn": "ສຳເລັດເມື່ອ {{date}}"
+    },
+    "form": {
+        "title": "ຊື່ເປົ້າໝາຍ",
+        "description": "ລາຍລະອຽດ",
+        "status": "ສະຖານະ",
+        "start": "ວັນເລີ່ມ",
+        "target": "ວັນເປົ້າໝາຍ",
+        "progress": "ຄວາມຄືບໜ້າ"
+    },
+    "detail": {
+        "updateProgress": "ອັບເດດຄວາມຄືບໜ້າ",
+        "notePlaceholder": "ບັນທຶກສັ້ນໆ (ບໍ່ບັງຄັບ)",
+        "history": "ປະຫວັດຄວາມຄືບໜ້າ",
+        "noHistory": "ຍັງບໍ່ມີປະຫວັດ"
+    },
+    "toast": {
+        "saved": "ບັນທຶກແລ້ວ",
+        "deleted": "ລຶບແລ້ວ"
+    },
+    "error": {
+        "load": "ໂຫຼດເປົ້າໝາຍບໍ່ສຳເລັດ."
+    }
+}

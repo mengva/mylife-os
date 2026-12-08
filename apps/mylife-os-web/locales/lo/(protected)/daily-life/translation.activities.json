@@ -1,0 +1,21 @@
+{
+  "newActivity": "ເພີ່ມກິດຈະກຳ",
+  "subtitle": "ວາງແຜນ ຕິດຕາມ ແລະ ເຮັດກິດຈະກຳໃຫ້ສຳເລັດ.",
+  "today": "ມື້ນີ້",
+  "searchPlaceholder": "ຄົ້ນຫາກິດຈະກຳ…",
+  "allCategories": "ທັງໝົດ",
+  "allDay": "ທັງວັນ",
+  "edit": "ແກ້ໄຂ",
+  "toggleDone": "ໝາຍວ່າສຳເລັດ",
+  "week": { "prev": "ອາທິດກ່ອນ", "next": "ອາທິດຖັດໄປ" },
+  "status": { "all": "ທຸກສະຖານະ", "pending": "ຍັງບໍ່ແລ້ວ", "done": "ສຳເລັດແລ້ວ" },
+  "summary": { "title": "ຄວາມຄືບໜ້າ", "progress": "{{done}} ຈາກ {{total}} ແລ້ວ", "byCategory": "ຕາມໝວດ" },
+  "empty": { "title": "ບໍ່ມີກິດຈະກຳ", "description": "ກົດ “ເພີ່ມກິດຈະກຳ” ເພື່ອເລີ່ມວາງແຜນມື້ນີ້." },
+  "error": { "load": "ໂຫຼດກິດຈະກຳບໍ່ສຳເລັດ." },
+  "dialog": {
+    "newTitle": "ກິດຈະກຳໃໝ່", "editTitle": "ແກ້ໄຂກິດຈະກຳ", "title": "ຫົວຂໍ້",
+    "category": "ໝວດ", "noCategory": "ບໍ່ມີໝວດ", "date": "ວັນທີ", "allDay": "ກິດຈະກຳທັງວັນ",
+    "start": "ເລີ່ມ", "end": "ສິ້ນສຸດ", "location": "ສະຖານທີ່", "description": "ລາຍລະອຽດ",
+    "save": "ບັນທຶກ", "cancel": "ຍົກເລີກ", "delete": "ລຶບ", "confirmDelete": "ລຶບກິດຈະກຳນີ້ບໍ?"
+  }
+}

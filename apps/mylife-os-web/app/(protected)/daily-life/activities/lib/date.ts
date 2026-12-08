@@ -1,0 +1,31 @@
+export const pad = (n: number) => String(n).padStart(2, "0")
+
+export const toISODate = (d: Date) =>
+  `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+
+export const parseISODate = (s: string) => {
+  const [y, m, d] = s.split("-").map(Number)
+  return new Date(y, m - 1, d)
+}
+
+export const addDays = (d: Date, n: number) => {
+  const x = new Date(d.getFullYear(), d.getMonth(), d.getDate())
+  x.setDate(x.getDate() + n)
+  return x
+}
+
+export const startOfWeek = (d: Date, weekStartsOn = 1) =>
+  addDays(d, -((d.getDay() - weekStartsOn + 7) % 7))
+
+export const dateLocale = (lng?: string) => (lng?.startsWith("lo") ? "lo-LA" : "en-GB")
+
+export const timeOf = (iso: string) => {
+  const d = new Date(iso)
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
+export const dateOf = (iso: string) => toISODate(new Date(iso))
+
+// Local date + "HH:mm" -> ISO string
+export const combine = (date: string, time: string) =>
+  new Date(`${date}T${time || "00:00"}:00`).toISOString()

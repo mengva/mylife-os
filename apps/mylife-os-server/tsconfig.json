@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "types": [
+      "bun"
+    ],
+    "jsx": "react-jsx",
+    "jsxImportSource": "hono/jsx",
+    "paths": {
+      "@/server/*": [
+        "./src/*"
+      ],
+      "@/server/packages/*": [
+        "../../packages/src/*"
+      ],
+    },
+  },
+  "include": [
+    "./src",
+    "../../packages/src",
+  ]
+}

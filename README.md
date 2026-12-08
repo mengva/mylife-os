@@ -1,21 +1,33 @@
-# shadcn/ui monorepo template
+# myLifeOS
 
-This is a Next.js monorepo template with shadcn/ui.
+A personal life operating system that integrates a backend API server with a modern frontend web application.
 
-## Adding components
+## Overview
 
-To add components to your app, run the following command at the root of your `web` app:
+myLifeOS is a full-stack application consisting of:
 
-```bash
-pnpm dlx shadcn@latest add button -c apps/web
-```
+- **mylife-os-server**: Backend API server built with Hono, tRPC, and Prisma
+- **mylife-os-web**: Frontend web application built with Next.js and shadcn/ui
 
-This will place the ui components in the `packages/ui/src/components` directory.
+## Packages
 
-## Using components
+- `apps/mylife-os-server` - Backend API server
+- `apps/mylife-os-web` - Frontend web application
+- `packages/ui` - UI component library using shadcn/ui
 
-To use the components in your app, import them from the `ui` package.
+## Backend API (mylife-os-server)
 
-```tsx
-import { Button } from "@workspace/ui/components/button";
-```
+The backend API provides type-safe endpoints via tRPC and REST. Key features include:
+
+- **Authentication**: Login, logout, refresh token, OTP verification
+- **User Management**: Profile management, settings
+- **Database Models**: extensive Prisma schema for activities, journals, goals, habits, music, finance, and more
+- **API Patterns**: tRPC type-safe procedures, REST endpoints, WebSocket support, pagination
+
+## Getting Started
+
+Please refer to the individual README files in each package for detailed setup instructions.
+
+## License
+
+Private project - myLifeOS

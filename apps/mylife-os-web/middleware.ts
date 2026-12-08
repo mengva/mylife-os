@@ -1,0 +1,115 @@
+import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+import { AUTH_TOKEN_NAME } from "./app/utils/variable";
+
+const LOCALES = ["en", "lo"] as const;
+const DEFAULT_LOCALE = "en";
+const LOCALE_COOKIE = "NEXT_LOCALE";
+
+type Locale = (typeof LOCALES)[number];
+
+const isLocale = (value: string): value is Locale =>
+  LOCALES.includes(value as Locale);
+
+const getLocale = (request: NextRequest): Locale => {
+  const cookieLocale = request.cookies.get(LOCALE_COOKIE)?.value;
+  if (cookieLocale && isLocale(cookieLocale)) {
+    return cookieLocale;
+  }
+  return DEFAULT_LOCALE;
+};
+
+const stripLocalePrefix = (
+  pathname: string
+): { locale: Locale | null; pathWithoutLocale: string } => {
+  const segments = pathname.split("/").filter(Boolean);
+  const firstSegment = segments[0];
+
+  if (firstSegment && isLocale(firstSegment)) {
+    const rest = segments.slice(1).join("/");
+    return {
+      locale: firstSegment,
+      pathWithoutLocale: rest ? `/${rest}` : "/",
+    };
+  }
+
+  return {
+    locale: null,
+    pathWithoutLocale: pathname || "/",
+  };
+};
+
+const isBypassedPath = (pathname: string): boolean => {
+  if (
+    pathname.startsWith("/api") ||
+    pathname.startsWith("/_next") ||
+    pathname === "/favicon.ico" ||
+    pathname === "/sitemap.xml" ||
+    pathname === "/robots.txt"
+  ) {
+    return true;
+  }
+
+  return /\.[a-zA-Z0-9]+$/.test(pathname);
+};
+
+export async function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+
+  if (isBypassedPath(pathname)) {
+    return NextResponse.next();
+  }
+
+  const { locale: pathLocale, pathWithoutLocale } = stripLocalePrefix(pathname);
+  const activeLocale = pathLocale ?? getLocale(request);
+
+  // ຖ້າມີ /en/... ຫຼື /lo/... ຕິດມາ ໃຫ້ strip ອອກແລ້ວ redirect ໄປ path ປົກກະຕິ
+  if (pathLocale) {
+    const url = new URL(pathWithoutLocale, request.url);
+    url.search = request.nextUrl.search;
+
+    const response = NextResponse.redirect(url);
+    response.cookies.set(LOCALE_COOKIE, pathLocale, { path: "/" });
+    return response;
+  }
+
+  const token = request.cookies.get(AUTH_TOKEN_NAME)?.value;
+  const PROTECTED_PREFIXES = [
+    "/dashboard",
+    "/daily-life",
+    "/finance",
+    "/personal-growth",
+    "/reports",
+    "/settings",
+    "/user",
+  ];
+  const isProtectedRoute = PROTECTED_PREFIXES.some(
+    (prefix) =>
+      pathWithoutLocale === prefix ||
+      pathWithoutLocale.startsWith(`${prefix}/`)
+  );
+  const isRootRoute = pathWithoutLocale === "/";
+
+  // 1. Root route ("/") -> /dashboard ຖ້າ login ແລ້ວ, ຫຼື /login ຖ້າຍັງບໍ່ໄດ້ login
+  if (isRootRoute) {
+    const destination = token ? "/dashboard" : "/login";
+    const response = NextResponse.redirect(new URL(destination, request.url));
+    response.cookies.set(LOCALE_COOKIE, activeLocale, { path: "/" });
+    return response;
+  }
+
+  // 2. ຍັງບໍ່ໄດ້ login ແຕ່ເຂົ້າໜ້າ protected -> redirect ໄປ /login
+  if (!token && isProtectedRoute) {
+    const response = NextResponse.redirect(new URL("/login", request.url));
+    response.cookies.set(LOCALE_COOKIE, activeLocale, { path: "/" });
+    return response;
+  }
+
+  const response = NextResponse.next();
+  response.cookies.set(LOCALE_COOKIE, activeLocale, { path: "/" });
+  return response;
+}
+
+export const config = {
+  matcher: ["/((?!api|_next/static|_next/image|favicon.ico).*)"],
+};

@@ -1,0 +1,54 @@
+{
+    "title": "Goals",
+    "subtitle": "Set goals and track your progress every day.",
+    "newGoal": "New goal",
+    "searchPlaceholder": "Search goals…",
+    "empty": "No goals found",
+    "save": "Save",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "delete": "Delete",
+    "confirmDelete": "Delete this goal?",
+    "filter": {
+        "all": "All"
+    },
+    "status": {
+        "NOT_STARTED": "Not started",
+        "IN_PROGRESS": "In progress",
+        "COMPLETED": "Completed",
+        "CANCELLED": "Cancelled"
+    },
+    "stats": {
+        "total": "Total goals",
+        "average": "Average progress",
+        "completed": "Completed",
+        "overdue": "Overdue"
+    },
+    "due": {
+        "left": "{{count}} days left",
+        "overdue": "overdue by {{count}} days",
+        "noDeadline": "No deadline",
+        "doneOn": "Done on {{date}}"
+    },
+    "form": {
+        "title": "Title",
+        "description": "Description",
+        "status": "Status",
+        "start": "Start date",
+        "target": "Target date",
+        "progress": "Progress"
+    },
+    "detail": {
+        "updateProgress": "Update progress",
+        "notePlaceholder": "Short note (optional)",
+        "history": "Progress history",
+        "noHistory": "No history yet"
+    },
+    "toast": {
+        "saved": "Saved",
+        "deleted": "Deleted"
+    },
+    "error": {
+        "load": "Could not load goals."
+    }
+}

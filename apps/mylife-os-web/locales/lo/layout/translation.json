@@ -1,0 +1,16 @@
+{
+  "appName": "myLife OS",
+  "welcome": "ຍິນດີຕ້ອນຮັບ",
+  "login": "ເຂົ້າສູ່ລະບົບ",
+  "logout": "ອອກຈາກລະບົບ",
+  "dashboard": "ໜ້າຫຼັກ",
+  "settings": "ການຕັ້ງຄ່າ",
+  "profile": "ໂປຣໄຟລ໌",
+  "language": "ພາສາ",
+  "english": "ອັງກິດ",
+  "lao": "ລາວ",
+  "signout": "ອອກຈາກລະບົບ",
+  "sure_signout": "ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການອອກຈາກລະບົບ?",
+  "buttonCancelDialogLogOut": "ຍົກເລີກ",
+  "buttonConfirmDialogLogOut": "ຢືນຢັນ"
+}

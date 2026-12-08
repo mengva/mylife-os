@@ -1,0 +1,128 @@
+"use client"
+
+import { useEffect, useState } from "react"
+import { Check, X } from "lucide-react"
+import { useT } from "next-i18next/client"
+import { Button } from "@workspace/ui/components/button"
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@workspace/ui/components/dialog"
+import { Input } from "@workspace/ui/components/input"
+import { Label } from "@workspace/ui/components/label"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui/components/select"
+import { Textarea } from "@workspace/ui/components/textarea"
+import { NS, STATUSES } from "../lib/constants"
+import { toDateInput } from "../lib/utils"
+import type { Goal, GoalInput, GoalStatus } from "../interface"
+
+interface Props {
+    open: boolean
+    onOpenChange: (open: boolean) => void
+    goal: Goal | null
+    onSave: (input: GoalInput) => Promise<void>
+}
+
+export function GoalFormDialog({ open, onOpenChange, goal, onSave }: Props) {
+    const { t } = useT(NS)
+    const [title, setTitle] = useState("")
+    const [description, setDescription] = useState("")
+    const [status, setStatus] = useState<GoalStatus>("NOT_STARTED")
+    const [startDate, setStartDate] = useState("")
+    const [targetDate, setTargetDate] = useState("")
+    const [progress, setProgress] = useState(0)
+    const [busy, setBusy] = useState(false)
+
+    useEffect(() => {
+        if (!open) return
+        setTitle(goal?.title ?? "")
+        setDescription(goal?.description ?? "")
+        setStatus(goal?.status ?? "NOT_STARTED")
+        setStartDate(goal ? toDateInput(goal.startDate) : toDateInput(new Date().toISOString()))
+        setTargetDate(toDateInput(goal?.targetDate))
+        setProgress(goal?.progress ?? 0)
+    }, [open, goal])
+
+    const submit = async (e: React.FormEvent) => {
+        e.preventDefault()
+        if (!title.trim()) return
+        setBusy(true)
+        try {
+            await onSave({
+                title: title.trim(),
+                description: description.trim() || null,
+                status,
+                startDate: startDate || null,
+                targetDate: targetDate || null,
+                progress,
+            })
+            onOpenChange(false)
+        } finally {
+            setBusy(false)
+        }
+    }
+
+    return (
+        <Dialog open={open} onOpenChange={onOpenChange}>
+            <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
+                <DialogHeader>
+                    <DialogTitle>{goal ? t("edit") : t("newGoal")}</DialogTitle>
+                </DialogHeader>
+
+                <form onSubmit={submit} className="space-y-4">
+                    <div className="space-y-1.5">
+                        <Label htmlFor="g-title">{t("form.title")}</Label>
+                        <Input id="g-title" value={title} onChange={(e) => setTitle(e.target.value)} required />
+                    </div>
+
+                    <div className="space-y-1.5">
+                        <Label htmlFor="g-desc">{t("form.description")}</Label>
+                        <Textarea id="g-desc" value={description} onChange={(e) => setDescription(e.target.value)} rows={3} />
+                    </div>
+
+                    <div className="space-y-1.5">
+                        <Label>{t("form.status")}</Label>
+                        <Select value={status} onValueChange={(v) => setStatus(v as GoalStatus)}>
+                            <SelectTrigger>
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {STATUSES.map((s) => (
+                                    <SelectItem key={s} value={s}>
+                                        {t(`status.${s}`)}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        <div className="space-y-1.5">
+                            <Label htmlFor="g-start">{t("form.start")}</Label>
+                            <Input id="g-start" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+                        </div>
+                        <div className="space-y-1.5">
+                            <Label htmlFor="g-target">{t("form.target")}</Label>
+                            <Input id="g-target" type="date" value={targetDate} onChange={(e) => setTargetDate(e.target.value)} />
+                        </div>
+                    </div>
+
+                    <div className="space-y-2">
+                        <Label htmlFor="g-progress">
+                            {t("form.progress")}: <b>{progress}%</b>
+                        </Label>
+                        {/* <Slider id="g-progress" min={0} max={100} step={5} value={[progress]} onValueChange={([n]) => setProgress(n)} /> */}
+                    </div>
+
+                    <DialogFooter className="gap-2">
+                        <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={busy}>
+                            <X className="size-4" />
+                            {t("cancel")}
+                        </Button>
+                        <Button type="submit" disabled={busy}>
+                            <Check className="size-4" />
+                            {t("save")}
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
+    )
+}

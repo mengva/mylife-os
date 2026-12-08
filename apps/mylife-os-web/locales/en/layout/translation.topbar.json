@@ -1,0 +1,21 @@
+{
+    "topbar": {
+        "tagline": "Your calm space for life and money",
+        "searchPlaceholder": "Search anything…",
+        "newTransaction": "New transaction",
+        "language": "Language",
+        "palette": "Palette",
+        "toggleTheme": "Toggle color theme",
+        "notifications": "Notifications",
+        "openNavigation": "Open navigation",
+        "closeNavigation": "Close navigation",
+        "openProfileMenu": "Open profile menu",
+        "greetingName": "Sabaidee",
+        "personalProfile": "Personal profile",
+        "activityHistory": "Activity history",
+        "preferences": "Preferences",
+        "signOut": "Sign out",
+        "signOutSuccess": "You have signed out.",
+        "signOutError": "Unable to sign out."
+    }
+}
