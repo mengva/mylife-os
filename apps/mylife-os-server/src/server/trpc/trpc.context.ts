@@ -46,6 +46,8 @@ declare module 'hono' {
 const ANONYMOUS_USER: UserInfoDto = {
   userId: "",
   role: '' as UserRoleDto,
+  sessionId: "",
+  deviceId: ""
 };
 
 export const getIPAddress = (c: HonoContext<AppEnv>): string => {

@@ -415,6 +415,8 @@ export class tRPCAuthServices {
                 ctx.userInfo = {
                     userId: "",
                     role: "" as UserRoleDto,
+                    sessionId: "",
+                    deviceId: ""
                 };
             }
 

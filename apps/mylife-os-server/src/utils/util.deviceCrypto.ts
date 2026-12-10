@@ -24,16 +24,6 @@ export interface LoginProofInput {
 }
 
 export class DeviceCryptoHelper {
-    // public static isDeviceFingerprintMatch(
-    //     registeredFingerprint: string | null | undefined,
-    //     requestFingerprint: string | null | undefined
-    // ): boolean {
-    //     return Boolean(
-    //         registeredFingerprint &&
-    //         requestFingerprint &&
-    //         registeredFingerprint === requestFingerprint
-    //     );
-    // }
 
     public static isDeviceFingerprintMatch(
         stored: string | null | undefined,
