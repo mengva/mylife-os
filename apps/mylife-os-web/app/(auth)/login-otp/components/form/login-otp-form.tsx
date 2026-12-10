@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { Loader2, ShieldCheck } from "lucide-react"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -20,10 +20,7 @@ import {
 } from "@workspace/ui/components/form"
 import { Input } from "@workspace/ui/components/input"
 import trpc from "@/app/trpc/client"
-import {
-  type ZodValidationVerifyOtpInput,
-  zodValidationVerifyOtp,
-} from "@/packages/schema/auth/auth.schema"
+import { zodValidationVerifyOtp } from "@/packages/schema/auth/auth.schema"
 import {
   getBrowserDeviceName,
   getOrCreateDeviceKeyPair,
@@ -66,6 +63,7 @@ const errorMessage = (error: unknown, fallback: string) => {
 }
 
 const OTP_RESEND_COOLDOWN_SECONDS = 60
+const OTP_LENGTH = 6
 
 export function LoginOtpForm() {
   const { i18n } = useT("translation")
@@ -75,6 +73,7 @@ export function LoginOtpForm() {
   const utils = trpc.useUtils()
   const [cooldownSeconds, setCooldownSeconds] = useState(OTP_RESEND_COOLDOWN_SECONDS)
   const [resendMessage, setResendMessage] = useState("")
+  const lastSubmittedOtpRef = useRef<string | null>(null)
 
   const verifyMutation = trpc.app.auth.verifyOtp.useMutation()
   const resendMutation = trpc.app.auth.resendOtp.useMutation()
@@ -82,6 +81,10 @@ export function LoginOtpForm() {
     resolver: zodResolver(zodValidationVerifyOtp.pick({ otp: true })),
     defaultValues: { otp: "" },
   })
+
+  const otpValue = form.watch("otp")
+  const isVerifying = verifyMutation.isPending
+  const isResending = resendMutation.isPending
 
   useEffect(() => {
     if (cooldownSeconds <= 0) return
@@ -95,9 +98,10 @@ export function LoginOtpForm() {
   const onSubmit = async (values: { otp: string }) => {
     form.clearErrors("root")
     setResendMessage("")
+    lastSubmittedOtpRef.current = values.otp
 
     try {
-      const { publicKeySpki } = await getOrCreateDeviceKeyPair()
+      const { publicKeySpki } = await getOrCreateDeviceKeyPair() as { publicKeySpki: string }
       const result = await verifyMutation.mutateAsync({
         otp: values.otp,
         publicKey: publicKeySpki,
@@ -131,9 +135,22 @@ export function LoginOtpForm() {
     }
   }
 
+  useEffect(() => {
+    if (
+      otpValue.length === OTP_LENGTH &&
+      !isVerifying &&
+      !isResending &&
+      lastSubmittedOtpRef.current !== otpValue
+    ) {
+      void form.handleSubmit(onSubmit)()
+    }
+  }, [otpValue, isVerifying, isResending])
+
   const resendCode = async () => {
     form.clearErrors("root")
     setResendMessage("")
+    lastSubmittedOtpRef.current = null
+    form.setValue("otp", "")
 
     try {
       const result = await resendMutation.mutateAsync({})
@@ -158,9 +175,6 @@ export function LoginOtpForm() {
       })
     }
   }
-
-  const isVerifying = verifyMutation.isPending
-  const isResending = resendMutation.isPending
 
   return (
     <Form {...form}>
@@ -193,15 +207,19 @@ export function LoginOtpForm() {
                     inputMode="numeric"
                     autoComplete="one-time-code"
                     pattern="[0-9]{6}"
-                    maxLength={6}
+                    maxLength={OTP_LENGTH}
                     aria-label={text.codeLabel}
                     placeholder="------"
                     disabled={isVerifying}
                     className="login-input otp-code-input"
                     onChange={(event) => {
-                      field.onChange(
-                        event.target.value.replace(/\D/g, "").slice(0, 6)
-                      )
+                      const nextOtp = event.target.value
+                        .replace(/\D/g, "")
+                        .slice(0, OTP_LENGTH)
+                      if (nextOtp !== lastSubmittedOtpRef.current) {
+                        lastSubmittedOtpRef.current = null
+                      }
+                      field.onChange(nextOtp)
                     }}
                   />
                 </FormControl>
@@ -223,7 +241,7 @@ export function LoginOtpForm() {
 
           <Button
             type="submit"
-            disabled={isVerifying || isResending}
+            disabled={isVerifying || isResending || otpValue.length < OTP_LENGTH}
             className="login-submit"
           >
             {isVerifying && <Loader2 className="mr-2 size-4 animate-spin" />}

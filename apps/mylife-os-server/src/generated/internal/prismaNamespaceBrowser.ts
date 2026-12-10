@@ -133,7 +133,6 @@ export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof User
 
 
 export const UserCredentialsScalarFieldEnum = {
-  id: 'id',
   userId: 'userId',
   password: 'password',
   createdAt: 'createdAt',

@@ -25,7 +25,6 @@ export type AggregateUserCredentials = {
 }
 
 export type UserCredentialsMinAggregateOutputType = {
-  id: string | null
   userId: string | null
   password: string | null
   createdAt: Date | null
@@ -33,7 +32,6 @@ export type UserCredentialsMinAggregateOutputType = {
 }
 
 export type UserCredentialsMaxAggregateOutputType = {
-  id: string | null
   userId: string | null
   password: string | null
   createdAt: Date | null
@@ -41,7 +39,6 @@ export type UserCredentialsMaxAggregateOutputType = {
 }
 
 export type UserCredentialsCountAggregateOutputType = {
-  id: number
   userId: number
   password: number
   createdAt: number
@@ -51,7 +48,6 @@ export type UserCredentialsCountAggregateOutputType = {
 
 
 export type UserCredentialsMinAggregateInputType = {
-  id?: true
   userId?: true
   password?: true
   createdAt?: true
@@ -59,7 +55,6 @@ export type UserCredentialsMinAggregateInputType = {
 }
 
 export type UserCredentialsMaxAggregateInputType = {
-  id?: true
   userId?: true
   password?: true
   createdAt?: true
@@ -67,7 +62,6 @@ export type UserCredentialsMaxAggregateInputType = {
 }
 
 export type UserCredentialsCountAggregateInputType = {
-  id?: true
   userId?: true
   password?: true
   createdAt?: true
@@ -148,7 +142,6 @@ export type userCredentialsGroupByArgs<ExtArgs extends runtime.Types.Extensions.
 }
 
 export type UserCredentialsGroupByOutputType = {
-  id: string
   userId: string
   password: string
   createdAt: Date
@@ -177,7 +170,6 @@ export type userCredentialsWhereInput = {
   AND?: Prisma.userCredentialsWhereInput | Prisma.userCredentialsWhereInput[]
   OR?: Prisma.userCredentialsWhereInput[]
   NOT?: Prisma.userCredentialsWhereInput | Prisma.userCredentialsWhereInput[]
-  id?: Prisma.UuidFilter<"userCredentials"> | string
   userId?: Prisma.UuidFilter<"userCredentials"> | string
   password?: Prisma.StringFilter<"userCredentials"> | string
   createdAt?: Prisma.DateTimeFilter<"userCredentials"> | Date | string
@@ -186,7 +178,6 @@ export type userCredentialsWhereInput = {
 }
 
 export type userCredentialsOrderByWithRelationInput = {
-  id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   password?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -195,7 +186,6 @@ export type userCredentialsOrderByWithRelationInput = {
 }
 
 export type userCredentialsWhereUniqueInput = Prisma.AtLeast<{
-  id?: string
   userId?: string
   AND?: Prisma.userCredentialsWhereInput | Prisma.userCredentialsWhereInput[]
   OR?: Prisma.userCredentialsWhereInput[]
@@ -204,10 +194,9 @@ export type userCredentialsWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"userCredentials"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"userCredentials"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.userWhereInput>
-}, "id" | "userId">
+}, "userId">
 
 export type userCredentialsOrderByWithAggregationInput = {
-  id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   password?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -221,7 +210,6 @@ export type userCredentialsScalarWhereWithAggregatesInput = {
   AND?: Prisma.userCredentialsScalarWhereWithAggregatesInput | Prisma.userCredentialsScalarWhereWithAggregatesInput[]
   OR?: Prisma.userCredentialsScalarWhereWithAggregatesInput[]
   NOT?: Prisma.userCredentialsScalarWhereWithAggregatesInput | Prisma.userCredentialsScalarWhereWithAggregatesInput[]
-  id?: Prisma.UuidWithAggregatesFilter<"userCredentials"> | string
   userId?: Prisma.UuidWithAggregatesFilter<"userCredentials"> | string
   password?: Prisma.StringWithAggregatesFilter<"userCredentials"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"userCredentials"> | Date | string
@@ -229,23 +217,20 @@ export type userCredentialsScalarWhereWithAggregatesInput = {
 }
 
 export type userCredentialsCreateInput = {
-  id?: string
   password: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  user: Prisma.userCreateNestedOneWithoutUserCredentialsInput
+  user?: Prisma.userCreateNestedOneWithoutUserCredentialsInput
 }
 
 export type userCredentialsUncheckedCreateInput = {
-  id?: string
-  userId: string
+  userId?: string
   password: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
 
 export type userCredentialsUpdateInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -253,7 +238,6 @@ export type userCredentialsUpdateInput = {
 }
 
 export type userCredentialsUncheckedUpdateInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -261,22 +245,19 @@ export type userCredentialsUncheckedUpdateInput = {
 }
 
 export type userCredentialsCreateManyInput = {
-  id?: string
-  userId: string
+  userId?: string
   password: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
 
 export type userCredentialsUpdateManyMutationInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type userCredentialsUncheckedUpdateManyInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -289,7 +270,6 @@ export type UserCredentialsNullableScalarRelationFilter = {
 }
 
 export type userCredentialsCountOrderByAggregateInput = {
-  id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   password?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -297,7 +277,6 @@ export type userCredentialsCountOrderByAggregateInput = {
 }
 
 export type userCredentialsMaxOrderByAggregateInput = {
-  id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   password?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -305,7 +284,6 @@ export type userCredentialsMaxOrderByAggregateInput = {
 }
 
 export type userCredentialsMinOrderByAggregateInput = {
-  id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   password?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -345,14 +323,12 @@ export type userCredentialsUncheckedUpdateOneWithoutUserNestedInput = {
 }
 
 export type userCredentialsCreateWithoutUserInput = {
-  id?: string
   password: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
 
 export type userCredentialsUncheckedCreateWithoutUserInput = {
-  id?: string
   password: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -375,14 +351,12 @@ export type userCredentialsUpdateToOneWithWhereWithoutUserInput = {
 }
 
 export type userCredentialsUpdateWithoutUserInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type userCredentialsUncheckedUpdateWithoutUserInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -391,7 +365,6 @@ export type userCredentialsUncheckedUpdateWithoutUserInput = {
 
 
 export type userCredentialsSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
-  id?: boolean
   userId?: boolean
   password?: boolean
   createdAt?: boolean
@@ -400,7 +373,6 @@ export type userCredentialsSelect<ExtArgs extends runtime.Types.Extensions.Inter
 }, ExtArgs["result"]["userCredentials"]>
 
 export type userCredentialsSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
-  id?: boolean
   userId?: boolean
   password?: boolean
   createdAt?: boolean
@@ -409,7 +381,6 @@ export type userCredentialsSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
 }, ExtArgs["result"]["userCredentials"]>
 
 export type userCredentialsSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
-  id?: boolean
   userId?: boolean
   password?: boolean
   createdAt?: boolean
@@ -418,14 +389,13 @@ export type userCredentialsSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
 }, ExtArgs["result"]["userCredentials"]>
 
 export type userCredentialsSelectScalar = {
-  id?: boolean
   userId?: boolean
   password?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type userCredentialsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "password" | "createdAt" | "updatedAt", ExtArgs["result"]["userCredentials"]>
+export type userCredentialsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"userId" | "password" | "createdAt" | "updatedAt", ExtArgs["result"]["userCredentials"]>
 export type userCredentialsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
 }
@@ -442,7 +412,6 @@ export type $userCredentialsPayload<ExtArgs extends runtime.Types.Extensions.Int
     user: Prisma.$userPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
-    id: string
     userId: string
     password: string
     createdAt: Date
@@ -530,8 +499,8 @@ export interface userCredentialsDelegate<ExtArgs extends runtime.Types.Extension
    * // Get first 10 UserCredentials
    * const userCredentials = await prisma.userCredentials.findMany({ take: 10 })
    * 
-   * // Only select the `id`
-   * const userCredentialsWithIdOnly = await prisma.userCredentials.findMany({ select: { id: true } })
+   * // Only select the `userId`
+   * const userCredentialsWithUserIdOnly = await prisma.userCredentials.findMany({ select: { userId: true } })
    * 
    */
   findMany<T extends userCredentialsFindManyArgs>(args?: Prisma.SelectSubset<T, userCredentialsFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$userCredentialsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
@@ -575,9 +544,9 @@ export interface userCredentialsDelegate<ExtArgs extends runtime.Types.Extension
    *   ]
    * })
    * 
-   * // Create many UserCredentials and only return the `id`
-   * const userCredentialsWithIdOnly = await prisma.userCredentials.createManyAndReturn({
-   *   select: { id: true },
+   * // Create many UserCredentials and only return the `userId`
+   * const userCredentialsWithUserIdOnly = await prisma.userCredentials.createManyAndReturn({
+   *   select: { userId: true },
    *   data: [
    *     // ... provide data here
    *   ]
@@ -666,9 +635,9 @@ export interface userCredentialsDelegate<ExtArgs extends runtime.Types.Extension
    *   ]
    * })
    * 
-   * // Update zero or more UserCredentials and only return the `id`
-   * const userCredentialsWithIdOnly = await prisma.userCredentials.updateManyAndReturn({
-   *   select: { id: true },
+   * // Update zero or more UserCredentials and only return the `userId`
+   * const userCredentialsWithUserIdOnly = await prisma.userCredentials.updateManyAndReturn({
+   *   select: { userId: true },
    *   where: {
    *     // ... provide filter here
    *   },
@@ -871,7 +840,6 @@ export interface Prisma__userCredentialsClient<T, Null = never, ExtArgs extends 
  * Fields of the userCredentials model
  */
 export interface userCredentialsFieldRefs {
-  readonly id: Prisma.FieldRef<"userCredentials", 'String'>
   readonly userId: Prisma.FieldRef<"userCredentials", 'String'>
   readonly password: Prisma.FieldRef<"userCredentials", 'String'>
   readonly createdAt: Prisma.FieldRef<"userCredentials", 'DateTime'>

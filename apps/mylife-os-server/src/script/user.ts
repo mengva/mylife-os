@@ -5,7 +5,7 @@ import { BcryptHelper } from "../utils/util.bcrypt";
 const DEMO_SUPER_ADMIN = {
     phone: "+8562057364321",
     firstName: "ເມັ່ງວ່າ",
-    lastName: "ຈືີ່ປໍ",
+    lastName: "ຈື່ປໍ",
     englishFirstName: "mengva",
     englishLastName: "chuepor",
     role: "SUPER_ADMIN" as const,
@@ -16,19 +16,20 @@ const DEMO_SUPER_ADMIN = {
 };
 
 export const createDemoSuperAdmin = async () => {
+    const email = env("EMAIL");
+    const rawPassword = env("PASSWORD");
+
+    if (!email || !rawPassword) {
+        console.error("Missing required environment variables: EMAIL or PASSWORD.");
+        return null;
+    }
+
     try {
-        const email = env("EMAIL");
-        const rawPassword = env("PASSWORD");
-
-        if (!email || !rawPassword) {
-            console.error("Email or password is missing.");
-            return;
-        }
-
-        const passwordHash = await BcryptHelper.bcryptHash(rawPassword);
-
         const existingUser = await prisma.user.findUnique({
             where: { email },
+            include: {
+                userCredentials: true,
+            },
         });
 
         if (existingUser) {
@@ -36,29 +37,29 @@ export const createDemoSuperAdmin = async () => {
             return existingUser;
         }
 
-        const user = await prisma.user.upsert({
-            where: { email },
-            update: {
-                role: "SUPER_ADMIN",
-                isActive: true,
-            },
-            create: {
-                ...DEMO_SUPER_ADMIN,
-                email,
-                userCredentials: {
-                    create: {
-                        // Adjust field name if your `userCredentials` model uses `password` instead of `passwordHash`
-                        password: passwordHash,
+        const passwordHash = await BcryptHelper.bcryptHash(rawPassword);
+
+        const createdUser = await prisma.$transaction(async (tx) => {
+            return tx.user.create({
+                data: {
+                    ...DEMO_SUPER_ADMIN,
+                    email,
+                    userCredentials: {
+                        create: {
+                            password: passwordHash,
+                        },
                     },
                 },
-            },
-            include: {
-                userCredentials: true,
-            },
+                include: {
+                    userCredentials: true,
+                },
+            });
         });
 
-        return user;
+        console.log("Demo SUPER_ADMIN created successfully.");
+        return createdUser;
     } catch (error) {
         console.error("Error creating demo SUPER_ADMIN:", error);
+        return null;
     }
 };

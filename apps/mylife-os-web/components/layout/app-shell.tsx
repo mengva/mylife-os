@@ -58,7 +58,7 @@ export function AppShell({ children, userRole }: AppShellProps) {
             onClick={() => setMobileSidebarOpen(false)}
           />
           {/* Wrapper width matches the sidebar so it doesn't cover the backdrop */}
-          <div className="relative z-10 h-full w-[268px] max-w-[85vw]">
+          <div className="relative z-10 h-full w-67 max-w-[85vw]">
             <AppSidebar {...sidebarProps} />
           </div>
         </div>
