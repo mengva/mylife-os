@@ -20,12 +20,7 @@ export class EmailHelper {
         return transporter;
     }
 
-    public static mailOptions({ from, to, subject, html }: MailOptionsDto): MailOptionsDto {
-        return {
-            from,
-            to,
-            subject,
-            html
-        }
+    public static mailOptions(option: MailOptionsDto): MailOptionsDto {
+        return { ...option }
     }
 }

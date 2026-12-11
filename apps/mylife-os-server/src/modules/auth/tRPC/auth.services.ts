@@ -222,7 +222,6 @@ export class tRPCAuthServices {
                 });
             }
 
-
             // 1. Find active user by email
             const userInfo = await prisma.user.findFirst({
                 where: {

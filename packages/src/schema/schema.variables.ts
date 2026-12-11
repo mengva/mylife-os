@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { Locale } from "../../../apps/mylife-os-server/src/server/trpc/trpc.context";
-import { getValidationMessage } from "../locales/schema/locale.schema.variable";
+import { getValidationMessage } from "../locale/schema/schema.variable";
+import { Locale } from "../locale/locale.type";
 
 // ==========================================
 // VALIDATION & REGEX RULES
@@ -164,10 +164,10 @@ export const isValidMagicBytes = (base64DataUri: string): boolean => {
         if (detectedType === "image/webp") {
             if (bytes.length < 12) return false;
             const riffSubType = String.fromCharCode(
-                bytes[8],
-                bytes[9],
-                bytes[10],
-                bytes[11]
+                bytes[8] as number,
+                bytes[9] as number,
+                bytes[10] as number,
+                bytes[11] as number
             );
             return riffSubType === "WEBP";
         }

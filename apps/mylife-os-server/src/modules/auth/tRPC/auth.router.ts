@@ -1,5 +1,5 @@
 
-import { ZodValidationResendOtp, ZodValidationRevokeDevice, zodValidationSendOTPToEmail, zodValidationSignIn, zodValidationSignInOTP, zodValidationVerifyOtp } from "@/server/packages/schema/auth/auth.schema";
+import { ZodValidationResendOtp, ZodValidationRevokeDevice, zodValidationSendOTPToEmail, zodValidationSignIn, zodValidationSignInOTP, zodValidationVerifyOtp } from "@/server/packages/schema/auth/auth.validate";
 import { tRPCAuthController } from "./auth.controller";
 import { guestProcedure, protectedProcedure, publicProcedure, router } from "@/server/server/trpc/trpc.procedures";
 

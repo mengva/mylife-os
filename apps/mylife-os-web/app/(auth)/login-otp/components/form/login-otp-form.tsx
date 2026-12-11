@@ -20,13 +20,13 @@ import {
 } from "@workspace/ui/components/form"
 import { Input } from "@workspace/ui/components/input"
 import trpc from "@/app/trpc/client"
-import { zodValidationVerifyOtp } from "@/packages/schema/auth/auth.schema"
 import {
   getBrowserDeviceName,
   getOrCreateDeviceKeyPair,
   PUBLIC_KEY_ALGORITHM,
   setStoredDeviceId,
 } from "@/app/utils/device-crypto"
+import { zodValidationVerifyOtp } from "@/server/packages/schema/auth/auth.validate"
 
 type Language = "lo" | "en"
 

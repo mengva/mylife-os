@@ -1,13 +1,21 @@
 import { z } from "zod";
+import { zodValidationDeviceId } from "../schema.uuid";
 import {
     zodValidationConfirmPassword,
-    zodValidationDeviceId,
+    zodValidationClientNonce,
+    zodValidationClientTimestamp,
+    zodValidationDeviceName,
+    zodValidationDeviceSignature,
+    zodValidationDefaultPublicKeyAlgorithm,
     zodValidationEmail,
     zodValidationFullName,
     zodValidationGender,
     zodValidationOTPCode,
     zodValidationPassword,
     zodValidationPhoneNumber,
+    zodValidationOptionalPublicKey,
+    zodValidationOptionalPublicKeyAlgorithm,
+    zodValidationPublicKey,
     zodValidationWhatsAppPhoneNumber,
 } from "./auth.variables";
 
@@ -23,19 +31,18 @@ const withMatchingPasswords = <T extends z.ZodRawShape>(schema: z.ZodObject<T>) 
 export const zodValidationSignIn = z.object({
     email: zodValidationEmail,
     password: zodValidationPassword,
-    deviceId: z.string().uuid().optional(),
-    deviceName: z.string().trim().min(1).max(120).optional(),
-    clientTimestamp: z.number().int().positive().optional(),
-    clientNonce: z.string().min(8).max(128).optional(),
-    deviceSignature: z.string().min(16).max(512).optional(),
+    deviceId: zodValidationDeviceId,
+    deviceName: zodValidationDeviceName,
+    clientTimestamp: zodValidationClientTimestamp,
+    clientNonce: zodValidationClientNonce,
+    deviceSignature: zodValidationDeviceSignature,
 });
-
 
 export const zodValidationVerifyOtp = z.object({
     otp: zodValidationOTPCode,
-    publicKey: z.string().min(32).max(2048),
-    publicKeyAlgorithm: z.literal("ECDSA_P256_SHA256").default("ECDSA_P256_SHA256"),
-    deviceName: z.string().trim().min(1).max(120).optional(),
+    publicKey: zodValidationPublicKey,
+    publicKeyAlgorithm: zodValidationDefaultPublicKeyAlgorithm,
+    deviceName: zodValidationDeviceName,
 }).strict();
 
 export const ZodValidationResendOtp = z.object({}).strict();
@@ -46,9 +53,9 @@ export const ZodValidationRevokeDevice = z.object({
 
 export const zodValidationSignInOTP = z.object({
     code: zodValidationOTPCode,
-    publicKey: z.string().min(32).max(2048).optional(),
-    publicKeyAlgorithm: z.literal("ECDSA_P256_SHA256").optional(),
-    deviceName: z.string().trim().min(1).max(120).optional(),
+    publicKey: zodValidationOptionalPublicKey,
+    publicKeyAlgorithm: zodValidationOptionalPublicKeyAlgorithm,
+    deviceName: zodValidationDeviceName,
 });
 
 export const zodValidationSignUp = withMatchingPasswords(

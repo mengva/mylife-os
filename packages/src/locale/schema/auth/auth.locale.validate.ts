@@ -1,8 +1,12 @@
-import { Locale } from "../../../../../apps/mylife-os-server/src/server/trpc/trpc.context";
+import type { Locale } from "../../locale.type";
+import {
+    interpolateValidationMessage,
+    type ValidationMessageParams,
+} from "../../index";
 
 const DEFAULT_LOCALE = "en" as Locale;
 
-type Params = Record<string, string | number>;
+type Params = ValidationMessageParams;
 
 const en = {
     // generic
@@ -96,8 +100,8 @@ const enLabels = {
     village: "Village",
     district: "District",
     province: "Province",
+    deviceName: "Device name",
     challengeId: "Challenge ID",
-    deviceId: "Device ID",
 };
 
 export type ValidationLabelKey = keyof typeof enLabels;
@@ -117,8 +121,8 @@ const loLabels: Record<ValidationLabelKey, string> = {
     village: "ບ້ານ",
     district: "ເມືອງ",
     province: "ແຂວງ",
+    deviceName: "ຊື່ອຸປະກອນ",
     challengeId: "ID ຄຳຂໍຢັ້ງຢືນ",
-    deviceId: "ID ອຸປະກອນ",
 };
 
 const MESSAGES: Record<Locale, Record<ValidationMessageKey, string>> = { en, lo };
@@ -127,20 +131,13 @@ const LABELS: Record<Locale, Record<ValidationLabelKey, string>> = {
     lo: loLabels,
 };
 
-const interpolate = (template: string, params?: Params): string => {
-    if (!params) return template;
-    return template.replace(/\{(\w+)\}/g, (match, name: string) =>
-        name in params ? String(params[name]) : match
-    );
-};
-
 export const getValidationMessage = (
     locale: Locale | undefined,
     key: ValidationMessageKey,
     params?: Params
 ): string => {
     const table = MESSAGES[locale ?? DEFAULT_LOCALE] ?? MESSAGES[DEFAULT_LOCALE];
-    return interpolate(table[key], params);
+    return interpolateValidationMessage(table[key], params);
 };
 
 export const getValidationLabel = (

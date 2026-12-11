@@ -1,10 +1,6 @@
 "use client";
 
 import trpc from "@/app/trpc/client";
-import {
-  zodValidationSignIn,
-  type ZodValidationSignIn,
-} from "@/packages/schema/auth/auth.schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { TRPCClientError } from "@trpc/client";
 import { useRouter } from "next/navigation";
@@ -17,6 +13,10 @@ import {
   setStoredDeviceId,
   signLoginProof,
 } from "@/app/utils/device-crypto";
+import {
+  zodValidationSignIn,
+  ZodValidationSignIn
+} from "@/server/packages/schema/auth/auth.validate";
 
 const extractBackendErrorMessage = (
   error: unknown,
@@ -56,10 +56,9 @@ export const useLoginForm = (language: "en" | "lo") => {
       const loginProof = await signLoginProof(values.email);
 
       const result = await signInMutation.mutateAsync({
-        email: values.email,
-        password: values.password,
-        deviceName: getBrowserDeviceName(),
-        ...(loginProof ?? {}),
+        ...values,
+        ...loginProof,
+        deviceName: getBrowserDeviceName()
       });
 
       if (!result.success) {

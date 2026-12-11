@@ -4,6 +4,10 @@ import { router } from "./trpc.procedures";
 export const appRouter = router({
   app: router({
     auth: tRPCUserAuthRouter,
+    dailyLife: router({
+      activities: router({}),
+      journal: router({}),
+    }),
   }),
 });
 

@@ -4,13 +4,13 @@ import {
     getValidationMessage,
     type ValidationLabelKey,
     type ValidationMessageKey,
-} from "../../locales/schema/auth/auth.locale.validate";
+} from "../../locale/schema/auth/auth.locale.validate";
 import {
     FORBIDDEN_HTML_REGEX,
     FORBIDDEN_LINK_REGEX,
     zodSanitizeInput,
 } from "../../schema/schema.variables";
-import { Locale } from "../../../../apps/mylife-os-server/src/server/trpc/trpc.context";
+import type { Locale } from "../../locale/locale.type";
 
 export const PASSWORD_MIN_LENGTH = 6;
 export const PASSWORD_MAX_LENGTH = 128;
@@ -102,17 +102,6 @@ const buildCommonValidation = (locale: Locale) => {
             .email(msg("invalidEmail"))
     );
 
-
-    const zodValidationChallengeId = z
-        .string()
-        .trim()
-        .min(1, msg("required", { label: lbl("challengeId") }));
-
-    const zodValidationDeviceId = z
-        .string()
-        .trim()
-        .min(1, msg("required", { label: lbl("deviceId") }));
-
     const zodValidationPassword = createPasswordSchema(lbl("password"), {
         requireStrong: false,
     });
@@ -168,6 +157,19 @@ const buildCommonValidation = (locale: Locale) => {
     );
 
     const zodValidationSearchQuery = zodSanitizeInput(lbl("searchQuery"))(z.string());
+    const zodValidationDeviceName = zodSanitizeInput(lbl("deviceName"))(
+        z.string().trim().min(1).max(120)
+    ).optional();
+    const zodValidationClientTimestamp = z.number().int().positive().optional();
+    const zodValidationClientNonce = z.string().min(8).max(128).optional();
+    const zodValidationDeviceSignature = z.string().min(16).max(512).optional();
+    const zodValidationPublicKey = z.string().min(32).max(2048);
+    const zodValidationOptionalPublicKey = zodValidationPublicKey.optional();
+    const zodValidationPublicKeyAlgorithm = z.literal("ECDSA_P256_SHA256");
+    const zodValidationDefaultPublicKeyAlgorithm =
+        zodValidationPublicKeyAlgorithm.default("ECDSA_P256_SHA256");
+    const zodValidationOptionalPublicKeyAlgorithm =
+        zodValidationPublicKeyAlgorithm.optional();
 
     const zodValidationFullName = createRequiredStringSchema(lbl("fullName"));
     const zodValidationFirstName = createRequiredStringSchema(lbl("firstName"));
@@ -179,8 +181,6 @@ const buildCommonValidation = (locale: Locale) => {
     return {
         zodValidationStr,
         zodValidationEmail,
-        zodValidationChallengeId,
-        zodValidationDeviceId,
         zodValidationPassword,
         zodValidationConfirmPassword,
         zodValidationGender,
@@ -190,6 +190,14 @@ const buildCommonValidation = (locale: Locale) => {
         zodValidationPhoneNumber,
         zodValidationWhatsAppPhoneNumber,
         zodValidationSearchQuery,
+        zodValidationDeviceName,
+        zodValidationClientTimestamp,
+        zodValidationClientNonce,
+        zodValidationDeviceSignature,
+        zodValidationPublicKey,
+        zodValidationOptionalPublicKey,
+        zodValidationDefaultPublicKeyAlgorithm,
+        zodValidationOptionalPublicKeyAlgorithm,
         zodValidationFullName,
         zodValidationFirstName,
         zodValidationLastName,
@@ -221,8 +229,6 @@ const defaultSchemas = getCommonValidation("en" as Locale);
 
 export const zodValidationStr = defaultSchemas.zodValidationStr;
 export const zodValidationEmail = defaultSchemas.zodValidationEmail;
-export const zodValidationChallengeId = defaultSchemas.zodValidationChallengeId;
-export const zodValidationDeviceId = defaultSchemas.zodValidationDeviceId;
 export const zodValidationPassword = defaultSchemas.zodValidationPassword;
 export const zodValidationConfirmPassword = defaultSchemas.zodValidationConfirmPassword;
 export const zodValidationGender = defaultSchemas.zodValidationGender;
@@ -232,6 +238,16 @@ export const zodValidationOTPCode = defaultSchemas.zodValidationOTPCode;
 export const zodValidationPhoneNumber = defaultSchemas.zodValidationPhoneNumber;
 export const zodValidationWhatsAppPhoneNumber = defaultSchemas.zodValidationWhatsAppPhoneNumber;
 export const zodValidationSearchQuery = defaultSchemas.zodValidationSearchQuery;
+export const zodValidationDeviceName = defaultSchemas.zodValidationDeviceName;
+export const zodValidationClientTimestamp = defaultSchemas.zodValidationClientTimestamp;
+export const zodValidationClientNonce = defaultSchemas.zodValidationClientNonce;
+export const zodValidationDeviceSignature = defaultSchemas.zodValidationDeviceSignature;
+export const zodValidationPublicKey = defaultSchemas.zodValidationPublicKey;
+export const zodValidationOptionalPublicKey = defaultSchemas.zodValidationOptionalPublicKey;
+export const zodValidationDefaultPublicKeyAlgorithm =
+    defaultSchemas.zodValidationDefaultPublicKeyAlgorithm;
+export const zodValidationOptionalPublicKeyAlgorithm =
+    defaultSchemas.zodValidationOptionalPublicKeyAlgorithm;
 export const zodValidationFullName = defaultSchemas.zodValidationFullName;
 export const zodValidationFirstName = defaultSchemas.zodValidationFirstName;
 export const zodValidationLastName = defaultSchemas.zodValidationLastName;

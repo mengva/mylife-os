@@ -4,8 +4,8 @@ import {
     isValidMagicBytes,
     MAX_FILE_SIZE,
 } from "./schema.variables";
-import { Locale } from "../../../apps/mylife-os-server/src/server/trpc/trpc.context";
-import { getValidationMessage } from "../locales/schema/auth/auth.locale.validate";
+import type { Locale } from "../locale/locale.type";
+import { getValidationMessage } from "../locale/schema/auth/auth.locale.validate";
 
 const MAX_FILE_SIZE_MB = MAX_FILE_SIZE / (1024 * 1024);
 

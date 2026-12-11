@@ -1,10 +1,10 @@
 import { UserRoleDto } from '@/server/interfaces/interface.constants';
+import type { Locale } from '@/server/packages/locale/locale.type';
+export type { Locale };
 import { CookieHelper } from '@/server/utils/util.cookie';
 import { DeviceCryptoHelper, EMPTY_BODY_SHA256 } from '@/server/utils/util.deviceCrypto';
 import type { Context as HonoContext } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
-
-export type Locale = 'lo' | 'en';
 
 export type UserInfoDto = {
   userId: string;

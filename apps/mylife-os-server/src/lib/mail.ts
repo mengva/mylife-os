@@ -111,7 +111,7 @@ export class MailServices {
     public static sendResetCodeEmailSignIn(email: string, code: string) {
         try {
             const mailOption = EmailHelper.mailOptions({
-                from: env('EMAIL_ADDRESS'), // Default testing email
+                from: env("EMAIL_ADDRESS"), // Default testing email
                 to: email,
                 subject: 'Verification Code: Sign In to Your Account',
                 html: `

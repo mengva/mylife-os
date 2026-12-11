@@ -1,9 +1,22 @@
-<!-- BEGIN:nextjs-agent-rules -->
+## Mandatory Pre-Change Instruction Verification
 
-# This is NOT the Next.js you know
+Before making ANY changes to the project, you MUST inspect and verify the project instructions.
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+First, report the following information to me:
 
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+1. Which project instruction files did you discover and read?
+2. Did you read the root `AGENTS.md` file?
+3. Did you read `docs/DYNAMIC-PALETTE-THEME.md` and `docs/GLOBAL-MONOREPO-ARCHITECTURE-ZOD-PROMPT.md` completely?
+4. What are the mandatory UI color, palette, and theme rules?
+5. Which existing UI elements, functionality, logic, and API behavior must you preserve?
+6. Are there any instruction files that you could not find or read? If yes, identify them.
 
-<!-- END:nextjs-agent-rules -->
+### Strict Restrictions
+
+- Do NOT modify, create, delete, or overwrite any files during this verification stage.
+- Do NOT start implementation until I have reviewed your report and explicitly authorized the changes.
+- Do NOT claim that you read an instruction file if you did not actually read it.
+- Do NOT assume that one instruction file automatically loads another. Explicitly inspect the required files.
+- If any required instruction file is missing or inaccessible, report it clearly instead of guessing its contents.
+
+Wait for my approval before proceeding with any implementation.
