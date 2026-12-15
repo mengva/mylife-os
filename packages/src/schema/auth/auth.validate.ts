@@ -31,7 +31,7 @@ const withMatchingPasswords = <T extends z.ZodRawShape>(schema: z.ZodObject<T>) 
 export const zodValidationSignIn = z.object({
     email: zodValidationEmail,
     password: zodValidationPassword,
-    deviceId: zodValidationDeviceId,
+    deviceId: zodValidationDeviceId.optional(),
     deviceName: zodValidationDeviceName,
     clientTimestamp: zodValidationClientTimestamp,
     clientNonce: zodValidationClientNonce,

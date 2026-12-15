@@ -1,17 +1,11 @@
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { env } from './config.env';
+import { getAllowedOrigins } from './config.origins';
 
 export class SecurityHeaders {
     public static setupCORS(app: Hono) {
-        const isProd = env('NODE_ENV') === 'production';
-
-        const allowedOrigins = isProd
-            ? env('CORS_ORIGIN')
-                .split(',')
-                .map((o) => o.trim())
-                .filter(Boolean)
-            : ['http://localhost:3000', 'http://localhost:3001', 'http://127.0.0.1:3000'];
+        const allowedOrigins = getAllowedOrigins();
 
         return app.use(
             '/*',
@@ -36,6 +30,7 @@ export class SecurityHeaders {
                     'x-request-id',
                     'x-timestamp',
                     'x-signature',
+                    'x-signature-algorithm',
                     'x-locale',
                     'accept-language',
                 ],

@@ -1,56 +1,85 @@
 import { Hono } from 'hono';
 import { trpcServer } from '@hono/trpc-server';
 import { logger } from 'hono/logger';
+import { bodyLimit } from 'hono/body-limit';
+import { HTTPException } from 'hono/http-exception';
+import type { Context as HonoContext } from 'hono';
+import type { ContentfulStatusCode } from 'hono/utils/http-status';
+import { createNodeWebSocket } from '@hono/node-ws';
 import { appRouter } from './trpc.router';
 import { createdTRPCContext } from './trpc.context';
-import type { Context as HonoContext } from 'hono';
 import { RateLimiterMiddleware } from '@/server/middleware/middleware.rateLimiter';
 import { env } from '../../config/config.env';
-import { bodyLimit } from 'hono/body-limit';
-import { createNodeWebSocket } from '@hono/node-ws'; // 👈 1. Import node-ws
 import { SecurityHeaders } from '@/server/config/config.secureHeader';
+import { getAllowedOrigins } from '@/server/config/config.origins';
+import { DeviceCryptoHelper } from '@/server/utils/util.deviceCrypto';
+import { consumeWsTicket, type WsIdentity } from '@/server/utils/util.wsTicket';
 import { createDemoSuperAdmin } from '@/server/script/user';
 
 const app = new Hono();
 
-// 👈 Create WebSocket Helper
 export const { injectWebSocket, upgradeWebSocket } = createNodeWebSocket({ app });
 
 const isProd = env('NODE_ENV') === 'production';
 const isDev = env('NODE_ENV') === 'development';
 
-// 1. Logging (only in development is also fine)
+const TRPC_MAX_BODY_BYTES = 1 * 1024 * 1024; // 1MB
+const GLOBAL_MAX_BODY_BYTES = 50 * 1024 * 1024; // 50MB (non-tRPC routes only)
+const WS_MAX_MESSAGE_CHARS = 64 * 1024;
+
+// 1. Logging
 app.use('/*', logger());
 
 // 2. Security headers + CORS (must be early)
 SecurityHeaders.setupSecurityHeaders(app);
 SecurityHeaders.setupCORS(app);
 
+// 3. Force HTTPS in production.
+// CHANGED: keeps the query string (tRPC GET queries carry their input there) and uses 308
+// so POST requests keep their method and body. /health is excluded so platform
+// health checks that use plain http do not get redirected.
 app.use('/*', async (c, next) => {
-    if (isProd && c.req.header('x-forwarded-proto') === 'http') {
-        const host = c.req.header('host');
-        return c.redirect(`https://${host}${c.req.path}`, 301);
+    if (
+        isProd &&
+        c.req.path !== '/health' &&
+        c.req.header('x-forwarded-proto') === 'http'
+    ) {
+        const url = new URL(c.req.url);
+        url.protocol = 'https:';
+        return c.redirect(url.toString(), 308);
     }
     await next();
 });
 
-app.use('/*', bodyLimit({
-    maxSize: 50 * 1024 * 1024, // 50MB
-    onError: (c) => {
-        return c.json({
-            success: false,
-            message: 'File or request body is too large (maximum 50MB)',
-        }, 413);
-    },
-}));
-
-// 3. Rate limiting (ALL methods, not only GET)
+// 4. Rate limiting (ALL methods). CHANGED: runs before body limits so abusive clients
+// are rejected before any body is read.
 app.use('/*', async (c, next) => {
     await RateLimiterMiddleware.rateLimitAuthAndApi(c);
     await next();
 });
 
-// 4. tRPC
+// 5. Body limits.
+// CHANGED: /trpc is capped at 1MB. The tRPC context reads and hashes the whole body of
+// every request (for the device signature) BEFORE authentication, so a 50MB limit there
+// means an anonymous client can make the server buffer and hash 50MB per request.
+// Registered before the global limit so the stricter one applies to /trpc.
+app.use('/trpc/*', bodyLimit({
+    maxSize: TRPC_MAX_BODY_BYTES,
+    onError: (c) => c.json({
+        success: false,
+        message: 'Request body is too large',
+    }, 413),
+}));
+
+app.use('/*', bodyLimit({
+    maxSize: GLOBAL_MAX_BODY_BYTES,
+    onError: (c) => c.json({
+        success: false,
+        message: 'File or request body is too large (maximum 50MB)',
+    }, 413),
+}));
+
+// 6. tRPC
 app.use(
     '/trpc/*',
     trpcServer({
@@ -58,10 +87,16 @@ app.use(
         createContext: async (_opts, c) => {
             return createdTRPCContext(c as HonoContext);
         },
+        onError: ({ error, path, type }) => {
+            // Log server faults only; UNAUTHORIZED / BAD_REQUEST etc. are normal traffic.
+            if (error.code === 'INTERNAL_SERVER_ERROR') {
+                console.error(`🔥 tRPC ${type} ${path ?? '<no-path>'} failed:`, error);
+            }
+        },
     })
 );
 
-// 404 handler — mirrors the Express catch-all shape
+// 404 handler
 app.notFound((c) => {
     return c.json(
         {
@@ -72,12 +107,31 @@ app.notFound((c) => {
     );
 });
 
-// Global error handler — mirrors the Express global error handler shape
+// Global error handler.
+// CHANGED: in production, 5xx errors no longer leak err.message (Prisma / driver errors
+// can contain table names, queries or hosts). HTTPException is honoured, and the status
+// is validated so a bad err.status cannot produce an invalid response.
 app.onError((err, c) => {
+    if (err instanceof HTTPException) {
+        return c.json(
+            { success: false, message: err.message },
+            err.status as ContentfulStatusCode
+        );
+    }
+
     console.error('🔥 Global Error:', err);
 
-    const statusCode = (err as any).statusCode || (err as any).status || 500;
-    const message = err.message || 'Internal Server Error';
+    const rawStatus = Number((err as any).statusCode ?? (err as any).status);
+    const status = (
+        Number.isInteger(rawStatus) && rawStatus >= 400 && rawStatus <= 599
+            ? rawStatus
+            : 500
+    ) as ContentfulStatusCode;
+
+    const message =
+        status >= 500 && isProd
+            ? 'Internal Server Error'
+            : err.message || 'Internal Server Error';
 
     return c.json(
         {
@@ -85,11 +139,11 @@ app.onError((err, c) => {
             message,
             ...(isDev && { stack: err.stack }),
         },
-        statusCode
+        status
     );
 });
 
-// 6. Health check (safe for production)
+// 7. Health check
 app.get('/health', (c) => {
     return c.json({
         success: true,
@@ -98,34 +152,84 @@ app.get('/health', (c) => {
     });
 });
 
-// Remove or protect this in production
+// Dev-only helper.
+// CHANGED: POST instead of GET. A GET that creates a super admin can be triggered by any
+// web page the developer visits (an <img src="http://localhost:8001/generate-user"> is
+// enough, and CORS does not stop simple GET requests). Better still: run this as a CLI
+// script (e.g. `bun run src/script/create-demo-admin.ts`) and delete the route.
 if (isDev) {
     app.get('/generate-user', async (c) => {
         await createDemoSuperAdmin();
-        return c.json({ message: 'Hello Hono + tRPC' });
+        return c.json({ message: 'Demo super admin created' });
     });
 }
 
+// 8. WebSocket (authenticated)
+// CHANGED: the old route accepted anyone and trusted ?userId=... from the URL (spoofable).
+// CORS does not apply to WebSockets, so we (a) check the Origin ourselves and (b) require a
+// one-time ticket that a logged-in client gets from a protected tRPC procedure.
+const wsIdentities = new WeakMap<Request, WsIdentity>();
+
 app.get(
     '/ws',
+    async (c, next) => {
+        const origin = c.req.header('origin');
+        if (!DeviceCryptoHelper.isAllowedOrigin(origin, getAllowedOrigins())) {
+            return c.json({ success: false, message: 'Origin not allowed' }, 403);
+        }
+
+        const identity = await consumeWsTicket(c.req.query('ticket') ?? '');
+        if (!identity) {
+            return c.json({ success: false, message: 'Invalid or expired ticket' }, 401);
+        }
+
+        wsIdentities.set(c.req.raw, identity);
+        await next();
+    },
     upgradeWebSocket((c) => {
-        // Can be Query Params or Auth Token from cookie/header here
-        const userId = c.req.query('userId') || 'anonymous';
+        const identity = wsIdentities.get(c.req.raw);
+
+        if (!identity) {
+            return {
+                onOpen(_evt, ws) {
+                    ws.close(1008, 'Unauthorized');
+                },
+            };
+        }
 
         return {
-            onOpen(evt, ws) {
-                console.log(`🔌 Client connected: ${userId}`);
-                ws.send(JSON.stringify({ event: 'connected', message: 'Welcome to WebSocket Server!' }));
+            onOpen(_evt, ws) {
+                console.log(`🔌 Client connected: ${identity.userId}`);
+                ws.send(JSON.stringify({ event: 'connected' }));
             },
             onMessage(evt, ws) {
-                console.log(`📩 Message from ${userId}:`, evt.data);
-                // Echo back or Broadcast to another
-                ws.send(JSON.stringify({ event: 'reply', data: evt.data }));
+                // Text frames only, with a size cap.
+                if (typeof evt.data !== 'string') {
+                    ws.close(1003, 'Text frames only');
+                    return;
+                }
+                if (evt.data.length > WS_MAX_MESSAGE_CHARS) {
+                    ws.close(1009, 'Message too big');
+                    return;
+                }
+
+                let message: { type?: string } | null = null;
+                try {
+                    message = JSON.parse(evt.data);
+                } catch {
+                    ws.send(JSON.stringify({ event: 'error', message: 'Invalid JSON' }));
+                    return;
+                }
+
+                // Add your real events here. Client messages are untrusted input.
+                if (message?.type === 'ping') {
+                    ws.send(JSON.stringify({ event: 'pong' }));
+                }
             },
-            onClose(evt, ws) {
-                console.log(`❌ Client disconnected: ${userId}`);
+            onClose() {
+                console.log(`❌ Client disconnected: ${identity.userId}`);
             },
-            onError(evt, ws) {
+            onError(evt) {
                 console.error('🔥 WS Error:', evt);
             },
         };

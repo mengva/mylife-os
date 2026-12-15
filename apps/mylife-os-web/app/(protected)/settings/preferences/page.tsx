@@ -2,9 +2,9 @@
 
 import { Moon, Sun, Globe, Shield } from "lucide-react"
 import { useT } from "next-i18next/client"
-import { useTheme } from "@/components/containers/theme/theme-provider"
-import { usePalette } from "@/components/containers/theme/palette-provider"
-import { PalettePicker } from "@/components/containers/theme/palette-picker"
+import { useTheme } from "@/components/theme/theme-provider"
+import { usePalette } from "@/components/theme/palette-provider"
+import { PalettePicker } from "@/components/theme/palette-picker"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui/components/select"
 
 export default function SettingsPreferencesPage() {

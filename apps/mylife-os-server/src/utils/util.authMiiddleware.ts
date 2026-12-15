@@ -13,6 +13,7 @@ export interface RequireAuthParams {
     requestId: string;
     timestamp: string;
     signature: string;
+    origin: string;
     method: string;
     pathWithQuery: string;
     bodySha256: string;
@@ -70,6 +71,7 @@ export class UserAuthMiddlewareHelper {
             requestId,
             timestamp,
             signature,
+            origin,
             method,
             pathWithQuery,
             bodySha256,
@@ -118,6 +120,7 @@ export class UserAuthMiddlewareHelper {
         // 5. Proof of possession: ECDSA P-256 signature over the canonical request.
         //    Done BEFORE any user-state checks so a token holder without the key learns nothing.
         const canonicalPayload = DeviceCryptoHelper.buildCanonicalPayload({
+            origin: origin,
             method,
             pathWithQuery,
             timestamp,
@@ -170,7 +173,7 @@ export class UserAuthMiddlewareHelper {
     }
 
     public static hasRole = (allowedRoles: UserRoleDto[]) => t.middleware(async ({ ctx, next }) => {
-        const { userId, role } = ctx.userInfo || {};
+        const { userId, role, sessionId, deviceId } = ctx.userInfo || {};
 
         if (!userId) {
             throw new TRPCError({
@@ -189,7 +192,7 @@ export class UserAuthMiddlewareHelper {
         return next({
             ctx: {
                 ...ctx,
-                userInfo: { ...ctx.userInfo, userId, role },
+                userInfo: { ...ctx.userInfo, userId, role, sessionId, deviceId },
             },
         });
     });

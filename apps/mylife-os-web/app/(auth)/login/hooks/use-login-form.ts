@@ -52,14 +52,29 @@ export const useLoginForm = (language: "en" | "lo") => {
     form.clearErrors("root");
 
     try {
-      await getOrCreateDeviceKeyPair();
-      const loginProof = await signLoginProof(values.email);
+      // Step 1: Get or create device key pair for trusted device authentication
+      const deviceRecord = await getOrCreateDeviceKeyPair();
 
-      const result = await signInMutation.mutateAsync({
-        ...values,
-        ...loginProof,
-        deviceName: getBrowserDeviceName()
-      });
+      // Step 2: Attempt to get login proof only if device key pair is available
+      let loginProof;
+      if (deviceRecord && deviceRecord.keyPair?.privateKey) {
+        loginProof = await signLoginProof(values.email);
+      }
+
+      // Step 3: Build payload based on auth mode
+      // If we have device proof, include device fields; otherwise just email/password
+      const payload = loginProof
+        ? {
+          ...values,
+          ...loginProof,
+          deviceName: getBrowserDeviceName(),
+        }
+        : {
+          ...values,
+          deviceName: getBrowserDeviceName(),
+        };
+
+      const result = await signInMutation.mutateAsync(payload);
 
       if (!result.success) {
         form.setError("root", {

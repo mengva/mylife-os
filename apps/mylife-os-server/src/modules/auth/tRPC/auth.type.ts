@@ -1,46 +1,52 @@
-import { UserRoleDto } from "@/server/interfaces/interface.constants";
+import type { ServerResponseDto } from "@/server/interfaces/interface.constants";
 
-export interface DeviceContextInput {
-    userAgent: string | null;
-    deviceFingerprint: string | null;
-}
+// ---------------------------------------------------------------------------
+// Response types
+// ---------------------------------------------------------------------------
 
-export interface LoginOtpSessionData {
+// If your old auth.type.ts already had a more exact SignInResponseDto, keep that one.
+export type SignInResponseDto = ServerResponseDto;
+
+// ---------------------------------------------------------------------------
+// Redis payloads
+// ---------------------------------------------------------------------------
+
+export type SignInOtpSession = {
     userId: string;
     email: string;
     deviceFingerprint: string;
-    userAgent: string | null;
-}
+    userAgent?: string;
+    /** true when the email is not a real account. Looks identical to a real session from outside. */
+    isDecoy?: boolean;
+};
 
-export interface LoginOtpRedisRecord {
+export type SignInOtpRecord = {
     otpHash: string;
-    attempts: number;
     lastSentAt: number;
-}
+};
 
-export interface OtpChallengeResponseData {
-    requiresOtp: true;
-    expiresIn: number;
-    cooldownSeconds: number;
-}
+// ---------------------------------------------------------------------------
+// Constants
+// ---------------------------------------------------------------------------
 
-export interface ResendOtpResponseData {
-    expiresIn: number;
-    cooldownSeconds: number;
-}
+export const AUTH_CONSTANTS = {
+    // Device-verification OTP (password flow)
+    OTP_TTL_SECONDS: 300, // 5 minutes
+    OTP_MAX_ATTEMPTS: 5,
+    OTP_RESEND_COOLDOWN_SECONDS: 60,
+    OTP_CHALLENGE_COOKIE: "otp_challenge",
+    OTP_CHALLENGE_REDIS_PREFIX: "auth:otp_challenge:",
 
-export interface SignInSuccessData {
-    deviceId: string;
-}
+    // Rate limit
+    RATE_LIMIT_WINDOW_SECONDS: 900, // 15 minutes
+    RATE_LIMIT_MAX_REQUESTS: 10,
 
-export interface SignInResponseDto {
-    success: boolean;
-    message: string;
-    data: SignInSuccessData | OtpChallengeResponseData | Record<string, never>;
-}
-
-export interface AuthTokenClaims {
-    userId: string;
-    role: UserRoleDto;
-    deviceFingerprint: string;
-}
+    // Email-code sign-in flow (no password)
+    SIGN_IN_OTP_COOKIE: "reset_token_sign_in",
+    SIGN_IN_OTP_SESSION_PREFIX: "reset_email_sign_in:",
+    SIGN_IN_OTP_TTL_SECONDS: 300, // 5 minutes
+    SIGN_IN_OTP_RESEND_COOLDOWN_SECONDS: 60, // 1 minute
+    SIGN_IN_OTP_MAX_ATTEMPTS: 5,
+    /** Minimum response time for send/resend code, so real and unknown emails take the same time. */
+    SIGN_IN_OTP_MIN_RESPONSE_MS: 1200,
+} as const;

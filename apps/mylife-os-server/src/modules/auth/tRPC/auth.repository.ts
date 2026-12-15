@@ -1,0 +1,459 @@
+import crypto from "crypto";
+import { redis } from "@/server/lib/redis";
+import { prisma } from "@/server/config/config.db";
+import {
+    AUTH_CONSTANTS as C,
+    type SignInOtpRecord,
+    type SignInOtpSession,
+} from "./auth.type";
+
+// ---------------------------------------------------------------------------
+// Constants / small helpers (data layer only)
+// ---------------------------------------------------------------------------
+
+const SESSION_USER_SELECT = {
+    id: true,
+    email: true,
+    phone: true,
+    firstName: true,
+    lastName: true,
+    englishFirstName: true,
+    englishLastName: true,
+    nationality: true,
+    ethnicGroup: true,
+    religion: true,
+    role: true,
+    isActive: true,
+    createdAt: true,
+    countryName: true,
+    provinceName: true,
+    districtName: true,
+    villageName: true,
+} as const;
+
+/** Upstash may return already-parsed JSON or a string depending on the client config. */
+const parseRedisJson = <T>(raw: unknown): T | null => {
+    if (!raw) return null;
+    if (typeof raw === "string") {
+        try {
+            return JSON.parse(raw) as T;
+        } catch {
+            return null;
+        }
+    }
+    return raw as T;
+};
+
+/** Works for both `prisma` and the `tx` inside prisma.$transaction. */
+type DbClient = Pick<typeof prisma, "userDevice" | "deviceVerification">;
+
+export type TrustedDeviceParams = {
+    userId: string;
+    deviceFingerprint: string;
+    deviceName?: string | null;
+    userAgent: string;
+    ipAddress: string | null | undefined;
+    publicKey: string;
+    publicKeyAlgorithm: string;
+    now: Date;
+};
+
+export type ChallengeWithUser = NonNullable<
+    Awaited<ReturnType<typeof tRPCAuthRepository.findChallengeWithUser>>
+>;
+
+export class tRPCAuthRepository {
+
+    // =======================================================================
+    // Redis: generic
+    // =======================================================================
+
+    static hash(value: string): string {
+        return crypto.createHash("sha256").update(value, "utf8").digest("hex");
+    }
+
+    /**
+     * Atomic counter with a TTL that is only set on first increment.
+     * INCR and EXPIRE NX run in one pipeline, so a crash cannot leave a key without a TTL.
+     */
+    static async incrementWithTtl(key: string, ttlSeconds: number): Promise<number> {
+        const [count] = await redis
+            .pipeline()
+            .incr(key)
+            .expire(key, ttlSeconds, "NX")
+            .exec<[number, number]>();
+        return count;
+    }
+
+    static async deleteKey(key: string): Promise<void> {
+        await redis.del(key);
+    }
+
+    // =======================================================================
+    // Redis: OTP challenge (password flow)
+    // =======================================================================
+
+    private static otpChallengeKey(token: string): string {
+        return `${C.OTP_CHALLENGE_REDIS_PREFIX}${this.hash(token)}`;
+    }
+
+    static async getOtpChallengeId(token: string): Promise<string | null> {
+        return (await redis.get<string>(this.otpChallengeKey(token))) ?? null;
+    }
+
+    static async setOtpChallenge(token: string, challengeId: string): Promise<void> {
+        await redis.set(this.otpChallengeKey(token), challengeId, { ex: C.OTP_TTL_SECONDS });
+    }
+
+    static async deleteOtpChallenge(token: string): Promise<void> {
+        await redis.del(this.otpChallengeKey(token));
+    }
+
+    // =======================================================================
+    // Redis: email-code sign-in flow
+    // =======================================================================
+
+    private static signInSessionKey(token: string): string {
+        return `${C.SIGN_IN_OTP_SESSION_PREFIX}${this.hash(token)}`;
+    }
+
+    private static signInOtpKey(userId: string, deviceFingerprint: string): string {
+        return `sign_in_otp:${userId}:${deviceFingerprint}`;
+    }
+
+    private static signInOtpAttemptsKey(userId: string, deviceFingerprint: string): string {
+        return `${this.signInOtpKey(userId, deviceFingerprint)}:attempts`;
+    }
+
+    static async getSignInSession(token: string): Promise<SignInOtpSession | null> {
+        return parseRedisJson<SignInOtpSession>(await redis.get(this.signInSessionKey(token)));
+    }
+
+    static async setSignInSession(token: string, session: SignInOtpSession): Promise<void> {
+        await redis.set(this.signInSessionKey(token), JSON.stringify(session), {
+            ex: C.SIGN_IN_OTP_TTL_SECONDS,
+        });
+    }
+
+    static async deleteSignInSession(token: string): Promise<void> {
+        await redis.del(this.signInSessionKey(token));
+    }
+
+    static async getSignInOtp(
+        userId: string,
+        deviceFingerprint: string
+    ): Promise<SignInOtpRecord | null> {
+        return parseRedisJson<SignInOtpRecord>(
+            await redis.get(this.signInOtpKey(userId, deviceFingerprint))
+        );
+    }
+
+    static async setSignInOtp(
+        userId: string,
+        deviceFingerprint: string,
+        record: SignInOtpRecord
+    ): Promise<void> {
+        await redis.set(this.signInOtpKey(userId, deviceFingerprint), JSON.stringify(record), {
+            ex: C.SIGN_IN_OTP_TTL_SECONDS,
+        });
+    }
+
+    /** Returns how many keys were deleted. 1 means THIS call consumed the code. */
+    static async deleteSignInOtp(userId: string, deviceFingerprint: string): Promise<number> {
+        return redis.del(this.signInOtpKey(userId, deviceFingerprint));
+    }
+
+    static async incrementSignInOtpAttempts(
+        userId: string,
+        deviceFingerprint: string
+    ): Promise<number> {
+        return this.incrementWithTtl(
+            this.signInOtpAttemptsKey(userId, deviceFingerprint),
+            C.SIGN_IN_OTP_TTL_SECONDS
+        );
+    }
+
+    static async deleteSignInOtpAttempts(userId: string, deviceFingerprint: string): Promise<void> {
+        await redis.del(this.signInOtpAttemptsKey(userId, deviceFingerprint));
+    }
+
+    // =======================================================================
+    // Prisma: user
+    // =======================================================================
+
+    static async findSessionUser(userId: string) {
+        return prisma.user.findUnique({
+            where: { id: userId },
+            select: SESSION_USER_SELECT,
+        });
+    }
+
+    /** Case-insensitive, so "A@x.com" and "a@x.com" are the same account. */
+    static async findActiveUserWithCredentialsByEmail(email: string) {
+        return prisma.user.findFirst({
+            where: {
+                email: { equals: email, mode: "insensitive" },
+                isActive: true,
+                deletedAt: null,
+            },
+            include: { userCredentials: true },
+        });
+    }
+
+    static async findActiveUserByEmail(email: string) {
+        return prisma.user.findFirst({
+            where: {
+                email: { equals: email, mode: "insensitive" },
+                isActive: true,
+                deletedAt: null,
+            },
+        });
+    }
+
+    static async findActiveUserByIdAndEmail(id: string, email: string) {
+        return prisma.user.findFirst({
+            where: { id, email, isActive: true, deletedAt: null },
+        });
+    }
+
+    // =======================================================================
+    // Prisma: devices
+    // =======================================================================
+
+    static async findTrustedDevice(deviceId: string, userId: string) {
+        return prisma.userDevice.findFirst({
+            where: {
+                id: deviceId,
+                userId,
+                isTrusted: true,
+                revokedAt: null,
+                publicKey: { not: null },
+            },
+        });
+    }
+
+    static async findOwnedDevice(deviceId: string, userId: string) {
+        return prisma.userDevice.findFirst({
+            where: { id: deviceId, userId },
+        });
+    }
+
+    static async touchTrustedDevice(
+        deviceId: string,
+        data: {
+            deviceFingerprint: string;
+            userAgent: string;
+            ipAddress: string | null | undefined;
+            deviceName?: string;
+        }
+    ) {
+        return prisma.userDevice.update({
+            where: { id: deviceId },
+            data: {
+                deviceFingerprint: data.deviceFingerprint,
+                userAgent: data.userAgent,
+                ipAddress: data.ipAddress,
+                lastUsedAt: new Date(),
+                ...(data.deviceName ? { deviceName: data.deviceName } : {}),
+            },
+        });
+    }
+
+    /** Create or refresh a trusted device (same publicKey = same device). */
+    static async upsertTrustedDevice(db: DbClient, p: TrustedDeviceParams) {
+        const existingDevice = await db.userDevice.findFirst({
+            where: { userId: p.userId, publicKey: p.publicKey, revokedAt: null },
+        });
+
+        const common = {
+            deviceFingerprint: p.deviceFingerprint,
+            userAgent: p.userAgent,
+            ipAddress: p.ipAddress,
+            publicKey: p.publicKey,
+            publicKeyAlgorithm: p.publicKeyAlgorithm,
+            isTrusted: true,
+            trustedAt: p.now,
+            lastUsedAt: p.now,
+            revokedAt: null,
+        };
+
+        return existingDevice
+            ? db.userDevice.update({
+                where: { id: existingDevice.id },
+                data: { ...common, deviceName: p.deviceName ?? existingDevice.deviceName },
+            })
+            : db.userDevice.create({
+                data: { ...common, userId: p.userId, deviceName: p.deviceName ?? null },
+            });
+    }
+
+    /** Same as upsertTrustedDevice, but outside a transaction (used by email-code sign-in). */
+    static async registerTrustedDevice(p: TrustedDeviceParams) {
+        return this.upsertTrustedDevice(prisma, p);
+    }
+
+    static async revokeDeviceWithSessions(deviceId: string): Promise<void> {
+        await prisma.$transaction(async (tx) => {
+            await tx.userDevice.update({
+                where: { id: deviceId },
+                data: { isTrusted: false, revokedAt: new Date() },
+            });
+            await tx.userSession.updateMany({
+                where: { deviceId, revokedAt: null },
+                data: { revokedAt: new Date() },
+            });
+        });
+    }
+
+    // =======================================================================
+    // Prisma: sessions
+    // =======================================================================
+
+    static async revokeActiveSessionsOfDevice(userId: string, deviceId: string): Promise<void> {
+        await prisma.userSession.updateMany({
+            where: { userId, deviceId, revokedAt: null },
+            data: { revokedAt: new Date() },
+        });
+    }
+
+    // =======================================================================
+    // Prisma: device verification (OTP challenge)
+    // =======================================================================
+
+    static async createOtpChallenge(p: {
+        challengeId: string;
+        userId: string;
+        deviceFingerprint: string;
+        userAgent: string;
+        otpHash: string;
+        now: Date;
+        expiresAt: Date;
+    }): Promise<void> {
+        await prisma.$transaction(async (tx) => {
+            // Expire any prior unused challenges for this user + device
+            await tx.deviceVerification.updateMany({
+                where: {
+                    userId: p.userId,
+                    deviceFingerprint: p.deviceFingerprint,
+                    usedAt: null,
+                    expiresAt: { gt: p.now },
+                },
+                data: { expiresAt: p.now },
+            });
+
+            await tx.deviceVerification.create({
+                data: {
+                    challengeId: p.challengeId,
+                    userId: p.userId,
+                    deviceFingerprint: p.deviceFingerprint,
+                    userAgent: p.userAgent,
+                    otpHash: p.otpHash,
+                    expiresAt: p.expiresAt,
+                    attempts: 0,
+                    maxAttempts: C.OTP_MAX_ATTEMPTS,
+                    lastSentAt: p.now,
+                },
+            });
+        });
+    }
+
+    static async expireUnusedChallenge(challengeId: string): Promise<void> {
+        await prisma.deviceVerification.updateMany({
+            where: { challengeId, usedAt: null, verifiedAt: null },
+            data: { expiresAt: new Date() },
+        });
+    }
+
+    static async findChallengeWithUser(challengeId: string) {
+        return prisma.deviceVerification.findUnique({
+            where: { challengeId },
+            include: { user: true },
+        });
+    }
+
+    /** Claims one attempt atomically BEFORE the code is compared. count === 0 means "no attempt left". */
+    static async claimOtpAttempt(challenge: { id: string; maxAttempts: number }, now: Date) {
+        return prisma.deviceVerification.updateMany({
+            where: {
+                id: challenge.id,
+                usedAt: null,
+                verifiedAt: null,
+                expiresAt: { gt: now },
+                attempts: { lt: challenge.maxAttempts },
+            },
+            data: { attempts: { increment: 1 } },
+        });
+    }
+
+    /**
+     * Marks the challenge as used and trusts the device in one transaction.
+     * Returns null when the challenge was already consumed or expired in the meantime.
+     */
+    static async consumeChallengeAndTrustDevice(p: {
+        challenge: ChallengeWithUser;
+        publicKey: string;
+        publicKeyAlgorithm: string;
+        deviceName?: string;
+        userAgent: string;
+        ipAddress: string | null | undefined;
+        now: Date;
+    }) {
+        return prisma.$transaction(async (tx) => {
+            const consumed = await tx.deviceVerification.updateMany({
+                where: {
+                    id: p.challenge.id,
+                    usedAt: null,
+                    verifiedAt: null,
+                    expiresAt: { gt: new Date() },
+                    // lte, because this attempt was already counted by claimOtpAttempt
+                    attempts: { lte: p.challenge.maxAttempts },
+                    otpHash: p.challenge.otpHash,
+                },
+                data: { verifiedAt: p.now, usedAt: p.now },
+            });
+
+            if (consumed.count === 0) return null;
+
+            const device = await this.upsertTrustedDevice(tx, {
+                userId: p.challenge.userId,
+                deviceFingerprint: p.challenge.deviceFingerprint,
+                deviceName: p.deviceName,
+                userAgent: p.userAgent,
+                ipAddress: p.ipAddress,
+                publicKey: p.publicKey,
+                publicKeyAlgorithm: p.publicKeyAlgorithm,
+                now: p.now,
+            });
+
+            return { user: p.challenge.user, device };
+        });
+    }
+
+    /** Replaces the OTP of a challenge for "resend". count === 0 means the cooldown is still running. */
+    static async refreshChallengeOtp(p: {
+        challengeRowId: string;
+        otpHash: string;
+        expiresAt: Date;
+        userAgent: string;
+        now: Date;
+    }) {
+        return prisma.deviceVerification.updateMany({
+            where: {
+                id: p.challengeRowId,
+                usedAt: null,
+                verifiedAt: null,
+                expiresAt: { gt: p.now },
+                lastSentAt: {
+                    lte: new Date(p.now.getTime() - C.OTP_RESEND_COOLDOWN_SECONDS * 1000),
+                },
+            },
+            data: {
+                otpHash: p.otpHash,
+                expiresAt: p.expiresAt,
+                attempts: 0,
+                lastSentAt: p.now,
+                userAgent: p.userAgent,
+            },
+        });
+    }
+}

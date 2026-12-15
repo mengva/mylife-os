@@ -15,7 +15,7 @@ import type { Locale } from "../../locale/locale.type";
 export const PASSWORD_MIN_LENGTH = 6;
 export const PASSWORD_MAX_LENGTH = 128;
 
-const normalizeLaoMobile = (val: string): string => {
+export const normalizeLaoMobile = (val: string): string => {
     const cleaned = val.replace(/[\s\-\(\)]/g, "");
 
     if (/^\+85620\d{8}$/.test(cleaned)) {
@@ -41,7 +41,7 @@ const normalizeLaoMobile = (val: string): string => {
     return cleaned;
 };
 
-const buildCommonValidation = (locale: Locale) => {
+export const buildCommonValidation = (locale: Locale) => {
     const msg = (key: ValidationMessageKey, params?: Record<string, string | number>) =>
         getValidationMessage(locale, key, params);
     const lbl = (key: ValidationLabelKey) => getValidationLabel(locale, key);

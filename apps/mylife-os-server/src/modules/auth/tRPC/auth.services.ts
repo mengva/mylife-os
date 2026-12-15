@@ -1,16 +1,8 @@
 import crypto from "crypto";
 import { TRPCError } from "@trpc/server";
 import { MyContext } from "@/server/server/trpc/trpc.context";
-import { redis } from "@/server/lib/redis";
 import { MailServices } from "@/server/lib/mail";
-import { ServerResponseDto, UserRoleDto } from "@/server/interfaces/interface.constants";
-import {
-    ZodValidationRevokeDeviceInput,
-    ZodValidationSendOTPToEmail,
-    ZodValidationSignIn,
-    ZodValidationSignInOTP,
-    ZodValidationVerifyOtpInput,
-} from "@/server/packages/schema/auth/auth.schema";
+import { ServerResponseDto } from "@/server/interfaces/interface.constants";
 import { BcryptHelper } from "@/server/utils/util.bcrypt";
 import { AUTH_TOKEN_NAME } from "@/server/utils/util.variable";
 import { CookieHelper } from "@/server/utils/util.cookie";
@@ -19,266 +11,253 @@ import { DeviceCryptoHelper, PUBLIC_KEY_ALGORITHM } from "@/server/utils/util.de
 import { HandlerSuccess } from "@/server/utils/util.handleSuccess";
 import { tRPCErrorServices } from "@/server/utils/util.handleTRPCError";
 import { EmailHelper, MailOptionsDto } from "@/server/utils/util.email";
-import { prisma } from "@/server/config/config.db";
 import { OtpHelper } from "@/server/utils/util.otp";
 import {
     getAuthErrorMessage,
     getAuthSuccessMessage,
 } from "@/server/locales/auth/locale.auth.login";
-import type { SignInResponseDto } from "./auth.type";
 import { env } from "@/server/config/config.env";
+import { tRPCAuthRepository as repo } from "./auth.repository";
+import {
+    AUTH_CONSTANTS as C,
+    type SignInOtpRecord,
+    type SignInOtpSession,
+    type SignInResponseDto,
+} from "./auth.type";
+import {
+    ZodValidationRevokeDeviceInput,
+    ZodValidationSendOTPToEmail,
+    ZodValidationSignIn,
+    ZodValidationSignInOTP,
+    ZodValidationVerifyOtpInput,
+} from "@/server/packages/schema/auth/auth.validate";
 
-const OTP_TTL_SECONDS = 300; // 5 minutes
-const OTP_MAX_ATTEMPTS = 5;
-const OTP_RESEND_COOLDOWN_SECONDS = 60;
-const OTP_CHALLENGE_COOKIE = "otp_challenge";
-const OTP_CHALLENGE_REDIS_PREFIX = "auth:otp_challenge:";
-const RATE_LIMIT_WINDOW_SECONDS = 900; // 15 minutes
-const RATE_LIMIT_MAX_REQUESTS = 10;
+// ---------------------------------------------------------------------------
+// Small helpers
+// ---------------------------------------------------------------------------
 
-const SIGN_IN_OTP_TTL_SECONDS = 300; // 5 minutes
-const SIGN_IN_OTP_RESEND_COOLDOWN_SECONDS = 60; // 1 minute
-const SIGN_IN_OTP_MAX_ATTEMPTS = 5;
+const isPro = env("NODE_ENV") === "production";
 
-const isPro = env("NODE_ENV") === 'production';
+const normalizeEmail = (email: string): string => email.trim().toLowerCase();
 
-const SESSION_USER_SELECT = {
-    id: true,
-    email: true,
-    phone: true,
-    firstName: true,
-    lastName: true,
-    englishFirstName: true,
-    englishLastName: true,
-    nationality: true,
-    ethnicGroup: true,
-    religion: true,
-    role: true,
-    isActive: true,
-    createdAt: true,
-    countryName: true,
-    provinceName: true,
-    districtName: true,
-    villageName: true,
-} as const;
+/**
+ * A bcrypt hash of a random value. Compared against when the account does not
+ * exist, so "unknown email" and "wrong password" take the same time.
+ */
+let dummyHashPromise: Promise<string> | null = null;
+const getDummyHash = (): Promise<string> => {
+    if (!dummyHashPromise) {
+        dummyHashPromise = BcryptHelper.bcryptHash(crypto.randomBytes(16).toString("hex"));
+    }
+    return dummyHashPromise;
+};
 
 export class tRPCAuthServices {
 
-    public static session = async (ctx: MyContext) => {
-        try {
-            const userId = ctx.userInfo?.userId;
+    // -----------------------------------------------------------------------
+    // Shared helpers
+    // -----------------------------------------------------------------------
 
-            if (!userId) {
-                throw new TRPCError({
-                    code: "UNAUTHORIZED",
-                    message: getAuthErrorMessage(ctx.locale, 'unauthorizedSession'),
-                });
-            }
-
-            const user = await prisma.user.findUnique({
-                where: { id: userId },
-                select: SESSION_USER_SELECT,
-            });
-
-            if (!user || !user.isActive) {
-                throw new TRPCError({
-                    code: "UNAUTHORIZED",
-                    message: getAuthErrorMessage(ctx.locale, 'userNotFoundOrInactive'),
-                });
-            }
-
-            return HandlerSuccess.success(getAuthSuccessMessage(ctx.locale, 'session'), user);
-        } catch (error) {
-            if (error instanceof TRPCError) {
-                throw error;
-            }
-            throw tRPCErrorServices.tRPCError(error as Error | any);
+    private static rethrow(error: unknown): never {
+        if (error instanceof TRPCError) {
+            throw error;
         }
-    };
+        throw tRPCErrorServices.tRPCError(error as Error | any);
+    }
+
+    /** httpOnly + lax + secure(prod). Every auth-related cookie goes through here. */
+    private static setAuthCookie(ctx: MyContext, name: string, value: string, maxAge: number): void {
+        ctx.setCookie(name, value, {
+            ...CookieHelper.option,
+            httpOnly: true,
+            maxAge,
+            secure: isPro,
+            sameSite: "lax" as const,
+        });
+    }
+
+    private static clearAuthCookie(ctx: MyContext, name: string): void {
+        this.setAuthCookie(ctx, name, "", 0);
+    }
 
     private static async enforceRateLimit(
         key: string,
-        maxRequests = RATE_LIMIT_MAX_REQUESTS,
+        maxRequests: number = C.RATE_LIMIT_MAX_REQUESTS,
         ctx?: MyContext
     ): Promise<void> {
-        const redisKey = `rl:auth:${key}`;
-        const count = await redis.incr(redisKey);
-        if (count === 1) {
-            await redis.expire(redisKey, RATE_LIMIT_WINDOW_SECONDS);
-        }
+        const count = await repo.incrementWithTtl(`rl:auth:${key}`, C.RATE_LIMIT_WINDOW_SECONDS);
         if (count > maxRequests) {
             throw new TRPCError({
                 code: "TOO_MANY_REQUESTS",
-                message: getAuthErrorMessage(ctx?.locale, 'accountLocked'),
+                message: getAuthErrorMessage(ctx?.locale, "accountLocked"),
             });
         }
     }
 
-    private static otpChallengeRedisKey(token: string): string {
-        const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
-        return `${OTP_CHALLENGE_REDIS_PREFIX}${tokenHash}`;
+    private static async resetRateLimit(key: string): Promise<void> {
+        await repo.deleteKey(`rl:auth:${key}`);
+    }
+
+    /** Waits until at least SIGN_IN_OTP_MIN_RESPONSE_MS passed since startedAt. */
+    private static async padResponseTime(startedAt: number): Promise<void> {
+        const remaining = C.SIGN_IN_OTP_MIN_RESPONSE_MS - (Date.now() - startedAt);
+        if (remaining > 0) {
+            await new Promise<void>((resolve) => setTimeout(resolve, remaining));
+        }
     }
 
     private static async getOtpChallengeSession(ctx: MyContext) {
-        const token = ctx.getCookie(OTP_CHALLENGE_COOKIE);
-        if (!token) {
+        const token = ctx.getCookie(C.OTP_CHALLENGE_COOKIE);
+        const challengeId = token ? await repo.getOtpChallengeId(token) : null;
+
+        if (!token || !challengeId) {
             throw new TRPCError({
                 code: "UNAUTHORIZED",
-                message: getAuthErrorMessage(ctx.locale, 'otpChallengeInvalid'),
+                message: getAuthErrorMessage(ctx.locale, "otpChallengeInvalid"),
             });
         }
 
-        const redisKey = this.otpChallengeRedisKey(token);
-        const challengeId = await redis.get<string>(redisKey);
-        if (!challengeId) {
-            throw new TRPCError({
-                code: "UNAUTHORIZED",
-                message: getAuthErrorMessage(ctx.locale, 'otpChallengeInvalid'),
-            });
-        }
-
-        return { challengeId, redisKey, token };
+        return { challengeId, token };
     }
 
     private static async invalidateOtpChallenge(
         challengeId: string,
-        redisKey: string,
+        token: string,
         ctx: MyContext
     ): Promise<void> {
         try {
-            await prisma.deviceVerification.updateMany({
-                where: {
-                    challengeId,
-                    usedAt: null,
-                    verifiedAt: null,
-                },
-                data: {
-                    expiresAt: new Date(),
-                },
-            });
-            await redis.del(redisKey);
+            await repo.expireUnusedChallenge(challengeId);
+            await repo.deleteOtpChallenge(token);
         } finally {
-            ctx.setCookie(OTP_CHALLENGE_COOKIE, "", {
-                ...CookieHelper.option,
-                maxAge: 0,
-                secure: isPro,
-                sameSite: 'strict' as const,
-            });
+            this.clearAuthCookie(ctx, C.OTP_CHALLENGE_COOKIE);
         }
     }
 
-    private static async sendOtpEmail(email: string, otpCode: string, ctx: MyContext): Promise<void> {
+    private static async sendOtpEmail(
+        email: string,
+        otpCode: string,
+        locale?: MyContext["locale"]
+    ): Promise<void> {
         const emailOption = MailServices.sendResetCodeEmailSignIn(email, otpCode) as MailOptionsDto;
         if (!emailOption) {
             throw new TRPCError({
                 code: "INTERNAL_SERVER_ERROR",
-                message: getAuthErrorMessage(ctx.locale, 'serverError'),
+                message: getAuthErrorMessage(locale, "serverError"),
             });
         }
         const transporter = EmailHelper.transporter();
         await transporter.sendMail(emailOption);
     }
 
+    /**
+     * Creates a new session for this user on THIS device and sets the cookie.
+     * Only older sessions of the same device are revoked, so signing in on a phone
+     * does not log the laptop out.
+     */
     private static async issueAuthSession(
         ctx: MyContext,
         userId: string,
         deviceId: string
     ): Promise<void> {
-        // Revoke all other active sessions for this user before issuing a new one.
-        // This prevents a copied/old token from remaining valid after a new login.
-        await prisma.userSession.updateMany({
-            where: {
-                userId,
-                revokedAt: null,
-            },
-            data: {
-                revokedAt: new Date(),
-            },
-        });
+        await repo.revokeActiveSessionsOfDevice(userId, deviceId);
 
         const { rawToken } = await SessionHelper.createSession({
             userId,
             deviceId,
             ttlSeconds: SESSION_TTL_SECONDS,
         });
-        ctx.setCookie(AUTH_TOKEN_NAME, rawToken, {
-            ...CookieHelper.option,
-            maxAge: SESSION_TTL_SECONDS,
-            secure: isPro,
-            sameSite: 'strict' as const,
-        });
+
+        this.setAuthCookie(ctx, AUTH_TOKEN_NAME, rawToken, SESSION_TTL_SECONDS);
     }
 
-    public static async signIn(ctx: MyContext): Promise<SignInResponseDto> {
+    // -----------------------------------------------------------------------
+    // Session
+    // -----------------------------------------------------------------------
+
+    public static async session(ctx: MyContext): Promise<ServerResponseDto> {
         try {
-            const info = ctx.bodyInfo as ZodValidationSignIn;
+            const userId = ctx.userInfo?.userId;
+
+            if (!userId) {
+                throw new TRPCError({
+                    code: "UNAUTHORIZED",
+                    message: getAuthErrorMessage(ctx.locale, "unauthorizedSession"),
+                });
+            }
+
+            const user = await repo.findSessionUser(userId);
+
+            if (!user || !user.isActive) {
+                throw new TRPCError({
+                    code: "UNAUTHORIZED",
+                    message: getAuthErrorMessage(ctx.locale, "userNotFoundOrInactive"),
+                });
+            }
+
+            return HandlerSuccess.success(getAuthSuccessMessage(ctx.locale, "session"), user);
+        } catch (error) {
+            return this.rethrow(error);
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // Password sign-in (+ trusted device or email OTP)
+    // -----------------------------------------------------------------------
+
+    public static async signIn(ctx: MyContext, info: ZodValidationSignIn): Promise<SignInResponseDto> {
+        try {
             const userAgent = ctx.userAgent || null;
             const deviceFingerprint = ctx.deviceFingerprint || null;
+            // Already validated against the allowlist in the context ("" when not trusted)
+            const loginOrigin = ctx.corsOrigin;
 
             if (!userAgent || !deviceFingerprint) {
                 throw new TRPCError({
                     code: "BAD_REQUEST",
-                    message: getAuthErrorMessage(ctx.locale, 'deviceInfoRequired'),
+                    message: getAuthErrorMessage(ctx.locale, "deviceInfoRequired"),
                 });
             }
 
-            // 1. Find active user by email
-            const userInfo = await prisma.user.findFirst({
-                where: {
-                    email: info.email,
-                    isActive: true,
-                    deletedAt: null,
-                },
-                include: {
-                    userCredentials: true,
-                },
-            });
+            // Key on the email (not on the client-supplied fingerprint) and do it BEFORE the lookup.
+            const normalizedEmail = normalizeEmail(info.email);
+            const emailRateKey = `signin:email:${repo.hash(normalizedEmail)}`;
+            await this.enforceRateLimit(emailRateKey, C.RATE_LIMIT_MAX_REQUESTS, ctx);
 
-            if (!userInfo) {
-                throw new TRPCError({
-                    code: "UNAUTHORIZED",
-                    message: getAuthErrorMessage(ctx.locale, 'invalidCredentials'),
-                });
-            }
+            // 1. Find active user by email (case-insensitive)
+            const userInfo = await repo.findActiveUserWithCredentialsByEmail(normalizedEmail);
 
-            // Rate limit per device fingerprint AND per user to prevent brute force
-            // Attackers can't bypass by changing fingerprints since userId is also tracked
-            await this.enforceRateLimit(`signin:${userInfo.id}:${deviceFingerprint}`, undefined, ctx);
-
-            // 2. Verify password
-            const passwordHash = userInfo.userCredentials?.password ?? "";
+            // 2. Verify password. Always run bcrypt (dummy hash if no account) so response time
+            //    does not reveal whether the email exists.
+            const passwordHash = userInfo?.userCredentials?.password || (await getDummyHash());
             const isMatch = await BcryptHelper.bcryptCompare(info.password, passwordHash);
 
-            if (!isMatch) {
+            if (!userInfo || !isMatch) {
                 throw new TRPCError({
                     code: "UNAUTHORIZED",
-                    message: getAuthErrorMessage(ctx.locale, 'invalidCredentials'),
+                    message: getAuthErrorMessage(ctx.locale, "invalidCredentials"),
                 });
             }
 
-            // 3. Check Trusted Device with Proof-of-Possession (Private Key Signature)
+            await this.resetRateLimit(emailRateKey);
+
+            // 3. Trusted device with proof-of-possession (private key signature).
+            //    The fingerprint is NOT required to match here: the signature is the proof.
             if (
                 info.deviceId &&
                 info.clientTimestamp &&
                 info.clientNonce &&
-                info.deviceSignature
+                info.deviceSignature &&
+                loginOrigin
             ) {
-                const device = await prisma.userDevice.findFirst({
-                    where: {
-                        id: info.deviceId,
-                        userId: userInfo.id,
-                        isTrusted: true,
-                        revokedAt: null,
-                        publicKey: { not: null },
-                    },
-                });
+                const device = await repo.findTrustedDevice(info.deviceId, userInfo.id);
 
                 if (
-                    device &&
-                    device.publicKey &&
+                    device?.publicKey &&
                     DeviceCryptoHelper.isValidTimestamp(info.clientTimestamp)
                 ) {
+                    // Must be byte-identical to the frontend signLoginProof() payload.
                     const loginPayload = DeviceCryptoHelper.buildLoginProofPayload({
+                        origin: loginOrigin,
                         email: userInfo.email,
                         deviceId: device.id,
                         timestamp: info.clientTimestamp,
@@ -291,105 +270,73 @@ export class tRPCAuthServices {
                         signatureBase64: info.deviceSignature,
                     });
 
+                    // Consume the nonce only after a valid signature; it works once.
                     const isFreshProof = isSignatureValid
-                        ? await DeviceCryptoHelper.checkAndRecordReplay(
-                            device.id,
-                            `login:${info.clientNonce}`
-                        )
+                        ? await DeviceCryptoHelper.checkAndRecordLoginNonce(device.id, info.clientNonce)
                         : false;
 
                     if (isSignatureValid && isFreshProof) {
-                        await prisma.userDevice.update({
-                            where: { id: device.id },
-                            data: {
-                                userAgent,
-                                ipAddress: ctx.ip,
-                                deviceFingerprint,
-                                ...(info.deviceName ? { deviceName: info.deviceName } : {}),
-                                lastUsedAt: new Date(),
-                            },
+                        // Keep the stored fingerprint fresh so drift never matters.
+                        await repo.touchTrustedDevice(device.id, {
+                            deviceFingerprint,
+                            userAgent,
+                            ipAddress: ctx.ip,
+                            deviceName: info.deviceName,
                         });
 
                         await this.issueAuthSession(ctx, userInfo.id, device.id);
 
-                        return HandlerSuccess.success(getAuthSuccessMessage(ctx.locale, 'signIn'), {
-                            deviceId: device.id,
-                        });
+                        return HandlerSuccess.success(
+                            getAuthSuccessMessage(ctx.locale, "signIn"),
+                            { deviceId: device.id }
+                        );
                     }
                 }
             }
 
-            // Scenario B: New, untrusted, or revoked device -> require Email OTP
-            await this.enforceRateLimit(`otp_send:${userInfo.id}:${deviceFingerprint}`, 6, ctx);
+            // Scenario B: new, untrusted, or revoked device -> require email OTP.
+            await this.enforceRateLimit(`otp_send:${userInfo.id}`, 6, ctx);
 
             const plainOtp = OtpHelper.generateSecureOtp();
             const otpHash = await BcryptHelper.bcryptHash(plainOtp);
             const challengeId = crypto.randomUUID();
             const challengeToken = crypto.randomBytes(32).toString("hex");
-            const challengeRedisKey = this.otpChallengeRedisKey(challengeToken);
             const now = new Date();
-            const expiresAt = new Date(now.getTime() + OTP_TTL_SECONDS * 1000);
+            const expiresAt = new Date(now.getTime() + C.OTP_TTL_SECONDS * 1000);
 
-            await prisma.$transaction(async (tx) => {
-                // Expire any prior unused challenges for this user + device
-                await tx.deviceVerification.updateMany({
-                    where: {
-                        userId: userInfo.id,
-                        deviceFingerprint,
-                        usedAt: null,
-                        expiresAt: { gt: now },
-                    },
-                    data: {
-                        expiresAt: now,
-                    },
-                });
-
-                await tx.deviceVerification.create({
-                    data: {
-                        challengeId,
-                        userId: userInfo.id,
-                        deviceFingerprint,
-                        userAgent,
-                        otpHash,
-                        expiresAt,
-                        attempts: 0,
-                        maxAttempts: OTP_MAX_ATTEMPTS,
-                        lastSentAt: now,
-                    },
-                });
+            await repo.createOtpChallenge({
+                challengeId,
+                userId: userInfo.id,
+                deviceFingerprint,
+                userAgent,
+                otpHash,
+                now,
+                expiresAt,
             });
 
             try {
-                await redis.set(
-                    challengeRedisKey,
-                    challengeId,
-                    { ex: OTP_TTL_SECONDS }
-                );
-                await this.sendOtpEmail(userInfo.email, plainOtp, ctx);
+                await repo.setOtpChallenge(challengeToken, challengeId);
+                await this.sendOtpEmail(userInfo.email, plainOtp, ctx.locale);
             } catch (error) {
-                await this.invalidateOtpChallenge(challengeId, challengeRedisKey, ctx);
+                await this.invalidateOtpChallenge(challengeId, challengeToken, ctx);
                 throw error;
             }
 
-            ctx.setCookie(OTP_CHALLENGE_COOKIE, challengeToken, {
-                ...CookieHelper.option,
-                maxAge: OTP_TTL_SECONDS,
-                secure: isPro,
-                sameSite: 'strict' as const,
-            });
+            this.setAuthCookie(ctx, C.OTP_CHALLENGE_COOKIE, challengeToken, C.OTP_TTL_SECONDS);
 
-            return HandlerSuccess.success(getAuthSuccessMessage(ctx.locale, 'otpRequired'), {
+            return HandlerSuccess.success(getAuthSuccessMessage(ctx.locale, "otpRequired"), {
                 requiresOtp: true,
-                expiresIn: OTP_TTL_SECONDS,
-                cooldownSeconds: OTP_RESEND_COOLDOWN_SECONDS,
+                expiresIn: C.OTP_TTL_SECONDS,
+                cooldownSeconds: C.OTP_RESEND_COOLDOWN_SECONDS,
             });
         } catch (error) {
-            if (error instanceof TRPCError) {
-                throw error;
-            }
-            throw tRPCErrorServices.tRPCError(error as Error | any);
+            return this.rethrow(error);
         }
     }
+
+    // -----------------------------------------------------------------------
+    // Sign out
+    // -----------------------------------------------------------------------
 
     public static async signOut(ctx: MyContext): Promise<ServerResponseDto> {
         try {
@@ -398,39 +345,32 @@ export class tRPCAuthServices {
                 await SessionHelper.revokeSessionByToken(rawToken);
             }
 
-            // Clear the auth cookie using the same options used when setting it
-            if (typeof ctx.deleteCookie === "function") {
-                ctx.deleteCookie(AUTH_TOKEN_NAME);
-            }
-            ctx.setCookie(AUTH_TOKEN_NAME, "", {
-                ...CookieHelper.option,
-                maxAge: 0,
-                secure: isPro,
-                sameSite: 'strict' as const,
-            });
+            this.clearAuthCookie(ctx, AUTH_TOKEN_NAME);
 
-            // Clear user info from context if present
-            if (ctx.userInfo) {
-                ctx.userInfo = {
-                    userId: "",
-                    role: "" as UserRoleDto,
-                    sessionId: "",
-                    deviceId: ""
-                };
-            }
+            // Reset user info on this request context
+            ctx.userInfo = {
+                userId: "",
+                role: "" as typeof ctx.userInfo.role,
+                sessionId: "",
+                deviceId: "",
+            };
 
-            return HandlerSuccess.success(getAuthSuccessMessage(ctx.locale, 'signOut'));
+            return HandlerSuccess.success(getAuthSuccessMessage(ctx.locale, "signOut"));
         } catch (error) {
-            if (error instanceof TRPCError) {
-                throw error;
-            }
-            throw tRPCErrorServices.tRPCError(error as Error | any);
+            return this.rethrow(error);
         }
     }
 
-    public static async verifyOtp(ctx: MyContext): Promise<ServerResponseDto> {
+    // -----------------------------------------------------------------------
+    // Device verification (OTP) for the password flow
+    // -----------------------------------------------------------------------
+
+    public static async verifyOtp(
+        ctx: MyContext,
+        input: ZodValidationVerifyOtpInput
+    ): Promise<ServerResponseDto> {
         try {
-            const { otp, publicKey, publicKeyAlgorithm, deviceName } = ctx.bodyInfo as ZodValidationVerifyOtpInput;
+            const { otp, publicKey, deviceName } = input;
             const userAgent = ctx.userAgent || null;
             const deviceFingerprint = ctx.deviceFingerprint || null;
             const challengeSession = await this.getOtpChallengeSession(ctx);
@@ -438,7 +378,7 @@ export class tRPCAuthServices {
             if (!userAgent || !deviceFingerprint) {
                 throw new TRPCError({
                     code: "BAD_REQUEST",
-                    message: getAuthErrorMessage(ctx.locale, 'deviceInfoRequired'),
+                    message: getAuthErrorMessage(ctx.locale, "deviceInfoRequired"),
                 });
             }
 
@@ -446,179 +386,106 @@ export class tRPCAuthServices {
             if (!isValidPublicKey) {
                 throw new TRPCError({
                     code: "BAD_REQUEST",
-                    message: getAuthErrorMessage(ctx.locale, 'deviceInfoRequired'),
+                    message: getAuthErrorMessage(ctx.locale, "deviceInfoRequired"),
                 });
             }
 
-            const { challengeId } = challengeSession;
+            const { challengeId, token } = challengeSession;
             await this.enforceRateLimit(`otp_verify:${challengeId}`, 10, ctx);
 
-            const challenge = await prisma.deviceVerification.findUnique({
-                where: { challengeId },
-                include: {
-                    user: true,
-                },
-            });
+            const challenge = await repo.findChallengeWithUser(challengeId);
 
             if (!challenge) {
                 throw new TRPCError({
                     code: "BAD_REQUEST",
-                    message: getAuthErrorMessage(ctx.locale, 'otpChallengeInvalid'),
+                    message: getAuthErrorMessage(ctx.locale, "otpChallengeInvalid"),
                 });
             }
 
             if (challenge.deviceFingerprint !== deviceFingerprint) {
                 throw new TRPCError({
                     code: "UNAUTHORIZED",
-                    message: getAuthErrorMessage(ctx.locale, 'deviceMismatchChallenge'),
+                    message: getAuthErrorMessage(ctx.locale, "deviceMismatchChallenge"),
                 });
             }
 
             if (!challenge.user || !challenge.user.isActive || challenge.user.deletedAt) {
                 throw new TRPCError({
                     code: "UNAUTHORIZED",
-                    message: getAuthErrorMessage(ctx.locale, 'accountUnavailable'),
+                    message: getAuthErrorMessage(ctx.locale, "accountUnavailable"),
                 });
             }
 
             const now = new Date();
             if (challenge.usedAt !== null || challenge.verifiedAt !== null) {
-                await redis.del(challengeSession.redisKey);
+                await repo.deleteOtpChallenge(token);
                 throw new TRPCError({
                     code: "BAD_REQUEST",
-                    message: getAuthErrorMessage(ctx.locale, 'otpAlreadyUsed'),
+                    message: getAuthErrorMessage(ctx.locale, "otpAlreadyUsed"),
                 });
             }
 
             if (challenge.expiresAt <= now) {
                 throw new TRPCError({
                     code: "BAD_REQUEST",
-                    message: getAuthErrorMessage(ctx.locale, 'otpExpired'),
+                    message: getAuthErrorMessage(ctx.locale, "otpExpired"),
                 });
             }
 
             if (challenge.attempts >= challenge.maxAttempts) {
                 throw new TRPCError({
                     code: "TOO_MANY_REQUESTS",
-                    message: getAuthErrorMessage(ctx.locale, 'accountLocked'),
+                    message: getAuthErrorMessage(ctx.locale, "accountLocked"),
+                });
+            }
+
+            // Claim an attempt atomically BEFORE comparing, so parallel requests cannot all
+            // pass the attempts check at once.
+            const claimedAttempt = await repo.claimOtpAttempt(challenge, now);
+            if (claimedAttempt.count === 0) {
+                throw new TRPCError({
+                    code: "TOO_MANY_REQUESTS",
+                    message: getAuthErrorMessage(ctx.locale, "accountLocked"),
                 });
             }
 
             const isValidOtp = await BcryptHelper.bcryptCompare(otp, challenge.otpHash);
-
             if (!isValidOtp) {
-                const attemptUpdate = await prisma.deviceVerification.updateMany({
-                    where: {
-                        id: challenge.id,
-                        otpHash: challenge.otpHash,
-                        usedAt: null,
-                        verifiedAt: null,
-                        expiresAt: { gt: now },
-                        attempts: { lt: challenge.maxAttempts },
-                    },
-                    data: {
-                        attempts: { increment: 1 },
-                    },
-                });
-
-                if (attemptUpdate.count === 0) {
-                    throw new TRPCError({
-                        code: "CONFLICT",
-                        message: getAuthErrorMessage(ctx.locale, 'challengeNoLongerValid'),
-                    });
-                }
-
                 throw new TRPCError({
                     code: "UNAUTHORIZED",
-                    message: getAuthErrorMessage(ctx.locale, 'invalidCredentials'),
+                    message: getAuthErrorMessage(ctx.locale, "invalidCredentials"),
                 });
             }
 
-            // Atomic consumption + trust device update
-            const result = await prisma.$transaction(async (tx) => {
-                const consumed = await tx.deviceVerification.updateMany({
-                    where: {
-                        id: challenge.id,
-                        usedAt: null,
-                        verifiedAt: null,
-                        expiresAt: { gt: new Date() },
-                        attempts: { lt: challenge.maxAttempts },
-                        otpHash: challenge.otpHash,
-                    },
-                    data: {
-                        verifiedAt: now,
-                        usedAt: now,
-                    },
-                });
-
-                if (consumed.count === 0) {
-                    throw new TRPCError({
-                        code: "CONFLICT",
-                        message: getAuthErrorMessage(ctx.locale, 'challengeNoLongerValid'),
-                    });
-                }
-
-                const existingDevice = await tx.userDevice.findFirst({
-                    where: {
-                        userId: challenge.userId,
-                        publicKey,
-                        revokedAt: null,
-                    },
-                });
-
-                const device = existingDevice
-                    ? await tx.userDevice.update({
-                        where: { id: existingDevice.id },
-                        data: {
-                            deviceFingerprint: challenge.deviceFingerprint,
-                            deviceName: deviceName ?? existingDevice.deviceName,
-                            userAgent,
-                            ipAddress: ctx.ip,
-                            publicKey,
-                            publicKeyAlgorithm: publicKeyAlgorithm || PUBLIC_KEY_ALGORITHM,
-                            isTrusted: true,
-                            trustedAt: now,
-                            lastUsedAt: now,
-                            revokedAt: null,
-                        },
-                    })
-                    : await tx.userDevice.create({
-                        data: {
-                            userId: challenge.userId,
-                            deviceFingerprint: challenge.deviceFingerprint,
-                            deviceName: deviceName ?? null,
-                            userAgent,
-                            ipAddress: ctx.ip,
-                            publicKey,
-                            publicKeyAlgorithm: publicKeyAlgorithm || PUBLIC_KEY_ALGORITHM,
-                            isTrusted: true,
-                            trustedAt: now,
-                            lastUsedAt: now,
-                            revokedAt: null,
-                        },
-                    });
-
-                return { user: challenge.user, device };
+            // Atomic consumption + trust device update.
+            // The algorithm is fixed server-side; never trust a client-supplied value.
+            const result = await repo.consumeChallengeAndTrustDevice({
+                challenge,
+                publicKey,
+                publicKeyAlgorithm: PUBLIC_KEY_ALGORITHM,
+                deviceName,
+                userAgent,
+                ipAddress: ctx.ip,
+                now,
             });
 
-            ctx.setCookie(OTP_CHALLENGE_COOKIE, "", {
-                ...CookieHelper.option,
-                maxAge: 0,
-                secure: isPro,
-                sameSite: 'strict' as const,
-            });
-            await redis.del(challengeSession.redisKey);
+            if (!result) {
+                throw new TRPCError({
+                    code: "CONFLICT",
+                    message: getAuthErrorMessage(ctx.locale, "challengeNoLongerValid"),
+                });
+            }
+
+            this.clearAuthCookie(ctx, C.OTP_CHALLENGE_COOKIE);
+            await repo.deleteOtpChallenge(token);
 
             await this.issueAuthSession(ctx, result.user.id, result.device.id);
 
-            return HandlerSuccess.success(getAuthSuccessMessage(ctx.locale, 'deviceVerifiedSignIn'), {
+            return HandlerSuccess.success(getAuthSuccessMessage(ctx.locale, "deviceVerifiedSignIn"), {
                 deviceId: result.device.id,
             });
         } catch (error) {
-            if (error instanceof TRPCError) {
-                throw error;
-            }
-            throw tRPCErrorServices.tRPCError(error as Error | any);
+            return this.rethrow(error);
         }
     }
 
@@ -631,633 +498,456 @@ export class tRPCAuthServices {
             if (!userAgent || !deviceFingerprint) {
                 throw new TRPCError({
                     code: "BAD_REQUEST",
-                    message: getAuthErrorMessage(ctx.locale, 'deviceInfoRequired'),
+                    message: getAuthErrorMessage(ctx.locale, "deviceInfoRequired"),
                 });
             }
 
-            const { challengeId } = challengeSession;
+            const { challengeId, token } = challengeSession;
             await this.enforceRateLimit(`otp_resend:${challengeId}`, 6, ctx);
 
-            const challenge = await prisma.deviceVerification.findUnique({
-                where: { challengeId },
-                include: {
-                    user: true,
-                },
-            });
+            const challenge = await repo.findChallengeWithUser(challengeId);
 
             if (!challenge || challenge.deviceFingerprint !== deviceFingerprint) {
                 throw new TRPCError({
                     code: "BAD_REQUEST",
-                    message: getAuthErrorMessage(ctx.locale, 'otpChallengeInvalidShort'),
+                    message: getAuthErrorMessage(ctx.locale, "otpChallengeInvalidShort"),
                 });
             }
 
             if (!challenge.user || !challenge.user.isActive || challenge.user.deletedAt) {
                 throw new TRPCError({
                     code: "UNAUTHORIZED",
-                    message: getAuthErrorMessage(ctx.locale, 'accountUnavailable'),
+                    message: getAuthErrorMessage(ctx.locale, "accountUnavailable"),
                 });
             }
 
             if (challenge.usedAt !== null || challenge.verifiedAt !== null) {
                 throw new TRPCError({
                     code: "BAD_REQUEST",
-                    message: getAuthErrorMessage(ctx.locale, 'challengeAlreadyCompleted'),
+                    message: getAuthErrorMessage(ctx.locale, "challengeAlreadyCompleted"),
                 });
             }
 
             const now = new Date();
             if (challenge.expiresAt <= now) {
-                await redis.del(challengeSession.redisKey);
+                await repo.deleteOtpChallenge(token);
                 throw new TRPCError({
                     code: "BAD_REQUEST",
-                    message: getAuthErrorMessage(ctx.locale, 'otpExpired'),
+                    message: getAuthErrorMessage(ctx.locale, "otpExpired"),
                 });
             }
 
             const elapsedSeconds = Math.floor((now.getTime() - challenge.lastSentAt.getTime()) / 1000);
-            if (elapsedSeconds < OTP_RESEND_COOLDOWN_SECONDS) {
-                const retryAfter = OTP_RESEND_COOLDOWN_SECONDS - elapsedSeconds;
+            if (elapsedSeconds < C.OTP_RESEND_COOLDOWN_SECONDS) {
+                const retryAfter = C.OTP_RESEND_COOLDOWN_SECONDS - elapsedSeconds;
                 throw new TRPCError({
                     code: "TOO_MANY_REQUESTS",
-                    message: getAuthErrorMessage(ctx.locale, 'otpResendWait', { seconds: retryAfter }),
+                    message: getAuthErrorMessage(ctx.locale, "otpResendWait", { seconds: retryAfter }),
                 });
             }
 
             const plainOtp = OtpHelper.generateSecureOtp();
             const otpHash = await BcryptHelper.bcryptHash(plainOtp);
-            const expiresAt = new Date(now.getTime() + OTP_TTL_SECONDS * 1000);
+            const expiresAt = new Date(now.getTime() + C.OTP_TTL_SECONDS * 1000);
 
-            const updateResult = await prisma.deviceVerification.updateMany({
-                where: {
-                    id: challenge.id,
-                    usedAt: null,
-                    verifiedAt: null,
-                    expiresAt: { gt: now },
-                    lastSentAt: {
-                        lte: new Date(now.getTime() - OTP_RESEND_COOLDOWN_SECONDS * 1000),
-                    },
-                },
-                data: {
-                    otpHash,
-                    expiresAt,
-                    attempts: 0,
-                    lastSentAt: now,
-                    userAgent,
-                },
+            const updateResult = await repo.refreshChallengeOtp({
+                challengeRowId: challenge.id,
+                otpHash,
+                expiresAt,
+                userAgent,
+                now,
             });
 
             if (updateResult.count === 0) {
                 throw new TRPCError({
                     code: "TOO_MANY_REQUESTS",
-                    message: getAuthErrorMessage(ctx.locale, 'otpResendWait', {
-                        seconds: OTP_RESEND_COOLDOWN_SECONDS,
+                    message: getAuthErrorMessage(ctx.locale, "otpResendWait", {
+                        seconds: C.OTP_RESEND_COOLDOWN_SECONDS,
                     }),
                 });
             }
 
             try {
-                await redis.set(
-                    challengeSession.redisKey,
-                    challenge.challengeId,
-                    { ex: OTP_TTL_SECONDS }
-                );
-                await this.sendOtpEmail(challenge.user.email, plainOtp, ctx);
+                await repo.setOtpChallenge(token, challenge.challengeId);
+                await this.sendOtpEmail(challenge.user.email, plainOtp, ctx.locale);
             } catch (error) {
-                await this.invalidateOtpChallenge(
-                    challenge.challengeId,
-                    challengeSession.redisKey,
-                    ctx
-                );
+                await this.invalidateOtpChallenge(challenge.challengeId, token, ctx);
                 throw error;
             }
 
-            ctx.setCookie(OTP_CHALLENGE_COOKIE, challengeSession.token, {
-                ...CookieHelper.option,
-                maxAge: OTP_TTL_SECONDS,
-                secure: isPro,
-                sameSite: 'strict' as const,
-            });
+            this.setAuthCookie(ctx, C.OTP_CHALLENGE_COOKIE, token, C.OTP_TTL_SECONDS);
 
-            return HandlerSuccess.success(getAuthSuccessMessage(ctx.locale, 'otpResent'), {
-                expiresIn: OTP_TTL_SECONDS,
-                cooldownSeconds: OTP_RESEND_COOLDOWN_SECONDS,
+            return HandlerSuccess.success(getAuthSuccessMessage(ctx.locale, "otpResent"), {
+                expiresIn: C.OTP_TTL_SECONDS,
+                cooldownSeconds: C.OTP_RESEND_COOLDOWN_SECONDS,
             });
         } catch (error) {
-            if (error instanceof TRPCError) {
-                throw error;
-            }
-            throw tRPCErrorServices.tRPCError(error as Error | any);
+            return this.rethrow(error);
         }
     }
 
-    public static async revokeDevice(ctx: MyContext): Promise<ServerResponseDto> {
+    // -----------------------------------------------------------------------
+    // Revoke device
+    // -----------------------------------------------------------------------
+
+    public static async revokeDevice(
+        ctx: MyContext,
+        input: ZodValidationRevokeDeviceInput
+    ): Promise<ServerResponseDto> {
         try {
-            const { deviceId } = ctx.bodyInfo as ZodValidationRevokeDeviceInput;
-            const authUserId = ctx.userInfo?.userId; // matches your protected tRPC context user shape
+            const { deviceId } = input;
+            const authUserId = ctx.userInfo?.userId;
 
             if (!authUserId) {
                 throw new TRPCError({
                     code: "UNAUTHORIZED",
-                    message: getAuthErrorMessage(ctx.locale, 'authRequired'),
+                    message: getAuthErrorMessage(ctx.locale, "authRequired"),
                 });
             }
 
-            const device = await prisma.userDevice.findFirst({
-                where: {
-                    id: deviceId,
-                    userId: authUserId,
-                },
-            });
+            const device = await repo.findOwnedDevice(deviceId, authUserId);
 
             if (!device) {
                 throw new TRPCError({
                     code: "NOT_FOUND",
-                    message: getAuthErrorMessage(ctx.locale, 'deviceNotFound'),
+                    message: getAuthErrorMessage(ctx.locale, "deviceNotFound"),
                 });
             }
 
-            await prisma.$transaction(async (tx) => {
-                await tx.userDevice.update({
-                    where: { id: device.id },
-                    data: {
-                        isTrusted: false,
-                        revokedAt: new Date(),
-                    },
-                });
-
-                await tx.userSession.updateMany({
-                    where: {
-                        deviceId: device.id,
-                        revokedAt: null,
-                    },
-                    data: {
-                        revokedAt: new Date(),
-                    },
-                });
-            });
+            await repo.revokeDeviceWithSessions(device.id);
 
             if (ctx.userInfo?.deviceId === device.id) {
-                if (typeof ctx.deleteCookie === "function") {
-                    ctx.deleteCookie(AUTH_TOKEN_NAME);
-                }
-                ctx.setCookie(AUTH_TOKEN_NAME, "", {
-                    ...CookieHelper.option,
-                    maxAge: 0,
-                    secure: isPro,
-                    sameSite: 'strict' as const,
-                });
+                this.clearAuthCookie(ctx, AUTH_TOKEN_NAME);
             }
 
-            return HandlerSuccess.success(getAuthSuccessMessage(ctx.locale, 'deviceRevoked'));
+            return HandlerSuccess.success(getAuthSuccessMessage(ctx.locale, "deviceRevoked"));
         } catch (error) {
-            if (error instanceof TRPCError) {
-                throw error;
-            }
-            throw tRPCErrorServices.tRPCError(error as Error | any);
+            return this.rethrow(error);
         }
     }
 
-    public static async sendCodeSignInOTP(ctx: MyContext): Promise<ServerResponseDto> {
+    // -----------------------------------------------------------------------
+    // Email-code sign-in (no password)
+    // -----------------------------------------------------------------------
+
+    /**
+     * Writes the session + OTP to Redis and sends the email. For an unknown email
+     * (isDecoy) everything is stored the same way, only the email is not sent, so
+     * later calls (resend / signInOTP) behave the same as for a real account.
+     * Awaited by the caller: a detached promise can be frozen when a serverless
+     * runtime ends right after the response.
+     */
+    private static async dispatchSignInOtp(params: {
+        resetToken: string;
+        userId: string;
+        email: string;
+        deviceFingerprint: string;
+        userAgent: string;
+        locale?: MyContext["locale"];
+        isDecoy: boolean;
+    }): Promise<void> {
+        const otpCode = OtpHelper.generateSecureOtp();
+        const otpHash = await BcryptHelper.bcryptHash(otpCode);
+
+        const session: SignInOtpSession = {
+            userId: params.userId,
+            email: params.email,
+            deviceFingerprint: params.deviceFingerprint,
+            userAgent: params.userAgent,
+            isDecoy: params.isDecoy,
+        };
+        const record: SignInOtpRecord = { otpHash, lastSentAt: Date.now() };
+
+        await Promise.all([
+            repo.setSignInSession(params.resetToken, session),
+            repo.setSignInOtp(params.userId, params.deviceFingerprint, record),
+            repo.deleteSignInOtpAttempts(params.userId, params.deviceFingerprint),
+        ]);
+
+        if (params.isDecoy) return;
+
         try {
-            const { email } = ctx.bodyInfo as ZodValidationSendOTPToEmail;
+            await this.sendOtpEmail(params.email, otpCode, params.locale);
+        } catch (error) {
+            // Never tell the caller: a mail failure must not look different from success.
+            console.error("[auth] failed to send sign-in OTP email", error);
+        }
+    }
+
+    public static async sendCodeSignInOTP(
+        ctx: MyContext,
+        input: ZodValidationSendOTPToEmail
+    ): Promise<ServerResponseDto> {
+        try {
+            const startedAt = Date.now();
             const userAgent = ctx.userAgent || null;
             const deviceFingerprint = ctx.deviceFingerprint || null;
 
             if (!userAgent || !deviceFingerprint) {
                 throw new TRPCError({
                     code: "BAD_REQUEST",
-                    message: getAuthErrorMessage(ctx.locale, 'deviceInfoRequired'),
+                    message: getAuthErrorMessage(ctx.locale, "deviceInfoRequired"),
                 });
             }
 
-            // 1. Check if user exists and is active
-            const user = await prisma.user.findFirst({
-                where: {
-                    email,
-                    isActive: true,
-                    deletedAt: null,
-                },
+            const normalizedEmail = normalizeEmail(input.email);
+            const emailHash = repo.hash(normalizedEmail);
+
+            await this.enforceRateLimit(`signin_otp_send:${emailHash}`, 5, ctx);
+
+            const user = await repo.findActiveUserByEmail(normalizedEmail);
+
+            // Always hand out a cookie and always store a session, so the response (and every
+            // later call) looks the same for unknown emails.
+            const resetToken = crypto.randomBytes(32).toString("hex");
+
+            await this.dispatchSignInOtp({
+                resetToken,
+                userId: user?.id ?? `decoy:${emailHash}`,
+                email: user?.email ?? normalizedEmail,
+                deviceFingerprint,
+                userAgent,
+                locale: ctx.locale,
+                isDecoy: !user,
             });
 
-            // Do NOT reveal whether user exists - always attempt to send OTP
-            // This prevents email enumeration attacks
-            const userExists = !!user;
-            const targetUser = user || {
-                id: crypto.randomUUID(),
-                email,
-                isActive: true,
-                deletedAt: null,
-            };
+            this.setAuthCookie(ctx, C.SIGN_IN_OTP_COOKIE, resetToken, C.SIGN_IN_OTP_TTL_SECONDS);
 
-            // 2. Generate 6-digit OTP & session token
-            const otpCode = OtpHelper.generateSecureOtp();
-            const resetToken = crypto.randomUUID();
-            const otpHash = await BcryptHelper.bcryptHash(otpCode);
+            await this.padResponseTime(startedAt);
 
-            // 3. Store session & hashed OTP metadata in Redis
-            // Use actual userId if exists, otherwise use generated ID
-            const storedUserId = user?.id || targetUser.id;
-            const storedEmail = user?.email || email;
-
-            await redis.set(
-                `reset_email_sign_in:${resetToken}`,
-                JSON.stringify({
-                    userId: storedUserId,
-                    email: storedEmail,
-                    deviceFingerprint,
-                    userAgent,
-                }),
-                { ex: SIGN_IN_OTP_TTL_SECONDS }
-            );
-
-            await redis.set(
-                `sign_in_otp:${storedUserId}:${deviceFingerprint}`,
-                JSON.stringify({
-                    otpHash,
-                    attempts: 0,
-                    lastSentAt: Date.now(),
-                }),
-                { ex: SIGN_IN_OTP_TTL_SECONDS }
-            );
-
-            ctx.setCookie("reset_token_sign_in", resetToken, {
-                ...CookieHelper.option,
-                httpOnly: true,
-                secure: isPro,
-                sameSite: 'strict' as const,
-                maxAge: SIGN_IN_OTP_TTL_SECONDS,
-            });
-
-            // 4. Send OTP email - use actual email if user exists, otherwise use provided email
-            const sendEmail = user?.email || email;
-            const emailSent = MailServices.sendResetCodeEmailSignIn(sendEmail, otpCode) as MailOptionsDto;
-
-            if (!emailSent) {
-                throw new TRPCError({
-                    code: "INTERNAL_SERVER_ERROR",
-                    message: getAuthErrorMessage(ctx.locale, 'serverError'),
-                });
-            }
-
-            const transporter = EmailHelper.transporter();
-            await transporter.sendMail(emailSent);
-
-            return HandlerSuccess.success(getAuthSuccessMessage(ctx.locale, 'signInCodeSent'));
+            return HandlerSuccess.success(getAuthSuccessMessage(ctx.locale, "signInCodeSent"));
         } catch (error) {
-            if (error instanceof TRPCError) {
-                throw error;
-            }
-            throw tRPCErrorServices.tRPCError(error as Error | any);
+            return this.rethrow(error);
         }
     }
 
     public static async resendCodeSignInOTP(ctx: MyContext): Promise<ServerResponseDto> {
         try {
+            const startedAt = Date.now();
             const userAgent = ctx.userAgent || null;
             const deviceFingerprint = ctx.deviceFingerprint || null;
 
             if (!userAgent || !deviceFingerprint) {
                 throw new TRPCError({
                     code: "BAD_REQUEST",
-                    message: getAuthErrorMessage(ctx.locale, 'deviceInfoRequired'),
+                    message: getAuthErrorMessage(ctx.locale, "deviceInfoRequired"),
                 });
             }
 
-            const tokenFromCookie = ctx.getCookie("reset_token_sign_in");
+            const tokenFromCookie = ctx.getCookie(C.SIGN_IN_OTP_COOKIE);
             if (!tokenFromCookie) {
                 throw new TRPCError({
                     code: "UNAUTHORIZED",
-                    message: getAuthErrorMessage(ctx.locale, 'sessionExpired'),
+                    message: getAuthErrorMessage(ctx.locale, "sessionExpired"),
                 });
             }
 
-            const sessionRaw = await redis.get(`reset_email_sign_in:${tokenFromCookie}`);
-            if (!sessionRaw) {
+            const session = await repo.getSignInSession(tokenFromCookie);
+            if (!session) {
                 throw new TRPCError({
                     code: "UNAUTHORIZED",
-                    message: getAuthErrorMessage(ctx.locale, 'sessionExpired'),
+                    message: getAuthErrorMessage(ctx.locale, "sessionExpired"),
                 });
             }
-
-            const session =
-                typeof sessionRaw === "string"
-                    ? (JSON.parse(sessionRaw) as {
-                        userId: string;
-                        email: string;
-                        deviceFingerprint: string;
-                    })
-                    : (sessionRaw as {
-                        userId: string;
-                        email: string;
-                        deviceFingerprint: string;
-                    });
 
             if (session.deviceFingerprint !== deviceFingerprint) {
                 throw new TRPCError({
                     code: "UNAUTHORIZED",
-                    message: getAuthErrorMessage(ctx.locale, 'deviceMismatchDetected'),
+                    message: getAuthErrorMessage(ctx.locale, "deviceMismatchDetected"),
                 });
             }
 
-            const otpKey = `sign_in_otp:${session.userId}:${deviceFingerprint}`;
-            const existingOtpRaw = await redis.get(otpKey);
+            // Overall cap on resends, so repeated resending cannot give unlimited guesses.
+            await this.enforceRateLimit(`signin_otp_resend:${session.userId}`, 6, ctx);
 
-            if (existingOtpRaw) {
-                const existingOtp =
-                    typeof existingOtpRaw === "string"
-                        ? (JSON.parse(existingOtpRaw) as { lastSentAt?: number })
-                        : (existingOtpRaw as { lastSentAt?: number });
+            const existingOtp = await repo.getSignInOtp(session.userId, deviceFingerprint);
 
-                if (existingOtp.lastSentAt) {
-                    const elapsedSeconds = Math.floor((Date.now() - existingOtp.lastSentAt) / 1000);
-                    if (elapsedSeconds < SIGN_IN_OTP_RESEND_COOLDOWN_SECONDS) {
-                        const retryAfter = SIGN_IN_OTP_RESEND_COOLDOWN_SECONDS - elapsedSeconds;
-                        throw new TRPCError({
-                            code: "TOO_MANY_REQUESTS",
-                            message: getAuthErrorMessage(ctx.locale, 'codeResendWait', {
-                                seconds: retryAfter,
-                            }),
-                        });
-                    }
+            if (existingOtp?.lastSentAt) {
+                const elapsedSeconds = Math.floor((Date.now() - existingOtp.lastSentAt) / 1000);
+                if (elapsedSeconds < C.SIGN_IN_OTP_RESEND_COOLDOWN_SECONDS) {
+                    const retryAfter = C.SIGN_IN_OTP_RESEND_COOLDOWN_SECONDS - elapsedSeconds;
+                    throw new TRPCError({
+                        code: "TOO_MANY_REQUESTS",
+                        message: getAuthErrorMessage(ctx.locale, "codeResendWait", {
+                            seconds: retryAfter,
+                        }),
+                    });
                 }
             }
 
-            const user = await prisma.user.findFirst({
-                where: {
-                    id: session.userId,
-                    email: session.email,
-                    isActive: true,
-                    deletedAt: null,
-                },
-            });
-
-            if (!user) {
-                throw new TRPCError({
-                    code: "UNAUTHORIZED",
-                    message: getAuthErrorMessage(ctx.locale, 'userNotFoundOrInactive'),
-                });
+            // A decoy session has no real user: skip the lookup and the email, do the rest.
+            let realUser: Awaited<ReturnType<typeof repo.findActiveUserByIdAndEmail>> = null;
+            if (!session.isDecoy) {
+                realUser = await repo.findActiveUserByIdAndEmail(session.userId, session.email);
+                if (!realUser) {
+                    throw new TRPCError({
+                        code: "UNAUTHORIZED",
+                        message: getAuthErrorMessage(ctx.locale, "userNotFoundOrInactive"),
+                    });
+                }
             }
 
-            const now = Date.now();
             const otpCode = OtpHelper.generateSecureOtp();
             const otpHash = await BcryptHelper.bcryptHash(otpCode);
 
-            // Overwrite previous OTP so old codes are invalidated immediately
-            await redis.set(
-                otpKey,
-                JSON.stringify({
-                    otpHash,
-                    attempts: 0,
-                    lastSentAt: now,
-                }),
-                { ex: SIGN_IN_OTP_TTL_SECONDS }
-            );
+            // Overwrite the previous OTP so old codes die immediately, and reset the attempt counter.
+            const record: SignInOtpRecord = { otpHash, lastSentAt: Date.now() };
+            const refreshedSession: SignInOtpSession = {
+                userId: session.userId,
+                email: realUser?.email ?? session.email,
+                deviceFingerprint,
+                userAgent,
+                isDecoy: session.isDecoy,
+            };
 
-            await redis.set(
-                `reset_email_sign_in:${tokenFromCookie}`,
-                JSON.stringify({
-                    userId: user.id,
-                    email: user.email,
-                    deviceFingerprint,
-                    userAgent,
-                }),
-                { ex: SIGN_IN_OTP_TTL_SECONDS }
-            );
+            await Promise.all([
+                repo.setSignInOtp(session.userId, deviceFingerprint, record),
+                repo.deleteSignInOtpAttempts(session.userId, deviceFingerprint),
+                repo.setSignInSession(tokenFromCookie, refreshedSession),
+            ]);
 
-            ctx.setCookie("reset_token_sign_in", tokenFromCookie, {
-                ...CookieHelper.option,
-                httpOnly: true,
-                maxAge: SIGN_IN_OTP_TTL_SECONDS,
-                secure: env("NODE_ENV") === 'production',
-                sameSite: 'strict' as const,
-            });
+            this.setAuthCookie(ctx, C.SIGN_IN_OTP_COOKIE, tokenFromCookie, C.SIGN_IN_OTP_TTL_SECONDS);
 
-            const emailSent = MailServices.sendResetCodeEmailSignIn(user.email, otpCode) as MailOptionsDto;
-
-            if (!emailSent) {
-                throw new TRPCError({
-                    code: "INTERNAL_SERVER_ERROR",
-                    message: getAuthErrorMessage(ctx.locale, 'serverError'),
-                });
+            if (realUser) {
+                await this.sendOtpEmail(realUser.email, otpCode, ctx.locale);
             }
 
-            const transporter = EmailHelper.transporter();
-            await transporter.sendMail(emailSent);
+            await this.padResponseTime(startedAt);
 
-            return HandlerSuccess.success(getAuthSuccessMessage(ctx.locale, 'signInCodeResent'));
+            return HandlerSuccess.success(getAuthSuccessMessage(ctx.locale, "signInCodeResent"));
         } catch (error) {
-            if (error instanceof TRPCError) {
-                throw error;
-            }
-            throw tRPCErrorServices.tRPCError(error as Error | any);
+            return this.rethrow(error);
         }
     }
 
-    public static async signInOTP(ctx: MyContext): Promise<ServerResponseDto> {
+    public static async signInOTP(
+        ctx: MyContext,
+        info: ZodValidationSignInOTP
+    ): Promise<ServerResponseDto> {
         try {
-            const info = ctx.bodyInfo as ZodValidationSignInOTP;
             const userAgent = ctx.userAgent || null;
             const deviceFingerprint = ctx.deviceFingerprint || null;
 
             // 1. Validate userAgent and deviceFingerprint
+            // (publicKey is now required by the Zod schema, so the old manual check is gone)
             if (!userAgent || !deviceFingerprint) {
                 throw new TRPCError({
                     code: "BAD_REQUEST",
-                    message: getAuthErrorMessage(ctx.locale, 'deviceSecurityInfoRequired'),
+                    message: getAuthErrorMessage(ctx.locale, "deviceSecurityInfoRequired"),
                 });
             }
 
             // 2. Validate session cookie & retrieve session from Redis
-            const tokenFromCookie = ctx.getCookie("reset_token_sign_in");
+            const tokenFromCookie = ctx.getCookie(C.SIGN_IN_OTP_COOKIE);
             if (!tokenFromCookie) {
                 throw new TRPCError({
                     code: "UNAUTHORIZED",
-                    message: getAuthErrorMessage(ctx.locale, 'sessionExpired'),
+                    message: getAuthErrorMessage(ctx.locale, "sessionExpired"),
                 });
             }
 
-            const sessionRaw = await redis.get(`reset_email_sign_in:${tokenFromCookie}`);
-            if (!sessionRaw) {
+            const session = await repo.getSignInSession(tokenFromCookie);
+            if (!session) {
                 throw new TRPCError({
                     code: "UNAUTHORIZED",
-                    message: getAuthErrorMessage(ctx.locale, 'sessionExpired'),
+                    message: getAuthErrorMessage(ctx.locale, "sessionExpired"),
                 });
             }
-
-            const session =
-                typeof sessionRaw === "string"
-                    ? (JSON.parse(sessionRaw) as {
-                        userId: string;
-                        email: string;
-                        deviceFingerprint: string;
-                    })
-                    : (sessionRaw as {
-                        userId: string;
-                        email: string;
-                        deviceFingerprint: string;
-                    });
 
             if (session.deviceFingerprint !== deviceFingerprint) {
                 throw new TRPCError({
                     code: "UNAUTHORIZED",
-                    message: getAuthErrorMessage(ctx.locale, 'deviceMismatchDetected'),
+                    message: getAuthErrorMessage(ctx.locale, "deviceMismatchDetected"),
                 });
             }
 
-            // 3. Retrieve and verify OTP record in Redis
-            const otpKey = `sign_in_otp:${session.userId}:${deviceFingerprint}`;
-            const storedOtpRaw = await redis.get(otpKey);
+            // 3. Retrieve and verify the OTP record
+            const storedOtp = await repo.getSignInOtp(session.userId, deviceFingerprint);
 
-            if (!storedOtpRaw) {
+            if (!storedOtp) {
                 throw new TRPCError({
                     code: "UNAUTHORIZED",
-                    message: getAuthErrorMessage(ctx.locale, 'invalidCredentials'),
+                    message: getAuthErrorMessage(ctx.locale, "invalidCredentials"),
                 });
             }
 
-            const storedOtp =
-                typeof storedOtpRaw === "string"
-                    ? (JSON.parse(storedOtpRaw) as {
-                        otpHash: string;
-                        attempts: number;
-                        lastSentAt: number;
-                    })
-                    : (storedOtpRaw as {
-                        otpHash: string;
-                        attempts: number;
-                        lastSentAt: number;
-                    });
-
-            if (storedOtp.attempts >= SIGN_IN_OTP_MAX_ATTEMPTS) {
-                await redis.del(otpKey);
+            // Atomic attempt counter (INCR + EXPIRE NX in one pipeline).
+            const attempts = await repo.incrementSignInOtpAttempts(session.userId, deviceFingerprint);
+            if (attempts > C.SIGN_IN_OTP_MAX_ATTEMPTS) {
+                await repo.deleteSignInOtp(session.userId, deviceFingerprint);
                 throw new TRPCError({
                     code: "TOO_MANY_REQUESTS",
-                    message: getAuthErrorMessage(ctx.locale, 'otpMaxAttempts'),
+                    message: getAuthErrorMessage(ctx.locale, "otpMaxAttempts"),
                 });
             }
 
             const isMatch = await BcryptHelper.bcryptCompare(String(info.code), storedOtp.otpHash);
 
-            if (!isMatch) {
-                const nextAttempts = storedOtp.attempts + 1;
-                const ttl = await redis.ttl(otpKey);
-                if (nextAttempts >= SIGN_IN_OTP_MAX_ATTEMPTS || ttl <= 0) {
-                    await redis.del(otpKey);
-                } else {
-                    await redis.set(
-                        otpKey,
-                        JSON.stringify({
-                            ...storedOtp,
-                            attempts: nextAttempts,
-                        }),
-                        { ex: ttl }
-                    );
+            if (!isMatch || session.isDecoy) {
+                if (attempts >= C.SIGN_IN_OTP_MAX_ATTEMPTS) {
+                    await repo.deleteSignInOtp(session.userId, deviceFingerprint);
                 }
-
                 throw new TRPCError({
                     code: "UNAUTHORIZED",
-                    message: getAuthErrorMessage(ctx.locale, 'invalidCredentials'),
+                    message: getAuthErrorMessage(ctx.locale, "invalidCredentials"),
                 });
             }
 
-            // 4. Verify active user in Prisma
-            const userInfo = await prisma.user.findFirst({
-                where: {
-                    id: session.userId,
-                    email: session.email,
-                    isActive: true,
-                    deletedAt: null,
-                },
-            });
+            // Consume the code. del() returns 1 only for the ONE request that deleted it, so two
+            // parallel requests with the correct code cannot both continue.
+            const consumed = await repo.deleteSignInOtp(session.userId, deviceFingerprint);
+            if (consumed !== 1) {
+                throw new TRPCError({
+                    code: "UNAUTHORIZED",
+                    message: getAuthErrorMessage(ctx.locale, "invalidCredentials"),
+                });
+            }
+
+            // 4. Verify active user (UNAUTHORIZED, not NOT_FOUND, so deletion is not revealed)
+            const userInfo = await repo.findActiveUserByIdAndEmail(session.userId, session.email);
 
             if (!userInfo) {
                 throw new TRPCError({
-                    code: "NOT_FOUND",
-                    message: getAuthErrorMessage(ctx.locale, 'userNotFoundOrInactive'),
+                    code: "UNAUTHORIZED",
+                    message: getAuthErrorMessage(ctx.locale, "userNotFoundOrInactive"),
                 });
             }
 
-            // 5. Mark device as trusted in UserDevice
-            const now = new Date();
-            if (info.publicKey) {
-                const isValidPublicKey = await DeviceCryptoHelper.isValidSpkiPublicKey(info.publicKey);
-                if (!isValidPublicKey) {
-                    throw new TRPCError({
-                        code: "BAD_REQUEST",
-                        message: getAuthErrorMessage(ctx.locale, 'deviceInfoRequired'),
-                    });
-                }
+            // 5. Register / refresh the trusted device
+            const isValidPublicKey = await DeviceCryptoHelper.isValidSpkiPublicKey(info.publicKey as string);
+            if (!isValidPublicKey) {
+                throw new TRPCError({
+                    code: "BAD_REQUEST",
+                    message: getAuthErrorMessage(ctx.locale, "deviceInfoRequired"),
+                });
             }
 
-            const existingDevice = info.publicKey
-                ? await prisma.userDevice.findFirst({
-                    where: {
-                        userId: userInfo.id,
-                        publicKey: info.publicKey,
-                        revokedAt: null,
-                    },
-                })
-                : null;
-
-            const device = existingDevice
-                ? await prisma.userDevice.update({
-                    where: { id: existingDevice.id },
-                    data: {
-                        deviceFingerprint,
-                        deviceName: info.deviceName ?? existingDevice.deviceName,
-                        userAgent,
-                        ipAddress: ctx.ip,
-                        publicKey: info.publicKey ?? existingDevice.publicKey,
-                        publicKeyAlgorithm: info.publicKey
-                            ? (info.publicKeyAlgorithm || PUBLIC_KEY_ALGORITHM)
-                            : existingDevice.publicKeyAlgorithm,
-                        isTrusted: true,
-                        trustedAt: now,
-                        lastUsedAt: now,
-                        revokedAt: null,
-                    },
-                })
-                : await prisma.userDevice.create({
-                    data: {
-                        userId: userInfo.id,
-                        deviceFingerprint,
-                        deviceName: info.deviceName ?? null,
-                        userAgent,
-                        ipAddress: ctx.ip,
-                        publicKey: info.publicKey ?? null,
-                        publicKeyAlgorithm: info.publicKey
-                            ? (info.publicKeyAlgorithm || PUBLIC_KEY_ALGORITHM)
-                            : null,
-                        isTrusted: true,
-                        trustedAt: now,
-                        lastUsedAt: now,
-                        revokedAt: null,
-                    },
-                });
-
-            // 6. Clean up used OTP & temporary session from Redis and cookies
-            await redis.del(otpKey);
-            await redis.del(`reset_email_sign_in:${tokenFromCookie}`);
-            ctx.setCookie("reset_token_sign_in", "", {
-                ...CookieHelper.option,
-                httpOnly: true,
-                maxAge: 0,
-                secure: isPro,
-                sameSite: 'strict' as const,
+            const device = await repo.registerTrustedDevice({
+                userId: userInfo.id,
+                deviceFingerprint,
+                deviceName: info.deviceName,
+                userAgent,
+                ipAddress: ctx.ip,
+                publicKey: info.publicKey as string,
+                publicKeyAlgorithm: PUBLIC_KEY_ALGORITHM,
+                now: new Date(),
             });
 
-            // 7. Create UserSession and set opaque HttpOnly auth cookie
+            // 6. Clean up the attempt counter and temporary session
+            await Promise.all([
+                repo.deleteSignInOtpAttempts(session.userId, deviceFingerprint),
+                repo.deleteSignInSession(tokenFromCookie),
+            ]);
+            this.clearAuthCookie(ctx, C.SIGN_IN_OTP_COOKIE);
+
+            // 7. Create the UserSession and set the opaque HttpOnly auth cookie
             await this.issueAuthSession(ctx, userInfo.id, device.id);
 
-            return HandlerSuccess.success(getAuthSuccessMessage(ctx.locale, 'signIn'), {
+            return HandlerSuccess.success(getAuthSuccessMessage(ctx.locale, "signIn"), {
                 deviceId: device.id,
             });
         } catch (error) {
-            if (error instanceof TRPCError) {
-                throw error;
-            }
-            throw tRPCErrorServices.tRPCError(error as Error | any);
+            return this.rethrow(error);
         }
     }
 }

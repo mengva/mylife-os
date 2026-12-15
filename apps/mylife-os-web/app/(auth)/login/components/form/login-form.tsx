@@ -147,9 +147,9 @@ export function UserLoginForm({ language }: { language: Language }) {
 
           <Button type="submit" disabled={isLoading} className="login-submit cursor-pointer flex gap-x-1">
             {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            <p className="text-white">
+            <span className="text-white">
               {text.submit}
-            </p>
+            </span>
           </Button>
         </div>
       </form>

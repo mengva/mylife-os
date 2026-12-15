@@ -1,6 +1,6 @@
 import { MyContext } from "../server/trpc/trpc.context";
 import { t } from "../server/trpc/trpc.procedures";
-import { UserAuthMiddlewareHelper } from "../utils/util.authMiiddleware";
+import { RequireAuthParams, UserAuthMiddlewareHelper } from "../utils/util.authMiiddleware";
 import { AUTH_TOKEN_NAME } from "../utils/util.variable";
 
 export class tRPCUserAuthMiddleware {
@@ -17,7 +17,7 @@ export class tRPCUserAuthMiddleware {
             bodySha256: ctx.canonicalRequest.bodySha256,
             userAgent: ctx.userAgent,
             locale: ctx.locale,
-        };
+        } as RequireAuthParams;
     }
 
     public static preventReAuth = t.middleware(async ({ ctx, next }) => {

@@ -25,7 +25,8 @@ export type EnvDto =
     'CLOUDINARY_SECRET' |
     'CLOUDINARY_URL' |
     'EMAIL' |
-    'PASSWORD';
+    'PASSWORD' |
+    "API_ORIGIN"
 
 export class SecureEnv {
     private static requiredVars = [
@@ -52,6 +53,7 @@ export class SecureEnv {
         'CLOUDINARY_URL',
         'EMAIL',
         'PASSWORD',
+        "API_ORIGIN"
     ] as const;
 
     public static validate() {

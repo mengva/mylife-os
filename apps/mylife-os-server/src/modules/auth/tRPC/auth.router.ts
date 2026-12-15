@@ -1,12 +1,16 @@
-
-import { ZodValidationResendOtp, ZodValidationRevokeDevice, zodValidationSendOTPToEmail, zodValidationSignIn, zodValidationSignInOTP, zodValidationVerifyOtp } from "@/server/packages/schema/auth/auth.validate";
-import { tRPCAuthController } from "./auth.controller";
 import { guestProcedure, protectedProcedure, publicProcedure, router } from "@/server/server/trpc/trpc.procedures";
+import { tRPCAuthController } from "./auth.controller";
+import {
+    ZodValidationRevokeDevice,
+    zodValidationSendOTPToEmail,
+    zodValidationSignIn,
+    zodValidationSignInOTP,
+    zodValidationVerifyOtp,
+} from "@/server/packages/schema/auth/auth.validate";
 
 export const tRPCUserAuthRouter = router({
-    getSession: protectedProcedure.query(async ({ ctx }) => {
-        return await tRPCAuthController.session(ctx);
-    }),
+    getSession: protectedProcedure
+        .query(({ ctx }) => tRPCAuthController.session(ctx)),
 
     signIn: guestProcedure
         .input(zodValidationSignIn)
@@ -16,9 +20,9 @@ export const tRPCUserAuthRouter = router({
         .input(zodValidationVerifyOtp)
         .mutation(({ ctx, input }) => tRPCAuthController.verifyOtp(ctx, input)),
 
+    // No .input(): the challenge is read from the cookie.
     resendOtp: publicProcedure
-        .input(ZodValidationResendOtp)
-        .mutation(({ ctx, input }) => tRPCAuthController.resendOtp(ctx, input)),
+        .mutation(({ ctx }) => tRPCAuthController.resendOtp(ctx)),
 
     revokeDevice: protectedProcedure
         .input(ZodValidationRevokeDevice)

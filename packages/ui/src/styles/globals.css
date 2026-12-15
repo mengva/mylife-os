@@ -1,4 +1,10 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+
+@source "../";
+@source "../../../../apps/mylife-os-web";
+
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
     --color-border: var(--p-line);
@@ -8,8 +14,8 @@
     --color-primary-foreground: var(--p-brand-foreground);
     --color-secondary: var(--p-soft);
     --color-secondary-foreground: var(--p-ink);
-    --color-muted: var(--p-muted);
-    --color-muted-foreground: var(--p-muted-foreground);
+    --color-muted: var(--p-tint);
+    --color-muted-foreground: var(--p-muted);
     --color-accent: var(--p-soft);
     --color-accent-foreground: var(--p-ink);
     --color-popover: var(--p-surface);
@@ -17,11 +23,11 @@
     --color-card: var(--p-surface);
     --color-card-foreground: var(--p-ink);
     --color-sidebar: var(--p-side);
-    --color-sidebar-foreground: var(--p-side-ink);
+    --color-sidebar-foreground: var(--sidebar-foreground);
     --color-sidebar-primary: var(--p-brand);
     --color-sidebar-primary-foreground: var(--p-brand-foreground);
     --color-sidebar-accent: var(--p-w1);
-    --color-sidebar-accent-foreground: #FFFFFF;
+    --color-sidebar-accent-foreground: var(--p-brand-foreground);
     --color-sidebar-border: var(--p-w1);
     --color-sidebar-ring: var(--p-brand);
     --color-chart-1: var(--p-brand);
@@ -702,37 +708,7 @@
     --side-ink: var(--ink);
     --side-active: var(--brand);
 
-    --background: var(--bg);
-    --foreground: var(--ink);
-    --card: var(--surface);
-    --card-foreground: var(--ink);
-    --popover: var(--surface);
-    --popover-foreground: var(--ink);
-    --primary: var(--brand);
-    --primary-foreground: #FFFFFF;
-    --secondary: var(--tint);
-    --secondary-foreground: var(--ink);
-    --muted-foreground: var(--muted);
-    --accent-foreground: var(--deep);
-    --destructive: var(--expense);
-    --destructive-foreground: #FFFFFF;
-    --border: var(--line);
-    --input: var(--line);
-    --ring: var(--brand);
-    --chart-1: var(--income);
-    --chart-2: var(--expense);
-    --chart-3: var(--needs);
-    --chart-4: var(--wants);
-    --chart-5: var(--health);
     --radius: 0.75rem;
-    --sidebar-background: var(--side);
-    --sidebar-foreground: var(--side-ink);
-    --sidebar-primary: var(--brand);
-    --sidebar-primary-foreground: #FFFFFF;
-    --sidebar-accent: var(--side-active);
-    --sidebar-accent-foreground: #FFFFFF;
-    --sidebar-border: var(--line);
-    --sidebar-ring: var(--brand);
 }
 
 /* Palette values are written by PaletteProvider. Semantic shadcn tokens always
@@ -760,35 +736,6 @@
     --p-wants: #E3A72F;
     --p-savings: #1F8A70;
     --p-brand-foreground: #FFFFFF;
-    --background: var(--p-bg);
-    --foreground: var(--p-ink);
-    --card: var(--p-surface);
-    --card-foreground: var(--p-ink);
-    --popover: var(--p-surface);
-    --popover-foreground: var(--p-ink);
-    --primary: var(--p-brand);
-    --primary-foreground: var(--p-brand-foreground);
-    --secondary: var(--p-soft);
-    --secondary-foreground: var(--p-ink);
-    --muted: var(--p-tint);
-    --muted-foreground: var(--p-muted);
-    --accent: var(--p-soft);
-    --accent-foreground: var(--p-ink);
-    --border: var(--p-line);
-    --input: var(--p-line);
-    --ring: var(--p-brand);
-    --destructive: var(--p-expense);
-    --chart-1: var(--p-brand);
-    --chart-2: var(--p-needs);
-    --chart-3: var(--p-wants);
-    --chart-4: var(--p-income);
-    --chart-5: var(--p-expense);
-    --sidebar-background: var(--p-side);
-    --sidebar-foreground: color-mix(in srgb, white 92%, transparent);
-    --sidebar-primary: var(--p-brand);
-    --sidebar-accent: var(--p-w1);
-    --sidebar-border: var(--p-w1);
-    --sidebar-ring: var(--p-brand);
     accent-color: var(--p-brand);
     scrollbar-color: var(--p-brand) var(--p-tint);
 }
@@ -814,23 +761,6 @@
     --deep-3: var(--brand);
     --side-ink: var(--ink);
 
-    --background: var(--bg);
-    --foreground: var(--ink);
-    --card: var(--surface);
-    --card-foreground: var(--ink);
-    --popover: var(--surface);
-    --popover-foreground: var(--ink);
-    --secondary: var(--tint);
-    --secondary-foreground: var(--ink);
-    --muted-foreground: var(--muted);
-    --accent-foreground: var(--ink);
-    --border: var(--line);
-    --input: var(--line);
-    --sidebar-background: var(--side);
-    --sidebar-foreground: var(--side-ink);
-    --sidebar-accent: var(--side-active);
-    --sidebar-accent-foreground: #FFFFFF;
-    --sidebar-border: var(--line);
 }
 
 html,
@@ -933,6 +863,7 @@ body,
     --input: var(--p-line);
     --ring: var(--p-brand);
     --destructive: var(--p-expense);
+    --destructive-foreground: var(--p-brand-foreground);
     --chart-1: var(--p-brand);
     --chart-2: var(--p-needs);
     --chart-3: var(--p-wants);
@@ -941,7 +872,9 @@ body,
     --sidebar-background: var(--p-side);
     --sidebar-foreground: color-mix(in srgb, white 92%, transparent);
     --sidebar-primary: var(--p-brand);
+    --sidebar-primary-foreground: var(--p-brand-foreground);
     --sidebar-accent: var(--p-w1);
+    --sidebar-accent-foreground: var(--p-brand-foreground);
     --sidebar-border: var(--p-w1);
     --sidebar-ring: var(--p-brand);
 }
