@@ -14,7 +14,7 @@ export function GoalDue({ goal }: { goal: Goal }) {
     if (!goal.targetDate) return <>{t("due.noDeadline")}</>
 
     const n = daysUntil(goal.targetDate)
-    return n < 0 ? (
+    return n && n < 0 ? (
         <span className="font-semibold text-destructive">{t("due.overdue", { count: -n })}</span>
     ) : (
         <>{t("due.left", { count: n })}</>

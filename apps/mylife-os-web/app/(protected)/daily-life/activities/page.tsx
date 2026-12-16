@@ -27,7 +27,9 @@ export default function DailyActivitiesPage() {
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editing, setEditing] = useState<Activity | null>(null)
 
-  const weekStart = useMemo(() => startOfWeek(parseISODate(selected), WEEK_STARTS_ON), [selected])
+  const parseDate = parseISODate(selected)
+
+  const weekStart = useMemo(() => startOfWeek(parseDate ? parseDate : new Date(), WEEK_STARTS_ON), [selected])
   const { activities, categories, loading, error, save, remove, toggle } = useActivities(weekStart)
 
   const catById = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories])
@@ -86,8 +88,22 @@ export default function DailyActivitiesPage() {
         today={today}
         counts={counts}
         onSelect={setSelected}
-        onPrev={() => setSelected(toISODate(addDays(parseISODate(selected), -7)))}
-        onNext={() => setSelected(toISODate(addDays(parseISODate(selected), 7)))}
+        onPrev={() => {
+          if (selected) {
+            const date = parseISODate(selected);
+            if (date) {
+              setSelected(toISODate(addDays(date, -7)))
+            }
+          }
+        }}
+        onNext={() => {
+          if (selected) {
+            const date = parseISODate(selected);
+            if (date) {
+              setSelected(toISODate(addDays(date, 7)))
+            }
+          }
+        }}
         onToday={() => setSelected(today)}
       />
 

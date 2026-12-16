@@ -8,12 +8,20 @@ export const toDateInput = (v?: string | null) => (v ? v.slice(0, 10) : "")
 // Whole days from today (local date) to the given date. Negative = in the past.
 export function daysUntil(v: string) {
     const [y, m, d] = v.slice(0, 10).split("-").map(Number)
-    const n = new Date()
-    return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())) / 86400000)
+    if (y && m && d) {
+        const n = new Date()
+        return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())) / 86400000)
+    }
+    return;
 }
 
-export const isOverdue = (g: Goal) =>
-    !!g.targetDate && g.status !== "COMPLETED" && g.status !== "CANCELLED" && daysUntil(g.targetDate) < 0
+export const isOverdue = (g: Goal) => {
+    if (!g || !g.targetDate) return;
+    const dayUntil = daysUntil(g.targetDate);
+    if (!dayUntil) return;
+    return !!g.targetDate && g.status !== "COMPLETED" && g.status !== "CANCELLED" && dayUntil < 0
+}
+
 
 export function formatDate(v: string | null | undefined, locale: string) {
     if (!v) return "—"

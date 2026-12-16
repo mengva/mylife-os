@@ -17,6 +17,7 @@ export function JournalStreakCard({ entries, today }: JournalStreakCardProps) {
 
   const streakCount = useMemo(() => {
     let d = parseDate(today)
+    if (!d) return;
     let count = 0
     if (!entries[iso(d)]) d.setDate(d.getDate() - 1)
     while (entries[iso(d)]) {

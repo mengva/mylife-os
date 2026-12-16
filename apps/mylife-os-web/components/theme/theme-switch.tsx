@@ -1,19 +1,13 @@
 "use client";
 
-import { cn } from "@/lib/utils";
-import { IconCheck, IconMoon, IconSun } from "@tabler/icons-react";
-import { Moon, Sun } from "lucide-react";
+import { CheckIcon, Moon, MoonIcon, Sun, SunIcon } from "lucide-react";
 import { useEffect } from "react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-  Label,
-  Switch
-} from "../../ui";
-import { Button } from "../button";
 import { useTheme } from "./theme-provider";
+import { Button } from "@workspace/ui/components/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@workspace/ui/components/dropdown-menu";
+import { cn } from "@workspace/ui/lib/utils";
+import { Switch } from "@workspace/ui/components/switch";
+import { Label } from "@workspace/ui/components/label";
 
 export function ThemeSwitchDropdown() {
   const { theme, setTheme } = useTheme();
@@ -26,31 +20,31 @@ export function ThemeSwitchDropdown() {
   return (
     <div>
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
+        <DropdownMenuTrigger>
           <Button variant="ghost" size="icon" className="scale-95 rounded-full">
-            <IconSun className="size-[1.2rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-            <IconMoon className="absolute size-[1.2rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+            <SunIcon className="size-[1.2rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+            <MoonIcon className="absolute size-[1.2rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
             <span className="sr-only">Toggle theme</span>
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem onClick={() => setTheme("light")}>
             Light{" "}
-            <IconCheck
+            <CheckIcon
               size={14}
               className={cn("ml-auto", theme !== "light" && "hidden")}
             />
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => setTheme("dark")}>
             Dark
-            <IconCheck
+            <CheckIcon
               size={14}
               className={cn("ml-auto", theme !== "dark" && "hidden")}
             />
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => setTheme("system")}>
             System
-            <IconCheck
+            <CheckIcon
               size={14}
               className={cn("ml-auto", theme !== "system" && "hidden")}
             />

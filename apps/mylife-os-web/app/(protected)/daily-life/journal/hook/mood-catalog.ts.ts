@@ -359,7 +359,10 @@ export const iso = (d: Date) =>
 
 export const parseDate = (s: string) => {
     const [y, m, d] = s.split("-").map(Number);
-    return new Date(y, (m || 1) - 1, d || 1);
+    if (y && m && d) {
+        return new Date(y, (m || 1) - 1, d || 1);
+    }
+    return;
 };
 
 export const formatDate = (

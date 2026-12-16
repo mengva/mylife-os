@@ -5,7 +5,10 @@ export const toISODate = (d: Date) =>
 
 export const parseISODate = (s: string) => {
   const [y, m, d] = s.split("-").map(Number)
-  return new Date(y, m - 1, d)
+  if (y && m && d) {
+    return new Date(y, m - 1, d)
+  }
+  return;
 }
 
 export const addDays = (d: Date, n: number) => {

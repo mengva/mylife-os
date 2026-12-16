@@ -93,6 +93,7 @@ export function JournalRecentList({
                 {filteredEntries.length > 0 ? (
                     filteredEntries.map(({ key, entry }) => {
                         const isSelected = key === selectedDate;
+                        const date = parseDate(key);
                         return (
                             <button
                                 key={key}
@@ -112,13 +113,17 @@ export function JournalRecentList({
                                     <b className="block truncate font-semibold">
                                         {entry.title || t("journal.untitled")}
                                     </b>
-                                    <small className="block truncate text-[var(--p-muted)]">
-                                        {formatDate(locale, parseDate(key), {
-                                            day: "numeric",
-                                            month: "short",
-                                        })}{" "}
-                                        · {entry.content}
-                                    </small>
+                                    {
+                                        date && (
+                                            <small className="block truncate text-[var(--p-muted)]">
+                                                {formatDate(locale, date, {
+                                                    day: "numeric",
+                                                    month: "short",
+                                                })}{" "}
+                                                · {entry.content}
+                                            </small>
+                                        )
+                                    }
                                 </span>
                             </button>
                         );

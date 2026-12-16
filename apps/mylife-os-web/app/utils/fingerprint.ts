@@ -6,6 +6,24 @@
  * This fingerprint is a risk signal only.
  * Never use it as cryptographic proof of device identity.
  */
+/**
+ * Simple hash function for string inputs.
+ * Uses a simple polynomial rolling hash approach.
+ */
+export function simpleHash(input: string): string {
+    let hash = 0
+    if (input.length === 0) {
+        return String(hash)
+    }
+    for (let i = 0; i < input.length; i++) {
+        const char = input.charCodeAt(i)
+            // Convert to unsigned 32-bit integer
+            ; (hash = (hash << 5) - hash + char), (hash &= hash >> 16)
+    }
+    // Return as hex string
+    return Math.abs(hash).toString(16)
+}
+
 export async function getBrowserFingerprint(): Promise<string> {
     if (
         typeof window === "undefined" ||

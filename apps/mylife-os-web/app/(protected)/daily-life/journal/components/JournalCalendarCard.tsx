@@ -28,6 +28,7 @@ export function JournalCalendarCard({
 }: JournalCalendarCardProps) {
     const calendarData = useMemo(() => {
         const first = parseDate(`${viewMonth}-01`);
+        if (!first) return;
         const lead = (first.getDay() + 6) % 7;
         const daysInMonth = new Date(
             first.getFullYear(),
@@ -36,6 +37,7 @@ export function JournalCalendarCard({
         ).getDate();
 
         const mon = parseDate("2026-11-23");
+        if (!mon) return;
         const weekdays = Array.from({ length: 7 }, (_, i) => {
             const d = new Date(mon);
             d.setDate(23 + i);
@@ -68,7 +70,7 @@ export function JournalCalendarCard({
         <section className="rounded-[18px] border border-[var(--p-line)] bg-[var(--p-surface)] p-5 text-[var(--p-ink)]">
             <div className="mb-3 flex items-center gap-2">
                 <b className="mr-auto text-[16px] font-semibold">
-                    {calendarData.monthLabel}
+                    {calendarData && calendarData.monthLabel}
                 </b>
                 <Button
                     type="button"
@@ -93,16 +95,16 @@ export function JournalCalendarCard({
             </div>
 
             <div className="mb-1 grid grid-cols-7 gap-1 text-center text-[12px] text-[var(--p-muted)]">
-                {calendarData.weekdays.map((w, idx) => (
+                {calendarData && calendarData.weekdays.map((w, idx) => (
                     <span key={idx}>{w}</span>
                 ))}
             </div>
 
             <div className="grid grid-cols-7 gap-1">
-                {Array.from({ length: calendarData.lead }, (_, idx) => (
+                {Array.from({ length: calendarData ? calendarData.lead : 0 }, (_, idx) => (
                     <span key={`empty-${idx}`} />
                 ))}
-                {calendarData.cells.map((cell) => {
+                {calendarData && calendarData.cells.map((cell) => {
                     const isToday = cell.key === today;
                     const isSelected = cell.key === selectedDate;
                     return (

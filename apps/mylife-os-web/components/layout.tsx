@@ -67,7 +67,7 @@ const DashboardLayout = memo(({ children }: DashboardLayoutProps) => {
     retry: false,
   });
 
-  const sessionData = sessionResponse?.data;
+  const sessionData = sessionResponse?.data as UserData;
 
   useEffect(() => {
     if (!sessionData) return;

@@ -1,12 +1,12 @@
 "use client"
 
-import { Wallet, CreditCard, Bank, Shield, ArrowRight } from "lucide-react"
+import { Wallet, CreditCard, Shield, ArrowRight } from "lucide-react"
 import Link from "next/link"
 import { useT } from "next-i18next/client"
 
 export default function FinanceAccountsPage() {
   const { t } = useT("app/layout/translation.sidebar")
-  
+
   const accounts = [
     { name: "BCEL Savings", type: "savings", balance: "₭ 5,200,000", color: "bg-expense" },
     { name: "BCEL Checking", type: "checking", balance: "₭ 3,150,000", color: "bg-needs" },

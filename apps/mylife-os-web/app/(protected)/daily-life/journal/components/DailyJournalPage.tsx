@@ -39,8 +39,9 @@ export default function DailyJournalPage() {
     }, [today])
 
     const shiftMonth = useCallback((delta: number) => {
-        setMonth((prev) => {
+        setMonth(prev => {
             const d = parseDate(`${prev}-01`)
+            if (!d) return "";
             d.setMonth(d.getMonth() + delta)
             return iso(d).slice(0, 7)
         })

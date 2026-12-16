@@ -21,7 +21,6 @@ import {
   TableHeader,
   TableRow,
 } from "@workspace/ui/components/table";
-import { apiClient } from "@/lib/axios";
 import { Loading } from "@/components/loading";
 import ActivityHistoryDetails, {
   actionVariant,
@@ -72,7 +71,8 @@ const fetchAuditEvents = async ({
   if (to) {
     params.set("to", new Date(`${to}T23:59:59.999`).toISOString());
   }
-  return apiClient.get<AuditResponse>(`/audit-logs?${params.toString()}`);
+
+  return params;
 };
 
 function EventTable({
@@ -189,7 +189,9 @@ export default function ActivityHistoryPage() {
             value={action || "all"}
             onValueChange={(value) => {
               setPage(1);
-              setAction(value === "all" ? "" : value);
+              if (!!value) {
+                setAction(value === "all" ? "" : value);
+              }
             }}
           >
             <SelectTrigger className="w-full">

@@ -1,7 +1,6 @@
 "use client"
 
 import { Wallet, ChartNoAxesCombined, Flame, Wifi, Utensils, ArrowUpRight } from "lucide-react"
-import Link from "next/link"
 import { useT } from "next-i18next/client"
 
 export default function FinanceOverviewPage() {
@@ -45,7 +44,7 @@ export default function FinanceOverviewPage() {
               {[["Income", "9.8M"], ["Expenses", "6.1M"], ["Saved", "2.9M"]].map(([label, value]) => (
                 <div key={label}>
                   <p className="text-sm text-white opacity-75">{label}</p>
-                  <p className="mt-1 text-lg font-semibold text-white">{money(value)}</p>
+                  <p className="mt-1 text-lg font-semibold text-white">{value ? money(value) : ''}</p>
                 </div>
               ))}
             </div>

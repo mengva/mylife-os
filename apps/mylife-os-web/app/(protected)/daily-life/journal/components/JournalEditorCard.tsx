@@ -82,7 +82,8 @@ export function JournalEditorCard({
     }, [content])
 
     const edDateLabel = useMemo(() => {
-        const d = selectedDate ? parseDate(selectedDate) : new Date()
+        const d = selectedDate ? parseDate(selectedDate) : new Date();
+        if (!d) return;
         return d.toLocaleDateString(locale, {
             weekday: "long",
             day: "numeric",
