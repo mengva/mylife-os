@@ -472,9 +472,9 @@ model user {
   lastName         String    @map("last_name")
   englishFirstName String?   @map("english_first_name")
   englishLastName  String?   @map("english_last_name")
-  nationality      String?
-  ethnicGroup      String?
-  religion         String?
+  nationality      String?   @map("nationality")
+  ethnicGroup      String?   @map("ethnic_group")
+  religion         String?   @map("religion")
   role             Role      @default(VIEWER)
   isActive         Boolean   @default(true) @map("is_active")
   createdAt        DateTime  @default(now()) @map("created_at")

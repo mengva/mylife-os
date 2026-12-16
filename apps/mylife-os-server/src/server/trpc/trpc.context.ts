@@ -5,7 +5,7 @@ import { CookieHelper } from '@/server/utils/util.cookie';
 import { DeviceCryptoHelper, EMPTY_BODY_SHA256 } from '@/server/utils/util.deviceCrypto';
 import { getAllowedOrigins } from '@/server/config/config.origins';
 import { env } from '@/server/config/config.env';
-import type { Context as HonoContext } from 'hono';
+import type { Context as HonoContext, MiddlewareHandler } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 
 export type UserInfoDto = {
@@ -70,7 +70,7 @@ export const getIPAddress = (c: HonoContext<AppEnv>): string => {
     c.req.header('cf-connecting-ip') ||
     c.req.header('x-real-ip') ||
     (forwarded?.split(',')[0]?.trim() ?? undefined) ||
-    '127.0.0.1'
+    'unknown'
   );
 };
 
@@ -83,8 +83,9 @@ export const getLocale = (c: HonoContext<AppEnv>): Locale => {
   return match?.[1] === 'lo' ? 'lo' : 'en';
 };
 
+// Header names are case-insensitive, so one lookup is enough.
 export const getUserAgent = (c: HonoContext<AppEnv>) =>
-  c.req.header('user-agent') ?? c.req.header('User-Agent') ?? '';
+  c.req.header('user-agent') ?? '';
 
 export const getDeviceFingerPrint = (c: HonoContext<AppEnv>) =>
   c.req.header('x-device-fingerprint') ?? '';
@@ -121,21 +122,21 @@ export const getApiOrigin = (): string => {
   return cachedApiOrigin;
 };
 
-export const createdTRPCContext = async (c: HonoContext) => {
-  const userAgent = getUserAgent(c);
-  const ipAddress = getIPAddress(c);
-  const deviceFingerprint = getDeviceFingerPrint(c);
-  const locale = getLocale(c);
-  const trustedOrigin = getTrustedOrigin(c);
+export const getDeviceAuthHeaders = (c: HonoContext): DeviceAuthHeaders => ({
+  deviceId: c.req.header('x-device-id') ?? '',
+  requestId: c.req.header('x-request-id') ?? '',
+  timestamp: c.req.header('x-timestamp') ?? '',
+  signature: c.req.header('x-signature') ?? '',
+  algorithm: c.req.header('x-signature-algorithm') ?? '',
+});
 
-  const authHeaders: DeviceAuthHeaders = {
-    deviceId: c.req.header('x-device-id') ?? '',
-    requestId: c.req.header('x-request-id') ?? '',
-    timestamp: c.req.header('x-timestamp') ?? '',
-    signature: c.req.header('x-signature') ?? '',
-    algorithm: c.req.header('x-signature-algorithm') ?? '',
-  };
-
+/**
+ * Builds the canonical request used for device-signature verification.
+ * Uses c.req.arrayBuffer() (cached by Hono) so later c.req.json() / validators
+ * can still read the body without a second copy. Pair with hono/body-limit.
+ * Call it only where a signature is verified, since it hashes the whole body.
+ */
+export const getCanonicalRequest = async (c: HonoContext): Promise<CanonicalRequestMeta> => {
   const method = c.req.method.toUpperCase();
   const parsedUrl = new URL(c.req.url);
   const pathWithQuery = `${parsedUrl.pathname}${parsedUrl.search}`;
@@ -143,21 +144,46 @@ export const createdTRPCContext = async (c: HonoContext) => {
   let bodySha256 = EMPTY_BODY_SHA256;
   if (method !== 'GET' && method !== 'HEAD') {
     try {
-      const clonedBuffer = await c.req.raw.clone().arrayBuffer();
-      if (clonedBuffer.byteLength > 0) {
-        bodySha256 = DeviceCryptoHelper.sha256Hex(clonedBuffer);
+      const buffer = await c.req.arrayBuffer();
+      if (buffer.byteLength > 0) {
+        bodySha256 = DeviceCryptoHelper.sha256Hex(buffer);
       }
     } catch {
       bodySha256 = EMPTY_BODY_SHA256;
     }
   }
 
-  const canonicalRequest: CanonicalRequestMeta = {
+  return {
     origin: getApiOrigin(),
     method,
     pathWithQuery,
     bodySha256,
   };
+};
+
+/**
+ * REST: populates the Hono context variables (ip, userAgent, ...) so handlers
+ * and auth middleware can use c.get(...). Mount before all routes:
+ *   app.use('*', requestContextMiddleware);
+ */
+export const requestContextMiddleware: MiddlewareHandler<AppEnv> = async (c, next) => {
+  c.set('ip', getIPAddress(c));
+  c.set('userAgent', getUserAgent(c));
+  c.set('deviceFingerprint', getDeviceFingerPrint(c));
+  c.set('locale', getLocale(c));
+  c.set('userInfo', createAnonymousUser());
+  await next();
+};
+
+/** tRPC: builds the per-request context. */
+export const createdTRPCContext = async (c: HonoContext) => {
+  const userAgent = getUserAgent(c);
+  const ipAddress = getIPAddress(c);
+  const deviceFingerprint = getDeviceFingerPrint(c);
+  const locale = getLocale(c);
+  const trustedOrigin = getTrustedOrigin(c);
+  const authHeaders = getDeviceAuthHeaders(c);
+  const canonicalRequest = await getCanonicalRequest(c);
 
   return {
     req: c.req.raw,
@@ -172,8 +198,9 @@ export const createdTRPCContext = async (c: HonoContext) => {
     locale,
     authHeaders,
     canonicalRequest,
+    // Merge so partial options keep the secure defaults (httpOnly, secure, sameSite, ...).
     setCookie: (name: string, value: string, options?: Parameters<typeof setCookie>[3]) =>
-      setCookie(c, name, value, options ? options : CookieHelper.option),
+      setCookie(c, name, value, { ...CookieHelper.option, ...options }),
     getCookie: (name: string) => getCookie(c, name),
     deleteCookie: (name: string) =>
       deleteCookie(c, name, {

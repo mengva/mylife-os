@@ -1,4 +1,3 @@
-import { TRPCError } from "@trpc/server";
 import type { Locale } from "../server/trpc/trpc.context.js";
 import { t } from "../server/trpc/trpc.procedures.js";
 import { UserRoleDto } from "../interfaces/interface.constants.js";
@@ -6,7 +5,6 @@ import { getAuthMiddlewareMessage } from "../locales/auth/locale.auth.middleware
 import { SessionHelper } from "./util.session.js";
 import { DeviceCryptoHelper } from "./util.deviceCrypto.js";
 import { AuthError } from "../modules/auth/core/error/auth.error.js";
-import { getAuthErrorMessage } from "../locales/auth/locale.auth.login.js";
 
 export interface RequireAuthParams {
     token: string;

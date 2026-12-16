@@ -28,7 +28,7 @@ export const tRPCUserAuthRouter = router({
         .input(ZodValidationRevokeDevice)
         .mutation(({ ctx, input }) => tRPCAuthController.revokeDevice(ctx, input)),
 
-    signOut: guestProcedure
+    signOut: protectedProcedure
         .mutation(({ ctx }) => tRPCAuthController.signOut(ctx)),
 
     sendCodeSignInOTP: guestProcedure

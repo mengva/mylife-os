@@ -7,8 +7,7 @@ import type { Context as HonoContext } from 'hono';
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
 import { createNodeWebSocket } from '@hono/node-ws';
 import { appRouter } from './trpc/trpc.router';
-import { createdTRPCContext } from './trpc/trpc.context';
-import { restAuthRouter } from '@/server/modules/auth/rest/auth.router';
+import { type AppEnv, createdTRPCContext, requestContextMiddleware } from './trpc/trpc.context';
 import { RateLimiterMiddleware } from '@/server/middleware/middleware.rateLimiter';
 import { env } from '../config/config.env';
 import { SecurityHeaders } from '@/server/config/config.secureHeader';
@@ -16,8 +15,9 @@ import { getAllowedOrigins } from '@/server/config/config.origins';
 import { DeviceCryptoHelper } from '@/server/utils/util.deviceCrypto';
 import { consumeWsTicket, type WsIdentity } from '@/server/utils/util.wsTicket';
 import { createDemoSuperAdmin } from '@/server/script/user';
+import { createRestRouter } from './rest/rest.router';
 
-const app = new Hono();
+const app = new Hono<AppEnv>();
 
 export const { injectWebSocket, upgradeWebSocket } = createNodeWebSocket({ app });
 
@@ -25,7 +25,8 @@ const isProd = env('NODE_ENV') === 'production';
 const isDev = env('NODE_ENV') === 'development';
 
 const TRPC_MAX_BODY_BYTES = 1 * 1024 * 1024; // 1MB
-const GLOBAL_MAX_BODY_BYTES = 50 * 1024 * 1024; // 50MB (non-tRPC routes only)
+const REST_MAX_BODY_BYTES = 1 * 1024 * 1024; // 1MB (REST API, same reason as tRPC)
+const GLOBAL_MAX_BODY_BYTES = 50 * 1024 * 1024; // 50MB (routes outside /trpc and /api only)
 const WS_MAX_MESSAGE_CHARS = 64 * 1024;
 
 // 1. Logging
@@ -36,7 +37,7 @@ SecurityHeaders.setupSecurityHeaders(app);
 SecurityHeaders.setupCORS(app);
 
 // 3. Force HTTPS in production.
-// CHANGED: keeps the query string (tRPC GET queries carry their input there) and uses 308
+// Keeps the query string (tRPC GET queries carry their input there) and uses 308
 // so POST requests keep their method and body. /health is excluded so platform
 // health checks that use plain http do not get redirected.
 app.use('/*', async (c, next) => {
@@ -52,7 +53,7 @@ app.use('/*', async (c, next) => {
     await next();
 });
 
-// 4. Rate limiting (ALL methods). CHANGED: runs before body limits so abusive clients
+// 4. Rate limiting (ALL methods). Runs before body limits so abusive clients
 // are rejected before any body is read.
 app.use('/*', async (c, next) => {
     await RateLimiterMiddleware.rateLimitAuthAndApi(c);
@@ -60,12 +61,22 @@ app.use('/*', async (c, next) => {
 });
 
 // 5. Body limits.
-// CHANGED: /trpc is capped at 1MB. The tRPC context reads and hashes the whole body of
-// every request (for the device signature) BEFORE authentication, so a 50MB limit there
-// means an anonymous client can make the server buffer and hash 50MB per request.
-// Registered before the global limit so the stricter one applies to /trpc.
+// /trpc and /api are capped at 1MB. Both read and hash the whole body of every request
+// (for the device signature) BEFORE authentication, so a 50MB limit there would let an
+// anonymous client make the server buffer and hash 50MB per request.
+// Stacked limits cannot loosen each other: the strictest one wins. If you add upload
+// routes later, mount them outside /trpc and /api (e.g. /upload/*) so only the global
+// 50MB limit applies.
 app.use('/trpc/*', bodyLimit({
     maxSize: TRPC_MAX_BODY_BYTES,
+    onError: (c) => c.json({
+        success: false,
+        message: 'Request body is too large',
+    }, 413),
+}));
+
+app.use('/api/*', bodyLimit({
+    maxSize: REST_MAX_BODY_BYTES,
     onError: (c) => c.json({
         success: false,
         message: 'Request body is too large',
@@ -79,6 +90,10 @@ app.use('/*', bodyLimit({
         message: 'File or request body is too large (maximum 50MB)',
     }, 413),
 }));
+
+// Populates c.get('ip' | 'userAgent' | 'deviceFingerprint' | 'locale' | 'userInfo')
+// for REST handlers and auth middleware. tRPC builds its own context in createdTRPCContext.
+app.use('*', requestContextMiddleware);
 
 // 6. tRPC
 app.use(
@@ -108,10 +123,10 @@ app.notFound((c) => {
     );
 });
 
-// Global error handler.
-// CHANGED: in production, 5xx errors no longer leak err.message (Prisma / driver errors
-// can contain table names, queries or hosts). HTTPException is honoured, and the status
-// is validated so a bad err.status cannot produce an invalid response.
+// Global error handler (also used by the REST sub-router).
+// In production, 5xx errors do not leak err.message (Prisma / driver errors can contain
+// table names, queries or hosts). HTTPException is honoured, and the status is validated
+// so a bad err.status cannot produce an invalid response.
 app.onError((err, c) => {
     if (err instanceof HTTPException) {
         return c.json(
@@ -144,8 +159,11 @@ app.onError((err, c) => {
     );
 });
 
-// 6.5 REST Auth routes (shares the exact same auth service & security middleware as tRPC)
-app.route('/api/auth', restAuthRouter);
+// 6.5 REST routes.
+// Shares the global middleware above (logger, security headers, CORS, rate limit, body
+// limits, onError). Per-request context comes from requestContextMiddleware; auth comes
+// from the REST procedures (guestProcedure / protectedProcedure).
+app.route('/api', createRestRouter());
 
 // 7. Health check
 app.get('/health', (c) => {
@@ -157,21 +175,21 @@ app.get('/health', (c) => {
 });
 
 // Dev-only helper.
-// CHANGED: POST instead of GET. A GET that creates a super admin can be triggered by any
-// web page the developer visits (an <img src="http://localhost:8001/generate-user"> is
-// enough, and CORS does not stop simple GET requests). Better still: run this as a CLI
-// script (e.g. `bun run src/script/create-demo-admin.ts`) and delete the route.
+// POST instead of GET: a GET that creates a super admin can be triggered by any web page
+// the developer visits (an <img src="http://localhost:8001/generate-user"> is enough, and
+// CORS does not stop simple GET requests). Better still: run this as a CLI script
+// (e.g. `bun run src/script/create-demo-admin.ts`) and delete the route.
 if (isDev) {
-    app.get('/generate-user', async (c) => {
+    app.post('/generate-user', async (c) => {
         await createDemoSuperAdmin();
         return c.json({ message: 'Demo super admin created' });
     });
 }
 
 // 8. WebSocket (authenticated)
-// CHANGED: the old route accepted anyone and trusted ?userId=... from the URL (spoofable).
-// CORS does not apply to WebSockets, so we (a) check the Origin ourselves and (b) require a
-// one-time ticket that a logged-in client gets from a protected tRPC procedure.
+// The route does not trust ?userId=... from the URL (spoofable). CORS does not apply to
+// WebSockets, so we (a) check the Origin ourselves and (b) require a one-time ticket that
+// a logged-in client gets from a protected tRPC procedure.
 const wsIdentities = new WeakMap<Request, WsIdentity>();
 
 app.get(

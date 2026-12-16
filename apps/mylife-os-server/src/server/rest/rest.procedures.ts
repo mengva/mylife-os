@@ -1,103 +1,59 @@
-import { Hono, type Context as HonoContext, type MiddlewareHandler } from "hono";
-import type { ContentfulStatusCode } from "hono/utils/http-status";
-import { TRPCError } from "@trpc/server";
+// src/lib/create-router.ts
+import { Hono } from "hono";
+import type { Handler, MiddlewareHandler } from "hono";
+import { RESTUserAuthMiddleware } from "@/server/middleware/middleware.authREST";
 import type { AppEnv } from "../trpc/trpc.context";
-import { buildAuthContextFromRequest } from "@/server/modules/auth/core/context/auth.context";
-import {
-  type RequireAuthParams,
-  UserAuthMiddlewareHelper,
-} from "@/server/utils/util.authMiiddleware";
-import { ERROR_MAP } from "@/server/utils/util.errorMapper";
 
-/**
- * Single place that maps the Hono request context to requireAuth() params.
- * Mirrors `getAuthContextKeys` in `trpc.procedures.ts` so REST and tRPC
- * extract the exact same fields (including `origin` and `bodySha256`) for
- * signature verification.
- */
-export async function getAuthContextKeys(c: HonoContext<AppEnv>): Promise<RequireAuthParams> {
-  const authContext = await buildAuthContextFromRequest(c);
+const { preventReAuth, requireAuth } = RESTUserAuthMiddleware;
+
+export type HttpMethod = "get" | "post" | "put" | "patch" | "delete";
+
+type AnyHandler = Handler<AppEnv> | MiddlewareHandler<AppEnv>;
+
+export type Procedure = Record<
+  HttpMethod,
+  (path: string, ...handlers: AnyHandler[]) => Hono<AppEnv>
+>;
+
+const HTTP_METHODS: readonly HttpMethod[] = [
+  "get",
+  "post",
+  "put",
+  "patch",
+  "delete",
+] as const;
+
+const createProcedure = (
+  router: Hono<AppEnv>,
+  middleware?: MiddlewareHandler<AppEnv>
+): Procedure => {
+  const procedure = {} as Procedure;
+
+  for (const method of HTTP_METHODS) {
+    procedure[method] = (path, ...handlers) => {
+      const chain = (
+        middleware ? [middleware, ...handlers] : handlers
+      ) as Handler<AppEnv>[];
+
+      // The variadic overload of .on() takes the path as string[].
+      // [path] behaves exactly like path at runtime.
+      router.on(method.toUpperCase(), [path], ...chain);
+
+      // Return the router itself so the type is exactly Hono<AppEnv>.
+      return router;
+    };
+  }
+
+  return procedure;
+};
+
+export const createRouter = () => {
+  const router = new Hono<AppEnv>();
+
   return {
-    token: authContext.token,
-    deviceFingerprint: authContext.deviceFingerprint,
-    deviceId: authContext.deviceId,
-    requestId: authContext.requestId,
-    timestamp: String(authContext.timestamp || ""),
-    signature: authContext.signature,
-    origin: authContext.apiOrigin,
-    method: authContext.method,
-    pathWithQuery: authContext.pathWithQuery,
-    bodySha256: authContext.bodySha256,
-    userAgent: authContext.userAgent,
-    locale: authContext.locale,
+    router,
+    publicProcedure: createProcedure(router),
+    guestProcedure: createProcedure(router, preventReAuth),
+    protectedProcedure: createProcedure(router, requireAuth),
   };
-}
-
-function handleRESTMiddlewareError(c: HonoContext<AppEnv>, error: unknown) {
-  if (error instanceof TRPCError) {
-    const mapped = ERROR_MAP[error.code] ?? { httpCode: 500, trpcCode: "INTERNAL_SERVER_ERROR" };
-    return c.json(
-      {
-        success: false,
-        message: error.message,
-      },
-      mapped.httpCode as ContentfulStatusCode
-    );
-  }
-
-  return c.json(
-    {
-      success: false,
-      message: "Internal Server Error",
-    },
-    500
-  );
-}
-
-// ============================================
-// Auth Middleware
-// ============================================
-const isAuthenticated: MiddlewareHandler<AppEnv> = async (c, next) => {
-  try {
-    const authData = await UserAuthMiddlewareHelper.requireAuth(await getAuthContextKeys(c));
-
-    c.set("userInfo", {
-      userId: authData.userId,
-      role: authData.role,
-      deviceId: authData.deviceId,
-      sessionId: authData.sessionId,
-    });
-    c.set("deviceFingerprint", authData.deviceFingerprint);
-
-    return await next();
-  } catch (error) {
-    return handleRESTMiddlewareError(c, error);
-  }
 };
-
-const isUnauthenticatedOnly: MiddlewareHandler<AppEnv> = async (c, next) => {
-  try {
-    await UserAuthMiddlewareHelper.preventReAuth(await getAuthContextKeys(c));
-    return await next();
-  } catch (error) {
-    return handleRESTMiddlewareError(c, error);
-  }
-};
-
-// ============================================
-// Procedures (Hono equivalents of tRPC procedures)
-// ============================================
-
-/** Creates a typed Hono REST router */
-export const router = () => new Hono<AppEnv>();
-
-/** Anyone can access */
-export const publicProcedure: MiddlewareHandler<AppEnv> = async (_c, next) => {
-  await next();
-};
-
-/** Must be logged in */
-export const protectedProcedure: MiddlewareHandler<AppEnv> = isAuthenticated;
-
-/** Must be unauthenticated only */
-export const guestProcedure: MiddlewareHandler<AppEnv> = isUnauthenticatedOnly;
