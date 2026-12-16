@@ -1,4 +1,4 @@
-import { guestProcedure, protectedProcedure, publicProcedure, router } from "@/server/server/trpc/trpc.procedures";
+import { guestProcedure, protectedProcedure, router } from "@/server/server/trpc/trpc.procedures";
 import { tRPCAuthController } from "./auth.controller";
 import {
     ZodValidationRevokeDevice,
@@ -16,19 +16,19 @@ export const tRPCUserAuthRouter = router({
         .input(zodValidationSignIn)
         .mutation(({ ctx, input }) => tRPCAuthController.signIn(ctx, input)),
 
-    verifyOtp: publicProcedure
+    verifyOtp: guestProcedure
         .input(zodValidationVerifyOtp)
         .mutation(({ ctx, input }) => tRPCAuthController.verifyOtp(ctx, input)),
 
     // No .input(): the challenge is read from the cookie.
-    resendOtp: publicProcedure
+    resendOtp: guestProcedure
         .mutation(({ ctx }) => tRPCAuthController.resendOtp(ctx)),
 
     revokeDevice: protectedProcedure
         .input(ZodValidationRevokeDevice)
         .mutation(({ ctx, input }) => tRPCAuthController.revokeDevice(ctx, input)),
 
-    signOut: publicProcedure
+    signOut: guestProcedure
         .mutation(({ ctx }) => tRPCAuthController.signOut(ctx)),
 
     sendCodeSignInOTP: guestProcedure
