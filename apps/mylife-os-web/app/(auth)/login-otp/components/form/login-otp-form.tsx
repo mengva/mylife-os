@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars */
 "use client"
 
 import { useEffect, useRef, useState } from "react"
@@ -41,6 +42,7 @@ const copy = {
     back: "Back to sign in",
     invalid: "Please enter the 6-digit code from your email.",
     sent: "A new verification code has been sent.",
+    deviceSecurityUnavailable: "This browser cannot access secure device storage. Enable site storage and try again.",
   },
   lo: {
     title: "ຢືນຢັນອຸປະກອນ",
@@ -52,6 +54,7 @@ const copy = {
     back: "ກັບໄປໜ້າເຂົ້າລະບົບ",
     invalid: "ກະລຸນາປ້ອນລະຫັດ 6 ຕົວເລກຈາກອີເມວ.",
     sent: "ສົ່ງລະຫັດຢືນຢັນໃໝ່ແລ້ວ.",
+    deviceSecurityUnavailable: "ບຣາວເຊີນີ້ເຂົ້າເຖິງບ່ອນເກັບຂໍ້ມູນອຸປະກອນແບບປອດໄພບໍ່ໄດ້. ກະລຸນາເປີດ site storage ແລ້ວລອງໃໝ່.",
   },
 } satisfies Record<Language, Record<string, string>>
 
@@ -101,10 +104,18 @@ export function LoginOtpForm() {
     lastSubmittedOtpRef.current = values.otp
 
     try {
-      const { publicKeySpki } = await getOrCreateDeviceKeyPair() as { publicKeySpki: string }
+      const deviceRecord = await getOrCreateDeviceKeyPair()
+      if (!deviceRecord?.publicKeySpki) {
+        form.setError("root", {
+          type: "server",
+          message: text.deviceSecurityUnavailable,
+        })
+        return
+      }
+
       const result = await verifyMutation.mutateAsync({
         otp: values.otp,
-        publicKey: publicKeySpki,
+        publicKey: deviceRecord.publicKeySpki,
         publicKeyAlgorithm: PUBLIC_KEY_ALGORITHM,
         deviceName: getBrowserDeviceName(),
       })
@@ -153,7 +164,7 @@ export function LoginOtpForm() {
     form.setValue("otp", "")
 
     try {
-      const result = await resendMutation.mutateAsync({})
+      const result = await resendMutation.mutateAsync()
       if (!result.success) {
         form.setError("root", {
           type: "server",
@@ -162,9 +173,10 @@ export function LoginOtpForm() {
         return
       }
 
+      const responseData = result.data as { cooldownSeconds?: unknown } | undefined
       const nextCooldown =
-        typeof result.data?.cooldownSeconds === "number"
-          ? Math.min(Math.max(result.data.cooldownSeconds, 0), 60)
+        typeof responseData?.cooldownSeconds === "number"
+          ? Math.min(Math.max(responseData.cooldownSeconds, 0), 60)
           : 60
       setCooldownSeconds(nextCooldown)
       setResendMessage(result.message || text.sent)

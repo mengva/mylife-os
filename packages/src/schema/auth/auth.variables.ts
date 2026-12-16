@@ -244,10 +244,8 @@ export const zodValidationClientNonce = defaultSchemas.zodValidationClientNonce;
 export const zodValidationDeviceSignature = defaultSchemas.zodValidationDeviceSignature;
 export const zodValidationPublicKey = defaultSchemas.zodValidationPublicKey;
 export const zodValidationOptionalPublicKey = defaultSchemas.zodValidationOptionalPublicKey;
-export const zodValidationDefaultPublicKeyAlgorithm =
-    defaultSchemas.zodValidationDefaultPublicKeyAlgorithm;
-export const zodValidationOptionalPublicKeyAlgorithm =
-    defaultSchemas.zodValidationOptionalPublicKeyAlgorithm;
+export const zodValidationDefaultPublicKeyAlgorithm = defaultSchemas.zodValidationDefaultPublicKeyAlgorithm;
+export const zodValidationOptionalPublicKeyAlgorithm = defaultSchemas.zodValidationOptionalPublicKeyAlgorithm;
 export const zodValidationFullName = defaultSchemas.zodValidationFullName;
 export const zodValidationFirstName = defaultSchemas.zodValidationFirstName;
 export const zodValidationLastName = defaultSchemas.zodValidationLastName;

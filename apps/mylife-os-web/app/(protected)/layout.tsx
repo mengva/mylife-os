@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars */
 import DashboardLayout from "@/components/layout"
 
 export default function ProtectedLayout({

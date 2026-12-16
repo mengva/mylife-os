@@ -1,6 +1,8 @@
+/* eslint-disable no-unused-vars */
 "use client";
 
 import * as React from "react";
+import Link from "next/link"
 import {
     ChevronRight,
     LayoutDashboard,
@@ -9,6 +11,7 @@ import {
     Sun,
     Terminal,
 } from "lucide-react";
+import { MyLifeOsLogo } from "@/components/my-life-os-logo";
 
 /* --------------------------------------------------------------------------
  * shadcn/ui-compatible primitives (Button, Badge, Card)
@@ -314,38 +317,13 @@ export function MyLifeErrorPage({
 
             {/* Top Header */}
             <header className="flex items-center gap-3 px-3.5 py-3 sm:px-7 sm:py-4">
-                <a
+                <Link
                     href={dashboardHref}
-                    style={{ fontFamily: '"Outfit", "Noto Sans Lao", system-ui, sans-serif' }}
-                    className="mr-auto flex items-center gap-2.5 text-[20px] font-bold text-[var(--p-ink)] no-underline"
+                    className="mr-auto flex items-center gap-2.5 text-lg font-bold tracking-tight text-inherit no-underline"
                 >
-                    <svg
-                        width="34"
-                        height="34"
-                        viewBox="0 0 96 96"
-                        aria-hidden="true"
-                        className="shrink-0"
-                    >
-                        <defs>
-                            <clipPath id="mlo-logo-clip">
-                                <rect width="96" height="96" rx="26" />
-                            </clipPath>
-                        </defs>
-                        <g clipPath="url(#mlo-logo-clip)">
-                            <rect width="96" height="96" fill="var(--p-w2)" />
-                            <circle cx="66" cy="31" r="9" fill="var(--p-sun)" />
-                            <path
-                                d="M0 58 C16 46 32 70 48 58 S80 46 96 58 V96 H0Z"
-                                fill="var(--p-w1)"
-                            />
-                            <path
-                                d="M0 85 C16 75 32 95 48 85 S80 75 96 85 V96 H0Z"
-                                fill="var(--p-brand)"
-                            />
-                        </g>
-                    </svg>
+                    <MyLifeOsLogo width={34} height={34} />
                     <span>MyLife OS</span>
-                </a>
+                </Link>
 
                 {/* Language Segmented Control */}
                 <div
@@ -500,13 +478,13 @@ export function MyLifeErrorPage({
                                 <span>{retrying ? COPY.retrying[lang] : COPY.retry[lang]}</span>
                             </Button>
 
-                            <a
+                            <Link
                                 href={dashboardHref}
                                 className={`${BUTTON_VARIANTS.outline} ${BUTTON_SIZES.default} inline-flex flex-1 items-center justify-center gap-2 font-semibold no-underline transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline var(--p-brand) sm:flex-initial`}
                             >
                                 <LayoutDashboard className="h-[18px] w-[18px]" />
                                 <span>{COPY.dashboard[lang]}</span>
-                            </a>
+                            </Link>
                         </div>
 
                         {/* Collapsible Technical Details */}

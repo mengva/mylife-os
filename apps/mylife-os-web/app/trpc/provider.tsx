@@ -7,6 +7,7 @@ import superjson from 'superjson';
 import trpc from './client';
 import { getBrowserFingerprint } from '../utils/fingerprint';
 import { signCanonicalRequest } from '../utils/device-crypto';
+import { resolveApiBaseUrl } from '../utils/api-url.js';
 
 // Read the user's locale from the NEXT_LOCALE cookie.
 // Falls back to 'en' on the server or when the cookie is missing/invalid.
@@ -20,12 +21,10 @@ const getCurrentLocale = (): 'lo' | 'en' => {
 // In production, fail loudly if the env variable is missing instead of
 // silently sending requests to localhost.
 const getApiUrl = (): string => {
-  const url = process.env.NEXT_PUBLIC_API_BASE_URL;
-  if (url) return url;
-  // if (process.env.NODE_ENV === 'production') {
-  //   throw new Error('NEXT_PUBLIC_API_BASE_URL is not set');
-  // }
-  return 'http://localhost:8001';
+  return resolveApiBaseUrl(
+    process.env.NEXT_PUBLIC_API_URL,
+    process.env.NEXT_PUBLIC_API_BASE_URL,
+  );
 };
 
 // Module-level Promise cache: when many requests fire at the same time

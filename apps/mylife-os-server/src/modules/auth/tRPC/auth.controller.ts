@@ -1,6 +1,16 @@
+import { TRPCError } from "@trpc/server";
 import { MyContext } from "@/server/server/trpc/trpc.context";
-import { ServerResponseDto } from "@/server/interfaces/interface.constants";
-import { tRPCAuthServices } from "./auth.services";
+import { ServerResponseDto, UserRoleDto } from "@/server/interfaces/interface.constants";
+import { AuthError } from "@/server/modules/auth/core/error/auth.error";
+import {
+    type AuthContext,
+    buildAuthContextFromTRPC,
+} from "@/server/modules/auth/core/context/auth.context";
+import {
+    type AuthServiceResult,
+    executeCookieOperationsOnTRPC,
+} from "@/server/modules/auth/core/cookie/auth.cookie";
+import { tRPCAuthServices } from "../auth.services";
 import type {
     ZodValidationRevokeDeviceInput,
     ZodValidationSendOTPToEmail,
@@ -9,42 +19,110 @@ import type {
     ZodValidationVerifyOtpInput,
 } from "@/server/packages/schema/auth/auth.validate";
 
+// ---------------------------------------------------------------------------
+// AuthError -> TRPCError
+// ---------------------------------------------------------------------------
+
+// Works with any tRPC version: take the code type from TRPCError itself.
+type TRPCCode = ConstructorParameters<typeof TRPCError>[0]["code"];
+
+const TRPC_CODES: ReadonlySet<string> = new Set([
+    "BAD_REQUEST",
+    "UNAUTHORIZED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "CONFLICT",
+    "PRECONDITION_FAILED",
+    "PAYLOAD_TOO_LARGE",
+    "TOO_MANY_REQUESTS",
+    "TIMEOUT",
+    "INTERNAL_SERVER_ERROR",
+]);
+
+/** AuthError.code may be any string; tRPC accepts only its own codes. */
+const toTRPCCode = (code: unknown): TRPCCode =>
+    typeof code === "string" && TRPC_CODES.has(code)
+        ? (code as TRPCCode)
+        : "INTERNAL_SERVER_ERROR";
+
 export class tRPCAuthController {
 
+    /**
+     * Builds the AuthContext and runs the service call. This is the ONLY place that
+     * converts errors, so every endpoint behaves the same way.
+     */
+    private static async run<T>(
+        ctx: MyContext,
+        handler: (authContext: AuthContext) => Promise<AuthServiceResult<T>>
+    ): Promise<T> {
+        try {
+            const result = await handler(buildAuthContextFromTRPC(ctx));
+            if (result.cookies.length > 0) {
+                executeCookieOperationsOnTRPC(ctx, result.cookies);
+            }
+            if (result.clearUserInfo) {
+                ctx.userInfo = {
+                    userId: "",
+                    role: "" as UserRoleDto,
+                    sessionId: "",
+                    deviceId: "",
+                };
+            }
+            return result.response;
+        } catch (error) {
+            if (error instanceof TRPCError) {
+                throw error;
+            }
+            if (error instanceof AuthError) {
+                throw new TRPCError({
+                    code: toTRPCCode(error.code),
+                    message: error.message,
+                    cause: error,
+                });
+            }
+            // Unknown error: log it for yourself, never send details to the client.
+            // console.error("[auth] unexpected error", error);
+            throw new TRPCError({
+                code: "INTERNAL_SERVER_ERROR",
+                message: "Internal Server Error",
+            });
+        }
+    }
+
     public static async session(ctx: MyContext): Promise<ServerResponseDto> {
-        return tRPCAuthServices.session(ctx);
+        return this.run(ctx, (authContext) => tRPCAuthServices.session(authContext));
     }
 
     public static async signIn(ctx: MyContext, input: ZodValidationSignIn): Promise<ServerResponseDto> {
-        return tRPCAuthServices.signIn(ctx, input);
+        return this.run(ctx, (authContext) => tRPCAuthServices.signIn(authContext, input));
     }
 
     public static async verifyOtp(ctx: MyContext, input: ZodValidationVerifyOtpInput): Promise<ServerResponseDto> {
-        return tRPCAuthServices.verifyOtp(ctx, input);
+        return this.run(ctx, (authContext) => tRPCAuthServices.verifyOtp(authContext, input));
     }
 
     // No input: the challenge comes from the cookie, the body is not read.
     public static async resendOtp(ctx: MyContext): Promise<ServerResponseDto> {
-        return tRPCAuthServices.resendOtp(ctx);
+        return this.run(ctx, (authContext) => tRPCAuthServices.resendOtp(authContext));
     }
 
     public static async revokeDevice(ctx: MyContext, input: ZodValidationRevokeDeviceInput): Promise<ServerResponseDto> {
-        return tRPCAuthServices.revokeDevice(ctx, input);
+        return this.run(ctx, (authContext) => tRPCAuthServices.revokeDevice(authContext, input));
     }
 
     public static async signOut(ctx: MyContext): Promise<ServerResponseDto> {
-        return tRPCAuthServices.signOut(ctx);
+        return this.run(ctx, (authContext) => tRPCAuthServices.signOut(authContext));
     }
 
     public static async sendCodeSignInOTP(ctx: MyContext, input: ZodValidationSendOTPToEmail): Promise<ServerResponseDto> {
-        return tRPCAuthServices.sendCodeSignInOTP(ctx, input);
+        return this.run(ctx, (authContext) => tRPCAuthServices.sendCodeSignInOTP(authContext, input));
     }
 
     public static async resendCodeSignInOTP(ctx: MyContext): Promise<ServerResponseDto> {
-        return tRPCAuthServices.resendCodeSignInOTP(ctx);
+        return this.run(ctx, (authContext) => tRPCAuthServices.resendCodeSignInOTP(authContext));
     }
 
     public static async signInOTP(ctx: MyContext, input: ZodValidationSignInOTP): Promise<ServerResponseDto> {
-        return tRPCAuthServices.signInOTP(ctx, input);
+        return this.run(ctx, (authContext) => tRPCAuthServices.signInOTP(authContext, input));
     }
 }

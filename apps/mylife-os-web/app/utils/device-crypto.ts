@@ -498,7 +498,7 @@ export async function signCanonicalRequest(params: {
         const method = params.method.toUpperCase();
 
         // Use provided apiOrigin, fall back to parsing from URL, then fallback to window.location.origin
-        const apiOrigin = params.apiOrigin || new URL(params.url).origin || (typeof window !== "undefined" && window.location.origin);
+        const apiOrigin = params.apiOrigin ?? new URL(params.url, window.location.origin).origin;
 
         const parsedUrl = new URL(params.url, apiOrigin);
 

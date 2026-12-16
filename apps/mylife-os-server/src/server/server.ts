@@ -14,7 +14,7 @@ async function startServer() {
 
   // Imported after validation so a missing variable produces the full report above
   // instead of a single "Environment variable X is not set" thrown during module load.
-  const { default: app, injectWebSocket } = await import('./trpc/trpc.app');
+  const { default: app, injectWebSocket } = await import('./app');
 
   await connectPostgreSqlDB();
 
@@ -24,7 +24,7 @@ async function startServer() {
       port: PORT,
     },
     (info) => {
-      console.log(`🚀 Server running at http://localhost:${info.port}`);
+      console.log(`Server running at http://localhost:${info.port}`);
     }
   );
 
@@ -32,9 +32,9 @@ async function startServer() {
 
   server.on('error', (err: NodeJS.ErrnoException) => {
     if (err.code === 'EADDRINUSE') {
-      console.error(`🔥 Port ${PORT} is already in use.`);
+      console.error(`Port ${PORT} is already in use.`);
     } else {
-      console.error('🔥 Server failed to start:', err);
+      console.error('Server failed to start:', err);
     }
     process.exit(1);
   });
@@ -80,17 +80,17 @@ async function startServer() {
 
   // NEW: without these, a stray rejected promise is silent (or kills the process with no log).
   process.on('unhandledRejection', (reason) => {
-    console.error('🔥 Unhandled promise rejection:', reason);
+    console.error('Unhandled promise rejection:', reason);
   });
 
   process.on('uncaughtException', (error) => {
-    console.error('🔥 Uncaught exception:', error);
+    console.error('Uncaught exception:', error);
     // State is undefined after an uncaught exception: finish shutting down and exit with an error code.
     shutdown('uncaughtException', 1);
   });
 }
 
 startServer().catch((error) => {
-  console.error('🔥 Failed to start server:', error);
+  console.error('Failed to start server:', error);
   process.exit(1);
 });

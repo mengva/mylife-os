@@ -92,9 +92,9 @@ export const getDeviceFingerPrint = (c: HonoContext<AppEnv>) =>
 /**
  * Returns the request Origin only if it is on the allowlist, otherwise "".
  * CORS only protects browsers; a non-browser client can send any Origin header,
- * so it must be validated here before it is trusted for signature binding.
+ * so validate it before using it to bind a browser login proof.
  */
-const getTrustedOrigin = (c: HonoContext): string => {
+export const getTrustedOrigin = (c: HonoContext): string => {
   const rawOrigin = c.req.header('origin');
   return DeviceCryptoHelper.isAllowedOrigin(rawOrigin, getAllowedOrigins())
     ? (rawOrigin as string)
@@ -109,7 +109,7 @@ let cachedApiOrigin: string | null = null;
  * If API_ORIGIN is missing/invalid this returns "" so signed requests are rejected
  * (fail closed) instead of crashing every request, including public ones.
  */
-const getApiOrigin = (): string => {
+export const getApiOrigin = (): string => {
   if (cachedApiOrigin === null) {
     try {
       cachedApiOrigin = new URL(env('API_ORIGIN')).origin;

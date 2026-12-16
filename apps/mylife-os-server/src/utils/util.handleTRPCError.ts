@@ -1,6 +1,7 @@
 import { TRPCError } from "@trpc/server";
+import { AppError } from "./util.errors";
+import { ERROR_MAP } from "./util.errorMapper";
 import { ErrorCode } from "./util.variable";
-import { ErrorHandler } from "@/server/packages/utils/util.handleError";
 
 export class tRPCErrorServices {
     public static message(message: string, code: ErrorCode) {
@@ -10,12 +11,24 @@ export class tRPCErrorServices {
         });
     }
 
-    public static tRPCError(error: ErrorCode) {
-        const message = ErrorHandler.getErrorMessage(error);
+    public static tRPCError(error: unknown): never {
         if (error instanceof TRPCError) {
-            let code = error.code as ErrorCode;
-            throw this.message(message, code);
+            throw error;
         }
-        throw new Error(message);
+
+        if (error instanceof AppError) {
+            const mapped = ERROR_MAP[error.code];
+            throw new TRPCError({
+                code: mapped?.trpcCode ?? "INTERNAL_SERVER_ERROR",
+                message: error.message,
+                cause: error,
+            });
+        }
+
+        throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: error instanceof Error ? error.message : "Internal Server Error",
+            cause: error,
+        });
     }
 }

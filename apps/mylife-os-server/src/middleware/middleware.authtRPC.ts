@@ -12,6 +12,7 @@ export class tRPCUserAuthMiddleware {
             requestId: ctx.authHeaders.requestId,
             timestamp: ctx.authHeaders.timestamp,
             signature: ctx.authHeaders.signature,
+            origin: ctx.canonicalRequest.origin,
             method: ctx.canonicalRequest.method,
             pathWithQuery: ctx.canonicalRequest.pathWithQuery,
             bodySha256: ctx.canonicalRequest.bodySha256,

@@ -5,10 +5,10 @@ import { env } from './config.env';
  *
  * Used by:
  *  - the CORS middleware (what browsers may call this API)
- *  - the tRPC context (the Origin that gets bound into every request signature)
+ *  - the auth context (the browser origin used to verify a login proof)
  *
- * Both MUST use the same list, otherwise CORS can pass while signature
- * verification fails (or the other way around).
+ * Both MUST use the same list, otherwise CORS and login-proof origin checks
+ * could disagree about which browser origins are trusted.
  */
 const DEV_ORIGINS = [
     'http://localhost:3000',

@@ -1,4 +1,5 @@
 import type { ServerResponseDto } from "@/server/interfaces/interface.constants";
+import { SIGNIN_OTP_TOKEN_NAME, SIGNIN_RESET_TOKEN_NAME } from "@/server/utils/util.variable";
 
 // ---------------------------------------------------------------------------
 // Response types
@@ -42,8 +43,8 @@ export const AUTH_CONSTANTS = {
     RATE_LIMIT_MAX_REQUESTS: 10,
 
     // Email-code sign-in flow (no password)
-    SIGN_IN_OTP_COOKIE: "reset_token_sign_in",
-    SIGN_IN_OTP_SESSION_PREFIX: "reset_email_sign_in:",
+    SIGN_IN_OTP_COOKIE: SIGNIN_OTP_TOKEN_NAME,
+    SIGN_IN_OTP_SESSION_PREFIX: SIGNIN_RESET_TOKEN_NAME.trim() + ":",
     SIGN_IN_OTP_TTL_SECONDS: 300, // 5 minutes
     SIGN_IN_OTP_RESEND_COOLDOWN_SECONDS: 60, // 1 minute
     SIGN_IN_OTP_MAX_ATTEMPTS: 5,

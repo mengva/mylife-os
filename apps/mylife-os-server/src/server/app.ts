@@ -6,10 +6,11 @@ import { HTTPException } from 'hono/http-exception';
 import type { Context as HonoContext } from 'hono';
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
 import { createNodeWebSocket } from '@hono/node-ws';
-import { appRouter } from './trpc.router';
-import { createdTRPCContext } from './trpc.context';
+import { appRouter } from './trpc/trpc.router';
+import { createdTRPCContext } from './trpc/trpc.context';
+import { restAuthRouter } from '@/server/modules/auth/rest/auth.router';
 import { RateLimiterMiddleware } from '@/server/middleware/middleware.rateLimiter';
-import { env } from '../../config/config.env';
+import { env } from '../config/config.env';
 import { SecurityHeaders } from '@/server/config/config.secureHeader';
 import { getAllowedOrigins } from '@/server/config/config.origins';
 import { DeviceCryptoHelper } from '@/server/utils/util.deviceCrypto';
@@ -90,7 +91,7 @@ app.use(
         onError: ({ error, path, type }) => {
             // Log server faults only; UNAUTHORIZED / BAD_REQUEST etc. are normal traffic.
             if (error.code === 'INTERNAL_SERVER_ERROR') {
-                console.error(`🔥 tRPC ${type} ${path ?? '<no-path>'} failed:`, error);
+                console.error(`tRPC ${type} ${path ?? '<no-path>'} failed:`, error);
             }
         },
     })
@@ -119,7 +120,7 @@ app.onError((err, c) => {
         );
     }
 
-    console.error('🔥 Global Error:', err);
+    console.error('Global Error:', err);
 
     const rawStatus = Number((err as any).statusCode ?? (err as any).status);
     const status = (
@@ -142,6 +143,9 @@ app.onError((err, c) => {
         status
     );
 });
+
+// 6.5 REST Auth routes (shares the exact same auth service & security middleware as tRPC)
+app.route('/api/auth', restAuthRouter);
 
 // 7. Health check
 app.get('/health', (c) => {
@@ -199,7 +203,7 @@ app.get(
 
         return {
             onOpen(_evt, ws) {
-                console.log(`🔌 Client connected: ${identity.userId}`);
+                console.log(`Client connected: ${identity.userId}`);
                 ws.send(JSON.stringify({ event: 'connected' }));
             },
             onMessage(evt, ws) {
@@ -227,10 +231,10 @@ app.get(
                 }
             },
             onClose() {
-                console.log(`❌ Client disconnected: ${identity.userId}`);
+                console.log(`Client disconnected: ${identity.userId}`);
             },
             onError(evt) {
-                console.error('🔥 WS Error:', evt);
+                console.error('WS Error:', evt);
             },
         };
     })

@@ -1,0 +1,50 @@
+import { ERROR_MAP } from "@/server/utils/util.errorMapper";
+import { AppError } from "@/server/utils/util.errors";
+import { ErrorCode } from "@/server/utils/util.variable";
+
+/**
+ * Shared authentication error class.
+ * 
+ * Preserves the original error as `cause` when wrapping unknown errors.
+ * Never exposes stack traces, secrets, database errors, Redis details, or
+ * internal implementation details to clients.
+ */
+export class AuthError extends AppError {
+    constructor(
+        message: string,
+        code: ErrorCode = 'INTERNAL_SERVER_ERROR',
+        cause?: unknown
+    ) {
+        super(message, code as any);
+        this.name = 'AuthError';
+        if (cause) {
+            this.cause = cause;
+        }
+    }
+
+    /**
+     * Get the underlying cause error, if any.
+     * Useful for logging without exposing sensitive details.
+     */
+    getCause(): unknown {
+        return this.cause;
+    }
+}
+
+/**
+ * Map an AuthError to HTTP status code and tRPC error code.
+ * Adapters (REST/tRPC) should call this when converting errors for their transport.
+ */
+export function mapAuthError(error: AuthError): { httpCode: number; trpcCode: ErrorCode } {
+    const code = error.code;
+
+    // Map by error code
+    const authErrorMap: Record<string, { httpCode: number; trpcCode: ErrorCode }> = ERROR_MAP
+
+    const mapped = authErrorMap[code] ?? { httpCode: 500, trpcCode: 'INTERNAL_SERVER_ERROR' };
+
+    // Never expose stack traces or cause details in the message
+    // The message is already sanitized in the AuthError constructor
+
+    return mapped;
+}

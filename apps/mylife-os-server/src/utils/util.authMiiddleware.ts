@@ -5,6 +5,8 @@ import { UserRoleDto } from "../interfaces/interface.constants.js";
 import { getAuthMiddlewareMessage } from "../locales/auth/locale.auth.middleware.js";
 import { SessionHelper } from "./util.session.js";
 import { DeviceCryptoHelper } from "./util.deviceCrypto.js";
+import { AuthError } from "../modules/auth/core/error/auth.error.js";
+import { getAuthErrorMessage } from "../locales/auth/locale.auth.login.js";
 
 export interface RequireAuthParams {
     token: string;
@@ -32,10 +34,10 @@ export interface AuthResult {
 export class UserAuthMiddlewareHelper {
 
     private static unauthorized(locale: Locale | undefined, key: Parameters<typeof getAuthMiddlewareMessage>[1]): never {
-        throw new TRPCError({
-            code: "UNAUTHORIZED",
-            message: getAuthMiddlewareMessage(locale, key),
-        });
+        throw new AuthError(
+            getAuthMiddlewareMessage(locale, key),
+            "UNAUTHORIZED"
+        );
     }
 
     /**
@@ -56,10 +58,10 @@ export class UserAuthMiddlewareHelper {
         }
 
         if (isAuthenticated) {
-            throw new TRPCError({
-                code: "BAD_REQUEST",
-                message: getAuthMiddlewareMessage(params.locale, "alreadyAuthenticated"),
-            });
+            throw new AuthError(
+                getAuthMiddlewareMessage(params.locale, "alreadyAuthenticated"),
+                "BAD_REQUEST"
+            );
         }
     }
 
@@ -80,10 +82,10 @@ export class UserAuthMiddlewareHelper {
         } = params;
 
         if (!token) {
-            throw new TRPCError({
-                code: "UNAUTHORIZED",
-                message: getAuthMiddlewareMessage(locale, "tokenMissing"),
-            });
+            throw new AuthError(
+                getAuthMiddlewareMessage(locale, "tokenMissing"),
+                "UNAUTHORIZED"
+            );
         }
 
         // 1. Device-proof headers are mandatory: a cookie alone is never enough
@@ -147,10 +149,10 @@ export class UserAuthMiddlewareHelper {
 
         // 7. Validate user status
         if (!session.user || !session.user.isActive || session.user.deletedAt !== null) {
-            throw new TRPCError({
-                code: "NOT_FOUND",
-                message: getAuthMiddlewareMessage(locale, "accountGone"),
-            });
+            throw new AuthError(
+                getAuthMiddlewareMessage(locale, "accountGone"),
+                "NOT_FOUND"
+            );
         }
 
         // 8. Strict fingerprint match (secondary signal; the signature is the real proof)
@@ -176,17 +178,17 @@ export class UserAuthMiddlewareHelper {
         const { userId, role, sessionId, deviceId } = ctx.userInfo || {};
 
         if (!userId) {
-            throw new TRPCError({
-                code: "UNAUTHORIZED",
-                message: getAuthMiddlewareMessage(ctx.locale, "mustBeLoggedIn"),
-            });
+            throw new AuthError(
+                getAuthMiddlewareMessage(ctx.locale, "mustBeLoggedIn"),
+                "UNAUTHORIZED"
+            );
         }
 
         if (!allowedRoles.includes(role as UserRoleDto)) {
-            throw new TRPCError({
-                code: "FORBIDDEN",
-                message: getAuthMiddlewareMessage(ctx.locale, "noPermission"),
-            });
+            throw new AuthError(
+                getAuthMiddlewareMessage(ctx.locale, "noPermission"),
+                "FORBIDDEN"
+            );
         }
 
         return next({

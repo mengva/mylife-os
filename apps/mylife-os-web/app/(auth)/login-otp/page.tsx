@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars */
 "use client"
 
 import { useEffect } from "react"
@@ -5,6 +6,7 @@ import Link from "next/link"
 import { Globe2 } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { LoginOtpForm } from "./components/form/login-otp-form"
+import { MyLifeOsLogo } from "@/components/my-life-os-logo"
 
 type Language = "lo" | "en"
 
@@ -44,29 +46,7 @@ export default function LoginOtpPage() {
     <main className="login-shell">
       <section className="brand-panel">
         <Link href="/" className="brand-logo" aria-label="MyLife OS home">
-          <svg width="40" height="40" viewBox="0 0 96 96" aria-hidden="true">
-            <defs>
-              <clipPath id="otp-logo-clip">
-                <rect width="96" height="96" rx="26" />
-              </clipPath>
-            </defs>
-            <g clipPath="url(#otp-logo-clip)">
-              <rect width="96" height="96" fill="var(--p-w2)" />
-              <circle cx="66" cy="31" r="9" fill="var(--p-sun)" />
-              <path
-                d="M0 58 C16 46 32 70 48 58 S80 46 96 58 V96 H0Z"
-                fill="var(--p-w1)"
-              />
-              <path
-                d="M0 72 C16 60 32 84 48 72 S80 60 96 72 V96 H0Z"
-                fill="var(--p-deep)"
-              />
-              <path
-                d="M0 85 C16 75 32 95 48 85 S80 75 96 85 V96 H0Z"
-                fill="var(--p-w3)"
-              />
-            </g>
-          </svg>
+          <MyLifeOsLogo width={40} height={40} />
           <span>MyLife OS</span>
         </Link>
 
