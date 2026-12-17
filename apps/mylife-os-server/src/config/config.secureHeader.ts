@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
-import { env } from './config.env';
+import { env, isProd } from './config.env';
 import { getAllowedOrigins } from './config.origins';
 import { AppEnv } from '../server/trpc/trpc.context';
 
@@ -41,8 +41,6 @@ export class SecurityHeaders {
     }
 
     public static setupSecurityHeaders(app: Hono<AppEnv>) {
-        const isProd = env('NODE_ENV') === 'production';
-
         return app.use('*', async (c, next) => {
             c.header('X-Content-Type-Options', 'nosniff');
             c.header('X-Frame-Options', 'DENY');

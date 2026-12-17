@@ -4,7 +4,7 @@ import {
     getValidationLabel,
     getValidationMessage,
     type ValidationLabelKey,
-} from "../locale/schema/schema.uuid";
+} from "../locale/locale.uuid";
 import { Locale } from "../locale/locale.type";
 
 type SchemaExportName<Key extends string> = `zodValidation${Capitalize<Key>}`;

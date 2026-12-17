@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars */
 "use client"
 
 import { MyLifeOsLogo } from "./my-life-os-logo"

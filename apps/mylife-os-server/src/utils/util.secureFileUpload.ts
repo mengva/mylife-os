@@ -1,8 +1,8 @@
 import { env } from '@/server/config/config.env';
 import { v2 as cloudinary, type UploadApiResponse } from 'cloudinary';
-import { tRPCErrorServices } from './util.handleTRPCError';
+import { tRPCErrorHelper } from './util.handleTRPCError';
 import { FileDto } from '../interfaces/interface.constants';
-import { GlobalSecureFileUploadServices } from '@/server/packages/utils/util.secureFile';
+import { SecureFileUploadHelper } from '@/server/packages/utils/util.secureFile';
 
 cloudinary.config({
     cloud_name: env('CLOUDINARY_NAME'),
@@ -15,9 +15,9 @@ cloudinary.config({
 // CONSTANTS
 // ==========================================
 
-const CLOUDINARY_FOLDER = 'mylife-OS';
-const IMAGE_FORMATS = ['jpg', 'jpeg', 'png', 'webp'];
-const DOCUMENT_FORMATS = ['pdf', 'doc', 'docx'];
+const CLOUDINARY_FOLDER = env("CLOUDINARY_FOLDER");
+const IMAGE_FORMATS = env('ALLOWED_IMAGE_FORMATS').split(',');
+const DOCUMENT_FORMATS = env("ALLOWED_DOCUMENT_FORMATS").split(",");
 
 // ==========================================
 // TYPES
@@ -72,7 +72,7 @@ const buildPublicId = (fileName: string, keepExtension = false) => {
 // SERVICE
 // ==========================================
 
-export class SecureFileUploadServices {
+export class SecureBackendFileUploadHelper {
     // ---------- core (private) ----------
 
     /** Validate the file -> upload with the given handler -> map the response */
@@ -81,7 +81,7 @@ export class SecureFileUploadServices {
         uploadHandler: UploadHandler,
     ): Promise<UploadedFileDto> {
         try {
-            const validation = GlobalSecureFileUploadServices.validationFile(file);
+            const validation = SecureFileUploadHelper.validationFile(file);
             if (!validation.valid) {
                 throw new Error(validation.error);
             }
@@ -98,7 +98,7 @@ export class SecureFileUploadServices {
                 cloudinaryId: result.public_id,
             };
         } catch (error: any) {
-            throw tRPCErrorServices.tRPCError(error);
+            throw tRPCErrorHelper.tRPCError(error);
         }
     }
 
@@ -125,16 +125,16 @@ export class SecureFileUploadServices {
     /** Upload one image (jpg, jpeg, png, webp). Returns undefined if no file. */
     public static async uploadImage(file?: FileDto): Promise<UploadedFileDto | undefined> {
         if (!file) return undefined;
-        return SecureFileUploadServices.validateAndUpload(
+        return SecureBackendFileUploadHelper.validateAndUpload(
             file,
-            SecureFileUploadServices.uploadImageToCloudinary,
+            SecureBackendFileUploadHelper.uploadImageToCloudinary,
         );
     }
 
     /** Upload many images in parallel. Returns [] if no files. */
     public static async uploadImages(files: FileDto[] = []): Promise<UploadedFileDto[]> {
         if (!files.length) return [];
-        return Promise.all(files.map((file) => SecureFileUploadServices.uploadImage(file) as Promise<UploadedFileDto>));
+        return Promise.all(files.map((file) => SecureBackendFileUploadHelper.uploadImage(file) as Promise<UploadedFileDto>));
     }
 
     // ---------- documents (pdf, doc, docx) ----------
@@ -142,16 +142,16 @@ export class SecureFileUploadServices {
     /** Upload one document (pdf, doc, docx). Returns undefined if no file. */
     public static async uploadDocument(file?: FileDto): Promise<UploadedFileDto | undefined> {
         if (!file) return undefined;
-        return SecureFileUploadServices.validateAndUpload(
+        return SecureBackendFileUploadHelper.validateAndUpload(
             file,
-            SecureFileUploadServices.uploadDocumentToCloudinary,
+            SecureBackendFileUploadHelper.uploadDocumentToCloudinary,
         );
     }
 
     /** Upload many documents in parallel. Returns [] if no files. */
     public static async uploadDocuments(files: FileDto[] = []): Promise<UploadedFileDto[]> {
         if (!files.length) return [];
-        return Promise.all(files.map((file) => SecureFileUploadServices.uploadDocument(file) as Promise<UploadedFileDto>));
+        return Promise.all(files.map((file) => SecureBackendFileUploadHelper.uploadDocument(file) as Promise<UploadedFileDto>));
     }
 
     // ---------- delete ----------
@@ -166,7 +166,7 @@ export class SecureFileUploadServices {
                 resource_type: resourceType,
             });
         } catch (error: any) {
-            throw tRPCErrorServices.tRPCError(error);
+            throw tRPCErrorHelper.tRPCError(error);
         }
     }
 
@@ -177,7 +177,7 @@ export class SecureFileUploadServices {
     ) {
         if (!cloudinaryIds.length) return [];
         return Promise.all(
-            cloudinaryIds.map((id) => SecureFileUploadServices.deleteFile(id, resourceType)),
+            cloudinaryIds.map((id) => SecureBackendFileUploadHelper.deleteFile(id, resourceType)),
         );
     }
 }

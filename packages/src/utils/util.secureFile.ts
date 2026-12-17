@@ -1,39 +1,41 @@
 import { FileDto } from "../../../apps/mylife-os-server/src/interfaces/interface.constants";
-import { ALLOWED_FILE_SIGNATURES, ALLOWED_IMAGE_FILE_TYPE, VALIDATE_MAX_FILE_SIZE_NUMBER } from "../schema/schema.variables";
+import { ALLOWED_FILE_SIGNATURES, VALIDATE_MAX_FILE_SIZE_NUMBER } from "../schema/schema.constants";
 
-export class GlobalSecureFileUploadServices {
+export interface FileValidationResult {
+    valid: boolean;
+    error?: string;
+}
 
-    private static readonly IMAGE_FILE_TYPE = ALLOWED_IMAGE_FILE_TYPE; // "image/jpeg, image/png, image/jpg, image/webp"
+const BYTES_PER_MB = 1024 * 1024;
+const MAX_FILE_SIZE_LABEL = `${Math.round((VALIDATE_MAX_FILE_SIZE_NUMBER / BYTES_PER_MB) * 10) / 10}MB`;
 
-    private static readonly ALLOWED_FILE_SIGNATURES = ALLOWED_FILE_SIGNATURES;
+export class SecureFileUploadHelper {
+    private static getSignatureHex(fileData: string): string {
+        const base64Data = fileData.split(",")[1] ?? "";
+        const buffer = Buffer.from(base64Data, "base64");
+        return buffer.toString("hex", 0, 8).toLowerCase();
+    }
 
-    public static validationFile(file: FileDto): { valid: boolean; error?: string } {
+    private static hasAllowedSignature(signature: string): boolean {
+        return Object.keys(ALLOWED_FILE_SIGNATURES).some((allowedSig) =>
+            signature.startsWith(allowedSig.toLowerCase()),
+        );
+    }
+
+    public static validationFile(file: FileDto): FileValidationResult {
         if (file.size > VALIDATE_MAX_FILE_SIZE_NUMBER) {
-            return { valid: false, error: 'File size exceeds 10MB limit' };
+            return { valid: false, error: `File size exceeds ${MAX_FILE_SIZE_LABEL} limit` };
         }
-        // ตรวจสอบ file signature
-        const base64Data = file.fileData.split(',')[1] || '';
-        const buffer = Buffer.from(base64Data, 'base64');
-        const signature = buffer.toString('hex', 0, 8).toLowerCase();
-        let isValidImage = false;
-        for (const [sig, type] of Object.entries(this.ALLOWED_FILE_SIGNATURES)) {
-            if (signature.startsWith(sig)) {
-                isValidImage = true;
-                break;
-            }
+
+        const signature = this.getSignatureHex(file.fileData);
+        if (!this.hasAllowedSignature(signature)) {
+            return { valid: false, error: "Invalid file type" };
         }
-        if (!isValidImage) {
-            return { valid: false, error: 'Invalid file type' };
-        }
+
         return { valid: true };
     }
 
-    public static async validationFiles(files: FileDto[]): Promise<string | undefined> {
-        const valids = await Promise.all(
-            files.map(file => this.validationFile(file))
-        )
-        const errorMessage = valids.find(v => v.valid === false)?.error;
-        return errorMessage;
+    public static validationFiles(files: FileDto[]): string | undefined {
+        return files.map((file) => this.validationFile(file)).find((result) => !result.valid)?.error;
     }
-
 }

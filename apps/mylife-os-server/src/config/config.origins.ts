@@ -1,4 +1,4 @@
-import { env } from './config.env';
+import { env, isProd } from './config.env';
 
 /**
  * Single source of truth for allowed browser origins.
@@ -27,7 +27,7 @@ export const getAllowedOrigins = (): string[] => {
         .filter(Boolean);
 
     cached =
-        env('NODE_ENV') === 'production'
+        isProd
             ? configured
             : Array.from(new Set([...DEV_ORIGINS, ...configured]));
 

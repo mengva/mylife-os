@@ -189,6 +189,103 @@ pnpm dlx shadcn@latest add <component-name> -c apps/mylife-os-web
 ```
 
 This places components in `packages/ui/src/components` and updates imports automatically.
+
+---
+
+## 3. BACKEND
+
+Technology Stack
+- Runtime: Bun
+- Web Framework: Hono v4.13.16
+- API Framework: tRPC via @hono/trpc-server
+- ORM: Prisma v7 with PostgreSQL
+- WebSockets: hono/node-ws
+- Server Framework: @hono/node-server
+- Database Driver: pg (PostgreSQL)
+
+
+#### Key Features
+
+##### tRPC Integration (`app/trpc/`)
+
+- **`client.ts`** - Creates TRPCReact instance with AppRouter type safety
+- **`provider.tsx`** - TRPC QueryClient provider with:
+  - Browser fingerprint generation for device authentication
+  - Locale detection from cookie
+  - Canonical request signing for security
+  - SuperJSON transformation for complex types
+- **`index.ts`** - Exports client and provider
+
+##### Internationalization
+
+- Locales: English (`en`) and Lao (`lo`)
+- Routing strategy: `prefix_except_default` (e.g., `/en/...`, `/lo/...`)
+- Default locale: English
+- Cookie-based locale persistence (`NEXT_LOCALE`)
+
+##### Environment Variables (`.env`)
+
+```
+NODE_ENV=development
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+NEXT_PUBLIC_API_BASE_URL=http://localhost:8001
+AUTH_SECRET=80e4e5b50b83c0306e96cd1834e9af413458538fdae2c31a67f687c28b7b223b
+```
+
+##### Zod Validation Usage
+
+The frontend uses Zod for type-safe validation, typically integrated with tRPC procedures. Examples include:
+- Form validation for sign in, sign up, OTP verification
+- File upload validation (Base64 format, magic bytes, MIME types, size limits)
+- Schema-based type inference for API responses
+
+##### Component Library Usage
+
+```tsx
+import { Button } from "@workspace/ui/components/button";
+import { Card } from "@workspace/ui/components/card";
+import { Input } from "@workspace/ui/components/input";
+
+// Example from README.md
+export default function Example() {
+  return <Button>Click me</Button>;
+}
+```
+
+##### Getting Started
+
+```bash
+# Install dependencies
+bun install
+# or: npm install
+
+# Run development server
+bun run dev
+# or: npm run dev
+
+# Build for production
+bun run build
+
+# Start production server
+bun run start
+
+# Lint code
+bun run lint
+
+# Format with Prettier
+bun run format
+
+# Type check
+bun run typecheck
+```
+
+##### Adding New shadcn/ui Components
+
+```bash
+pnpm dlx shadcn@latest add <component-name> -c apps/mylife-os-web
+```
+
+This places components in `packages/ui/src/components` and updates imports automatically.
 - **`schema.uuid.ts`** - UUID validation with locale-aware error messages
 - **`schema.enum.ts`** - Enum validations (UserRoleDto: SUPER_ADMIN, ADMIN, EDITOR, VIEWER)
 - **`schema.variables.ts`** - Validation constants, regex rules, file type configs, Cloudinary settings, project name
@@ -289,7 +386,7 @@ This places components in `packages/ui/src/components` and updates imports autom
     "typescript": "^5"
   }
 }
-```
+
 
 #### Key Features
 
@@ -373,22 +470,198 @@ pnpm dlx shadcn@latest add <component-name> -c apps/mylife-os-web
 ```
 
 This places components in `packages/ui/src/components` and updates imports automatically.
+- **`schema.uuid.ts`** - UUID validation with locale-aware error messages
+- **`schema.enum.ts`** - Enum validations (UserRoleDto: SUPER_ADMIN, ADMIN, EDITOR, VIEWER)
+- **`schema.variables.ts`** - Validation constants, regex rules, file type configs, Cloudinary settings, project name
+- **`schema.filter.ts`** - File validation schemas and pagination filters (page, limit, orderBy)
+
+#### Key Features in `packages/src/schema/`:
+
+- **Zod-based validation** with locale-aware error messages (English `en` and Lao `lo`)
+- **File upload validation** - Base64 format, magic bytes verification, MIME type checking, size limits (5MB max)
+- **Reusable validation patterns** - `zodSanitizeInput` for HTML/link sanitization
+- **CLOUDINARY_FOLDER** = "mylife-OS" - Cloudinary storage folder configuration
+- **PROJECT_NAME** = "mylife-OS" - Project identifier
 
 ---
 
-## 3. BACKEND
+## 2. FRONTEND: apps/mylife-os-web (Next.js 16)
 
-Technology Stack
-- Runtime: Bun
-- Web Framework: Hono v4.13.16
-- API Framework: tRPC via @hono/trpc-server
-- ORM: Prisma v7 with PostgreSQL
-- WebSockets: hono/node-ws
-- Server Framework: @hono/node-server
-- Database Driver: pg (PostgreSQL)
+### Technology Stack
+
+- **Framework**: Next.js 16.4.6 with App Router
+- **Language**: TypeScript
+- **UI Framework**: shadcn/ui (via `@workspace/ui` package)
+- **Styling**: Tailwind CSS v4
+- **Authentication**: next-themes, lucide-react icons
+- **Internationalization**: next-i18next (locales: en, lo)
+- **API**: tRPC type-safe procedures
+- **State Management**: @tanstack/react-query
+
+### Key Files and Directories
+
+#### `app/` - App Router Pages
+
+- **`app/layout.tsx`** - Root layout with i18n locale support
+- **`app/page.tsx`** - Home page
+- **`app/(auth)/`** - Authentication routes (login, register)
+- **`app/(protected)/`** - Protected routes dashboard
+  - **`dashboard/page.tsx`** - Main dashboard
+  - **`finance/`** - Finance module (accounts, transactions, budgets, categories)
+  - **`personal-growth/`** - Goals, habits tracking
+  - **`daily-life/`** - Activities, journals, moods
+  - **`settings/`** - User settings, profile, backup
+  - **`trpc/`** - tRPC API integration page
+- **`app/settings/`** - Settings pages (profile, preferences, backup, activity-history)
+
+#### `components/` - UI Components
+
+- **`ui/`** - shadcn/ui components (imported from `@workspace/ui/components`)
+- **`layout/`** - Page layouts
+- **`theme/`** - Theme configuration (light/dark mode)
+- **`language/`** - Localization files
+
+#### `lib/` - Utility Libraries
+
+- Custom utilities for the frontend application
+
+#### `hooks/` - Custom React Hooks
+
+- **`use-mobile.ts`** - Mobile device detection (from `@workspace/ui`)
+
+#### `interfaces/` - TypeScript Interfaces
+
+- Type definitions for the frontend
+
+#### `middleware.ts` - Next.js Middleware
+
+- **Locale detection and routing** - Redirects based on locale cookie
+- **Authentication protection** - Protects dashboard routes when not logged in
+- **Supports both `/en/` and `/lo/` locale prefixes**
+- **Handles root route `/`** - Redirects to `/dashboard` or `/login` based on auth status
+- **Protected prefixes**: `/dashboard`, `/daily-life`, `/finance`, `/personal-growth`, `/reports`, `/settings`, `/user`
+
+#### `locales/` - Internationalization
+
+- **`i18n.json`** - Routing strategy (`prefix_except_default`), locale detection (`path`)
+- **`locales/resources.ts`** - Locale resources
+- **`locales/index.ts`** - Locale index
+
+#### `package.json` - Dependencies
+
+```json
+{
+  "dependencies": {
+    "@workspace/ui": "*",  // UI component library
+    "lucide-react": "^1.84.0",
+    "next": "16.4.6",
+    "next-i18next": "^16.5.2",
+    "next-themes": "^0.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@workspace/eslint-config": "*",
+    "@workspace/typescript-config": "*",
+    "eslint": "^10",
+    "typescript": "^5"
+  }
+}
+"
 
 
 ---
+
+## 4. BACKEND MODULE STRUCTURE
+
+### `apps/mylife-os-server/src/modules/` - Feature Modules
+
+The backend is organized into feature modules, each following a consistent structure with services, repositories, types, and transport adapters.
+
+#### `auth/` - Authentication Module (Most Complex)
+
+**Files and Their Responsibilities:**
+
+- **`auth.services.ts`** - Main authentication service containing:
+  - `signIn()` - Password sign-in with device trust or email OTP flow
+  - `signOut()` - Session revocation and cookie clearing
+  - `verifyOtp()` - OTP verification and device trust
+  - `resendOtp()` - OTP resend with cooldown enforcement
+  - `revokeDevice()` - Device revocation with session cleanup
+  - `sendCodeSignInOTP()` - Email-code sign-in flow initiation
+  - `resendCodeSignInOTP()` - Email-code OTP resend
+  - `signInOTP()` - OTP code verification for email-flow
+  - `session()` - Session validation and user info
+
+- **`auth.repository.ts`** - Data layer with:
+  - Redis operations: OTP challenges, sign-in sessions, rate limiting
+  - Prisma operations: User queries, device management, session revocation
+  - `incrementWithTtl()` - Atomic counter with TTL
+  - `upsertTrustedDevice()` - Device creation/refresh logic
+  - `createOtpChallenge()`, `consumeChallengeAndTrustDevice()`
+  - `findChallengeWithUser()`, `claimOtpAttempt()`
+
+- **`auth.schema.ts`** - Zod validation schemas (currently minimal, may be expanded)
+
+- **`auth.type.ts`** - Type definitions:
+  - `AUTH_CONSTANTS` - TTL values, rate limits, cookie names
+  - `SignInResponseDto`, `SignInOtpSession`, `SignInOtpRecord`
+  - `TrustedDeviceParams`, `ChallengeWithUser` types
+
+- **`auth.lifecycle.test.ts`** - Comprehensive test covering:
+  - Password sign-in device trust lifecycle
+  - Device trust preservation on logout
+  - OTP verification and device trust
+  - Trusted device sign-in without OTP on subsequent attempts
+
+- **`auth.transport.test.ts`** - REST and tRPC transport contract tests:
+  - Ensures same auth operations through both transports
+  - Validates input rejection consistency
+  - Verifies API origin usage for signatures
+  - Tests sign-in/sign-out cookie operations matching
+
+- **`core/`** - Core functionality:
+  - Error types (`auth.error`)
+  - Cookie operations and auth token management
+  - Session context type definitions
+
+- **`rest/`** - REST API routes (auth.router.ts)
+- **`trpc/`** - tRPC procedures (auth.router.ts)
+
+#### `daily-life/` - Daily Life Module
+
+**Files:**
+
+- **`index.ts`** - Module entry point
+- **`activities/`** - Activity-related functionality
+- **`journal/`** - Journal-related functionality
+
+#### `dashboard/` - Dashboard Module
+
+- Dashboard-related routes, services, and types
+
+#### `finance/` - Finance Module
+
+- Finance-related routes, services, types for accounts, transactions, budgets, categories
+
+#### `personal-growth/` - Personal Growth Module
+
+- Goals, habits, learning tracking functionality
+
+#### `reports/` - Reports Module
+
+- Report generation and analytics functionality
+
+#### `settings/` - Settings Module
+
+- User settings, profile, backup, activity history functionality
+
+#### `user/` - User Module
+
+- User profile and management functionality
 
 ## 5. ZOD VALIDATION THROUGHOUT THE PROJECT
 
@@ -467,6 +740,7 @@ public static rateLimitAuthAndApi(c: HonoContext, locale?: Locale) {
 // From util.handleError.ts (server side)
 if (error instanceof ZodError) {
   message = this.handleZodError(error);
+}
 
 ---
 

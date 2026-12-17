@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars */
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { AUTH_TOKEN_NAME } from "./app/utils/variable";
@@ -53,7 +54,7 @@ const isBypassedPath = (pathname: string): boolean => {
   return /\.[a-zA-Z0-9]+$/.test(pathname);
 };
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (isBypassedPath(pathname)) {
@@ -63,7 +64,7 @@ export async function middleware(request: NextRequest) {
   const { locale: pathLocale, pathWithoutLocale } = stripLocalePrefix(pathname);
   const activeLocale = pathLocale ?? getLocale(request);
 
-  // ຖ້າມີ /en/... ຫຼື /lo/... ຕິດມາ ໃຫ້ strip ອອກແລ້ວ redirect ໄປ path ປົກກະຕິ
+  // if /en/... or /lo/... ຕິດມາ ໃຫ້ strip ອອກແລ້ວ redirect ໄປ path ປົກກະຕິ
   if (pathLocale) {
     const url = new URL(pathWithoutLocale, request.url);
     url.search = request.nextUrl.search;
@@ -88,17 +89,10 @@ export async function middleware(request: NextRequest) {
       pathWithoutLocale === prefix ||
       pathWithoutLocale.startsWith(`${prefix}/`)
   );
-  const isRootRoute = pathWithoutLocale === "/";
+  // Cookie presence alone does not prove the session is valid. Let the root
+  // page render normally; protected layouts validate the session with the API.
 
-  // 1. Root route ("/") -> /dashboard ຖ້າ login ແລ້ວ, ຫຼື /login ຖ້າຍັງບໍ່ໄດ້ login
-  if (isRootRoute) {
-    const destination = token ? "/dashboard" : "/login";
-    const response = NextResponse.redirect(new URL(destination, request.url));
-    response.cookies.set(LOCALE_COOKIE, activeLocale, { path: "/" });
-    return response;
-  }
-
-  // 2. ຍັງບໍ່ໄດ້ login ແຕ່ເຂົ້າໜ້າ protected -> redirect ໄປ /login
+  // Redirect requests without an auth cookie away from protected pages.
   if (!token && isProtectedRoute) {
     const response = NextResponse.redirect(new URL("/login", request.url));
     response.cookies.set(LOCALE_COOKIE, activeLocale, { path: "/" });

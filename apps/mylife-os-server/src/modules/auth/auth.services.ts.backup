@@ -9,7 +9,7 @@ import { CookieHelper } from "@/server/utils/util.cookie";
 import { SessionHelper, SESSION_TTL_SECONDS } from "@/server/utils/util.session";
 import { DeviceCryptoHelper, PUBLIC_KEY_ALGORITHM } from "@/server/utils/util.deviceCrypto";
 import { HandlerSuccess } from "@/server/utils/util.handleSuccess";
-import { tRPCErrorServices } from "@/server/utils/util.handleTRPCError";
+import { tRPCErrorHelper } from "@/server/utils/util.handleTRPCError";
 import { EmailHelper, MailOptionsDto } from "@/server/utils/util.email";
 import { OtpHelper } from "@/server/utils/util.otp";
 import {
@@ -62,7 +62,7 @@ export class tRPCAuthServices {
         if (error instanceof TRPCError) {
             throw error;
         }
-        throw tRPCErrorServices.tRPCError(error as Error | any);
+        throw tRPCErrorHelper.tRPCError(error as Error | any);
     }
 
     /** httpOnly + lax + secure(prod). Every auth-related cookie goes through here. */

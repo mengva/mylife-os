@@ -1,6 +1,8 @@
 import { z } from "zod";
-import { getValidationMessage } from "../locale/schema/schema.variable";
-import { Locale } from "../locale/locale.type";
+import { getValidationMessage } from "../locale/locale.variable";
+import type { Locale } from "../locale/locale.type";
+import { envList, envNumber, envSignatures, requireEnv } from "../env/env";
+
 
 // ==========================================
 // VALIDATION & REGEX RULES
@@ -20,80 +22,56 @@ export const VALIDATION_EMAIL_REGEX =
 // FILE SIZE
 // ==========================================
 
-export const VALIDATE_MAX_FILE_SIZE_STR = "10MB";
-export const VALIDATE_MAX_FILE_SIZE_NUMBER = 10 * 1024 * 1024; // 10MB (bytes)
-export const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB (bytes)
+export const VALIDATE_MAX_FILE_SIZE_STR = requireEnv("VALIDATE_MAX_FILE_SIZE_STR"); // "10MB"
+export const VALIDATE_MAX_FILE_SIZE_NUMBER = envNumber("VALIDATE_MAX_FILE_SIZE_NUMBER"); // bytes
+export const MAX_FILE_SIZE = envNumber("MAX_FILE_SIZE"); // bytes
 
 // ==========================================
 // IMAGE FILES (jpg, jpeg, png, webp)
 // ==========================================
 
-export const ALLOWED_IMAGE_FORMATS: string[] = ["jpg", "jpeg", "png", "webp"];
-export const ALLOWED_IMAGE_MIME_TYPES: string[] = [
-    "image/jpeg",
-    "image/png",
-    "image/jpg",
-    "image/webp",
-];
+export const ALLOWED_IMAGE_FORMATS: string[] = envList("ALLOWED_IMAGE_FORMATS");
+export const ALLOWED_IMAGE_MIME_TYPES: string[] = envList("ALLOWED_IMAGE_MIME_TYPES");
 export const ALLOWED_IMAGE_FILE_TYPE = ALLOWED_IMAGE_MIME_TYPES.join(", ");
 
 // ==========================================
 // DOCUMENT FILES (pdf, doc, docx)
 // ==========================================
 
-export const ALLOWED_DOCUMENT_FORMATS: string[] = ["pdf", "doc", "docx"];
-export const ALLOWED_DOCUMENT_MIME_TYPES: string[] = [
-    "application/pdf",
-    "application/msword",
-    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-];
-export const ALLOWED_DOCUMENT_FILE_TYPE =
-    ALLOWED_DOCUMENT_MIME_TYPES.join(", ");
+export const ALLOWED_DOCUMENT_FORMATS: string[] = envList("ALLOWED_DOCUMENT_FORMATS");
+export const ALLOWED_DOCUMENT_MIME_TYPES: string[] = envList("ALLOWED_DOCUMENT_MIME_TYPES");
+export const ALLOWED_DOCUMENT_FILE_TYPE = ALLOWED_DOCUMENT_MIME_TYPES.join(", ");
 
 // ==========================================
 // ALL ALLOWED FILES (images + documents)
 // ==========================================
 
-export const ALLOWED_FILE_FORMATS: string[] = [
-    ...ALLOWED_IMAGE_FORMATS,
-    ...ALLOWED_DOCUMENT_FORMATS,
-];
-export const ALLOWED_FILE_MIME_TYPES: string[] = [
-    ...ALLOWED_IMAGE_MIME_TYPES,
-    ...ALLOWED_DOCUMENT_MIME_TYPES,
-];
+export const ALLOWED_FILE_FORMATS: string[] = envList("ALLOWED_FILE_FORMATS");
+export const ALLOWED_FILE_MIME_TYPES: string[] = envList("ALLOWED_FILE_MIME_TYPES");
 export const ALLOWED_FILE_TYPE = ALLOWED_FILE_MIME_TYPES.join(", ");
 
-export const ALLOWED_FILE_TYPES = [
-    "image/jpeg",
-    "image/png",
-    "image/webp",
-    "image/gif",
-    "application/pdf",
-] as const;
+// Types accepted by the magic-bytes check (isValidMagicBytes)
+export const ALLOWED_FILE_TYPES: string[] = envList("ALLOWED_FILE_TYPES");
 
-export type AllowedFileType = (typeof ALLOWED_FILE_TYPES)[number];
+export type AllowedFileType = string;
 
 // ==========================================
 // FILE SIGNATURES CONFIG
 // ==========================================
 
-export const ALLOWED_FILE_SIGNATURES: Record<string, AllowedFileType> = {
-    "25504446": "application/pdf", // %PDF
-    "ffd8ff": "image/jpeg", // JPEG
-    "89504e47": "image/png", // PNG
-    "47494638": "image/gif", // GIF87a / GIF89a
-    "52494646": "image/webp", // RIFF (verified as WEBP below)
-};
+export const ALLOWED_FILE_SIGNATURES: Record<string, AllowedFileType> = envSignatures(
+    "ALLOWED_FILE_SIGNATURES",
+    ALLOWED_FILE_TYPES,
+);
 
 // ==========================================
 // CLOUDINARY & PROJECT
 // ==========================================
 
-export const CLOUDINARY_FOLDER = "mylife-OS";
-export const CLOUDINARY_IMAGE_RESOURCE_TYPE = "image";
-export const CLOUDINARY_DOCUMENT_RESOURCE_TYPE = "raw";
-export const PROJECT_NAME = "mylife-OS";
+export const CLOUDINARY_FOLDER = requireEnv("CLOUDINARY_FOLDER");
+export const CLOUDINARY_IMAGE_RESOURCE_TYPE = requireEnv("CLOUDINARY_IMAGE_RESOURCE_TYPE");
+export const CLOUDINARY_DOCUMENT_RESOURCE_TYPE = requireEnv("CLOUDINARY_DOCUMENT_RESOURCE_TYPE");
+export const PROJECT_NAME = requireEnv("PROJECT_NAME");
 
 // ==========================================
 // HELPERS

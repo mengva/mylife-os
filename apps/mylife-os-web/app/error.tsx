@@ -3,7 +3,7 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link"
+import Link from "next/link";
 import {
     ChevronRight,
     LayoutDashboard,
@@ -12,10 +12,16 @@ import {
     Sun,
     Terminal,
 } from "lucide-react";
+import { useT } from "next-i18next/client";
+import { useTheme } from "@/components/theme/theme-provider";
 import { MyLifeOsLogo } from "@/components/my-life-os-logo";
 
 /* --------------------------------------------------------------------------
  * shadcn/ui-compatible primitives (Button, Badge, Card)
+ *
+ * NOTE: Tailwind arbitrary values MUST use the bracket syntax:
+ *   bg-[var(--p-brand)]   ✅
+ *   bg var(--p-brand)     ❌ (Tailwind ignores this, so no style is applied)
  * -------------------------------------------------------------------------- */
 
 type ButtonVariant = "default" | "outline" | "ghost" | "secondary";
@@ -29,13 +35,13 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
     default:
-        "bg var(--p-brand) text-white hover:brightness-108 border border-transparent",
+        "bg-[var(--p-brand)] text-[var(--p-brand-foreground)] hover:brightness-110 border border-transparent",
     outline:
-        "bg-white text var(--p-ink) border var(--p-line) hover:bg var(--p-tint)",
+        "bg-[var(--p-surface)] text-[var(--p-ink)] border border-[var(--p-line)] hover:bg-[var(--p-tint)]",
     ghost:
-        "bg-transparent text var(--p-ink) hover:bg var(--p-tint)",
+        "bg-transparent text-[var(--p-ink)] hover:bg-[var(--p-tint)]",
     secondary:
-        "bg var(--p-soft) text var(--p-brand) hover:bg var(--p-soft)",
+        "bg-[var(--p-soft)] text-[var(--p-brand)] hover:brightness-95",
 };
 
 const BUTTON_SIZES: Record<ButtonSize, string> = {
@@ -51,6 +57,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
             variant = "default",
             size = "default",
             type = "button",
+            asChild: _asChild,
             ...props
         },
         ref,
@@ -58,7 +65,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         <button
             ref={ref}
             type={type}
-            className={`inline-flex items-center justify-center gap-2 font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline var(--p-brand) disabled:pointer-events-none disabled:opacity-60 cursor-pointer ${BUTTON_VARIANTS[variant]} ${BUTTON_SIZES[size]} ${className}`}
+            className={`inline-flex items-center justify-center gap-2 font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--p-brand)] disabled:pointer-events-none disabled:opacity-60 cursor-pointer ${BUTTON_VARIANTS[variant]} ${BUTTON_SIZES[size]} ${className}`}
             {...props}
         />
     ),
@@ -72,7 +79,7 @@ function Badge({
 }: React.HTMLAttributes<HTMLDivElement>) {
     return (
         <div
-            className={`inline-flex items-center gap-2 rounded-full border var(--p-line) bg var(--p-tint) py-1 pr-1.5 pl-3.5 text-[13px] text var(--p-muted) ${className}`}
+            className={`inline-flex items-center gap-2 rounded-full border border-[var(--p-line)] bg-[var(--p-tint)] py-1 pr-1.5 pl-3.5 text-[13px] text-[var(--p-muted)] ${className}`}
             {...props}
         >
             {children}
@@ -87,7 +94,7 @@ function Card({
 }: React.HTMLAttributes<HTMLElement>) {
     return (
         <section
-            className={`w-full max-w-[620px] overflow-hidden rounded-[28px] bg var(--p-surface) text var(--p-ink) shadow-[0_12px_40px_rgba(15,61,58,0.10)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.45)] ${className}`}
+            className={`w-full max-w-[620px] overflow-hidden rounded-[28px] bg-[var(--p-surface)] text-[var(--p-ink)] shadow-[0_12px_40px_rgba(15,61,58,0.10)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.45)] ${className}`}
             {...props}
         >
             {children}
@@ -100,6 +107,8 @@ function Card({
  * -------------------------------------------------------------------------- */
 
 type Lang = "lo" | "en";
+
+const LOCALE_COOKIE_MAX_AGE = 365 * 24 * 60 * 60;
 
 const COPY = {
     title: {
@@ -141,6 +150,14 @@ const COPY = {
     tip: {
         lo: "ຖ້າຍັງເກີດຂຶ້ນຢູ່, ສົ່ງລະຫັດຂໍ້ຜິດພາດນີ້ໃຫ້ທີມຊ່ວຍເຫຼືອ.",
         en: "If it keeps happening, send this error ID to support.",
+    },
+    themeLabel: {
+        lo: "ປ່ຽນຮູບແບບສີ",
+        en: "Toggle theme",
+    },
+    languageLabel: {
+        lo: "ພາສາ",
+        en: "Language",
     },
     labels: {
         status: { lo: "ສະຖານະ", en: "Status" },
@@ -190,8 +207,11 @@ export function MyLifeErrorPage({
     dashboardHref = "/dashboard",
     onRetry,
 }: MyLifeErrorPageProps) {
-    const [lang, setLang] = React.useState<Lang>("lo");
-    const [isDark, setIsDark] = React.useState<boolean>(false);
+    // Use the SAME global providers as the 404 page (single source of truth)
+    const { i18n } = useT("translation");
+    const { theme, setTheme } = useTheme();
+
+    const [mounted, setMounted] = React.useState<boolean>(false);
     const [errorId] = React.useState<string>(() => generateErrorId());
     const [timestamp] = React.useState<string>(
         () => new Date().toISOString().replace("T", " ").slice(0, 19) + " UTC",
@@ -202,28 +222,46 @@ export function MyLifeErrorPage({
     const [toastMessage, setToastMessage] = React.useState<string | null>(null);
     const eidRef = React.useRef<HTMLElement>(null);
     const toastTimerRef = React.useRef<number | null>(null);
+    const retryTimerRef = React.useRef<number | null>(null);
+
+    const lang: Lang = i18n.language?.startsWith("en") ? "en" : "lo";
+
+    // Resolve dark mode from the global ThemeProvider (supports "system" too)
+    const isDark =
+        mounted &&
+        (theme === "dark" ||
+            (theme === "system" &&
+                typeof window !== "undefined" &&
+                window.matchMedia("(prefers-color-scheme: dark)").matches));
+
+    React.useEffect(() => {
+        setMounted(true);
+    }, []);
 
     React.useEffect(() => {
         setPath(getSafePath(dashboardHref));
-        const prefersDark =
-            typeof window !== "undefined" &&
-            window.matchMedia("(prefers-color-scheme: dark)").matches;
-        setIsDark(prefersDark);
     }, [dashboardHref]);
 
     React.useEffect(() => {
         document.documentElement.lang = lang;
     }, [lang]);
 
+    // Cleanup timers on unmount
     React.useEffect(() => {
-        const root = document.documentElement;
-        root.dataset.theme = isDark ? "dark" : "light";
-        if (isDark) {
-            root.classList.add("dark");
-        } else {
-            root.classList.remove("dark");
-        }
-    }, [isDark]);
+        return () => {
+            if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+            if (retryTimerRef.current) window.clearTimeout(retryTimerRef.current);
+        };
+    }, []);
+
+    const changeLanguage = async (nextLanguage: Lang) => {
+        await i18n.changeLanguage(nextLanguage);
+        document.cookie = `NEXT_LOCALE=${nextLanguage};path=/;max-age=${LOCALE_COOKIE_MAX_AGE};SameSite=Lax`;
+    };
+
+    const toggleTheme = () => {
+        setTheme(isDark ? "light" : "dark");
+    };
 
     const showToast = React.useCallback((msg: string) => {
         setToastMessage(msg);
@@ -255,9 +293,13 @@ export function MyLifeErrorPage({
         setRetrying(true);
         if (onRetry) {
             onRetry();
+            // Release the button if the retry did not navigate away
+            retryTimerRef.current = window.setTimeout(() => {
+                setRetrying(false);
+            }, 1500);
             return;
         }
-        window.setTimeout(() => {
+        retryTimerRef.current = window.setTimeout(() => {
             window.location.reload();
         }, 900);
     };
@@ -275,8 +317,7 @@ export function MyLifeErrorPage({
     return (
         <div
             style={{
-                fontFamily:
-                    '"Noto Sans Lao", "Outfit", system-ui, -apple-system, sans-serif',
+                fontFamily: "var(--ui-font)",
             }}
             className="min-h-screen bg-[var(--p-bg)] text-[var(--p-ink)] transition-colors"
         >
@@ -329,8 +370,8 @@ export function MyLifeErrorPage({
                 {/* Language Segmented Control */}
                 <div
                     role="group"
-                    aria-label="Language"
-                    className="inline-grid grid-flow-col rounded-xl border var(--p-line) bg var(--p-surface) p-[3px]"
+                    aria-label={COPY.languageLabel[lang]}
+                    className="inline-grid grid-flow-col rounded-xl border border-[var(--p-line)] bg-[var(--p-surface)] p-[3px]"
                 >
                     {(["lo", "en"] as const).map((code) => {
                         const active = lang === code;
@@ -338,11 +379,12 @@ export function MyLifeErrorPage({
                             <button
                                 key={code}
                                 type="button"
+                                lang={code}
                                 aria-pressed={active}
-                                onClick={() => setLang(code)}
-                                className={`h-8 min-w-[48px] cursor-pointer rounded-[9px] border-0 text-sm font-semibold transition ${active
-                                    ? "bg var(--p-brand) text-white"
-                                    : "text var(--p-muted) hover:text var(--p-ink)"
+                                onClick={() => void changeLanguage(code)}
+                                className={`h-8 min-w-[48px] cursor-pointer rounded-[9px] border-0 px-2.5 text-sm font-semibold transition ${active
+                                    ? "bg-[var(--p-brand)] text-[var(--p-brand-foreground)]"
+                                    : "bg-transparent text-[var(--p-muted)] hover:text-[var(--p-ink)]"
                                     }`}
                             >
                                 {code === "lo" ? "ລາວ" : "EN"}
@@ -355,22 +397,26 @@ export function MyLifeErrorPage({
                 <Button
                     variant="outline"
                     size="icon"
-                    aria-label="Theme"
-                    onClick={() => setIsDark((prev) => !prev)}
+                    aria-label={COPY.themeLabel[lang]}
+                    onClick={toggleTheme}
                 >
                     {isDark ? (
-                        <Sun className="h-[18px] w-[18px]" />
+                        <Sun className="h-[18px] w-[18px]" aria-hidden="true" />
                     ) : (
-                        <Moon className="h-[18px] w-[18px]" />
+                        <Moon className="h-[18px] w-[18px]" aria-hidden="true" />
                     )}
                 </Button>
             </header>
 
             {/* Main Card */}
             <main className="grid place-items-center px-4 pt-3 pb-12">
-                <Card role="alert" aria-labelledby="error-page-title">
+                <Card
+                    role="alert"
+                    aria-labelledby="error-page-title"
+                    className="text-center"
+                >
                     {/* Animated Cloud & Wave Art */}
-                    <div className="relative h-[220px] overflow-hidden bg var(--p-deep)">
+                    <div className="relative h-[220px] overflow-hidden bg-[var(--p-deep)]">
                         <svg
                             viewBox="0 0 620 220"
                             preserveAspectRatio="xMidYMax slice"
@@ -425,7 +471,7 @@ export function MyLifeErrorPage({
                         <div
                             aria-hidden="true"
                             style={{
-                                fontFamily: '"Outfit", "Noto Sans Lao", system-ui, sans-serif',
+                                fontFamily: "var(--ui-font)",
                             }}
                             className="pointer-events-none absolute inset-x-0 top-14 text-[68px] leading-none font-bold tracking-[6px] text-white drop-shadow-[0_4px_18px_rgba(0,0,0,0.3)] sm:top-[46px] sm:text-[84px]"
                         >
@@ -438,14 +484,14 @@ export function MyLifeErrorPage({
                         <h1
                             id="error-page-title"
                             style={{
-                                fontFamily: '"Outfit", "Noto Sans Lao", system-ui, sans-serif',
+                                fontFamily: "var(--ui-font)",
                             }}
                             className="text-[26px] leading-[1.3] font-semibold"
                         >
                             {COPY.title[lang]}
                         </h1>
 
-                        <p className="mx-auto mt-2 max-w-[440px] text var(--p-muted)">
+                        <p className="mx-auto mt-2 max-w-[440px] text-[var(--p-muted)]">
                             {COPY.description[lang]}
                         </p>
 
@@ -455,7 +501,7 @@ export function MyLifeErrorPage({
                                 <span>{COPY.errorIdLabel[lang]}</span>
                                 <b
                                     ref={eidRef}
-                                    className="font-mono text-[13px] font-semibold tracking-[1px] text var(--p-ink)"
+                                    className="font-mono text-[13px] font-semibold tracking-[1px] text-[var(--p-ink)]"
                                 >
                                     {errorId}
                                 </b>
@@ -475,32 +521,37 @@ export function MyLifeErrorPage({
                                 <RefreshCw
                                     className={`h-[18px] w-[18px] ${retrying ? "animate-spin" : ""
                                         }`}
+                                    aria-hidden="true"
                                 />
                                 <span>{retrying ? COPY.retrying[lang] : COPY.retry[lang]}</span>
                             </Button>
 
                             <Link
                                 href={dashboardHref}
-                                className={`${BUTTON_VARIANTS.outline} ${BUTTON_SIZES.default} inline-flex flex-1 items-center justify-center gap-2 font-semibold no-underline transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline var(--p-brand) sm:flex-initial`}
+                                className={`${BUTTON_VARIANTS.outline} ${BUTTON_SIZES.default} inline-flex flex-1 items-center justify-center gap-2 font-semibold no-underline transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--p-brand)] sm:flex-initial`}
                             >
-                                <LayoutDashboard className="h-[18px] w-[18px]" />
+                                <LayoutDashboard className="h-[18px] w-[18px]" aria-hidden="true" />
                                 <span>{COPY.dashboard[lang]}</span>
                             </Link>
                         </div>
 
                         {/* Collapsible Technical Details */}
-                        <div className="mt-[22px] overflow-hidden rounded-[14px] border var(--p-line) bg var(--p-tint) text-left">
+                        <div className="mt-[22px] overflow-hidden rounded-[14px] border border-[var(--p-line)] bg-[var(--p-tint)] text-left">
                             <button
                                 type="button"
                                 aria-expanded={detailsOpen}
                                 onClick={() => setDetailsOpen((prev) => !prev)}
-                                className="flex w-full cursor-pointer items-center gap-2 px-4 py-3 font-semibold text var(--p-ink)"
+                                className="flex w-full cursor-pointer items-center gap-2 px-4 py-3 font-semibold text-[var(--p-ink)]"
                             >
-                                <Terminal className="h-4 w-4 shrink-0 text var(--p-muted)" />
+                                <Terminal
+                                    className="h-4 w-4 shrink-0 text-[var(--p-muted)]"
+                                    aria-hidden="true"
+                                />
                                 <span>{COPY.detailsSummary[lang]}</span>
                                 <ChevronRight
-                                    className={`ml-auto h-4 w-4 text var(--p-muted) transition-transform duration-200  ${detailsOpen ? "rotate-90" : ""
+                                    className={`ml-auto h-4 w-4 text-[var(--p-muted)] transition-transform duration-200 ${detailsOpen ? "rotate-90" : ""
                                         }`}
+                                    aria-hidden="true"
                                 />
                             </button>
 
@@ -508,10 +559,10 @@ export function MyLifeErrorPage({
                                 <dl className="grid grid-cols-1 gap-x-3 gap-y-1.5 px-4 pb-3.5 text-[13px] sm:grid-cols-[110px_1fr]">
                                     {detailRows.map((row) => (
                                         <React.Fragment key={row.label}>
-                                            <dt className="mt-1.5 text var(--p-muted) sm:mt-0">
+                                            <dt className="mt-1.5 text-[var(--p-muted)] sm:mt-0">
                                                 {row.label}
                                             </dt>
-                                            <dd className="font-mono break-all text var(--p-ink)">
+                                            <dd className="font-mono break-all text-[var(--p-ink)]">
                                                 {row.value}
                                             </dd>
                                         </React.Fragment>
@@ -520,7 +571,7 @@ export function MyLifeErrorPage({
                             )}
                         </div>
 
-                        <p className="mt-4 text-[13px] text var(--p-muted) ">
+                        <p className="mt-4 text-[13px] text-[var(--p-muted)]">
                             {COPY.tip[lang]}
                         </p>
                     </div>
@@ -531,7 +582,7 @@ export function MyLifeErrorPage({
             {toastMessage && (
                 <div
                     role="status"
-                    className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-xl bg var(--p-ink) px-[18px] py-2.5 text-sm text var(--p-bg) shadow-lg"
+                    className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-xl bg-[var(--p-ink)] px-[18px] py-2.5 text-sm text-[var(--p-bg)] shadow-lg"
                 >
                     {toastMessage}
                 </div>

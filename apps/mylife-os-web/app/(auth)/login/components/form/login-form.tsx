@@ -1,7 +1,8 @@
+/* eslint-disable no-unused-vars */
 "use client"
 
 import { useState } from "react"
-import { Eye, EyeOff, Loader2, LogInIcon } from "lucide-react"
+import { Eye, EyeOff, Loader2 } from "lucide-react"
 import { Input } from "@workspace/ui/components/input"
 import { Button } from "@workspace/ui/components/button"
 import {

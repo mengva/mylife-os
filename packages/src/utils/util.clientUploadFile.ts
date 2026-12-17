@@ -1,132 +1,125 @@
-import { GlobalSecureFileUploadServices } from "./util.secureFile";
 import { ErrorHandler } from "./util.handleError";
 import { FileDto } from "../../../apps/mylife-os-server/src/interfaces/interface.constants";
-import { VALIDATE_MAX_FILE_SIZE_NUMBER } from "../schema/schema.variables";
+import { VALIDATE_MAX_FILE_SIZE_NUMBER } from "../schema/schema.constants";
+import { SecureFileUploadHelper } from "./util.secureFile";
 
-interface UploadFileDto {
+export interface UploadFileResult {
     message: string;
     file: FileDto | undefined;
     error: boolean;
 }
 
-interface UploadFilesDto {
+export interface UploadFilesResult {
     message: string;
     files: FileDto[];
     error: boolean;
 }
 
-/** e.g. 10485760 -> "10MB" (derived from the constant, so the message never goes stale) */
-const MAX_FILE_SIZE_LABEL = `${Math.round((VALIDATE_MAX_FILE_SIZE_NUMBER / (1024 * 1024)) * 10) / 10}MB`;
+const BYTES_PER_MB = 1024 * 1024;
+const MAX_FILE_SIZE_LABEL = `${Math.round((VALIDATE_MAX_FILE_SIZE_NUMBER / BYTES_PER_MB) * 10) / 10}MB`;
 
-export class ClientUploadFileServices {
-    /** Read a browser File and convert it to FileDto (base64 data URL). */
+const fileOk = (file: FileDto): UploadFileResult => ({
+    message: "",
+    file,
+    error: false,
+});
+
+const fileFail = (message: string): UploadFileResult => ({
+    message,
+    file: undefined,
+    error: true,
+});
+
+const filesOk = (files: FileDto[]): UploadFilesResult => ({
+    message: "",
+    files,
+    error: false,
+});
+
+const filesFail = (message: string): UploadFilesResult => ({
+    message,
+    files: [],
+    error: true,
+});
+
+export class ClientUploadFileHelper {
     public static readFileAsDataUrl(file: File): Promise<FileDto> {
         return new Promise((resolve, reject) => {
             const reader = new FileReader();
+            const fallbackError = new Error(`Failed to read file: ${file.name}`);
 
             reader.onload = () => {
-                if (typeof reader.result === "string" && reader.result) {
-                    resolve({
-                        fileData: reader.result,
-                        fileName: file.name,
-                        fileType: file.type,
-                        size: file.size,
-                    } as FileDto);
-                } else {
-                    reject(new Error(`Failed to read file: ${file.name}`));
+                if (typeof reader.result !== "string" || !reader.result) {
+                    reject(fallbackError);
+                    return;
                 }
+
+                resolve({
+                    fileData: reader.result,
+                    fileName: file.name,
+                    fileType: file.type,
+                    size: file.size,
+                } as FileDto);
             };
 
-            reader.onerror = () =>
-                reject(reader.error ?? new Error(`Failed to read file: ${file.name}`));
-
+            reader.onerror = () => reject(reader.error ?? fallbackError);
             reader.readAsDataURL(file);
         });
     }
 
-    /** @deprecated use readFileAsDataUrl (this function only reads, it does not upload) */
-    public static uploadFileFunc(file: File): Promise<FileDto> {
-        return ClientUploadFileServices.readFileAsDataUrl(file);
+    private static getOversizeFiles(files: File[]): File[] {
+        return files.filter((file) => file.size > VALIDATE_MAX_FILE_SIZE_NUMBER);
     }
 
-    /** Check size + convert + validate one file. Never throws, always returns a result. */
-    public static async uploadFile(file: File | null | undefined): Promise<UploadFileDto> {
+    /** Validates size, converts to Data URL, and runs security checks without throwing. */
+    public static async uploadFile(file: File | null | undefined): Promise<UploadFileResult> {
         if (!file) {
-            return { message: "File is required", file: undefined, error: true };
+            return fileFail("File is required");
         }
 
-        if (file.size > VALIDATE_MAX_FILE_SIZE_NUMBER) {
-            return {
-                message: `Can't upload file larger than ${MAX_FILE_SIZE_LABEL}`,
-                file: undefined,
-                error: true,
-            };
+        if (this.getOversizeFiles([file]).length > 0) {
+            return fileFail(`Can't upload file larger than ${MAX_FILE_SIZE_LABEL}`);
         }
 
         try {
-            // read the file only once
-            const resultFile = await ClientUploadFileServices.readFileAsDataUrl(file);
+            const resultFile = await this.readFileAsDataUrl(file);
+            const validation = SecureFileUploadHelper.validationFile(resultFile);
 
-            const validation = GlobalSecureFileUploadServices.validationFile(resultFile);
             if (!validation.valid) {
-                return {
-                    message: validation.error || "Invalid file format",
-                    file: undefined,
-                    error: true,
-                };
+                return fileFail(validation.error || "Invalid file format");
             }
 
-            return { message: "", file: resultFile, error: false };
+            return fileOk(resultFile);
         } catch (error) {
-            return {
-                message: ErrorHandler.getErrorMessage(error),
-                file: undefined,
-                error: true,
-            };
+            return fileFail(ErrorHandler.getErrorMessage(error));
         }
     }
 
-    /** Check size + convert + validate many files. Never throws, always returns a result. */
-    public static async uploadFiles(files: File[] | null | undefined): Promise<UploadFilesDto> {
+    /** Validates size, converts to Data URLs, and runs batch security checks without throwing. */
+    public static async uploadFiles(files: File[] | null | undefined): Promise<UploadFilesResult> {
         if (!files?.length) {
-            return { message: "Files are required", files: [], error: true };
+            return filesFail("Files are required");
         }
 
-        // reject oversize files with a clear message (do not silently drop them)
-        const oversizeFiles = files.filter((file) => file.size > VALIDATE_MAX_FILE_SIZE_NUMBER);
-        if (oversizeFiles.length) {
-            return {
-                message: `File size must not exceed ${MAX_FILE_SIZE_LABEL}: ${oversizeFiles
-                    .map((file) => file.name)
-                    .join(", ")}`,
-                files: [],
-                error: true,
-            };
+        const oversizeFiles = this.getOversizeFiles(files);
+        if (oversizeFiles.length > 0) {
+            const names = oversizeFiles.map((file) => file.name).join(", ");
+            return filesFail(`File size must not exceed ${MAX_FILE_SIZE_LABEL}: ${names}`);
         }
 
         try {
-            // convert files
             const resultFiles = await Promise.all(
-                files.map((file) => ClientUploadFileServices.readFileAsDataUrl(file)),
+                files.map((file) => this.readFileAsDataUrl(file)),
             );
 
-            // validate files
-            const errorMessage = await GlobalSecureFileUploadServices.validationFiles(resultFiles);
+            const errorMessage = await SecureFileUploadHelper.validationFiles(resultFiles);
             if (errorMessage) {
-                return {
-                    message: errorMessage || "Invalid file format",
-                    files: [],
-                    error: true,
-                };
+                return filesFail(errorMessage);
             }
 
-            return { message: "", files: resultFiles, error: false };
+            return filesOk(resultFiles);
         } catch (error) {
-            return {
-                message: ErrorHandler.getErrorMessage(error),
-                files: [],
-                error: true,
-            };
+            return filesFail(ErrorHandler.getErrorMessage(error));
         }
     }
 }

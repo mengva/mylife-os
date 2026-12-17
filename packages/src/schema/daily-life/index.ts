@@ -1,0 +1,1 @@
+// export daily-life.activities.ts and journal.ts file into this file and other file inside daily-life folder.

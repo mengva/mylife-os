@@ -1,4 +1,4 @@
-import { env } from "../config/config.env";
+import { isProd } from "../config/config.env";
 
 export interface CookieOptionDto {
     sameSite: 'strict' | 'lax' | 'none';
@@ -10,16 +10,14 @@ export interface CookieOptionDto {
 }
 
 export class CookieHelper {
-    private static isProduction = env("NODE_ENV") === 'production'
-
-    private static tokenExpriresIn = Math.floor(Date.now() / 1000) + (60 * 60 * 24 * 30); // 30 days in seconds
+    private static tokenExpriresIn = 60 * 60 * 24 * 30; // 30 days in seconds
 
     public static option: CookieOptionDto = {
-        sameSite: this.isProduction ? 'lax' : 'lax',
-        secure: this.isProduction,
+        sameSite: isProd ? 'strict' : 'lax',
+        secure: isProd,
         httpOnly: true,
         domain: undefined,
-        maxAge: 60 * 60 * 24 * 30, // 30d 
+        maxAge: this.tokenExpriresIn, // 30d 
         path: '/',
     }
 }

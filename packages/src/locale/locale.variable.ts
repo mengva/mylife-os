@@ -1,8 +1,8 @@
-import type { Locale } from "../locale.type";
+import type { Locale } from "./locale.type";
 import {
     createValidationLocale,
     type ValidationMessageParams,
-} from "../index";
+} from "./locale.constants";
 
 const en = {
     noHtmlTags: "{label} cannot contain HTML tags (<, >).",

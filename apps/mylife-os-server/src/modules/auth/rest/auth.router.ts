@@ -7,7 +7,7 @@ import {
     zodValidationVerifyOtp,
 } from "@/server/packages/schema/auth/auth.validate";
 import { createRouter } from "@/server/server/rest/rest.procedures";
-import { parseBody } from "@/server/utils/util.rest.validate";
+import { parseBody } from "@/server/utils/util.restValidate";
 
 // guestProcedure already includes preventReAuth, and protectedProcedure already includes requireAuth
 // so there is no need to add redundant middleware to each route

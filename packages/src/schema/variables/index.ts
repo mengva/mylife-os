@@ -1,4 +1,4 @@
-export * from '../schema.variables';
+export * from '../schema.constants';
 export type {
     FORBIDDEN_HTML_REGEX,
     FORBIDDEN_LINK_REGEX,
@@ -23,4 +23,4 @@ export type {
     PROJECT_NAME,
     zodSanitizeInput,
     ALLOWED_FILE_SIGNATURES,
-} from '../schema.variables';
+} from '../schema.constants';

@@ -3,7 +3,7 @@ import superjson from "superjson";
 import type { MyContext } from "./trpc.context";
 import { AUTH_TOKEN_NAME } from "@/server/utils/util.variable";
 import { UserAuthMiddlewareHelper } from "@/server/utils/util.authMiiddleware";
-import { tRPCErrorServices } from "@/server/utils/util.handleTRPCError";
+import { tRPCErrorHelper } from "@/server/utils/util.handleTRPCError";
 
 export const t = initTRPC.context<MyContext>().create({
   transformer: superjson,
@@ -53,7 +53,7 @@ const isAuthenticated = t.middleware(async ({ ctx, next }) => {
   } catch (error) {
     // Keep the original code/message of errors we raised on purpose
     if (error instanceof TRPCError) throw error;
-    throw tRPCErrorServices.tRPCError(error as any);
+    throw tRPCErrorHelper.tRPCError(error as any);
   }
 });
 

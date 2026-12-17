@@ -1,4 +1,29 @@
+/* eslint-disable no-undef */
 import { resolveApiBaseUrl } from './app/utils/api-url.js';
+import { config as loadEnv } from 'dotenv';
+import { resolve } from 'node:path';
+
+// Shared, non-secret validation settings are used by packages/src in both
+// server and client modules. Load the shared file before Next compiles them.
+loadEnv({ path: resolve(process.cwd(), '../../packages/.env') });
+
+const sharedEnvKeys = [
+  'PROJECT_NAME',
+  'VALIDATE_MAX_FILE_SIZE_STR',
+  'CLOUDINARY_FOLDER',
+  'CLOUDINARY_IMAGE_RESOURCE_TYPE',
+  'CLOUDINARY_DOCUMENT_RESOURCE_TYPE',
+  'VALIDATE_MAX_FILE_SIZE_NUMBER',
+  'MAX_FILE_SIZE',
+  'ALLOWED_IMAGE_FORMATS',
+  'ALLOWED_IMAGE_MIME_TYPES',
+  'ALLOWED_DOCUMENT_FORMATS',
+  'ALLOWED_DOCUMENT_MIME_TYPES',
+  'ALLOWED_FILE_FORMATS',
+  'ALLOWED_FILE_MIME_TYPES',
+  'ALLOWED_FILE_TYPES',
+  'ALLOWED_FILE_SIGNATURES',
+];
 
 /** @type {import('next').NextConfig} */
 const apiBaseUrl = resolveApiBaseUrl(
@@ -7,7 +32,7 @@ const apiBaseUrl = resolveApiBaseUrl(
 );
 
 export default {
-  transpileOptions: true,
+  env: Object.fromEntries(sharedEnvKeys.map((key) => [key, process.env[key] ?? ''])),
   async rewrites() {
     return [
       {

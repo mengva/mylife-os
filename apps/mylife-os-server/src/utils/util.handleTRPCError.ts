@@ -3,7 +3,7 @@ import { AppError } from "./util.errors";
 import { ERROR_MAP } from "./util.errorMapper";
 import { ErrorCode } from "./util.variable";
 
-export class tRPCErrorServices {
+export class tRPCErrorHelper {
     public static message(message: string, code: ErrorCode) {
         throw new TRPCError({
             code,

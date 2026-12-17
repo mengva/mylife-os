@@ -3,11 +3,11 @@ import {
     ALLOWED_FILE_TYPES,
     isValidMagicBytes,
     MAX_FILE_SIZE,
-} from "./schema.variables";
+} from "./schema.constants";
 import type { Locale } from "../locale/locale.type";
-import { getValidationMessage } from "../locale/schema/auth/auth.locale.validate";
+import { getValidationMessage } from "../locale/auth/auth.locale.validate";
 
-const MAX_FILE_SIZE_MB = MAX_FILE_SIZE / (1024 * 1024);
+const MAX_FILE_SIZE_MB = Number(MAX_FILE_SIZE) / (1024 * 1024);
 
 // Matches data:<mime-type>;base64,<payload>
 const base64DataUriRegex =
@@ -53,7 +53,7 @@ const buildFileValidation = (locale: Locale) => {
                 }),
 
             // 3. Check Restricted MIME Types
-            fileType: z.enum(ALLOWED_FILE_TYPES, {
+            fileType: z.enum(ALLOWED_FILE_TYPES as never as readonly [string, ...string[]], {
                 message: msg("fileTypeInvalid", { types: ALLOWED_FILE_TYPES.join(", ") }),
             }),
 
@@ -61,7 +61,7 @@ const buildFileValidation = (locale: Locale) => {
             size: z
                 .number()
                 .gt(0, msg("fileSizeZero"))
-                .max(MAX_FILE_SIZE, msg("fileSizeMax", { max: MAX_FILE_SIZE_MB })),
+                .max(Number(MAX_FILE_SIZE), msg("fileSizeMax", { max: MAX_FILE_SIZE_MB })),
         })
         .refine(
             (data) => {

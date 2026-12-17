@@ -9,20 +9,17 @@ import { createNodeWebSocket } from '@hono/node-ws';
 import { appRouter } from './trpc/trpc.router';
 import { type AppEnv, createdTRPCContext, requestContextMiddleware } from './trpc/trpc.context';
 import { RateLimiterMiddleware } from '@/server/middleware/middleware.rateLimiter';
-import { env } from '../config/config.env';
 import { SecurityHeaders } from '@/server/config/config.secureHeader';
 import { getAllowedOrigins } from '@/server/config/config.origins';
 import { DeviceCryptoHelper } from '@/server/utils/util.deviceCrypto';
 import { consumeWsTicket, type WsIdentity } from '@/server/utils/util.wsTicket';
 import { createDemoSuperAdmin } from '@/server/script/user';
 import { createRestRouter } from './rest/rest.router';
+import { isDev, isProd } from '../config/config.env';
 
 const app = new Hono<AppEnv>();
 
 export const { injectWebSocket, upgradeWebSocket } = createNodeWebSocket({ app });
-
-const isProd = env('NODE_ENV') === 'production';
-const isDev = env('NODE_ENV') === 'development';
 
 const TRPC_MAX_BODY_BYTES = 1 * 1024 * 1024; // 1MB
 const REST_MAX_BODY_BYTES = 1 * 1024 * 1024; // 1MB (REST API, same reason as tRPC)

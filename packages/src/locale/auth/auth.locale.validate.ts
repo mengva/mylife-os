@@ -1,8 +1,8 @@
-import type { Locale } from "../../locale.type";
+import type { Locale } from "../locale.type";
 import {
     interpolateValidationMessage,
     type ValidationMessageParams,
-} from "../../index";
+} from "../locale.constants";
 
 const DEFAULT_LOCALE = "en" as Locale;
 

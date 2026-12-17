@@ -20,7 +20,6 @@ export class ErrorHandler {
       message = "An unexpected error occurred.";
     }
     return message;
-
   }
 
   public static handleClientError(error: unknown) {
@@ -72,7 +71,6 @@ export class ErrorHandler {
       }
     }
     return joinMessage;
-
   }
 
   private static formatZodMessage(issue: any): string {

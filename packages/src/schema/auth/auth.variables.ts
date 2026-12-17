@@ -4,12 +4,12 @@ import {
     getValidationMessage,
     type ValidationLabelKey,
     type ValidationMessageKey,
-} from "../../locale/schema/auth/auth.locale.validate";
+} from "../../locale/auth/auth.locale.validate";
 import {
     FORBIDDEN_HTML_REGEX,
     FORBIDDEN_LINK_REGEX,
     zodSanitizeInput,
-} from "../../schema/schema.variables";
+} from "../schema.constants";
 import type { Locale } from "../../locale/locale.type";
 
 export const PASSWORD_MIN_LENGTH = 6;
