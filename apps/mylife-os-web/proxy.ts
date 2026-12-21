@@ -89,10 +89,17 @@ export async function proxy(request: NextRequest) {
       pathWithoutLocale === prefix ||
       pathWithoutLocale.startsWith(`${prefix}/`)
   );
-  // Cookie presence alone does not prove the session is valid. Let the root
-  // page render normally; protected layouts validate the session with the API.
+  const isRootRoute = pathWithoutLocale === "/";
 
-  // Redirect requests without an auth cookie away from protected pages.
+  // 1. Root route ("/") -> /dashboard ຖ້າ login ແລ້ວ, ຫຼື /login ຖ້າຍັງບໍ່ໄດ້ login
+  if (isRootRoute) {
+    const destination = token ? "/dashboard" : "/login";
+    const response = NextResponse.redirect(new URL(destination, request.url));
+    response.cookies.set(LOCALE_COOKIE, activeLocale, { path: "/" });
+    return response;
+  }
+
+  // 2. ຍັງບໍ່ໄດ້ login ແຕ່ເຂົ້າໜ້າ protected -> redirect ໄປ /login
   if (!token && isProtectedRoute) {
     const response = NextResponse.redirect(new URL("/login", request.url));
     response.cookies.set(LOCALE_COOKIE, activeLocale, { path: "/" });

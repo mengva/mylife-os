@@ -115,50 +115,50 @@ export function JournalEditorCard({
             </div>
 
             <div className="space-y-3">
-                <div className="space-y-1">
+                <div className="space-y-2">
                     <Label htmlFor="f-title">{t("journal.title")}</Label>
                     <Input
                         id="f-title"
                         value={title}
                         onChange={(e) => setTitle(e.target.value)}
-                        className="border-[var(--p-line)] bg-[var(--p-tint)] text-sm text-[var(--p-ink)] placeholder:text-[var(--p-muted)] focus-visible:border-[var(--p-brand)] focus-visible:ring-[var(--p-brand)]/25 dark:bg-[var(--p-tint)]"
+                        className="h-10 border-[var(--p-line)] bg-[var(--p-tint)] text-sm text-[var(--p-ink)] placeholder:text-[var(--p-muted)] focus-visible:border-[var(--p-brand)] focus-visible:ring-[var(--p-brand)]/25 dark:bg-[var(--p-tint)]"
                     />
                 </div>
-                <div className="space-y-1">
+                <div className="space-y-2">
                     <Label htmlFor="f-content">{t("journal.content")}</Label>
                     <Textarea
                         id="f-content"
                         value={content}
                         onChange={(e) => setContent(e.target.value)}
-                        className="min-h-[120px] border-[var(--p-line)] bg-[var(--p-tint)] text-sm text-[var(--p-ink)] placeholder:text-[var(--p-muted)] focus-visible:border-[var(--p-brand)] focus-visible:ring-[var(--p-brand)]/25 dark:bg-[var(--p-tint)]"
+                        className="h-10 min-h-[120px] border-[var(--p-line)] bg-[var(--p-tint)] text-sm text-[var(--p-ink)] placeholder:text-[var(--p-muted)] focus-visible:border-[var(--p-brand)] focus-visible:ring-[var(--p-brand)]/25 dark:bg-[var(--p-tint)]"
                     />
                 </div>
-                <div className="space-y-1">
+                <div className="space-y-2">
                     <Label htmlFor="f-high">{t("journal.high")}</Label>
                     <Textarea
                         id="f-high"
                         value={high}
                         onChange={(e) => setHigh(e.target.value)}
-                        className="min-h-[84px] border-[var(--p-line)] bg-[var(--p-tint)] text-sm text-[var(--p-ink)] placeholder:text-[var(--p-muted)] focus-visible:border-[var(--p-brand)] focus-visible:ring-[var(--p-brand)]/25 dark:bg-[var(--p-tint)]"
+                        className="h-10 min-h-[84px] border-[var(--p-line)] bg-[var(--p-tint)] text-sm text-[var(--p-ink)] placeholder:text-[var(--p-muted)] focus-visible:border-[var(--p-brand)] focus-visible:ring-[var(--p-brand)]/25 dark:bg-[var(--p-tint)]"
                     />
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2">
-                    <div className="space-y-1">
+                    <div className="space-y-2">
                         <Label htmlFor="f-grat">{t("journal.grat")}</Label>
                         <Textarea
                             id="f-grat"
                             value={grat}
                             onChange={(e) => setGrat(e.target.value)}
-                            className="min-h-[84px] border-[var(--p-line)] bg-[var(--p-tint)] text-sm text-[var(--p-ink)] placeholder:text-[var(--p-muted)] focus-visible:border-[var(--p-brand)] focus-visible:ring-[var(--p-brand)]/25 dark:bg-[var(--p-tint)]"
+                            className="h-10 min-h-[84px] border-[var(--p-line)] bg-[var(--p-tint)] text-sm text-[var(--p-ink)] placeholder:text-[var(--p-muted)] focus-visible:border-[var(--p-brand)] focus-visible:ring-[var(--p-brand)]/25 dark:bg-[var(--p-tint)]"
                         />
                     </div>
-                    <div className="space-y-1">
+                    <div className="space-y-2">
                         <Label htmlFor="f-less">{t("journal.less")}</Label>
                         <Textarea
                             id="f-less"
                             value={less}
                             onChange={(e) => setLess(e.target.value)}
-                            className="min-h-[84px] border-[var(--p-line)] bg-[var(--p-tint)] text-sm text-[var(--p-ink)] placeholder:text-[var(--p-muted)] focus-visible:border-[var(--p-brand)] focus-visible:ring-[var(--p-brand)]/25 dark:bg-[var(--p-tint)]"
+                            className="h-10 min-h-[84px] border-[var(--p-line)] bg-[var(--p-tint)] text-sm text-[var(--p-ink)] placeholder:text-[var(--p-muted)] focus-visible:border-[var(--p-brand)] focus-visible:ring-[var(--p-brand)]/25 dark:bg-[var(--p-tint)]"
                         />
                     </div>
                 </div>

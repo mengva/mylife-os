@@ -46,7 +46,7 @@ export function EmojiPickerBox({
         <div className="space-y-3 rounded-[16px] border border-[var(--p-line)] bg-[var(--p-surface)] p-3.5 text-[var(--p-ink)]">
             {/* Search input */}
             <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-[var(--p-muted)]" />
+                <Search className="pointer-events-none absolute left-3 top-3 size-4 text-[var(--p-muted)]" />
                 <Input
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
@@ -55,7 +55,7 @@ export function EmojiPickerBox({
                             ? "ຄົ້ນຫາ emoji (ເຊັ່ນ: ຮັກ, ຂຳ, ເພງ, ໂຄດ, ເຝີ, 🌸, 🎸)..."
                             : "Search emoji (e.g. love, funny, music, code, noodles, 🌸, 🎸)..."
                     }
-                    className="h-9 rounded-[12px] border-[var(--p-line)] bg-[var(--p-tint)] pl-9 pr-8 text-[13px] text-[var(--p-ink)] placeholder:text-[var(--p-muted)] focus-visible:border-[var(--p-brand)] focus-visible:ring-[var(--p-brand)]/25 dark:bg-[var(--p-tint)]"
+                    className="h-10 rounded-[12px] border-[var(--p-line)] bg-[var(--p-tint)] pl-9 pr-8 text-[13px] text-[var(--p-ink)] placeholder:text-[var(--p-muted)] focus-visible:border-[var(--p-brand)] focus-visible:ring-[var(--p-brand)]/25 dark:bg-[var(--p-tint)]"
                 />
                 {query && (
                     <button
