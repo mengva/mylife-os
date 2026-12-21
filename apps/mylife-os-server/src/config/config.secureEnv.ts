@@ -152,7 +152,7 @@ export class SecureEnv {
         }
 
         // 2. NODE_ENV must be a known value
-        const nodeEnv = process.env.NODE_ENV as (typeof NODE_ENVS)[number];
+        const nodeEnv = this.get("NODE_ENV") as (typeof NODE_ENVS)[number];
         if (!NODE_ENVS.includes(nodeEnv)) {
             throw new Error(`NODE_ENV must be one of: ${NODE_ENVS.join(", ")}`);
         }
@@ -174,7 +174,7 @@ export class SecureEnv {
         }
 
         // 5. Token lifetime format
-        if (!EXPIRES_IN_REGEX.test(process.env.ACCESS_TOKEN_EXPIRES_IN!)) {
+        if (!EXPIRES_IN_REGEX.test(this.get("ACCESS_TOKEN_EXPIRES_IN")!)) {
             throw new Error(
                 'ACCESS_TOKEN_EXPIRES_IN must look like "30d", "15m", "12h" or a number of seconds',
             );
@@ -196,7 +196,7 @@ export class SecureEnv {
         }
 
         // 8. DATABASE_URL: an unencoded "@" in the password breaks many parsers
-        const databaseUrlWithoutQuery = process.env.DATABASE_URL!.split("?")[0] ?? "";
+        const databaseUrlWithoutQuery = this.get("DATABASE_URL")!.split("?")[0] ?? "";
         if (databaseUrlWithoutQuery.split("@").length > 2) {
             throw new Error(
                 'DATABASE_URL contains more than one "@". Percent-encode special characters in the password (e.g. "@" -> "%40")',
@@ -302,11 +302,11 @@ export class SecureEnv {
     }
 
     public static isProduction(): boolean {
-        return process.env.NODE_ENV === "production";
+        return this.get("NODE_ENV") === "production";
     }
 
     public static isDevelopment(): boolean {
-        return process.env.NODE_ENV === "development";
+        return this.get("NODE_ENV") === "development";
     }
 
     private static assertValidUrl(key: string, value: string): void {
