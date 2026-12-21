@@ -4,7 +4,7 @@ import { UserRound, Settings, Shield, Calendar } from "lucide-react"
 import { useT } from "next-i18next/client"
 
 export default function SettingsProfilePage() {
-  const { t } = useT("app/layout/translation.sidebar")
+  const { t } = useT("layout/sidebar")
 
   return (
     <div className="p-4">

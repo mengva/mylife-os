@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { zodValidationDeviceId } from "../schema.uuid";
+import { zodValidationDeviceId } from "../common/common.variables";
 import {
     zodValidationConfirmPassword,
     zodValidationClientNonce,

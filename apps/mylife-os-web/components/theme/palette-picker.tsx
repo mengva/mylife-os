@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars */
 "use client"
 
 import { Check, ChevronDown, Palette } from "lucide-react"
@@ -14,8 +15,9 @@ import {
   isPaletteId,
   type PaletteId,
 } from "@/theme/palettes"
+import type { Locale } from "@/server/packages/locale/common"
 
-type PaletteLanguage = "lo" | "en"
+type PaletteLanguage = Locale
 
 type PalettePickerProps = {
   palette: PaletteId

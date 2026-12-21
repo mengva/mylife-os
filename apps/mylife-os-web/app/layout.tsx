@@ -8,7 +8,7 @@ import { I18nProvider } from "next-i18next/client"
 import { Toaster } from "react-hot-toast"
 import { PaletteProvider } from "@/components/theme/palette-provider"
 import { ThemeProvider } from "@/components/theme/theme-provider"
-import { i18nResources } from "@/locales/resources"
+import { i18nResources } from "@/lib/i18n/resources"
 import {
   createPaletteBootstrapScript,
   DEFAULT_PALETTE,
@@ -17,7 +17,7 @@ import {
   type PaletteId,
 } from "@/theme/palettes"
 import { Metadata } from "next"
-import { TRPCProvider } from "./trpc"
+import { TRPCProvider } from "@/lib/trpc"
 
 const notoSansLao = Noto_Sans_Lao({
   subsets: ["lao", "latin"],

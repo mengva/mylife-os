@@ -3,9 +3,9 @@
 import React, { useMemo } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@workspace/ui/components/button";
-import { JournalEntry } from "../interface";
-import { EMO_MAP } from "../hook/mood-items";
-import { formatDate, pad, parseDate } from "../hook/mood-catalog.ts";
+import { JournalEntry } from "../journal.types";
+import { EMO_MAP } from "../data/mood-items";
+import { formatDate, pad, parseDate } from "../data/mood-catalog";
 
 interface JournalCalendarCardProps {
     locale: string;

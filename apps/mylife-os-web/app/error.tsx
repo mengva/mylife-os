@@ -14,7 +14,8 @@ import {
 } from "lucide-react";
 import { useT } from "next-i18next/client";
 import { useTheme } from "@/components/theme/theme-provider";
-import { MyLifeOsLogo } from "@/components/my-life-os-logo";
+import { MyLifeOsLogo } from "@/components/common/my-life-os-logo";
+import type { Locale } from "@/server/packages/locale/common"
 
 /* --------------------------------------------------------------------------
  * shadcn/ui-compatible primitives (Button, Badge, Card)
@@ -106,7 +107,7 @@ function Card({
  * Translations & helpers
  * -------------------------------------------------------------------------- */
 
-type Lang = "lo" | "en";
+type Lang = Locale;
 
 const LOCALE_COOKIE_MAX_AGE = 365 * 24 * 60 * 60;
 

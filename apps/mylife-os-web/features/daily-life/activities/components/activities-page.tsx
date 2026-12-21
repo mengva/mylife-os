@@ -4,19 +4,19 @@ import { useMemo, useState } from "react"
 import { Plus } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
-import { ActivityCard } from "./components/activity-card"
-import { ActivityDialog } from "./components/activity-dialog"
-import { ActivityFilters } from "./components/activity-filters"
-import { ActivitySummary } from "./components/activity-summary"
-import { WeekStrip } from "./components/week-strip"
-import { useActivities } from "./hooks/use-activities"
-import { NS, WEEK_STARTS_ON } from "./lib/constants"
-import { addDays, dateOf, parseISODate, startOfWeek, toISODate } from "./lib/date"
-import type { Activity, StatusFilter } from "./lib/types"
-import { Loading } from "@/components/loading"
+import { ActivityCard } from "./activity-card"
+import { ActivityDialog } from "./activity-dialog"
+import { ActivityFilters } from "./activity-filters"
+import { ActivitySummary } from "./activity-summary"
+import { WeekStrip } from "./week-strip"
+import { useActivities } from "../hooks/use-activities"
+import { NS, WEEK_STARTS_ON } from "../activities.constants"
+import { addDays, dateOf, parseISODate, startOfWeek, toISODate } from "../activities.utils"
+import type { Activity, StatusFilter } from "../activities.types"
+import { Loading } from "@/components/common/loading"
 
 export default function DailyActivitiesPage() {
-  const { t: tNav } = useT("app/layout/translation.sidebar")
+  const { t: tNav } = useT("layout/sidebar")
   const { t } = useT(NS)
 
   const today = toISODate(new Date())

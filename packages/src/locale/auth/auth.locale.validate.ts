@@ -1,8 +1,8 @@
-import type { Locale } from "../locale.type";
+import type { Locale } from "../common/common.locale.type";
 import {
     interpolateValidationMessage,
     type ValidationMessageParams,
-} from "../locale.constants";
+} from "../common/common.locale.constants";
 
 const DEFAULT_LOCALE = "en" as Locale;
 
@@ -33,19 +33,6 @@ const en = {
     birthdayCalendar: "Invalid calendar date.",
     birthdayFuture: "Birthday cannot be a future date.",
     birthdayTooOld: "Age should not exceed 120 years.",
-    // file
-    fileDataRequired: "File data is required",
-    base64Invalid: "Invalid Base64 Data URI format",
-    magicBytes: "Security Alert: File header does not match valid file signature.",
-    fileNameRequired: "File name is required",
-    fileNameTooLong: "File name is too long",
-    fileNameInvalidChars: "File name contains invalid characters.",
-    fileNamePath: "File name cannot contain path separators or '..'.",
-    fileTypeInvalid: "Invalid file type. Allowed: {types}",
-    fileSizeZero: "File size must be greater than 0 bytes",
-    fileSizeMax: "File size cannot exceed {max}MB",
-    mimeMismatch: "File data MIME type does not match fileType.",
-    filesEmpty: "Document file cannot be empty",
 };
 
 export type ValidationMessageKey = keyof typeof en;
@@ -71,18 +58,6 @@ const lo: Record<ValidationMessageKey, string> = {
     birthdayCalendar: "ວັນທີບໍ່ມີໃນປະຕິທິນ.",
     birthdayFuture: "ວັນເກີດບໍ່ສາມາດເປັນວັນທີໃນອະນາຄົດ.",
     birthdayTooOld: "ອາຍຸຕ້ອງບໍ່ເກີນ 120 ປີ.",
-    fileDataRequired: "ຕ້ອງມີຂໍ້ມູນໄຟລ໌",
-    base64Invalid: "ຮູບແບບ Base64 Data URI ບໍ່ຖືກຕ້ອງ",
-    magicBytes: "ແຈ້ງເຕືອນຄວາມປອດໄພ: ສ່ວນຫົວຂອງໄຟລ໌ບໍ່ກົງກັບລາຍເຊັນໄຟລ໌ທີ່ຖືກຕ້ອງ.",
-    fileNameRequired: "ຕ້ອງມີຊື່ໄຟລ໌",
-    fileNameTooLong: "ຊື່ໄຟລ໌ຍາວເກີນໄປ",
-    fileNameInvalidChars: "ຊື່ໄຟລ໌ມີຕົວອັກສອນທີ່ບໍ່ອະນຸຍາດ.",
-    fileNamePath: "ຊື່ໄຟລ໌ຕ້ອງບໍ່ມີຕົວແບ່ງເສັ້ນທາງ ຫຼື '..'.",
-    fileTypeInvalid: "ປະເພດໄຟລ໌ບໍ່ຖືກຕ້ອງ. ອະນຸຍາດ: {types}",
-    fileSizeZero: "ຂະໜາດໄຟລ໌ຕ້ອງຫຼາຍກວ່າ 0 ໄບຕ໌",
-    fileSizeMax: "ຂະໜາດໄຟລ໌ຕ້ອງບໍ່ເກີນ {max}MB",
-    mimeMismatch: "ປະເພດ MIME ຂອງຂໍ້ມູນໄຟລ໌ບໍ່ກົງກັບ fileType.",
-    filesEmpty: "ໄຟລ໌ເອກະສານຕ້ອງບໍ່ວ່າງ",
 };
 
 const enLabels = {

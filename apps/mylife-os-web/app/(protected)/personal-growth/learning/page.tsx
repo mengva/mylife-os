@@ -5,7 +5,7 @@ import Link from "next/link"
 import { useT } from "next-i18next/client"
 
 export default function LearningPage() {
-  const { t } = useT("app/layout/translation.sidebar")
+  const { t } = useT("layout/sidebar")
   return (
     <div className="p-4">
       <h1 className="text-2xl font-semibold mb-6">{t("nav.learning")}</h1>

@@ -1,5 +1,5 @@
 // Test script to verify fingerprint generation
-import { getBrowserFingerprint, simpleHash } from './app/utils/fingerprint';
+import { getBrowserFingerprint, simpleHash } from '@/lib/device/fingerprint';
 
 async function testFingerprint() {
     console.log("Testing browser fingerprint generation...");

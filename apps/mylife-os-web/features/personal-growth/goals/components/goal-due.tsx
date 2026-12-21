@@ -1,9 +1,9 @@
 "use client"
 
 import { useT } from "next-i18next/client"
-import { NS } from "../lib/constants"
-import { dateLocale, daysUntil, formatDate } from "../lib/utils"
-import type { Goal } from "../interface"
+import { NS } from "../goals.constants"
+import { dateLocale, daysUntil, formatDate } from "../goals.utils"
+import type { Goal } from "../goals.types"
 
 export function GoalDue({ goal }: { goal: Goal }) {
     const { t, i18n } = useT(NS)

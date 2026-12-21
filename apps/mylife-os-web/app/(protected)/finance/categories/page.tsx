@@ -5,7 +5,7 @@ import Link from "next/link"
 import { useT } from "next-i18next/client"
 
 export default function FinanceCategoriesPage() {
-  const { t } = useT("app/layout/translation.sidebar")
+  const { t } = useT("layout/sidebar")
   
   const categories = [
     { label: "Food & dining", amount: "1,820,000", percent: 70, color: "bg-expense" },

@@ -1,0 +1,82 @@
+import { z } from "zod";
+import {
+    getJournalValidationLabel,
+    getJournalValidationMessage,
+    type JournalValidationLabelKey,
+    type JournalValidationMessageKey,
+} from "../../../locale/daily-life";
+import type { Locale } from "../../../locale/common/common.locale.type";
+import { DEFAULT_MOOD, MOOD_TYPES } from "../../../emoji/mood.constants";
+import { buildPastOrTodayDateSchema, zodSanitizeInput } from "../../common/common.variables";
+import { JOURNAL_ENTRY_MAX_LENGTH, JOURNAL_TAG_MAX_LENGTH } from "./journal.constants";
+
+// ==========================================
+// Build journal field schemas for a locale
+// ==========================================
+
+const buildJournalValidation = (locale: Locale) => {
+    const msg = (key: JournalValidationMessageKey, params?: Record<string, string | number>) =>
+        getJournalValidationMessage(locale, key, params);
+    const lbl = (key: JournalValidationLabelKey) => getJournalValidationLabel(locale, key);
+
+    const zodValidationJournalEntry = zodSanitizeInput("journal entry", locale)(
+        z.string()
+            .trim()
+            .min(1, msg("required", { label: lbl("journalEntry") }))
+            .max(JOURNAL_ENTRY_MAX_LENGTH, msg("journalEntryTooLong", { label: lbl("journalEntry") }))
+    );
+
+    // Mirrors Prisma `MoodType` via MOOD_TYPES
+    const zodValidationJournalMood = z
+        .enum(MOOD_TYPES, {
+            errorMap: () => ({
+                message: msg("journalMoodInvalid", { label: lbl("mood") }),
+            }),
+        })
+        .default(DEFAULT_MOOD);
+
+    const zodValidationJournalTag = zodSanitizeInput("journal tag", locale)(
+        z.string()
+            .trim()
+            .min(1, msg("required", { label: lbl("tag") }))
+            .max(JOURNAL_TAG_MAX_LENGTH, msg("tooLong", { label: lbl("tag") }))
+    );
+
+    const zodValidationJournalDate = buildPastOrTodayDateSchema({
+        required: msg("required", { label: lbl("date") }),
+        invalidFormat: msg("invalidDateFormat"),
+        inFuture: msg("dateInFuture"),
+    });
+
+    return {
+        zodValidationJournalEntry,
+        zodValidationJournalMood,
+        zodValidationJournalDate,
+        zodValidationJournalTag,
+    };
+};
+
+export type JournalValidation = ReturnType<typeof buildJournalValidation>;
+
+const journalValidationCache = new Map<Locale, JournalValidation>();
+
+/** Returns the journal field schemas for a locale. Built once per locale, then cached. */
+export const getJournalValidation = (locale?: Locale): JournalValidation => {
+    const resolved = (locale ?? "en") as Locale;
+    let schemas = journalValidationCache.get(resolved);
+    if (!schemas) {
+        schemas = buildJournalValidation(resolved);
+        journalValidationCache.set(resolved, schemas);
+    }
+    return schemas;
+};
+
+// ==========================================
+// Backward-compatible exports (English)
+// ==========================================
+const defaultSchemas = getJournalValidation("en");
+
+export const zodValidationJournalEntry = defaultSchemas.zodValidationJournalEntry;
+export const zodValidationJournalMood = defaultSchemas.zodValidationJournalMood;
+export const zodValidationJournalDate = defaultSchemas.zodValidationJournalDate;
+export const zodValidationJournalTag = defaultSchemas.zodValidationJournalTag;

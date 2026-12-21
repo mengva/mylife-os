@@ -1,6 +1,6 @@
 import { ErrorHandler } from "./util.handleError";
 import { FileDto } from "../../../apps/mylife-os-server/src/interfaces/interface.constants";
-import { VALIDATE_MAX_FILE_SIZE_NUMBER } from "../schema/schema.constants";
+import { VALIDATE_MAX_FILE_SIZE_NUMBER } from "../schema/common/common.constants";
 import { SecureFileUploadHelper } from "./util.secureFile";
 
 export interface UploadFileResult {

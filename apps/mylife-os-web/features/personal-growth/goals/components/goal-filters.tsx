@@ -3,8 +3,8 @@
 import { Search } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Input } from "@workspace/ui/components/input"
-import { NS, STATUSES } from "../lib/constants"
-import type { GoalFilter } from "../interface"
+import { NS, STATUSES } from "../goals.constants"
+import type { GoalFilter } from "../goals.types"
 import { cn } from "@workspace/ui/lib/utils"
 
 interface Props {

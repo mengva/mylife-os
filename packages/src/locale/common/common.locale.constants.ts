@@ -1,4 +1,4 @@
-import { Locale } from "./locale.type";
+import type { Locale } from "./common.locale.type";
 
 export type ValidationMessageParams = Record<string, string | number>;
 

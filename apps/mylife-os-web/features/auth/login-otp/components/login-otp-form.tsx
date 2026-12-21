@@ -20,43 +20,15 @@ import {
   FormMessage,
 } from "@workspace/ui/components/form"
 import { Input } from "@workspace/ui/components/input"
-import trpc from "@/app/trpc/client"
+import trpc from "@/lib/trpc/client"
 import {
   getBrowserDeviceName,
   getOrCreateDeviceKeyPair,
   PUBLIC_KEY_ALGORITHM,
   setStoredDeviceId,
-} from "@/app/utils/device-crypto"
-import { zodValidationVerifyOtp } from "@/server/packages/schema/auth/auth.validate"
-
-type Language = "lo" | "en"
-
-const copy = {
-  en: {
-    title: "Verify your device",
-    subtitle: "Enter the 6-digit code sent to your email to continue.",
-    codeLabel: "6-digit verification code",
-    submit: "Verify and continue",
-    resend: "Resend code",
-    resendWait: "Resend in",
-    back: "Back to sign in",
-    invalid: "Please enter the 6-digit code from your email.",
-    sent: "A new verification code has been sent.",
-    deviceSecurityUnavailable: "This browser cannot access secure device storage. Enable site storage and try again.",
-  },
-  lo: {
-    title: "ຢືນຢັນອຸປະກອນ",
-    subtitle: "ປ້ອນລະຫັດ 6 ຕົວເລກທີ່ສົ່ງໄປອີເມວເພື່ອສືບຕໍ່.",
-    codeLabel: "ລະຫັດຢືນຢັນ 6 ຕົວເລກ",
-    submit: "ຢືນຢັນ ແລະ ສືບຕໍ່",
-    resend: "ສົ່ງລະຫັດອີກຄັ້ງ",
-    resendWait: "ສົ່ງອີກຄັ້ງໃນ",
-    back: "ກັບໄປໜ້າເຂົ້າລະບົບ",
-    invalid: "ກະລຸນາປ້ອນລະຫັດ 6 ຕົວເລກຈາກອີເມວ.",
-    sent: "ສົ່ງລະຫັດຢືນຢັນໃໝ່ແລ້ວ.",
-    deviceSecurityUnavailable: "ບຣາວເຊີນີ້ເຂົ້າເຖິງບ່ອນເກັບຂໍ້ມູນອຸປະກອນແບບປອດໄພບໍ່ໄດ້. ກະລຸນາເປີດ site storage ແລ້ວລອງໃໝ່.",
-  },
-} satisfies Record<Language, Record<string, string>>
+} from "@/lib/device/device-crypto"
+import { zodValidationVerifyOtp } from "@/server/packages/schema/auth"
+import { LOGIN_OTP_NS } from "../login-otp.constants"
 
 const errorMessage = (error: unknown, fallback: string) => {
   if (error instanceof TRPCClientError || error instanceof Error) {
@@ -69,9 +41,7 @@ const OTP_RESEND_COOLDOWN_SECONDS = 60
 const OTP_LENGTH = 6
 
 export function LoginOtpForm() {
-  const { i18n } = useT("translation")
-  const language: Language = i18n.language?.startsWith("lo") ? "lo" : "en"
-  const text = copy[language]
+  const { t } = useT(LOGIN_OTP_NS)
   const router = useRouter()
   const utils = trpc.useUtils()
   const [cooldownSeconds, setCooldownSeconds] = useState(OTP_RESEND_COOLDOWN_SECONDS)
@@ -108,7 +78,7 @@ export function LoginOtpForm() {
       if (!deviceRecord?.publicKeySpki) {
         form.setError("root", {
           type: "server",
-          message: text.deviceSecurityUnavailable,
+          message: t("form.deviceSecurityUnavailable"),
         })
         return
       }
@@ -122,7 +92,7 @@ export function LoginOtpForm() {
       if (!result.success) {
         form.setError("root", {
           type: "server",
-          message: result.message || text.invalid,
+          message: result.message || t("form.invalid"),
         })
         return
       }
@@ -133,15 +103,13 @@ export function LoginOtpForm() {
       }
 
       await utils.app.auth.getSession.invalidate()
-      toast.success(
-        language === "lo" ? "ເຂົ້າລະບົບສຳເລັດແລ້ວ" : "Signed in successfully."
-      )
+      toast.success(t("toast.signedIn"))
       router.replace("/dashboard")
       router.refresh()
     } catch (error) {
       form.setError("root", {
         type: "server",
-        message: errorMessage(error, text.invalid),
+        message: errorMessage(error, t("form.invalid")),
       })
     }
   }
@@ -168,7 +136,7 @@ export function LoginOtpForm() {
       if (!result.success) {
         form.setError("root", {
           type: "server",
-          message: result.message || text.invalid,
+          message: result.message || t("form.invalid"),
         })
         return
       }
@@ -179,11 +147,11 @@ export function LoginOtpForm() {
           ? Math.min(Math.max(responseData.cooldownSeconds, 0), 60)
           : 60
       setCooldownSeconds(nextCooldown)
-      setResendMessage(result.message || text.sent)
+      setResendMessage(result.message || t("form.sent"))
     } catch (error) {
       form.setError("root", {
         type: "server",
-        message: errorMessage(error, text.invalid),
+        message: errorMessage(error, t("form.invalid")),
       })
     }
   }
@@ -199,8 +167,8 @@ export function LoginOtpForm() {
           <span className="bg-brand-soft text-brand mb-4 grid size-12 place-items-center rounded-2xl">
             <ShieldCheck className="size-6" aria-hidden="true" />
           </span>
-          <h2 className="login-form-title">{text.title}</h2>
-          <p className="login-form-subtitle">{text.subtitle}</p>
+          <h2 className="login-form-title">{t("form.title")}</h2>
+          <p className="login-form-subtitle">{t("form.subtitle")}</p>
         </div>
 
         <div className="login-form-fields">
@@ -210,7 +178,7 @@ export function LoginOtpForm() {
             render={({ field }) => (
               <FormItem className="login-form-field space-y-2">
                 <FormLabel className="login-form-label">
-                  {text.codeLabel}
+                  {t("form.codeLabel")}
                 </FormLabel>
                 <FormControl>
                   <Input
@@ -220,7 +188,7 @@ export function LoginOtpForm() {
                     autoComplete="one-time-code"
                     pattern="[0-9]{6}"
                     maxLength={OTP_LENGTH}
-                    aria-label={text.codeLabel}
+                    aria-label={t("form.codeLabel")}
                     placeholder="------"
                     disabled={isVerifying}
                     className="login-input otp-code-input"
@@ -242,7 +210,7 @@ export function LoginOtpForm() {
 
           {form.formState.errors.root && (
             <p role="alert" className="login-error">
-              {form.formState.errors.root.message || text.invalid}
+              {form.formState.errors.root.message || t("form.invalid")}
             </p>
           )}
           {resendMessage && (
@@ -257,7 +225,7 @@ export function LoginOtpForm() {
             className="login-submit"
           >
             {isVerifying && <Loader2 className="mr-2 size-4 animate-spin" />}
-            {text.submit}
+            {t("form.submit")}
           </Button>
 
           <div className="mt-5 text-center text-sm text-muted-foreground">
@@ -271,11 +239,11 @@ export function LoginOtpForm() {
                 <Loader2 className="mr-1 inline size-4 animate-spin" />
               ) : null}
               {cooldownSeconds > 0
-                ? `${text.resendWait} ${cooldownSeconds}s`
-                : text.resend}
+                ? t("form.resendWait", { seconds: cooldownSeconds })
+                : t("form.resend")}
             </button>
             <Link href="/login" className="text-brand ml-4 hover:underline">
-              {text.back}
+              {t("form.back")}
             </Link>
           </div>
         </div>

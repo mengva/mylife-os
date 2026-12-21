@@ -1,7 +1,7 @@
 import { z } from "zod";
-import type { Locale } from "../../locale/locale.type";
-import { getDailyLifeValidation } from "./daily-life.variables";
-import { zodValidationJournalId } from "../schema.uuid";
+import type { Locale } from "../../../locale/common/common.locale.type";
+import { getJournalValidation } from "./journal.variables";
+import { zodValidationJournalId } from "../../common/common.variables";
 
 export const getDailyLifeJournalValidation = (locale?: Locale) => {
     const {
@@ -10,7 +10,7 @@ export const getDailyLifeJournalValidation = (locale?: Locale) => {
         zodValidationJournalMood,
         zodValidationJournalDate,
         zodValidationJournalTag,
-    } = getDailyLifeValidation(locale);
+    } = getJournalValidation(locale);
 
     return {
         zodValidationCreateJournalEntry: z.object({

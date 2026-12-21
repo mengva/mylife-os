@@ -1,5 +1,5 @@
 import { UserRoleDto } from '@/server/interfaces/interface.constants';
-import type { Locale } from '@/server/packages/locale/locale.type';
+import type { Locale } from '@/server/packages/locale/common';
 export type { Locale };
 import { CookieHelper } from '@/server/utils/util.cookie';
 import { DeviceCryptoHelper, EMPTY_BODY_SHA256 } from '@/server/utils/util.deviceCrypto';

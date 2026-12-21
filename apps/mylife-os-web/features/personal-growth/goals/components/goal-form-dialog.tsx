@@ -9,9 +9,9 @@ import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui/components/select"
 import { Textarea } from "@workspace/ui/components/textarea"
-import { NS, STATUSES } from "../lib/constants"
-import { toDateInput } from "../lib/utils"
-import type { Goal, GoalInput, GoalStatus } from "../interface"
+import { NS, STATUSES } from "../goals.constants"
+import { toDateInput } from "../goals.utils"
+import type { Goal, GoalInput, GoalStatus } from "../goals.types"
 
 interface Props {
     open: boolean

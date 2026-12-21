@@ -5,7 +5,7 @@ import Link from "next/link"
 import { useT } from "next-i18next/client"
 
 export default function FinanceDebtsPage() {
-  const { t } = useT("app/layout/translation.sidebar")
+  const { t } = useT("layout/sidebar")
   
   const debts = [
     { name: "Loan to Noy", amount: "₭ 1,500,000", due: "04 Dec 2024", interest: "5%", status: "active" },

@@ -17,8 +17,8 @@ import { usePathname, useRouter } from "next/navigation"
 import { useContext, useState } from "react"
 import toast from "react-hot-toast"
 import { useT } from "next-i18next/client"
-import trpc from "@/app/trpc/client"
-import { UserRoleDto } from "@/interfaces/interface.constants"
+import trpc from "@/lib/trpc/client"
+import { UserRoleDto } from "@/types/common.types"
 import { usePalette } from "@/components/theme/palette-provider"
 import { PalettePicker } from "@/components/theme/palette-picker"
 import { useTheme } from "@/components/theme/theme-provider"
@@ -30,8 +30,8 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from "@workspace/ui/components/dropdown-menu"
-import { UserAuthContext, UserData } from "../layout"
-import { IResources, NavLink, resources } from "@/app/settings/resources"
+import { UserAuthContext, UserData } from "./dashboard-layout"
+import { IResources, NavLink, resources } from "@/config/navigation"
 import {
     Dialog,
     DialogContent,
@@ -66,8 +66,8 @@ export function AppTopbar({ userRole, onOpenSidebar }: AppTopbarProps) {
     const pathname = usePathname()
     const router = useRouter()
     const { t, i18n } = useT("translation")
-    const { t: tSidebar } = useT("app/layout/translation.sidebar")
-    const { t: tTopbar } = useT("app/layout/translation.topbar")
+    const { t: tSidebar } = useT("layout/sidebar")
+    const { t: tTopbar } = useT("layout/topbar")
     const language = i18n.language?.startsWith("lo") ? "lo" : "en"
     const { theme, setTheme } = useTheme()
     const { palette, setPalette } = usePalette()

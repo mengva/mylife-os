@@ -4,7 +4,7 @@ import { Wallet, ChartNoAxesCombined, Flame, Wifi, Utensils, ArrowUpRight } from
 import { useT } from "next-i18next/client"
 
 export default function FinanceOverviewPage() {
-  const { t } = useT("app/layout/translation.sidebar")
+  const { t } = useT("layout/sidebar")
   const money = (amount: string) => `₭ ${amount}`
 
   // Sample data

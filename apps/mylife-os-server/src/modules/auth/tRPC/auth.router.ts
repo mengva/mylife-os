@@ -1,4 +1,4 @@
-import { guestProcedure, protectedProcedure, router } from "@/server/server/trpc/trpc.procedures";
+import { guestProcedure, protectedProcedure, publicProcedure, router } from "@/server/server/trpc/trpc.procedures";
 import { tRPCAuthController } from "./auth.controller";
 import {
     ZodValidationRevokeDevice,
@@ -6,7 +6,7 @@ import {
     zodValidationSignIn,
     zodValidationSignInOTP,
     zodValidationVerifyOtp,
-} from "@/server/packages/schema/auth/auth.validate";
+} from "@/server/packages/schema/auth";
 
 export const tRPCUserAuthRouter = router({
     getSession: protectedProcedure
@@ -28,7 +28,9 @@ export const tRPCUserAuthRouter = router({
         .input(ZodValidationRevokeDevice)
         .mutation(({ ctx, input }) => tRPCAuthController.revokeDevice(ctx, input)),
 
-    signOut: protectedProcedure
+    // Public on purpose: must clear an invalid/expired cookie too.
+    // The service revokes the DB session only after a full device-signature check.
+    signOut: publicProcedure
         .mutation(({ ctx }) => tRPCAuthController.signOut(ctx)),
 
     sendCodeSignInOTP: guestProcedure

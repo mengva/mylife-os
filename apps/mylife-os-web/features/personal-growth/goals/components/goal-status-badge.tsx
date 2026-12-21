@@ -1,8 +1,8 @@
 "use client"
 
 import { useT } from "next-i18next/client"
-import { NS, STATUS_STYLE } from "../lib/constants"
-import type { GoalStatus } from "../interface"
+import { NS, STATUS_STYLE } from "../goals.constants"
+import type { GoalStatus } from "../goals.types"
 import { cn } from "@workspace/ui/lib/utils"
 
 export function GoalStatusBadge({ status }: { status: GoalStatus }) {

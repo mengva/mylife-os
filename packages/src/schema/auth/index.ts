@@ -1,43 +1,4 @@
-export * from './auth.validate';
-export type {
-    ZodValidationSignIn,
-    ZodValidationSignUp,
-    ZodValidationVerifyOtpInput,
-    ZodValidationResendOtpInput,
-    ZodValidationRevokeDeviceInput,
-    ZodValidationSignInOTP,
-    ZodValidationSendOTPToEmail,
-    ZodValidationVerifyPhoneNumber,
-    ZodValidationVerifyOtpCode,
-    ZodValidationClientResetPassword,
-    ZodValidationServerResetPassword,
-} from './auth.validate';
-
-export * from './auth.variables';
-export type {
-    PASSWORD_MIN_LENGTH,
-    PASSWORD_MAX_LENGTH,
-    CommonValidation,
-    zodValidationEmail,
-    zodValidationPassword,
-    zodValidationGender,
-    zodValidationBirthday,
-    zodValidationOTPCode,
-    zodValidationPhoneNumber,
-    zodValidationWhatsAppPhoneNumber,
-    zodValidationSearchQuery,
-    zodValidationDeviceName,
-    zodValidationClientTimestamp,
-    zodValidationClientNonce,
-    zodValidationDeviceSignature,
-    zodValidationPublicKey,
-    zodValidationOptionalPublicKey,
-    zodValidationDefaultPublicKeyAlgorithm,
-    zodValidationOptionalPublicKeyAlgorithm,
-    zodValidationFullName,
-    zodValidationFirstName,
-    zodValidationLastName,
-    zodValidationVillage,
-    zodValidationDistrict,
-    zodValidationProvince,
-} from './auth.variables';
+// Shared auth validation for frontend and backend.
+export * from "./auth.constants";
+export * from "./auth.variables";
+export * from "./auth.validate";

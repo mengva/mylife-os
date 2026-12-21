@@ -1,8 +1,8 @@
 "use client"
 
 import { useCallback, useEffect, useState } from "react"
-import { goalsApi } from "../lib/goals-api"
-import type { Goal, GoalInput } from "../interface"
+import { goalsApi } from "../goals.api"
+import type { Goal, GoalInput } from "../goals.types"
 
 export function useGoals() {
     const [goals, setGoals] = useState<Goal[]>([])

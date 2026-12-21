@@ -20,9 +20,10 @@ import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
 import { Card, CardContent } from "@workspace/ui/components/card"
 import { useTheme } from "@/components/theme/theme-provider"
-import { MyLifeOsLogo } from "@/components/my-life-os-logo"
+import { MyLifeOsLogo } from "@/components/common/my-life-os-logo"
+import type { Locale } from "@/server/packages/locale/common"
 
-type Language = "lo" | "en"
+type Language = Locale
 
 const LOCALE_COOKIE_MAX_AGE = 365 * 24 * 60 * 60
 

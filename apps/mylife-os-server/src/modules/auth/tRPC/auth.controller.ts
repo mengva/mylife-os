@@ -17,7 +17,7 @@ import type {
     ZodValidationSignIn,
     ZodValidationSignInOTP,
     ZodValidationVerifyOtpInput,
-} from "@/server/packages/schema/auth/auth.validate";
+} from "@/server/packages/schema/auth";
 
 // ---------------------------------------------------------------------------
 // AuthError -> TRPCError

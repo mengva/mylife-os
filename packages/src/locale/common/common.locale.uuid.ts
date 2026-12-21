@@ -1,5 +1,5 @@
-import { createValidationLocale } from "./locale.constants";
-import type { Locale } from "./locale.type";
+import { createValidationLocale } from "./common.locale.constants";
+import type { Locale } from "./common.locale.type";
 
 export const UUID_LABEL_KEYS = [
     "uuid",

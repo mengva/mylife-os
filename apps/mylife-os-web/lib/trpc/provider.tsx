@@ -5,9 +5,9 @@ import { httpBatchLink, loggerLink } from '@trpc/client';
 import { useState, type ReactNode } from 'react';
 import superjson from 'superjson';
 import trpc from './client';
-import { getBrowserFingerprint } from '../utils/fingerprint';
-import { signCanonicalRequest } from '../utils/device-crypto';
-import { resolveApiBaseUrl } from '../utils/api-url.js';
+import { getBrowserFingerprint } from '../device/fingerprint';
+import { signCanonicalRequest } from '../device/device-crypto';
+import { resolveApiBaseUrl } from '../api-url/api-url.js';
 
 // Read the user's locale from the NEXT_LOCALE cookie.
 // Falls back to 'en' on the server or when the cookie is missing/invalid.

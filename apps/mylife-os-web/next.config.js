@@ -1,5 +1,5 @@
 /* eslint-disable no-undef */
-import { resolveApiBaseUrl } from './app/utils/api-url.js';
+import { resolveApiBaseUrl } from './lib/api-url/api-url.js';
 import { config as loadEnv } from 'dotenv';
 import { resolve } from 'node:path';
 

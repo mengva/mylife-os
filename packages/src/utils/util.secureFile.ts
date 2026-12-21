@@ -1,5 +1,5 @@
 import { FileDto } from "../../../apps/mylife-os-server/src/interfaces/interface.constants";
-import { ALLOWED_FILE_SIGNATURES, VALIDATE_MAX_FILE_SIZE_NUMBER } from "../schema/schema.constants";
+import { ALLOWED_FILE_SIGNATURES, VALIDATE_MAX_FILE_SIZE_NUMBER } from "../schema/common/common.constants";
 
 export interface FileValidationResult {
     valid: boolean;

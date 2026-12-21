@@ -1,0 +1,391 @@
+# Shared Schema & Locale Guide (Zod, en + lo)
+
+**Status:** Mandatory
+**Applies to:** every AI agent and developer who creates or changes anything in
+`packages/src/schema/` or `packages/src/locale/`.
+
+This is the **only** guide for shared validation. Follow it exactly. Do not
+invent a different structure, file name, or localization mechanism.
+
+---
+
+## 1. Goal
+
+Write each validation contract **once** in `packages/src/schema/<module>/` and
+use the **same** schema in:
+
+- **Frontend** (`apps/mylife-os-web`): form validation with `zodResolver`, for user experience.
+- **Backend** (`apps/mylife-os-server`): tRPC `.input(...)` / REST parsing, the real security boundary.
+
+All user-facing validation text exists in **English (`en`) and Lao (`lo`)** in
+`packages/src/locale/<module>/`.
+
+The backend always validates again. Authorization, ownership and business rules
+stay in backend services; Zod does not replace them.
+
+---
+
+## 2. Two folders, two jobs
+
+| Folder | Contains ONLY | Must NEVER contain |
+|---|---|---|
+| `packages/src/locale/` | en + lo messages and labels, typed getters | Zod, validation logic, business logic |
+| `packages/src/schema/` | Zod schemas, plain validation constants, inferred types | en/lo text tables, React, Next.js, Hono, Prisma, DB access, auth logic |
+
+Every module folder in `schema/` has a folder **with the same name** in `locale/`.
+
+---
+
+## 3. Current structure
+
+```text
+packages/src/
+├── locale/
+│   ├── common/
+│   │   ├── common.locale.type.ts        # Locale = "lo" | "en"  (the only locale type)
+│   │   ├── common.locale.constants.ts   # createValidationLocale, createMessageGetter,
+│   │   │                                # createLabelGetter, interpolateValidationMessage
+│   │   ├── common.locale.uuid.ts        # UUID_LABEL_KEYS + UUID labels/messages
+│   │   ├── common.locale.sanitize.ts    # no-HTML / no-link messages
+│   │   ├── common.locale.file.ts        # file upload messages
+│   │   └── index.ts
+│   ├── auth/
+│   │   ├── auth.locale.validate.ts      # auth messages + labels
+│   │   └── index.ts
+│   └── daily-life/
+│       ├── daily-life.locale.activities.ts
+│       ├── daily-life.locale.journal.ts
+│       └── index.ts
+└── schema/
+    ├── common/
+    │   ├── common.constants.ts          # regex, file limits/types, Cloudinary, PROJECT_NAME, MAX_TZ_OFFSET_MS
+    │   ├── common.variables.ts          # zodSanitizeInput, isValidMagicBytes,
+    │   │                                # buildPastOrTodayDateSchema, zodValidationUserEnum, UUID schemas
+    │   ├── common.validate.ts           # file, files, filter (page/limit), orderBy
+    │   └── index.ts
+    ├── auth/
+    │   ├── auth.constants.ts            # PASSWORD_MIN/MAX_LENGTH, normalizeLaoMobile
+    │   ├── auth.variables.ts            # field schemas (email, password, OTP, phone, ...)
+    │   ├── auth.validate.ts             # sign-in, sign-up, OTP, reset password + types
+    │   └── index.ts
+    └── daily-life/
+        ├── activities/
+        │   ├── activities.constants.ts
+        │   ├── activities.variables.ts
+        │   ├── activities.validate.ts
+        │   └── index.ts
+        ├── journal/
+        │   ├── journal.constants.ts
+        │   ├── journal.variables.ts
+        │   ├── journal.validate.ts
+        │   └── index.ts
+        ├── daily-life.variables.ts      # getDailyLifeValidation (backward-compatible aggregate)
+        └── index.ts
+```
+
+---
+
+## 4. File roles (mandatory naming)
+
+File names always start with the module (or feature) name. Only `index.ts` has
+no prefix.
+
+### `schema/<module>/`
+
+| File | Contains | Example |
+|---|---|---|
+| `<module>.constants.ts` | Plain values and helpers. **No Zod, no translated text.** | `PASSWORD_MIN_LENGTH = 6`, `ACTIVITY_NAME_MAX_LENGTH = 120`, `normalizeLaoMobile()` |
+| `<module>.variables.ts` | **Field** schemas, one rule per field, built per locale and cached, plus English exports | `zodValidationEmail`, `zodValidationActivityName` |
+| `<module>.validate.ts` | **Request** schemas (`z.object`) that combine field schemas, cross-field refinements, `z.infer` types | `zodValidationSignIn`, `ZodValidationSignIn` |
+| `index.ts` | `export *` from the three files above | — |
+
+### `locale/<module>/`
+
+| File | Contains |
+|---|---|
+| `<module>.locale.validate.ts` | en + lo messages and labels for the whole module, plus getters |
+| `<module>.locale.<feature>.ts` | Same, one file per feature when a module has features (e.g. `daily-life.locale.journal.ts`) |
+| `index.ts` | re-exports; alias getter names when several files export the same name |
+
+### Modules with features
+
+When a module has several features (like `daily-life` → `activities`, `journal`):
+
+- `schema/<module>/<feature>/` gets the four files: `<feature>.constants.ts`,
+  `<feature>.variables.ts`, `<feature>.validate.ts`, `index.ts`.
+- `locale/<module>/` gets one file per feature: `<module>.locale.<feature>.ts`.
+- `schema/<module>/index.ts` re-exports every feature folder.
+
+---
+
+## 5. How to import
+
+Apps import shared code **only through the module folder** (its `index.ts`),
+using the existing alias `@/server/packages/*`:
+
+```ts
+import { zodValidationSignIn } from "@/server/packages/schema/auth";
+import { getDailyLifeJournalValidation } from "@/server/packages/schema/daily-life";
+import { zodValidationFilter, zodValidationUuid } from "@/server/packages/schema/common";
+import type { Locale } from "@/server/packages/locale/common";
+```
+
+- Do not import inner files (`.../auth/auth.validate`) from the apps.
+- Do not create a new alias or package name.
+- Inside `packages/src`, use relative imports to the exact file (e.g.
+  `../common/common.variables`) to avoid circular imports through `index.ts`.
+
+---
+
+## 6. Adding validation for a new module (step by step)
+
+Example: module `finance`, feature `accounts`. Use a feature folder only if the
+module has more than one feature; otherwise put the four files directly in
+`schema/<module>/`.
+
+### Step 0 — Search first
+
+Search `packages/src/schema` and `packages/src/locale` for the field name,
+label key and message key. Reuse what exists:
+
+- IDs → UUID schemas in `schema/common/common.variables.ts`. If the ID key is
+  missing, add it to `UUID_LABEL_KEYS` in `locale/common/common.locale.uuid.ts`
+  (plus its Lao name) and its English export in `common.variables.ts`.
+- Files, pagination, sort order → `schema/common/common.validate.ts`.
+- HTML/link sanitizing → `zodSanitizeInput` from `schema/common/common.variables.ts`.
+- Date "not in the future" → `buildPastOrTodayDateSchema` from `schema/common/common.variables.ts`.
+- Email, password, phone, OTP, names → `schema/auth/auth.variables.ts`.
+
+Never copy a validation chain or a translation table.
+
+### Step 1 — Locale text: `locale/finance/finance.locale.accounts.ts`
+
+```ts
+import type { Locale } from "../common/common.locale.type";
+import { createValidationLocale } from "../common/common.locale.constants";
+
+const en = {
+    required: "{label} is required",
+    tooLong: "{label} is too long",
+};
+
+export type ValidationMessageKey = keyof typeof en;
+
+const lo: Record<ValidationMessageKey, string> = {
+    required: "ກະລຸນາລະບຸ {label}",
+    tooLong: "{label} ຍາວເກີນໄປ",
+};
+
+const enLabels = {
+    accountName: "Account name",
+};
+
+export type ValidationLabelKey = keyof typeof enLabels;
+
+const loLabels: Record<ValidationLabelKey, string> = {
+    accountName: "ຊື່ບັນຊີ",
+};
+
+export const { getValidationMessage, getValidationLabel } =
+    createValidationLocale<ValidationMessageKey, ValidationLabelKey>({
+        messages: { en, lo } satisfies Record<Locale, Record<ValidationMessageKey, string>>,
+        labels: { en: enLabels, lo: loLabels },
+    });
+```
+
+Then `locale/finance/index.ts`:
+
+```ts
+export {
+    getValidationMessage as getAccountsValidationMessage,
+    getValidationLabel as getAccountsValidationLabel,
+    type ValidationMessageKey as AccountsValidationMessageKey,
+    type ValidationLabelKey as AccountsValidationLabelKey,
+} from "./finance.locale.accounts";
+```
+
+Rules:
+- `en` is the source table. `lo` is typed `Record<Key, string>`, so a missing Lao key is a type error.
+- Placeholders (`{label}`, `{min}`, `{max}`, `{types}`) must be identical in both languages.
+- Always use `createValidationLocale` (or `createMessageGetter` / `createLabelGetter`). Do not hand-write getters.
+
+### Step 2 — Constants: `schema/finance/accounts/accounts.constants.ts`
+
+```ts
+// Plain values for finance accounts validation (no Zod, no translated text).
+export const ACCOUNT_NAME_MAX_LENGTH = 120;
+```
+
+### Step 3 — Field schemas: `schema/finance/accounts/accounts.variables.ts`
+
+```ts
+import { z } from "zod";
+import {
+    getAccountsValidationLabel,
+    getAccountsValidationMessage,
+    type AccountsValidationLabelKey,
+    type AccountsValidationMessageKey,
+} from "../../../locale/finance";
+import type { Locale } from "../../../locale/common/common.locale.type";
+import { zodSanitizeInput } from "../../common/common.variables";
+import { ACCOUNT_NAME_MAX_LENGTH } from "./accounts.constants";
+
+const buildAccountsValidation = (locale: Locale) => {
+    const msg = (key: AccountsValidationMessageKey, params?: Record<string, string | number>) =>
+        getAccountsValidationMessage(locale, key, params);
+    const lbl = (key: AccountsValidationLabelKey) => getAccountsValidationLabel(locale, key);
+
+    const zodValidationAccountName = zodSanitizeInput(lbl("accountName"), locale)(
+        z.string()
+            .trim()
+            .min(1, msg("required", { label: lbl("accountName") }))
+            .max(ACCOUNT_NAME_MAX_LENGTH, msg("tooLong", { label: lbl("accountName") }))
+    );
+
+    return { zodValidationAccountName };
+};
+
+export type AccountsValidation = ReturnType<typeof buildAccountsValidation>;
+
+const accountsValidationCache = new Map<Locale, AccountsValidation>();
+
+/** Returns the account field schemas for a locale. Built once per locale, then cached. */
+export const getAccountsValidation = (locale?: Locale): AccountsValidation => {
+    const resolved = (locale ?? "en") as Locale;
+    let schemas = accountsValidationCache.get(resolved);
+    if (!schemas) {
+        schemas = buildAccountsValidation(resolved);
+        accountsValidationCache.set(resolved, schemas);
+    }
+    return schemas;
+};
+
+// Backward-compatible exports (English)
+const defaultSchemas = getAccountsValidation("en");
+export const zodValidationAccountName = defaultSchemas.zodValidationAccountName;
+```
+
+Rules:
+- One base rule per field. Derive variants (`.optional()`, `.default()`) from it; never copy the chain.
+- Always pass `locale` to `zodSanitizeInput` so its message is translated.
+
+### Step 4 — Request schemas: `schema/finance/accounts/accounts.validate.ts`
+
+```ts
+import { z } from "zod";
+import type { Locale } from "../../../locale/common/common.locale.type";
+import { getAccountsValidation } from "./accounts.variables";
+import { zodValidationFinanceAccountId } from "../../common/common.variables";
+
+export const getFinanceAccountsValidation = (locale?: Locale) => {
+    const { zodValidationAccountName } = getAccountsValidation(locale);
+
+    return {
+        zodValidationCreateAccount: z.object({
+            name: zodValidationAccountName,
+        }),
+        zodValidationUpdateAccount: z.object({
+            name: zodValidationAccountName.optional(),
+        }).strict(),
+        zodValidationDeleteAccount: z.object({
+            accountId: zodValidationFinanceAccountId,
+        }),
+    };
+};
+
+const defaults = getFinanceAccountsValidation("en");
+
+export const zodValidationCreateAccount = defaults.zodValidationCreateAccount;
+export const zodValidationUpdateAccount = defaults.zodValidationUpdateAccount;
+export const zodValidationDeleteAccount = defaults.zodValidationDeleteAccount;
+
+export type ZodValidationCreateAccount = z.infer<typeof zodValidationCreateAccount>;
+export type ZodValidationUpdateAccount = z.infer<typeof zodValidationUpdateAccount>;
+export type ZodValidationDeleteAccount = z.infer<typeof zodValidationDeleteAccount>;
+```
+
+Rules:
+- Use separate create / update / delete / filter schemas when the rules differ.
+- Cross-field rules (e.g. password confirmation) go here; their message comes from the locale file.
+- Use `z.input` / `z.output` when transforms or defaults make them differ.
+- Do not replace Prisma model types with Zod types.
+
+### Step 5 — Indexes
+
+```ts
+// schema/finance/accounts/index.ts
+export * from "./accounts.constants";
+export * from "./accounts.variables";
+export * from "./accounts.validate";
+
+// schema/finance/index.ts
+export * from "./accounts";
+```
+
+### Step 6 — Use the same schema in both apps
+
+```ts
+// Backend: apps/mylife-os-server/src/modules/finance/accounts/trpc/accounts.router.ts
+import { zodValidationCreateAccount } from "@/server/packages/schema/finance";
+
+create: protectedProcedure
+    .input(zodValidationCreateAccount)
+    .mutation(({ ctx, input }) => /* call the service */),
+```
+
+```ts
+// Frontend: apps/mylife-os-web/features/finance/accounts/hooks/use-account-form.ts
+import { zodResolver } from "@hookform/resolvers/zod";
+import { getFinanceAccountsValidation } from "@/server/packages/schema/finance";
+
+const { zodValidationCreateAccount } = getFinanceAccountsValidation(locale); // "en" | "lo"
+useForm({ resolver: zodResolver(zodValidationCreateAccount) });
+```
+
+The backend gets the request locale from `getLocale` in
+`apps/mylife-os-server/src/server/trpc/trpc.context.ts` (`ctx.locale`).
+
+---
+
+## 7. Do not change by accident
+
+When refactoring shared validation, keep exactly:
+
+- required / optional / nullable / default behavior
+- trim, transform, regex, refine and sanitize behavior
+- existing export names and inferred type names
+- en and lo text, keys and placeholders
+- API request shapes, tRPC procedure names, REST routes
+- authentication, authorization, business logic and database behavior
+
+---
+
+## 8. Known gaps (not fixed yet — do not copy these patterns)
+
+- `schema/auth/auth.validate.ts` only exports English request schemas (no
+  `get...Validation(locale)` factory), and its password-match message is a
+  hardcoded English string instead of the `confirmMismatch` locale key.
+- `schema/auth/auth.variables.ts` calls `zodSanitizeInput(label)` without
+  `locale`, so auth sanitize messages are always English.
+- `locale/auth/auth.locale.validate.ts` uses hand-written getters instead of
+  `createValidationLocale`.
+- daily-life sanitize labels are hardcoded English strings (`"activity name"`).
+- `zodSanitizeInput` uses the `noHtmlTags` message for both the HTML and the link check.
+- `schema/common/common.constants.ts` reads environment variables through
+  `env/env.ts`; check browser compatibility before importing it in client components.
+
+---
+
+## 9. Checklist
+
+- [ ] Searched for an existing schema / locale key first.
+- [ ] Text only in `locale/<module>/`, in both `en` and `lo`, with matching keys and placeholders.
+- [ ] Zod only in `schema/<module>/`; no translated text in schema files.
+- [ ] File names: `<module>.constants.ts`, `<module>.variables.ts`, `<module>.validate.ts`, `index.ts`.
+- [ ] Field schemas built per locale, cached, with English exports.
+- [ ] Request schemas combine imported field schemas (no copied chains).
+- [ ] Types come from `z.infer` / `z.input` / `z.output`.
+- [ ] Apps import through `@/server/packages/schema/<module>` and `@/server/packages/locale/<module>`.
+- [ ] Frontend and backend use the **same** schema.
+- [ ] No React, Next.js, Hono, Prisma or server-only code in shared schema files.
+- [ ] Typecheck run for `apps/mylife-os-web` and `apps/mylife-os-server`.

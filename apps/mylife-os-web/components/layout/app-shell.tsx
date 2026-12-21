@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
 import { useT } from "next-i18next/client"
-import { UserRoleDto } from "@/interfaces/interface.constants"
+import { UserRoleDto } from "@/types/common.types"
 import { AppSidebar } from "./app-sidebar"
 import { AppTopbar } from "./app-topbar"
 
@@ -14,7 +14,7 @@ type AppShellProps = {
 
 export function AppShell({ children, userRole }: AppShellProps) {
   const pathname = usePathname()
-  const { t: tTopbar } = useT("app/layout/translation.topbar")
+  const { t: tTopbar } = useT("layout/topbar")
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false)
 

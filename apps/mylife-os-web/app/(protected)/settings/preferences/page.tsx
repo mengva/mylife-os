@@ -8,7 +8,7 @@ import { PalettePicker } from "@/components/theme/palette-picker"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui/components/select"
 
 export default function SettingsPreferencesPage() {
-  const { t } = useT("app/layout/translation.sidebar")
+  const { t } = useT("layout/sidebar")
   const { theme, setTheme } = useTheme()
   const { palette, setPalette } = usePalette()
 

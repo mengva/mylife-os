@@ -13,44 +13,13 @@ import {
   FormLabel,
   FormMessage,
 } from "@workspace/ui/components/form"
-import { useLoginForm } from "../../hooks/use-login-form"
+import { useLoginForm } from "../hooks/use-login-form"
+import { useT } from "next-i18next/client"
+import { LOGIN_NS } from "../login.constants"
 
-type Language = "lo" | "en"
-
-const copy = {
-  lo: {
-    title: "ເຂົ້າສູ່ລະບົບ",
-    subtitle: "ຍິນດີຕ້ອນຮັບກັບມາ. ກະລຸນາປ້ອນຂໍ້ມູນເພື່ອສືບຕໍ່.",
-    userLabel: "ອີເມວ",
-    userPlaceholder: "you@example.com",
-    passLabel: "ລະຫັດຜ່ານ",
-    passPlaceholder: "ປ້ອນລະຫັດຜ່ານ",
-    keep: "ຢູ່ໃນລະບົບຕໍ່ໄປ",
-    forgot: "ລືມລະຫັດຜ່ານ?",
-    submit: "ເຂົ້າສູ່ລະບົບ",
-    error: "ກະລຸນາກວດອີເມວ ແລະ ລະຫັດຜ່ານ ແລ້ວລອງອີກຄັ້ງ.",
-    showPassword: "ແສງລະຫັດຜ່ານ",
-    hidePassword: "ປິດລະຫັດຜ່ານ",
-  },
-  en: {
-    title: "Sign in",
-    subtitle: "Welcome back. Enter your details to continue.",
-    userLabel: "Email",
-    userPlaceholder: "you@example.com",
-    passLabel: "Password",
-    passPlaceholder: "Your password",
-    keep: "Keep me signed in",
-    forgot: "Forgot password?",
-    submit: "Sign in",
-    error: "We couldn’t sign you in. Check your details and try again.",
-    showPassword: "Show password",
-    hidePassword: "Hide password",
-  },
-} satisfies Record<Language, Record<string, string>>
-
-export function UserLoginForm({ language }: { language: Language }) {
-  const text = copy[language]
-  const { form, onSubmit, isLoading } = useLoginForm(language)
+export function UserLoginForm() {
+  const { t } = useT(LOGIN_NS)
+  const { form, onSubmit, isLoading } = useLoginForm()
   const [showPassword, setShowPassword] = useState(false)
 
   return (
@@ -61,8 +30,8 @@ export function UserLoginForm({ language }: { language: Language }) {
         noValidate
       >
         <div className="login-form-heading">
-          <h2 className="login-form-title">{text.title}</h2>
-          <p className="login-form-subtitle">{text.subtitle}</p>
+          <h2 className="login-form-title">{t("form.title")}</h2>
+          <p className="login-form-subtitle">{t("form.subtitle")}</p>
         </div>
 
         <div className="login-form-fields">
@@ -72,13 +41,13 @@ export function UserLoginForm({ language }: { language: Language }) {
             render={({ field }) => (
               <FormItem className="login-form-field space-y-2">
                 <FormLabel className="login-form-label">
-                  {text.userLabel}
+                  {t("form.userLabel")}
                 </FormLabel>
                 <div className="login-form-control">
                   <FormControl>
                     <Input
                       {...field}
-                      placeholder={text.userPlaceholder}
+                      placeholder={t("form.userPlaceholder")}
                       autoComplete="username"
                       disabled={isLoading}
                       className="login-input"
@@ -96,14 +65,14 @@ export function UserLoginForm({ language }: { language: Language }) {
             render={({ field }) => (
               <FormItem className="login-form-field space-y-2">
                 <FormLabel className="login-form-label">
-                  {text.passLabel}
+                  {t("form.passLabel")}
                 </FormLabel>
                 <div className="login-form-control">
                   <FormControl>
                     <Input
                       {...field}
                       type={showPassword ? "text" : "password"}
-                      placeholder={text.passPlaceholder}
+                      placeholder={t("form.passPlaceholder")}
                       autoComplete="current-password"
                       disabled={isLoading}
                       className="login-input login-password-input"
@@ -113,7 +82,7 @@ export function UserLoginForm({ language }: { language: Language }) {
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
                     aria-label={
-                      showPassword ? text.hidePassword : text.showPassword
+                      showPassword ? t("form.hidePassword") : t("form.showPassword")
                     }
                     className="login-password-toggle"
                   >
@@ -131,25 +100,25 @@ export function UserLoginForm({ language }: { language: Language }) {
 
           {form.formState.errors.root && (
             <p role="alert" className="login-error">
-              {form.formState.errors.root.message || text.error}
+              {form.formState.errors.root.message || t("form.error")}
             </p>
           )}
 
           <div className="login-form-row">
             <label className="login-remember" htmlFor="remember-me">
               <input id="remember-me" type="checkbox" defaultChecked />
-              <span>{text.keep}</span>
+              <span>{t("form.keep")}</span>
             </label>
 
             <a href="#" className="login-forgot">
-              {text.forgot}
+              {t("form.forgot")}
             </a>
           </div>
 
           <Button type="submit" disabled={isLoading} className="login-submit cursor-pointer flex gap-x-1">
             {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             <span className="text-white">
-              {text.submit}
+              {t("form.submit")}
             </span>
           </Button>
         </div>

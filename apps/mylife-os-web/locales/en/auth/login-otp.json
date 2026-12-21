@@ -1,0 +1,23 @@
+{
+    "page": {
+        "documentTitle": "MyLife OS · Login OTP",
+        "tagline": "Your life and money, in one place",
+        "intro": "A calm workspace for planning your days, building habits, and tracking every kip.",
+        "language": "Language"
+    },
+    "form": {
+        "title": "Verify your device",
+        "subtitle": "Enter the 6-digit code sent to your email to continue.",
+        "codeLabel": "6-digit verification code",
+        "submit": "Verify and continue",
+        "resend": "Resend code",
+        "resendWait": "Resend in {{seconds}}s",
+        "back": "Back to sign in",
+        "invalid": "Please enter the 6-digit code from your email.",
+        "sent": "A new verification code has been sent.",
+        "deviceSecurityUnavailable": "This browser cannot access secure device storage. Enable site storage and try again."
+    },
+    "toast": {
+        "signedIn": "Signed in successfully."
+    }
+}

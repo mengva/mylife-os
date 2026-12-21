@@ -4,7 +4,7 @@ import { Flame, Fuel, Utensils, Wifi } from "lucide-react"
 import { useT } from "next-i18next/client"
 
 export default function FinanceTransactionsPage() {
-  const { t } = useT("app/layout/translation.sidebar")
+  const { t } = useT("layout/sidebar")
 
   const transactions = [
     { title: "Lunch at Khop Chai Deu", detail: "Food · Cash", amount: "-185,000", icon: Utensils },

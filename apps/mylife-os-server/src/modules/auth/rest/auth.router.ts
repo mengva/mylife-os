@@ -5,18 +5,20 @@ import {
     zodValidationSignIn,
     zodValidationSignInOTP,
     zodValidationVerifyOtp,
-} from "@/server/packages/schema/auth/auth.validate";
+} from "@/server/packages/schema/auth";
 import { createRouter } from "@/server/server/rest/rest.procedures";
 import { parseBody } from "@/server/utils/util.restValidate";
 
 // guestProcedure already includes preventReAuth, and protectedProcedure already includes requireAuth
 // so there is no need to add redundant middleware to each route
-const { router, protectedProcedure, guestProcedure } = createRouter();
+const { router, protectedProcedure, guestProcedure, publicProcedure } = createRouter();
 
 // ───────── Protected ─────────
 protectedProcedure.get("/session", (c) => restAuthController.session(c));
 
-protectedProcedure.post("/signOut", (c) => restAuthController.signOut(c));
+// Public on purpose: must clear an invalid/expired cookie too.
+// The service revokes the DB session only after a full device-signature check.
+publicProcedure.post("/signOut", (c) => restAuthController.signOut(c));
 
 protectedProcedure.post("/revokeDevice", async (c) => {
     const parsed = await parseBody(c, ZodValidationRevokeDevice);

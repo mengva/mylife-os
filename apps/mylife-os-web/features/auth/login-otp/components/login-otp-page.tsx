@@ -5,32 +5,16 @@ import { useEffect } from "react"
 import Link from "next/link"
 import { Globe2 } from "lucide-react"
 import { useT } from "next-i18next/client"
-import { LoginOtpForm } from "./components/form/login-otp-form"
-import { MyLifeOsLogo } from "@/components/my-life-os-logo"
+import { LoginOtpForm } from "./login-otp-form"
+import { MyLifeOsLogo } from "@/components/common/my-life-os-logo"
+import type { Locale } from "@/server/packages/locale/common"
+import { LOGIN_OTP_NS } from "../login-otp.constants"
 
-type Language = "lo" | "en"
-
-const copy = {
-  lo: {
-    tagline: "ຊີວິດ ແລະ ການເງິນ, ຢູ່ບ່ອນດຽວ",
-    intro:
-      "ພື້ນທີ່ເຮັດວຽກທີ່ສະຫງົບ ສຳລັບວາງແຜນແຕ່ລະມື້, ສ້າງນິໄສ ແລະ ຕິດຕາມທຸກກີບ.",
-    language: "ພາສາ",
-    title: "MyLife OS · ຢືນຢັນ OTP ເຂົ້າສູ່ລະບົບ",
-  },
-  en: {
-    tagline: "Your life and money, in one place",
-    intro:
-      "A calm workspace for planning your days, building habits, and tracking every kip.",
-    language: "Language",
-    title: "MyLife OS · Login OTP",
-  },
-} satisfies Record<Language, Record<string, string>>
+type Language = Locale
 
 export default function LoginOtpPage() {
-  const { i18n } = useT("translation")
+  const { t, i18n } = useT(LOGIN_OTP_NS)
   const language: Language = i18n.language?.startsWith("lo") ? "lo" : "en"
-  const text = copy[language]
 
   const changeLanguage = async (nextLanguage: Language) => {
     await i18n.changeLanguage(nextLanguage)
@@ -39,8 +23,8 @@ export default function LoginOtpPage() {
 
   useEffect(() => {
     document.documentElement.lang = language
-    document.title = text.title
-  }, [language, text.title])
+    document.title = t("page.documentTitle")
+  }, [language, t])
 
   return (
     <main className="login-shell">
@@ -51,8 +35,8 @@ export default function LoginOtpPage() {
         </Link>
 
         <div className="brand-copy">
-          <h1>{text.tagline}</h1>
-          <p>{text.intro}</p>
+          <h1>{t("page.tagline")}</h1>
+          <p>{t("page.intro")}</p>
         </div>
 
         <svg
@@ -80,12 +64,12 @@ export default function LoginOtpPage() {
         <div className="login-topbar">
           <div className="login-language-control">
             <Globe2 size={18} aria-hidden="true" />
-            <span className="sr-only">{text.language}</span>
+            <span className="sr-only">{t("page.language")}</span>
             <div
               className="login-language"
               data-lang={language}
               role="group"
-              aria-label={text.language}
+              aria-label={t("page.language")}
             >
               <button
                 type="button"

@@ -3,16 +3,16 @@
 import React, { useCallback, useMemo, useState } from "react"
 import { Plus } from "lucide-react"
 import { useT } from "next-i18next/client"
-import { NS } from "../lib/constants"
+import { NS } from "../journal.constants"
 import { Button } from "@workspace/ui/components/button"
 import { Card } from "@workspace/ui/components/card"
 import { ConfirmDialog } from "@workspace/ui/components/confirm-dialog"
-import { JournalStreakCard } from "./JournalStreakCard"
-import { JournalCalendarCard } from "./JournalCalendarCard"
-import { JournalRecentList } from "./JournalRecentList"
-import { JournalEditorCard } from "./JournalEditorCard"
-import type { JournalEntry } from "../interface"
-import { iso, parseDate } from "../hook/mood-catalog.ts"
+import { JournalStreakCard } from "./journal-streak-card"
+import { JournalCalendarCard } from "./journal-calendar-card"
+import { JournalRecentList } from "./journal-recent-list"
+import { JournalEditorCard } from "./journal-editor-card"
+import type { JournalEntry } from "../journal.types"
+import { iso, parseDate } from "../data/mood-catalog"
 
 export default function DailyJournalPage() {
     const { t, i18n } = useT(NS)

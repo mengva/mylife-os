@@ -3,9 +3,9 @@
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
-import { NS } from "../lib/constants"
-import { addDays, dateLocale } from "../lib/date"
-import { toISODate } from "../lib/date"
+import { NS } from "../activities.constants"
+import { addDays, dateLocale } from "../activities.utils"
+import { toISODate } from "../activities.utils"
 import { cn } from "@workspace/ui/lib/utils"
 
 interface Props {

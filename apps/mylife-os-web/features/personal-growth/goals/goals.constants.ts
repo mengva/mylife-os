@@ -1,7 +1,7 @@
-import { GoalStatus } from "../interface"
+import { GoalStatus } from "./goals.types"
 
 // Namespace for this page's translations (same pattern as the sidebar namespace)
-export const NS = "app/personal-growth/goals/translation.goals"
+export const NS = "personal-growth/goals"
 
 export const STATUSES: GoalStatus[] = ["NOT_STARTED", "IN_PROGRESS", "COMPLETED", "CANCELLED"]
 

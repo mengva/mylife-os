@@ -3,9 +3,9 @@
 import React, { useMemo } from "react"
 import { Flame } from "lucide-react"
 import { useT } from "next-i18next/client"
-import { NS } from "../lib/constants"
-import { iso, parseDate } from "../hook/mood-catalog.ts"
-import { JournalEntry } from "../interface"
+import { NS } from "../journal.constants"
+import { iso, parseDate } from "../data/mood-catalog"
+import { JournalEntry } from "../journal.types"
 
 interface JournalStreakCardProps {
   entries: Record<string, JournalEntry>

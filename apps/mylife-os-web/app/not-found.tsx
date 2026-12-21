@@ -1,5 +1,5 @@
 /* eslint-disable no-unused-vars */
-import { NotFoundPage } from '@/components/not-fount'
+import { NotFoundPage } from '@/components/common/not-found'
 
 function NotFound() {
     return <NotFoundPage />

@@ -28,16 +28,16 @@ myLifeOS/
 │   ├── mylife-os-web/          # Next.js frontend
 │   └── mylife-os-server/       # Hono + tRPC backend
 ├── packages/
-│   ├── src/
-│   │   ├── schema/             # Shared validation schemas
-│   │   │   ├── auth/
-│   │   │   ├── schema.enum.ts
-│   │   │   ├── schema.filter.ts
-│   │   │   ├── schema.uuid.ts
-│   │   │   └── schema.variables.ts
-│   │   ├── locales/
-│   │   │   └── schema/
-│   │   └── ...
+│   ├── src/                    # No package.json; imported via @/server/packages/*
+│   │   ├── schema/             # Shared Zod validation only
+│   │   │   ├── common/         # common.constants.ts, common.variables.ts, common.validate.ts, index.ts
+│   │   │   ├── auth/           # auth.constants.ts, auth.variables.ts, auth.validate.ts, index.ts
+│   │   │   └── daily-life/     # activities/, journal/ (same four files each), index.ts
+│   │   ├── locale/             # en + lo text only (no Zod)
+│   │   │   ├── common/         # common.locale.type.ts, common.locale.constants.ts, uuid / sanitize / file text
+│   │   │   ├── auth/           # auth.locale.validate.ts, index.ts
+│   │   │   └── daily-life/     # daily-life.locale.activities.ts, daily-life.locale.journal.ts, index.ts
+│   │   └── ...                 # utils/, env/, emoji/, fonts/
 │   └── ui/
 └── docs/
 This is a starting reference, not permission to assume every path or file exists exactly as shown. Verify the real repository before implementation.
@@ -48,27 +48,30 @@ Use packages/src/schema/ for reusable, cross-application Zod schemas.
 
 Organize schemas by domain or feature. Follow the existing repository conventions where possible. For example:
 packages/src/schema/
+├── common/
+│   ├── common.constants.ts
+│   ├── common.variables.ts
+│   ├── common.validate.ts
+│   └── index.ts
 ├── auth/
-│   ├── auth.schema.ts
-│   ├── auth.type.ts             # Only if a separate type file is genuinely needed
+│   ├── auth.constants.ts        # Plain values/helpers (no Zod)
+│   ├── auth.variables.ts        # Field schemas, built per locale + cached
+│   ├── auth.validate.ts         # Request schemas + z.infer types
 │   └── index.ts
 ├── user/
-│   ├── user.schema.ts
+│   ├── user.constants.ts
+│   ├── user.variables.ts
+│   ├── user.validate.ts
 │   └── index.ts
-├── finance/
-│   ├── account.schema.ts
-│   ├── transaction.schema.ts
-│   ├── budget.schema.ts
-│   └── index.ts
-├── common/
-│   ├── pagination.schema.ts
-│   ├── date.schema.ts
-│   └── index.ts
-├── schema.enum.ts
-├── schema.filter.ts
-├── schema.uuid.ts
-├── schema.variables.ts
-└── index.ts
+└── finance/                     # module with features → one folder per feature
+    ├── accounts/
+    │   ├── accounts.constants.ts
+    │   ├── accounts.variables.ts
+    │   ├── accounts.validate.ts
+    │   └── index.ts
+    ├── transactions/            # same four files
+    └── index.ts
+Each schema module has a matching packages/src/locale/<module>/ folder with en + lo text (<module>.locale.validate.ts, or <module>.locale.<feature>.ts per feature). Follow docs/SHARED-SCHEMA-LOCALE.md exactly — it is the only guide for shared validation.
 The structure above is illustrative. Do not create empty folders or files just to match the example. Create domain folders only when there are real schemas for those domains.
 Rules
 - Reuse existing shared schemas before creating new ones.
@@ -77,7 +80,7 @@ Rules
 - Do not put React, Next.js, Hono, Prisma runtime dependencies, database clients, or server-only code in shared schema modules.
 - Shared schema modules must be safe to import from both browser and server environments.
 - Do not create circular imports between schema modules.
-- Use clear, consistent names such as user.schema.ts, transaction.schema.ts, and pagination.schema.ts.
+- Use the mandatory file names: <module>.constants.ts, <module>.variables.ts, <module>.validate.ts and index.ts (see docs/SHARED-SCHEMA-LOCALE.md).
 - Preserve existing public exports and imports where practical. If imports must change, update all affected usages and verify them.
 - Do not move or delete existing schema files until all usages and package export behavior have been checked.
 2. Frontend and Backend Validation Flow

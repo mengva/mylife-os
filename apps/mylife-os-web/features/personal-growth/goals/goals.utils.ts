@@ -1,4 +1,4 @@
-import { Goal } from "../interface"
+import { Goal } from "./goals.types"
 
 export const dateLocale = (lng?: string) => (lng?.startsWith("lo") ? "lo-LA" : "en-GB")
 

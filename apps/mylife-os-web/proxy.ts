@@ -1,7 +1,7 @@
 /* eslint-disable no-unused-vars */
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { AUTH_TOKEN_NAME } from "./app/utils/variable";
+import { AUTH_TOKEN_NAME } from "./config/constants";
 
 const LOCALES = ["en", "lo"] as const;
 const DEFAULT_LOCALE = "en";

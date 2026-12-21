@@ -4,8 +4,8 @@ import { Search } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Input } from "@workspace/ui/components/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui/components/select"
-import { NS } from "../lib/constants"
-import type { ActivityCategory, StatusFilter } from "../lib/types"
+import { NS } from "../activities.constants"
+import type { ActivityCategory, StatusFilter } from "../activities.types"
 import { cn } from "@workspace/ui/lib/utils"
 
 interface Props {

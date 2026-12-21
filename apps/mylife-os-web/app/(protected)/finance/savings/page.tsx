@@ -5,7 +5,7 @@ import Link from "next/link"
 import { useT } from "next-i18next/client"
 
 export default function FinanceSavingsPage() {
-  const { t } = useT("app/layout/translation.sidebar")
+  const { t } = useT("layout/sidebar")
   
   const savingsGoals = [
     { name: "Emergency Fund", target: "₭ 5,000,000", current: "₭ 2,150,000", percent: 43 },

@@ -9,9 +9,9 @@ import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui/components/select"
 import { Textarea } from "@workspace/ui/components/textarea"
-import { NS } from "../lib/constants"
-import { combine, dateOf, timeOf } from "../lib/date"
-import type { Activity, ActivityCategory, ActivityInput } from "../lib/types"
+import { NS } from "../activities.constants"
+import { combine, dateOf, timeOf } from "../activities.utils"
+import type { Activity, ActivityCategory, ActivityInput } from "../activities.types"
 import { Button } from "@workspace/ui/components/button"
 
 interface Props {

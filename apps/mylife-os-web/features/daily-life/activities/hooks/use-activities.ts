@@ -1,9 +1,9 @@
 "use client"
 
 import { useCallback, useEffect, useState } from "react"
-import { activitiesApi } from "../lib/activities-api"
-import { addDays } from "../lib/date"
-import type { Activity, ActivityCategory, ActivityInput } from "../lib/types"
+import { activitiesApi } from "../activities.api"
+import { addDays } from "../activities.utils"
+import type { Activity, ActivityCategory, ActivityInput } from "../activities.types"
 
 export function useActivities(weekStart: Date) {
   const [activities, setActivities] = useState<Activity[]>([])

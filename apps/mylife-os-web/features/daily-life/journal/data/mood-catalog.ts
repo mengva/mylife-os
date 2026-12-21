@@ -1,3 +1,4 @@
+import type { Locale } from "@/server/packages/locale/common"
 export type MoodCategoryKey =
     | "ALL"
     | "FACES_HEARTS_FUNNY"
@@ -338,7 +339,7 @@ export type MoodType =
     | "ANGRY"
     | "TIRED";
 
-export type LangCode = "lo" | "en";
+export type LangCode = Locale;
 
 export interface JournalEntry {
     mood: MoodType;

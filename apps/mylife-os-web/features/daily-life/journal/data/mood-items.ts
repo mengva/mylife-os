@@ -1,4 +1,4 @@
-import { EmojiCatalogItem, MoodKey } from "./mood-catalog.ts";
+import { EmojiCatalogItem, MoodKey } from "./mood-catalog";
 
 export const MOODS: EmojiCatalogItem[] = [
     // ==========================================

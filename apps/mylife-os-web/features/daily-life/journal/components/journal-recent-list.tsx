@@ -3,11 +3,11 @@
 import React, { useMemo } from "react";
 import { Search } from "lucide-react";
 import { useT } from "next-i18next/client";
-import { NS } from "../lib/constants";
+import { NS } from "../journal.constants";
 import { Input } from "@workspace/ui/components/input";
-import type { JournalEntry, MoodType } from "../interface";
-import { EMO_MAP, MOODS } from "../hook/mood-items";
-import { formatDate, parseDate } from "../hook/mood-catalog.ts";
+import type { JournalEntry, MoodType } from "../journal.types";
+import { EMO_MAP, MOODS } from "../data/mood-items";
+import { formatDate, parseDate } from "../data/mood-catalog";
 
 interface JournalRecentListProps {
     locale: string;

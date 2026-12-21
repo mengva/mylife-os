@@ -1,9 +1,9 @@
 "use client"
 
 import { useT } from "next-i18next/client"
-import { NS } from "../lib/constants"
-import { dateLocale, formatDate } from "../lib/utils"
-import type { Goal } from "../interface"
+import { NS } from "../goals.constants"
+import { dateLocale, formatDate } from "../goals.utils"
+import type { Goal } from "../goals.types"
 import { GoalDue } from "./goal-due"
 import { GoalStatusBadge } from "./goal-status-badge"
 

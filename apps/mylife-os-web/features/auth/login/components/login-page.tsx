@@ -17,8 +17,9 @@ import { useTheme } from "@/components/theme/theme-provider"
 import { usePalette } from "@/components/theme/palette-provider"
 import { PalettePicker } from "@/components/theme/palette-picker"
 import { DEFAULT_PALETTE } from "@/theme/palettes"
-import { UserLoginForm } from "./components/form/login-form"
-import { MyLifeOsLogo } from "@/components/my-life-os-logo"
+import { UserLoginForm } from "./login-form"
+import { MyLifeOsLogo } from "@/components/common/my-life-os-logo"
+import { LOGIN_NS } from "../login.constants"
 
 type ThemeMode = "light" | "dark" | "system"
 
@@ -31,36 +32,6 @@ const THEME_OPTIONS: ReadonlyArray<{
     { value: "system", Icon: Laptop },
   ]
 
-const copy = {
-  lo: {
-    paletteTitle: "ຊຸດສີ",
-    paletteGroup: "ຊຸດສີ",
-    tagline: "ຊີວິດ ແລະ ການເງິນ, ຢູ່ບ່ອນດຽວ",
-    intro: "ວາງແຜນແຕ່ລະມື້, ສ້າງນິໄສ ແລະ ຕິດຕາມທຸກກີບ ໃນພື້ນທີ່ເຮັດວຽກທີ່ສະຫງົບ.",
-    language: "ພາສາ",
-    theme: {
-      label: "ຮູບແບບສີ",
-      light: "ສະຫວ່າງ",
-      dark: "ມືດ",
-      system: "ອັດຕະໂນມັດ",
-    },
-  },
-  en: {
-    tagline: "Your life and money, in one place",
-    intro:
-      "Plan your days, build habits and track every kip in one calm workspace.",
-    language: "Language",
-    paletteTitle: "Palette",
-    paletteGroup: "Palette",
-    theme: {
-      label: "Theme",
-      light: "Light",
-      dark: "Dark",
-      system: "Auto",
-    },
-  },
-} as const
-
 export default function SignInPage() {
   const [mounted, setMounted] = useState(false)
 
@@ -68,9 +39,8 @@ export default function SignInPage() {
     setMounted(true)
   }, [])
 
-  const { i18n } = useT("translation")
+  const { t, i18n } = useT(LOGIN_NS)
   const language = i18n.language?.startsWith("lo") ? "lo" : "en"
-  const text = copy[language]
 
   const { theme, setTheme } = useTheme()
   const { palette, setPalette } = usePalette()
@@ -88,9 +58,8 @@ export default function SignInPage() {
 
   useEffect(() => {
     document.documentElement.lang = language
-    document.title =
-      language === "lo" ? "MyLife OS · ເຂົ້າສູ່ລະບົບ" : "MyLife OS · Sign in"
-  }, [language])
+    document.title = t("page.documentTitle")
+  }, [language, t])
 
   return (
     <main className="login-shell">
@@ -101,8 +70,8 @@ export default function SignInPage() {
         </Link>
 
         <div className="brand-copy">
-          <h1>{text.tagline}</h1>
-          <p>{text.intro}</p>
+          <h1>{t("page.tagline")}</h1>
+          <p>{t("page.intro")}</p>
         </div>
 
         <svg
@@ -131,8 +100,8 @@ export default function SignInPage() {
           <PalettePicker
             palette={activePalette}
             language={language}
-            title={text.paletteTitle}
-            groupLabel={text.paletteGroup}
+            title={t("page.paletteTitle")}
+            groupLabel={t("page.paletteGroup")}
             onChange={setPalette}
             onCookieSet={(nextPalette) => {
               document.cookie = `palette=${nextPalette};path=/;max-age=${365 * 24 * 60 * 60};SameSite=Lax`
@@ -145,7 +114,7 @@ export default function SignInPage() {
                 <Button
                   type="button"
                   variant="outline"
-                  aria-label={text.theme.label}
+                  aria-label={t("page.theme.label")}
                   className="h-9 min-w-40 justify-between gap-2 rounded-lg border-border/80 bg-background/80 px-3 text-sm font-medium text-foreground shadow-2xs backdrop-blur-xs transition-colors hover:bg-accent/60"
                 />
               }
@@ -155,7 +124,7 @@ export default function SignInPage() {
                   className="h-4 w-4 shrink-0 text-muted-foreground"
                   aria-hidden="true"
                 />
-                <span className="truncate">{text.theme[activeTheme]}</span>
+                <span className="truncate">{t(`page.theme.${activeTheme}`)}</span>
               </span>
               <ChevronDown
                 className="h-3.5 w-3.5 shrink-0 opacity-60"
@@ -184,7 +153,7 @@ export default function SignInPage() {
                   >
                     <span className="flex items-center gap-2">
                       <Icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                      <span>{text.theme[value]}</span>
+                      <span>{t(`page.theme.${value}`)}</span>
                     </span>
                     {isSelected && <Check className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />}
                   </DropdownMenuItem>
@@ -195,12 +164,12 @@ export default function SignInPage() {
 
           <div className="login-language-control">
             <Globe2 size={18} aria-hidden="true" />
-            <span className="sr-only">{text.language}</span>
+            <span className="sr-only">{t("page.language")}</span>
             <div
               className="login-language"
               data-lang={language}
               role="group"
-              aria-label={text.language}
+              aria-label={t("page.language")}
             >
               <button
                 type="button"
@@ -224,7 +193,7 @@ export default function SignInPage() {
 
         <div className="form-center">
           <div className="login-form-container">
-            <UserLoginForm language={language} />
+            <UserLoginForm />
           </div>
         </div>
       </section>

@@ -5,41 +5,10 @@ import {
     type ValidationLabelKey,
     type ValidationMessageKey,
 } from "../../locale/auth/auth.locale.validate";
-import {
-    FORBIDDEN_HTML_REGEX,
-    FORBIDDEN_LINK_REGEX,
-    zodSanitizeInput,
-} from "../schema.constants";
-import type { Locale } from "../../locale/locale.type";
-
-export const PASSWORD_MIN_LENGTH = 6;
-export const PASSWORD_MAX_LENGTH = 128;
-
-export const normalizeLaoMobile = (val: string): string => {
-    const cleaned = val.replace(/[\s\-\(\)]/g, "");
-
-    if (/^\+85620\d{8}$/.test(cleaned)) {
-        return cleaned;
-    }
-
-    if (/^85620\d{8}$/.test(cleaned)) {
-        return `+${cleaned}`;
-    }
-
-    if (/^020\d{8}$/.test(cleaned)) {
-        return `+856${cleaned.slice(1)}`;
-    }
-
-    if (/^20\d{8}$/.test(cleaned)) {
-        return `+856${cleaned}`;
-    }
-
-    if (/^\d{8}$/.test(cleaned)) {
-        return `+85620${cleaned}`;
-    }
-
-    return cleaned;
-};
+import { FORBIDDEN_HTML_REGEX, FORBIDDEN_LINK_REGEX } from "../common/common.constants";
+import { zodSanitizeInput } from "../common/common.variables";
+import type { Locale } from "../../locale/common/common.locale.type";
+import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, normalizeLaoMobile } from "./auth.constants";
 
 export const buildCommonValidation = (locale: Locale) => {
     const msg = (key: ValidationMessageKey, params?: Record<string, string | number>) =>

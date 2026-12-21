@@ -4,6 +4,7 @@ import pluginReactHooks from "eslint-plugin-react-hooks"
 import globals from "globals"
 
 import { config as baseConfig } from "./base.js"
+import { jsxUsesVarsConfig } from "./jsx-uses-vars.js"
 
 /**
  * A custom ESLint configuration for libraries that use Next.js.
@@ -37,4 +38,5 @@ export const nextJsConfig = [
     },
   },
   pluginReactHooks.configs.flat.recommended,
+  jsxUsesVarsConfig,
 ]

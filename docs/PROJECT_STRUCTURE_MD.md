@@ -1,1016 +1,271 @@
-# myLifeOS Project Structure Documentation
+# myLifeOS Project Structure
 
-## Overview
-myLifeOS is a full-stack personal life operating system.
+myLifeOS is a full-stack personal life operating system, built as a monorepo
+with one Next.js frontend, one Bun + Hono + tRPC backend, and shared packages.
+The whole project supports two languages: **English (`en`)** and **Lao (`lo`)**.
+Zod validation messages support both languages.
 
----
-
-
-## 1. MONOREPO PACKAGES STRUCTURE
-
-The `packages/` directory contains shared configuration and reusable libraries:
-
-### `packages/src/` - Shared Core Libraries
-
-This package contains the core shared logic used by both frontend and backend:
-
-#### Schema Files (`packages/src/schema/`)
-
-- **`auth.schema.ts`** - Zod validation schemas for authentication (sign in, sign up, OTP verification, password reset)
+> Before changing anything, read `AGENTS.md`. For UI work also read
+> `docs/DYNAMIC-PALETTE-THEME.md`. For any work in `packages/src/schema` or
+> `packages/src/locale`, follow **`docs/SHARED-SCHEMA-LOCALE.md`** (the only
+> guide for shared Zod validation and en/lo validation text).
 
 ---
 
-## 2. FRONTEND: apps/mylife-os-web (Next.js 16)
+## 1. Monorepo layout
 
-### Technology Stack
-
-- **Framework**: Next.js 16.4.6 with App Router
-- **Language**: TypeScript
-- **UI Framework**: shadcn/ui (via `@workspace/ui` package)
-- **Styling**: Tailwind CSS v4
-- **Authentication**: next-themes, lucide-react icons
-- **Internationalization**: next-i18next (locales: en, lo)
-- **API**: tRPC type-safe procedures
-- **State Management**: @tanstack/react-query
-
-### Key Files and Directories
-
-#### `app/` - App Router Pages
-
-- **`app/layout.tsx`** - Root layout with i18n locale support
-- **`app/page.tsx`** - Home page
-- **`app/(auth)/`** - Authentication routes (login, register)
-- **`app/(protected)/`** - Protected routes dashboard
-  - **`dashboard/page.tsx`** - Main dashboard
-  - **`finance/`** - Finance module (accounts, transactions, budgets, categories)
-  - **`personal-growth/`** - Goals, habits tracking
-  - **`daily-life/`** - Activities, journals, moods
-  - **`settings/`** - User settings, profile, backup
-  - **`trpc/`** - tRPC API integration page
-- **`app/settings/`** - Settings pages (profile, preferences, backup, activity-history)
-
-#### `components/` - UI Components
-
-- **`ui/`** - shadcn/ui components (imported from `@workspace/ui/components`)
-- **`layout/`** - Page layouts
-- **`theme/`** - Theme configuration (light/dark mode)
-- **`language/`** - Localization files
-
-#### `lib/` - Utility Libraries
-
-- Custom utilities for the frontend application
-
-#### `hooks/` - Custom React Hooks
-
-- **`use-mobile.ts`** - Mobile device detection (from `@workspace/ui`)
-
-#### `interfaces/` - TypeScript Interfaces
-
-- Type definitions for the frontend
-
-#### `middleware.ts` - Next.js Middleware
-
-- **Locale detection and routing** - Redirects based on locale cookie
-- **Authentication protection** - Protects dashboard routes when not logged in
-- **Supports both `/en/` and `/lo/` locale prefixes**
-- **Handles root route `/`** - Redirects to `/dashboard` or `/login` based on auth status
-- **Protected prefixes**: `/dashboard`, `/daily-life`, `/finance`, `/personal-growth`, `/reports`, `/settings`, `/user`
-
-#### `locales/` - Internationalization
-
-- **`i18n.json`** - Routing strategy (`prefix_except_default`), locale detection (`path`)
-- **`locales/resources.ts`** - Locale resources
-- **`locales/index.ts`** - Locale index
-
-#### `package.json` - Dependencies
-
-```json
-{
-  "dependencies": {
-    "@workspace/ui": "*",  // UI component library
-    "lucide-react": "^1.84.0",
-    "next": "16.4.6",
-    "next-i18next": "^16.5.2",
-    "next-themes": "^0.4.6",
-    "react": "19.3.1",
-    "react-dom": "19.3.1"
-  },
-  "devDependencies": {
-    "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@workspace/eslint-config": "*",
-    "@workspace/typescript-config": "*",
-    "eslint": "^10",
-    "typescript": "^5"
-  }
-}
+```text
+mylife-os/
+├── apps/
+│   ├── mylife-os-web/            # Next.js 16 frontend (App Router)
+│   └── mylife-os-server/         # Bun + Hono + tRPC + Prisma backend
+├── packages/
+│   ├── src/                      # Shared code (schema, locale, utils, env, ...)
+│   ├── ui/                       # @workspace/ui — shadcn/ui components
+│   ├── eslint-config/            # @workspace/eslint-config
+│   └── typescript-config/        # @workspace/typescript-config
+├── docs/                         # Project documentation and agent prompts
+├── AGENTS.md / CLAUDE.md         # Mandatory agent instructions
+├── package.json                  # Root scripts + workspaces
+└── turbo.json                    # Turborepo task pipeline
 ```
 
-#### Key Features
+### Tooling
 
-##### tRPC Integration (`app/trpc/`)
+| Item | Actual setup |
+|---|---|
+| Workspaces | npm workspaces (`apps/*`, `packages/*`) — root `packageManager` is `npm@10.9.9` |
+| Runtime / scripts | Bun is used to run the server and most root scripts (`bun.lock` exists) |
+| Task runner | Turborepo (`build`, `dev`, `lint`, `format`, `typecheck`) |
+| Validation | Zod `3.25.x` (installed at the repo root) |
+| TypeScript | `^5`, shared configs in `packages/typescript-config` |
 
-- **`client.ts`** - Creates TRPCReact instance with AppRouter type safety
-- **`provider.tsx`** - TRPC QueryClient provider with:
-  - Browser fingerprint generation for device authentication
-  - Locale detection from cookie
-  - Canonical request signing for security
-  - SuperJSON transformation for complex types
-- **`index.ts`** - Exports client and provider
-
-##### Internationalization
-
-- Locales: English (`en`) and Lao (`lo`)
-- Routing strategy: `prefix_except_default` (e.g., `/en/...`, `/lo/...`)
-- Default locale: English
-- Cookie-based locale persistence (`NEXT_LOCALE`)
-
-##### Environment Variables (`.env`)
-
-```
-NODE_ENV=development
-NEXT_PUBLIC_SITE_URL=http://localhost:3000
-NEXT_PUBLIC_API_BASE_URL=http://localhost:8001
-AUTH_SECRET=80e4e5b50b83c0306e96cd1834e9af413458538fdae2c31a67f687c28b7b223b
-```
-
-##### Zod Validation Usage
-
-The frontend uses Zod for type-safe validation, typically integrated with tRPC procedures. Examples include:
-- Form validation for sign in, sign up, OTP verification
-- File upload validation (Base64 format, magic bytes, MIME types, size limits)
-- Schema-based type inference for API responses
-
-##### Component Library Usage
-
-```tsx
-import { Button } from "@workspace/ui/components/button";
-import { Card } from "@workspace/ui/components/card";
-import { Input } from "@workspace/ui/components/input";
-
-// Example from README.md
-export default function Example() {
-  return <Button>Click me</Button>;
-}
-```
-
-##### Getting Started
+### Root scripts (`package.json`)
 
 ```bash
-# Install dependencies
-bun install
-# or: npm install
-
-# Run development server
-bun run dev
-# or: npm run dev
-
-# Build for production
-bun run build
-
-# Start production server
-bun run start
-
-# Lint code
-bun run lint
-
-# Format with Prettier
-bun run format
-
-# Type check
-bun run typecheck
+bun run dev            # turbo dev
+bun run build          # turbo build
+bun run lint           # turbo lint
+bun run typecheck      # turbo typecheck
+bun run server         # run backend with hot reload (src/server/server.ts)
+bun run dev:web        # run frontend
+bun run build:server   # prisma generate + bun build backend
+bun run build:web      # next build
+bun run db:generate    # prisma generate
+bun run db:migrate     # prisma migrate dev
+bun run db:push        # prisma db push
+bun run db:studio      # prisma studio
 ```
 
-##### Adding New shadcn/ui Components
+---
+
+## 2. Shared package: `packages/src/`
+
+`packages/src` has **no `package.json`**. Both apps import it through a
+TypeScript path alias, and both apps' `tsconfig.json` include `../../packages/src`.
+
+| Alias | Resolves to | Defined in |
+|---|---|---|
+| `@/server/packages/*` | `packages/src/*` | web + server `tsconfig.json` |
+| `@/packages/*` | `packages/src/*` | web `tsconfig.json` only |
+| `@/server/*` | `apps/mylife-os-server/src/*` | web + server `tsconfig.json` |
+
+**Convention:** apps import shared validation through the module folder:
+
+```ts
+import { zodValidationSignIn } from "@/server/packages/schema/auth";
+import type { Locale } from "@/server/packages/locale/common";
+```
+
+### Contents
+
+```text
+packages/src/
+├── locale/                 # ONLY en + lo validation text (no Zod)
+│   ├── common/             # Locale type, getter helpers, uuid / sanitize / file text
+│   ├── auth/               # auth.locale.validate.ts, index.ts
+│   └── daily-life/         # daily-life.locale.activities.ts, daily-life.locale.journal.ts, index.ts
+├── schema/                 # ONLY Zod validation (no translated text)
+│   ├── common/             # common.constants.ts, common.variables.ts, common.validate.ts, index.ts
+│   ├── auth/               # auth.constants.ts, auth.variables.ts, auth.validate.ts, index.ts
+│   └── daily-life/
+│       ├── activities/     # activities.constants.ts, .variables.ts, .validate.ts, index.ts
+│       ├── journal/        # journal.constants.ts, .variables.ts, .validate.ts, index.ts
+│       ├── daily-life.variables.ts
+│       └── index.ts
+├── utils/                  # handleError, httpError, helper, secureFile, clientUploadFile
+├── env/env.ts              # requireEnv / envNumber / envList / envSignatures
+├── emoji/mood.constants.ts # MOOD_TYPES, DEFAULT_MOOD
+└── fonts/                  # Lao fonts (Phetsarath OT, Saysettha OT)
+```
+
+File roles, templates for new modules, and the checklist are in
+**`docs/SHARED-SCHEMA-LOCALE.md`**.
+
+### Current usage of shared schemas
+
+| Shared schema | Backend | Frontend |
+|---|---|---|
+| `schema/auth` | tRPC `modules/auth/trpc/auth.router.ts` (`.input(...)`), `auth.controller.ts`, `auth.services.ts`, REST `modules/auth/rest/*` | `features/auth/login/hooks/use-login-form.ts`, `features/auth/login-otp/components/login-otp-form.tsx` |
+| `schema/daily-life` | not used yet | not used yet |
+| `schema/common` | used by auth / daily-life; `utils/util.secureFile.ts` uses `common.constants` | — |
+
+---
+
+## 3. Zod validation flow (en + lo)
+
+```text
+locale/<module>/        en + lo text  →  typed getters
+        ↓
+schema/<module>/        <module>.variables.ts (fields, per locale, cached)
+                        <module>.validate.ts  (request schemas + types)
+        ↓
+Frontend: zodResolver(schema)        Backend: tRPC .input(schema) / REST parse
+```
+
+- Frontend validation is for user experience; the backend always validates again.
+- The backend resolves the request locale in
+  `apps/mylife-os-server/src/server/trpc/trpc.context.ts` (`getLocale`) and
+  stores it on the context as `locale`.
+- Full rules: **`docs/SHARED-SCHEMA-LOCALE.md`**.
+
+## 4. Frontend: `apps/mylife-os-web`
+
+**Stack:** Next.js 16.4.6 (App Router), React 19, TypeScript, Tailwind CSS v4,
+shadcn/ui via `@workspace/ui`, tRPC v11 + @tanstack/react-query,
+react-hook-form + `@hookform/resolvers/zod`, next-themes, next-i18next.
+
+```text
+apps/mylife-os-web/
+├── app/                   # ROUTES ONLY: page.tsx (thin), loading.tsx, layout.tsx, error.tsx
+│   ├── (auth)/            # login, login-otp, register, reset-password, verify-otp
+│   └── (protected)/       # dashboard, daily-life, finance, personal-growth,
+│                          # reports, settings, user (+ layout.tsx)
+├── features/<module>/<feature>/   # components/, hooks/, <feature>.api|constants|types|utils.ts, index.ts
+│                          # auth/*, daily-life/{activities,journal}, personal-growth/goals,
+│                          # settings/activity-history
+├── components/            # common/, layout/, theme/, language/
+├── lib/                   # trpc/, device/, api-url/, i18n/
+├── config/                # navigation.tsx, constants.ts
+├── types/                 # common.types.ts (inferred from shared Zod)
+├── locales/<en|lo>/       # namespace = path, e.g. daily-life/activities.json
+├── theme/palettes.ts
+├── hooks/                 # shadcn alias
+├── proxy.ts               # Locale cookie (NEXT_LOCALE) + auth route protection
+├── i18n.json
+└── tsconfig.json          # aliases: @/*, @workspace/ui/*, @/server/*, @/server/packages/*, @/packages/*
+```
+
+Full rules (structure, naming, imports, translations, checklist):
+**`docs/FRONTEND-STRUCTURE.md`**.
+
+- **tRPC client** (`lib/trpc/`): typed by the server `AppRouter`; the provider
+  adds device fingerprint, locale, canonical request signing, and SuperJSON.
+- **UI translations** live in `apps/mylife-os-web/locales/{en,lo}/` (JSON).
+  **Validation messages** live in `packages/src/locale/`. Do not mix them.
+- **UI theme:** follow `docs/DYNAMIC-PALETTE-THEME.md` (palette tokens
+  `--p-*`, semantic Tailwind classes, light/dark mode).
+
+Commands (inside `apps/mylife-os-web`): `bun run dev`, `bun run build`,
+`bun run lint`, `bun run typecheck`, `bun run format`.
+
+Add a shadcn component:
 
 ```bash
-pnpm dlx shadcn@latest add <component-name> -c apps/mylife-os-web
+npx shadcn@latest add <component-name> -c apps/mylife-os-web
 ```
-
-This places components in `packages/ui/src/components` and updates imports automatically.
 
 ---
 
-## 3. BACKEND
+## 5. Backend: `apps/mylife-os-server`
 
-Technology Stack
-- Runtime: Bun
-- Web Framework: Hono v4.13.16
-- API Framework: tRPC via @hono/trpc-server
-- ORM: Prisma v7 with PostgreSQL
-- WebSockets: hono/node-ws
-- Server Framework: @hono/node-server
-- Database Driver: pg (PostgreSQL)
+**Stack:** Bun, Hono 4, tRPC v11 via `@hono/trpc-server`, Prisma 7 +
+PostgreSQL (`@prisma/adapter-pg`), `@hono/node-ws`, Upstash Redis,
+rate-limiter-flexible.
 
-
-#### Key Features
-
-##### tRPC Integration (`app/trpc/`)
-
-- **`client.ts`** - Creates TRPCReact instance with AppRouter type safety
-- **`provider.tsx`** - TRPC QueryClient provider with:
-  - Browser fingerprint generation for device authentication
-  - Locale detection from cookie
-  - Canonical request signing for security
-  - SuperJSON transformation for complex types
-- **`index.ts`** - Exports client and provider
-
-##### Internationalization
-
-- Locales: English (`en`) and Lao (`lo`)
-- Routing strategy: `prefix_except_default` (e.g., `/en/...`, `/lo/...`)
-- Default locale: English
-- Cookie-based locale persistence (`NEXT_LOCALE`)
-
-##### Environment Variables (`.env`)
-
-```
-NODE_ENV=development
-NEXT_PUBLIC_SITE_URL=http://localhost:3000
-NEXT_PUBLIC_API_BASE_URL=http://localhost:8001
-AUTH_SECRET=80e4e5b50b83c0306e96cd1834e9af413458538fdae2c31a67f687c28b7b223b
+```text
+apps/mylife-os-server/
+├── prisma/                # schema.prisma, migrations/
+└── src/
+    ├── server/
+    │   ├── server.ts, app.ts
+    │   ├── trpc/          # trpc.context.ts (getLocale), trpc.procedures.ts, trpc.router.ts
+    │   └── rest/          # rest.procedures.ts, rest.router.ts
+    ├── config/            # config.db, config.env, config.origins, config.secureEnv, config.secureHeader
+    ├── middleware/        # authREST, authtRPC, rateLimiter, refreshToken
+    ├── modules/           # feature modules (below)
+    ├── locales/           # server RESPONSE messages (en/lo), e.g. auth/, daily-life/
+    ├── generated/         # Prisma client output
+    ├── interfaces/, lib/, utils/, script/
 ```
 
-##### Zod Validation Usage
+### tRPC procedures (`server/trpc/trpc.procedures.ts`)
 
-The frontend uses Zod for type-safe validation, typically integrated with tRPC procedures. Examples include:
-- Form validation for sign in, sign up, OTP verification
-- File upload validation (Base64 format, magic bytes, MIME types, size limits)
-- Schema-based type inference for API responses
+- `publicProcedure` — no auth check
+- `protectedProcedure` — requires an authenticated session (`isAuthenticated`)
+- `guestProcedure` — only for unauthenticated users (`isUnauthenticatedOnly`)
 
-##### Component Library Usage
+### Feature modules (`src/modules/`)
 
-```tsx
-import { Button } from "@workspace/ui/components/button";
-import { Card } from "@workspace/ui/components/card";
-import { Input } from "@workspace/ui/components/input";
+Each module follows the same shape:
 
-// Example from README.md
-export default function Example() {
-  return <Button>Click me</Button>;
-}
+```text
+modules/<module>/[<sub-module>/]
+├── <name>.services.ts     # business logic
+├── <name>.repository.ts   # Prisma / Redis access
+├── <name>.type.ts         # module types / constants
+├── <name>.schema.ts       # currently empty — use packages/src/schema/<module>/ instead
+├── trpc/                  # <name>.router.ts, <name>.controller.ts
+└── rest/                  # <name>.router.ts, <name>.controller.ts
 ```
 
-##### Getting Started
+| Module | Sub-modules |
+|---|---|
+| `auth` | `core/`, `rest/`, `trpc/`, `auth.lifecycle.test.ts` |
+| `daily-life` | `activities`, `journal` |
+| `finance` | `accounts`, `budgets`, `categories`, `debts`, `overview`, `savings`, `transactions` |
+| `personal-growth` | `goals`, `habits`, `learning` |
+| `settings` | `activity-history`, `backup`, `preferences`, `profile` |
+| `dashboard`, `reports`, `user` | single module |
 
-```bash
-# Install dependencies
-bun install
-# or: npm install
+REST and tRPC expose the same operations. Do not convert one transport into the other.
 
-# Run development server
-bun run dev
-# or: npm run dev
+### Server locales vs shared locales
 
-# Build for production
-bun run build
-
-# Start production server
-bun run start
-
-# Lint code
-bun run lint
-
-# Format with Prettier
-bun run format
-
-# Type check
-bun run typecheck
-```
-
-##### Adding New shadcn/ui Components
-
-```bash
-pnpm dlx shadcn@latest add <component-name> -c apps/mylife-os-web
-```
-
-This places components in `packages/ui/src/components` and updates imports automatically.
-- **`schema.uuid.ts`** - UUID validation with locale-aware error messages
-- **`schema.enum.ts`** - Enum validations (UserRoleDto: SUPER_ADMIN, ADMIN, EDITOR, VIEWER)
-- **`schema.variables.ts`** - Validation constants, regex rules, file type configs, Cloudinary settings, project name
-- **`schema.filter.ts`** - File validation schemas and pagination filters (page, limit, orderBy)
-
-#### Key Features in `packages/src/schema/`:
-
-- **Zod-based validation** with locale-aware error messages (English `en` and Lao `lo`)
-- **File upload validation** - Base64 format, magic bytes verification, MIME type checking, size limits (5MB max)
-- **Reusable validation patterns** - `zodSanitizeInput` for HTML/link sanitization
-- **CLOUDINARY_FOLDER** = "mylife-OS" - Cloudinary storage folder configuration
-- **PROJECT_NAME** = "mylife-OS" - Project identifier
+- `apps/mylife-os-server/src/locales/` — server response/status messages
+  (e.g. "Activity created successfully."). Server-specific.
+- `packages/src/locale/` — Zod validation messages and labels shared with the frontend.
 
 ---
 
-## 2. FRONTEND: apps/mylife-os-web (Next.js 16)
+## 6. Shared UI: `packages/ui` (`@workspace/ui`)
 
-### Technology Stack
-
-- **Framework**: Next.js 16.4.6 with App Router
-- **Language**: TypeScript
-- **UI Framework**: shadcn/ui (via `@workspace/ui` package)
-- **Styling**: Tailwind CSS v4
-- **Authentication**: next-themes, lucide-react icons
-- **Internationalization**: next-i18next (locales: en, lo)
-- **API**: tRPC type-safe procedures
-- **State Management**: @tanstack/react-query
-
-### Key Files and Directories
-
-#### `app/` - App Router Pages
-
-- **`app/layout.tsx`** - Root layout with i18n locale support
-- **`app/page.tsx`** - Home page
-- **`app/(auth)/`** - Authentication routes (login, register)
-- **`app/(protected)/`** - Protected routes dashboard
-  - **`dashboard/page.tsx`** - Main dashboard
-  - **`finance/`** - Finance module (accounts, transactions, budgets, categories)
-  - **`personal-growth/`** - Goals, habits tracking
-  - **`daily-life/`** - Activities, journals, moods
-  - **`settings/`** - User settings, profile, backup
-  - **`trpc/`** - tRPC API integration page
-- **`app/settings/`** - Settings pages (profile, preferences, backup, activity-history)
-
-#### `components/` - UI Components
-
-- **`ui/`** - shadcn/ui components (imported from `@workspace/ui/components`)
-- **`layout/`** - Page layouts
-- **`theme/`** - Theme configuration (light/dark mode)
-- **`language/`** - Localization files
-
-#### `lib/` - Utility Libraries
-
-- Custom utilities for the frontend application
-
-#### `hooks/` - Custom React Hooks
-
-- **`use-mobile.ts`** - Mobile device detection (from `@workspace/ui`)
-
-#### `interfaces/` - TypeScript Interfaces
-
-- Type definitions for the frontend
-
-#### `middleware.ts` - Next.js Middleware
-
-- **Locale detection and routing** - Redirects based on locale cookie
-- **Authentication protection** - Protects dashboard routes when not logged in
-- **Supports both `/en/` and `/lo/` locale prefixes**
-- **Handles root route `/`** - Redirects to `/dashboard` or `/login` based on auth status
-- **Protected prefixes**: `/dashboard`, `/daily-life`, `/finance`, `/personal-growth`, `/reports`, `/settings`, `/user`
-
-#### `locales/` - Internationalization
-
-- **`i18n.json`** - Routing strategy (`prefix_except_default`), locale detection (`path`)
-- **`locales/resources.ts`** - Locale resources
-- **`locales/index.ts`** - Locale index
-
-#### `package.json` - Dependencies
-
-```json
-{
-  "dependencies": {
-    "@workspace/ui": "*",  // UI component library
-    "lucide-react": "^1.84.0",
-    "next": "16.4.6",
-    "next-i18next": "^16.5.2",
-    "next-themes": "^0.4.6",
-    "react": "19.3.1",
-    "react-dom": "19.3.1"
-  },
-  "devDependencies": {
-    "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@workspace/eslint-config": "*",
-    "@workspace/typescript-config": "*",
-    "eslint": "^10",
-    "typescript": "^5"
-  }
-}
-
-
-#### Key Features
-
-##### tRPC Integration (`app/trpc/`)
-
-- **`client.ts`** - Creates TRPCReact instance with AppRouter type safety
-- **`provider.tsx`** - TRPC QueryClient provider with:
-  - Browser fingerprint generation for device authentication
-  - Locale detection from cookie
-  - Canonical request signing for security
-  - SuperJSON transformation for complex types
-- **`index.ts`** - Exports client and provider
-
-##### Internationalization
-
-- Locales: English (`en`) and Lao (`lo`)
-- Routing strategy: `prefix_except_default` (e.g., `/en/...`, `/lo/...`)
-- Default locale: English
-- Cookie-based locale persistence (`NEXT_LOCALE`)
-
-##### Environment Variables (`.env`)
-
-```
-NODE_ENV=development
-NEXT_PUBLIC_SITE_URL=http://localhost:3000
-NEXT_PUBLIC_API_BASE_URL=http://localhost:8001
-AUTH_SECRET=80e4e5b50b83c0306e96cd1834e9af413458538fdae2c31a67f687c28b7b223b
-```
-
-##### Zod Validation Usage
-
-The frontend uses Zod for type-safe validation, typically integrated with tRPC procedures. Examples include:
-- Form validation for sign in, sign up, OTP verification
-- File upload validation (Base64 format, magic bytes, MIME types, size limits)
-- Schema-based type inference for API responses
-
-##### Component Library Usage
-
-```tsx
-import { Button } from "@workspace/ui/components/button";
-import { Card } from "@workspace/ui/components/card";
-import { Input } from "@workspace/ui/components/input";
-
-// Example from README.md
-export default function Example() {
-  return <Button>Click me</Button>;
-}
-```
-
-##### Getting Started
-
-```bash
-# Install dependencies
-bun install
-# or: npm install
-
-# Run development server
-bun run dev
-# or: npm run dev
-
-# Build for production
-bun run build
-
-# Start production server
-bun run start
-
-# Lint code
-bun run lint
-
-# Format with Prettier
-bun run format
-
-# Type check
-bun run typecheck
-```
-
-##### Adding New shadcn/ui Components
-
-```bash
-pnpm dlx shadcn@latest add <component-name> -c apps/mylife-os-web
-```
-
-This places components in `packages/ui/src/components` and updates imports automatically.
-- **`schema.uuid.ts`** - UUID validation with locale-aware error messages
-- **`schema.enum.ts`** - Enum validations (UserRoleDto: SUPER_ADMIN, ADMIN, EDITOR, VIEWER)
-- **`schema.variables.ts`** - Validation constants, regex rules, file type configs, Cloudinary settings, project name
-- **`schema.filter.ts`** - File validation schemas and pagination filters (page, limit, orderBy)
-
-#### Key Features in `packages/src/schema/`:
-
-- **Zod-based validation** with locale-aware error messages (English `en` and Lao `lo`)
-- **File upload validation** - Base64 format, magic bytes verification, MIME type checking, size limits (5MB max)
-- **Reusable validation patterns** - `zodSanitizeInput` for HTML/link sanitization
-- **CLOUDINARY_FOLDER** = "mylife-OS" - Cloudinary storage folder configuration
-- **PROJECT_NAME** = "mylife-OS" - Project identifier
+- shadcn/ui components in `packages/ui/src/components`, hooks in `src/hooks`,
+  utils in `src/lib`, global styles in `src/styles`.
+- Import: `import { Button } from "@workspace/ui/components/button";`
+- Theme tokens and palette rules: `docs/DYNAMIC-PALETTE-THEME.md`.
+  Do not modify `globals.css` or `PaletteProvider` without approval.
 
 ---
 
-## 2. FRONTEND: apps/mylife-os-web (Next.js 16)
+## 7. Environment variables
 
-### Technology Stack
-
-- **Framework**: Next.js 16.4.6 with App Router
-- **Language**: TypeScript
-- **UI Framework**: shadcn/ui (via `@workspace/ui` package)
-- **Styling**: Tailwind CSS v4
-- **Authentication**: next-themes, lucide-react icons
-- **Internationalization**: next-i18next (locales: en, lo)
-- **API**: tRPC type-safe procedures
-- **State Management**: @tanstack/react-query
-
-### Key Files and Directories
-
-#### `app/` - App Router Pages
-
-- **`app/layout.tsx`** - Root layout with i18n locale support
-- **`app/page.tsx`** - Home page
-- **`app/(auth)/`** - Authentication routes (login, register)
-- **`app/(protected)/`** - Protected routes dashboard
-  - **`dashboard/page.tsx`** - Main dashboard
-  - **`finance/`** - Finance module (accounts, transactions, budgets, categories)
-  - **`personal-growth/`** - Goals, habits tracking
-  - **`daily-life/`** - Activities, journals, moods
-  - **`settings/`** - User settings, profile, backup
-  - **`trpc/`** - tRPC API integration page
-- **`app/settings/`** - Settings pages (profile, preferences, backup, activity-history)
-
-#### `components/` - UI Components
-
-- **`ui/`** - shadcn/ui components (imported from `@workspace/ui/components`)
-- **`layout/`** - Page layouts
-- **`theme/`** - Theme configuration (light/dark mode)
-- **`language/`** - Localization files
-
-#### `lib/` - Utility Libraries
-
-- Custom utilities for the frontend application
-
-#### `hooks/` - Custom React Hooks
-
-- **`use-mobile.ts`** - Mobile device detection (from `@workspace/ui`)
-
-#### `interfaces/` - TypeScript Interfaces
-
-- Type definitions for the frontend
-
-#### `middleware.ts` - Next.js Middleware
-
-- **Locale detection and routing** - Redirects based on locale cookie
-- **Authentication protection** - Protects dashboard routes when not logged in
-- **Supports both `/en/` and `/lo/` locale prefixes**
-- **Handles root route `/`** - Redirects to `/dashboard` or `/login` based on auth status
-- **Protected prefixes**: `/dashboard`, `/daily-life`, `/finance`, `/personal-growth`, `/reports`, `/settings`, `/user`
-
-#### `locales/` - Internationalization
-
-- **`i18n.json`** - Routing strategy (`prefix_except_default`), locale detection (`path`)
-- **`locales/resources.ts`** - Locale resources
-- **`locales/index.ts`** - Locale index
-
-#### `package.json` - Dependencies
-
-```json
-{
-  "dependencies": {
-    "@workspace/ui": "*",  // UI component library
-    "lucide-react": "^1.84.0",
-    "next": "16.4.6",
-    "next-i18next": "^16.5.2",
-    "next-themes": "^0.4.6",
-    "react": "19.3.1",
-    "react-dom": "19.3.1"
-  },
-  "devDependencies": {
-    "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@workspace/eslint-config": "*",
-    "@workspace/typescript-config": "*",
-    "eslint": "^10",
-    "typescript": "^5"
-  }
-}
-"
-
+- Backend: `apps/mylife-os-server/.env`; frontend: `apps/mylife-os-web/.env`.
+- Shared constants in `packages/src/schema/common/common.constants.ts` read env values
+  through `packages/src/env/env.ts` (file limits, allowed types, Cloudinary
+  folder, project name).
+- **Never copy secret values into documentation or commits.** Only document
+  variable names.
 
 ---
 
-## 4. BACKEND MODULE STRUCTURE
-
-### `apps/mylife-os-server/src/modules/` - Feature Modules
-
-The backend is organized into feature modules, each following a consistent structure with services, repositories, types, and transport adapters.
-
-#### `auth/` - Authentication Module (Most Complex)
-
-**Files and Their Responsibilities:**
-
-- **`auth.services.ts`** - Main authentication service containing:
-  - `signIn()` - Password sign-in with device trust or email OTP flow
-  - `signOut()` - Session revocation and cookie clearing
-  - `verifyOtp()` - OTP verification and device trust
-  - `resendOtp()` - OTP resend with cooldown enforcement
-  - `revokeDevice()` - Device revocation with session cleanup
-  - `sendCodeSignInOTP()` - Email-code sign-in flow initiation
-  - `resendCodeSignInOTP()` - Email-code OTP resend
-  - `signInOTP()` - OTP code verification for email-flow
-  - `session()` - Session validation and user info
-
-- **`auth.repository.ts`** - Data layer with:
-  - Redis operations: OTP challenges, sign-in sessions, rate limiting
-  - Prisma operations: User queries, device management, session revocation
-  - `incrementWithTtl()` - Atomic counter with TTL
-  - `upsertTrustedDevice()` - Device creation/refresh logic
-  - `createOtpChallenge()`, `consumeChallengeAndTrustDevice()`
-  - `findChallengeWithUser()`, `claimOtpAttempt()`
-
-- **`auth.schema.ts`** - Zod validation schemas (currently minimal, may be expanded)
-
-- **`auth.type.ts`** - Type definitions:
-  - `AUTH_CONSTANTS` - TTL values, rate limits, cookie names
-  - `SignInResponseDto`, `SignInOtpSession`, `SignInOtpRecord`
-  - `TrustedDeviceParams`, `ChallengeWithUser` types
-
-- **`auth.lifecycle.test.ts`** - Comprehensive test covering:
-  - Password sign-in device trust lifecycle
-  - Device trust preservation on logout
-  - OTP verification and device trust
-  - Trusted device sign-in without OTP on subsequent attempts
-
-- **`auth.transport.test.ts`** - REST and tRPC transport contract tests:
-  - Ensures same auth operations through both transports
-  - Validates input rejection consistency
-  - Verifies API origin usage for signatures
-  - Tests sign-in/sign-out cookie operations matching
-
-- **`core/`** - Core functionality:
-  - Error types (`auth.error`)
-  - Cookie operations and auth token management
-  - Session context type definitions
-
-- **`rest/`** - REST API routes (auth.router.ts)
-- **`trpc/`** - tRPC procedures (auth.router.ts)
-
-#### `daily-life/` - Daily Life Module
-
-**Files:**
-
-- **`index.ts`** - Module entry point
-- **`activities/`** - Activity-related functionality
-- **`journal/`** - Journal-related functionality
-
-#### `dashboard/` - Dashboard Module
-
-- Dashboard-related routes, services, and types
-
-#### `finance/` - Finance Module
-
-- Finance-related routes, services, types for accounts, transactions, budgets, categories
-
-#### `personal-growth/` - Personal Growth Module
-
-- Goals, habits, learning tracking functionality
-
-#### `reports/` - Reports Module
-
-- Report generation and analytics functionality
-
-#### `settings/` - Settings Module
-
-- User settings, profile, backup, activity history functionality
-
-#### `user/` - User Module
-
-- User profile and management functionality
-
-## 5. ZOD VALIDATION THROUGHOUT THE PROJECT
-
-### Frontend Zod Usage (`apps/mylife-os-web`)
-
-#### tRPC Integration
-
-- Procedures use Zod schemas for input validation
-- Type-safe inference of inputs and outputs
-- Automatic error formatting via `zodError` in TRPC error data
-
-#### Example Patterns
-
-```typescript
-// From packages/src/schema/auth/auth.schema.ts
-export const zodValidationSignIn = z.object({
-  email: zodValidationEmail,
-  password: zodValidationPassword,
-  deviceId: z.string().uuid().optional(),
-  deviceName: z.string().trim().min(1).max(120).optional(),
-  clientTimestamp: z.number().int().positive().optional(),
-  clientNonce: z.string().min(8).max(128).optional(),
-  deviceSignature: z.string().min(16).max(512).optional();
-});
-
-// Type inference
-export type ZodValidationSignIn = z.infer<typeof zodValidationSignIn>;
-```
-
-#### Validation with Locale
-
-```typescript
-// From packages/src/utils/util.handleError.ts
-if (error instanceof ZodError) {
-  message = this.handleZodError(error);
-}
-// Formats user-friendly messages with field paths
-```
-
-### Backend Zod Usage (`apps/mylife-os-server`)
-
-#### Schema Files (`packages/src/schema/`)
-
-1. **Authentication** (`auth.schema.ts`)
-   - Sign in, verify OTP, resend OTP, sign in OTP, sign up
-   - Password matching validation (`withMatchingPasswords` higher-order function)
-
-2. **File Upload** (`schema.filter.ts`)
-   - Base64 format validation
-   - Magic bytes verification (file header signatures)
-   - MIME type checking against allowed types
-   - Size limits (max 5MB)
-
-3. **Enum Validations** (`schema.enum.ts`)
-   - `zodValidationUserEnum` = `z.enum(['SUPER_ADMIN', 'ADMIN', 'EDITOR', 'VIEWER'])`
-   - Various enum types for audit, budget, transaction, category, etc.
-
-4. **Filter & Pagination** (`schema.filter.ts`)
-   - `zodValidationFilter` = `{ page: number.int.positive.default(1), limit: number.int.min(1).max(100).default(20) }`
-   - `zodValidationOrderBy` = `z.enum(['desc', 'asc']).default('desc')`
-
-#### Validation Middleware
-
-```typescript
-// From middleware.rateLimiter.ts
-public static rateLimitAuthAndApi(c: HonoContext, locale?: Locale) {
-  // Checks if request is auth mutation
-  // Applies appropriate rate limiter (15 auth/100 API per minute)
-  // Returns 429 with localized error message if exceeded
-}
-```
-
-#### Error Handling
-
-```typescript
-// From util.handleError.ts (server side)
-if (error instanceof ZodError) {
-  message = this.handleZodError(error);
-}
-
----
-
-## 6. SHADCNUI INTEGRATION DETAILS
-
-### Component Library (`packages/ui/`)
-
-#### Design System
-
-- **Style**: `base-nova` - Modern neutral color palette
-- **Icons**: `lucide` - Comprehensive icon set
-- **Tailwind CSS**: CSS Variables enabled for theming
-- **RSC**: React Server Components enabled
-
-#### Component Aliases (from `components.json`)
-
-```json
-{
-  "aliases": {
-    "components": "@/components",
-    "hooks": "@/hooks",
-    "lib": "@/lib",
-    "utils": "@workspace/ui/lib/utils",
-    "ui": "@workspace/ui/components"
-  }
-}
-```
-
-#### Usage in Frontend
-
-```tsx
-// Import from @workspace/ui components
-import { Button } from "@workspace/ui/components/button";
-import { Card } from "@workspace/ui/components/card";
-import { Input } from "@workspace/ui/components/input";
-// Or from local @/components (aliased to packages/ui/src/components)
-import { Button } from "@/components/button";
-```
-
-#### Adding New Components
-
-```bash
-pnpm dlx shadcn@latest add <component-name> -c apps/mylife-os-web
-```
-
-This command:
-1. Downloads the component from shadcn/ui
-2. Places it in `packages/ui/src/components/`
-3. Updates `components.json` aliases if needed
-4. Automatically imports the component
-
-#### Common shadcn/ui Components Used
-
-- **Buttons**: `Button`, `Badge`, `Toggle`, `ToggleGroup`
-- **Inputs**: `Input`, `Select`, `Textarea`, `Combobox`, `NativeSelect`
-- **Displays**: `Card`, `Avatar`, `Badge`, `Progress`, `Separator`
-- **Forms**: `Form`, `FormField`, `FormItem`
-- **Navigation**: `Navigation`, `DropdownMenu`
-- **Dialogs**: `Dialog`, `Sheet`, `Toast`
-- **Data Display**: `Table`, `Tabs`, `Pagination`
-
----
-
-## 7. PROJECT CONVENTIONS AND BEST PRACTICES
-
-### Type Safety
-
-- Full TypeScript support throughout
-- tRPC provides end-to-end type safety
-- Zod schemas infer types automatically
-- Shared types between frontend and backend via Prisma-generated client
-
-### Authentication Flow
-
-1. **Device-bound authentication** - Cookie alone is insufficient
-2. **ECDSA P-256 signature** over canonical request
-3. **Device fingerprint** matching
-4. **Replay protection** with unique request IDs
-5. **Session validation** via Redis/Database
-
-### File Upload Security
-
-- Base64 format verification
-- Magic bytes checking (file header signatures)
-- MIME type validation
-- Size limits (5MB maximum)
-- HTML/link sanitization via `zodSanitizeInput`
-
-### Internationalization
-
-- Locales: English (`en`) and Lao (`lo`)
-- Cookie-based locale persistence (`NEXT_LOCALE`)
-- Routing prefix strategy (`prefix_except_default`)
-- All validation messages translated
-
-### Error Handling
-
-- **Client-side**: `ErrorHandler.handleClientError()` with toast notifications
-- **Server-side**: Structured `ServerResponseDto` with success/message/data
-- **TRPC errors**: Detailed error context with Zod validation errors
-- **Graceful shutdown** on SIGINT/SIGTERM
-
-### Database Patterns
-
-- Prisma ORM with PostgreSQL
-- Comprehensive audit logging (`AuditLog` model)
-- Soft deletes via `deletedAt` fields
-- Cascading deletes for related entities
-- Enum types for roles, actions, categories, etc.
-
-### Rate Limiting
-
-- Auth endpoints: 15 attempts per 15 minutes
-- API endpoints: 100 requests per minute
-- Configurable per-route via middleware
-
-### WebSockets
-
-- hono/node-ws integration
-- `/ws` endpoint for real-time communication
-
----
-
-## 8. GETTING STARTED QUICK REFERENCE
-
-### Backend Development
-
-```bash
-# From project root
-cd mylife-os-server
-
-# Install dependencies
-bun install
-
-# Run Prisma migrations
-bun run postinstall  # or: prisma migrate deploy
-
-# Start development server
-bun run dev
-
-# Validate environment
-bun run typecheck  # or: check SecureEnv.validate()
-```
-
-### Frontend Development
-
-```bash
-# From mylife-os-web directory
-cd mylife-os-web
-
-# Install dependencies
-bun install
-
-# Run development server
-bun run dev
-
-# Build for production
-bun run build
-
-# Lint code
-bun run lint
-
-# Format with Prettier
-bun run format
-
-# Type check
-bun run typecheck
-```
-
-### Adding New Modules
-
-#### Backend (tRPC Procedure)
-
-```typescript
-// src/modules/{module}/trpc/{procedure}.ts
-import { procedure, router } from '@/trpc/server';
-import { z } from 'zog';
-
-export const example = router({
-  hello: procedure
-
----
-
-## 9. FILE SUMMARY
-
-**Total Files Explored**: ~200+ TypeScript/JSON files
-
-**Key Packages**:
-- `packages/src` - 15+ schema/utility/locale files
-- `packages/ui` - 80+ components, 1 hook, 1 style file
-- `packages/typescript-config` - 4 TS config files
-- `packages/eslint-config` - 5 ESLint config files
-
-**Key Apps**:
-- `apps/mylife-os-web` - Next.js 16, shadcn/ui, tRPC, 50+ pages
-- `apps/mylife-os-server` - Hono, tRPC, Prisma, 40+ modules
-
-**Core Technologies**:
-
-- **Monorepo**: pnpm workspaces (implied by `*`: version pattern)
-- **ORM**: Prisma v7 + PostgreSQL
-- **API**: Hono + tRPC integration
-- **UI**: shadcn/ui + Tailwind CSS v4
-- **Validation**: Zod (extensive use throughout)
-- **Authentication**: ECDSA P-256 device-bound with JWT
-- **Internationalization**: en + lo locales
-- **Database**: PostgreSQL with comprehensive schema (50+ models)
-- **File Storage**: Cloudinary + Uploadthing
-- **Email**: SMTP + Resend API
-- **Redis**: Upstash for sessions/rate limiting
-- **WebSockets**: hono/node-ws
-
-This documentation provides a comprehensive overview of the myLifeOS monorepo structure, enabling developers to understand the architecture, add new features, and maintain the codebase effectively.
-"
-    .input(z.object({ name: z.string() }))
-    .query(async ({ input }) => {
-      return { message: `Hello, ${input.name}!` };
-    }),
-});
-```
-
-#### Backend (REST Endpoint)
-
-```typescript
-// src/modules/{module}/controller/{name}.ts
-import { Hono } from 'hono';
-import { db } from '@/db';
-
-const router = new Hono();
-router.post('/', async (c) => {
-  const body = await c.req.json();
-  const result = await db.expense.create({ data: body });
-  return c.json(result);
-});
-```
-
-#### Frontend (New Page/Component)
-
-```bash
-# Add shadcn/ui component
-pnpm dlx shadcn@latest add <component-name> -c apps/mylife-os-web
-
-# Create new page in app/(protected)/ or app/(auth)/
-# Add tRPC procedure usage
-import { trpc } from '@/trpc/client';
-```
-- Can broadcast to connected clients
-
-### Logging
-
-- Hono logger middleware (`app.use('/*', logger())`)
-- Development-only detailed error stacks
-- Production: sanitized error messages
-
----
-- **Feedback**: `Alert`, `ConfirmDialog`, `Toast`, `Snackbar`
-
----
-// Handles Zod validation errors with field-specific messages
-```
-
-#### Key Zod Features Used
-
-- **`.refine()`** - Custom validation rules (password matching, file magic bytes, etc.)
-- **`.enum()`** - Enumeration validation
-- **`.string().uuid()`** - UUID format validation
-- **`.string().trim()`** - Trim whitespace
-- **`.min()` / `.max()`** - Length/range validation
-- **`.regex()`** - Custom regex validation (Base64 format, forbidden characters)
-- **`.strict()`** - Strict mode (no extra properties)
-- **Locale-aware error messages** via `getValidationMessage()`
-
----
+## 8. Conventions summary
+
+- Validation: one shared Zod contract in `packages/src/schema/<module>/`,
+  messages in `packages/src/locale/<module>/`, both `en` and `lo`.
+- Types: derived from Zod (`z.infer`); Prisma types stay for database models.
+- Imports from shared code: `@/server/packages/...`.
+- Backend always re-validates; authorization and business rules stay in services.
+- UI: dynamic palette + light/dark compliance per `docs/DYNAMIC-PALETTE-THEME.md`.
+- Preserve existing behavior, exports, API routes, and procedure names unless
+  a change is explicitly approved.

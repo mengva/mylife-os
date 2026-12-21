@@ -1,4 +1,4 @@
-// import { EmojiCatalogItem } from "./mood-catalog.ts";
+// import { EmojiCatalogItem } from "./mood-catalog";
 
 // export const MOODS_EXTRA: EmojiCatalogItem[] = [
 //     // ==========================================

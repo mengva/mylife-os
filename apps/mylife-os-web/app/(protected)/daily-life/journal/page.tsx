@@ -1,7 +1,5 @@
-"use client"
+import { JournalPage } from "@/features/daily-life/journal"
 
-import DailyJournalPage from "./components/DailyJournalPage"
-
-export default function DailyJournalPageRoute() {
-  return <DailyJournalPage />
+export default function Page() {
+  return <JournalPage />
 }

@@ -1,4 +1,4 @@
-import type { Goal, GoalInput } from "../interface"
+import type { Goal, GoalInput } from "./goals.types"
 
 // TODO: replace with your existing API client and endpoint names.
 const API = process.env.NEXT_PUBLIC_API_URL ?? ""

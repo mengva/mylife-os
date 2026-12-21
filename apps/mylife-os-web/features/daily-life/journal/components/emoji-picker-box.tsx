@@ -7,8 +7,8 @@ import {
     EMOJI_CATEGORIES,
     type MoodCategoryKey,
     type MoodKey,
-} from "../hook/mood-catalog.ts";
-import { MOODS } from "../hook/mood-items";
+} from "../data/mood-catalog";
+import { MOODS } from "../data/mood-items";
 
 interface EmojiPickerBoxProps {
     lang: "lo" | "en";

@@ -3,10 +3,10 @@
 
 import React, { createContext, memo, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import trpc from "@/app/trpc/client";
-import { UserRoleDto } from "@/interfaces/interface.constants";
-import { Loading } from "./loading";
-import { AppShell } from "./layout/app-shell";
+import trpc from "@/lib/trpc/client";
+import { UserRoleDto } from "@/types/common.types";
+import { Loading } from "../common/loading";
+import { AppShell } from "./app-shell";
 
 interface DashboardLayoutProps {
   children: React.ReactNode;

@@ -33,10 +33,11 @@ import {
     ZodValidationSignIn,
     ZodValidationSignInOTP,
     ZodValidationVerifyOtpInput,
-} from "@/server/packages/schema/auth/auth.validate";
+} from "@/server/packages/schema/auth";
 import { AuthContext } from "@/server/modules/auth/core/context/auth.context";
 import { MailServices } from "@/server/lib/mail";
-import { Locale } from "@/server/packages/locale/locale.type";
+import { Locale } from "@/server/packages/locale/common";
+import { UserAuthMiddlewareHelper } from "@/server/utils/util.authMiiddleware";
 
 // ---------------------------------------------------------------------------
 // Small helpers
@@ -87,6 +88,32 @@ export class tRPCAuthServices {
     /** Get auth token cookie value via generic AuthContext.getCookie */
     private static getAuthToken(authContext: AuthContext): string {
         return authContext.getCookie(AUTH_TOKEN_NAME) || "";
+    }
+
+    /**
+     * True when the request carries a valid session token AND a valid device signature.
+     * Used by signOut, which is public so that an invalid cookie can still be cleared.
+     */
+    private static async ownsActiveSession(authContext: AuthContext): Promise<boolean> {
+        try {
+            await UserAuthMiddlewareHelper.requireAuth({
+                token: this.getAuthToken(authContext),
+                deviceFingerprint: authContext.deviceFingerprint,
+                deviceId: authContext.deviceId,
+                requestId: authContext.requestId,
+                timestamp: authContext.timestamp ? String(authContext.timestamp) : "",
+                signature: authContext.signature,
+                origin: authContext.apiOrigin,
+                method: authContext.method,
+                pathWithQuery: authContext.pathWithQuery,
+                bodySha256: authContext.bodySha256,
+                userAgent: authContext.userAgent,
+                locale: authContext.locale,
+            });
+            return true;
+        } catch {
+            return false;
+        }
     }
 
     /** Get OTP challenge cookie value via generic AuthContext.getCookie */
@@ -395,10 +422,15 @@ export class tRPCAuthServices {
         const cookies: CookieOperation[] = [];
         try {
             const rawToken = this.getAuthToken(authContext);
-            if (rawToken) {
+
+            // Revoke the stored session only when the caller proves it owns it
+            // (valid token + device signature). A bare or invalid cookie can never
+            // sign out someone else's session; it is only removed from this browser.
+            if (rawToken && (await this.ownsActiveSession(authContext))) {
                 await SessionHelper.revokeSessionByToken(rawToken);
             }
 
+            // Always clear the cookie, so an invalid/expired token does not stay behind
             this.recordClearCookie(cookies, AUTH_TOKEN_NAME);
 
             return {

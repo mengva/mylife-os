@@ -1,8 +1,8 @@
 "use client"
 
 import { useT } from "next-i18next/client"
-import { NS } from "../lib/constants"
-import type { Activity, ActivityCategory } from "../lib/types"
+import { NS } from "../activities.constants"
+import type { Activity, ActivityCategory } from "../activities.types"
 
 interface Props {
   items: Activity[]

@@ -1,39 +1,38 @@
 "use client";
 
-import trpc from "@/app/trpc/client";
+import trpc from "@/lib/trpc/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { TRPCClientError } from "@trpc/client";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { useT } from "next-i18next/client";
 import {
   getBrowserDeviceName,
   getOrCreateDeviceKeyPair,
   setStoredDeviceId,
   signLoginProof,
-} from "@/app/utils/device-crypto";
+} from "@/lib/device/device-crypto";
 import {
   zodValidationSignIn,
   ZodValidationSignIn
-} from "@/server/packages/schema/auth/auth.validate";
+} from "@/server/packages/schema/auth";
+import { LOGIN_NS } from "../login.constants";
 
 const extractBackendErrorMessage = (
   error: unknown,
-  fallbackMessage?: string
+  fallbackMessage: string
 ): string => {
-  if (error instanceof TRPCClientError) {
-    return error.message || fallbackMessage || "Request failed";
+  if (error instanceof TRPCClientError || error instanceof Error) {
+    return error.message || fallbackMessage;
   }
 
-  if (error instanceof Error) {
-    return error.message || fallbackMessage || "Request failed";
-  }
-
-  return fallbackMessage || "Request failed";
+  return fallbackMessage;
 };
 
-export const useLoginForm = (language: "en" | "lo") => {
+export const useLoginForm = () => {
+  const { t } = useT(LOGIN_NS);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const router = useRouter();
   const utils = trpc.useUtils();
@@ -79,7 +78,7 @@ export const useLoginForm = (language: "en" | "lo") => {
       if (!result.success) {
         form.setError("root", {
           type: "server",
-          message: result.message || "Sign in failed",
+          message: result.message || t("error.signInFailed"),
         });
         return;
       }
@@ -95,15 +94,25 @@ export const useLoginForm = (language: "en" | "lo") => {
 
       await utils.app.auth.getSession.invalidate();
 
-      toast.success(
-        language === "lo" ? "ເຂົ້າລະບົບສຳເລັດແລ້ວ" : "Signed in successfully."
-      );
+      toast.success(t("toast.signedIn"));
       router.replace("/dashboard");
       router.refresh();
     } catch (error) {
+      // "Already signed in" (BAD_REQUEST from the guest check): if this browser
+      // really has a valid session, go to the dashboard instead of showing the error.
+      if (error instanceof TRPCClientError && error.data?.code === "BAD_REQUEST") {
+        const session = await utils.app.auth.getSession
+          .fetch(undefined, { staleTime: 0 })
+          .catch(() => null);
+        if (session?.success) {
+          router.replace("/dashboard");
+          return;
+        }
+      }
+
       form.setError("root", {
         type: "server",
-        message: extractBackendErrorMessage(error),
+        message: extractBackendErrorMessage(error, t("error.requestFailed")),
       });
     } finally {
       setIsSubmitting(false);

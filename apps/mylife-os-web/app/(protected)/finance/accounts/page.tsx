@@ -5,7 +5,7 @@ import Link from "next/link"
 import { useT } from "next-i18next/client"
 
 export default function FinanceAccountsPage() {
-  const { t } = useT("app/layout/translation.sidebar")
+  const { t } = useT("layout/sidebar")
 
   const accounts = [
     { name: "BCEL Savings", type: "savings", balance: "₭ 5,200,000", color: "bg-expense" },

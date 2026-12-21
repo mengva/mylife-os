@@ -2,9 +2,9 @@
 
 import { Check, Clock, MapPin, Pencil } from "lucide-react"
 import { useT } from "next-i18next/client"
-import { NS } from "../lib/constants"
-import { timeOf } from "../lib/date"
-import type { Activity } from "../lib/types"
+import { NS } from "../activities.constants"
+import { timeOf } from "../activities.utils"
+import type { Activity } from "../activities.types"
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 

@@ -14,6 +14,7 @@ const [
     { BcryptHelper },
     { DeviceCryptoHelper },
     { AUTH_TOKEN_NAME, OTP_CHALLENGE_TOKEN_NAME },
+    { UserAuthMiddlewareHelper },
 ] = await Promise.all([
     import("./auth.services"),
     import("./auth.repository"),
@@ -21,6 +22,7 @@ const [
     import("@/server/utils/util.bcrypt"),
     import("@/server/utils/util.deviceCrypto"),
     import("@/server/utils/util.variable"),
+    import("@/server/utils/util.authMiiddleware"),
 ]);
 
 const USER_ID = "550e8400-e29b-41d4-a716-446655440000";
@@ -151,6 +153,14 @@ describe("password sign-in device trust lifecycle", () => {
             expect(verifiedSignIn.response.data).toMatchObject({ deviceId: DEVICE_ID });
 
             cookieValues[AUTH_TOKEN_NAME] = "session-1";
+            // The browser proves it owns the session (token + device signature)
+            replace(UserAuthMiddlewareHelper, "requireAuth", async () => ({
+                userId: USER_ID,
+                role: "USER",
+                deviceId: DEVICE_ID,
+                sessionId: "session-row-1",
+                deviceFingerprint: FINGERPRINT,
+            }));
             await tRPCAuthServices.signOut(authContext);
             expect(revokedSessionToken).toBe("session-1");
 
@@ -170,5 +180,137 @@ describe("password sign-in device trust lifecycle", () => {
         } finally {
             for (const restore of patches.reverse()) restore();
         }
+    });
+});
+
+describe("sign-out and re-authentication with a stale or copied cookie", () => {
+    const makeContext = (cookieValues: Record<string, string>) => ({
+        getCookie: (name: string) => cookieValues[name],
+        token: cookieValues[AUTH_TOKEN_NAME] ?? "",
+        authToken: cookieValues[AUTH_TOKEN_NAME] ?? "",
+        otpChallengeCookie: "",
+        signInOtpCookie: "",
+        deviceFingerprint: FINGERPRINT,
+        deviceId: DEVICE_ID,
+        requestId: "880e8400-e29b-41d4-a716-446655440003",
+        timestamp: Date.now(),
+        signature: "signature",
+        browserOrigin: BROWSER_ORIGIN,
+        apiOrigin: "https://api.mylifeos.test",
+        method: "POST",
+        pathWithQuery: "/trpc/app.auth.signOut",
+        bodySha256: "body-hash",
+        userAgent: "test-agent",
+        locale: "en" as const,
+        ipAddress: "127.0.0.1",
+    });
+
+    const withPatches = async (
+        setup: (replace: (target: object, key: string, value: unknown) => void) => void,
+        run: () => Promise<void>,
+    ) => {
+        const patches: Array<() => void> = [];
+        setup((target, key, value) => {
+            const mutableTarget = target as Record<string, unknown>;
+            const original = mutableTarget[key];
+            mutableTarget[key] = value;
+            patches.push(() => {
+                mutableTarget[key] = original;
+            });
+        });
+        try {
+            await run();
+        } finally {
+            for (const restore of patches.reverse()) restore();
+        }
+    };
+
+    it("clears an invalid cookie without revoking any session", async () => {
+        let revokedSessionToken = "";
+        await withPatches(
+            (replace) => {
+                replace(UserAuthMiddlewareHelper, "requireAuth", async () => {
+                    throw new Error("invalid session");
+                });
+                replace(SessionHelper, "revokeSessionByToken", async (token: string) => {
+                    revokedSessionToken = token;
+                });
+            },
+            async () => {
+                const result = await tRPCAuthServices.signOut(
+                    makeContext({ [AUTH_TOKEN_NAME]: "tampered-token" }),
+                );
+                expect(result.response.success).toBe(true);
+                expect(result.cookies).toContainEqual({ action: "clear", name: AUTH_TOKEN_NAME });
+                expect(revokedSessionToken).toBe("");
+            },
+        );
+    });
+
+    it("clears the cookie and revokes the session when the browser proves ownership", async () => {
+        let revokedSessionToken = "";
+        await withPatches(
+            (replace) => {
+                replace(UserAuthMiddlewareHelper, "requireAuth", async () => ({
+                    userId: USER_ID,
+                    role: "USER",
+                    deviceId: DEVICE_ID,
+                    sessionId: "session-row-1",
+                    deviceFingerprint: FINGERPRINT,
+                }));
+                replace(SessionHelper, "revokeSessionByToken", async (token: string) => {
+                    revokedSessionToken = token;
+                });
+            },
+            async () => {
+                const result = await tRPCAuthServices.signOut(
+                    makeContext({ [AUTH_TOKEN_NAME]: "valid-token" }),
+                );
+                expect(result.cookies).toContainEqual({ action: "clear", name: AUTH_TOKEN_NAME });
+                expect(revokedSessionToken).toBe("valid-token");
+            },
+        );
+    });
+
+    it("blocks a second sign-in only when the restored cookie is a proven, valid session", async () => {
+        const params = {
+            token: "restored-token",
+            deviceFingerprint: FINGERPRINT,
+            deviceId: DEVICE_ID,
+            requestId: "990e8400-e29b-41d4-a716-446655440004",
+            timestamp: String(Date.now()),
+            signature: "signature",
+            origin: "https://api.mylifeos.test",
+            method: "POST",
+            pathWithQuery: "/trpc/app.auth.signIn",
+            bodySha256: "body-hash",
+            locale: "en" as const,
+        };
+
+        await withPatches(
+            (replace) => {
+                replace(UserAuthMiddlewareHelper, "requireAuth", async () => ({
+                    userId: USER_ID,
+                    role: "USER",
+                    deviceId: DEVICE_ID,
+                    sessionId: "session-row-1",
+                    deviceFingerprint: FINGERPRINT,
+                }));
+            },
+            async () => {
+                await expect(UserAuthMiddlewareHelper.preventReAuth(params)).rejects.toThrow();
+            },
+        );
+
+        await withPatches(
+            (replace) => {
+                replace(UserAuthMiddlewareHelper, "requireAuth", async () => {
+                    throw new Error("invalid session");
+                });
+            },
+            async () => {
+                await expect(UserAuthMiddlewareHelper.preventReAuth(params)).resolves.toBeUndefined();
+            },
+        );
     });
 });

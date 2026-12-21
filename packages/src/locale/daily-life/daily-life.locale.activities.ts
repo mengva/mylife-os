@@ -1,5 +1,5 @@
-import type { Locale } from "../locale.type";
-import { createValidationLocale } from "../locale.constants";
+import type { Locale } from "../common/common.locale.type";
+import { createValidationLocale } from "../common/common.locale.constants";
 
 const en = {
     // generic

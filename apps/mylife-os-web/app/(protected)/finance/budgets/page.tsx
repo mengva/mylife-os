@@ -5,7 +5,7 @@ import Link from "next/link"
 import { useT } from "next-i18next/client"
 
 export default function FinanceBudgetsPage() {
-  const { t } = useT("app/layout/translation.sidebar")
+  const { t } = useT("layout/sidebar")
   
   const budgetData = [
     { name: "Needs", amount: "4,500,000", percent: 42, color: "bg-needs" },

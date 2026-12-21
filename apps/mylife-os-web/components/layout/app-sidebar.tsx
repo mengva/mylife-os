@@ -11,8 +11,8 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
 import { useT } from "next-i18next/client"
-import { resources } from "@/app/settings/resources"
-import { MyLifeOsLogo } from "../my-life-os-logo"
+import { resources } from "@/config/navigation"
+import { MyLifeOsLogo } from "../common/my-life-os-logo"
 
 type AppSidebarProps = {
     collapsed: boolean
@@ -34,7 +34,7 @@ export function AppSidebar({
     onNavigate,
 }: AppSidebarProps) {
     const pathname = usePathname()
-    const { t: tSidebar } = useT("app/layout/translation.sidebar")
+    const { t: tSidebar } = useT("layout/sidebar")
     const [openGroup, setOpenGroup] = useState<string | null>("/daily-life")
 
     // Open the group that matches the current route

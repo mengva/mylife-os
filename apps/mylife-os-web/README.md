@@ -19,30 +19,24 @@ This is a [Next.js](https://nextjs.org/) project bootstrapped with `create-next-
 
 ## Directory Structure
 
+Full rules: [`docs/FRONTEND-STRUCTURE.md`](../../docs/FRONTEND-STRUCTURE.md).
+
 ```text
-app/                    # App Router pages and layouts
-├── (auth)/            # Authentication routes
-├── (protected)/       # Protected routes
-├── settings/          # User settings page
-├── trpc/              # tRPC API routes
-├── layout.tsx         # Root layout
-├── page.tsx           # Home page
+app/                         # ROUTES ONLY (page.tsx renders a feature component)
+├── (auth)/                  # login, login-otp, register, reset-password, verify-otp
+├── (protected)/             # dashboard, daily-life, finance, personal-growth, reports, settings, user
+├── layout.tsx, page.tsx, error.tsx, not-found.tsx
 
-components/            # UI components
-├── ui/                # shadcn/ui components
-├── layout/            # Page layouts
-├── theme/             # Theme configuration
-└── language/          # Language/localization files
-
-lib/                   # Utility libraries
-hooks/                 # Custom React hooks
-interfaces/            # TypeScript interfaces
-theme/                # Theme configuration
-public/               # Static assets
-
-package.json           # Dependencies and scripts
-tailwind.config.mjs   # Tailwind CSS configuration
-next-config.js        # Next.js configuration
+features/<module>/<feature>/ # components/, hooks/, <feature>.api|constants|types|utils.ts, index.ts
+components/                  # common/, layout/, theme/, language/
+lib/                         # trpc/, device/, api-url/, i18n/
+config/                      # navigation.tsx, constants.ts
+types/                       # common.types.ts
+locales/<en|lo>/             # translation JSON, namespace = path
+theme/                       # palettes.ts
+hooks/                       # shadcn hooks alias
+proxy.ts                     # locale + auth route protection
+next.config.js               # Next.js configuration
 ```
 
 ## Getting Started

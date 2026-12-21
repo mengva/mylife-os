@@ -1,7 +1,7 @@
 import { z } from "zod";
-import type { Locale } from "../../locale/locale.type";
-import { getDailyLifeValidation } from "./daily-life.variables";
-import { zodValidationActivityId } from "../schema.uuid";
+import type { Locale } from "../../../locale/common/common.locale.type";
+import { getActivitiesValidation } from "./activities.variables";
+import { zodValidationActivityId } from "../../common/common.variables";
 
 export const getDailyLifeActivityValidation = (locale?: Locale) => {
     const {
@@ -10,7 +10,7 @@ export const getDailyLifeActivityValidation = (locale?: Locale) => {
         zodValidationActivityDate,
         zodValidationActivityCategory,
         zodValidationTag,
-    } = getDailyLifeValidation(locale);
+    } = getActivitiesValidation(locale);
 
     return {
         zodValidationCreateActivity: z.object({

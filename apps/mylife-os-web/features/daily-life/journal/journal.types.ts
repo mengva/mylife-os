@@ -1,3 +1,4 @@
+import type { Locale } from "@/server/packages/locale/common"
 export type MoodType =
     | "VERY_HAPPY"
     | "HAPPY"
@@ -25,9 +26,9 @@ export type MoodType =
     | "NERD"
     | "POOP";
 
-export type LangCode = "lo" | "en";
+export type LangCode = Locale;
 
-export const JOURNAL_NS = "app/daily-life/journal/translation.journal";
+export const JOURNAL_NS = "daily-life/journal";
 
 export interface JournalEntry {
     mood: MoodType;

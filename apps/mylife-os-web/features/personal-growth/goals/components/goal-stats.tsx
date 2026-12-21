@@ -2,9 +2,9 @@
 
 import { AlarmClock, Flag, Gauge, Trophy } from "lucide-react"
 import { useT } from "next-i18next/client"
-import { NS } from "../lib/constants"
-import { isOverdue } from "../lib/utils"
-import type { Goal } from "../interface"
+import { NS } from "../goals.constants"
+import { isOverdue } from "../goals.utils"
+import type { Goal } from "../goals.types"
 
 export function GoalStats({ goals }: { goals: Goal[] }) {
     const { t } = useT(NS)

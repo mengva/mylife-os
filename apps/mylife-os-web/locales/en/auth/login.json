@@ -1,1 +1,37 @@
-{}
+{
+    "page": {
+        "documentTitle": "MyLife OS · Sign in",
+        "tagline": "Your life and money, in one place",
+        "intro": "Plan your days, build habits and track every kip in one calm workspace.",
+        "language": "Language",
+        "paletteTitle": "Palette",
+        "paletteGroup": "Palette",
+        "theme": {
+            "label": "Theme",
+            "light": "Light",
+            "dark": "Dark",
+            "system": "Auto"
+        }
+    },
+    "form": {
+        "title": "Sign in",
+        "subtitle": "Welcome back. Enter your details to continue.",
+        "userLabel": "Email",
+        "userPlaceholder": "you@example.com",
+        "passLabel": "Password",
+        "passPlaceholder": "Your password",
+        "keep": "Keep me signed in",
+        "forgot": "Forgot password?",
+        "submit": "Sign in",
+        "error": "We couldn’t sign you in. Check your details and try again.",
+        "showPassword": "Show password",
+        "hidePassword": "Hide password"
+    },
+    "toast": {
+        "signedIn": "Signed in successfully."
+    },
+    "error": {
+        "signInFailed": "Sign in failed",
+        "requestFailed": "Request failed"
+    }
+}

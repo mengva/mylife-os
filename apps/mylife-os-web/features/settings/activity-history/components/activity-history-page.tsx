@@ -21,7 +21,7 @@ import {
   TableHeader,
   TableRow,
 } from "@workspace/ui/components/table";
-import { Loading } from "@/components/loading";
+import { Loading } from "@/components/common/loading";
 import ActivityHistoryDetails, {
   actionVariant,
   type AuditEvent,
