@@ -1,0 +1,34 @@
+{
+  "title": "Song versions",
+  "subtitle": "Track how every lyric evolves, compare drafts and save new versions.",
+  "newVersion": "New version",
+  "songs": "Songs",
+  "versionCount_one": "{{count}} version",
+  "versionCount_other": "{{count}} versions",
+  "lineCount_one": "{{count}} line",
+  "lineCount_other": "{{count}} lines",
+  "latest": "latest",
+  "noNote": "No note",
+  "linked": "Linked audio",
+  "noLinked": "No audio linked to this version",
+  "view": {
+    "lyrics": "Lyrics",
+    "compare": "Compare",
+    "compareWith": "Compare with",
+    "same": "No differences",
+    "diff": {
+      "same": "Unchanged",
+      "added": "Added",
+      "removed": "Removed"
+    }
+  },
+  "editor": {
+    "from": "New version based on v{{version}}",
+    "lyrics": "Lyrics",
+    "note": "What changed? (note)",
+    "save": "Save version",
+    "cancel": "Cancel",
+    "saved": "Version saved",
+    "empty": "Lyrics can't be empty"
+  }
+}

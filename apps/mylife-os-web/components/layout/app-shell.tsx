@@ -43,7 +43,7 @@ export function AppShell({ children, userRole }: AppShellProps) {
   return (
     <div className="flex min-h-screen bg-background text-foreground">
       {/* Desktop sidebar */}
-      <div className="sticky top-0 hidden h-screen shrink-0 md:flex">
+      <div className="sticky top-0 hidden h-screen shrink-0 md:flex print:hidden!">
         <AppSidebar {...sidebarProps} />
       </div>
 
@@ -65,12 +65,14 @@ export function AppShell({ children, userRole }: AppShellProps) {
       )}
 
       <div className="min-w-0 flex-1">
-        <AppTopbar
-          userRole={userRole}
-          onOpenSidebar={() => setMobileSidebarOpen(true)}
-        />
+        <div className="contents print:hidden!">
+          <AppTopbar
+            userRole={userRole}
+            onOpenSidebar={() => setMobileSidebarOpen(true)}
+          />
+        </div>
 
-        <main className="mx-auto w-full p-4">{children}</main>
+        <main className="mx-auto w-full p-4 print:p-0">{children}</main>
       </div>
     </div>
   )

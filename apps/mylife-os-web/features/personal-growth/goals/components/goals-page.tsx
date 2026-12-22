@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useMemo, useState } from "react"
 import { Plus } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
@@ -9,9 +9,8 @@ import { GoalDetailDialog } from "./goal-detail-dialog"
 import { GoalFilters } from "./goal-filters"
 import { GoalFormDialog } from "./goal-form-dialog"
 import { GoalStats } from "./goal-stats"
-import { useGoals } from "../hooks/use-goals"
+import { useGoalDetail, useGoals } from "../hooks/use-goals"
 import { NS, STATUSES } from "../goals.constants"
-import { goalsApi } from "../goals.api"
 import type { Goal, GoalFilter, GoalInput } from "../goals.types"
 import { Loading } from "@/components/common/loading"
 
@@ -21,16 +20,15 @@ export default function GoalsPage() {
 
   const [filter, setFilter] = useState<GoalFilter>("ALL")
   const [search, setSearch] = useState("")
-  const [detail, setDetail] = useState<Goal | null>(null)
+  const [detailId, setDetailId] = useState<string | null>(null)
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<Goal | null>(null)
-  const [toast, setToast] = useState<string | null>(null)
 
-  useEffect(() => {
-    if (!toast) return
-    const id = setTimeout(() => setToast(null), 2000)
-    return () => clearTimeout(id)
-  }, [toast])
+  // Show the list version at once; the progress history fills in when it arrives.
+  const detailFull = useGoalDetail(detailId)
+  const detail: Goal | null = detailId
+    ? (detailFull?.id === detailId ? detailFull : goals.find((g) => g.id === detailId)) ?? null
+    : null
 
   const counts = useMemo(() => {
     const c = { ALL: goals.length } as Record<GoalFilter, number>
@@ -47,15 +45,6 @@ export default function GoalsPage() {
     )
   }, [goals, filter, search])
 
-  const openDetail = async (g: Goal) => {
-    setDetail(g) // show immediately, then load progress history
-    try {
-      setDetail(await goalsApi.get(g.id))
-    } catch {
-      /* keep the list version */
-    }
-  }
-
   const openNew = () => {
     setEditing(null)
     setFormOpen(true)
@@ -64,7 +53,6 @@ export default function GoalsPage() {
   const handleSave = async (input: GoalInput) => {
     if (editing) await update(editing.id, input)
     else await create(input)
-    setToast(t("toast.saved"))
   }
 
   return (
@@ -92,37 +80,30 @@ export default function GoalsPage() {
         ) : visible.length === 0 ? (
           <p className="col-span-full rounded-2xl bg-card p-10 text-center text-muted-foreground">{t("empty")}</p>
         ) : (
-          visible.map((g) => <GoalCard key={g.id} goal={g} onOpen={() => openDetail(g)} />)
+          visible.map((g) => <GoalCard key={g.id} goal={g} onOpen={() => setDetailId(g.id)} />)
         )}
       </div>
 
       <GoalDetailDialog
         goal={detail}
-        onClose={() => setDetail(null)}
+        onClose={() => setDetailId(null)}
         onUpdateProgress={async (progress, note) => {
-          await updateProgress(detail!.id, progress, note)
-          setDetail(null)
-          setToast(t("toast.saved"))
+          if (!detail) return
+          await updateProgress(detail.id, progress, note)
         }}
         onEdit={() => {
           setEditing(detail)
-          setDetail(null)
+          setDetailId(null)
           setFormOpen(true)
         }}
         onDelete={async () => {
-          await remove(detail!.id)
-          setDetail(null)
-          setToast(t("toast.deleted"))
+          if (!detail) return
+          await remove(detail.id)
+          setDetailId(null)
         }}
       />
 
       <GoalFormDialog open={formOpen} onOpenChange={setFormOpen} goal={editing} onSave={handleSave} />
-
-      {toast && (
-        <div role="status" className="fixed bottom-6 left-1/2 z-60 -translate-x-1/2 rounded-xl bg-foreground px-4 py-2.5 text-background">
-          {toast}
-        </div>
-      )}
     </div>
   )
 }

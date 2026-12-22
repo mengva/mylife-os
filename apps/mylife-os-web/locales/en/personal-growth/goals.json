@@ -49,6 +49,7 @@
         "deleted": "Deleted"
     },
     "error": {
-        "load": "Could not load goals."
+        "load": "Could not load goals.",
+        "save": "Could not save the goal. Please try again."
     }
 }

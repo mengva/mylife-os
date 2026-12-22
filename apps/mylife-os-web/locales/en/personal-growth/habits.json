@@ -1,0 +1,60 @@
+{
+    "title": "Habits",
+    "subtitle": "Tick off each day and build streaks that last.",
+    "newHabit": "New habit",
+    "empty": "No habits yet. Create your first one.",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete habit",
+    "confirmDelete": "Delete this habit and all its check-ins?",
+    "retry": "Try again",
+    "pause": "Pause",
+    "resume": "Resume",
+    "paused": "Paused",
+    "weekLabel": "{{name}}: last 7 days",
+    "thisWeek": "{{done}}/{{target}} this week",
+    "streakDays_one": "{{count}} day streak",
+    "streakDays_other": "{{count}} day streak",
+    "streakWeeks_one": "{{count}} week streak",
+    "streakWeeks_other": "{{count}} week streak",
+    "rate28": "{{value}}% · 28 days",
+    "frequency": {
+        "DAILY": "Daily",
+        "WEEKLY": "Weekly",
+        "CUSTOM": "Custom"
+    },
+    "stats": {
+        "active": "Active habits",
+        "today": "Done today",
+        "bestStreak": "Best streak",
+        "rate": "28-day rate"
+    },
+    "heatmap": {
+        "title": "Last 12 weeks",
+        "subtitle": "Share of active habits done each day",
+        "cell": "{{done}} of {{total}} habits done",
+        "less": "Less",
+        "more": "More"
+    },
+    "form": {
+        "name": "Habit name",
+        "frequency": "Frequency",
+        "target": "Times per week",
+        "icon": "Icon"
+    },
+    "icons": {
+        "footprints": "Run / walk",
+        "pen-tool": "Write",
+        "book-open": "Read",
+        "dumbbell": "Gym",
+        "languages": "Language",
+        "droplets": "Water",
+        "music": "Music",
+        "moon": "Sleep",
+        "repeat": "Other"
+    },
+    "error": {
+        "load": "Could not load habits.",
+        "save": "Could not save. Please try again."
+    }
+}

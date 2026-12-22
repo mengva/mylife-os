@@ -1,0 +1,307 @@
+import type { BudgetBucket, GoalStatus, SongStatus } from "@/server/generated/client";
+import {
+    REPORT_PERIOD_MONTHS,
+    REPORT_TOP_CATEGORIES,
+    REPORT_TOP_ITEMS,
+    REPORT_TOP_MOODS,
+    REPORT_TREND_MONTHS,
+    type ZodValidationReportSummary,
+} from "@/server/packages/schema/reports";
+import { toCategoryColorToken, toNumberAmount } from "../finance/finance.utils";
+import { FinanceOverviewRepository } from "../finance/overview/overview.repository";
+import { ReportsRepository as Repo } from "./reports.repository";
+import type {
+    ReportBucketDto,
+    ReportCategorySpendDto,
+    ReportFinanceDto,
+    ReportFinanceTotalsDto,
+    ReportGoalsDto,
+    ReportHabitsDto,
+    ReportJournalDto,
+    ReportLearningDto,
+    ReportMoodDto,
+    ReportSongsDto,
+    ReportSummaryDto,
+} from "./reports.type";
+import {
+    addDays,
+    daysBetween,
+    monthStart,
+    percentChange,
+    startOfUtcDay,
+    toDateKey,
+    toMonthKey,
+    type ReportsActor,
+} from "./reports.utils";
+
+const BUCKETS: BudgetBucket[] = ["NEEDS", "WANTS", "SAVINGS"];
+const GOAL_STATUSES: GoalStatus[] = ["NOT_STARTED", "IN_PROGRESS", "COMPLETED", "CANCELLED"];
+const SONG_STATUSES: SongStatus[] = ["IDEA", "WRITING", "RECORDING", "FINISHED"];
+/** How far back the journal streak looks. */
+const STREAK_LOOKBACK_DAYS = 400;
+
+interface Range {
+    start: Date;
+    end: Date;
+}
+
+const minDate = (a: Date, b: Date) => (a < b ? a : b);
+const maxDate = (a: Date, b: Date) => (a > b ? a : b);
+
+/** The (month, year) pairs a range covers. */
+const monthsIn = ({ start, end }: Range) => {
+    const months: { month: number; year: number }[] = [];
+    for (let d = start; d < end; d = monthStart(d.getUTCFullYear(), d.getUTCMonth() + 1, 1)) {
+        months.push({ month: d.getUTCMonth() + 1, year: d.getUTCFullYear() });
+    }
+    return months;
+};
+
+async function financeTotals(userId: string, { start, end }: Range): Promise<ReportFinanceTotalsDto> {
+    const rows = await FinanceOverviewRepository.sumByType(userId, start, end);
+    const income = toNumberAmount(rows.find((r) => r.type === "INCOME")?._sum.amount);
+    const expense = toNumberAmount(rows.find((r) => r.type === "EXPENSE")?._sum.amount);
+    return { income, expense, net: income - expense };
+}
+
+export class ReportsServices {
+    /** Everything the reports page shows, for the chosen period (calendar months, UTC). */
+    static async summary(actor: ReportsActor, input: ZodValidationReportSummary): Promise<ReportSummaryDto> {
+        const now = new Date();
+        const year = now.getUTCFullYear();
+        const month = now.getUTCMonth() + 1;
+        const months = REPORT_PERIOD_MONTHS[input.period];
+
+        const current: Range = { start: monthStart(year, month, -(months - 1)), end: monthStart(year, month, 1) };
+        const previous: Range = { start: monthStart(year, month, -(2 * months - 1)), end: current.start };
+        const today = startOfUtcDay(now);
+        // Days that have happened so far (future days of the current month do not count).
+        const elapsed: Range = { start: current.start, end: minDate(current.end, addDays(today, 1)) };
+
+        const [finance, habits, goals, mood, journal, songs, learning] = await Promise.all([
+            this.finance(actor.userId, current, previous, year, month),
+            this.habits(actor.userId, elapsed),
+            this.goals(actor.userId, current),
+            this.mood(actor.userId, current),
+            this.journal(actor.userId, current, today),
+            this.songs(actor.userId),
+            this.learning(actor.userId, current),
+        ]);
+
+        return {
+            period: input.period,
+            range: { start: toDateKey(current.start), end: toDateKey(current.end) },
+            previousRange: { start: toDateKey(previous.start), end: toDateKey(previous.end) },
+            generatedAt: now.toISOString(),
+            finance,
+            habits,
+            goals,
+            mood,
+            journal,
+            songs,
+            learning,
+        };
+    }
+
+    private static async finance(
+        userId: string,
+        current: Range,
+        previous: Range,
+        year: number,
+        month: number
+    ): Promise<ReportFinanceDto> {
+        const trendRanges: Range[] = Array.from({ length: REPORT_TREND_MONTHS }, (_, i) => {
+            const offset = i - (REPORT_TREND_MONTHS - 1);
+            return { start: monthStart(year, month, offset), end: monthStart(year, month, offset + 1) };
+        });
+
+        const [now, before, trend, byBucket, byCategory, budgets] = await Promise.all([
+            financeTotals(userId, current),
+            financeTotals(userId, previous),
+            Promise.all(trendRanges.map((range) => financeTotals(userId, range))),
+            FinanceOverviewRepository.sumExpenseByBucket(userId, current.start, current.end),
+            Repo.sumExpenseByCategory(userId, current.start, current.end),
+            Repo.findBudgets(userId, monthsIn(current)),
+        ]);
+
+        // Spending by category: largest first, top N named, the rest folded into "Other".
+        const ranked = byCategory
+            .map((r) => ({ id: r.categoryId, amount: toNumberAmount(r._sum.amount) }))
+            .filter((r) => r.amount > 0)
+            .sort((a, b) => b.amount - a.amount);
+        const shown = ranked.slice(0, REPORT_TOP_CATEGORIES);
+        const rest = ranked.slice(REPORT_TOP_CATEGORIES).reduce((sum, r) => sum + r.amount, 0);
+        const categoryRows = await Repo.findCategories(
+            userId,
+            shown.map((r) => r.id).filter((id): id is string => id !== null)
+        );
+        const categoryById = new Map(categoryRows.map((c) => [c.id, c]));
+        const categories: ReportCategorySpendDto[] = shown.map((r) => {
+            const category = r.id ? categoryById.get(r.id) : undefined;
+            return {
+                id: r.id,
+                name: category?.name ?? null,
+                color: toCategoryColorToken(category?.color),
+                amount: r.amount,
+                isOther: false,
+            };
+        });
+        if (rest > 0) categories.push({ id: null, name: null, color: null, amount: rest, isOther: true });
+
+        // Budget buckets: planned = each month's planned income x bucket ratio.
+        const ratioKey = { NEEDS: "needsRatio", WANTS: "wantsRatio", SAVINGS: "savingsRatio" } as const;
+        const hasBudget = budgets.length > 0;
+        const plannedIncome = hasBudget
+            ? budgets.reduce((sum, b) => sum + toNumberAmount(b.plannedIncomeAmount), 0)
+            : null;
+        const buckets: ReportBucketDto[] = BUCKETS.map((bucket) => ({
+            bucket,
+            actual: toNumberAmount(byBucket.find((r) => r.bucket === bucket)?._sum.amount),
+            planned: hasBudget
+                ? Math.round(
+                    budgets.reduce(
+                        (sum, b) => sum + (toNumberAmount(b.plannedIncomeAmount) * b[ratioKey[bucket]]) / 100,
+                        0
+                    )
+                )
+                : null,
+        }));
+        const unassignedExpense = toNumberAmount(byBucket.find((r) => r.bucket === null)?._sum.amount);
+
+        return {
+            current: now,
+            previous: before,
+            change: {
+                income: percentChange(now.income, before.income),
+                expense: percentChange(now.expense, before.expense),
+                net: percentChange(now.net, before.net),
+            },
+            savingsRate: now.income > 0 ? Math.round((now.net / now.income) * 1000) / 10 : null,
+            trend: trendRanges.map((range, i) => ({
+                month: toMonthKey(range.start),
+                income: trend[i]!.income,
+                expense: trend[i]!.expense,
+            })),
+            categories,
+            buckets,
+            unassignedExpense,
+            plannedIncome,
+        };
+    }
+
+    private static async habits(userId: string, elapsed: Range): Promise<ReportHabitsDto> {
+        const rows = await Repo.findActiveHabitsWithLogs(userId, elapsed.start, elapsed.end);
+        const activeDates = new Set<string>();
+        let doneTotal = 0;
+        let expectedTotal = 0;
+
+        const habits = rows.map((habit) => {
+            // Only count the days the habit existed inside the period.
+            const from = maxDate(elapsed.start, habit.startDate);
+            const to = habit.endDate ? minDate(elapsed.end, addDays(habit.endDate, 1)) : elapsed.end;
+            const days = daysBetween(from, to);
+            const expected =
+                days === 0
+                    ? 0
+                    : habit.frequency === "DAILY"
+                        ? days
+                        : Math.max(1, Math.round((habit.targetCount * days) / 7));
+            const done = habit.logs.length;
+            habit.logs.forEach((log) => activeDates.add(toDateKey(log.date)));
+            doneTotal += Math.min(done, expected);
+            expectedTotal += expected;
+            return {
+                id: habit.id,
+                name: habit.name,
+                done,
+                expected,
+                rate: expected > 0 ? Math.min(100, Math.round((done / expected) * 100)) : 0,
+            };
+        });
+
+        return {
+            activeHabits: rows.length,
+            days: daysBetween(elapsed.start, elapsed.end),
+            activeDays: activeDates.size,
+            rate: expectedTotal > 0 ? Math.round((doneTotal / expectedTotal) * 100) : 0,
+            top: habits.sort((a, b) => b.rate - a.rate).slice(0, REPORT_TOP_ITEMS),
+        };
+    }
+
+    private static async goals(userId: string, current: Range): Promise<ReportGoalsDto> {
+        const [byStatus, average, completedInPeriod, open] = await Promise.all([
+            Repo.countGoalsByStatus(userId),
+            Repo.averageGoalProgress(userId),
+            Repo.countGoalsCompletedBetween(userId, current.start, current.end),
+            Repo.findOpenGoals(userId, REPORT_TOP_ITEMS),
+        ]);
+        const counts = Object.fromEntries(
+            GOAL_STATUSES.map((status) => [status, byStatus.find((r) => r.status === status)?._count._all ?? 0])
+        ) as Record<GoalStatus, number>;
+
+        return {
+            total: Object.values(counts).reduce((sum, n) => sum + n, 0),
+            byStatus: counts,
+            averageProgress: Math.round(average._avg.progress ?? 0),
+            completedInPeriod,
+            active: open.map((goal) => ({
+                id: goal.id,
+                title: goal.title,
+                status: goal.status,
+                progress: goal.progress,
+                targetDate: goal.targetDate ? toDateKey(goal.targetDate) : null,
+            })),
+        };
+    }
+
+    private static async mood(userId: string, current: Range): Promise<ReportMoodDto> {
+        const rows = await Repo.countMoods(userId, current.start, current.end);
+        const sorted = rows
+            .map((r) => ({ mood: r.mood, count: r._count._all }))
+            .sort((a, b) => b.count - a.count);
+        return {
+            entries: sorted.reduce((sum, r) => sum + r.count, 0),
+            top: sorted.slice(0, REPORT_TOP_MOODS),
+        };
+    }
+
+    private static async journal(userId: string, current: Range, today: Date): Promise<ReportJournalDto> {
+        const [entries, dates] = await Promise.all([
+            Repo.countJournals(userId, current.start, current.end),
+            Repo.findJournalDatesSince(userId, addDays(today, -STREAK_LOOKBACK_DAYS)),
+        ]);
+        const written = new Set(dates.map((d) => toDateKey(d.date)));
+        // A streak is still alive if the last entry was yesterday.
+        let day = written.has(toDateKey(today)) ? today : addDays(today, -1);
+        let streak = 0;
+        while (written.has(toDateKey(day))) {
+            streak += 1;
+            day = addDays(day, -1);
+        }
+        return { entries, streak };
+    }
+
+    private static async songs(userId: string): Promise<ReportSongsDto> {
+        const rows = await Repo.countSongsByStatus(userId);
+        const byStatus = Object.fromEntries(
+            SONG_STATUSES.map((status) => [status, rows.find((r) => r.status === status)?._count._all ?? 0])
+        ) as Record<SongStatus, number>;
+        return { total: Object.values(byStatus).reduce((sum, n) => sum + n, 0), byStatus };
+    }
+
+    private static async learning(userId: string, current: Range): Promise<ReportLearningDto> {
+        const [totals, byTopic] = await Promise.all([
+            Repo.sumLearning(userId, current.start, current.end),
+            Repo.sumLearningByTopic(userId, current.start, current.end),
+        ]);
+        return {
+            sessions: totals._count._all,
+            totalMinutes: totals._sum.durationMinutes ?? 0,
+            byTopic: byTopic
+                .map((r) => ({ topic: r.topic, minutes: r._sum.durationMinutes ?? 0 }))
+                .filter((r) => r.minutes > 0)
+                .sort((a, b) => b.minutes - a.minutes)
+                .slice(0, REPORT_TOP_ITEMS),
+        };
+    }
+}

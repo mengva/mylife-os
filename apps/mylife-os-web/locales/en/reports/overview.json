@@ -1,0 +1,108 @@
+{
+    "title": "Reports",
+    "subtitle": "How your money, habits and projects are going",
+    "rangeLabel": "{{start}} – {{end}}",
+    "exportPdf": "Export PDF",
+    "generatedAt": "Generated {{date}}",
+    "retry": "Try again",
+    "period": {
+        "label": "Report period",
+        "month": "This month",
+        "sixMonths": "Last 6 months"
+    },
+    "error": {
+        "load": "Could not load the report."
+    },
+    "cards": {
+        "income": "Income",
+        "expense": "Expenses",
+        "net": "Net savings",
+        "journalStreak": "Journal streak",
+        "vsPrevious": "{{value}} vs previous period",
+        "noPrevious": "No earlier data to compare",
+        "savingsRate": "{{value}}% of income kept",
+        "days_one": "{{count}} day",
+        "days_other": "{{count}} days",
+        "journalEntries_one": "{{count}} entry this period",
+        "journalEntries_other": "{{count}} entries this period"
+    },
+    "trend": {
+        "title": "Income vs expenses",
+        "subtitle": "Last 6 months",
+        "income": "Income",
+        "expense": "Expenses",
+        "net": "Net",
+        "month": "Month",
+        "showTable": "Show as table",
+        "ariaLabel": "Bar chart of monthly income and expenses for the last 6 months",
+        "empty": "No transactions in the last 6 months."
+    },
+    "categories": {
+        "title": "Spending by category",
+        "subtitle": "Largest first",
+        "other": "Other",
+        "uncategorised": "Uncategorised",
+        "empty": "No spending in this period."
+    },
+    "budget": {
+        "title": "Budget",
+        "plannedIncome": "Planned income {{amount}}",
+        "noBudget": "No budget set for this period",
+        "ofPlan": "{{percent}}% of the {{planned}} plan",
+        "over": "{{amount}} over the {{planned}} plan",
+        "unassigned": "{{amount}} of spending has no bucket.",
+        "buckets": {
+            "NEEDS": "Needs",
+            "WANTS": "Wants",
+            "SAVINGS": "Savings"
+        }
+    },
+    "habits": {
+        "title": "Habits",
+        "activeDays": "At least one habit done on {{active}} of {{days}} days",
+        "checkins": "{{done}} of {{expected}} check-ins",
+        "empty": "No active habits."
+    },
+    "goals": {
+        "title": "Goals",
+        "average": "Average progress",
+        "completedInPeriod_one": "{{count}} goal completed this period",
+        "completedInPeriod_other": "{{count}} goals completed this period",
+        "due": "Due {{date}}",
+        "noDeadline": "No deadline",
+        "empty": "No goals yet.",
+        "status": {
+            "NOT_STARTED": "Not started",
+            "IN_PROGRESS": "In progress",
+            "COMPLETED": "Completed",
+            "CANCELLED": "Cancelled"
+        }
+    },
+    "mood": {
+        "title": "Mood",
+        "entries_one": "{{count}} day logged",
+        "entries_other": "{{count}} days logged",
+        "days_one": "{{count}} day",
+        "days_other": "{{count}} days",
+        "empty": "No moods logged in this period."
+    },
+    "songs": {
+        "title": "Songs",
+        "total_one": "{{count}} song",
+        "total_other": "{{count}} songs",
+        "empty": "No songs yet.",
+        "status": {
+            "IDEA": "Idea",
+            "WRITING": "Writing",
+            "RECORDING": "Recording",
+            "FINISHED": "Finished"
+        }
+    },
+    "learning": {
+        "title": "Learning",
+        "sessions_one": "{{count}} session",
+        "sessions_other": "{{count}} sessions",
+        "general": "General",
+        "empty": "No learning logged in this period."
+    }
+}

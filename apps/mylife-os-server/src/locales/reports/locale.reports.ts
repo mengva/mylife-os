@@ -1,0 +1,16 @@
+import type { Locale } from '@/server/server/trpc/trpc.context';
+
+// Server-side report messages, en + lo.
+const messages = {
+  en: {
+    serverError: 'Something went wrong. Please try again.',
+  },
+  lo: {
+    serverError: 'ເກີດຂໍ້ຜິດພາດ. ກະລຸນາລອງໃໝ່.',
+  },
+} satisfies Record<Locale, Record<string, string>>;
+
+export type ReportsMessageKey = keyof typeof messages.en;
+
+export const getReportsMessage = (locale: Locale | undefined, key: ReportsMessageKey): string =>
+  messages[locale ?? 'en']?.[key] ?? messages.en[key];

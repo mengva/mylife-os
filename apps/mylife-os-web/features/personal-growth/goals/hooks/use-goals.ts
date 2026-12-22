@@ -1,46 +1,48 @@
 "use client"
 
-import { useCallback, useEffect, useState } from "react"
-import { goalsApi } from "../goals.api"
-import type { Goal, GoalInput } from "../goals.types"
+import { useT } from "next-i18next/client"
+import trpc from "@/lib/trpc/client"
+import { runWithToast } from "@/lib/finance/finance-toast"
+import { NS } from "../goals.constants"
+import type { GoalInput } from "../goals.types"
 
+/** All goals of the user; filtering and search happen on the page so the chip counts stay complete. */
 export function useGoals() {
-    const [goals, setGoals] = useState<Goal[]>([])
-    const [loading, setLoading] = useState(true)
-    const [error, setError] = useState(false)
+    const { t } = useT(NS)
+    const utils = trpc.useUtils()
+    const query = trpc.app.personalGrowth.goals.list.useQuery({})
 
-    const reload = useCallback(async () => {
-        setLoading(true)
-        setError(false)
-        try {
-            setGoals(await goalsApi.list())
-        } catch {
-            setError(true)
-        } finally {
-            setLoading(false)
-        }
-    }, [])
+    const refresh = async () => {
+        await Promise.all([utils.app.personalGrowth.goals.list.invalidate(), utils.app.personalGrowth.goals.get.invalidate()])
+    }
+    const createMutation = trpc.app.personalGrowth.goals.create.useMutation({ onSuccess: refresh })
+    const updateMutation = trpc.app.personalGrowth.goals.update.useMutation({ onSuccess: refresh })
+    const progressMutation = trpc.app.personalGrowth.goals.updateProgress.useMutation({ onSuccess: refresh })
+    const removeMutation = trpc.app.personalGrowth.goals.remove.useMutation({ onSuccess: refresh })
 
-    useEffect(() => {
-        reload()
-    }, [reload])
+    const fallback = t("error.save")
 
-    const create = async (input: GoalInput) => {
-        await goalsApi.create(input)
-        await reload()
+    return {
+        goals: query.data ?? [],
+        loading: query.isLoading,
+        error: query.isError,
+        create: async (input: GoalInput) => {
+            await runWithToast(createMutation.mutateAsync(input), fallback)
+        },
+        update: async (id: string, input: GoalInput) => {
+            await runWithToast(updateMutation.mutateAsync({ id, ...input }), fallback)
+        },
+        updateProgress: async (id: string, progress: number, note: string | null) => {
+            await runWithToast(progressMutation.mutateAsync({ id, progress, note }), fallback)
+        },
+        remove: async (id: string) => {
+            await runWithToast(removeMutation.mutateAsync({ id }), fallback)
+        },
     }
-    const update = async (id: string, input: GoalInput) => {
-        await goalsApi.update(id, input)
-        await reload()
-    }
-    const updateProgress = async (id: string, progress: number, note: string | null) => {
-        await goalsApi.updateProgress(id, progress, note)
-        await reload()
-    }
-    const remove = async (id: string) => {
-        await goalsApi.remove(id)
-        await reload()
-    }
+}
 
-    return { goals, loading, error, create, update, updateProgress, remove }
+/** One goal with its progress history (only fetched while the detail dialog is open). */
+export function useGoalDetail(id: string | null) {
+    const query = trpc.app.personalGrowth.goals.get.useQuery({ id: id ?? "" }, { enabled: id !== null })
+    return query.data
 }

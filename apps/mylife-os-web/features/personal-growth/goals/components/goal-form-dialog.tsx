@@ -9,6 +9,7 @@ import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui/components/select"
 import { Textarea } from "@workspace/ui/components/textarea"
+import { GOAL_PROGRESS_MAX, GOAL_PROGRESS_MIN, GOAL_PROGRESS_STEP } from "@/server/packages/schema/personal-growth"
 import { NS, STATUSES } from "../goals.constants"
 import { toDateInput } from "../goals.utils"
 import type { Goal, GoalInput, GoalStatus } from "../goals.types"
@@ -54,6 +55,8 @@ export function GoalFormDialog({ open, onOpenChange, goal, onSave }: Props) {
                 progress,
             })
             onOpenChange(false)
+        } catch {
+            // The error toast is already shown; keep the dialog open.
         } finally {
             setBusy(false)
         }
@@ -108,7 +111,16 @@ export function GoalFormDialog({ open, onOpenChange, goal, onSave }: Props) {
                         <Label htmlFor="g-progress">
                             {t("form.progress")}: <b>{progress}%</b>
                         </Label>
-                        {/* <Slider id="g-progress" min={0} max={100} step={5} value={[progress]} onValueChange={([n]) => setProgress(n)} /> */}
+                        <input
+                            id="g-progress"
+                            type="range"
+                            min={GOAL_PROGRESS_MIN}
+                            max={GOAL_PROGRESS_MAX}
+                            step={GOAL_PROGRESS_STEP}
+                            value={progress}
+                            onChange={(e) => setProgress(Number(e.target.value))}
+                            className="h-7 w-full cursor-pointer accent-primary"
+                        />
                     </div>
 
                     <DialogFooter className="gap-2">

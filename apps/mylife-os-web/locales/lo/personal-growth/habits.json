@@ -1,0 +1,60 @@
+{
+    "title": "ນິໄສ",
+    "subtitle": "ໝາຍທຸກມື້ ແລະ ສ້າງຄວາມຕໍ່ເນື່ອງໃຫ້ຍາວ.",
+    "newHabit": "ນິໄສໃໝ່",
+    "empty": "ຍັງບໍ່ມີນິໄສ. ສ້າງນິໄສທຳອິດຂອງທ່ານ.",
+    "save": "ບັນທຶກ",
+    "cancel": "ຍົກເລີກ",
+    "delete": "ລຶບນິໄສ",
+    "confirmDelete": "ລຶບນິໄສນີ້ ແລະ ການໝາຍທັງໝົດບໍ?",
+    "retry": "ລອງໃໝ່",
+    "pause": "ພັກ",
+    "resume": "ສືບຕໍ່",
+    "paused": "ພັກຢູ່",
+    "weekLabel": "{{name}}: 7 ມື້ຜ່ານມາ",
+    "thisWeek": "{{done}}/{{target}} ອາທິດນີ້",
+    "streakDays_one": "{{count}} ມື້ຕິດຕໍ່ກັນ",
+    "streakDays_other": "{{count}} ມື້ຕິດຕໍ່ກັນ",
+    "streakWeeks_one": "{{count}} ອາທິດຕິດຕໍ່ກັນ",
+    "streakWeeks_other": "{{count}} ອາທິດຕິດຕໍ່ກັນ",
+    "rate28": "{{value}}% · 28 ມື້",
+    "frequency": {
+        "DAILY": "ທຸກມື້",
+        "WEEKLY": "ທຸກອາທິດ",
+        "CUSTOM": "ກຳນົດເອງ"
+    },
+    "stats": {
+        "active": "ນິໄສທີ່ໃຊ້ງານ",
+        "today": "ເຮັດແລ້ວມື້ນີ້",
+        "bestStreak": "ຕໍ່ເນື່ອງສູງສຸດ",
+        "rate": "ອັດຕາ 28 ມື້"
+    },
+    "heatmap": {
+        "title": "12 ອາທິດຜ່ານມາ",
+        "subtitle": "ສັດສ່ວນນິໄສທີ່ເຮັດໃນແຕ່ລະມື້",
+        "cell": "ເຮັດ {{done}} ຈາກ {{total}} ນິໄສ",
+        "less": "ໜ້ອຍ",
+        "more": "ຫຼາຍ"
+    },
+    "form": {
+        "name": "ຊື່ນິໄສ",
+        "frequency": "ຄວາມຖີ່",
+        "target": "ຈຳນວນຄັ້ງຕໍ່ອາທິດ",
+        "icon": "ໄອຄອນ"
+    },
+    "icons": {
+        "footprints": "ແລ່ນ / ຍ່າງ",
+        "pen-tool": "ຂຽນ",
+        "book-open": "ອ່ານ",
+        "dumbbell": "ອອກກຳລັງກາຍ",
+        "languages": "ພາສາ",
+        "droplets": "ດື່ມນ້ຳ",
+        "music": "ດົນຕີ",
+        "moon": "ນອນ",
+        "repeat": "ອື່ນໆ"
+    },
+    "error": {
+        "load": "ໂຫຼດນິໄສບໍ່ສຳເລັດ.",
+        "save": "ບັນທຶກບໍ່ສຳເລັດ. ກະລຸນາລອງໃໝ່."
+    }
+}

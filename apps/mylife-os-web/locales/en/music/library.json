@@ -1,0 +1,49 @@
+{
+  "title": "Music library",
+  "subtitle": "Every demo, recording and master across all your songs.",
+  "upload": "Upload audio",
+  "search": "Search title or song…",
+  "empty": "Your library is empty. Upload your first demo or recording to start listening.",
+  "noMatch": "No audio matches your search or filter.",
+  "sort": {
+    "label": "Sort",
+    "newest": "Newest first",
+    "title": "Title A–Z",
+    "longest": "Longest first"
+  },
+  "stats": {
+    "audios": "Audio files",
+    "songs": "Songs with audio",
+    "time": "Total time",
+    "timeValue": "{{hours}}h {{minutes}}m",
+    "plays": "Plays"
+  },
+  "player": {
+    "label": "Audio player",
+    "nowPlaying": "Now playing",
+    "nothing": "Pick a track to start",
+    "seek": "Playback position",
+    "play": "Play",
+    "pause": "Pause",
+    "previous": "Previous track",
+    "next": "Next track",
+    "error": "This audio file could not be played."
+  },
+  "tracks": {
+    "title": "Audio files",
+    "play": "Play",
+    "cover": "Cover",
+    "track": "Track",
+    "type": "Type",
+    "length": "Length",
+    "size": "Size",
+    "primary": "Primary audio",
+    "playTrack": "Play {{title}}",
+    "pauseTrack": "Pause {{title}}"
+  },
+  "history": {
+    "title": "Listening history",
+    "empty": "Nothing played yet. Songs you listen to will show up here.",
+    "completed": "{{percent}}% completed"
+  }
+}
