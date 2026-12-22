@@ -1,13 +1,15 @@
-import { GoalStatus } from "./goals.types"
+import { GOAL_STATUSES } from "@/server/packages/schema/personal-growth"
+import type { GoalStatus } from "./goals.types"
 
 // Namespace for this page's translations (same pattern as the sidebar namespace)
 export const NS = "personal-growth/goals"
 
-export const STATUSES: GoalStatus[] = ["NOT_STARTED", "IN_PROGRESS", "COMPLETED", "CANCELLED"]
+export const STATUSES: readonly GoalStatus[] = GOAL_STATUSES
 
+// Theme tokens only, so badges follow the active palette and light/dark mode.
 export const STATUS_STYLE: Record<GoalStatus, string> = {
-    NOT_STARTED: "border bg-muted text-muted-foreground",
-    IN_PROGRESS: "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300",
+    NOT_STARTED: "border border-border bg-muted text-muted-foreground",
+    IN_PROGRESS: "bg-wants/20 text-foreground",
     COMPLETED: "bg-primary/10 text-primary",
     CANCELLED: "bg-destructive/10 text-destructive",
 }

@@ -1,0 +1,116 @@
+"use client"
+
+import { useState } from "react"
+import { CheckCircle2, Flame, Gauge, Plus, Repeat } from "lucide-react"
+import { useT } from "next-i18next/client"
+import { Button } from "@workspace/ui/components/button"
+import { Loading } from "@/components/common/loading"
+import { FinanceEmptyState } from "@/components/finance/finance-empty-state"
+import { FinancePageHeader } from "@/components/finance/finance-page-header"
+import { FinanceStatCard } from "@/components/finance/finance-stat-card"
+import { useAppLocale } from "@/lib/i18n/use-app-locale"
+import { useHabits } from "../hooks/use-habits"
+import { NS } from "../habits.constants"
+import { weekdayShort } from "../habits.utils"
+import { HabitFormDialog } from "./habit-form-dialog"
+import { HabitHeatmap } from "./habit-heatmap"
+import { HabitRow } from "./habit-row"
+
+export default function HabitsPage() {
+  const { t } = useT(NS)
+  const locale = useAppLocale()
+  const { today, overview, isLoading, isError, refetch, pendingToggle, create, setActive, remove, toggle } = useHabits()
+  const [formOpen, setFormOpen] = useState(false)
+
+  const confirmDelete = async (id: string) => {
+    if (!window.confirm(t("confirmDelete"))) return
+    try {
+      await remove(id)
+    } catch {
+      // The error toast is already shown.
+    }
+  }
+
+  const changeActive = async (id: string, isActive: boolean) => {
+    try {
+      await setActive(id, isActive)
+    } catch {
+      // The error toast is already shown.
+    }
+  }
+
+  return (
+    <div className="space-y-5 p-4 md:p-6">
+      <FinancePageHeader
+        title={t("title")}
+        subtitle={t("subtitle")}
+        actions={
+          <Button onClick={() => setFormOpen(true)}>
+            <Plus className="size-4" />
+            {t("newHabit")}
+          </Button>
+        }
+      />
+
+      {isLoading ? (
+        <Loading />
+      ) : isError || !overview ? (
+        <FinanceEmptyState
+          icon={Repeat}
+          title={t("error.load")}
+          action={<Button variant="outline" onClick={() => void refetch()}>{t("retry")}</Button>}
+        />
+      ) : (
+        <>
+          <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 xl:grid-cols-4">
+            <FinanceStatCard icon={Repeat} label={t("stats.active")} value={String(overview.stats.activeHabits)} />
+            <FinanceStatCard
+              icon={CheckCircle2}
+              tone="needs"
+              label={t("stats.today")}
+              value={`${overview.stats.doneToday} / ${overview.stats.activeHabits}`}
+            />
+            <FinanceStatCard icon={Flame} tone="wants" label={t("stats.bestStreak")} value={String(overview.stats.bestStreak)} />
+            <FinanceStatCard icon={Gauge} tone="savings" label={t("stats.rate")} value={`${overview.stats.averageRate}%`} />
+          </div>
+
+          <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
+            <section className="min-w-0 rounded-2xl bg-card p-4 text-card-foreground">
+              {overview.habits.length === 0 ? (
+                <p className="py-10 text-center text-muted-foreground">{t("empty")}</p>
+              ) : (
+                <>
+                  {/* Day headings above the tick boxes */}
+                  <div className="mb-1 hidden justify-end gap-1.5 pr-[76px] text-xs font-semibold text-muted-foreground sm:flex" aria-hidden>
+                    {overview.weekDates.map((date) => (
+                      <span key={date} className={date === today ? "w-8.5 text-center text-primary" : "w-8.5 text-center"}>
+                        {weekdayShort(date, locale)}
+                      </span>
+                    ))}
+                  </div>
+                  <div className="space-y-1">
+                    {overview.habits.map((habit) => (
+                      <HabitRow
+                        key={habit.id}
+                        habit={habit}
+                        weekDates={overview.weekDates}
+                        pending={pendingToggle}
+                        onToggle={(date, done) => toggle(habit.id, date, done)}
+                        onSetActive={(isActive) => void changeActive(habit.id, isActive)}
+                        onDelete={() => void confirmDelete(habit.id)}
+                      />
+                    ))}
+                  </div>
+                </>
+              )}
+            </section>
+            <HabitHeatmap days={overview.heatmap} />
+          </div>
+        </>
+      )}
+
+      {/* Remounted on every open so the form starts empty */}
+      <HabitFormDialog key={formOpen ? "open" : "closed"} open={formOpen} today={today} onOpenChange={setFormOpen} onSave={create} />
+    </div>
+  )
+}

@@ -7,6 +7,7 @@ import { Button } from "@workspace/ui/components/button"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@workspace/ui/components/dialog"
 import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
+import { GOAL_PROGRESS_MAX, GOAL_PROGRESS_MIN, GOAL_PROGRESS_STEP } from "@/server/packages/schema/personal-growth"
 import { NS } from "../goals.constants"
 import { dateLocale, formatDate } from "../goals.utils"
 import type { Goal } from "../goals.types"
@@ -39,6 +40,8 @@ export function GoalDetailDialog({ goal, onClose, onUpdateProgress, onEdit, onDe
         setBusy(true)
         try {
             await onUpdateProgress(value, note.trim() || null)
+        } catch {
+            // The error toast is already shown; keep the dialog open.
         } finally {
             setBusy(false)
         }
@@ -49,6 +52,8 @@ export function GoalDetailDialog({ goal, onClose, onUpdateProgress, onEdit, onDe
         setBusy(true)
         try {
             await onDelete()
+        } catch {
+            // The error toast is already shown; keep the dialog open.
         } finally {
             setBusy(false)
         }
@@ -92,7 +97,16 @@ export function GoalDetailDialog({ goal, onClose, onUpdateProgress, onEdit, onDe
                                 <Label htmlFor="g-range">
                                     {t("detail.updateProgress")}: <b>{value}%</b>
                                 </Label>
-                                {/* <Slider id="g-range" min={0} max={100} step={5} value={[value]} onValueChange={([n]) => setValue(n)} /> */}
+                                <input
+                                    id="g-range"
+                                    type="range"
+                                    min={GOAL_PROGRESS_MIN}
+                                    max={GOAL_PROGRESS_MAX}
+                                    step={GOAL_PROGRESS_STEP}
+                                    value={value}
+                                    onChange={(e) => setValue(Number(e.target.value))}
+                                    className="h-7 w-full cursor-pointer accent-primary"
+                                />
                                 <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("detail.notePlaceholder")} />
                             </div>
 

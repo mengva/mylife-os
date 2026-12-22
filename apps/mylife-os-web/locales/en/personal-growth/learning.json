@@ -1,0 +1,46 @@
+{
+    "title": "Learning",
+    "subtitle": "Log what you study, how long, and where it came from.",
+    "newRecord": "Log learning",
+    "searchPlaceholder": "Search title, topic, notes…",
+    "all": "All",
+    "general": "General",
+    "empty": "No learning records",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "confirmDelete": "Delete this learning record?",
+    "openResource": "Open resource",
+    "retry": "Try again",
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "stats": {
+        "hours": "Total time",
+        "sessions": "Sessions",
+        "topics": "Topics",
+        "average": "Avg. session"
+    },
+    "weekly": {
+        "title": "Minutes per week",
+        "week": "Week",
+        "minutes": "Minutes",
+        "empty": "Nothing logged in the last 8 weeks."
+    },
+    "topics": {
+        "title": "Time by topic",
+        "empty": "No topics yet."
+    },
+    "form": {
+        "title": "What did you learn?",
+        "topic": "Topic",
+        "topicHint": "Leave empty for General.",
+        "minutes": "Duration (minutes)",
+        "date": "Date",
+        "url": "Resource link (optional)",
+        "notes": "Notes"
+    },
+    "error": {
+        "load": "Could not load learning records.",
+        "save": "Could not save. Please try again."
+    }
+}

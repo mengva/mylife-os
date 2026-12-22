@@ -1,0 +1,34 @@
+{
+  "title": "Upload audio",
+  "subtitle": "Add demos, recordings and masters to your songs.",
+  "settings": {
+    "title": "Upload settings",
+    "song": "Song",
+    "version": "Version",
+    "noVersion": "No specific version",
+    "kind": "Audio type",
+    "titleLabel": "Title (optional)",
+    "titlePlaceholder": "Leave empty to use the file name",
+    "primary": "Set as primary audio for this song"
+  },
+  "drop": {
+    "title": "Drag audio files here",
+    "hint": "or click to browse · MP3, WAV, M4A, FLAC · up to {{max}} MB each"
+  },
+  "queue": {
+    "title": "Upload queue",
+    "empty": "No files selected yet",
+    "start": "Upload all",
+    "clear": "Clear finished",
+    "waiting": "Waiting",
+    "uploading": "Uploading…",
+    "done": "Uploaded",
+    "tooLarge": "Too large (max {{max}} MB)",
+    "notAudio": "Not an audio file",
+    "remove": "Remove {{name}}"
+  },
+  "recent": "Recent uploads",
+  "toast": {
+    "done": "Upload complete"
+  }
+}

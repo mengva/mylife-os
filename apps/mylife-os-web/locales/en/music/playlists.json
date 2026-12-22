@@ -1,0 +1,27 @@
+{
+  "title": "Playlists",
+  "subtitle": "Group your audio into sets for running, dancing or late-night listening.",
+  "new": "New playlist",
+  "namePlaceholder": "Playlist name…",
+  "create": "Create",
+  "mine": "Your playlists",
+  "trackCount_one": "{{count}} track",
+  "trackCount_other": "{{count}} tracks",
+  "totalTime": "{{time}} total",
+  "noDescription": "No description yet",
+  "pick": "Select a playlist",
+  "empty": "This playlist is empty",
+  "delete": "Delete playlist",
+  "remove": "Remove from playlist",
+  "moveUp": "Move up",
+  "moveDown": "Move down",
+  "addPlaceholder": "Add audio…",
+  "add": "Add",
+  "toast": {
+    "created": "Playlist created",
+    "deleted": "Playlist deleted",
+    "duplicate": "A playlist with this name already exists",
+    "added": "Added to playlist",
+    "alreadyIn": "Already in this playlist"
+  }
+}

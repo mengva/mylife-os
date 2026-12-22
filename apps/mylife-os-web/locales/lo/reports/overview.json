@@ -1,0 +1,108 @@
+{
+    "title": "ລາຍງານ",
+    "subtitle": "ພາບລວມການເງິນ, ນິໄສ ແລະ ໂປຣເຈັກຂອງທ່ານ",
+    "rangeLabel": "{{start}} – {{end}}",
+    "exportPdf": "ສົ່ງອອກ PDF",
+    "generatedAt": "ສ້າງເມື່ອ {{date}}",
+    "retry": "ລອງໃໝ່",
+    "period": {
+        "label": "ໄລຍະເວລາລາຍງານ",
+        "month": "ເດືອນນີ້",
+        "sixMonths": "6 ເດືອນຜ່ານມາ"
+    },
+    "error": {
+        "load": "ບໍ່ສາມາດໂຫຼດລາຍງານໄດ້."
+    },
+    "cards": {
+        "income": "ລາຍຮັບ",
+        "expense": "ລາຍຈ່າຍ",
+        "net": "ເງິນເຫຼືອສຸດທິ",
+        "journalStreak": "ບັນທຶກຕໍ່ເນື່ອງ",
+        "vsPrevious": "{{value}} ທຽບກັບໄລຍະກ່ອນ",
+        "noPrevious": "ບໍ່ມີຂໍ້ມູນກ່ອນໜ້າໃຫ້ທຽບ",
+        "savingsRate": "ເກັບໄດ້ {{value}}% ຂອງລາຍຮັບ",
+        "days_one": "{{count}} ມື້",
+        "days_other": "{{count}} ມື້",
+        "journalEntries_one": "{{count}} ບັນທຶກໃນໄລຍະນີ້",
+        "journalEntries_other": "{{count}} ບັນທຶກໃນໄລຍະນີ້"
+    },
+    "trend": {
+        "title": "ລາຍຮັບ ທຽບ ລາຍຈ່າຍ",
+        "subtitle": "6 ເດືອນຜ່ານມາ",
+        "income": "ລາຍຮັບ",
+        "expense": "ລາຍຈ່າຍ",
+        "net": "ສຸດທິ",
+        "month": "ເດືອນ",
+        "showTable": "ສະແດງເປັນຕາຕະລາງ",
+        "ariaLabel": "ກຣາຟແທ່ງລາຍຮັບ ແລະ ລາຍຈ່າຍລາຍເດືອນ 6 ເດືອນຜ່ານມາ",
+        "empty": "ບໍ່ມີທຸລະກຳໃນ 6 ເດືອນຜ່ານມາ."
+    },
+    "categories": {
+        "title": "ລາຍຈ່າຍຕາມໝວດໝູ່",
+        "subtitle": "ຫຼາຍທີ່ສຸດກ່ອນ",
+        "other": "ອື່ນໆ",
+        "uncategorised": "ບໍ່ມີໝວດໝູ່",
+        "empty": "ບໍ່ມີລາຍຈ່າຍໃນໄລຍະນີ້."
+    },
+    "budget": {
+        "title": "ງົບປະມານ",
+        "plannedIncome": "ລາຍຮັບທີ່ວາງແຜນ {{amount}}",
+        "noBudget": "ຍັງບໍ່ໄດ້ຕັ້ງງົບປະມານສຳລັບໄລຍະນີ້",
+        "ofPlan": "{{percent}}% ຂອງແຜນ {{planned}}",
+        "over": "ເກີນແຜນ {{planned}} ຢູ່ {{amount}}",
+        "unassigned": "ລາຍຈ່າຍ {{amount}} ບໍ່ໄດ້ຈັດເຂົ້າກຸ່ມ.",
+        "buckets": {
+            "NEEDS": "ຈຳເປັນ",
+            "WANTS": "ຢາກໄດ້",
+            "SAVINGS": "ເງິນເກັບ"
+        }
+    },
+    "habits": {
+        "title": "ນິໄສ",
+        "activeDays": "ເຮັດຢ່າງໜ້ອຍໜຶ່ງນິໄສ {{active}} ຈາກ {{days}} ມື້",
+        "checkins": "{{done}} ຈາກ {{expected}} ຄັ້ງ",
+        "empty": "ບໍ່ມີນິໄສທີ່ໃຊ້ງານ."
+    },
+    "goals": {
+        "title": "ເປົ້າໝາຍ",
+        "average": "ຄວາມຄືບໜ້າສະເລ່ຍ",
+        "completedInPeriod_one": "ສຳເລັດ {{count}} ເປົ້າໝາຍໃນໄລຍະນີ້",
+        "completedInPeriod_other": "ສຳເລັດ {{count}} ເປົ້າໝາຍໃນໄລຍະນີ້",
+        "due": "ກຳນົດ {{date}}",
+        "noDeadline": "ບໍ່ມີກຳນົດ",
+        "empty": "ຍັງບໍ່ມີເປົ້າໝາຍ.",
+        "status": {
+            "NOT_STARTED": "ຍັງບໍ່ເລີ່ມ",
+            "IN_PROGRESS": "ກຳລັງເຮັດ",
+            "COMPLETED": "ສຳເລັດ",
+            "CANCELLED": "ຍົກເລີກ"
+        }
+    },
+    "mood": {
+        "title": "ອາລົມ",
+        "entries_one": "ບັນທຶກ {{count}} ມື້",
+        "entries_other": "ບັນທຶກ {{count}} ມື້",
+        "days_one": "{{count}} ມື້",
+        "days_other": "{{count}} ມື້",
+        "empty": "ບໍ່ມີການບັນທຶກອາລົມໃນໄລຍະນີ້."
+    },
+    "songs": {
+        "title": "ເພງ",
+        "total_one": "{{count}} ເພງ",
+        "total_other": "{{count}} ເພງ",
+        "empty": "ຍັງບໍ່ມີເພງ.",
+        "status": {
+            "IDEA": "ໄອເດຍ",
+            "WRITING": "ກຳລັງແຕ່ງ",
+            "RECORDING": "ກຳລັງອັດ",
+            "FINISHED": "ສຳເລັດ"
+        }
+    },
+    "learning": {
+        "title": "ການຮຽນຮູ້",
+        "sessions_one": "{{count}} ຄັ້ງ",
+        "sessions_other": "{{count}} ຄັ້ງ",
+        "general": "ທົ່ວໄປ",
+        "empty": "ບໍ່ມີການບັນທຶກການຮຽນໃນໄລຍະນີ້."
+    }
+}

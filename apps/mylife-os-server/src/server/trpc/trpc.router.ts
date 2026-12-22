@@ -6,6 +6,11 @@ import { tRPCFinanceDebtsRouter } from "@/server/modules/finance/debts/trpc/debt
 import { tRPCFinanceOverviewRouter } from "@/server/modules/finance/overview/trpc/overview.router";
 import { tRPCFinanceSavingsRouter } from "@/server/modules/finance/savings/trpc/savings.router";
 import { tRPCFinanceTransactionsRouter } from "@/server/modules/finance/transactions/trpc/transactions.router";
+import { tRPCMusicLibraryRouter } from "@/server/modules/music/library/trpc/library.router";
+import { tRPCGoalsRouter } from "@/server/modules/personal-growth/goals/trpc/goals.router";
+import { tRPCHabitsRouter } from "@/server/modules/personal-growth/habits/trpc/habits.router";
+import { tRPCLearningRouter } from "@/server/modules/personal-growth/learning/trpc/learning.router";
+import { tRPCReportsRouter } from "@/server/modules/reports/trpc/reports.router";
 import { router } from "./trpc.procedures";
 
 export const appRouter = router({
@@ -26,12 +31,15 @@ export const appRouter = router({
       savings: tRPCFinanceSavingsRouter,
       transactions: tRPCFinanceTransactionsRouter,
     }),
-    personalGrowth: router({
-      goals: router({}),
-      habits: router({}),
-      leaning: router({}),
+    music: router({
+      library: tRPCMusicLibraryRouter,
     }),
-    reports: router({}),
+    personalGrowth: router({
+      goals: tRPCGoalsRouter,
+      habits: tRPCHabitsRouter,
+      learning: tRPCLearningRouter,
+    }),
+    reports: tRPCReportsRouter,
     settings: router({
       activityHistory: router({}),
       backup: router({}),

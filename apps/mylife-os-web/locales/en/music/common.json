@@ -1,0 +1,20 @@
+{
+  "all": "All",
+  "kinds": {
+    "DEMO": "Demo",
+    "RECORDING": "Recording",
+    "MASTER": "Master",
+    "INSTRUMENTAL": "Instrumental"
+  },
+  "sources": {
+    "LIBRARY": "Library",
+    "PLAYLIST": "Playlist",
+    "JOURNAL": "Journal"
+  },
+  "loadError": "Could not load your music. Check your connection and try again.",
+  "retry": "Try again",
+  "pageOf": "Page {{page}} of {{pages}}",
+  "previousPage": "Previous page",
+  "nextPage": "Next page",
+  "demoNotice": "Preview with demo data. Changes on this page are not saved yet."
+}

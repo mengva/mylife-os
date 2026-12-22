@@ -7,6 +7,8 @@ import enLoginOtp from "@/locales/en/auth/login-otp.json"
 import enActivities from "@/locales/en/daily-life/activities.json"
 import enJournal from "@/locales/en/daily-life/journal.json"
 import enGoals from "@/locales/en/personal-growth/goals.json"
+import enHabits from "@/locales/en/personal-growth/habits.json"
+import enLearning from "@/locales/en/personal-growth/learning.json"
 import enFinanceCommon from "@/locales/en/finance/common.json"
 import enFinanceAccounts from "@/locales/en/finance/accounts.json"
 import enFinanceCategories from "@/locales/en/finance/categories.json"
@@ -15,6 +17,12 @@ import enFinanceBudgets from "@/locales/en/finance/budgets.json"
 import enFinanceSavings from "@/locales/en/finance/savings.json"
 import enFinanceDebts from "@/locales/en/finance/debts.json"
 import enFinanceOverview from "@/locales/en/finance/overview.json"
+import enMusicCommon from "@/locales/en/music/common.json"
+import enMusicLibrary from "@/locales/en/music/library.json"
+import enMusicPlaylists from "@/locales/en/music/playlists.json"
+import enMusicVersions from "@/locales/en/music/versions.json"
+import enMusicUpload from "@/locales/en/music/upload.json"
+import enReportsOverview from "@/locales/en/reports/overview.json"
 import loTranslation from "@/locales/lo/translation.json"
 import loSidebar from "@/locales/lo/layout/sidebar.json"
 import loTopbar from "@/locales/lo/layout/topbar.json"
@@ -23,6 +31,8 @@ import loLoginOtp from "@/locales/lo/auth/login-otp.json"
 import loActivities from "@/locales/lo/daily-life/activities.json"
 import loJournal from "@/locales/lo/daily-life/journal.json"
 import loGoals from "@/locales/lo/personal-growth/goals.json"
+import loHabits from "@/locales/lo/personal-growth/habits.json"
+import loLearning from "@/locales/lo/personal-growth/learning.json"
 import loFinanceCommon from "@/locales/lo/finance/common.json"
 import loFinanceAccounts from "@/locales/lo/finance/accounts.json"
 import loFinanceCategories from "@/locales/lo/finance/categories.json"
@@ -31,6 +41,12 @@ import loFinanceBudgets from "@/locales/lo/finance/budgets.json"
 import loFinanceSavings from "@/locales/lo/finance/savings.json"
 import loFinanceDebts from "@/locales/lo/finance/debts.json"
 import loFinanceOverview from "@/locales/lo/finance/overview.json"
+import loMusicCommon from "@/locales/lo/music/common.json"
+import loMusicLibrary from "@/locales/lo/music/library.json"
+import loMusicPlaylists from "@/locales/lo/music/playlists.json"
+import loMusicVersions from "@/locales/lo/music/versions.json"
+import loMusicUpload from "@/locales/lo/music/upload.json"
+import loReportsOverview from "@/locales/lo/reports/overview.json"
 
 export const i18nResources = {
   en: {
@@ -42,6 +58,8 @@ export const i18nResources = {
     "daily-life/activities": enActivities,
     "daily-life/journal": enJournal,
     "personal-growth/goals": enGoals,
+    "personal-growth/habits": enHabits,
+    "personal-growth/learning": enLearning,
     "finance/common": enFinanceCommon,
     "finance/accounts": enFinanceAccounts,
     "finance/categories": enFinanceCategories,
@@ -50,6 +68,12 @@ export const i18nResources = {
     "finance/savings": enFinanceSavings,
     "finance/debts": enFinanceDebts,
     "finance/overview": enFinanceOverview,
+    "music/common": enMusicCommon,
+    "music/library": enMusicLibrary,
+    "music/playlists": enMusicPlaylists,
+    "music/versions": enMusicVersions,
+    "music/upload": enMusicUpload,
+    "reports/overview": enReportsOverview,
   },
   lo: {
     translation: loTranslation,
@@ -60,6 +84,8 @@ export const i18nResources = {
     "daily-life/activities": loActivities,
     "daily-life/journal": loJournal,
     "personal-growth/goals": loGoals,
+    "personal-growth/habits": loHabits,
+    "personal-growth/learning": loLearning,
     "finance/common": loFinanceCommon,
     "finance/accounts": loFinanceAccounts,
     "finance/categories": loFinanceCategories,
@@ -68,5 +94,11 @@ export const i18nResources = {
     "finance/savings": loFinanceSavings,
     "finance/debts": loFinanceDebts,
     "finance/overview": loFinanceOverview,
+    "music/common": loMusicCommon,
+    "music/library": loMusicLibrary,
+    "music/playlists": loMusicPlaylists,
+    "music/versions": loMusicVersions,
+    "music/upload": loMusicUpload,
+    "reports/overview": loReportsOverview,
   },
 }
