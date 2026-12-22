@@ -1,11 +1,5 @@
-import React from 'react'
+import { ResetPasswordPage } from "@/features/auth/reset-password"
 
-function ResetPassword() {
-    return (
-        <div>
-
-        </div>
-    )
+export default function Page() {
+  return <ResetPasswordPage />
 }
-
-export default ResetPassword

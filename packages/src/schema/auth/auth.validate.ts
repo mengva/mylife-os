@@ -1,6 +1,9 @@
 import { z } from "zod";
 import { zodValidationDeviceId } from "../common/common.variables";
+import type { Locale } from "../../locale/common/common.locale.type";
+import { getValidationMessage } from "../../locale/auth/auth.locale.validate";
 import {
+    getCommonValidation,
     zodValidationConfirmPassword,
     zodValidationClientNonce,
     zodValidationClientTimestamp,
@@ -96,6 +99,35 @@ export const zodValidationServerResetPassword = z.object({
     code: zodValidationOTPCode,
     password: zodValidationPassword,
 });
+
+// ---------------------------------------------------------------------------
+// Locale-aware schemas for the email-code sign-in and reset-password forms.
+// Same rules as the English exports above; only the messages are translated.
+// ---------------------------------------------------------------------------
+
+export const getAuthOtpValidation = (locale?: Locale) => {
+    const {
+        zodValidationEmail: email,
+        zodValidationOTPCode: code,
+        zodValidationPassword: password,
+        zodValidationConfirmPassword: confirmPassword,
+    } = getCommonValidation(locale);
+
+    return {
+        zodValidationSendOTPToEmail: z.object({ email }),
+        zodValidationOTPCodeForm: z.object({ code }),
+        zodValidationClientResetPassword: z
+            .object({ code, password, confirmPassword })
+            .refine((data) => data.password === data.confirmPassword, {
+                message: getValidationMessage(locale, "confirmMismatch"),
+                path: ["confirmPassword"],
+            }),
+    };
+};
+
+export type ZodValidationOTPCodeForm = z.infer<
+    ReturnType<typeof getAuthOtpValidation>["zodValidationOTPCodeForm"]
+>;
 
 export type ZodValidationSignIn = z.infer<typeof zodValidationSignIn>;
 export type ZodValidationVerifyOtpInput = z.infer<typeof zodValidationVerifyOtp>;

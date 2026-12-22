@@ -2,7 +2,6 @@ import type { Server } from 'node:http';
 import { serve } from '@hono/node-server';
 // config.env must be imported first: it loads dotenv before anything else reads process.env.
 import { env } from '../config/config.env';
-import { connectPostgreSqlDB, prisma } from '../config/config.db';
 import { SecureEnv } from '../config/config.secureEnv';
 
 const PORT = Number(env('PORT')) || 8001;
@@ -14,9 +13,24 @@ async function startServer() {
 
   // Imported after validation so a missing variable produces the full report above
   // instead of a single "Environment variable X is not set" thrown during module load.
-  const { default: app, injectWebSocket } = await import('./app');
+  // config.db reads DATABASE_URL at module load, so it must be imported here too.
+  const { connectPostgreSqlDB, prisma } = await import('../config/config.db');
+  const { redis } = await import('../lib/redis');
+  const { default: app, injectWebSocket, appLifecycle } = await import('./app');
+  const { closeAllSockets } = await import('../utils/util.wsRegistry');
 
   await connectPostgreSqlDB();
+
+  // Redis holds OTP challenges, WebSocket tickets and the auth rate limit: without it
+  // sign-in cannot work, so fail at startup instead of on the first login.
+  try {
+    await redis.ping();
+    console.log('✅ Redis connected successfully');
+  } catch (error) {
+    console.error('❌ Redis connection failed:', error);
+    await prisma.$disconnect().catch(() => { });
+    process.exit(1);
+  }
 
   const server = serve(
     {
@@ -49,6 +63,16 @@ async function startServer() {
 
     console.log(`\n${signal} received. Shutting down gracefully...`);
 
+    // /health and /ready answer 503 from now on, so the load balancer stops routing here.
+    appLifecycle.shuttingDown = true;
+
+    // The HTTP server does not track upgraded sockets: close them with 1001 (Going Away)
+    // so clients reconnect to another instance instead of waiting for the forced exit.
+    const closedSockets = closeAllSockets();
+    if (closedSockets > 0) {
+      console.log(`Closed ${closedSockets} WebSocket connection(s).`);
+    }
+
     const httpServer = server as unknown as Server;
 
     httpServer.close(async () => {
@@ -67,8 +91,7 @@ async function startServer() {
     httpServer.closeIdleConnections?.();
     setTimeout(() => httpServer.closeAllConnections?.(), 5_000).unref();
 
-    // Last resort. Open WebSocket connections are not tracked by the HTTP server,
-    // so this is what ends them.
+    // Last resort, if a connection or the Prisma disconnect hangs.
     setTimeout(() => {
       console.error('Forced shutdown after timeout.');
       process.exit(1);
@@ -78,9 +101,12 @@ async function startServer() {
   process.on('SIGINT', () => shutdown('SIGINT'));   // Ctrl + C
   process.on('SIGTERM', () => shutdown('SIGTERM')); // Docker / PM2 stop
 
-  // NEW: without these, a stray rejected promise is silent (or kills the process with no log).
+  // A rejected promise nobody handled means some operation failed halfway; state is
+  // unknown, as after an uncaught exception. Log it, shut down cleanly and exit with 1 so
+  // the platform restarts a fresh process (Node's own default is to crash immediately).
   process.on('unhandledRejection', (reason) => {
     console.error('Unhandled promise rejection:', reason);
+    shutdown('unhandledRejection', 1);
   });
 
   process.on('uncaughtException', (error) => {

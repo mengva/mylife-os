@@ -5,6 +5,7 @@ import { BcryptHelper } from "@/server/utils/util.bcrypt";
 import {
     AUTH_TOKEN_NAME,
     OTP_CHALLENGE_TOKEN_NAME,
+    RESET_TOKEN_NAME,
     SIGNIN_OTP_TOKEN_NAME,
 } from "@/server/utils/util.variable";
 import {
@@ -14,7 +15,7 @@ import {
 import { SessionHelper, SESSION_TTL_SECONDS } from "@/server/utils/util.session";
 import { DeviceCryptoHelper, PUBLIC_KEY_ALGORITHM } from "@/server/utils/util.deviceCrypto";
 import { HandlerSuccess } from "@/server/utils/util.handleSuccess";
-import { EmailHelper, MailOptionsDto } from "@/server/utils/util.email";
+import { EmailHelper } from "@/server/utils/util.email";
 import { OtpHelper } from "@/server/utils/util.otp";
 import {
     getAuthErrorMessage,
@@ -23,6 +24,8 @@ import {
 import { tRPCAuthRepository as repo } from "./auth.repository";
 import {
     AUTH_CONSTANTS as C,
+    type PasswordResetOtpRecord,
+    type PasswordResetSession,
     type SignInOtpRecord,
     type SignInOtpSession,
     type SignInResponseDto,
@@ -30,14 +33,16 @@ import {
 import {
     ZodValidationRevokeDeviceInput,
     ZodValidationSendOTPToEmail,
+    ZodValidationServerResetPassword,
     ZodValidationSignIn,
     ZodValidationSignInOTP,
     ZodValidationVerifyOtpInput,
 } from "@/server/packages/schema/auth";
 import { AuthContext } from "@/server/modules/auth/core/context/auth.context";
-import { MailServices } from "@/server/lib/mail";
+import { MailServices, type AuthCodeMailParams } from "@/server/lib/mail";
 import { Locale } from "@/server/packages/locale/common";
 import { UserAuthMiddlewareHelper } from "@/server/utils/util.authMiiddleware";
+import { closeDeviceSockets } from "@/server/utils/util.wsRegistry";
 
 // ---------------------------------------------------------------------------
 // Small helpers
@@ -173,20 +178,10 @@ export class tRPCAuthServices {
         }
     }
 
-    private static async sendOtpEmail(
-        email: string,
-        otpCode: string,
-        locale?: Locale
-    ): Promise<void> {
-        const emailOption = MailServices.sendResetCodeEmailSignIn(email, otpCode) as MailOptionsDto;
-        if (!emailOption) {
-            throw new AuthError(
-                getAuthErrorMessage(locale, "serverError"),
-                "INTERNAL_SERVER_ERROR"
-            );
-        }
+    /** Sends one of the auth code emails in the request's language. */
+    private static async sendAuthCodeEmail(params: AuthCodeMailParams): Promise<void> {
         const transporter = EmailHelper.transporter();
-        await transporter.sendMail(emailOption);
+        await transporter.sendMail(MailServices.authCodeEmail(params));
     }
 
     /**
@@ -393,7 +388,13 @@ export class tRPCAuthServices {
 
             try {
                 await repo.setOtpChallenge(challengeToken, challengeId);
-                await this.sendOtpEmail(userInfo.email, plainOtp, authContext.locale);
+                await this.sendAuthCodeEmail({
+                    kind: "deviceVerification",
+                    to: userInfo.email,
+                    code: plainOtp,
+                    ttlSeconds: C.OTP_TTL_SECONDS,
+                    locale: authContext.locale,
+                });
             } catch (error) {
                 await this.invalidateOtpChallenge(challengeId, challengeToken, cookies);
                 throw error;
@@ -428,6 +429,8 @@ export class tRPCAuthServices {
             // sign out someone else's session; it is only removed from this browser.
             if (rawToken && (await this.ownsActiveSession(authContext))) {
                 await SessionHelper.revokeSessionByToken(rawToken);
+                // The WebSocket ticket only authenticated the handshake: end the live sockets too.
+                closeDeviceSockets(authContext.deviceId);
             }
 
             // Always clear the cookie, so an invalid/expired token does not stay behind
@@ -656,7 +659,13 @@ export class tRPCAuthServices {
 
             try {
                 await repo.setOtpChallenge(token, challenge.challengeId);
-                await this.sendOtpEmail(challenge.user.email, plainOtp, authContext.locale);
+                await this.sendAuthCodeEmail({
+                    kind: "deviceVerification",
+                    to: challenge.user.email,
+                    code: plainOtp,
+                    ttlSeconds: C.OTP_TTL_SECONDS,
+                    locale: authContext.locale,
+                });
             } catch (error) {
                 await this.invalidateOtpChallenge(challenge.challengeId, token, cookies);
                 throw error;
@@ -706,6 +715,7 @@ export class tRPCAuthServices {
             }
 
             await repo.revokeDeviceWithSessions(device.id);
+            closeDeviceSockets(device.id, "Device revoked");
 
             // Use authContext userId/deviceId instead of ctx.userInfo
             const userDeviceId = authContext.deviceId;
@@ -737,7 +747,7 @@ export class tRPCAuthServices {
      * runtime ends right after the response.
      */
     private static async dispatchSignInOtp(params: {
-        resetToken: string;
+        signInToken: string;
         userId: string;
         email: string;
         deviceFingerprint: string;
@@ -758,7 +768,7 @@ export class tRPCAuthServices {
         const record: SignInOtpRecord = { otpHash, lastSentAt: Date.now() };
 
         await Promise.all([
-            repo.setSignInSession(params.resetToken, session),
+            repo.setSignInSession(params.signInToken, session),
             repo.setSignInOtp(params.userId, params.deviceFingerprint, record),
             repo.deleteSignInOtpAttempts(params.userId, params.deviceFingerprint),
         ]);
@@ -766,7 +776,13 @@ export class tRPCAuthServices {
         if (params.isDecoy) return;
 
         try {
-            await this.sendOtpEmail(params.email, otpCode, params.locale);
+            await this.sendAuthCodeEmail({
+                kind: "signInCode",
+                to: params.email,
+                code: otpCode,
+                ttlSeconds: C.SIGN_IN_OTP_TTL_SECONDS,
+                locale: params.locale,
+            });
         } catch (error) {
             // Never tell the caller: a mail failure must not look different from success.
             console.error("[auth] failed to send sign-in OTP email", error);
@@ -799,10 +815,10 @@ export class tRPCAuthServices {
 
             // Always hand out a cookie and always store a session, so the response (and every
             // later call) looks the same for unknown emails.
-            const resetToken = crypto.randomBytes(32).toString("hex");
+            const signInToken = crypto.randomBytes(32).toString("hex");
 
             await this.dispatchSignInOtp({
-                resetToken,
+                signInToken,
                 userId: user?.id ?? `decoy:${emailHash}`,
                 email: user?.email ?? normalizedEmail,
                 deviceFingerprint,
@@ -811,7 +827,7 @@ export class tRPCAuthServices {
                 isDecoy: !user,
             });
 
-            this.recordSetCookie(cookies, SIGNIN_OTP_TOKEN_NAME, resetToken, C.SIGN_IN_OTP_TTL_SECONDS);
+            this.recordSetCookie(cookies, SIGNIN_OTP_TOKEN_NAME, signInToken, C.SIGN_IN_OTP_TTL_SECONDS);
 
             await this.padResponseTime(startedAt);
 
@@ -913,7 +929,13 @@ export class tRPCAuthServices {
             this.recordSetCookie(cookies, SIGNIN_OTP_TOKEN_NAME, tokenFromCookie, C.SIGN_IN_OTP_TTL_SECONDS);
 
             if (realUser) {
-                await this.sendOtpEmail(realUser.email, otpCode, authContext.locale);
+                await this.sendAuthCodeEmail({
+                    kind: "signInCode",
+                    to: realUser.email,
+                    code: otpCode,
+                    ttlSeconds: C.SIGN_IN_OTP_TTL_SECONDS,
+                    locale: authContext.locale,
+                });
             }
 
             await this.padResponseTime(startedAt);
@@ -1056,6 +1078,259 @@ export class tRPCAuthServices {
                     deviceId: device.id,
                 }),
                 cookies,
+            };
+        } catch (error) {
+            return this.rethrow(error);
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // Reset password (email code)
+    // -----------------------------------------------------------------------
+
+    /** Device info is required so the reset session is bound to this browser. */
+    private static requirePasswordResetDevice(authContext: AuthContext) {
+        const userAgent = authContext.userAgent || null;
+        const deviceFingerprint = authContext.deviceFingerprint || null;
+        if (!userAgent || !deviceFingerprint) {
+            throw new AuthError(
+                getAuthErrorMessage(authContext.locale, "deviceInfoRequired"),
+                "BAD_REQUEST"
+            );
+        }
+        return { userAgent, deviceFingerprint };
+    }
+
+    /** Reads the reset session from the cookie and checks it belongs to this device. */
+    private static async getPasswordResetSessionFromCookie(
+        authContext: AuthContext,
+        deviceFingerprint: string
+    ): Promise<{ token: string; session: PasswordResetSession }> {
+        const token = authContext.getCookie(RESET_TOKEN_NAME) || "";
+        const session = token ? await repo.getPasswordResetSession(token) : null;
+
+        if (!token || !session) {
+            throw new AuthError(
+                getAuthErrorMessage(authContext.locale, "sessionExpired"),
+                "UNAUTHORIZED"
+            );
+        }
+
+        if (session.deviceFingerprint !== deviceFingerprint) {
+            throw new AuthError(
+                getAuthErrorMessage(authContext.locale, "deviceMismatchDetected"),
+                "UNAUTHORIZED"
+            );
+        }
+
+        return { token, session };
+    }
+
+    /**
+     * Stores a fresh code (old code dies), resets the attempt counter and sends the email.
+     * For an unknown email (isDecoy) everything is stored the same way, only no email is sent.
+     */
+    private static async issuePasswordResetOtp(
+        token: string,
+        session: PasswordResetSession,
+        locale?: Locale
+    ): Promise<void> {
+        const otpCode = OtpHelper.generateSecureOtp();
+        const otpHash = await BcryptHelper.bcryptHash(otpCode);
+        const record: PasswordResetOtpRecord = { otpHash, lastSentAt: Date.now() };
+
+        await Promise.all([
+            repo.setPasswordResetSession(token, session),
+            repo.setPasswordResetOtp(session.userId, record),
+            repo.deletePasswordResetAttempts(session.userId),
+        ]);
+
+        if (session.isDecoy) return;
+
+        try {
+            await this.sendAuthCodeEmail({
+                kind: "passwordReset",
+                to: session.email,
+                code: otpCode,
+                ttlSeconds: C.PASSWORD_RESET_TTL_SECONDS,
+                locale,
+            });
+        } catch (error) {
+            // Never tell the caller: a mail failure must not look different from success.
+            console.error("[auth] failed to send password reset email", error);
+        }
+    }
+
+    public static async sendResetPasswordOTP(
+        authContext: AuthContext,
+        input: ZodValidationSendOTPToEmail
+    ): Promise<AuthServiceResult<ServerResponseDto>> {
+        const cookies: CookieOperation[] = [];
+        try {
+            const startedAt = Date.now();
+            const { deviceFingerprint } = this.requirePasswordResetDevice(authContext);
+
+            const normalizedEmail = normalizeEmail(input.email);
+            const emailHash = repo.hash(normalizedEmail);
+
+            await this.enforceRateLimit(`pwd_reset_send:${emailHash}`, 5, authContext);
+
+            const user = await repo.findActiveUserByEmail(normalizedEmail);
+
+            // Always store a session and hand out a cookie, so unknown emails look the same.
+            const token = crypto.randomBytes(32).toString("hex");
+            const session: PasswordResetSession = {
+                userId: user?.id ?? `decoy:${emailHash}`,
+                email: user?.email ?? normalizedEmail,
+                deviceFingerprint,
+                isDecoy: !user,
+            };
+
+            await this.issuePasswordResetOtp(token, session, authContext.locale);
+
+            this.recordSetCookie(cookies, RESET_TOKEN_NAME, token, C.PASSWORD_RESET_TTL_SECONDS);
+
+            await this.padResponseTime(startedAt);
+
+            return {
+                response: HandlerSuccess.success(
+                    getAuthSuccessMessage(authContext.locale, "passwordResetCodeSent"),
+                    { cooldownSeconds: C.PASSWORD_RESET_RESEND_COOLDOWN_SECONDS }
+                ),
+                cookies,
+            };
+        } catch (error) {
+            return this.rethrow(error);
+        }
+    }
+
+    public static async resendResetPasswordOTP(
+        authContext: AuthContext
+    ): Promise<AuthServiceResult<ServerResponseDto>> {
+        const cookies: CookieOperation[] = [];
+        try {
+            const startedAt = Date.now();
+            const { deviceFingerprint } = this.requirePasswordResetDevice(authContext);
+            const { token, session } = await this.getPasswordResetSessionFromCookie(
+                authContext,
+                deviceFingerprint
+            );
+
+            // Overall cap on resends, so repeated resending cannot give unlimited guesses.
+            await this.enforceRateLimit(`pwd_reset_resend:${session.userId}`, 6, authContext);
+
+            const existingOtp = await repo.getPasswordResetOtp(session.userId);
+            if (existingOtp?.lastSentAt) {
+                const elapsedSeconds = Math.floor((Date.now() - existingOtp.lastSentAt) / 1000);
+                if (elapsedSeconds < C.PASSWORD_RESET_RESEND_COOLDOWN_SECONDS) {
+                    throw new AuthError(
+                        getAuthErrorMessage(authContext.locale, "codeResendWait", {
+                            seconds: C.PASSWORD_RESET_RESEND_COOLDOWN_SECONDS - elapsedSeconds,
+                        }),
+                        "TOO_MANY_REQUESTS"
+                    );
+                }
+            }
+
+            let email = session.email;
+            if (!session.isDecoy) {
+                const realUser = await repo.findActiveUserByIdAndEmail(session.userId, session.email);
+                if (!realUser) {
+                    throw new AuthError(
+                        getAuthErrorMessage(authContext.locale, "sessionExpired"),
+                        "UNAUTHORIZED"
+                    );
+                }
+                email = realUser.email;
+            }
+
+            await this.issuePasswordResetOtp(token, { ...session, email }, authContext.locale);
+
+            this.recordSetCookie(cookies, RESET_TOKEN_NAME, token, C.PASSWORD_RESET_TTL_SECONDS);
+
+            await this.padResponseTime(startedAt);
+
+            return {
+                response: HandlerSuccess.success(
+                    getAuthSuccessMessage(authContext.locale, "passwordResetCodeResent"),
+                    { cooldownSeconds: C.PASSWORD_RESET_RESEND_COOLDOWN_SECONDS }
+                ),
+                cookies,
+            };
+        } catch (error) {
+            return this.rethrow(error);
+        }
+    }
+
+    public static async resetPassword(
+        authContext: AuthContext,
+        input: ZodValidationServerResetPassword
+    ): Promise<AuthServiceResult<ServerResponseDto>> {
+        const cookies: CookieOperation[] = [];
+        try {
+            const { deviceFingerprint } = this.requirePasswordResetDevice(authContext);
+            const { token, session } = await this.getPasswordResetSessionFromCookie(
+                authContext,
+                deviceFingerprint
+            );
+
+            const invalidCode = () =>
+                new AuthError(
+                    getAuthErrorMessage(authContext.locale, "resetCodeInvalid"),
+                    "UNAUTHORIZED"
+                );
+
+            const storedOtp = await repo.getPasswordResetOtp(session.userId);
+            if (!storedOtp) {
+                throw invalidCode();
+            }
+
+            // Atomic attempt counter (INCR + EXPIRE NX in one pipeline).
+            const attempts = await repo.incrementPasswordResetAttempts(session.userId);
+            if (attempts > C.PASSWORD_RESET_MAX_ATTEMPTS) {
+                await repo.deletePasswordResetOtp(session.userId);
+                throw new AuthError(
+                    getAuthErrorMessage(authContext.locale, "otpMaxAttempts"),
+                    "TOO_MANY_REQUESTS"
+                );
+            }
+
+            const isMatch = await BcryptHelper.bcryptCompare(String(input.code), storedOtp.otpHash);
+            if (!isMatch || session.isDecoy) {
+                if (attempts >= C.PASSWORD_RESET_MAX_ATTEMPTS) {
+                    await repo.deletePasswordResetOtp(session.userId);
+                }
+                throw invalidCode();
+            }
+
+            // Consume the code. Only the ONE request that deleted it may continue.
+            const consumed = await repo.deletePasswordResetOtp(session.userId);
+            if (consumed !== 1) {
+                throw invalidCode();
+            }
+
+            const user = await repo.findActiveUserByIdAndEmail(session.userId, session.email);
+            if (!user) {
+                throw invalidCode();
+            }
+
+            const passwordHash = await BcryptHelper.bcryptHash(input.password);
+            await repo.updatePasswordAndRevokeSessions(user.id, passwordHash);
+
+            await Promise.all([
+                repo.deletePasswordResetAttempts(session.userId),
+                repo.deletePasswordResetSession(token),
+            ]);
+            this.recordClearCookie(cookies, RESET_TOKEN_NAME);
+            // Every session was revoked, including any on this browser.
+            this.recordClearCookie(cookies, AUTH_TOKEN_NAME);
+
+            return {
+                response: HandlerSuccess.success(
+                    getAuthSuccessMessage(authContext.locale, "passwordReset")
+                ),
+                cookies,
+                clearUserInfo: true,
             };
         } catch (error) {
             return this.rethrow(error);

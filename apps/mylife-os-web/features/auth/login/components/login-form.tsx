@@ -1,6 +1,7 @@
 /* eslint-disable no-unused-vars */
 "use client"
 
+import Link from "next/link"
 import { useState } from "react"
 import { Eye, EyeOff, Loader2 } from "lucide-react"
 import { Input } from "@workspace/ui/components/input"
@@ -110,9 +111,9 @@ export function UserLoginForm() {
               <span>{t("form.keep")}</span>
             </label>
 
-            <a href="#" className="login-forgot">
+            <Link href="/reset-password" className="login-forgot">
               {t("form.forgot")}
-            </a>
+            </Link>
           </div>
 
           <Button type="submit" disabled={isLoading} className="login-submit cursor-pointer flex gap-x-1">
@@ -121,6 +122,12 @@ export function UserLoginForm() {
               {t("form.submit")}
             </span>
           </Button>
+
+          <div className="mt-5 text-center text-sm">
+            <Link href="/login-email-code" className="login-forgot hover:underline">
+              {t("form.emailCode")}
+            </Link>
+          </div>
         </div>
       </form>
     </Form>

@@ -1,0 +1,33 @@
+{
+    "page": {
+        "documentTitle": "MyLife OS · Sign in with email code",
+        "tagline": "Your life and money, in one place",
+        "intro": "No password needed. We’ll email you a one-time code.",
+        "language": "Language"
+    },
+    "email": {
+        "title": "Sign in with an email code",
+        "subtitle": "Enter your email and we’ll send you a 6-digit code.",
+        "label": "Email",
+        "placeholder": "you@example.com",
+        "submit": "Send code",
+        "usePassword": "Sign in with password instead"
+    },
+    "code": {
+        "title": "Check your email",
+        "subtitle": "Enter the 6-digit code we sent to",
+        "label": "6-digit code",
+        "submit": "Sign in",
+        "resend": "Resend code",
+        "resendWait": "Resend in {{seconds}}s",
+        "sent": "A new code has been sent.",
+        "changeEmail": "Use a different email"
+    },
+    "error": {
+        "requestFailed": "Something went wrong. Please try again.",
+        "deviceSecurityUnavailable": "This browser cannot access secure device storage. Enable site storage and try again."
+    },
+    "toast": {
+        "signedIn": "Signed in successfully."
+    }
+}

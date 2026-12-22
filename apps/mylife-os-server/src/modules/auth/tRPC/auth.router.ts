@@ -3,6 +3,7 @@ import { tRPCAuthController } from "./auth.controller";
 import {
     ZodValidationRevokeDevice,
     zodValidationSendOTPToEmail,
+    zodValidationServerResetPassword,
     zodValidationSignIn,
     zodValidationSignInOTP,
     zodValidationVerifyOtp,
@@ -43,4 +44,16 @@ export const tRPCUserAuthRouter = router({
     signInOTP: guestProcedure
         .input(zodValidationSignInOTP)
         .mutation(({ ctx, input }) => tRPCAuthController.signInOTP(ctx, input)),
+
+    // Reset password: email -> code + new password. The reset session lives in a cookie.
+    sendResetPasswordOTP: guestProcedure
+        .input(zodValidationSendOTPToEmail)
+        .mutation(({ ctx, input }) => tRPCAuthController.sendResetPasswordOTP(ctx, input)),
+
+    resendResetPasswordOTP: guestProcedure
+        .mutation(({ ctx }) => tRPCAuthController.resendResetPasswordOTP(ctx)),
+
+    resetPassword: guestProcedure
+        .input(zodValidationServerResetPassword)
+        .mutation(({ ctx, input }) => tRPCAuthController.resetPassword(ctx, input)),
 });

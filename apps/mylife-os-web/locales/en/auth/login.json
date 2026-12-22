@@ -22,6 +22,7 @@
         "passPlaceholder": "Your password",
         "keep": "Keep me signed in",
         "forgot": "Forgot password?",
+        "emailCode": "Sign in with an email code instead",
         "submit": "Sign in",
         "error": "We couldn’t sign you in. Check your details and try again.",
         "showPassword": "Show password",

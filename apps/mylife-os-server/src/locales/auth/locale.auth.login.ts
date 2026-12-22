@@ -34,6 +34,8 @@ const AUTH_ERROR_MESSAGES: Record<
     challengeAlreadyCompleted: string;
     otpResendWait: string; // {seconds}
     codeResendWait: string; // {seconds}
+    // reset password
+    resetCodeInvalid: string;
   }
 > = {
   lo: {
@@ -61,6 +63,7 @@ const AUTH_ERROR_MESSAGES: Record<
     challengeAlreadyCompleted: 'ການຢັ້ງຢືນນີ້ສຳເລັດແລ້ວ.',
     otpResendWait: 'ກະລຸນາລໍຖ້າ {seconds} ວິນາທີ ກ່ອນຂໍລະຫັດ OTP ໃໝ່.',
     codeResendWait: 'ກະລຸນາລໍຖ້າ {seconds} ວິນາທີ ກ່ອນຂໍລະຫັດໃໝ່.',
+    resetCodeInvalid: 'ລະຫັດບໍ່ຖືກຕ້ອງ ຫຼື ໝົດອາຍຸແລ້ວ.',
   },
   en: {
     invalidCredentials: 'Invalid email or password.',
@@ -87,6 +90,7 @@ const AUTH_ERROR_MESSAGES: Record<
     challengeAlreadyCompleted: 'Challenge has already been completed.',
     otpResendWait: 'Please wait {seconds} seconds before requesting another OTP.',
     codeResendWait: 'Please wait {seconds} seconds before requesting another code.',
+    resetCodeInvalid: 'The code is incorrect or has expired.',
   },
 };
 
@@ -102,6 +106,9 @@ const AUTH_SUCCESS_MESSAGES: Record<
     deviceRevoked: string;
     signInCodeSent: string;
     signInCodeResent: string;
+    passwordResetCodeSent: string;
+    passwordResetCodeResent: string;
+    passwordReset: string;
   }
 > = {
   lo: {
@@ -114,6 +121,9 @@ const AUTH_SUCCESS_MESSAGES: Record<
     deviceRevoked: 'ຖອນສິດອຸປະກອນສຳເລັດ.',
     signInCodeSent: 'ສົ່ງລະຫັດເຂົ້າສູ່ລະບົບໄປຫາອີເມວຂອງທ່ານແລ້ວ.',
     signInCodeResent: 'ສົ່ງລະຫັດເຂົ້າສູ່ລະບົບໃໝ່ໄປຫາອີເມວຂອງທ່ານແລ້ວ.',
+    passwordResetCodeSent: 'ຖ້າມີບັນຊີນີ້, ເຮົາໄດ້ສົ່ງລະຫັດຕັ້ງລະຫັດຜ່ານໃໝ່ໄປຫາອີເມວແລ້ວ.',
+    passwordResetCodeResent: 'ສົ່ງລະຫັດຕັ້ງລະຫັດຜ່ານໃໝ່ອີກຄັ້ງແລ້ວ.',
+    passwordReset: 'ປ່ຽນລະຫັດຜ່ານສຳເລັດ. ກະລຸນາເຂົ້າສູ່ລະບົບດ້ວຍລະຫັດຜ່ານໃໝ່.',
   },
   en: {
     session: 'Get session successfully.',
@@ -125,6 +135,9 @@ const AUTH_SUCCESS_MESSAGES: Record<
     deviceRevoked: 'Device revoked successfully.',
     signInCodeSent: 'Sign-in code sent to your email successfully.',
     signInCodeResent: 'Sign-in code resent to your email successfully.',
+    passwordResetCodeSent: 'If an account exists for this email, we sent a reset code to it.',
+    passwordResetCodeResent: 'A new reset code has been sent.',
+    passwordReset: 'Password updated. Please sign in with your new password.',
   },
 };
 

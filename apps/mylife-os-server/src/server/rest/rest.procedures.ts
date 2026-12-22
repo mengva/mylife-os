@@ -1,7 +1,7 @@
 // src/lib/create-router.ts
 import { Hono } from "hono";
 import type { Handler, MiddlewareHandler } from "hono";
-import { RESTUserAuthMiddleware } from "@/server/middleware/middleware.authREST";
+import { RESTUserAuthMiddleware } from "@/server/middleware/middleware.rest.auth";
 import type { AppEnv } from "../trpc/trpc.context";
 
 const { preventReAuth, requireAuth } = RESTUserAuthMiddleware;

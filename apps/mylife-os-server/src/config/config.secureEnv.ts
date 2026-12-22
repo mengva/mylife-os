@@ -29,6 +29,7 @@ const REQUIRED_VARS = [
     "PROJECT_NAME",
     "API_ORIGIN",
     "CORS_ORIGIN",
+    "TRUST_PROXY",
     // database
     "DATABASE_URL",
     // auth

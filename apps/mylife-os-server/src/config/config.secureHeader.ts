@@ -11,20 +11,15 @@ export class SecurityHeaders {
         return app.use(
             '/*',
             cors({
-                origin: (origin) => {
-                    if (!origin) {
-                        return allowedOrigins[0] ?? null;
-                    }
-
-                    return allowedOrigins.includes(origin) ? origin : null;
-                },
+                // No Origin header (curl, server-to-server, same-origin GET): send no CORS
+                // header at all instead of echoing an allowed origin to an unknown caller.
+                origin: (origin) => (origin && allowedOrigins.includes(origin) ? origin : null),
                 credentials: true,
                 maxAge: 86400, // 24 hours
                 allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
                 allowHeaders: [
                     'Content-Type',
                     'Authorization',
-                    'Cookie',
                     'X-Requested-With',
                     'x-device-fingerprint',
                     'x-device-id',
@@ -35,7 +30,9 @@ export class SecurityHeaders {
                     'x-locale',
                     'accept-language',
                 ],
-                exposeHeaders: ['Content-Length', 'Set-Cookie'],
+                // Set-Cookie is never readable by browser JS, so it is not listed here.
+                // Retry-After lets the client show how long to wait after a 429.
+                exposeHeaders: ['Content-Length', 'Retry-After'],
             })
         );
     }
@@ -49,24 +46,18 @@ export class SecurityHeaders {
             c.header('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
 
             if (isProd) {
+                // No `preload`: being on the browsers' preload list is hard to undo. Add it
+                // only once every subdomain is permanently HTTPS.
                 c.header(
                     'Strict-Transport-Security',
-                    'max-age=31536000; includeSubDomains; preload'
+                    'max-age=31536000; includeSubDomains'
                 );
 
+                // This server only returns JSON, never HTML, so nothing may load or frame it.
+                // (The web app's CSP belongs to the Next.js app, not here.)
                 c.header(
                     'Content-Security-Policy',
-                    [
-                        "default-src 'self'",
-                        "script-src 'self' 'unsafe-inline'",
-                        "style-src 'self' 'unsafe-inline'",
-                        "img-src 'self' data: https://res.cloudinary.com https://utfs.io https://uploadthing.com",
-                        "connect-src 'self' ws: wss:",
-                        "frame-ancestors 'none'",
-                        "object-src 'none'",
-                        "base-uri 'self'",
-                        "form-action 'self'",
-                    ].join('; ')
+                    "default-src 'none'; frame-ancestors 'none'"
                 );
             }
 

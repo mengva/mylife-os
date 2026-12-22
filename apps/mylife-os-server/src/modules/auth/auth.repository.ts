@@ -3,6 +3,8 @@ import { redis } from "@/server/lib/redis";
 import { prisma } from "@/server/config/config.db";
 import {
     AUTH_CONSTANTS as C,
+    type PasswordResetOtpRecord,
+    type PasswordResetSession,
     type SignInOtpRecord,
     type SignInOtpSession,
 } from "./auth.type";
@@ -178,6 +180,67 @@ export class tRPCAuthRepository {
     }
 
     // =======================================================================
+    // Redis: reset-password flow
+    // =======================================================================
+
+    private static passwordResetSessionKey(token: string): string {
+        return `${C.PASSWORD_RESET_SESSION_PREFIX}${this.hash(token)}`;
+    }
+
+    private static passwordResetOtpKey(userId: string): string {
+        return `${C.PASSWORD_RESET_OTP_PREFIX}${userId}`;
+    }
+
+    private static passwordResetAttemptsKey(userId: string): string {
+        return `${this.passwordResetOtpKey(userId)}:attempts`;
+    }
+
+    static async getPasswordResetSession(token: string): Promise<PasswordResetSession | null> {
+        return parseRedisJson<PasswordResetSession>(
+            await redis.get(this.passwordResetSessionKey(token))
+        );
+    }
+
+    static async setPasswordResetSession(token: string, session: PasswordResetSession): Promise<void> {
+        await redis.set(this.passwordResetSessionKey(token), JSON.stringify(session), {
+            ex: C.PASSWORD_RESET_TTL_SECONDS,
+        });
+    }
+
+    static async deletePasswordResetSession(token: string): Promise<void> {
+        await redis.del(this.passwordResetSessionKey(token));
+    }
+
+    static async getPasswordResetOtp(userId: string): Promise<PasswordResetOtpRecord | null> {
+        return parseRedisJson<PasswordResetOtpRecord>(
+            await redis.get(this.passwordResetOtpKey(userId))
+        );
+    }
+
+    /** One code per account: a new request overwrites the old code. */
+    static async setPasswordResetOtp(userId: string, record: PasswordResetOtpRecord): Promise<void> {
+        await redis.set(this.passwordResetOtpKey(userId), JSON.stringify(record), {
+            ex: C.PASSWORD_RESET_TTL_SECONDS,
+        });
+    }
+
+    /** Returns how many keys were deleted. 1 means THIS call consumed the code. */
+    static async deletePasswordResetOtp(userId: string): Promise<number> {
+        return redis.del(this.passwordResetOtpKey(userId));
+    }
+
+    static async incrementPasswordResetAttempts(userId: string): Promise<number> {
+        return this.incrementWithTtl(
+            this.passwordResetAttemptsKey(userId),
+            C.PASSWORD_RESET_TTL_SECONDS
+        );
+    }
+
+    static async deletePasswordResetAttempts(userId: string): Promise<void> {
+        await redis.del(this.passwordResetAttemptsKey(userId));
+    }
+
+    // =======================================================================
     // Prisma: user
     // =======================================================================
 
@@ -313,6 +376,24 @@ export class tRPCAuthRepository {
         await prisma.userSession.updateMany({
             where: { userId, deviceId, revokedAt: null },
             data: { revokedAt: new Date() },
+        });
+    }
+
+    /**
+     * Sets the new password hash and revokes EVERY active session of the user in one
+     * transaction, so a stolen session cannot outlive a password reset.
+     */
+    static async updatePasswordAndRevokeSessions(userId: string, passwordHash: string): Promise<void> {
+        await prisma.$transaction(async (tx) => {
+            await tx.userCredentials.upsert({
+                where: { userId },
+                update: { password: passwordHash },
+                create: { userId, password: passwordHash },
+            });
+            await tx.userSession.updateMany({
+                where: { userId, revokedAt: null },
+                data: { revokedAt: new Date() },
+            });
         });
     }
 

@@ -14,6 +14,7 @@ import { tRPCAuthServices } from "../auth.services";
 import type {
     ZodValidationRevokeDeviceInput,
     ZodValidationSendOTPToEmail,
+    ZodValidationServerResetPassword,
     ZodValidationSignIn,
     ZodValidationSignInOTP,
     ZodValidationVerifyOtpInput,
@@ -124,5 +125,17 @@ export class tRPCAuthController {
 
     public static async signInOTP(ctx: MyContext, input: ZodValidationSignInOTP): Promise<ServerResponseDto> {
         return this.run(ctx, (authContext) => tRPCAuthServices.signInOTP(authContext, input));
+    }
+
+    public static async sendResetPasswordOTP(ctx: MyContext, input: ZodValidationSendOTPToEmail): Promise<ServerResponseDto> {
+        return this.run(ctx, (authContext) => tRPCAuthServices.sendResetPasswordOTP(authContext, input));
+    }
+
+    public static async resendResetPasswordOTP(ctx: MyContext): Promise<ServerResponseDto> {
+        return this.run(ctx, (authContext) => tRPCAuthServices.resendResetPasswordOTP(authContext));
+    }
+
+    public static async resetPassword(ctx: MyContext, input: ZodValidationServerResetPassword): Promise<ServerResponseDto> {
+        return this.run(ctx, (authContext) => tRPCAuthServices.resetPassword(authContext, input));
     }
 }

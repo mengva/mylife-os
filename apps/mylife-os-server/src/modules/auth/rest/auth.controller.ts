@@ -15,6 +15,7 @@ import { tRPCAuthServices } from "../auth.services";
 import type {
     ZodValidationRevokeDeviceInput,
     ZodValidationSendOTPToEmail,
+    ZodValidationServerResetPassword,
     ZodValidationSignIn,
     ZodValidationSignInOTP,
     ZodValidationVerifyOtpInput,
@@ -107,5 +108,17 @@ export class restAuthController {
 
     public static async signInOTP(c: HonoContext<AppEnv>, input: ZodValidationSignInOTP) {
         return this.run(c, (authContext) => tRPCAuthServices.signInOTP(authContext, input));
+    }
+
+    public static async sendResetPasswordOTP(c: HonoContext<AppEnv>, input: ZodValidationSendOTPToEmail) {
+        return this.run(c, (authContext) => tRPCAuthServices.sendResetPasswordOTP(authContext, input));
+    }
+
+    public static async resendResetPasswordOTP(c: HonoContext<AppEnv>) {
+        return this.run(c, (authContext) => tRPCAuthServices.resendResetPasswordOTP(authContext));
+    }
+
+    public static async resetPassword(c: HonoContext<AppEnv>, input: ZodValidationServerResetPassword) {
+        return this.run(c, (authContext) => tRPCAuthServices.resetPassword(authContext, input));
     }
 }

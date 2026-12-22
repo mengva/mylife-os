@@ -6,25 +6,62 @@ import { HTTPException } from 'hono/http-exception';
 import type { Context as HonoContext } from 'hono';
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
 import { createNodeWebSocket } from '@hono/node-ws';
+import { TRPCError, getTRPCErrorShape, transformTRPCResponse } from '@trpc/server';
 import { appRouter } from './trpc/trpc.router';
-import { type AppEnv, createdTRPCContext, requestContextMiddleware } from './trpc/trpc.context';
-import { RateLimiterMiddleware } from '@/server/middleware/middleware.rateLimiter';
+import { type AppEnv, createdTRPCContext, getLocale, requestContextMiddleware } from './trpc/trpc.context';
+import { RateLimiterMiddleware, decodePath } from '@/server/middleware/middleware.http.rateLimit';
 import { SecurityHeaders } from '@/server/config/config.secureHeader';
 import { getAllowedOrigins } from '@/server/config/config.origins';
 import { DeviceCryptoHelper } from '@/server/utils/util.deviceCrypto';
 import { consumeWsTicket, type WsIdentity } from '@/server/utils/util.wsTicket';
+import { WS_CLOSE, registerSocket, unregisterSocket } from '@/server/utils/util.wsRegistry';
+import { prisma } from '@/server/config/config.db';
+import { redis } from '@/server/lib/redis';
 import { createDemoSuperAdmin } from '@/server/script/user';
 import { createRestRouter } from './rest/rest.router';
 import { isDev, isProd } from '../config/config.env';
 
 const app = new Hono<AppEnv>();
 
-export const { injectWebSocket, upgradeWebSocket } = createNodeWebSocket({ app });
+export const { injectWebSocket, upgradeWebSocket, wss } = createNodeWebSocket({ app });
+
+/**
+ * Set by server.ts when a graceful shutdown starts: /health and /ready then answer 503
+ * so the load balancer stops sending new traffic here.
+ */
+export const appLifecycle = { shuttingDown: false };
 
 const TRPC_MAX_BODY_BYTES = 1 * 1024 * 1024; // 1MB
 const REST_MAX_BODY_BYTES = 1 * 1024 * 1024; // 1MB (REST API, same reason as tRPC)
 const GLOBAL_MAX_BODY_BYTES = 50 * 1024 * 1024; // 50MB (routes outside /trpc and /api only)
 const WS_MAX_MESSAGE_CHARS = 64 * 1024;
+const WS_MAX_PAYLOAD_BYTES = 256 * 1024; // hard cap enforced by `ws` before a frame is buffered
+const WS_MAX_MESSAGES_PER_SECOND = 20;
+const READY_CHECK_TIMEOUT_MS = 2_000;
+
+// `ws` defaults to a 100MB maxPayload. The option is read on every upgrade, so setting it
+// here (before any connection) applies to all sockets. The char check in onMessage stays
+// as the application-level limit.
+wss.options.maxPayload = WS_MAX_PAYLOAD_BYTES;
+
+/**
+ * A 429 for /trpc in tRPC's own error format (serialized with the router's transformer,
+ * one entry per procedure for a batch), so the tRPC client shows the message instead of
+ * failing to parse a plain JSON body.
+ */
+const trpcTooManyRequests = (c: HonoContext, message: string) => {
+    const config = appRouter._def._config;
+    const procedurePaths = decodePath(c.req.path).slice('/trpc/'.length).split(',');
+    const error = new TRPCError({ code: 'TOO_MANY_REQUESTS', message });
+    const type = c.req.method === 'GET' ? 'query' : 'mutation';
+
+    const items = procedurePaths.map((path) => ({
+        error: getTRPCErrorShape({ config, error, type, path, input: undefined, ctx: undefined }),
+    }));
+
+    const body = transformTRPCResponse(config, c.req.query('batch') ? items : items[0]!);
+    return c.json(body as object, 429);
+};
 
 // 1. Logging
 app.use('/*', logger());
@@ -51,9 +88,17 @@ app.use('/*', async (c, next) => {
 });
 
 // 4. Rate limiting (ALL methods). Runs before body limits so abusive clients
-// are rejected before any body is read.
+// are rejected before any body is read. /health, /ready and OPTIONS are exempt.
 app.use('/*', async (c, next) => {
-    await RateLimiterMiddleware.rateLimitAuthAndApi(c);
+    const result = await RateLimiterMiddleware.check(c, getLocale(c));
+
+    if (result.limited) {
+        c.header('Retry-After', String(result.retryAfterSeconds));
+        return c.req.path.startsWith('/trpc/')
+            ? trpcTooManyRequests(c, result.message)
+            : c.json({ success: false, message: result.message }, 429);
+    }
+
     await next();
 });
 
@@ -132,14 +177,17 @@ app.onError((err, c) => {
         );
     }
 
-    console.error('Global Error:', err);
-
     const rawStatus = Number((err as any).statusCode ?? (err as any).status);
     const status = (
         Number.isInteger(rawStatus) && rawStatus >= 400 && rawStatus <= 599
             ? rawStatus
             : 500
     ) as ContentfulStatusCode;
+
+    // Only server faults are logged; 4xx (validation, 401, 429, ...) is normal traffic.
+    if (status >= 500) {
+        console.error('Global Error:', err);
+    }
 
     const message =
         status >= 500 && isProd
@@ -162,13 +210,57 @@ app.onError((err, c) => {
 // from the REST procedures (guestProcedure / protectedProcedure).
 app.route('/api', createRestRouter());
 
-// 7. Health check
+// 7. Health check (liveness): is the process up and accepting traffic.
 app.get('/health', (c) => {
+    if (appLifecycle.shuttingDown) {
+        return c.json({ success: false, message: 'Shutting down' }, 503);
+    }
+
     return c.json({
         success: true,
         message: 'OK',
         timestamp: new Date().toISOString(),
     });
+});
+
+// 7.1 Readiness: can this instance serve requests (database and Redis reachable).
+const checkDependency = async (probe: () => Promise<unknown>): Promise<boolean> => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+        await Promise.race([
+            probe(),
+            new Promise((_, reject) => {
+                timer = setTimeout(() => reject(new Error('timeout')), READY_CHECK_TIMEOUT_MS);
+            }),
+        ]);
+        return true;
+    } catch {
+        return false;
+    } finally {
+        clearTimeout(timer);
+    }
+};
+
+app.get('/ready', async (c) => {
+    if (appLifecycle.shuttingDown) {
+        return c.json({ success: false, message: 'Shutting down' }, 503);
+    }
+
+    const [database, cache] = await Promise.all([
+        checkDependency(() => prisma.$queryRaw`SELECT 1`),
+        checkDependency(() => redis.ping()),
+    ]);
+    const ready = database && cache;
+
+    return c.json(
+        {
+            success: ready,
+            message: ready ? 'Ready' : 'Not ready',
+            checks: { database, redis: cache },
+            timestamp: new Date().toISOString(),
+        },
+        ready ? 200 : 503
+    );
 });
 
 // Dev-only helper.
@@ -216,12 +308,27 @@ app.get(
             };
         }
 
+        // Per-connection message rate (fixed one-second window).
+        let windowStartedAt = Date.now();
+        let messagesInWindow = 0;
+
         return {
             onOpen(_evt, ws) {
+                registerSocket(ws, identity);
                 console.log(`Client connected: ${identity.userId}`);
                 ws.send(JSON.stringify({ event: 'connected' }));
             },
             onMessage(evt, ws) {
+                const now = Date.now();
+                if (now - windowStartedAt >= 1_000) {
+                    windowStartedAt = now;
+                    messagesInWindow = 0;
+                }
+                if (++messagesInWindow > WS_MAX_MESSAGES_PER_SECOND) {
+                    ws.close(WS_CLOSE.POLICY_VIOLATION, 'Too many messages');
+                    return;
+                }
+
                 // Text frames only, with a size cap.
                 if (typeof evt.data !== 'string') {
                     ws.close(1003, 'Text frames only');
@@ -245,7 +352,8 @@ app.get(
                     ws.send(JSON.stringify({ event: 'pong' }));
                 }
             },
-            onClose() {
+            onClose(_evt, ws) {
+                unregisterSocket(ws);
                 console.log(`Client disconnected: ${identity.userId}`);
             },
             onError(evt) {
