@@ -8,6 +8,7 @@ export const AUTH_TOKEN_NAME = "tok_auth";
  * be listed here, or guests reach it without being sent to /login.
  */
 export const PROTECTED_ROUTE_PREFIXES = [
+  "/chat",
   "/dashboard",
   "/daily-life",
   "/finance",

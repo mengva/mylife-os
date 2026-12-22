@@ -1,0 +1,175 @@
+import { prisma } from "@/server/config/config.db";
+import type { Prisma } from "@/server/generated/client";
+import { CHAT_USER_SELECT } from "../chat.utils";
+
+
+export const MESSAGE_SELECT = {
+    id: true,
+    conversationId: true,
+    senderId: true,
+    type: true,
+    content: true,
+    clientMessageId: true,
+    createdAt: true,
+    editedAt: true,
+    deletedAt: true,
+    replyTo: { select: { id: true, senderId: true, content: true, deletedAt: true } },
+} satisfies Prisma.MessageSelect;
+
+export type MessageRow = Prisma.MessageGetPayload<{ select: typeof MESSAGE_SELECT }>;
+
+const CONVERSATION_SELECT = {
+    id: true,
+    type: true,
+    title: true,
+    avatar: true,
+    lastMessageAt: true,
+    participants: {
+        where: { leftAt: null },
+        select: { userId: true, lastReadAt: true, user: { select: CHAT_USER_SELECT } },
+    },
+    messages: { select: MESSAGE_SELECT, orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: 1 },
+} satisfies Prisma.ConversationSelect;
+
+export type ConversationRow = Prisma.ConversationGetPayload<{ select: typeof CONVERSATION_SELECT }>;
+
+export class ChatConversationsRepository {
+    /** Conversations the user is still in, most recent activity first. */
+    static findManyForUser(userId: string) {
+        return prisma.conversation.findMany({
+            where: { participants: { some: { userId, leftAt: null } } },
+            select: CONVERSATION_SELECT,
+            orderBy: [{ lastMessageAt: { sort: "desc", nulls: "last" } }, { createdAt: "desc" }],
+        });
+    }
+
+    static findForUser(conversationId: string, userId: string) {
+        return prisma.conversation.findFirst({
+            where: { id: conversationId, participants: { some: { userId, leftAt: null } } },
+            select: CONVERSATION_SELECT,
+        });
+    }
+
+    static findByDirectKey(directKey: string) {
+        return prisma.conversation.findUnique({ where: { directKey }, select: { id: true } });
+    }
+
+    static createDirect(directKey: string, creatorId: string, otherId: string) {
+        return prisma.conversation.create({
+            data: {
+                type: "DIRECT",
+                directKey,
+                createdById: creatorId,
+                participants: {
+                    create: [
+                        { userId: creatorId, role: "MEMBER" },
+                        { userId: otherId, role: "MEMBER" },
+                    ],
+                },
+            },
+            select: { id: true },
+        });
+    }
+
+    /** The active participant row, or null when the user is not (or no longer) in the conversation. */
+    static findParticipant(conversationId: string, userId: string) {
+        return prisma.conversationParticipant.findFirst({
+            where: { conversationId, userId, leftAt: null },
+            select: { conversationId: true, userId: true, lastReadAt: true, conversation: { select: { type: true } } },
+        });
+    }
+
+    static findActiveParticipantIds(conversationId: string) {
+        return prisma.conversationParticipant
+            .findMany({ where: { conversationId, leftAt: null }, select: { userId: true } })
+            .then((rows) => rows.map((r) => r.userId));
+    }
+
+    static countUnread(conversationId: string, userId: string, lastReadAt: Date | null) {
+        return prisma.message.count({
+            where: {
+                conversationId,
+                deletedAt: null,
+                NOT: { senderId: userId },
+                ...(lastReadAt ? { createdAt: { gt: lastReadAt } } : {}),
+            },
+        });
+    }
+
+    // ---------------------------------------------------------------- messages
+
+    /** Newest first, `take + 1` rows so the caller can tell whether more exist. */
+    static findMessages(conversationId: string, take: number, cursor?: string) {
+        return prisma.message.findMany({
+            where: { conversationId },
+            select: MESSAGE_SELECT,
+            orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+            take: take + 1,
+            ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+        });
+    }
+
+    static findMessage(messageId: string) {
+        return prisma.message.findUnique({ where: { id: messageId }, select: MESSAGE_SELECT });
+    }
+
+    static findMessageByClientId(senderId: string, clientMessageId: string) {
+        return prisma.message.findUnique({
+            where: { senderId_clientMessageId: { senderId, clientMessageId } },
+            select: MESSAGE_SELECT,
+        });
+    }
+
+    /** Saves the message, moves the conversation to the top and marks it read for the sender. */
+    static createMessage(data: {
+        conversationId: string;
+        senderId: string;
+        content: string;
+        clientMessageId: string;
+        replyToId?: string;
+    }) {
+        return prisma.$transaction(async (tx) => {
+            const message = await tx.message.create({
+                data: {
+                    conversationId: data.conversationId,
+                    senderId: data.senderId,
+                    type: "TEXT",
+                    content: data.content,
+                    clientMessageId: data.clientMessageId,
+                    replyToId: data.replyToId ?? null,
+                },
+                select: MESSAGE_SELECT,
+            });
+            await tx.conversation.update({
+                where: { id: data.conversationId },
+                data: { lastMessageAt: message.createdAt },
+            });
+            await tx.conversationParticipant.update({
+                where: { conversationId_userId: { conversationId: data.conversationId, userId: data.senderId } },
+                data: { lastReadAt: message.createdAt, lastReadMessageId: message.id },
+            });
+            return message;
+        });
+    }
+
+    static softDeleteMessage(messageId: string) {
+        return prisma.message.update({
+            where: { id: messageId },
+            data: { deletedAt: new Date(), content: null },
+            select: { id: true, conversationId: true },
+        });
+    }
+
+    /** Moves the read marker forward only (never back to an older message). */
+    static markRead(conversationId: string, userId: string, messageId: string, readAt: Date) {
+        return prisma.conversationParticipant.updateMany({
+            where: {
+                conversationId,
+                userId,
+                leftAt: null,
+                OR: [{ lastReadAt: null }, { lastReadAt: { lt: readAt } }],
+            },
+            data: { lastReadAt: readAt, lastReadMessageId: messageId },
+        });
+    }
+}

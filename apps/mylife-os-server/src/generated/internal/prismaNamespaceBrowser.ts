@@ -88,7 +88,16 @@ export const ModelName = {
   SavingsGoal: 'SavingsGoal',
   SavingsContribution: 'SavingsContribution',
   Debt: 'Debt',
-  DebtPayment: 'DebtPayment'
+  DebtPayment: 'DebtPayment',
+  Contact: 'Contact',
+  TransactionAttachment: 'TransactionAttachment',
+  Friendship: 'Friendship',
+  UserBlock: 'UserBlock',
+  Conversation: 'Conversation',
+  ConversationParticipant: 'ConversationParticipant',
+  Message: 'Message',
+  MessageAttachment: 'MessageAttachment',
+  MessageReaction: 'MessageReaction'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -606,6 +615,8 @@ export const TransferScalarFieldEnum = {
   toAccountId: 'toAccountId',
   amount: 'amount',
   note: 'note',
+  toAmount: 'toAmount',
+  exchangeRate: 'exchangeRate',
   transferredAt: 'transferredAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -656,6 +667,7 @@ export const SavingsGoalScalarFieldEnum = {
   description: 'description',
   targetAmount: 'targetAmount',
   targetDate: 'targetDate',
+  accountId: 'accountId',
   isCompleted: 'isCompleted',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -667,6 +679,8 @@ export type SavingsGoalScalarFieldEnum = (typeof SavingsGoalScalarFieldEnum)[key
 export const SavingsContributionScalarFieldEnum = {
   id: 'id',
   savingsGoalId: 'savingsGoalId',
+  accountId: 'accountId',
+  transactionId: 'transactionId',
   amount: 'amount',
   note: 'note',
   contributedAt: 'contributedAt',
@@ -681,6 +695,7 @@ export const DebtScalarFieldEnum = {
   userId: 'userId',
   direction: 'direction',
   personName: 'personName',
+  contactId: 'contactId',
   title: 'title',
   description: 'description',
   principalAmount: 'principalAmount',
@@ -705,6 +720,133 @@ export const DebtPaymentScalarFieldEnum = {
 } as const
 
 export type DebtPaymentScalarFieldEnum = (typeof DebtPaymentScalarFieldEnum)[keyof typeof DebtPaymentScalarFieldEnum]
+
+
+export const ContactScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  nickname: 'nickname',
+  phone: 'phone',
+  email: 'email',
+  avatar: 'avatar',
+  note: 'note',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ContactScalarFieldEnum = (typeof ContactScalarFieldEnum)[keyof typeof ContactScalarFieldEnum]
+
+
+export const TransactionAttachmentScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  transactionId: 'transactionId',
+  fileName: 'fileName',
+  storageKey: 'storageKey',
+  mimeType: 'mimeType',
+  sizeBytes: 'sizeBytes',
+  createdAt: 'createdAt'
+} as const
+
+export type TransactionAttachmentScalarFieldEnum = (typeof TransactionAttachmentScalarFieldEnum)[keyof typeof TransactionAttachmentScalarFieldEnum]
+
+
+export const FriendshipScalarFieldEnum = {
+  id: 'id',
+  userAId: 'userAId',
+  userBId: 'userBId',
+  requestedById: 'requestedById',
+  status: 'status',
+  respondedAt: 'respondedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FriendshipScalarFieldEnum = (typeof FriendshipScalarFieldEnum)[keyof typeof FriendshipScalarFieldEnum]
+
+
+export const UserBlockScalarFieldEnum = {
+  blockerId: 'blockerId',
+  blockedId: 'blockedId',
+  createdAt: 'createdAt'
+} as const
+
+export type UserBlockScalarFieldEnum = (typeof UserBlockScalarFieldEnum)[keyof typeof UserBlockScalarFieldEnum]
+
+
+export const ConversationScalarFieldEnum = {
+  id: 'id',
+  type: 'type',
+  title: 'title',
+  avatar: 'avatar',
+  directKey: 'directKey',
+  createdById: 'createdById',
+  lastMessageAt: 'lastMessageAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ConversationScalarFieldEnum = (typeof ConversationScalarFieldEnum)[keyof typeof ConversationScalarFieldEnum]
+
+
+export const ConversationParticipantScalarFieldEnum = {
+  conversationId: 'conversationId',
+  userId: 'userId',
+  role: 'role',
+  lastReadMessageId: 'lastReadMessageId',
+  lastReadAt: 'lastReadAt',
+  mutedUntil: 'mutedUntil',
+  isPinned: 'isPinned',
+  isArchived: 'isArchived',
+  joinedAt: 'joinedAt',
+  leftAt: 'leftAt'
+} as const
+
+export type ConversationParticipantScalarFieldEnum = (typeof ConversationParticipantScalarFieldEnum)[keyof typeof ConversationParticipantScalarFieldEnum]
+
+
+export const MessageScalarFieldEnum = {
+  id: 'id',
+  conversationId: 'conversationId',
+  senderId: 'senderId',
+  type: 'type',
+  content: 'content',
+  replyToId: 'replyToId',
+  clientMessageId: 'clientMessageId',
+  editedAt: 'editedAt',
+  deletedAt: 'deletedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type MessageScalarFieldEnum = (typeof MessageScalarFieldEnum)[keyof typeof MessageScalarFieldEnum]
+
+
+export const MessageAttachmentScalarFieldEnum = {
+  id: 'id',
+  messageId: 'messageId',
+  fileName: 'fileName',
+  storageKey: 'storageKey',
+  mimeType: 'mimeType',
+  sizeBytes: 'sizeBytes',
+  width: 'width',
+  height: 'height',
+  durationSeconds: 'durationSeconds',
+  createdAt: 'createdAt'
+} as const
+
+export type MessageAttachmentScalarFieldEnum = (typeof MessageAttachmentScalarFieldEnum)[keyof typeof MessageAttachmentScalarFieldEnum]
+
+
+export const MessageReactionScalarFieldEnum = {
+  messageId: 'messageId',
+  userId: 'userId',
+  emoji: 'emoji',
+  createdAt: 'createdAt'
+} as const
+
+export type MessageReactionScalarFieldEnum = (typeof MessageReactionScalarFieldEnum)[keyof typeof MessageReactionScalarFieldEnum]
 
 
 export const SortOrder = {

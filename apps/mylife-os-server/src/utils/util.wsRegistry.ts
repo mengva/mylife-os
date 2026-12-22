@@ -120,3 +120,43 @@ export const closeAllSockets = (code: number = WS_CLOSE.GOING_AWAY, reason = "Se
     closeWhere(() => true, code, reason);
 
 export const getOpenSocketCount = (): number => sockets.size;
+
+// ---------------------------------------------------------------------------
+// Push events to users (used by chat). In-memory: only sockets of THIS process are
+// reached. With several server instances, fan out through a pub/sub channel later.
+// ---------------------------------------------------------------------------
+
+/** True when the user has at least one open socket on this process. */
+export const isUserOnline = (userId: string): boolean => {
+    if (!userId) return false;
+    for (const entry of sockets.values()) {
+        if (entry.identity.userId === userId) return true;
+    }
+    return false;
+};
+
+/** Sends one JSON event `{ event, data }` to every open socket of a user. Returns how many sockets received it. */
+export const sendToUser = (userId: string, event: string, data: unknown): number => {
+    if (!userId) return 0;
+    const frame = JSON.stringify({ event, data });
+    let sent = 0;
+    for (const [ws, entry] of sockets) {
+        if (entry.identity.userId !== userId) continue;
+        try {
+            ws.send(frame);
+            sent++;
+        } catch {
+            // Socket is closing; the heartbeat or onClose will clean it up.
+        }
+    }
+    return sent;
+};
+
+/** Sends the same event to several users (duplicates are sent once). */
+export const sendToUsers = (userIds: Iterable<string>, event: string, data: unknown): number => {
+    let sent = 0;
+    for (const userId of new Set(userIds)) {
+        sent += sendToUser(userId, event, data);
+    }
+    return sent;
+};

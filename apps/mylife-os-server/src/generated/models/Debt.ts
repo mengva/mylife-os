@@ -39,6 +39,7 @@ export type DebtMinAggregateOutputType = {
   userId: string | null
   direction: $Enums.DebtDirection | null
   personName: string | null
+  contactId: string | null
   title: string | null
   description: string | null
   principalAmount: bigint | null
@@ -53,6 +54,7 @@ export type DebtMaxAggregateOutputType = {
   userId: string | null
   direction: $Enums.DebtDirection | null
   personName: string | null
+  contactId: string | null
   title: string | null
   description: string | null
   principalAmount: bigint | null
@@ -67,6 +69,7 @@ export type DebtCountAggregateOutputType = {
   userId: number
   direction: number
   personName: number
+  contactId: number
   title: number
   description: number
   principalAmount: number
@@ -91,6 +94,7 @@ export type DebtMinAggregateInputType = {
   userId?: true
   direction?: true
   personName?: true
+  contactId?: true
   title?: true
   description?: true
   principalAmount?: true
@@ -105,6 +109,7 @@ export type DebtMaxAggregateInputType = {
   userId?: true
   direction?: true
   personName?: true
+  contactId?: true
   title?: true
   description?: true
   principalAmount?: true
@@ -119,6 +124,7 @@ export type DebtCountAggregateInputType = {
   userId?: true
   direction?: true
   personName?: true
+  contactId?: true
   title?: true
   description?: true
   principalAmount?: true
@@ -220,6 +226,7 @@ export type DebtGroupByOutputType = {
   userId: string
   direction: $Enums.DebtDirection
   personName: string
+  contactId: string | null
   title: string | null
   description: string | null
   principalAmount: bigint
@@ -257,6 +264,7 @@ export type DebtWhereInput = {
   userId?: Prisma.UuidFilter<"Debt"> | string
   direction?: Prisma.EnumDebtDirectionFilter<"Debt"> | $Enums.DebtDirection
   personName?: Prisma.StringFilter<"Debt"> | string
+  contactId?: Prisma.UuidNullableFilter<"Debt"> | string | null
   title?: Prisma.StringNullableFilter<"Debt"> | string | null
   description?: Prisma.StringNullableFilter<"Debt"> | string | null
   principalAmount?: Prisma.BigIntFilter<"Debt"> | bigint | number
@@ -265,6 +273,7 @@ export type DebtWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Debt"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Debt"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.userWhereInput>
+  contact?: Prisma.XOR<Prisma.ContactNullableScalarRelationFilter, Prisma.ContactWhereInput> | null
   payments?: Prisma.DebtPaymentListRelationFilter
 }
 
@@ -273,6 +282,7 @@ export type DebtOrderByWithRelationInput = {
   userId?: Prisma.SortOrder
   direction?: Prisma.SortOrder
   personName?: Prisma.SortOrder
+  contactId?: Prisma.SortOrderInput | Prisma.SortOrder
   title?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   principalAmount?: Prisma.SortOrder
@@ -281,6 +291,7 @@ export type DebtOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.userOrderByWithRelationInput
+  contact?: Prisma.ContactOrderByWithRelationInput
   payments?: Prisma.DebtPaymentOrderByRelationAggregateInput
 }
 
@@ -292,6 +303,7 @@ export type DebtWhereUniqueInput = Prisma.AtLeast<{
   userId?: Prisma.UuidFilter<"Debt"> | string
   direction?: Prisma.EnumDebtDirectionFilter<"Debt"> | $Enums.DebtDirection
   personName?: Prisma.StringFilter<"Debt"> | string
+  contactId?: Prisma.UuidNullableFilter<"Debt"> | string | null
   title?: Prisma.StringNullableFilter<"Debt"> | string | null
   description?: Prisma.StringNullableFilter<"Debt"> | string | null
   principalAmount?: Prisma.BigIntFilter<"Debt"> | bigint | number
@@ -300,6 +312,7 @@ export type DebtWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"Debt"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Debt"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.userWhereInput>
+  contact?: Prisma.XOR<Prisma.ContactNullableScalarRelationFilter, Prisma.ContactWhereInput> | null
   payments?: Prisma.DebtPaymentListRelationFilter
 }, "id">
 
@@ -308,6 +321,7 @@ export type DebtOrderByWithAggregationInput = {
   userId?: Prisma.SortOrder
   direction?: Prisma.SortOrder
   personName?: Prisma.SortOrder
+  contactId?: Prisma.SortOrderInput | Prisma.SortOrder
   title?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   principalAmount?: Prisma.SortOrder
@@ -330,6 +344,7 @@ export type DebtScalarWhereWithAggregatesInput = {
   userId?: Prisma.UuidWithAggregatesFilter<"Debt"> | string
   direction?: Prisma.EnumDebtDirectionWithAggregatesFilter<"Debt"> | $Enums.DebtDirection
   personName?: Prisma.StringWithAggregatesFilter<"Debt"> | string
+  contactId?: Prisma.UuidNullableWithAggregatesFilter<"Debt"> | string | null
   title?: Prisma.StringNullableWithAggregatesFilter<"Debt"> | string | null
   description?: Prisma.StringNullableWithAggregatesFilter<"Debt"> | string | null
   principalAmount?: Prisma.BigIntWithAggregatesFilter<"Debt"> | bigint | number
@@ -351,6 +366,7 @@ export type DebtCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.userCreateNestedOneWithoutDebtsInput
+  contact?: Prisma.ContactCreateNestedOneWithoutDebtsInput
   payments?: Prisma.DebtPaymentCreateNestedManyWithoutDebtInput
 }
 
@@ -359,6 +375,7 @@ export type DebtUncheckedCreateInput = {
   userId: string
   direction: $Enums.DebtDirection
   personName: string
+  contactId?: string | null
   title?: string | null
   description?: string | null
   principalAmount: bigint | number
@@ -381,6 +398,7 @@ export type DebtUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.userUpdateOneRequiredWithoutDebtsNestedInput
+  contact?: Prisma.ContactUpdateOneWithoutDebtsNestedInput
   payments?: Prisma.DebtPaymentUpdateManyWithoutDebtNestedInput
 }
 
@@ -389,6 +407,7 @@ export type DebtUncheckedUpdateInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   direction?: Prisma.EnumDebtDirectionFieldUpdateOperationsInput | $Enums.DebtDirection
   personName?: Prisma.StringFieldUpdateOperationsInput | string
+  contactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   principalAmount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
@@ -404,6 +423,7 @@ export type DebtCreateManyInput = {
   userId: string
   direction: $Enums.DebtDirection
   personName: string
+  contactId?: string | null
   title?: string | null
   description?: string | null
   principalAmount: bigint | number
@@ -431,6 +451,7 @@ export type DebtUncheckedUpdateManyInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   direction?: Prisma.EnumDebtDirectionFieldUpdateOperationsInput | $Enums.DebtDirection
   personName?: Prisma.StringFieldUpdateOperationsInput | string
+  contactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   principalAmount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
@@ -455,6 +476,7 @@ export type DebtCountOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   direction?: Prisma.SortOrder
   personName?: Prisma.SortOrder
+  contactId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
   principalAmount?: Prisma.SortOrder
@@ -473,6 +495,7 @@ export type DebtMaxOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   direction?: Prisma.SortOrder
   personName?: Prisma.SortOrder
+  contactId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
   principalAmount?: Prisma.SortOrder
@@ -487,6 +510,7 @@ export type DebtMinOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   direction?: Prisma.SortOrder
   personName?: Prisma.SortOrder
+  contactId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
   principalAmount?: Prisma.SortOrder
@@ -569,6 +593,48 @@ export type DebtUpdateOneRequiredWithoutPaymentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.DebtUpdateToOneWithWhereWithoutPaymentsInput, Prisma.DebtUpdateWithoutPaymentsInput>, Prisma.DebtUncheckedUpdateWithoutPaymentsInput>
 }
 
+export type DebtCreateNestedManyWithoutContactInput = {
+  create?: Prisma.XOR<Prisma.DebtCreateWithoutContactInput, Prisma.DebtUncheckedCreateWithoutContactInput> | Prisma.DebtCreateWithoutContactInput[] | Prisma.DebtUncheckedCreateWithoutContactInput[]
+  connectOrCreate?: Prisma.DebtCreateOrConnectWithoutContactInput | Prisma.DebtCreateOrConnectWithoutContactInput[]
+  createMany?: Prisma.DebtCreateManyContactInputEnvelope
+  connect?: Prisma.DebtWhereUniqueInput | Prisma.DebtWhereUniqueInput[]
+}
+
+export type DebtUncheckedCreateNestedManyWithoutContactInput = {
+  create?: Prisma.XOR<Prisma.DebtCreateWithoutContactInput, Prisma.DebtUncheckedCreateWithoutContactInput> | Prisma.DebtCreateWithoutContactInput[] | Prisma.DebtUncheckedCreateWithoutContactInput[]
+  connectOrCreate?: Prisma.DebtCreateOrConnectWithoutContactInput | Prisma.DebtCreateOrConnectWithoutContactInput[]
+  createMany?: Prisma.DebtCreateManyContactInputEnvelope
+  connect?: Prisma.DebtWhereUniqueInput | Prisma.DebtWhereUniqueInput[]
+}
+
+export type DebtUpdateManyWithoutContactNestedInput = {
+  create?: Prisma.XOR<Prisma.DebtCreateWithoutContactInput, Prisma.DebtUncheckedCreateWithoutContactInput> | Prisma.DebtCreateWithoutContactInput[] | Prisma.DebtUncheckedCreateWithoutContactInput[]
+  connectOrCreate?: Prisma.DebtCreateOrConnectWithoutContactInput | Prisma.DebtCreateOrConnectWithoutContactInput[]
+  upsert?: Prisma.DebtUpsertWithWhereUniqueWithoutContactInput | Prisma.DebtUpsertWithWhereUniqueWithoutContactInput[]
+  createMany?: Prisma.DebtCreateManyContactInputEnvelope
+  set?: Prisma.DebtWhereUniqueInput | Prisma.DebtWhereUniqueInput[]
+  disconnect?: Prisma.DebtWhereUniqueInput | Prisma.DebtWhereUniqueInput[]
+  delete?: Prisma.DebtWhereUniqueInput | Prisma.DebtWhereUniqueInput[]
+  connect?: Prisma.DebtWhereUniqueInput | Prisma.DebtWhereUniqueInput[]
+  update?: Prisma.DebtUpdateWithWhereUniqueWithoutContactInput | Prisma.DebtUpdateWithWhereUniqueWithoutContactInput[]
+  updateMany?: Prisma.DebtUpdateManyWithWhereWithoutContactInput | Prisma.DebtUpdateManyWithWhereWithoutContactInput[]
+  deleteMany?: Prisma.DebtScalarWhereInput | Prisma.DebtScalarWhereInput[]
+}
+
+export type DebtUncheckedUpdateManyWithoutContactNestedInput = {
+  create?: Prisma.XOR<Prisma.DebtCreateWithoutContactInput, Prisma.DebtUncheckedCreateWithoutContactInput> | Prisma.DebtCreateWithoutContactInput[] | Prisma.DebtUncheckedCreateWithoutContactInput[]
+  connectOrCreate?: Prisma.DebtCreateOrConnectWithoutContactInput | Prisma.DebtCreateOrConnectWithoutContactInput[]
+  upsert?: Prisma.DebtUpsertWithWhereUniqueWithoutContactInput | Prisma.DebtUpsertWithWhereUniqueWithoutContactInput[]
+  createMany?: Prisma.DebtCreateManyContactInputEnvelope
+  set?: Prisma.DebtWhereUniqueInput | Prisma.DebtWhereUniqueInput[]
+  disconnect?: Prisma.DebtWhereUniqueInput | Prisma.DebtWhereUniqueInput[]
+  delete?: Prisma.DebtWhereUniqueInput | Prisma.DebtWhereUniqueInput[]
+  connect?: Prisma.DebtWhereUniqueInput | Prisma.DebtWhereUniqueInput[]
+  update?: Prisma.DebtUpdateWithWhereUniqueWithoutContactInput | Prisma.DebtUpdateWithWhereUniqueWithoutContactInput[]
+  updateMany?: Prisma.DebtUpdateManyWithWhereWithoutContactInput | Prisma.DebtUpdateManyWithWhereWithoutContactInput[]
+  deleteMany?: Prisma.DebtScalarWhereInput | Prisma.DebtScalarWhereInput[]
+}
+
 export type DebtCreateWithoutUserInput = {
   id?: string
   direction: $Enums.DebtDirection
@@ -580,6 +646,7 @@ export type DebtCreateWithoutUserInput = {
   status?: $Enums.DebtStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  contact?: Prisma.ContactCreateNestedOneWithoutDebtsInput
   payments?: Prisma.DebtPaymentCreateNestedManyWithoutDebtInput
 }
 
@@ -587,6 +654,7 @@ export type DebtUncheckedCreateWithoutUserInput = {
   id?: string
   direction: $Enums.DebtDirection
   personName: string
+  contactId?: string | null
   title?: string | null
   description?: string | null
   principalAmount: bigint | number
@@ -631,6 +699,7 @@ export type DebtScalarWhereInput = {
   userId?: Prisma.UuidFilter<"Debt"> | string
   direction?: Prisma.EnumDebtDirectionFilter<"Debt"> | $Enums.DebtDirection
   personName?: Prisma.StringFilter<"Debt"> | string
+  contactId?: Prisma.UuidNullableFilter<"Debt"> | string | null
   title?: Prisma.StringNullableFilter<"Debt"> | string | null
   description?: Prisma.StringNullableFilter<"Debt"> | string | null
   principalAmount?: Prisma.BigIntFilter<"Debt"> | bigint | number
@@ -652,6 +721,7 @@ export type DebtCreateWithoutPaymentsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.userCreateNestedOneWithoutDebtsInput
+  contact?: Prisma.ContactCreateNestedOneWithoutDebtsInput
 }
 
 export type DebtUncheckedCreateWithoutPaymentsInput = {
@@ -659,6 +729,7 @@ export type DebtUncheckedCreateWithoutPaymentsInput = {
   userId: string
   direction: $Enums.DebtDirection
   personName: string
+  contactId?: string | null
   title?: string | null
   description?: string | null
   principalAmount: bigint | number
@@ -696,6 +767,7 @@ export type DebtUpdateWithoutPaymentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.userUpdateOneRequiredWithoutDebtsNestedInput
+  contact?: Prisma.ContactUpdateOneWithoutDebtsNestedInput
 }
 
 export type DebtUncheckedUpdateWithoutPaymentsInput = {
@@ -703,6 +775,7 @@ export type DebtUncheckedUpdateWithoutPaymentsInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   direction?: Prisma.EnumDebtDirectionFieldUpdateOperationsInput | $Enums.DebtDirection
   personName?: Prisma.StringFieldUpdateOperationsInput | string
+  contactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   principalAmount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
@@ -712,10 +785,67 @@ export type DebtUncheckedUpdateWithoutPaymentsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+export type DebtCreateWithoutContactInput = {
+  id?: string
+  direction: $Enums.DebtDirection
+  personName: string
+  title?: string | null
+  description?: string | null
+  principalAmount: bigint | number
+  dueDate?: Date | string | null
+  status?: $Enums.DebtStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.userCreateNestedOneWithoutDebtsInput
+  payments?: Prisma.DebtPaymentCreateNestedManyWithoutDebtInput
+}
+
+export type DebtUncheckedCreateWithoutContactInput = {
+  id?: string
+  userId: string
+  direction: $Enums.DebtDirection
+  personName: string
+  title?: string | null
+  description?: string | null
+  principalAmount: bigint | number
+  dueDate?: Date | string | null
+  status?: $Enums.DebtStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  payments?: Prisma.DebtPaymentUncheckedCreateNestedManyWithoutDebtInput
+}
+
+export type DebtCreateOrConnectWithoutContactInput = {
+  where: Prisma.DebtWhereUniqueInput
+  create: Prisma.XOR<Prisma.DebtCreateWithoutContactInput, Prisma.DebtUncheckedCreateWithoutContactInput>
+}
+
+export type DebtCreateManyContactInputEnvelope = {
+  data: Prisma.DebtCreateManyContactInput | Prisma.DebtCreateManyContactInput[]
+  skipDuplicates?: boolean
+}
+
+export type DebtUpsertWithWhereUniqueWithoutContactInput = {
+  where: Prisma.DebtWhereUniqueInput
+  update: Prisma.XOR<Prisma.DebtUpdateWithoutContactInput, Prisma.DebtUncheckedUpdateWithoutContactInput>
+  create: Prisma.XOR<Prisma.DebtCreateWithoutContactInput, Prisma.DebtUncheckedCreateWithoutContactInput>
+}
+
+export type DebtUpdateWithWhereUniqueWithoutContactInput = {
+  where: Prisma.DebtWhereUniqueInput
+  data: Prisma.XOR<Prisma.DebtUpdateWithoutContactInput, Prisma.DebtUncheckedUpdateWithoutContactInput>
+}
+
+export type DebtUpdateManyWithWhereWithoutContactInput = {
+  where: Prisma.DebtScalarWhereInput
+  data: Prisma.XOR<Prisma.DebtUpdateManyMutationInput, Prisma.DebtUncheckedUpdateManyWithoutContactInput>
+}
+
 export type DebtCreateManyUserInput = {
   id?: string
   direction: $Enums.DebtDirection
   personName: string
+  contactId?: string | null
   title?: string | null
   description?: string | null
   principalAmount: bigint | number
@@ -736,6 +866,7 @@ export type DebtUpdateWithoutUserInput = {
   status?: Prisma.EnumDebtStatusFieldUpdateOperationsInput | $Enums.DebtStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  contact?: Prisma.ContactUpdateOneWithoutDebtsNestedInput
   payments?: Prisma.DebtPaymentUpdateManyWithoutDebtNestedInput
 }
 
@@ -743,6 +874,7 @@ export type DebtUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   direction?: Prisma.EnumDebtDirectionFieldUpdateOperationsInput | $Enums.DebtDirection
   personName?: Prisma.StringFieldUpdateOperationsInput | string
+  contactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   principalAmount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
@@ -755,6 +887,65 @@ export type DebtUncheckedUpdateWithoutUserInput = {
 
 export type DebtUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  direction?: Prisma.EnumDebtDirectionFieldUpdateOperationsInput | $Enums.DebtDirection
+  personName?: Prisma.StringFieldUpdateOperationsInput | string
+  contactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  principalAmount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumDebtStatusFieldUpdateOperationsInput | $Enums.DebtStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type DebtCreateManyContactInput = {
+  id?: string
+  userId: string
+  direction: $Enums.DebtDirection
+  personName: string
+  title?: string | null
+  description?: string | null
+  principalAmount: bigint | number
+  dueDate?: Date | string | null
+  status?: $Enums.DebtStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type DebtUpdateWithoutContactInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  direction?: Prisma.EnumDebtDirectionFieldUpdateOperationsInput | $Enums.DebtDirection
+  personName?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  principalAmount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumDebtStatusFieldUpdateOperationsInput | $Enums.DebtStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.userUpdateOneRequiredWithoutDebtsNestedInput
+  payments?: Prisma.DebtPaymentUpdateManyWithoutDebtNestedInput
+}
+
+export type DebtUncheckedUpdateWithoutContactInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  direction?: Prisma.EnumDebtDirectionFieldUpdateOperationsInput | $Enums.DebtDirection
+  personName?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  principalAmount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumDebtStatusFieldUpdateOperationsInput | $Enums.DebtStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  payments?: Prisma.DebtPaymentUncheckedUpdateManyWithoutDebtNestedInput
+}
+
+export type DebtUncheckedUpdateManyWithoutContactInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   direction?: Prisma.EnumDebtDirectionFieldUpdateOperationsInput | $Enums.DebtDirection
   personName?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -802,6 +993,7 @@ export type DebtSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   userId?: boolean
   direction?: boolean
   personName?: boolean
+  contactId?: boolean
   title?: boolean
   description?: boolean
   principalAmount?: boolean
@@ -810,6 +1002,7 @@ export type DebtSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
+  contact?: boolean | Prisma.Debt$contactArgs<ExtArgs>
   payments?: boolean | Prisma.Debt$paymentsArgs<ExtArgs>
   _count?: boolean | Prisma.DebtCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["debt"]>
@@ -819,6 +1012,7 @@ export type DebtSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   userId?: boolean
   direction?: boolean
   personName?: boolean
+  contactId?: boolean
   title?: boolean
   description?: boolean
   principalAmount?: boolean
@@ -827,6 +1021,7 @@ export type DebtSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
+  contact?: boolean | Prisma.Debt$contactArgs<ExtArgs>
 }, ExtArgs["result"]["debt"]>
 
 export type DebtSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -834,6 +1029,7 @@ export type DebtSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   userId?: boolean
   direction?: boolean
   personName?: boolean
+  contactId?: boolean
   title?: boolean
   description?: boolean
   principalAmount?: boolean
@@ -842,6 +1038,7 @@ export type DebtSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
+  contact?: boolean | Prisma.Debt$contactArgs<ExtArgs>
 }, ExtArgs["result"]["debt"]>
 
 export type DebtSelectScalar = {
@@ -849,6 +1046,7 @@ export type DebtSelectScalar = {
   userId?: boolean
   direction?: boolean
   personName?: boolean
+  contactId?: boolean
   title?: boolean
   description?: boolean
   principalAmount?: boolean
@@ -858,23 +1056,27 @@ export type DebtSelectScalar = {
   updatedAt?: boolean
 }
 
-export type DebtOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "direction" | "personName" | "title" | "description" | "principalAmount" | "dueDate" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["debt"]>
+export type DebtOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "direction" | "personName" | "contactId" | "title" | "description" | "principalAmount" | "dueDate" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["debt"]>
 export type DebtInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
+  contact?: boolean | Prisma.Debt$contactArgs<ExtArgs>
   payments?: boolean | Prisma.Debt$paymentsArgs<ExtArgs>
   _count?: boolean | Prisma.DebtCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type DebtIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
+  contact?: boolean | Prisma.Debt$contactArgs<ExtArgs>
 }
 export type DebtIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
+  contact?: boolean | Prisma.Debt$contactArgs<ExtArgs>
 }
 
 export type $DebtPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Debt"
   objects: {
     user: Prisma.$userPayload<ExtArgs>
+    contact: Prisma.$ContactPayload<ExtArgs> | null
     payments: Prisma.$DebtPaymentPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -882,6 +1084,7 @@ export type $DebtPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     userId: string
     direction: $Enums.DebtDirection
     personName: string
+    contactId: string | null
     title: string | null
     description: string | null
     principalAmount: bigint
@@ -1284,6 +1487,7 @@ readonly fields: DebtFieldRefs;
 export interface Prisma__DebtClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.userDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.userDefaultArgs<ExtArgs>>): Prisma.Prisma__userClient<runtime.Types.Result.GetResult<Prisma.$userPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  contact<T extends Prisma.Debt$contactArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Debt$contactArgs<ExtArgs>>): Prisma.Prisma__ContactClient<runtime.Types.Result.GetResult<Prisma.$ContactPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   payments<T extends Prisma.Debt$paymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Debt$paymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DebtPaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1318,6 +1522,7 @@ export interface DebtFieldRefs {
   readonly userId: Prisma.FieldRef<"Debt", 'String'>
   readonly direction: Prisma.FieldRef<"Debt", 'DebtDirection'>
   readonly personName: Prisma.FieldRef<"Debt", 'String'>
+  readonly contactId: Prisma.FieldRef<"Debt", 'String'>
   readonly title: Prisma.FieldRef<"Debt", 'String'>
   readonly description: Prisma.FieldRef<"Debt", 'String'>
   readonly principalAmount: Prisma.FieldRef<"Debt", 'BigInt'>
@@ -1723,6 +1928,25 @@ export type DebtDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * Limit how many Debts to delete.
    */
   limit?: number
+}
+
+/**
+ * Debt.contact
+ */
+export type Debt$contactArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Contact
+   */
+  select?: Prisma.ContactSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Contact
+   */
+  omit?: Prisma.ContactOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ContactInclude<ExtArgs> | null
+  where?: Prisma.ContactWhereInput
 }
 
 /**

@@ -317,10 +317,21 @@ export type userWhereInput = {
   recurringExpenses?: Prisma.RecurringExpenseListRelationFilter
   savingsGoals?: Prisma.SavingsGoalListRelationFilter
   debts?: Prisma.DebtListRelationFilter
+  contacts?: Prisma.ContactListRelationFilter
+  transactionAttachments?: Prisma.TransactionAttachmentListRelationFilter
   userCredentials?: Prisma.XOR<Prisma.UserCredentialsNullableScalarRelationFilter, Prisma.userCredentialsWhereInput> | null
   userDevices?: Prisma.UserDeviceListRelationFilter
   deviceVerifications?: Prisma.DeviceVerificationListRelationFilter
   userSessions?: Prisma.UserSessionListRelationFilter
+  friendshipsAsA?: Prisma.FriendshipListRelationFilter
+  friendshipsAsB?: Prisma.FriendshipListRelationFilter
+  friendshipsRequested?: Prisma.FriendshipListRelationFilter
+  blocksMade?: Prisma.UserBlockListRelationFilter
+  blocksReceived?: Prisma.UserBlockListRelationFilter
+  conversationsCreated?: Prisma.ConversationListRelationFilter
+  conversationParticipants?: Prisma.ConversationParticipantListRelationFilter
+  messagesSent?: Prisma.MessageListRelationFilter
+  messageReactions?: Prisma.MessageReactionListRelationFilter
 }
 
 export type userOrderByWithRelationInput = {
@@ -366,10 +377,21 @@ export type userOrderByWithRelationInput = {
   recurringExpenses?: Prisma.RecurringExpenseOrderByRelationAggregateInput
   savingsGoals?: Prisma.SavingsGoalOrderByRelationAggregateInput
   debts?: Prisma.DebtOrderByRelationAggregateInput
+  contacts?: Prisma.ContactOrderByRelationAggregateInput
+  transactionAttachments?: Prisma.TransactionAttachmentOrderByRelationAggregateInput
   userCredentials?: Prisma.userCredentialsOrderByWithRelationInput
   userDevices?: Prisma.UserDeviceOrderByRelationAggregateInput
   deviceVerifications?: Prisma.DeviceVerificationOrderByRelationAggregateInput
   userSessions?: Prisma.UserSessionOrderByRelationAggregateInput
+  friendshipsAsA?: Prisma.FriendshipOrderByRelationAggregateInput
+  friendshipsAsB?: Prisma.FriendshipOrderByRelationAggregateInput
+  friendshipsRequested?: Prisma.FriendshipOrderByRelationAggregateInput
+  blocksMade?: Prisma.UserBlockOrderByRelationAggregateInput
+  blocksReceived?: Prisma.UserBlockOrderByRelationAggregateInput
+  conversationsCreated?: Prisma.ConversationOrderByRelationAggregateInput
+  conversationParticipants?: Prisma.ConversationParticipantOrderByRelationAggregateInput
+  messagesSent?: Prisma.MessageOrderByRelationAggregateInput
+  messageReactions?: Prisma.MessageReactionOrderByRelationAggregateInput
 }
 
 export type userWhereUniqueInput = Prisma.AtLeast<{
@@ -418,10 +440,21 @@ export type userWhereUniqueInput = Prisma.AtLeast<{
   recurringExpenses?: Prisma.RecurringExpenseListRelationFilter
   savingsGoals?: Prisma.SavingsGoalListRelationFilter
   debts?: Prisma.DebtListRelationFilter
+  contacts?: Prisma.ContactListRelationFilter
+  transactionAttachments?: Prisma.TransactionAttachmentListRelationFilter
   userCredentials?: Prisma.XOR<Prisma.UserCredentialsNullableScalarRelationFilter, Prisma.userCredentialsWhereInput> | null
   userDevices?: Prisma.UserDeviceListRelationFilter
   deviceVerifications?: Prisma.DeviceVerificationListRelationFilter
   userSessions?: Prisma.UserSessionListRelationFilter
+  friendshipsAsA?: Prisma.FriendshipListRelationFilter
+  friendshipsAsB?: Prisma.FriendshipListRelationFilter
+  friendshipsRequested?: Prisma.FriendshipListRelationFilter
+  blocksMade?: Prisma.UserBlockListRelationFilter
+  blocksReceived?: Prisma.UserBlockListRelationFilter
+  conversationsCreated?: Prisma.ConversationListRelationFilter
+  conversationParticipants?: Prisma.ConversationParticipantListRelationFilter
+  messagesSent?: Prisma.MessageListRelationFilter
+  messageReactions?: Prisma.MessageReactionListRelationFilter
 }, "id" | "email" | "phone">
 
 export type userOrderByWithAggregationInput = {
@@ -517,10 +550,21 @@ export type userCreateInput = {
   recurringExpenses?: Prisma.RecurringExpenseCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutUserInput
 }
 
 export type userUncheckedCreateInput = {
@@ -566,10 +610,21 @@ export type userUncheckedCreateInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalUncheckedCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsUncheckedCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceUncheckedCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationUncheckedCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type userUpdateInput = {
@@ -615,10 +670,21 @@ export type userUpdateInput = {
   recurringExpenses?: Prisma.RecurringExpenseUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutUserNestedInput
 }
 
 export type userUncheckedUpdateInput = {
@@ -664,10 +730,21 @@ export type userUncheckedUpdateInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUncheckedUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUncheckedUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUncheckedUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUncheckedUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type userCreateManyInput = {
@@ -1216,6 +1293,164 @@ export type userUpdateOneRequiredWithoutDebtsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.userUpdateToOneWithWhereWithoutDebtsInput, Prisma.userUpdateWithoutDebtsInput>, Prisma.userUncheckedUpdateWithoutDebtsInput>
 }
 
+export type userCreateNestedOneWithoutContactsInput = {
+  create?: Prisma.XOR<Prisma.userCreateWithoutContactsInput, Prisma.userUncheckedCreateWithoutContactsInput>
+  connectOrCreate?: Prisma.userCreateOrConnectWithoutContactsInput
+  connect?: Prisma.userWhereUniqueInput
+}
+
+export type userUpdateOneRequiredWithoutContactsNestedInput = {
+  create?: Prisma.XOR<Prisma.userCreateWithoutContactsInput, Prisma.userUncheckedCreateWithoutContactsInput>
+  connectOrCreate?: Prisma.userCreateOrConnectWithoutContactsInput
+  upsert?: Prisma.userUpsertWithoutContactsInput
+  connect?: Prisma.userWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.userUpdateToOneWithWhereWithoutContactsInput, Prisma.userUpdateWithoutContactsInput>, Prisma.userUncheckedUpdateWithoutContactsInput>
+}
+
+export type userCreateNestedOneWithoutTransactionAttachmentsInput = {
+  create?: Prisma.XOR<Prisma.userCreateWithoutTransactionAttachmentsInput, Prisma.userUncheckedCreateWithoutTransactionAttachmentsInput>
+  connectOrCreate?: Prisma.userCreateOrConnectWithoutTransactionAttachmentsInput
+  connect?: Prisma.userWhereUniqueInput
+}
+
+export type userUpdateOneRequiredWithoutTransactionAttachmentsNestedInput = {
+  create?: Prisma.XOR<Prisma.userCreateWithoutTransactionAttachmentsInput, Prisma.userUncheckedCreateWithoutTransactionAttachmentsInput>
+  connectOrCreate?: Prisma.userCreateOrConnectWithoutTransactionAttachmentsInput
+  upsert?: Prisma.userUpsertWithoutTransactionAttachmentsInput
+  connect?: Prisma.userWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.userUpdateToOneWithWhereWithoutTransactionAttachmentsInput, Prisma.userUpdateWithoutTransactionAttachmentsInput>, Prisma.userUncheckedUpdateWithoutTransactionAttachmentsInput>
+}
+
+export type userCreateNestedOneWithoutFriendshipsAsAInput = {
+  create?: Prisma.XOR<Prisma.userCreateWithoutFriendshipsAsAInput, Prisma.userUncheckedCreateWithoutFriendshipsAsAInput>
+  connectOrCreate?: Prisma.userCreateOrConnectWithoutFriendshipsAsAInput
+  connect?: Prisma.userWhereUniqueInput
+}
+
+export type userCreateNestedOneWithoutFriendshipsAsBInput = {
+  create?: Prisma.XOR<Prisma.userCreateWithoutFriendshipsAsBInput, Prisma.userUncheckedCreateWithoutFriendshipsAsBInput>
+  connectOrCreate?: Prisma.userCreateOrConnectWithoutFriendshipsAsBInput
+  connect?: Prisma.userWhereUniqueInput
+}
+
+export type userCreateNestedOneWithoutFriendshipsRequestedInput = {
+  create?: Prisma.XOR<Prisma.userCreateWithoutFriendshipsRequestedInput, Prisma.userUncheckedCreateWithoutFriendshipsRequestedInput>
+  connectOrCreate?: Prisma.userCreateOrConnectWithoutFriendshipsRequestedInput
+  connect?: Prisma.userWhereUniqueInput
+}
+
+export type userUpdateOneRequiredWithoutFriendshipsAsANestedInput = {
+  create?: Prisma.XOR<Prisma.userCreateWithoutFriendshipsAsAInput, Prisma.userUncheckedCreateWithoutFriendshipsAsAInput>
+  connectOrCreate?: Prisma.userCreateOrConnectWithoutFriendshipsAsAInput
+  upsert?: Prisma.userUpsertWithoutFriendshipsAsAInput
+  connect?: Prisma.userWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.userUpdateToOneWithWhereWithoutFriendshipsAsAInput, Prisma.userUpdateWithoutFriendshipsAsAInput>, Prisma.userUncheckedUpdateWithoutFriendshipsAsAInput>
+}
+
+export type userUpdateOneRequiredWithoutFriendshipsAsBNestedInput = {
+  create?: Prisma.XOR<Prisma.userCreateWithoutFriendshipsAsBInput, Prisma.userUncheckedCreateWithoutFriendshipsAsBInput>
+  connectOrCreate?: Prisma.userCreateOrConnectWithoutFriendshipsAsBInput
+  upsert?: Prisma.userUpsertWithoutFriendshipsAsBInput
+  connect?: Prisma.userWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.userUpdateToOneWithWhereWithoutFriendshipsAsBInput, Prisma.userUpdateWithoutFriendshipsAsBInput>, Prisma.userUncheckedUpdateWithoutFriendshipsAsBInput>
+}
+
+export type userUpdateOneRequiredWithoutFriendshipsRequestedNestedInput = {
+  create?: Prisma.XOR<Prisma.userCreateWithoutFriendshipsRequestedInput, Prisma.userUncheckedCreateWithoutFriendshipsRequestedInput>
+  connectOrCreate?: Prisma.userCreateOrConnectWithoutFriendshipsRequestedInput
+  upsert?: Prisma.userUpsertWithoutFriendshipsRequestedInput
+  connect?: Prisma.userWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.userUpdateToOneWithWhereWithoutFriendshipsRequestedInput, Prisma.userUpdateWithoutFriendshipsRequestedInput>, Prisma.userUncheckedUpdateWithoutFriendshipsRequestedInput>
+}
+
+export type userCreateNestedOneWithoutBlocksMadeInput = {
+  create?: Prisma.XOR<Prisma.userCreateWithoutBlocksMadeInput, Prisma.userUncheckedCreateWithoutBlocksMadeInput>
+  connectOrCreate?: Prisma.userCreateOrConnectWithoutBlocksMadeInput
+  connect?: Prisma.userWhereUniqueInput
+}
+
+export type userCreateNestedOneWithoutBlocksReceivedInput = {
+  create?: Prisma.XOR<Prisma.userCreateWithoutBlocksReceivedInput, Prisma.userUncheckedCreateWithoutBlocksReceivedInput>
+  connectOrCreate?: Prisma.userCreateOrConnectWithoutBlocksReceivedInput
+  connect?: Prisma.userWhereUniqueInput
+}
+
+export type userUpdateOneRequiredWithoutBlocksMadeNestedInput = {
+  create?: Prisma.XOR<Prisma.userCreateWithoutBlocksMadeInput, Prisma.userUncheckedCreateWithoutBlocksMadeInput>
+  connectOrCreate?: Prisma.userCreateOrConnectWithoutBlocksMadeInput
+  upsert?: Prisma.userUpsertWithoutBlocksMadeInput
+  connect?: Prisma.userWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.userUpdateToOneWithWhereWithoutBlocksMadeInput, Prisma.userUpdateWithoutBlocksMadeInput>, Prisma.userUncheckedUpdateWithoutBlocksMadeInput>
+}
+
+export type userUpdateOneRequiredWithoutBlocksReceivedNestedInput = {
+  create?: Prisma.XOR<Prisma.userCreateWithoutBlocksReceivedInput, Prisma.userUncheckedCreateWithoutBlocksReceivedInput>
+  connectOrCreate?: Prisma.userCreateOrConnectWithoutBlocksReceivedInput
+  upsert?: Prisma.userUpsertWithoutBlocksReceivedInput
+  connect?: Prisma.userWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.userUpdateToOneWithWhereWithoutBlocksReceivedInput, Prisma.userUpdateWithoutBlocksReceivedInput>, Prisma.userUncheckedUpdateWithoutBlocksReceivedInput>
+}
+
+export type userCreateNestedOneWithoutConversationsCreatedInput = {
+  create?: Prisma.XOR<Prisma.userCreateWithoutConversationsCreatedInput, Prisma.userUncheckedCreateWithoutConversationsCreatedInput>
+  connectOrCreate?: Prisma.userCreateOrConnectWithoutConversationsCreatedInput
+  connect?: Prisma.userWhereUniqueInput
+}
+
+export type userUpdateOneWithoutConversationsCreatedNestedInput = {
+  create?: Prisma.XOR<Prisma.userCreateWithoutConversationsCreatedInput, Prisma.userUncheckedCreateWithoutConversationsCreatedInput>
+  connectOrCreate?: Prisma.userCreateOrConnectWithoutConversationsCreatedInput
+  upsert?: Prisma.userUpsertWithoutConversationsCreatedInput
+  disconnect?: Prisma.userWhereInput | boolean
+  delete?: Prisma.userWhereInput | boolean
+  connect?: Prisma.userWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.userUpdateToOneWithWhereWithoutConversationsCreatedInput, Prisma.userUpdateWithoutConversationsCreatedInput>, Prisma.userUncheckedUpdateWithoutConversationsCreatedInput>
+}
+
+export type userCreateNestedOneWithoutConversationParticipantsInput = {
+  create?: Prisma.XOR<Prisma.userCreateWithoutConversationParticipantsInput, Prisma.userUncheckedCreateWithoutConversationParticipantsInput>
+  connectOrCreate?: Prisma.userCreateOrConnectWithoutConversationParticipantsInput
+  connect?: Prisma.userWhereUniqueInput
+}
+
+export type userUpdateOneRequiredWithoutConversationParticipantsNestedInput = {
+  create?: Prisma.XOR<Prisma.userCreateWithoutConversationParticipantsInput, Prisma.userUncheckedCreateWithoutConversationParticipantsInput>
+  connectOrCreate?: Prisma.userCreateOrConnectWithoutConversationParticipantsInput
+  upsert?: Prisma.userUpsertWithoutConversationParticipantsInput
+  connect?: Prisma.userWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.userUpdateToOneWithWhereWithoutConversationParticipantsInput, Prisma.userUpdateWithoutConversationParticipantsInput>, Prisma.userUncheckedUpdateWithoutConversationParticipantsInput>
+}
+
+export type userCreateNestedOneWithoutMessagesSentInput = {
+  create?: Prisma.XOR<Prisma.userCreateWithoutMessagesSentInput, Prisma.userUncheckedCreateWithoutMessagesSentInput>
+  connectOrCreate?: Prisma.userCreateOrConnectWithoutMessagesSentInput
+  connect?: Prisma.userWhereUniqueInput
+}
+
+export type userUpdateOneWithoutMessagesSentNestedInput = {
+  create?: Prisma.XOR<Prisma.userCreateWithoutMessagesSentInput, Prisma.userUncheckedCreateWithoutMessagesSentInput>
+  connectOrCreate?: Prisma.userCreateOrConnectWithoutMessagesSentInput
+  upsert?: Prisma.userUpsertWithoutMessagesSentInput
+  disconnect?: Prisma.userWhereInput | boolean
+  delete?: Prisma.userWhereInput | boolean
+  connect?: Prisma.userWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.userUpdateToOneWithWhereWithoutMessagesSentInput, Prisma.userUpdateWithoutMessagesSentInput>, Prisma.userUncheckedUpdateWithoutMessagesSentInput>
+}
+
+export type userCreateNestedOneWithoutMessageReactionsInput = {
+  create?: Prisma.XOR<Prisma.userCreateWithoutMessageReactionsInput, Prisma.userUncheckedCreateWithoutMessageReactionsInput>
+  connectOrCreate?: Prisma.userCreateOrConnectWithoutMessageReactionsInput
+  connect?: Prisma.userWhereUniqueInput
+}
+
+export type userUpdateOneRequiredWithoutMessageReactionsNestedInput = {
+  create?: Prisma.XOR<Prisma.userCreateWithoutMessageReactionsInput, Prisma.userUncheckedCreateWithoutMessageReactionsInput>
+  connectOrCreate?: Prisma.userCreateOrConnectWithoutMessageReactionsInput
+  upsert?: Prisma.userUpsertWithoutMessageReactionsInput
+  connect?: Prisma.userWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.userUpdateToOneWithWhereWithoutMessageReactionsInput, Prisma.userUpdateWithoutMessageReactionsInput>, Prisma.userUncheckedUpdateWithoutMessageReactionsInput>
+}
+
 export type userCreateWithoutUserCredentialsInput = {
   id?: string
   email: string
@@ -1259,9 +1494,20 @@ export type userCreateWithoutUserCredentialsInput = {
   recurringExpenses?: Prisma.RecurringExpenseCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentCreateNestedManyWithoutUserInput
   userDevices?: Prisma.UserDeviceCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutUserInput
 }
 
 export type userUncheckedCreateWithoutUserCredentialsInput = {
@@ -1307,9 +1553,20 @@ export type userUncheckedCreateWithoutUserCredentialsInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalUncheckedCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedCreateNestedManyWithoutUserInput
   userDevices?: Prisma.UserDeviceUncheckedCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationUncheckedCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type userCreateOrConnectWithoutUserCredentialsInput = {
@@ -1371,9 +1628,20 @@ export type userUpdateWithoutUserCredentialsInput = {
   recurringExpenses?: Prisma.RecurringExpenseUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUpdateManyWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutUserNestedInput
 }
 
 export type userUncheckedUpdateWithoutUserCredentialsInput = {
@@ -1419,9 +1687,20 @@ export type userUncheckedUpdateWithoutUserCredentialsInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUncheckedUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedUpdateManyWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUncheckedUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUncheckedUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type userCreateWithoutDeviceVerificationsInput = {
@@ -1467,9 +1746,20 @@ export type userCreateWithoutDeviceVerificationsInput = {
   recurringExpenses?: Prisma.RecurringExpenseCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutUserInput
 }
 
 export type userUncheckedCreateWithoutDeviceVerificationsInput = {
@@ -1515,9 +1805,20 @@ export type userUncheckedCreateWithoutDeviceVerificationsInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalUncheckedCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsUncheckedCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceUncheckedCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationUncheckedCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type userCreateOrConnectWithoutDeviceVerificationsInput = {
@@ -1579,9 +1880,20 @@ export type userUpdateWithoutDeviceVerificationsInput = {
   recurringExpenses?: Prisma.RecurringExpenseUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutUserNestedInput
 }
 
 export type userUncheckedUpdateWithoutDeviceVerificationsInput = {
@@ -1627,9 +1939,20 @@ export type userUncheckedUpdateWithoutDeviceVerificationsInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUncheckedUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUncheckedUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUncheckedUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUncheckedUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type userCreateWithoutUserDevicesInput = {
@@ -1675,9 +1998,20 @@ export type userCreateWithoutUserDevicesInput = {
   recurringExpenses?: Prisma.RecurringExpenseCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsCreateNestedOneWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutUserInput
 }
 
 export type userUncheckedCreateWithoutUserDevicesInput = {
@@ -1723,9 +2057,20 @@ export type userUncheckedCreateWithoutUserDevicesInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalUncheckedCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsUncheckedCreateNestedOneWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationUncheckedCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type userCreateOrConnectWithoutUserDevicesInput = {
@@ -1787,9 +2132,20 @@ export type userUpdateWithoutUserDevicesInput = {
   recurringExpenses?: Prisma.RecurringExpenseUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUpdateOneWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutUserNestedInput
 }
 
 export type userUncheckedUpdateWithoutUserDevicesInput = {
@@ -1835,9 +2191,20 @@ export type userUncheckedUpdateWithoutUserDevicesInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUncheckedUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUncheckedUpdateOneWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUncheckedUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type userCreateWithoutUserSessionsInput = {
@@ -1883,9 +2250,20 @@ export type userCreateWithoutUserSessionsInput = {
   recurringExpenses?: Prisma.RecurringExpenseCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutUserInput
 }
 
 export type userUncheckedCreateWithoutUserSessionsInput = {
@@ -1931,9 +2309,20 @@ export type userUncheckedCreateWithoutUserSessionsInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalUncheckedCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsUncheckedCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceUncheckedCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationUncheckedCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type userCreateOrConnectWithoutUserSessionsInput = {
@@ -1995,9 +2384,20 @@ export type userUpdateWithoutUserSessionsInput = {
   recurringExpenses?: Prisma.RecurringExpenseUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutUserNestedInput
 }
 
 export type userUncheckedUpdateWithoutUserSessionsInput = {
@@ -2043,9 +2443,20 @@ export type userUncheckedUpdateWithoutUserSessionsInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUncheckedUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUncheckedUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUncheckedUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUncheckedUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type userCreateWithoutProfileInput = {
@@ -2090,10 +2501,21 @@ export type userCreateWithoutProfileInput = {
   recurringExpenses?: Prisma.RecurringExpenseCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutUserInput
 }
 
 export type userUncheckedCreateWithoutProfileInput = {
@@ -2138,10 +2560,21 @@ export type userUncheckedCreateWithoutProfileInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalUncheckedCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsUncheckedCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceUncheckedCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationUncheckedCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type userCreateOrConnectWithoutProfileInput = {
@@ -2202,10 +2635,21 @@ export type userUpdateWithoutProfileInput = {
   recurringExpenses?: Prisma.RecurringExpenseUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutUserNestedInput
 }
 
 export type userUncheckedUpdateWithoutProfileInput = {
@@ -2250,10 +2694,21 @@ export type userUncheckedUpdateWithoutProfileInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUncheckedUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUncheckedUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUncheckedUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUncheckedUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type userCreateWithoutSettingInput = {
@@ -2298,10 +2753,21 @@ export type userCreateWithoutSettingInput = {
   recurringExpenses?: Prisma.RecurringExpenseCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutUserInput
 }
 
 export type userUncheckedCreateWithoutSettingInput = {
@@ -2346,10 +2812,21 @@ export type userUncheckedCreateWithoutSettingInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalUncheckedCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsUncheckedCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceUncheckedCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationUncheckedCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type userCreateOrConnectWithoutSettingInput = {
@@ -2410,10 +2887,21 @@ export type userUpdateWithoutSettingInput = {
   recurringExpenses?: Prisma.RecurringExpenseUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutUserNestedInput
 }
 
 export type userUncheckedUpdateWithoutSettingInput = {
@@ -2458,10 +2946,21 @@ export type userUncheckedUpdateWithoutSettingInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUncheckedUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUncheckedUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUncheckedUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUncheckedUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type userCreateWithoutAuthAccountsInput = {
@@ -2506,10 +3005,21 @@ export type userCreateWithoutAuthAccountsInput = {
   recurringExpenses?: Prisma.RecurringExpenseCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutUserInput
 }
 
 export type userUncheckedCreateWithoutAuthAccountsInput = {
@@ -2554,10 +3064,21 @@ export type userUncheckedCreateWithoutAuthAccountsInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalUncheckedCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsUncheckedCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceUncheckedCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationUncheckedCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type userCreateOrConnectWithoutAuthAccountsInput = {
@@ -2618,10 +3139,21 @@ export type userUpdateWithoutAuthAccountsInput = {
   recurringExpenses?: Prisma.RecurringExpenseUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutUserNestedInput
 }
 
 export type userUncheckedUpdateWithoutAuthAccountsInput = {
@@ -2666,10 +3198,21 @@ export type userUncheckedUpdateWithoutAuthAccountsInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUncheckedUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUncheckedUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUncheckedUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUncheckedUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type userCreateWithoutAuditLogsInput = {
@@ -2714,10 +3257,21 @@ export type userCreateWithoutAuditLogsInput = {
   recurringExpenses?: Prisma.RecurringExpenseCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutUserInput
 }
 
 export type userUncheckedCreateWithoutAuditLogsInput = {
@@ -2762,10 +3316,21 @@ export type userUncheckedCreateWithoutAuditLogsInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalUncheckedCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsUncheckedCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceUncheckedCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationUncheckedCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type userCreateOrConnectWithoutAuditLogsInput = {
@@ -2826,10 +3391,21 @@ export type userUpdateWithoutAuditLogsInput = {
   recurringExpenses?: Prisma.RecurringExpenseUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutUserNestedInput
 }
 
 export type userUncheckedUpdateWithoutAuditLogsInput = {
@@ -2874,10 +3450,21 @@ export type userUncheckedUpdateWithoutAuditLogsInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUncheckedUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUncheckedUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUncheckedUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUncheckedUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type userCreateWithoutActivityCategoriesInput = {
@@ -2922,10 +3509,21 @@ export type userCreateWithoutActivityCategoriesInput = {
   recurringExpenses?: Prisma.RecurringExpenseCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutUserInput
 }
 
 export type userUncheckedCreateWithoutActivityCategoriesInput = {
@@ -2970,10 +3568,21 @@ export type userUncheckedCreateWithoutActivityCategoriesInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalUncheckedCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsUncheckedCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceUncheckedCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationUncheckedCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type userCreateOrConnectWithoutActivityCategoriesInput = {
@@ -3034,10 +3643,21 @@ export type userUpdateWithoutActivityCategoriesInput = {
   recurringExpenses?: Prisma.RecurringExpenseUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutUserNestedInput
 }
 
 export type userUncheckedUpdateWithoutActivityCategoriesInput = {
@@ -3082,10 +3702,21 @@ export type userUncheckedUpdateWithoutActivityCategoriesInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUncheckedUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUncheckedUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUncheckedUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUncheckedUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type userCreateWithoutActivitiesInput = {
@@ -3130,10 +3761,21 @@ export type userCreateWithoutActivitiesInput = {
   recurringExpenses?: Prisma.RecurringExpenseCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutUserInput
 }
 
 export type userUncheckedCreateWithoutActivitiesInput = {
@@ -3178,10 +3820,21 @@ export type userUncheckedCreateWithoutActivitiesInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalUncheckedCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsUncheckedCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceUncheckedCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationUncheckedCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type userCreateOrConnectWithoutActivitiesInput = {
@@ -3242,10 +3895,21 @@ export type userUpdateWithoutActivitiesInput = {
   recurringExpenses?: Prisma.RecurringExpenseUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutUserNestedInput
 }
 
 export type userUncheckedUpdateWithoutActivitiesInput = {
@@ -3290,10 +3954,21 @@ export type userUncheckedUpdateWithoutActivitiesInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUncheckedUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUncheckedUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUncheckedUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUncheckedUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type userCreateWithoutJournalsInput = {
@@ -3338,10 +4013,21 @@ export type userCreateWithoutJournalsInput = {
   recurringExpenses?: Prisma.RecurringExpenseCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutUserInput
 }
 
 export type userUncheckedCreateWithoutJournalsInput = {
@@ -3386,10 +4072,21 @@ export type userUncheckedCreateWithoutJournalsInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalUncheckedCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsUncheckedCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceUncheckedCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationUncheckedCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type userCreateOrConnectWithoutJournalsInput = {
@@ -3450,10 +4147,21 @@ export type userUpdateWithoutJournalsInput = {
   recurringExpenses?: Prisma.RecurringExpenseUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutUserNestedInput
 }
 
 export type userUncheckedUpdateWithoutJournalsInput = {
@@ -3498,10 +4206,21 @@ export type userUncheckedUpdateWithoutJournalsInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUncheckedUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUncheckedUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUncheckedUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUncheckedUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type userCreateWithoutMoodsInput = {
@@ -3546,10 +4265,21 @@ export type userCreateWithoutMoodsInput = {
   recurringExpenses?: Prisma.RecurringExpenseCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutUserInput
 }
 
 export type userUncheckedCreateWithoutMoodsInput = {
@@ -3594,10 +4324,21 @@ export type userUncheckedCreateWithoutMoodsInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalUncheckedCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsUncheckedCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceUncheckedCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationUncheckedCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type userCreateOrConnectWithoutMoodsInput = {
@@ -3658,10 +4399,21 @@ export type userUpdateWithoutMoodsInput = {
   recurringExpenses?: Prisma.RecurringExpenseUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutUserNestedInput
 }
 
 export type userUncheckedUpdateWithoutMoodsInput = {
@@ -3706,10 +4458,21 @@ export type userUncheckedUpdateWithoutMoodsInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUncheckedUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUncheckedUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUncheckedUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUncheckedUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type userCreateWithoutGoalsInput = {
@@ -3754,10 +4517,21 @@ export type userCreateWithoutGoalsInput = {
   recurringExpenses?: Prisma.RecurringExpenseCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutUserInput
 }
 
 export type userUncheckedCreateWithoutGoalsInput = {
@@ -3802,10 +4576,21 @@ export type userUncheckedCreateWithoutGoalsInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalUncheckedCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsUncheckedCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceUncheckedCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationUncheckedCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type userCreateOrConnectWithoutGoalsInput = {
@@ -3866,10 +4651,21 @@ export type userUpdateWithoutGoalsInput = {
   recurringExpenses?: Prisma.RecurringExpenseUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutUserNestedInput
 }
 
 export type userUncheckedUpdateWithoutGoalsInput = {
@@ -3914,10 +4710,21 @@ export type userUncheckedUpdateWithoutGoalsInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUncheckedUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUncheckedUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUncheckedUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUncheckedUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type userCreateWithoutHabitsInput = {
@@ -3962,10 +4769,21 @@ export type userCreateWithoutHabitsInput = {
   recurringExpenses?: Prisma.RecurringExpenseCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutUserInput
 }
 
 export type userUncheckedCreateWithoutHabitsInput = {
@@ -4010,10 +4828,21 @@ export type userUncheckedCreateWithoutHabitsInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalUncheckedCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsUncheckedCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceUncheckedCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationUncheckedCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type userCreateOrConnectWithoutHabitsInput = {
@@ -4074,10 +4903,21 @@ export type userUpdateWithoutHabitsInput = {
   recurringExpenses?: Prisma.RecurringExpenseUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutUserNestedInput
 }
 
 export type userUncheckedUpdateWithoutHabitsInput = {
@@ -4122,10 +4962,21 @@ export type userUncheckedUpdateWithoutHabitsInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUncheckedUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUncheckedUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUncheckedUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUncheckedUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type userCreateWithoutLearningRecordsInput = {
@@ -4170,10 +5021,21 @@ export type userCreateWithoutLearningRecordsInput = {
   recurringExpenses?: Prisma.RecurringExpenseCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutUserInput
 }
 
 export type userUncheckedCreateWithoutLearningRecordsInput = {
@@ -4218,10 +5080,21 @@ export type userUncheckedCreateWithoutLearningRecordsInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalUncheckedCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsUncheckedCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceUncheckedCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationUncheckedCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type userCreateOrConnectWithoutLearningRecordsInput = {
@@ -4282,10 +5155,21 @@ export type userUpdateWithoutLearningRecordsInput = {
   recurringExpenses?: Prisma.RecurringExpenseUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutUserNestedInput
 }
 
 export type userUncheckedUpdateWithoutLearningRecordsInput = {
@@ -4330,10 +5214,21 @@ export type userUncheckedUpdateWithoutLearningRecordsInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUncheckedUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUncheckedUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUncheckedUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUncheckedUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type userCreateWithoutSongsInput = {
@@ -4378,10 +5273,21 @@ export type userCreateWithoutSongsInput = {
   recurringExpenses?: Prisma.RecurringExpenseCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutUserInput
 }
 
 export type userUncheckedCreateWithoutSongsInput = {
@@ -4426,10 +5332,21 @@ export type userUncheckedCreateWithoutSongsInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalUncheckedCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsUncheckedCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceUncheckedCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationUncheckedCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type userCreateOrConnectWithoutSongsInput = {
@@ -4490,10 +5407,21 @@ export type userUpdateWithoutSongsInput = {
   recurringExpenses?: Prisma.RecurringExpenseUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutUserNestedInput
 }
 
 export type userUncheckedUpdateWithoutSongsInput = {
@@ -4538,10 +5466,21 @@ export type userUncheckedUpdateWithoutSongsInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUncheckedUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUncheckedUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUncheckedUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUncheckedUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type userCreateWithoutSongAudiosInput = {
@@ -4586,10 +5525,21 @@ export type userCreateWithoutSongAudiosInput = {
   recurringExpenses?: Prisma.RecurringExpenseCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutUserInput
 }
 
 export type userUncheckedCreateWithoutSongAudiosInput = {
@@ -4634,10 +5584,21 @@ export type userUncheckedCreateWithoutSongAudiosInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalUncheckedCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsUncheckedCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceUncheckedCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationUncheckedCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type userCreateOrConnectWithoutSongAudiosInput = {
@@ -4698,10 +5659,21 @@ export type userUpdateWithoutSongAudiosInput = {
   recurringExpenses?: Prisma.RecurringExpenseUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutUserNestedInput
 }
 
 export type userUncheckedUpdateWithoutSongAudiosInput = {
@@ -4746,10 +5718,21 @@ export type userUncheckedUpdateWithoutSongAudiosInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUncheckedUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUncheckedUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUncheckedUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUncheckedUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type userCreateWithoutPlaylistsInput = {
@@ -4794,10 +5777,21 @@ export type userCreateWithoutPlaylistsInput = {
   recurringExpenses?: Prisma.RecurringExpenseCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutUserInput
 }
 
 export type userUncheckedCreateWithoutPlaylistsInput = {
@@ -4842,10 +5836,21 @@ export type userUncheckedCreateWithoutPlaylistsInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalUncheckedCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsUncheckedCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceUncheckedCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationUncheckedCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type userCreateOrConnectWithoutPlaylistsInput = {
@@ -4906,10 +5911,21 @@ export type userUpdateWithoutPlaylistsInput = {
   recurringExpenses?: Prisma.RecurringExpenseUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutUserNestedInput
 }
 
 export type userUncheckedUpdateWithoutPlaylistsInput = {
@@ -4954,10 +5970,21 @@ export type userUncheckedUpdateWithoutPlaylistsInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUncheckedUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUncheckedUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUncheckedUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUncheckedUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type userCreateWithoutListeningHistoriesInput = {
@@ -5002,10 +6029,21 @@ export type userCreateWithoutListeningHistoriesInput = {
   recurringExpenses?: Prisma.RecurringExpenseCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutUserInput
 }
 
 export type userUncheckedCreateWithoutListeningHistoriesInput = {
@@ -5050,10 +6088,21 @@ export type userUncheckedCreateWithoutListeningHistoriesInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalUncheckedCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsUncheckedCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceUncheckedCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationUncheckedCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type userCreateOrConnectWithoutListeningHistoriesInput = {
@@ -5114,10 +6163,21 @@ export type userUpdateWithoutListeningHistoriesInput = {
   recurringExpenses?: Prisma.RecurringExpenseUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutUserNestedInput
 }
 
 export type userUncheckedUpdateWithoutListeningHistoriesInput = {
@@ -5162,10 +6222,21 @@ export type userUncheckedUpdateWithoutListeningHistoriesInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUncheckedUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUncheckedUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUncheckedUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUncheckedUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type userCreateWithoutFinanceAccountsInput = {
@@ -5210,10 +6281,21 @@ export type userCreateWithoutFinanceAccountsInput = {
   recurringExpenses?: Prisma.RecurringExpenseCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutUserInput
 }
 
 export type userUncheckedCreateWithoutFinanceAccountsInput = {
@@ -5258,10 +6340,21 @@ export type userUncheckedCreateWithoutFinanceAccountsInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalUncheckedCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsUncheckedCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceUncheckedCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationUncheckedCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type userCreateOrConnectWithoutFinanceAccountsInput = {
@@ -5322,10 +6415,21 @@ export type userUpdateWithoutFinanceAccountsInput = {
   recurringExpenses?: Prisma.RecurringExpenseUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutUserNestedInput
 }
 
 export type userUncheckedUpdateWithoutFinanceAccountsInput = {
@@ -5370,10 +6474,21 @@ export type userUncheckedUpdateWithoutFinanceAccountsInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUncheckedUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUncheckedUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUncheckedUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUncheckedUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type userCreateWithoutFinanceCategoriesInput = {
@@ -5418,10 +6533,21 @@ export type userCreateWithoutFinanceCategoriesInput = {
   recurringExpenses?: Prisma.RecurringExpenseCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutUserInput
 }
 
 export type userUncheckedCreateWithoutFinanceCategoriesInput = {
@@ -5466,10 +6592,21 @@ export type userUncheckedCreateWithoutFinanceCategoriesInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalUncheckedCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsUncheckedCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceUncheckedCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationUncheckedCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type userCreateOrConnectWithoutFinanceCategoriesInput = {
@@ -5530,10 +6667,21 @@ export type userUpdateWithoutFinanceCategoriesInput = {
   recurringExpenses?: Prisma.RecurringExpenseUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutUserNestedInput
 }
 
 export type userUncheckedUpdateWithoutFinanceCategoriesInput = {
@@ -5578,10 +6726,21 @@ export type userUncheckedUpdateWithoutFinanceCategoriesInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUncheckedUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUncheckedUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUncheckedUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUncheckedUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type userCreateWithoutMonthlyBudgetsInput = {
@@ -5626,10 +6785,21 @@ export type userCreateWithoutMonthlyBudgetsInput = {
   recurringExpenses?: Prisma.RecurringExpenseCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutUserInput
 }
 
 export type userUncheckedCreateWithoutMonthlyBudgetsInput = {
@@ -5674,10 +6844,21 @@ export type userUncheckedCreateWithoutMonthlyBudgetsInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalUncheckedCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsUncheckedCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceUncheckedCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationUncheckedCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type userCreateOrConnectWithoutMonthlyBudgetsInput = {
@@ -5738,10 +6919,21 @@ export type userUpdateWithoutMonthlyBudgetsInput = {
   recurringExpenses?: Prisma.RecurringExpenseUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutUserNestedInput
 }
 
 export type userUncheckedUpdateWithoutMonthlyBudgetsInput = {
@@ -5786,10 +6978,21 @@ export type userUncheckedUpdateWithoutMonthlyBudgetsInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUncheckedUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUncheckedUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUncheckedUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUncheckedUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type userCreateWithoutTransactionsInput = {
@@ -5834,10 +7037,21 @@ export type userCreateWithoutTransactionsInput = {
   recurringExpenses?: Prisma.RecurringExpenseCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutUserInput
 }
 
 export type userUncheckedCreateWithoutTransactionsInput = {
@@ -5882,10 +7096,21 @@ export type userUncheckedCreateWithoutTransactionsInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalUncheckedCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsUncheckedCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceUncheckedCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationUncheckedCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type userCreateOrConnectWithoutTransactionsInput = {
@@ -5946,10 +7171,21 @@ export type userUpdateWithoutTransactionsInput = {
   recurringExpenses?: Prisma.RecurringExpenseUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutUserNestedInput
 }
 
 export type userUncheckedUpdateWithoutTransactionsInput = {
@@ -5994,10 +7230,21 @@ export type userUncheckedUpdateWithoutTransactionsInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUncheckedUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUncheckedUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUncheckedUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUncheckedUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type userCreateWithoutTransfersInput = {
@@ -6042,10 +7289,21 @@ export type userCreateWithoutTransfersInput = {
   recurringExpenses?: Prisma.RecurringExpenseCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutUserInput
 }
 
 export type userUncheckedCreateWithoutTransfersInput = {
@@ -6090,10 +7348,21 @@ export type userUncheckedCreateWithoutTransfersInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalUncheckedCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsUncheckedCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceUncheckedCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationUncheckedCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type userCreateOrConnectWithoutTransfersInput = {
@@ -6154,10 +7423,21 @@ export type userUpdateWithoutTransfersInput = {
   recurringExpenses?: Prisma.RecurringExpenseUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutUserNestedInput
 }
 
 export type userUncheckedUpdateWithoutTransfersInput = {
@@ -6202,10 +7482,21 @@ export type userUncheckedUpdateWithoutTransfersInput = {
   recurringExpenses?: Prisma.RecurringExpenseUncheckedUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUncheckedUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUncheckedUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUncheckedUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUncheckedUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type userCreateWithoutRecurringExpensesInput = {
@@ -6250,10 +7541,21 @@ export type userCreateWithoutRecurringExpensesInput = {
   transfers?: Prisma.TransferCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutUserInput
 }
 
 export type userUncheckedCreateWithoutRecurringExpensesInput = {
@@ -6298,10 +7600,21 @@ export type userUncheckedCreateWithoutRecurringExpensesInput = {
   transfers?: Prisma.TransferUncheckedCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalUncheckedCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsUncheckedCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceUncheckedCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationUncheckedCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type userCreateOrConnectWithoutRecurringExpensesInput = {
@@ -6362,10 +7675,21 @@ export type userUpdateWithoutRecurringExpensesInput = {
   transfers?: Prisma.TransferUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutUserNestedInput
 }
 
 export type userUncheckedUpdateWithoutRecurringExpensesInput = {
@@ -6410,10 +7734,21 @@ export type userUncheckedUpdateWithoutRecurringExpensesInput = {
   transfers?: Prisma.TransferUncheckedUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUncheckedUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUncheckedUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUncheckedUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUncheckedUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type userCreateWithoutSavingsGoalsInput = {
@@ -6458,10 +7793,21 @@ export type userCreateWithoutSavingsGoalsInput = {
   transfers?: Prisma.TransferCreateNestedManyWithoutUserInput
   recurringExpenses?: Prisma.RecurringExpenseCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutUserInput
 }
 
 export type userUncheckedCreateWithoutSavingsGoalsInput = {
@@ -6506,10 +7852,21 @@ export type userUncheckedCreateWithoutSavingsGoalsInput = {
   transfers?: Prisma.TransferUncheckedCreateNestedManyWithoutUserInput
   recurringExpenses?: Prisma.RecurringExpenseUncheckedCreateNestedManyWithoutUserInput
   debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsUncheckedCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceUncheckedCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationUncheckedCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type userCreateOrConnectWithoutSavingsGoalsInput = {
@@ -6570,10 +7927,21 @@ export type userUpdateWithoutSavingsGoalsInput = {
   transfers?: Prisma.TransferUpdateManyWithoutUserNestedInput
   recurringExpenses?: Prisma.RecurringExpenseUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutUserNestedInput
 }
 
 export type userUncheckedUpdateWithoutSavingsGoalsInput = {
@@ -6618,10 +7986,21 @@ export type userUncheckedUpdateWithoutSavingsGoalsInput = {
   transfers?: Prisma.TransferUncheckedUpdateManyWithoutUserNestedInput
   recurringExpenses?: Prisma.RecurringExpenseUncheckedUpdateManyWithoutUserNestedInput
   debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUncheckedUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUncheckedUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUncheckedUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type userCreateWithoutDebtsInput = {
@@ -6666,10 +8045,21 @@ export type userCreateWithoutDebtsInput = {
   transfers?: Prisma.TransferCreateNestedManyWithoutUserInput
   recurringExpenses?: Prisma.RecurringExpenseCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutUserInput
 }
 
 export type userUncheckedCreateWithoutDebtsInput = {
@@ -6714,10 +8104,21 @@ export type userUncheckedCreateWithoutDebtsInput = {
   transfers?: Prisma.TransferUncheckedCreateNestedManyWithoutUserInput
   recurringExpenses?: Prisma.RecurringExpenseUncheckedCreateNestedManyWithoutUserInput
   savingsGoals?: Prisma.SavingsGoalUncheckedCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedCreateNestedManyWithoutUserInput
   userCredentials?: Prisma.userCredentialsUncheckedCreateNestedOneWithoutUserInput
   userDevices?: Prisma.UserDeviceUncheckedCreateNestedManyWithoutUserInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedCreateNestedManyWithoutUserInput
   userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationUncheckedCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type userCreateOrConnectWithoutDebtsInput = {
@@ -6778,10 +8179,21 @@ export type userUpdateWithoutDebtsInput = {
   transfers?: Prisma.TransferUpdateManyWithoutUserNestedInput
   recurringExpenses?: Prisma.RecurringExpenseUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutUserNestedInput
 }
 
 export type userUncheckedUpdateWithoutDebtsInput = {
@@ -6826,10 +8238,2793 @@ export type userUncheckedUpdateWithoutDebtsInput = {
   transfers?: Prisma.TransferUncheckedUpdateManyWithoutUserNestedInput
   recurringExpenses?: Prisma.RecurringExpenseUncheckedUpdateManyWithoutUserNestedInput
   savingsGoals?: Prisma.SavingsGoalUncheckedUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedUpdateManyWithoutUserNestedInput
   userCredentials?: Prisma.userCredentialsUncheckedUpdateOneWithoutUserNestedInput
   userDevices?: Prisma.UserDeviceUncheckedUpdateManyWithoutUserNestedInput
   deviceVerifications?: Prisma.DeviceVerificationUncheckedUpdateManyWithoutUserNestedInput
   userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUncheckedUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type userCreateWithoutContactsInput = {
+  id?: string
+  email: string
+  phone: string
+  firstName: string
+  lastName: string
+  englishFirstName?: string | null
+  englishLastName?: string | null
+  nationality?: string | null
+  ethnicGroup?: string | null
+  religion?: string | null
+  role?: $Enums.Role
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  countryName?: string | null
+  provinceName?: string | null
+  districtName?: string | null
+  villageName?: string | null
+  profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
+  setting?: Prisma.UserSettingCreateNestedOneWithoutUserInput
+  authAccounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  activityCategories?: Prisma.ActivityCategoryCreateNestedManyWithoutUserInput
+  activities?: Prisma.ActivityCreateNestedManyWithoutUserInput
+  journals?: Prisma.DailyJournalCreateNestedManyWithoutUserInput
+  moods?: Prisma.DailyMoodCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalCreateNestedManyWithoutUserInput
+  habits?: Prisma.HabitCreateNestedManyWithoutUserInput
+  learningRecords?: Prisma.LearningRecordCreateNestedManyWithoutUserInput
+  songs?: Prisma.SongCreateNestedManyWithoutUserInput
+  songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
+  playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
+  financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
+  financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
+  monthlyBudgets?: Prisma.MonthlyBudgetCreateNestedManyWithoutUserInput
+  transactions?: Prisma.TransactionCreateNestedManyWithoutUserInput
+  transfers?: Prisma.TransferCreateNestedManyWithoutUserInput
+  recurringExpenses?: Prisma.RecurringExpenseCreateNestedManyWithoutUserInput
+  savingsGoals?: Prisma.SavingsGoalCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentCreateNestedManyWithoutUserInput
+  userCredentials?: Prisma.userCredentialsCreateNestedOneWithoutUserInput
+  userDevices?: Prisma.UserDeviceCreateNestedManyWithoutUserInput
+  deviceVerifications?: Prisma.DeviceVerificationCreateNestedManyWithoutUserInput
+  userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutUserInput
+}
+
+export type userUncheckedCreateWithoutContactsInput = {
+  id?: string
+  email: string
+  phone: string
+  firstName: string
+  lastName: string
+  englishFirstName?: string | null
+  englishLastName?: string | null
+  nationality?: string | null
+  ethnicGroup?: string | null
+  religion?: string | null
+  role?: $Enums.Role
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  countryName?: string | null
+  provinceName?: string | null
+  districtName?: string | null
+  villageName?: string | null
+  profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
+  setting?: Prisma.UserSettingUncheckedCreateNestedOneWithoutUserInput
+  authAccounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  activityCategories?: Prisma.ActivityCategoryUncheckedCreateNestedManyWithoutUserInput
+  activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutUserInput
+  journals?: Prisma.DailyJournalUncheckedCreateNestedManyWithoutUserInput
+  moods?: Prisma.DailyMoodUncheckedCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
+  habits?: Prisma.HabitUncheckedCreateNestedManyWithoutUserInput
+  learningRecords?: Prisma.LearningRecordUncheckedCreateNestedManyWithoutUserInput
+  songs?: Prisma.SongUncheckedCreateNestedManyWithoutUserInput
+  songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
+  playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
+  financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
+  financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
+  monthlyBudgets?: Prisma.MonthlyBudgetUncheckedCreateNestedManyWithoutUserInput
+  transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutUserInput
+  transfers?: Prisma.TransferUncheckedCreateNestedManyWithoutUserInput
+  recurringExpenses?: Prisma.RecurringExpenseUncheckedCreateNestedManyWithoutUserInput
+  savingsGoals?: Prisma.SavingsGoalUncheckedCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedCreateNestedManyWithoutUserInput
+  userCredentials?: Prisma.userCredentialsUncheckedCreateNestedOneWithoutUserInput
+  userDevices?: Prisma.UserDeviceUncheckedCreateNestedManyWithoutUserInput
+  deviceVerifications?: Prisma.DeviceVerificationUncheckedCreateNestedManyWithoutUserInput
+  userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationUncheckedCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type userCreateOrConnectWithoutContactsInput = {
+  where: Prisma.userWhereUniqueInput
+  create: Prisma.XOR<Prisma.userCreateWithoutContactsInput, Prisma.userUncheckedCreateWithoutContactsInput>
+}
+
+export type userUpsertWithoutContactsInput = {
+  update: Prisma.XOR<Prisma.userUpdateWithoutContactsInput, Prisma.userUncheckedUpdateWithoutContactsInput>
+  create: Prisma.XOR<Prisma.userCreateWithoutContactsInput, Prisma.userUncheckedCreateWithoutContactsInput>
+  where?: Prisma.userWhereInput
+}
+
+export type userUpdateToOneWithWhereWithoutContactsInput = {
+  where?: Prisma.userWhereInput
+  data: Prisma.XOR<Prisma.userUpdateWithoutContactsInput, Prisma.userUncheckedUpdateWithoutContactsInput>
+}
+
+export type userUpdateWithoutContactsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  englishFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  englishLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  countryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provinceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  districtName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  villageName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
+  setting?: Prisma.UserSettingUpdateOneWithoutUserNestedInput
+  authAccounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  activityCategories?: Prisma.ActivityCategoryUpdateManyWithoutUserNestedInput
+  activities?: Prisma.ActivityUpdateManyWithoutUserNestedInput
+  journals?: Prisma.DailyJournalUpdateManyWithoutUserNestedInput
+  moods?: Prisma.DailyMoodUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
+  habits?: Prisma.HabitUpdateManyWithoutUserNestedInput
+  learningRecords?: Prisma.LearningRecordUpdateManyWithoutUserNestedInput
+  songs?: Prisma.SongUpdateManyWithoutUserNestedInput
+  songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
+  playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
+  financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
+  financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
+  monthlyBudgets?: Prisma.MonthlyBudgetUpdateManyWithoutUserNestedInput
+  transactions?: Prisma.TransactionUpdateManyWithoutUserNestedInput
+  transfers?: Prisma.TransferUpdateManyWithoutUserNestedInput
+  recurringExpenses?: Prisma.RecurringExpenseUpdateManyWithoutUserNestedInput
+  savingsGoals?: Prisma.SavingsGoalUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUpdateManyWithoutUserNestedInput
+  userCredentials?: Prisma.userCredentialsUpdateOneWithoutUserNestedInput
+  userDevices?: Prisma.UserDeviceUpdateManyWithoutUserNestedInput
+  deviceVerifications?: Prisma.DeviceVerificationUpdateManyWithoutUserNestedInput
+  userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutUserNestedInput
+}
+
+export type userUncheckedUpdateWithoutContactsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  englishFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  englishLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  countryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provinceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  districtName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  villageName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
+  setting?: Prisma.UserSettingUncheckedUpdateOneWithoutUserNestedInput
+  authAccounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  activityCategories?: Prisma.ActivityCategoryUncheckedUpdateManyWithoutUserNestedInput
+  activities?: Prisma.ActivityUncheckedUpdateManyWithoutUserNestedInput
+  journals?: Prisma.DailyJournalUncheckedUpdateManyWithoutUserNestedInput
+  moods?: Prisma.DailyMoodUncheckedUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
+  habits?: Prisma.HabitUncheckedUpdateManyWithoutUserNestedInput
+  learningRecords?: Prisma.LearningRecordUncheckedUpdateManyWithoutUserNestedInput
+  songs?: Prisma.SongUncheckedUpdateManyWithoutUserNestedInput
+  songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
+  playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
+  financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
+  financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
+  monthlyBudgets?: Prisma.MonthlyBudgetUncheckedUpdateManyWithoutUserNestedInput
+  transactions?: Prisma.TransactionUncheckedUpdateManyWithoutUserNestedInput
+  transfers?: Prisma.TransferUncheckedUpdateManyWithoutUserNestedInput
+  recurringExpenses?: Prisma.RecurringExpenseUncheckedUpdateManyWithoutUserNestedInput
+  savingsGoals?: Prisma.SavingsGoalUncheckedUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedUpdateManyWithoutUserNestedInput
+  userCredentials?: Prisma.userCredentialsUncheckedUpdateOneWithoutUserNestedInput
+  userDevices?: Prisma.UserDeviceUncheckedUpdateManyWithoutUserNestedInput
+  deviceVerifications?: Prisma.DeviceVerificationUncheckedUpdateManyWithoutUserNestedInput
+  userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUncheckedUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type userCreateWithoutTransactionAttachmentsInput = {
+  id?: string
+  email: string
+  phone: string
+  firstName: string
+  lastName: string
+  englishFirstName?: string | null
+  englishLastName?: string | null
+  nationality?: string | null
+  ethnicGroup?: string | null
+  religion?: string | null
+  role?: $Enums.Role
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  countryName?: string | null
+  provinceName?: string | null
+  districtName?: string | null
+  villageName?: string | null
+  profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
+  setting?: Prisma.UserSettingCreateNestedOneWithoutUserInput
+  authAccounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  activityCategories?: Prisma.ActivityCategoryCreateNestedManyWithoutUserInput
+  activities?: Prisma.ActivityCreateNestedManyWithoutUserInput
+  journals?: Prisma.DailyJournalCreateNestedManyWithoutUserInput
+  moods?: Prisma.DailyMoodCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalCreateNestedManyWithoutUserInput
+  habits?: Prisma.HabitCreateNestedManyWithoutUserInput
+  learningRecords?: Prisma.LearningRecordCreateNestedManyWithoutUserInput
+  songs?: Prisma.SongCreateNestedManyWithoutUserInput
+  songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
+  playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
+  financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
+  financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
+  monthlyBudgets?: Prisma.MonthlyBudgetCreateNestedManyWithoutUserInput
+  transactions?: Prisma.TransactionCreateNestedManyWithoutUserInput
+  transfers?: Prisma.TransferCreateNestedManyWithoutUserInput
+  recurringExpenses?: Prisma.RecurringExpenseCreateNestedManyWithoutUserInput
+  savingsGoals?: Prisma.SavingsGoalCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutUserInput
+  userCredentials?: Prisma.userCredentialsCreateNestedOneWithoutUserInput
+  userDevices?: Prisma.UserDeviceCreateNestedManyWithoutUserInput
+  deviceVerifications?: Prisma.DeviceVerificationCreateNestedManyWithoutUserInput
+  userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutUserInput
+}
+
+export type userUncheckedCreateWithoutTransactionAttachmentsInput = {
+  id?: string
+  email: string
+  phone: string
+  firstName: string
+  lastName: string
+  englishFirstName?: string | null
+  englishLastName?: string | null
+  nationality?: string | null
+  ethnicGroup?: string | null
+  religion?: string | null
+  role?: $Enums.Role
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  countryName?: string | null
+  provinceName?: string | null
+  districtName?: string | null
+  villageName?: string | null
+  profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
+  setting?: Prisma.UserSettingUncheckedCreateNestedOneWithoutUserInput
+  authAccounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  activityCategories?: Prisma.ActivityCategoryUncheckedCreateNestedManyWithoutUserInput
+  activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutUserInput
+  journals?: Prisma.DailyJournalUncheckedCreateNestedManyWithoutUserInput
+  moods?: Prisma.DailyMoodUncheckedCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
+  habits?: Prisma.HabitUncheckedCreateNestedManyWithoutUserInput
+  learningRecords?: Prisma.LearningRecordUncheckedCreateNestedManyWithoutUserInput
+  songs?: Prisma.SongUncheckedCreateNestedManyWithoutUserInput
+  songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
+  playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
+  financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
+  financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
+  monthlyBudgets?: Prisma.MonthlyBudgetUncheckedCreateNestedManyWithoutUserInput
+  transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutUserInput
+  transfers?: Prisma.TransferUncheckedCreateNestedManyWithoutUserInput
+  recurringExpenses?: Prisma.RecurringExpenseUncheckedCreateNestedManyWithoutUserInput
+  savingsGoals?: Prisma.SavingsGoalUncheckedCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutUserInput
+  userCredentials?: Prisma.userCredentialsUncheckedCreateNestedOneWithoutUserInput
+  userDevices?: Prisma.UserDeviceUncheckedCreateNestedManyWithoutUserInput
+  deviceVerifications?: Prisma.DeviceVerificationUncheckedCreateNestedManyWithoutUserInput
+  userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationUncheckedCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type userCreateOrConnectWithoutTransactionAttachmentsInput = {
+  where: Prisma.userWhereUniqueInput
+  create: Prisma.XOR<Prisma.userCreateWithoutTransactionAttachmentsInput, Prisma.userUncheckedCreateWithoutTransactionAttachmentsInput>
+}
+
+export type userUpsertWithoutTransactionAttachmentsInput = {
+  update: Prisma.XOR<Prisma.userUpdateWithoutTransactionAttachmentsInput, Prisma.userUncheckedUpdateWithoutTransactionAttachmentsInput>
+  create: Prisma.XOR<Prisma.userCreateWithoutTransactionAttachmentsInput, Prisma.userUncheckedCreateWithoutTransactionAttachmentsInput>
+  where?: Prisma.userWhereInput
+}
+
+export type userUpdateToOneWithWhereWithoutTransactionAttachmentsInput = {
+  where?: Prisma.userWhereInput
+  data: Prisma.XOR<Prisma.userUpdateWithoutTransactionAttachmentsInput, Prisma.userUncheckedUpdateWithoutTransactionAttachmentsInput>
+}
+
+export type userUpdateWithoutTransactionAttachmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  englishFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  englishLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  countryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provinceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  districtName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  villageName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
+  setting?: Prisma.UserSettingUpdateOneWithoutUserNestedInput
+  authAccounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  activityCategories?: Prisma.ActivityCategoryUpdateManyWithoutUserNestedInput
+  activities?: Prisma.ActivityUpdateManyWithoutUserNestedInput
+  journals?: Prisma.DailyJournalUpdateManyWithoutUserNestedInput
+  moods?: Prisma.DailyMoodUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
+  habits?: Prisma.HabitUpdateManyWithoutUserNestedInput
+  learningRecords?: Prisma.LearningRecordUpdateManyWithoutUserNestedInput
+  songs?: Prisma.SongUpdateManyWithoutUserNestedInput
+  songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
+  playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
+  financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
+  financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
+  monthlyBudgets?: Prisma.MonthlyBudgetUpdateManyWithoutUserNestedInput
+  transactions?: Prisma.TransactionUpdateManyWithoutUserNestedInput
+  transfers?: Prisma.TransferUpdateManyWithoutUserNestedInput
+  recurringExpenses?: Prisma.RecurringExpenseUpdateManyWithoutUserNestedInput
+  savingsGoals?: Prisma.SavingsGoalUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutUserNestedInput
+  userCredentials?: Prisma.userCredentialsUpdateOneWithoutUserNestedInput
+  userDevices?: Prisma.UserDeviceUpdateManyWithoutUserNestedInput
+  deviceVerifications?: Prisma.DeviceVerificationUpdateManyWithoutUserNestedInput
+  userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutUserNestedInput
+}
+
+export type userUncheckedUpdateWithoutTransactionAttachmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  englishFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  englishLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  countryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provinceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  districtName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  villageName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
+  setting?: Prisma.UserSettingUncheckedUpdateOneWithoutUserNestedInput
+  authAccounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  activityCategories?: Prisma.ActivityCategoryUncheckedUpdateManyWithoutUserNestedInput
+  activities?: Prisma.ActivityUncheckedUpdateManyWithoutUserNestedInput
+  journals?: Prisma.DailyJournalUncheckedUpdateManyWithoutUserNestedInput
+  moods?: Prisma.DailyMoodUncheckedUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
+  habits?: Prisma.HabitUncheckedUpdateManyWithoutUserNestedInput
+  learningRecords?: Prisma.LearningRecordUncheckedUpdateManyWithoutUserNestedInput
+  songs?: Prisma.SongUncheckedUpdateManyWithoutUserNestedInput
+  songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
+  playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
+  financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
+  financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
+  monthlyBudgets?: Prisma.MonthlyBudgetUncheckedUpdateManyWithoutUserNestedInput
+  transactions?: Prisma.TransactionUncheckedUpdateManyWithoutUserNestedInput
+  transfers?: Prisma.TransferUncheckedUpdateManyWithoutUserNestedInput
+  recurringExpenses?: Prisma.RecurringExpenseUncheckedUpdateManyWithoutUserNestedInput
+  savingsGoals?: Prisma.SavingsGoalUncheckedUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutUserNestedInput
+  userCredentials?: Prisma.userCredentialsUncheckedUpdateOneWithoutUserNestedInput
+  userDevices?: Prisma.UserDeviceUncheckedUpdateManyWithoutUserNestedInput
+  deviceVerifications?: Prisma.DeviceVerificationUncheckedUpdateManyWithoutUserNestedInput
+  userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUncheckedUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type userCreateWithoutFriendshipsAsAInput = {
+  id?: string
+  email: string
+  phone: string
+  firstName: string
+  lastName: string
+  englishFirstName?: string | null
+  englishLastName?: string | null
+  nationality?: string | null
+  ethnicGroup?: string | null
+  religion?: string | null
+  role?: $Enums.Role
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  countryName?: string | null
+  provinceName?: string | null
+  districtName?: string | null
+  villageName?: string | null
+  profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
+  setting?: Prisma.UserSettingCreateNestedOneWithoutUserInput
+  authAccounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  activityCategories?: Prisma.ActivityCategoryCreateNestedManyWithoutUserInput
+  activities?: Prisma.ActivityCreateNestedManyWithoutUserInput
+  journals?: Prisma.DailyJournalCreateNestedManyWithoutUserInput
+  moods?: Prisma.DailyMoodCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalCreateNestedManyWithoutUserInput
+  habits?: Prisma.HabitCreateNestedManyWithoutUserInput
+  learningRecords?: Prisma.LearningRecordCreateNestedManyWithoutUserInput
+  songs?: Prisma.SongCreateNestedManyWithoutUserInput
+  songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
+  playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
+  financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
+  financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
+  monthlyBudgets?: Prisma.MonthlyBudgetCreateNestedManyWithoutUserInput
+  transactions?: Prisma.TransactionCreateNestedManyWithoutUserInput
+  transfers?: Prisma.TransferCreateNestedManyWithoutUserInput
+  recurringExpenses?: Prisma.RecurringExpenseCreateNestedManyWithoutUserInput
+  savingsGoals?: Prisma.SavingsGoalCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentCreateNestedManyWithoutUserInput
+  userCredentials?: Prisma.userCredentialsCreateNestedOneWithoutUserInput
+  userDevices?: Prisma.UserDeviceCreateNestedManyWithoutUserInput
+  deviceVerifications?: Prisma.DeviceVerificationCreateNestedManyWithoutUserInput
+  userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  friendshipsAsB?: Prisma.FriendshipCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutUserInput
+}
+
+export type userUncheckedCreateWithoutFriendshipsAsAInput = {
+  id?: string
+  email: string
+  phone: string
+  firstName: string
+  lastName: string
+  englishFirstName?: string | null
+  englishLastName?: string | null
+  nationality?: string | null
+  ethnicGroup?: string | null
+  religion?: string | null
+  role?: $Enums.Role
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  countryName?: string | null
+  provinceName?: string | null
+  districtName?: string | null
+  villageName?: string | null
+  profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
+  setting?: Prisma.UserSettingUncheckedCreateNestedOneWithoutUserInput
+  authAccounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  activityCategories?: Prisma.ActivityCategoryUncheckedCreateNestedManyWithoutUserInput
+  activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutUserInput
+  journals?: Prisma.DailyJournalUncheckedCreateNestedManyWithoutUserInput
+  moods?: Prisma.DailyMoodUncheckedCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
+  habits?: Prisma.HabitUncheckedCreateNestedManyWithoutUserInput
+  learningRecords?: Prisma.LearningRecordUncheckedCreateNestedManyWithoutUserInput
+  songs?: Prisma.SongUncheckedCreateNestedManyWithoutUserInput
+  songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
+  playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
+  financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
+  financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
+  monthlyBudgets?: Prisma.MonthlyBudgetUncheckedCreateNestedManyWithoutUserInput
+  transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutUserInput
+  transfers?: Prisma.TransferUncheckedCreateNestedManyWithoutUserInput
+  recurringExpenses?: Prisma.RecurringExpenseUncheckedCreateNestedManyWithoutUserInput
+  savingsGoals?: Prisma.SavingsGoalUncheckedCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedCreateNestedManyWithoutUserInput
+  userCredentials?: Prisma.userCredentialsUncheckedCreateNestedOneWithoutUserInput
+  userDevices?: Prisma.UserDeviceUncheckedCreateNestedManyWithoutUserInput
+  deviceVerifications?: Prisma.DeviceVerificationUncheckedCreateNestedManyWithoutUserInput
+  userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationUncheckedCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type userCreateOrConnectWithoutFriendshipsAsAInput = {
+  where: Prisma.userWhereUniqueInput
+  create: Prisma.XOR<Prisma.userCreateWithoutFriendshipsAsAInput, Prisma.userUncheckedCreateWithoutFriendshipsAsAInput>
+}
+
+export type userCreateWithoutFriendshipsAsBInput = {
+  id?: string
+  email: string
+  phone: string
+  firstName: string
+  lastName: string
+  englishFirstName?: string | null
+  englishLastName?: string | null
+  nationality?: string | null
+  ethnicGroup?: string | null
+  religion?: string | null
+  role?: $Enums.Role
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  countryName?: string | null
+  provinceName?: string | null
+  districtName?: string | null
+  villageName?: string | null
+  profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
+  setting?: Prisma.UserSettingCreateNestedOneWithoutUserInput
+  authAccounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  activityCategories?: Prisma.ActivityCategoryCreateNestedManyWithoutUserInput
+  activities?: Prisma.ActivityCreateNestedManyWithoutUserInput
+  journals?: Prisma.DailyJournalCreateNestedManyWithoutUserInput
+  moods?: Prisma.DailyMoodCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalCreateNestedManyWithoutUserInput
+  habits?: Prisma.HabitCreateNestedManyWithoutUserInput
+  learningRecords?: Prisma.LearningRecordCreateNestedManyWithoutUserInput
+  songs?: Prisma.SongCreateNestedManyWithoutUserInput
+  songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
+  playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
+  financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
+  financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
+  monthlyBudgets?: Prisma.MonthlyBudgetCreateNestedManyWithoutUserInput
+  transactions?: Prisma.TransactionCreateNestedManyWithoutUserInput
+  transfers?: Prisma.TransferCreateNestedManyWithoutUserInput
+  recurringExpenses?: Prisma.RecurringExpenseCreateNestedManyWithoutUserInput
+  savingsGoals?: Prisma.SavingsGoalCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentCreateNestedManyWithoutUserInput
+  userCredentials?: Prisma.userCredentialsCreateNestedOneWithoutUserInput
+  userDevices?: Prisma.UserDeviceCreateNestedManyWithoutUserInput
+  deviceVerifications?: Prisma.DeviceVerificationCreateNestedManyWithoutUserInput
+  userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipCreateNestedManyWithoutUserAInput
+  friendshipsRequested?: Prisma.FriendshipCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutUserInput
+}
+
+export type userUncheckedCreateWithoutFriendshipsAsBInput = {
+  id?: string
+  email: string
+  phone: string
+  firstName: string
+  lastName: string
+  englishFirstName?: string | null
+  englishLastName?: string | null
+  nationality?: string | null
+  ethnicGroup?: string | null
+  religion?: string | null
+  role?: $Enums.Role
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  countryName?: string | null
+  provinceName?: string | null
+  districtName?: string | null
+  villageName?: string | null
+  profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
+  setting?: Prisma.UserSettingUncheckedCreateNestedOneWithoutUserInput
+  authAccounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  activityCategories?: Prisma.ActivityCategoryUncheckedCreateNestedManyWithoutUserInput
+  activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutUserInput
+  journals?: Prisma.DailyJournalUncheckedCreateNestedManyWithoutUserInput
+  moods?: Prisma.DailyMoodUncheckedCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
+  habits?: Prisma.HabitUncheckedCreateNestedManyWithoutUserInput
+  learningRecords?: Prisma.LearningRecordUncheckedCreateNestedManyWithoutUserInput
+  songs?: Prisma.SongUncheckedCreateNestedManyWithoutUserInput
+  songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
+  playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
+  financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
+  financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
+  monthlyBudgets?: Prisma.MonthlyBudgetUncheckedCreateNestedManyWithoutUserInput
+  transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutUserInput
+  transfers?: Prisma.TransferUncheckedCreateNestedManyWithoutUserInput
+  recurringExpenses?: Prisma.RecurringExpenseUncheckedCreateNestedManyWithoutUserInput
+  savingsGoals?: Prisma.SavingsGoalUncheckedCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedCreateNestedManyWithoutUserInput
+  userCredentials?: Prisma.userCredentialsUncheckedCreateNestedOneWithoutUserInput
+  userDevices?: Prisma.UserDeviceUncheckedCreateNestedManyWithoutUserInput
+  deviceVerifications?: Prisma.DeviceVerificationUncheckedCreateNestedManyWithoutUserInput
+  userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserAInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationUncheckedCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type userCreateOrConnectWithoutFriendshipsAsBInput = {
+  where: Prisma.userWhereUniqueInput
+  create: Prisma.XOR<Prisma.userCreateWithoutFriendshipsAsBInput, Prisma.userUncheckedCreateWithoutFriendshipsAsBInput>
+}
+
+export type userCreateWithoutFriendshipsRequestedInput = {
+  id?: string
+  email: string
+  phone: string
+  firstName: string
+  lastName: string
+  englishFirstName?: string | null
+  englishLastName?: string | null
+  nationality?: string | null
+  ethnicGroup?: string | null
+  religion?: string | null
+  role?: $Enums.Role
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  countryName?: string | null
+  provinceName?: string | null
+  districtName?: string | null
+  villageName?: string | null
+  profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
+  setting?: Prisma.UserSettingCreateNestedOneWithoutUserInput
+  authAccounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  activityCategories?: Prisma.ActivityCategoryCreateNestedManyWithoutUserInput
+  activities?: Prisma.ActivityCreateNestedManyWithoutUserInput
+  journals?: Prisma.DailyJournalCreateNestedManyWithoutUserInput
+  moods?: Prisma.DailyMoodCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalCreateNestedManyWithoutUserInput
+  habits?: Prisma.HabitCreateNestedManyWithoutUserInput
+  learningRecords?: Prisma.LearningRecordCreateNestedManyWithoutUserInput
+  songs?: Prisma.SongCreateNestedManyWithoutUserInput
+  songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
+  playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
+  financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
+  financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
+  monthlyBudgets?: Prisma.MonthlyBudgetCreateNestedManyWithoutUserInput
+  transactions?: Prisma.TransactionCreateNestedManyWithoutUserInput
+  transfers?: Prisma.TransferCreateNestedManyWithoutUserInput
+  recurringExpenses?: Prisma.RecurringExpenseCreateNestedManyWithoutUserInput
+  savingsGoals?: Prisma.SavingsGoalCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentCreateNestedManyWithoutUserInput
+  userCredentials?: Prisma.userCredentialsCreateNestedOneWithoutUserInput
+  userDevices?: Prisma.UserDeviceCreateNestedManyWithoutUserInput
+  deviceVerifications?: Prisma.DeviceVerificationCreateNestedManyWithoutUserInput
+  userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipCreateNestedManyWithoutUserBInput
+  blocksMade?: Prisma.UserBlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutUserInput
+}
+
+export type userUncheckedCreateWithoutFriendshipsRequestedInput = {
+  id?: string
+  email: string
+  phone: string
+  firstName: string
+  lastName: string
+  englishFirstName?: string | null
+  englishLastName?: string | null
+  nationality?: string | null
+  ethnicGroup?: string | null
+  religion?: string | null
+  role?: $Enums.Role
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  countryName?: string | null
+  provinceName?: string | null
+  districtName?: string | null
+  villageName?: string | null
+  profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
+  setting?: Prisma.UserSettingUncheckedCreateNestedOneWithoutUserInput
+  authAccounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  activityCategories?: Prisma.ActivityCategoryUncheckedCreateNestedManyWithoutUserInput
+  activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutUserInput
+  journals?: Prisma.DailyJournalUncheckedCreateNestedManyWithoutUserInput
+  moods?: Prisma.DailyMoodUncheckedCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
+  habits?: Prisma.HabitUncheckedCreateNestedManyWithoutUserInput
+  learningRecords?: Prisma.LearningRecordUncheckedCreateNestedManyWithoutUserInput
+  songs?: Prisma.SongUncheckedCreateNestedManyWithoutUserInput
+  songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
+  playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
+  financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
+  financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
+  monthlyBudgets?: Prisma.MonthlyBudgetUncheckedCreateNestedManyWithoutUserInput
+  transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutUserInput
+  transfers?: Prisma.TransferUncheckedCreateNestedManyWithoutUserInput
+  recurringExpenses?: Prisma.RecurringExpenseUncheckedCreateNestedManyWithoutUserInput
+  savingsGoals?: Prisma.SavingsGoalUncheckedCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedCreateNestedManyWithoutUserInput
+  userCredentials?: Prisma.userCredentialsUncheckedCreateNestedOneWithoutUserInput
+  userDevices?: Prisma.UserDeviceUncheckedCreateNestedManyWithoutUserInput
+  deviceVerifications?: Prisma.DeviceVerificationUncheckedCreateNestedManyWithoutUserInput
+  userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserBInput
+  blocksMade?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationUncheckedCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type userCreateOrConnectWithoutFriendshipsRequestedInput = {
+  where: Prisma.userWhereUniqueInput
+  create: Prisma.XOR<Prisma.userCreateWithoutFriendshipsRequestedInput, Prisma.userUncheckedCreateWithoutFriendshipsRequestedInput>
+}
+
+export type userUpsertWithoutFriendshipsAsAInput = {
+  update: Prisma.XOR<Prisma.userUpdateWithoutFriendshipsAsAInput, Prisma.userUncheckedUpdateWithoutFriendshipsAsAInput>
+  create: Prisma.XOR<Prisma.userCreateWithoutFriendshipsAsAInput, Prisma.userUncheckedCreateWithoutFriendshipsAsAInput>
+  where?: Prisma.userWhereInput
+}
+
+export type userUpdateToOneWithWhereWithoutFriendshipsAsAInput = {
+  where?: Prisma.userWhereInput
+  data: Prisma.XOR<Prisma.userUpdateWithoutFriendshipsAsAInput, Prisma.userUncheckedUpdateWithoutFriendshipsAsAInput>
+}
+
+export type userUpdateWithoutFriendshipsAsAInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  englishFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  englishLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  countryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provinceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  districtName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  villageName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
+  setting?: Prisma.UserSettingUpdateOneWithoutUserNestedInput
+  authAccounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  activityCategories?: Prisma.ActivityCategoryUpdateManyWithoutUserNestedInput
+  activities?: Prisma.ActivityUpdateManyWithoutUserNestedInput
+  journals?: Prisma.DailyJournalUpdateManyWithoutUserNestedInput
+  moods?: Prisma.DailyMoodUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
+  habits?: Prisma.HabitUpdateManyWithoutUserNestedInput
+  learningRecords?: Prisma.LearningRecordUpdateManyWithoutUserNestedInput
+  songs?: Prisma.SongUpdateManyWithoutUserNestedInput
+  songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
+  playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
+  financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
+  financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
+  monthlyBudgets?: Prisma.MonthlyBudgetUpdateManyWithoutUserNestedInput
+  transactions?: Prisma.TransactionUpdateManyWithoutUserNestedInput
+  transfers?: Prisma.TransferUpdateManyWithoutUserNestedInput
+  recurringExpenses?: Prisma.RecurringExpenseUpdateManyWithoutUserNestedInput
+  savingsGoals?: Prisma.SavingsGoalUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUpdateManyWithoutUserNestedInput
+  userCredentials?: Prisma.userCredentialsUpdateOneWithoutUserNestedInput
+  userDevices?: Prisma.UserDeviceUpdateManyWithoutUserNestedInput
+  deviceVerifications?: Prisma.DeviceVerificationUpdateManyWithoutUserNestedInput
+  userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  friendshipsAsB?: Prisma.FriendshipUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutUserNestedInput
+}
+
+export type userUncheckedUpdateWithoutFriendshipsAsAInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  englishFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  englishLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  countryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provinceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  districtName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  villageName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
+  setting?: Prisma.UserSettingUncheckedUpdateOneWithoutUserNestedInput
+  authAccounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  activityCategories?: Prisma.ActivityCategoryUncheckedUpdateManyWithoutUserNestedInput
+  activities?: Prisma.ActivityUncheckedUpdateManyWithoutUserNestedInput
+  journals?: Prisma.DailyJournalUncheckedUpdateManyWithoutUserNestedInput
+  moods?: Prisma.DailyMoodUncheckedUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
+  habits?: Prisma.HabitUncheckedUpdateManyWithoutUserNestedInput
+  learningRecords?: Prisma.LearningRecordUncheckedUpdateManyWithoutUserNestedInput
+  songs?: Prisma.SongUncheckedUpdateManyWithoutUserNestedInput
+  songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
+  playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
+  financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
+  financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
+  monthlyBudgets?: Prisma.MonthlyBudgetUncheckedUpdateManyWithoutUserNestedInput
+  transactions?: Prisma.TransactionUncheckedUpdateManyWithoutUserNestedInput
+  transfers?: Prisma.TransferUncheckedUpdateManyWithoutUserNestedInput
+  recurringExpenses?: Prisma.RecurringExpenseUncheckedUpdateManyWithoutUserNestedInput
+  savingsGoals?: Prisma.SavingsGoalUncheckedUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedUpdateManyWithoutUserNestedInput
+  userCredentials?: Prisma.userCredentialsUncheckedUpdateOneWithoutUserNestedInput
+  userDevices?: Prisma.UserDeviceUncheckedUpdateManyWithoutUserNestedInput
+  deviceVerifications?: Prisma.DeviceVerificationUncheckedUpdateManyWithoutUserNestedInput
+  userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUncheckedUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type userUpsertWithoutFriendshipsAsBInput = {
+  update: Prisma.XOR<Prisma.userUpdateWithoutFriendshipsAsBInput, Prisma.userUncheckedUpdateWithoutFriendshipsAsBInput>
+  create: Prisma.XOR<Prisma.userCreateWithoutFriendshipsAsBInput, Prisma.userUncheckedCreateWithoutFriendshipsAsBInput>
+  where?: Prisma.userWhereInput
+}
+
+export type userUpdateToOneWithWhereWithoutFriendshipsAsBInput = {
+  where?: Prisma.userWhereInput
+  data: Prisma.XOR<Prisma.userUpdateWithoutFriendshipsAsBInput, Prisma.userUncheckedUpdateWithoutFriendshipsAsBInput>
+}
+
+export type userUpdateWithoutFriendshipsAsBInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  englishFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  englishLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  countryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provinceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  districtName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  villageName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
+  setting?: Prisma.UserSettingUpdateOneWithoutUserNestedInput
+  authAccounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  activityCategories?: Prisma.ActivityCategoryUpdateManyWithoutUserNestedInput
+  activities?: Prisma.ActivityUpdateManyWithoutUserNestedInput
+  journals?: Prisma.DailyJournalUpdateManyWithoutUserNestedInput
+  moods?: Prisma.DailyMoodUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
+  habits?: Prisma.HabitUpdateManyWithoutUserNestedInput
+  learningRecords?: Prisma.LearningRecordUpdateManyWithoutUserNestedInput
+  songs?: Prisma.SongUpdateManyWithoutUserNestedInput
+  songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
+  playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
+  financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
+  financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
+  monthlyBudgets?: Prisma.MonthlyBudgetUpdateManyWithoutUserNestedInput
+  transactions?: Prisma.TransactionUpdateManyWithoutUserNestedInput
+  transfers?: Prisma.TransferUpdateManyWithoutUserNestedInput
+  recurringExpenses?: Prisma.RecurringExpenseUpdateManyWithoutUserNestedInput
+  savingsGoals?: Prisma.SavingsGoalUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUpdateManyWithoutUserNestedInput
+  userCredentials?: Prisma.userCredentialsUpdateOneWithoutUserNestedInput
+  userDevices?: Prisma.UserDeviceUpdateManyWithoutUserNestedInput
+  deviceVerifications?: Prisma.DeviceVerificationUpdateManyWithoutUserNestedInput
+  userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUpdateManyWithoutUserANestedInput
+  friendshipsRequested?: Prisma.FriendshipUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutUserNestedInput
+}
+
+export type userUncheckedUpdateWithoutFriendshipsAsBInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  englishFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  englishLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  countryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provinceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  districtName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  villageName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
+  setting?: Prisma.UserSettingUncheckedUpdateOneWithoutUserNestedInput
+  authAccounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  activityCategories?: Prisma.ActivityCategoryUncheckedUpdateManyWithoutUserNestedInput
+  activities?: Prisma.ActivityUncheckedUpdateManyWithoutUserNestedInput
+  journals?: Prisma.DailyJournalUncheckedUpdateManyWithoutUserNestedInput
+  moods?: Prisma.DailyMoodUncheckedUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
+  habits?: Prisma.HabitUncheckedUpdateManyWithoutUserNestedInput
+  learningRecords?: Prisma.LearningRecordUncheckedUpdateManyWithoutUserNestedInput
+  songs?: Prisma.SongUncheckedUpdateManyWithoutUserNestedInput
+  songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
+  playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
+  financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
+  financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
+  monthlyBudgets?: Prisma.MonthlyBudgetUncheckedUpdateManyWithoutUserNestedInput
+  transactions?: Prisma.TransactionUncheckedUpdateManyWithoutUserNestedInput
+  transfers?: Prisma.TransferUncheckedUpdateManyWithoutUserNestedInput
+  recurringExpenses?: Prisma.RecurringExpenseUncheckedUpdateManyWithoutUserNestedInput
+  savingsGoals?: Prisma.SavingsGoalUncheckedUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedUpdateManyWithoutUserNestedInput
+  userCredentials?: Prisma.userCredentialsUncheckedUpdateOneWithoutUserNestedInput
+  userDevices?: Prisma.UserDeviceUncheckedUpdateManyWithoutUserNestedInput
+  deviceVerifications?: Prisma.DeviceVerificationUncheckedUpdateManyWithoutUserNestedInput
+  userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedUpdateManyWithoutUserANestedInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUncheckedUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type userUpsertWithoutFriendshipsRequestedInput = {
+  update: Prisma.XOR<Prisma.userUpdateWithoutFriendshipsRequestedInput, Prisma.userUncheckedUpdateWithoutFriendshipsRequestedInput>
+  create: Prisma.XOR<Prisma.userCreateWithoutFriendshipsRequestedInput, Prisma.userUncheckedCreateWithoutFriendshipsRequestedInput>
+  where?: Prisma.userWhereInput
+}
+
+export type userUpdateToOneWithWhereWithoutFriendshipsRequestedInput = {
+  where?: Prisma.userWhereInput
+  data: Prisma.XOR<Prisma.userUpdateWithoutFriendshipsRequestedInput, Prisma.userUncheckedUpdateWithoutFriendshipsRequestedInput>
+}
+
+export type userUpdateWithoutFriendshipsRequestedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  englishFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  englishLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  countryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provinceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  districtName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  villageName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
+  setting?: Prisma.UserSettingUpdateOneWithoutUserNestedInput
+  authAccounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  activityCategories?: Prisma.ActivityCategoryUpdateManyWithoutUserNestedInput
+  activities?: Prisma.ActivityUpdateManyWithoutUserNestedInput
+  journals?: Prisma.DailyJournalUpdateManyWithoutUserNestedInput
+  moods?: Prisma.DailyMoodUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
+  habits?: Prisma.HabitUpdateManyWithoutUserNestedInput
+  learningRecords?: Prisma.LearningRecordUpdateManyWithoutUserNestedInput
+  songs?: Prisma.SongUpdateManyWithoutUserNestedInput
+  songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
+  playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
+  financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
+  financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
+  monthlyBudgets?: Prisma.MonthlyBudgetUpdateManyWithoutUserNestedInput
+  transactions?: Prisma.TransactionUpdateManyWithoutUserNestedInput
+  transfers?: Prisma.TransferUpdateManyWithoutUserNestedInput
+  recurringExpenses?: Prisma.RecurringExpenseUpdateManyWithoutUserNestedInput
+  savingsGoals?: Prisma.SavingsGoalUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUpdateManyWithoutUserNestedInput
+  userCredentials?: Prisma.userCredentialsUpdateOneWithoutUserNestedInput
+  userDevices?: Prisma.UserDeviceUpdateManyWithoutUserNestedInput
+  deviceVerifications?: Prisma.DeviceVerificationUpdateManyWithoutUserNestedInput
+  userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUpdateManyWithoutUserBNestedInput
+  blocksMade?: Prisma.UserBlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutUserNestedInput
+}
+
+export type userUncheckedUpdateWithoutFriendshipsRequestedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  englishFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  englishLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  countryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provinceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  districtName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  villageName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
+  setting?: Prisma.UserSettingUncheckedUpdateOneWithoutUserNestedInput
+  authAccounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  activityCategories?: Prisma.ActivityCategoryUncheckedUpdateManyWithoutUserNestedInput
+  activities?: Prisma.ActivityUncheckedUpdateManyWithoutUserNestedInput
+  journals?: Prisma.DailyJournalUncheckedUpdateManyWithoutUserNestedInput
+  moods?: Prisma.DailyMoodUncheckedUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
+  habits?: Prisma.HabitUncheckedUpdateManyWithoutUserNestedInput
+  learningRecords?: Prisma.LearningRecordUncheckedUpdateManyWithoutUserNestedInput
+  songs?: Prisma.SongUncheckedUpdateManyWithoutUserNestedInput
+  songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
+  playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
+  financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
+  financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
+  monthlyBudgets?: Prisma.MonthlyBudgetUncheckedUpdateManyWithoutUserNestedInput
+  transactions?: Prisma.TransactionUncheckedUpdateManyWithoutUserNestedInput
+  transfers?: Prisma.TransferUncheckedUpdateManyWithoutUserNestedInput
+  recurringExpenses?: Prisma.RecurringExpenseUncheckedUpdateManyWithoutUserNestedInput
+  savingsGoals?: Prisma.SavingsGoalUncheckedUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedUpdateManyWithoutUserNestedInput
+  userCredentials?: Prisma.userCredentialsUncheckedUpdateOneWithoutUserNestedInput
+  userDevices?: Prisma.UserDeviceUncheckedUpdateManyWithoutUserNestedInput
+  deviceVerifications?: Prisma.DeviceVerificationUncheckedUpdateManyWithoutUserNestedInput
+  userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedUpdateManyWithoutUserBNestedInput
+  blocksMade?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUncheckedUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type userCreateWithoutBlocksMadeInput = {
+  id?: string
+  email: string
+  phone: string
+  firstName: string
+  lastName: string
+  englishFirstName?: string | null
+  englishLastName?: string | null
+  nationality?: string | null
+  ethnicGroup?: string | null
+  religion?: string | null
+  role?: $Enums.Role
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  countryName?: string | null
+  provinceName?: string | null
+  districtName?: string | null
+  villageName?: string | null
+  profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
+  setting?: Prisma.UserSettingCreateNestedOneWithoutUserInput
+  authAccounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  activityCategories?: Prisma.ActivityCategoryCreateNestedManyWithoutUserInput
+  activities?: Prisma.ActivityCreateNestedManyWithoutUserInput
+  journals?: Prisma.DailyJournalCreateNestedManyWithoutUserInput
+  moods?: Prisma.DailyMoodCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalCreateNestedManyWithoutUserInput
+  habits?: Prisma.HabitCreateNestedManyWithoutUserInput
+  learningRecords?: Prisma.LearningRecordCreateNestedManyWithoutUserInput
+  songs?: Prisma.SongCreateNestedManyWithoutUserInput
+  songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
+  playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
+  financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
+  financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
+  monthlyBudgets?: Prisma.MonthlyBudgetCreateNestedManyWithoutUserInput
+  transactions?: Prisma.TransactionCreateNestedManyWithoutUserInput
+  transfers?: Prisma.TransferCreateNestedManyWithoutUserInput
+  recurringExpenses?: Prisma.RecurringExpenseCreateNestedManyWithoutUserInput
+  savingsGoals?: Prisma.SavingsGoalCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentCreateNestedManyWithoutUserInput
+  userCredentials?: Prisma.userCredentialsCreateNestedOneWithoutUserInput
+  userDevices?: Prisma.UserDeviceCreateNestedManyWithoutUserInput
+  deviceVerifications?: Prisma.DeviceVerificationCreateNestedManyWithoutUserInput
+  userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipCreateNestedManyWithoutRequestedByInput
+  blocksReceived?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutUserInput
+}
+
+export type userUncheckedCreateWithoutBlocksMadeInput = {
+  id?: string
+  email: string
+  phone: string
+  firstName: string
+  lastName: string
+  englishFirstName?: string | null
+  englishLastName?: string | null
+  nationality?: string | null
+  ethnicGroup?: string | null
+  religion?: string | null
+  role?: $Enums.Role
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  countryName?: string | null
+  provinceName?: string | null
+  districtName?: string | null
+  villageName?: string | null
+  profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
+  setting?: Prisma.UserSettingUncheckedCreateNestedOneWithoutUserInput
+  authAccounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  activityCategories?: Prisma.ActivityCategoryUncheckedCreateNestedManyWithoutUserInput
+  activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutUserInput
+  journals?: Prisma.DailyJournalUncheckedCreateNestedManyWithoutUserInput
+  moods?: Prisma.DailyMoodUncheckedCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
+  habits?: Prisma.HabitUncheckedCreateNestedManyWithoutUserInput
+  learningRecords?: Prisma.LearningRecordUncheckedCreateNestedManyWithoutUserInput
+  songs?: Prisma.SongUncheckedCreateNestedManyWithoutUserInput
+  songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
+  playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
+  financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
+  financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
+  monthlyBudgets?: Prisma.MonthlyBudgetUncheckedCreateNestedManyWithoutUserInput
+  transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutUserInput
+  transfers?: Prisma.TransferUncheckedCreateNestedManyWithoutUserInput
+  recurringExpenses?: Prisma.RecurringExpenseUncheckedCreateNestedManyWithoutUserInput
+  savingsGoals?: Prisma.SavingsGoalUncheckedCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedCreateNestedManyWithoutUserInput
+  userCredentials?: Prisma.userCredentialsUncheckedCreateNestedOneWithoutUserInput
+  userDevices?: Prisma.UserDeviceUncheckedCreateNestedManyWithoutUserInput
+  deviceVerifications?: Prisma.DeviceVerificationUncheckedCreateNestedManyWithoutUserInput
+  userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedCreateNestedManyWithoutRequestedByInput
+  blocksReceived?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationUncheckedCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type userCreateOrConnectWithoutBlocksMadeInput = {
+  where: Prisma.userWhereUniqueInput
+  create: Prisma.XOR<Prisma.userCreateWithoutBlocksMadeInput, Prisma.userUncheckedCreateWithoutBlocksMadeInput>
+}
+
+export type userCreateWithoutBlocksReceivedInput = {
+  id?: string
+  email: string
+  phone: string
+  firstName: string
+  lastName: string
+  englishFirstName?: string | null
+  englishLastName?: string | null
+  nationality?: string | null
+  ethnicGroup?: string | null
+  religion?: string | null
+  role?: $Enums.Role
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  countryName?: string | null
+  provinceName?: string | null
+  districtName?: string | null
+  villageName?: string | null
+  profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
+  setting?: Prisma.UserSettingCreateNestedOneWithoutUserInput
+  authAccounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  activityCategories?: Prisma.ActivityCategoryCreateNestedManyWithoutUserInput
+  activities?: Prisma.ActivityCreateNestedManyWithoutUserInput
+  journals?: Prisma.DailyJournalCreateNestedManyWithoutUserInput
+  moods?: Prisma.DailyMoodCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalCreateNestedManyWithoutUserInput
+  habits?: Prisma.HabitCreateNestedManyWithoutUserInput
+  learningRecords?: Prisma.LearningRecordCreateNestedManyWithoutUserInput
+  songs?: Prisma.SongCreateNestedManyWithoutUserInput
+  songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
+  playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
+  financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
+  financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
+  monthlyBudgets?: Prisma.MonthlyBudgetCreateNestedManyWithoutUserInput
+  transactions?: Prisma.TransactionCreateNestedManyWithoutUserInput
+  transfers?: Prisma.TransferCreateNestedManyWithoutUserInput
+  recurringExpenses?: Prisma.RecurringExpenseCreateNestedManyWithoutUserInput
+  savingsGoals?: Prisma.SavingsGoalCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentCreateNestedManyWithoutUserInput
+  userCredentials?: Prisma.userCredentialsCreateNestedOneWithoutUserInput
+  userDevices?: Prisma.UserDeviceCreateNestedManyWithoutUserInput
+  deviceVerifications?: Prisma.DeviceVerificationCreateNestedManyWithoutUserInput
+  userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockCreateNestedManyWithoutBlockerInput
+  conversationsCreated?: Prisma.ConversationCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutUserInput
+}
+
+export type userUncheckedCreateWithoutBlocksReceivedInput = {
+  id?: string
+  email: string
+  phone: string
+  firstName: string
+  lastName: string
+  englishFirstName?: string | null
+  englishLastName?: string | null
+  nationality?: string | null
+  ethnicGroup?: string | null
+  religion?: string | null
+  role?: $Enums.Role
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  countryName?: string | null
+  provinceName?: string | null
+  districtName?: string | null
+  villageName?: string | null
+  profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
+  setting?: Prisma.UserSettingUncheckedCreateNestedOneWithoutUserInput
+  authAccounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  activityCategories?: Prisma.ActivityCategoryUncheckedCreateNestedManyWithoutUserInput
+  activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutUserInput
+  journals?: Prisma.DailyJournalUncheckedCreateNestedManyWithoutUserInput
+  moods?: Prisma.DailyMoodUncheckedCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
+  habits?: Prisma.HabitUncheckedCreateNestedManyWithoutUserInput
+  learningRecords?: Prisma.LearningRecordUncheckedCreateNestedManyWithoutUserInput
+  songs?: Prisma.SongUncheckedCreateNestedManyWithoutUserInput
+  songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
+  playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
+  financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
+  financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
+  monthlyBudgets?: Prisma.MonthlyBudgetUncheckedCreateNestedManyWithoutUserInput
+  transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutUserInput
+  transfers?: Prisma.TransferUncheckedCreateNestedManyWithoutUserInput
+  recurringExpenses?: Prisma.RecurringExpenseUncheckedCreateNestedManyWithoutUserInput
+  savingsGoals?: Prisma.SavingsGoalUncheckedCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedCreateNestedManyWithoutUserInput
+  userCredentials?: Prisma.userCredentialsUncheckedCreateNestedOneWithoutUserInput
+  userDevices?: Prisma.UserDeviceUncheckedCreateNestedManyWithoutUserInput
+  deviceVerifications?: Prisma.DeviceVerificationUncheckedCreateNestedManyWithoutUserInput
+  userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockerInput
+  conversationsCreated?: Prisma.ConversationUncheckedCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type userCreateOrConnectWithoutBlocksReceivedInput = {
+  where: Prisma.userWhereUniqueInput
+  create: Prisma.XOR<Prisma.userCreateWithoutBlocksReceivedInput, Prisma.userUncheckedCreateWithoutBlocksReceivedInput>
+}
+
+export type userUpsertWithoutBlocksMadeInput = {
+  update: Prisma.XOR<Prisma.userUpdateWithoutBlocksMadeInput, Prisma.userUncheckedUpdateWithoutBlocksMadeInput>
+  create: Prisma.XOR<Prisma.userCreateWithoutBlocksMadeInput, Prisma.userUncheckedCreateWithoutBlocksMadeInput>
+  where?: Prisma.userWhereInput
+}
+
+export type userUpdateToOneWithWhereWithoutBlocksMadeInput = {
+  where?: Prisma.userWhereInput
+  data: Prisma.XOR<Prisma.userUpdateWithoutBlocksMadeInput, Prisma.userUncheckedUpdateWithoutBlocksMadeInput>
+}
+
+export type userUpdateWithoutBlocksMadeInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  englishFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  englishLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  countryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provinceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  districtName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  villageName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
+  setting?: Prisma.UserSettingUpdateOneWithoutUserNestedInput
+  authAccounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  activityCategories?: Prisma.ActivityCategoryUpdateManyWithoutUserNestedInput
+  activities?: Prisma.ActivityUpdateManyWithoutUserNestedInput
+  journals?: Prisma.DailyJournalUpdateManyWithoutUserNestedInput
+  moods?: Prisma.DailyMoodUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
+  habits?: Prisma.HabitUpdateManyWithoutUserNestedInput
+  learningRecords?: Prisma.LearningRecordUpdateManyWithoutUserNestedInput
+  songs?: Prisma.SongUpdateManyWithoutUserNestedInput
+  songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
+  playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
+  financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
+  financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
+  monthlyBudgets?: Prisma.MonthlyBudgetUpdateManyWithoutUserNestedInput
+  transactions?: Prisma.TransactionUpdateManyWithoutUserNestedInput
+  transfers?: Prisma.TransferUpdateManyWithoutUserNestedInput
+  recurringExpenses?: Prisma.RecurringExpenseUpdateManyWithoutUserNestedInput
+  savingsGoals?: Prisma.SavingsGoalUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUpdateManyWithoutUserNestedInput
+  userCredentials?: Prisma.userCredentialsUpdateOneWithoutUserNestedInput
+  userDevices?: Prisma.UserDeviceUpdateManyWithoutUserNestedInput
+  deviceVerifications?: Prisma.DeviceVerificationUpdateManyWithoutUserNestedInput
+  userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUpdateManyWithoutRequestedByNestedInput
+  blocksReceived?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutUserNestedInput
+}
+
+export type userUncheckedUpdateWithoutBlocksMadeInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  englishFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  englishLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  countryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provinceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  districtName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  villageName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
+  setting?: Prisma.UserSettingUncheckedUpdateOneWithoutUserNestedInput
+  authAccounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  activityCategories?: Prisma.ActivityCategoryUncheckedUpdateManyWithoutUserNestedInput
+  activities?: Prisma.ActivityUncheckedUpdateManyWithoutUserNestedInput
+  journals?: Prisma.DailyJournalUncheckedUpdateManyWithoutUserNestedInput
+  moods?: Prisma.DailyMoodUncheckedUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
+  habits?: Prisma.HabitUncheckedUpdateManyWithoutUserNestedInput
+  learningRecords?: Prisma.LearningRecordUncheckedUpdateManyWithoutUserNestedInput
+  songs?: Prisma.SongUncheckedUpdateManyWithoutUserNestedInput
+  songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
+  playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
+  financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
+  financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
+  monthlyBudgets?: Prisma.MonthlyBudgetUncheckedUpdateManyWithoutUserNestedInput
+  transactions?: Prisma.TransactionUncheckedUpdateManyWithoutUserNestedInput
+  transfers?: Prisma.TransferUncheckedUpdateManyWithoutUserNestedInput
+  recurringExpenses?: Prisma.RecurringExpenseUncheckedUpdateManyWithoutUserNestedInput
+  savingsGoals?: Prisma.SavingsGoalUncheckedUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedUpdateManyWithoutUserNestedInput
+  userCredentials?: Prisma.userCredentialsUncheckedUpdateOneWithoutUserNestedInput
+  userDevices?: Prisma.UserDeviceUncheckedUpdateManyWithoutUserNestedInput
+  deviceVerifications?: Prisma.DeviceVerificationUncheckedUpdateManyWithoutUserNestedInput
+  userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedUpdateManyWithoutRequestedByNestedInput
+  blocksReceived?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUncheckedUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type userUpsertWithoutBlocksReceivedInput = {
+  update: Prisma.XOR<Prisma.userUpdateWithoutBlocksReceivedInput, Prisma.userUncheckedUpdateWithoutBlocksReceivedInput>
+  create: Prisma.XOR<Prisma.userCreateWithoutBlocksReceivedInput, Prisma.userUncheckedCreateWithoutBlocksReceivedInput>
+  where?: Prisma.userWhereInput
+}
+
+export type userUpdateToOneWithWhereWithoutBlocksReceivedInput = {
+  where?: Prisma.userWhereInput
+  data: Prisma.XOR<Prisma.userUpdateWithoutBlocksReceivedInput, Prisma.userUncheckedUpdateWithoutBlocksReceivedInput>
+}
+
+export type userUpdateWithoutBlocksReceivedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  englishFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  englishLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  countryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provinceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  districtName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  villageName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
+  setting?: Prisma.UserSettingUpdateOneWithoutUserNestedInput
+  authAccounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  activityCategories?: Prisma.ActivityCategoryUpdateManyWithoutUserNestedInput
+  activities?: Prisma.ActivityUpdateManyWithoutUserNestedInput
+  journals?: Prisma.DailyJournalUpdateManyWithoutUserNestedInput
+  moods?: Prisma.DailyMoodUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
+  habits?: Prisma.HabitUpdateManyWithoutUserNestedInput
+  learningRecords?: Prisma.LearningRecordUpdateManyWithoutUserNestedInput
+  songs?: Prisma.SongUpdateManyWithoutUserNestedInput
+  songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
+  playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
+  financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
+  financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
+  monthlyBudgets?: Prisma.MonthlyBudgetUpdateManyWithoutUserNestedInput
+  transactions?: Prisma.TransactionUpdateManyWithoutUserNestedInput
+  transfers?: Prisma.TransferUpdateManyWithoutUserNestedInput
+  recurringExpenses?: Prisma.RecurringExpenseUpdateManyWithoutUserNestedInput
+  savingsGoals?: Prisma.SavingsGoalUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUpdateManyWithoutUserNestedInput
+  userCredentials?: Prisma.userCredentialsUpdateOneWithoutUserNestedInput
+  userDevices?: Prisma.UserDeviceUpdateManyWithoutUserNestedInput
+  deviceVerifications?: Prisma.DeviceVerificationUpdateManyWithoutUserNestedInput
+  userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUpdateManyWithoutBlockerNestedInput
+  conversationsCreated?: Prisma.ConversationUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutUserNestedInput
+}
+
+export type userUncheckedUpdateWithoutBlocksReceivedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  englishFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  englishLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  countryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provinceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  districtName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  villageName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
+  setting?: Prisma.UserSettingUncheckedUpdateOneWithoutUserNestedInput
+  authAccounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  activityCategories?: Prisma.ActivityCategoryUncheckedUpdateManyWithoutUserNestedInput
+  activities?: Prisma.ActivityUncheckedUpdateManyWithoutUserNestedInput
+  journals?: Prisma.DailyJournalUncheckedUpdateManyWithoutUserNestedInput
+  moods?: Prisma.DailyMoodUncheckedUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
+  habits?: Prisma.HabitUncheckedUpdateManyWithoutUserNestedInput
+  learningRecords?: Prisma.LearningRecordUncheckedUpdateManyWithoutUserNestedInput
+  songs?: Prisma.SongUncheckedUpdateManyWithoutUserNestedInput
+  songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
+  playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
+  financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
+  financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
+  monthlyBudgets?: Prisma.MonthlyBudgetUncheckedUpdateManyWithoutUserNestedInput
+  transactions?: Prisma.TransactionUncheckedUpdateManyWithoutUserNestedInput
+  transfers?: Prisma.TransferUncheckedUpdateManyWithoutUserNestedInput
+  recurringExpenses?: Prisma.RecurringExpenseUncheckedUpdateManyWithoutUserNestedInput
+  savingsGoals?: Prisma.SavingsGoalUncheckedUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedUpdateManyWithoutUserNestedInput
+  userCredentials?: Prisma.userCredentialsUncheckedUpdateOneWithoutUserNestedInput
+  userDevices?: Prisma.UserDeviceUncheckedUpdateManyWithoutUserNestedInput
+  deviceVerifications?: Prisma.DeviceVerificationUncheckedUpdateManyWithoutUserNestedInput
+  userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockerNestedInput
+  conversationsCreated?: Prisma.ConversationUncheckedUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type userCreateWithoutConversationsCreatedInput = {
+  id?: string
+  email: string
+  phone: string
+  firstName: string
+  lastName: string
+  englishFirstName?: string | null
+  englishLastName?: string | null
+  nationality?: string | null
+  ethnicGroup?: string | null
+  religion?: string | null
+  role?: $Enums.Role
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  countryName?: string | null
+  provinceName?: string | null
+  districtName?: string | null
+  villageName?: string | null
+  profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
+  setting?: Prisma.UserSettingCreateNestedOneWithoutUserInput
+  authAccounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  activityCategories?: Prisma.ActivityCategoryCreateNestedManyWithoutUserInput
+  activities?: Prisma.ActivityCreateNestedManyWithoutUserInput
+  journals?: Prisma.DailyJournalCreateNestedManyWithoutUserInput
+  moods?: Prisma.DailyMoodCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalCreateNestedManyWithoutUserInput
+  habits?: Prisma.HabitCreateNestedManyWithoutUserInput
+  learningRecords?: Prisma.LearningRecordCreateNestedManyWithoutUserInput
+  songs?: Prisma.SongCreateNestedManyWithoutUserInput
+  songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
+  playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
+  financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
+  financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
+  monthlyBudgets?: Prisma.MonthlyBudgetCreateNestedManyWithoutUserInput
+  transactions?: Prisma.TransactionCreateNestedManyWithoutUserInput
+  transfers?: Prisma.TransferCreateNestedManyWithoutUserInput
+  recurringExpenses?: Prisma.RecurringExpenseCreateNestedManyWithoutUserInput
+  savingsGoals?: Prisma.SavingsGoalCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentCreateNestedManyWithoutUserInput
+  userCredentials?: Prisma.userCredentialsCreateNestedOneWithoutUserInput
+  userDevices?: Prisma.UserDeviceCreateNestedManyWithoutUserInput
+  deviceVerifications?: Prisma.DeviceVerificationCreateNestedManyWithoutUserInput
+  userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
+  conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutUserInput
+}
+
+export type userUncheckedCreateWithoutConversationsCreatedInput = {
+  id?: string
+  email: string
+  phone: string
+  firstName: string
+  lastName: string
+  englishFirstName?: string | null
+  englishLastName?: string | null
+  nationality?: string | null
+  ethnicGroup?: string | null
+  religion?: string | null
+  role?: $Enums.Role
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  countryName?: string | null
+  provinceName?: string | null
+  districtName?: string | null
+  villageName?: string | null
+  profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
+  setting?: Prisma.UserSettingUncheckedCreateNestedOneWithoutUserInput
+  authAccounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  activityCategories?: Prisma.ActivityCategoryUncheckedCreateNestedManyWithoutUserInput
+  activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutUserInput
+  journals?: Prisma.DailyJournalUncheckedCreateNestedManyWithoutUserInput
+  moods?: Prisma.DailyMoodUncheckedCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
+  habits?: Prisma.HabitUncheckedCreateNestedManyWithoutUserInput
+  learningRecords?: Prisma.LearningRecordUncheckedCreateNestedManyWithoutUserInput
+  songs?: Prisma.SongUncheckedCreateNestedManyWithoutUserInput
+  songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
+  playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
+  financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
+  financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
+  monthlyBudgets?: Prisma.MonthlyBudgetUncheckedCreateNestedManyWithoutUserInput
+  transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutUserInput
+  transfers?: Prisma.TransferUncheckedCreateNestedManyWithoutUserInput
+  recurringExpenses?: Prisma.RecurringExpenseUncheckedCreateNestedManyWithoutUserInput
+  savingsGoals?: Prisma.SavingsGoalUncheckedCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedCreateNestedManyWithoutUserInput
+  userCredentials?: Prisma.userCredentialsUncheckedCreateNestedOneWithoutUserInput
+  userDevices?: Prisma.UserDeviceUncheckedCreateNestedManyWithoutUserInput
+  deviceVerifications?: Prisma.DeviceVerificationUncheckedCreateNestedManyWithoutUserInput
+  userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type userCreateOrConnectWithoutConversationsCreatedInput = {
+  where: Prisma.userWhereUniqueInput
+  create: Prisma.XOR<Prisma.userCreateWithoutConversationsCreatedInput, Prisma.userUncheckedCreateWithoutConversationsCreatedInput>
+}
+
+export type userUpsertWithoutConversationsCreatedInput = {
+  update: Prisma.XOR<Prisma.userUpdateWithoutConversationsCreatedInput, Prisma.userUncheckedUpdateWithoutConversationsCreatedInput>
+  create: Prisma.XOR<Prisma.userCreateWithoutConversationsCreatedInput, Prisma.userUncheckedCreateWithoutConversationsCreatedInput>
+  where?: Prisma.userWhereInput
+}
+
+export type userUpdateToOneWithWhereWithoutConversationsCreatedInput = {
+  where?: Prisma.userWhereInput
+  data: Prisma.XOR<Prisma.userUpdateWithoutConversationsCreatedInput, Prisma.userUncheckedUpdateWithoutConversationsCreatedInput>
+}
+
+export type userUpdateWithoutConversationsCreatedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  englishFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  englishLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  countryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provinceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  districtName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  villageName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
+  setting?: Prisma.UserSettingUpdateOneWithoutUserNestedInput
+  authAccounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  activityCategories?: Prisma.ActivityCategoryUpdateManyWithoutUserNestedInput
+  activities?: Prisma.ActivityUpdateManyWithoutUserNestedInput
+  journals?: Prisma.DailyJournalUpdateManyWithoutUserNestedInput
+  moods?: Prisma.DailyMoodUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
+  habits?: Prisma.HabitUpdateManyWithoutUserNestedInput
+  learningRecords?: Prisma.LearningRecordUpdateManyWithoutUserNestedInput
+  songs?: Prisma.SongUpdateManyWithoutUserNestedInput
+  songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
+  playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
+  financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
+  financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
+  monthlyBudgets?: Prisma.MonthlyBudgetUpdateManyWithoutUserNestedInput
+  transactions?: Prisma.TransactionUpdateManyWithoutUserNestedInput
+  transfers?: Prisma.TransferUpdateManyWithoutUserNestedInput
+  recurringExpenses?: Prisma.RecurringExpenseUpdateManyWithoutUserNestedInput
+  savingsGoals?: Prisma.SavingsGoalUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUpdateManyWithoutUserNestedInput
+  userCredentials?: Prisma.userCredentialsUpdateOneWithoutUserNestedInput
+  userDevices?: Prisma.UserDeviceUpdateManyWithoutUserNestedInput
+  deviceVerifications?: Prisma.DeviceVerificationUpdateManyWithoutUserNestedInput
+  userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutUserNestedInput
+}
+
+export type userUncheckedUpdateWithoutConversationsCreatedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  englishFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  englishLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  countryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provinceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  districtName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  villageName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
+  setting?: Prisma.UserSettingUncheckedUpdateOneWithoutUserNestedInput
+  authAccounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  activityCategories?: Prisma.ActivityCategoryUncheckedUpdateManyWithoutUserNestedInput
+  activities?: Prisma.ActivityUncheckedUpdateManyWithoutUserNestedInput
+  journals?: Prisma.DailyJournalUncheckedUpdateManyWithoutUserNestedInput
+  moods?: Prisma.DailyMoodUncheckedUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
+  habits?: Prisma.HabitUncheckedUpdateManyWithoutUserNestedInput
+  learningRecords?: Prisma.LearningRecordUncheckedUpdateManyWithoutUserNestedInput
+  songs?: Prisma.SongUncheckedUpdateManyWithoutUserNestedInput
+  songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
+  playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
+  financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
+  financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
+  monthlyBudgets?: Prisma.MonthlyBudgetUncheckedUpdateManyWithoutUserNestedInput
+  transactions?: Prisma.TransactionUncheckedUpdateManyWithoutUserNestedInput
+  transfers?: Prisma.TransferUncheckedUpdateManyWithoutUserNestedInput
+  recurringExpenses?: Prisma.RecurringExpenseUncheckedUpdateManyWithoutUserNestedInput
+  savingsGoals?: Prisma.SavingsGoalUncheckedUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedUpdateManyWithoutUserNestedInput
+  userCredentials?: Prisma.userCredentialsUncheckedUpdateOneWithoutUserNestedInput
+  userDevices?: Prisma.UserDeviceUncheckedUpdateManyWithoutUserNestedInput
+  deviceVerifications?: Prisma.DeviceVerificationUncheckedUpdateManyWithoutUserNestedInput
+  userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type userCreateWithoutConversationParticipantsInput = {
+  id?: string
+  email: string
+  phone: string
+  firstName: string
+  lastName: string
+  englishFirstName?: string | null
+  englishLastName?: string | null
+  nationality?: string | null
+  ethnicGroup?: string | null
+  religion?: string | null
+  role?: $Enums.Role
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  countryName?: string | null
+  provinceName?: string | null
+  districtName?: string | null
+  villageName?: string | null
+  profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
+  setting?: Prisma.UserSettingCreateNestedOneWithoutUserInput
+  authAccounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  activityCategories?: Prisma.ActivityCategoryCreateNestedManyWithoutUserInput
+  activities?: Prisma.ActivityCreateNestedManyWithoutUserInput
+  journals?: Prisma.DailyJournalCreateNestedManyWithoutUserInput
+  moods?: Prisma.DailyMoodCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalCreateNestedManyWithoutUserInput
+  habits?: Prisma.HabitCreateNestedManyWithoutUserInput
+  learningRecords?: Prisma.LearningRecordCreateNestedManyWithoutUserInput
+  songs?: Prisma.SongCreateNestedManyWithoutUserInput
+  songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
+  playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
+  financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
+  financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
+  monthlyBudgets?: Prisma.MonthlyBudgetCreateNestedManyWithoutUserInput
+  transactions?: Prisma.TransactionCreateNestedManyWithoutUserInput
+  transfers?: Prisma.TransferCreateNestedManyWithoutUserInput
+  recurringExpenses?: Prisma.RecurringExpenseCreateNestedManyWithoutUserInput
+  savingsGoals?: Prisma.SavingsGoalCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentCreateNestedManyWithoutUserInput
+  userCredentials?: Prisma.userCredentialsCreateNestedOneWithoutUserInput
+  userDevices?: Prisma.UserDeviceCreateNestedManyWithoutUserInput
+  deviceVerifications?: Prisma.DeviceVerificationCreateNestedManyWithoutUserInput
+  userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationCreateNestedManyWithoutCreatedByInput
+  messagesSent?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutUserInput
+}
+
+export type userUncheckedCreateWithoutConversationParticipantsInput = {
+  id?: string
+  email: string
+  phone: string
+  firstName: string
+  lastName: string
+  englishFirstName?: string | null
+  englishLastName?: string | null
+  nationality?: string | null
+  ethnicGroup?: string | null
+  religion?: string | null
+  role?: $Enums.Role
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  countryName?: string | null
+  provinceName?: string | null
+  districtName?: string | null
+  villageName?: string | null
+  profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
+  setting?: Prisma.UserSettingUncheckedCreateNestedOneWithoutUserInput
+  authAccounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  activityCategories?: Prisma.ActivityCategoryUncheckedCreateNestedManyWithoutUserInput
+  activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutUserInput
+  journals?: Prisma.DailyJournalUncheckedCreateNestedManyWithoutUserInput
+  moods?: Prisma.DailyMoodUncheckedCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
+  habits?: Prisma.HabitUncheckedCreateNestedManyWithoutUserInput
+  learningRecords?: Prisma.LearningRecordUncheckedCreateNestedManyWithoutUserInput
+  songs?: Prisma.SongUncheckedCreateNestedManyWithoutUserInput
+  songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
+  playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
+  financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
+  financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
+  monthlyBudgets?: Prisma.MonthlyBudgetUncheckedCreateNestedManyWithoutUserInput
+  transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutUserInput
+  transfers?: Prisma.TransferUncheckedCreateNestedManyWithoutUserInput
+  recurringExpenses?: Prisma.RecurringExpenseUncheckedCreateNestedManyWithoutUserInput
+  savingsGoals?: Prisma.SavingsGoalUncheckedCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedCreateNestedManyWithoutUserInput
+  userCredentials?: Prisma.userCredentialsUncheckedCreateNestedOneWithoutUserInput
+  userDevices?: Prisma.UserDeviceUncheckedCreateNestedManyWithoutUserInput
+  deviceVerifications?: Prisma.DeviceVerificationUncheckedCreateNestedManyWithoutUserInput
+  userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationUncheckedCreateNestedManyWithoutCreatedByInput
+  messagesSent?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type userCreateOrConnectWithoutConversationParticipantsInput = {
+  where: Prisma.userWhereUniqueInput
+  create: Prisma.XOR<Prisma.userCreateWithoutConversationParticipantsInput, Prisma.userUncheckedCreateWithoutConversationParticipantsInput>
+}
+
+export type userUpsertWithoutConversationParticipantsInput = {
+  update: Prisma.XOR<Prisma.userUpdateWithoutConversationParticipantsInput, Prisma.userUncheckedUpdateWithoutConversationParticipantsInput>
+  create: Prisma.XOR<Prisma.userCreateWithoutConversationParticipantsInput, Prisma.userUncheckedCreateWithoutConversationParticipantsInput>
+  where?: Prisma.userWhereInput
+}
+
+export type userUpdateToOneWithWhereWithoutConversationParticipantsInput = {
+  where?: Prisma.userWhereInput
+  data: Prisma.XOR<Prisma.userUpdateWithoutConversationParticipantsInput, Prisma.userUncheckedUpdateWithoutConversationParticipantsInput>
+}
+
+export type userUpdateWithoutConversationParticipantsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  englishFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  englishLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  countryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provinceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  districtName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  villageName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
+  setting?: Prisma.UserSettingUpdateOneWithoutUserNestedInput
+  authAccounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  activityCategories?: Prisma.ActivityCategoryUpdateManyWithoutUserNestedInput
+  activities?: Prisma.ActivityUpdateManyWithoutUserNestedInput
+  journals?: Prisma.DailyJournalUpdateManyWithoutUserNestedInput
+  moods?: Prisma.DailyMoodUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
+  habits?: Prisma.HabitUpdateManyWithoutUserNestedInput
+  learningRecords?: Prisma.LearningRecordUpdateManyWithoutUserNestedInput
+  songs?: Prisma.SongUpdateManyWithoutUserNestedInput
+  songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
+  playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
+  financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
+  financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
+  monthlyBudgets?: Prisma.MonthlyBudgetUpdateManyWithoutUserNestedInput
+  transactions?: Prisma.TransactionUpdateManyWithoutUserNestedInput
+  transfers?: Prisma.TransferUpdateManyWithoutUserNestedInput
+  recurringExpenses?: Prisma.RecurringExpenseUpdateManyWithoutUserNestedInput
+  savingsGoals?: Prisma.SavingsGoalUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUpdateManyWithoutUserNestedInput
+  userCredentials?: Prisma.userCredentialsUpdateOneWithoutUserNestedInput
+  userDevices?: Prisma.UserDeviceUpdateManyWithoutUserNestedInput
+  deviceVerifications?: Prisma.DeviceVerificationUpdateManyWithoutUserNestedInput
+  userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUpdateManyWithoutCreatedByNestedInput
+  messagesSent?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutUserNestedInput
+}
+
+export type userUncheckedUpdateWithoutConversationParticipantsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  englishFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  englishLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  countryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provinceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  districtName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  villageName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
+  setting?: Prisma.UserSettingUncheckedUpdateOneWithoutUserNestedInput
+  authAccounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  activityCategories?: Prisma.ActivityCategoryUncheckedUpdateManyWithoutUserNestedInput
+  activities?: Prisma.ActivityUncheckedUpdateManyWithoutUserNestedInput
+  journals?: Prisma.DailyJournalUncheckedUpdateManyWithoutUserNestedInput
+  moods?: Prisma.DailyMoodUncheckedUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
+  habits?: Prisma.HabitUncheckedUpdateManyWithoutUserNestedInput
+  learningRecords?: Prisma.LearningRecordUncheckedUpdateManyWithoutUserNestedInput
+  songs?: Prisma.SongUncheckedUpdateManyWithoutUserNestedInput
+  songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
+  playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
+  financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
+  financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
+  monthlyBudgets?: Prisma.MonthlyBudgetUncheckedUpdateManyWithoutUserNestedInput
+  transactions?: Prisma.TransactionUncheckedUpdateManyWithoutUserNestedInput
+  transfers?: Prisma.TransferUncheckedUpdateManyWithoutUserNestedInput
+  recurringExpenses?: Prisma.RecurringExpenseUncheckedUpdateManyWithoutUserNestedInput
+  savingsGoals?: Prisma.SavingsGoalUncheckedUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedUpdateManyWithoutUserNestedInput
+  userCredentials?: Prisma.userCredentialsUncheckedUpdateOneWithoutUserNestedInput
+  userDevices?: Prisma.UserDeviceUncheckedUpdateManyWithoutUserNestedInput
+  deviceVerifications?: Prisma.DeviceVerificationUncheckedUpdateManyWithoutUserNestedInput
+  userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUncheckedUpdateManyWithoutCreatedByNestedInput
+  messagesSent?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type userCreateWithoutMessagesSentInput = {
+  id?: string
+  email: string
+  phone: string
+  firstName: string
+  lastName: string
+  englishFirstName?: string | null
+  englishLastName?: string | null
+  nationality?: string | null
+  ethnicGroup?: string | null
+  religion?: string | null
+  role?: $Enums.Role
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  countryName?: string | null
+  provinceName?: string | null
+  districtName?: string | null
+  villageName?: string | null
+  profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
+  setting?: Prisma.UserSettingCreateNestedOneWithoutUserInput
+  authAccounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  activityCategories?: Prisma.ActivityCategoryCreateNestedManyWithoutUserInput
+  activities?: Prisma.ActivityCreateNestedManyWithoutUserInput
+  journals?: Prisma.DailyJournalCreateNestedManyWithoutUserInput
+  moods?: Prisma.DailyMoodCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalCreateNestedManyWithoutUserInput
+  habits?: Prisma.HabitCreateNestedManyWithoutUserInput
+  learningRecords?: Prisma.LearningRecordCreateNestedManyWithoutUserInput
+  songs?: Prisma.SongCreateNestedManyWithoutUserInput
+  songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
+  playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
+  financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
+  financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
+  monthlyBudgets?: Prisma.MonthlyBudgetCreateNestedManyWithoutUserInput
+  transactions?: Prisma.TransactionCreateNestedManyWithoutUserInput
+  transfers?: Prisma.TransferCreateNestedManyWithoutUserInput
+  recurringExpenses?: Prisma.RecurringExpenseCreateNestedManyWithoutUserInput
+  savingsGoals?: Prisma.SavingsGoalCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentCreateNestedManyWithoutUserInput
+  userCredentials?: Prisma.userCredentialsCreateNestedOneWithoutUserInput
+  userDevices?: Prisma.UserDeviceCreateNestedManyWithoutUserInput
+  deviceVerifications?: Prisma.DeviceVerificationCreateNestedManyWithoutUserInput
+  userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutUserInput
+}
+
+export type userUncheckedCreateWithoutMessagesSentInput = {
+  id?: string
+  email: string
+  phone: string
+  firstName: string
+  lastName: string
+  englishFirstName?: string | null
+  englishLastName?: string | null
+  nationality?: string | null
+  ethnicGroup?: string | null
+  religion?: string | null
+  role?: $Enums.Role
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  countryName?: string | null
+  provinceName?: string | null
+  districtName?: string | null
+  villageName?: string | null
+  profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
+  setting?: Prisma.UserSettingUncheckedCreateNestedOneWithoutUserInput
+  authAccounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  activityCategories?: Prisma.ActivityCategoryUncheckedCreateNestedManyWithoutUserInput
+  activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutUserInput
+  journals?: Prisma.DailyJournalUncheckedCreateNestedManyWithoutUserInput
+  moods?: Prisma.DailyMoodUncheckedCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
+  habits?: Prisma.HabitUncheckedCreateNestedManyWithoutUserInput
+  learningRecords?: Prisma.LearningRecordUncheckedCreateNestedManyWithoutUserInput
+  songs?: Prisma.SongUncheckedCreateNestedManyWithoutUserInput
+  songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
+  playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
+  financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
+  financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
+  monthlyBudgets?: Prisma.MonthlyBudgetUncheckedCreateNestedManyWithoutUserInput
+  transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutUserInput
+  transfers?: Prisma.TransferUncheckedCreateNestedManyWithoutUserInput
+  recurringExpenses?: Prisma.RecurringExpenseUncheckedCreateNestedManyWithoutUserInput
+  savingsGoals?: Prisma.SavingsGoalUncheckedCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedCreateNestedManyWithoutUserInput
+  userCredentials?: Prisma.userCredentialsUncheckedCreateNestedOneWithoutUserInput
+  userDevices?: Prisma.UserDeviceUncheckedCreateNestedManyWithoutUserInput
+  deviceVerifications?: Prisma.DeviceVerificationUncheckedCreateNestedManyWithoutUserInput
+  userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationUncheckedCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type userCreateOrConnectWithoutMessagesSentInput = {
+  where: Prisma.userWhereUniqueInput
+  create: Prisma.XOR<Prisma.userCreateWithoutMessagesSentInput, Prisma.userUncheckedCreateWithoutMessagesSentInput>
+}
+
+export type userUpsertWithoutMessagesSentInput = {
+  update: Prisma.XOR<Prisma.userUpdateWithoutMessagesSentInput, Prisma.userUncheckedUpdateWithoutMessagesSentInput>
+  create: Prisma.XOR<Prisma.userCreateWithoutMessagesSentInput, Prisma.userUncheckedCreateWithoutMessagesSentInput>
+  where?: Prisma.userWhereInput
+}
+
+export type userUpdateToOneWithWhereWithoutMessagesSentInput = {
+  where?: Prisma.userWhereInput
+  data: Prisma.XOR<Prisma.userUpdateWithoutMessagesSentInput, Prisma.userUncheckedUpdateWithoutMessagesSentInput>
+}
+
+export type userUpdateWithoutMessagesSentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  englishFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  englishLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  countryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provinceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  districtName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  villageName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
+  setting?: Prisma.UserSettingUpdateOneWithoutUserNestedInput
+  authAccounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  activityCategories?: Prisma.ActivityCategoryUpdateManyWithoutUserNestedInput
+  activities?: Prisma.ActivityUpdateManyWithoutUserNestedInput
+  journals?: Prisma.DailyJournalUpdateManyWithoutUserNestedInput
+  moods?: Prisma.DailyMoodUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
+  habits?: Prisma.HabitUpdateManyWithoutUserNestedInput
+  learningRecords?: Prisma.LearningRecordUpdateManyWithoutUserNestedInput
+  songs?: Prisma.SongUpdateManyWithoutUserNestedInput
+  songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
+  playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
+  financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
+  financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
+  monthlyBudgets?: Prisma.MonthlyBudgetUpdateManyWithoutUserNestedInput
+  transactions?: Prisma.TransactionUpdateManyWithoutUserNestedInput
+  transfers?: Prisma.TransferUpdateManyWithoutUserNestedInput
+  recurringExpenses?: Prisma.RecurringExpenseUpdateManyWithoutUserNestedInput
+  savingsGoals?: Prisma.SavingsGoalUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUpdateManyWithoutUserNestedInput
+  userCredentials?: Prisma.userCredentialsUpdateOneWithoutUserNestedInput
+  userDevices?: Prisma.UserDeviceUpdateManyWithoutUserNestedInput
+  deviceVerifications?: Prisma.DeviceVerificationUpdateManyWithoutUserNestedInput
+  userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutUserNestedInput
+}
+
+export type userUncheckedUpdateWithoutMessagesSentInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  englishFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  englishLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  countryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provinceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  districtName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  villageName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
+  setting?: Prisma.UserSettingUncheckedUpdateOneWithoutUserNestedInput
+  authAccounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  activityCategories?: Prisma.ActivityCategoryUncheckedUpdateManyWithoutUserNestedInput
+  activities?: Prisma.ActivityUncheckedUpdateManyWithoutUserNestedInput
+  journals?: Prisma.DailyJournalUncheckedUpdateManyWithoutUserNestedInput
+  moods?: Prisma.DailyMoodUncheckedUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
+  habits?: Prisma.HabitUncheckedUpdateManyWithoutUserNestedInput
+  learningRecords?: Prisma.LearningRecordUncheckedUpdateManyWithoutUserNestedInput
+  songs?: Prisma.SongUncheckedUpdateManyWithoutUserNestedInput
+  songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
+  playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
+  financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
+  financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
+  monthlyBudgets?: Prisma.MonthlyBudgetUncheckedUpdateManyWithoutUserNestedInput
+  transactions?: Prisma.TransactionUncheckedUpdateManyWithoutUserNestedInput
+  transfers?: Prisma.TransferUncheckedUpdateManyWithoutUserNestedInput
+  recurringExpenses?: Prisma.RecurringExpenseUncheckedUpdateManyWithoutUserNestedInput
+  savingsGoals?: Prisma.SavingsGoalUncheckedUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedUpdateManyWithoutUserNestedInput
+  userCredentials?: Prisma.userCredentialsUncheckedUpdateOneWithoutUserNestedInput
+  userDevices?: Prisma.UserDeviceUncheckedUpdateManyWithoutUserNestedInput
+  deviceVerifications?: Prisma.DeviceVerificationUncheckedUpdateManyWithoutUserNestedInput
+  userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUncheckedUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type userCreateWithoutMessageReactionsInput = {
+  id?: string
+  email: string
+  phone: string
+  firstName: string
+  lastName: string
+  englishFirstName?: string | null
+  englishLastName?: string | null
+  nationality?: string | null
+  ethnicGroup?: string | null
+  religion?: string | null
+  role?: $Enums.Role
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  countryName?: string | null
+  provinceName?: string | null
+  districtName?: string | null
+  villageName?: string | null
+  profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
+  setting?: Prisma.UserSettingCreateNestedOneWithoutUserInput
+  authAccounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  activityCategories?: Prisma.ActivityCategoryCreateNestedManyWithoutUserInput
+  activities?: Prisma.ActivityCreateNestedManyWithoutUserInput
+  journals?: Prisma.DailyJournalCreateNestedManyWithoutUserInput
+  moods?: Prisma.DailyMoodCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalCreateNestedManyWithoutUserInput
+  habits?: Prisma.HabitCreateNestedManyWithoutUserInput
+  learningRecords?: Prisma.LearningRecordCreateNestedManyWithoutUserInput
+  songs?: Prisma.SongCreateNestedManyWithoutUserInput
+  songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
+  playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
+  financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
+  financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
+  monthlyBudgets?: Prisma.MonthlyBudgetCreateNestedManyWithoutUserInput
+  transactions?: Prisma.TransactionCreateNestedManyWithoutUserInput
+  transfers?: Prisma.TransferCreateNestedManyWithoutUserInput
+  recurringExpenses?: Prisma.RecurringExpenseCreateNestedManyWithoutUserInput
+  savingsGoals?: Prisma.SavingsGoalCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentCreateNestedManyWithoutUserInput
+  userCredentials?: Prisma.userCredentialsCreateNestedOneWithoutUserInput
+  userDevices?: Prisma.UserDeviceCreateNestedManyWithoutUserInput
+  deviceVerifications?: Prisma.DeviceVerificationCreateNestedManyWithoutUserInput
+  userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageCreateNestedManyWithoutSenderInput
+}
+
+export type userUncheckedCreateWithoutMessageReactionsInput = {
+  id?: string
+  email: string
+  phone: string
+  firstName: string
+  lastName: string
+  englishFirstName?: string | null
+  englishLastName?: string | null
+  nationality?: string | null
+  ethnicGroup?: string | null
+  religion?: string | null
+  role?: $Enums.Role
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  countryName?: string | null
+  provinceName?: string | null
+  districtName?: string | null
+  villageName?: string | null
+  profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
+  setting?: Prisma.UserSettingUncheckedCreateNestedOneWithoutUserInput
+  authAccounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  activityCategories?: Prisma.ActivityCategoryUncheckedCreateNestedManyWithoutUserInput
+  activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutUserInput
+  journals?: Prisma.DailyJournalUncheckedCreateNestedManyWithoutUserInput
+  moods?: Prisma.DailyMoodUncheckedCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
+  habits?: Prisma.HabitUncheckedCreateNestedManyWithoutUserInput
+  learningRecords?: Prisma.LearningRecordUncheckedCreateNestedManyWithoutUserInput
+  songs?: Prisma.SongUncheckedCreateNestedManyWithoutUserInput
+  songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
+  playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
+  financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
+  financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
+  monthlyBudgets?: Prisma.MonthlyBudgetUncheckedCreateNestedManyWithoutUserInput
+  transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutUserInput
+  transfers?: Prisma.TransferUncheckedCreateNestedManyWithoutUserInput
+  recurringExpenses?: Prisma.RecurringExpenseUncheckedCreateNestedManyWithoutUserInput
+  savingsGoals?: Prisma.SavingsGoalUncheckedCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedCreateNestedManyWithoutUserInput
+  userCredentials?: Prisma.userCredentialsUncheckedCreateNestedOneWithoutUserInput
+  userDevices?: Prisma.UserDeviceUncheckedCreateNestedManyWithoutUserInput
+  deviceVerifications?: Prisma.DeviceVerificationUncheckedCreateNestedManyWithoutUserInput
+  userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationUncheckedCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+}
+
+export type userCreateOrConnectWithoutMessageReactionsInput = {
+  where: Prisma.userWhereUniqueInput
+  create: Prisma.XOR<Prisma.userCreateWithoutMessageReactionsInput, Prisma.userUncheckedCreateWithoutMessageReactionsInput>
+}
+
+export type userUpsertWithoutMessageReactionsInput = {
+  update: Prisma.XOR<Prisma.userUpdateWithoutMessageReactionsInput, Prisma.userUncheckedUpdateWithoutMessageReactionsInput>
+  create: Prisma.XOR<Prisma.userCreateWithoutMessageReactionsInput, Prisma.userUncheckedCreateWithoutMessageReactionsInput>
+  where?: Prisma.userWhereInput
+}
+
+export type userUpdateToOneWithWhereWithoutMessageReactionsInput = {
+  where?: Prisma.userWhereInput
+  data: Prisma.XOR<Prisma.userUpdateWithoutMessageReactionsInput, Prisma.userUncheckedUpdateWithoutMessageReactionsInput>
+}
+
+export type userUpdateWithoutMessageReactionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  englishFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  englishLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  countryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provinceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  districtName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  villageName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
+  setting?: Prisma.UserSettingUpdateOneWithoutUserNestedInput
+  authAccounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  activityCategories?: Prisma.ActivityCategoryUpdateManyWithoutUserNestedInput
+  activities?: Prisma.ActivityUpdateManyWithoutUserNestedInput
+  journals?: Prisma.DailyJournalUpdateManyWithoutUserNestedInput
+  moods?: Prisma.DailyMoodUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
+  habits?: Prisma.HabitUpdateManyWithoutUserNestedInput
+  learningRecords?: Prisma.LearningRecordUpdateManyWithoutUserNestedInput
+  songs?: Prisma.SongUpdateManyWithoutUserNestedInput
+  songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
+  playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
+  financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
+  financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
+  monthlyBudgets?: Prisma.MonthlyBudgetUpdateManyWithoutUserNestedInput
+  transactions?: Prisma.TransactionUpdateManyWithoutUserNestedInput
+  transfers?: Prisma.TransferUpdateManyWithoutUserNestedInput
+  recurringExpenses?: Prisma.RecurringExpenseUpdateManyWithoutUserNestedInput
+  savingsGoals?: Prisma.SavingsGoalUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUpdateManyWithoutUserNestedInput
+  userCredentials?: Prisma.userCredentialsUpdateOneWithoutUserNestedInput
+  userDevices?: Prisma.UserDeviceUpdateManyWithoutUserNestedInput
+  deviceVerifications?: Prisma.DeviceVerificationUpdateManyWithoutUserNestedInput
+  userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+}
+
+export type userUncheckedUpdateWithoutMessageReactionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  englishFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  englishLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  countryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provinceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  districtName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  villageName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
+  setting?: Prisma.UserSettingUncheckedUpdateOneWithoutUserNestedInput
+  authAccounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  activityCategories?: Prisma.ActivityCategoryUncheckedUpdateManyWithoutUserNestedInput
+  activities?: Prisma.ActivityUncheckedUpdateManyWithoutUserNestedInput
+  journals?: Prisma.DailyJournalUncheckedUpdateManyWithoutUserNestedInput
+  moods?: Prisma.DailyMoodUncheckedUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
+  habits?: Prisma.HabitUncheckedUpdateManyWithoutUserNestedInput
+  learningRecords?: Prisma.LearningRecordUncheckedUpdateManyWithoutUserNestedInput
+  songs?: Prisma.SongUncheckedUpdateManyWithoutUserNestedInput
+  songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
+  playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
+  financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
+  financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
+  monthlyBudgets?: Prisma.MonthlyBudgetUncheckedUpdateManyWithoutUserNestedInput
+  transactions?: Prisma.TransactionUncheckedUpdateManyWithoutUserNestedInput
+  transfers?: Prisma.TransferUncheckedUpdateManyWithoutUserNestedInput
+  recurringExpenses?: Prisma.RecurringExpenseUncheckedUpdateManyWithoutUserNestedInput
+  savingsGoals?: Prisma.SavingsGoalUncheckedUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedUpdateManyWithoutUserNestedInput
+  userCredentials?: Prisma.userCredentialsUncheckedUpdateOneWithoutUserNestedInput
+  userDevices?: Prisma.UserDeviceUncheckedUpdateManyWithoutUserNestedInput
+  deviceVerifications?: Prisma.DeviceVerificationUncheckedUpdateManyWithoutUserNestedInput
+  userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUncheckedUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
 }
 
 
@@ -6859,9 +11054,20 @@ export type UserCountOutputType = {
   recurringExpenses: number
   savingsGoals: number
   debts: number
+  contacts: number
+  transactionAttachments: number
   userDevices: number
   deviceVerifications: number
   userSessions: number
+  friendshipsAsA: number
+  friendshipsAsB: number
+  friendshipsRequested: number
+  blocksMade: number
+  blocksReceived: number
+  conversationsCreated: number
+  conversationParticipants: number
+  messagesSent: number
+  messageReactions: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -6886,9 +11092,20 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   recurringExpenses?: boolean | UserCountOutputTypeCountRecurringExpensesArgs
   savingsGoals?: boolean | UserCountOutputTypeCountSavingsGoalsArgs
   debts?: boolean | UserCountOutputTypeCountDebtsArgs
+  contacts?: boolean | UserCountOutputTypeCountContactsArgs
+  transactionAttachments?: boolean | UserCountOutputTypeCountTransactionAttachmentsArgs
   userDevices?: boolean | UserCountOutputTypeCountUserDevicesArgs
   deviceVerifications?: boolean | UserCountOutputTypeCountDeviceVerificationsArgs
   userSessions?: boolean | UserCountOutputTypeCountUserSessionsArgs
+  friendshipsAsA?: boolean | UserCountOutputTypeCountFriendshipsAsAArgs
+  friendshipsAsB?: boolean | UserCountOutputTypeCountFriendshipsAsBArgs
+  friendshipsRequested?: boolean | UserCountOutputTypeCountFriendshipsRequestedArgs
+  blocksMade?: boolean | UserCountOutputTypeCountBlocksMadeArgs
+  blocksReceived?: boolean | UserCountOutputTypeCountBlocksReceivedArgs
+  conversationsCreated?: boolean | UserCountOutputTypeCountConversationsCreatedArgs
+  conversationParticipants?: boolean | UserCountOutputTypeCountConversationParticipantsArgs
+  messagesSent?: boolean | UserCountOutputTypeCountMessagesSentArgs
+  messageReactions?: boolean | UserCountOutputTypeCountMessageReactionsArgs
 }
 
 /**
@@ -7051,6 +11268,20 @@ export type UserCountOutputTypeCountDebtsArgs<ExtArgs extends runtime.Types.Exte
 /**
  * UserCountOutputType without action
  */
+export type UserCountOutputTypeCountContactsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ContactWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountTransactionAttachmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TransactionAttachmentWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
 export type UserCountOutputTypeCountUserDevicesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.UserDeviceWhereInput
 }
@@ -7067,6 +11298,69 @@ export type UserCountOutputTypeCountDeviceVerificationsArgs<ExtArgs extends runt
  */
 export type UserCountOutputTypeCountUserSessionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.UserSessionWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountFriendshipsAsAArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.FriendshipWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountFriendshipsAsBArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.FriendshipWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountFriendshipsRequestedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.FriendshipWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountBlocksMadeArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.UserBlockWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountBlocksReceivedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.UserBlockWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountConversationsCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ConversationWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountConversationParticipantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ConversationParticipantWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountMessagesSentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MessageWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountMessageReactionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MessageReactionWhereInput
 }
 
 
@@ -7113,10 +11407,21 @@ export type userSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   recurringExpenses?: boolean | Prisma.user$recurringExpensesArgs<ExtArgs>
   savingsGoals?: boolean | Prisma.user$savingsGoalsArgs<ExtArgs>
   debts?: boolean | Prisma.user$debtsArgs<ExtArgs>
+  contacts?: boolean | Prisma.user$contactsArgs<ExtArgs>
+  transactionAttachments?: boolean | Prisma.user$transactionAttachmentsArgs<ExtArgs>
   userCredentials?: boolean | Prisma.user$userCredentialsArgs<ExtArgs>
   userDevices?: boolean | Prisma.user$userDevicesArgs<ExtArgs>
   deviceVerifications?: boolean | Prisma.user$deviceVerificationsArgs<ExtArgs>
   userSessions?: boolean | Prisma.user$userSessionsArgs<ExtArgs>
+  friendshipsAsA?: boolean | Prisma.user$friendshipsAsAArgs<ExtArgs>
+  friendshipsAsB?: boolean | Prisma.user$friendshipsAsBArgs<ExtArgs>
+  friendshipsRequested?: boolean | Prisma.user$friendshipsRequestedArgs<ExtArgs>
+  blocksMade?: boolean | Prisma.user$blocksMadeArgs<ExtArgs>
+  blocksReceived?: boolean | Prisma.user$blocksReceivedArgs<ExtArgs>
+  conversationsCreated?: boolean | Prisma.user$conversationsCreatedArgs<ExtArgs>
+  conversationParticipants?: boolean | Prisma.user$conversationParticipantsArgs<ExtArgs>
+  messagesSent?: boolean | Prisma.user$messagesSentArgs<ExtArgs>
+  messageReactions?: boolean | Prisma.user$messageReactionsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -7211,10 +11516,21 @@ export type userInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   recurringExpenses?: boolean | Prisma.user$recurringExpensesArgs<ExtArgs>
   savingsGoals?: boolean | Prisma.user$savingsGoalsArgs<ExtArgs>
   debts?: boolean | Prisma.user$debtsArgs<ExtArgs>
+  contacts?: boolean | Prisma.user$contactsArgs<ExtArgs>
+  transactionAttachments?: boolean | Prisma.user$transactionAttachmentsArgs<ExtArgs>
   userCredentials?: boolean | Prisma.user$userCredentialsArgs<ExtArgs>
   userDevices?: boolean | Prisma.user$userDevicesArgs<ExtArgs>
   deviceVerifications?: boolean | Prisma.user$deviceVerificationsArgs<ExtArgs>
   userSessions?: boolean | Prisma.user$userSessionsArgs<ExtArgs>
+  friendshipsAsA?: boolean | Prisma.user$friendshipsAsAArgs<ExtArgs>
+  friendshipsAsB?: boolean | Prisma.user$friendshipsAsBArgs<ExtArgs>
+  friendshipsRequested?: boolean | Prisma.user$friendshipsRequestedArgs<ExtArgs>
+  blocksMade?: boolean | Prisma.user$blocksMadeArgs<ExtArgs>
+  blocksReceived?: boolean | Prisma.user$blocksReceivedArgs<ExtArgs>
+  conversationsCreated?: boolean | Prisma.user$conversationsCreatedArgs<ExtArgs>
+  conversationParticipants?: boolean | Prisma.user$conversationParticipantsArgs<ExtArgs>
+  messagesSent?: boolean | Prisma.user$messagesSentArgs<ExtArgs>
+  messageReactions?: boolean | Prisma.user$messageReactionsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type userIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -7246,10 +11562,21 @@ export type $userPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     recurringExpenses: Prisma.$RecurringExpensePayload<ExtArgs>[]
     savingsGoals: Prisma.$SavingsGoalPayload<ExtArgs>[]
     debts: Prisma.$DebtPayload<ExtArgs>[]
+    contacts: Prisma.$ContactPayload<ExtArgs>[]
+    transactionAttachments: Prisma.$TransactionAttachmentPayload<ExtArgs>[]
     userCredentials: Prisma.$userCredentialsPayload<ExtArgs> | null
     userDevices: Prisma.$UserDevicePayload<ExtArgs>[]
     deviceVerifications: Prisma.$DeviceVerificationPayload<ExtArgs>[]
     userSessions: Prisma.$UserSessionPayload<ExtArgs>[]
+    friendshipsAsA: Prisma.$FriendshipPayload<ExtArgs>[]
+    friendshipsAsB: Prisma.$FriendshipPayload<ExtArgs>[]
+    friendshipsRequested: Prisma.$FriendshipPayload<ExtArgs>[]
+    blocksMade: Prisma.$UserBlockPayload<ExtArgs>[]
+    blocksReceived: Prisma.$UserBlockPayload<ExtArgs>[]
+    conversationsCreated: Prisma.$ConversationPayload<ExtArgs>[]
+    conversationParticipants: Prisma.$ConversationParticipantPayload<ExtArgs>[]
+    messagesSent: Prisma.$MessagePayload<ExtArgs>[]
+    messageReactions: Prisma.$MessageReactionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -7688,10 +12015,21 @@ export interface Prisma__userClient<T, Null = never, ExtArgs extends runtime.Typ
   recurringExpenses<T extends Prisma.user$recurringExpensesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.user$recurringExpensesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RecurringExpensePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   savingsGoals<T extends Prisma.user$savingsGoalsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.user$savingsGoalsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SavingsGoalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   debts<T extends Prisma.user$debtsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.user$debtsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DebtPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  contacts<T extends Prisma.user$contactsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.user$contactsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ContactPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  transactionAttachments<T extends Prisma.user$transactionAttachmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.user$transactionAttachmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TransactionAttachmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   userCredentials<T extends Prisma.user$userCredentialsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.user$userCredentialsArgs<ExtArgs>>): Prisma.Prisma__userCredentialsClient<runtime.Types.Result.GetResult<Prisma.$userCredentialsPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   userDevices<T extends Prisma.user$userDevicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.user$userDevicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserDevicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   deviceVerifications<T extends Prisma.user$deviceVerificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.user$deviceVerificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DeviceVerificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   userSessions<T extends Prisma.user$userSessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.user$userSessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  friendshipsAsA<T extends Prisma.user$friendshipsAsAArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.user$friendshipsAsAArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FriendshipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  friendshipsAsB<T extends Prisma.user$friendshipsAsBArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.user$friendshipsAsBArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FriendshipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  friendshipsRequested<T extends Prisma.user$friendshipsRequestedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.user$friendshipsRequestedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FriendshipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  blocksMade<T extends Prisma.user$blocksMadeArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.user$blocksMadeArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserBlockPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  blocksReceived<T extends Prisma.user$blocksReceivedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.user$blocksReceivedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserBlockPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  conversationsCreated<T extends Prisma.user$conversationsCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.user$conversationsCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConversationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  conversationParticipants<T extends Prisma.user$conversationParticipantsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.user$conversationParticipantsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConversationParticipantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  messagesSent<T extends Prisma.user$messagesSentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.user$messagesSentArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  messageReactions<T extends Prisma.user$messageReactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.user$messageReactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MessageReactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -8675,6 +13013,54 @@ export type user$debtsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs
 }
 
 /**
+ * user.contacts
+ */
+export type user$contactsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Contact
+   */
+  select?: Prisma.ContactSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Contact
+   */
+  omit?: Prisma.ContactOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ContactInclude<ExtArgs> | null
+  where?: Prisma.ContactWhereInput
+  orderBy?: Prisma.ContactOrderByWithRelationInput | Prisma.ContactOrderByWithRelationInput[]
+  cursor?: Prisma.ContactWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ContactScalarFieldEnum | Prisma.ContactScalarFieldEnum[]
+}
+
+/**
+ * user.transactionAttachments
+ */
+export type user$transactionAttachmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TransactionAttachment
+   */
+  select?: Prisma.TransactionAttachmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TransactionAttachment
+   */
+  omit?: Prisma.TransactionAttachmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TransactionAttachmentInclude<ExtArgs> | null
+  where?: Prisma.TransactionAttachmentWhereInput
+  orderBy?: Prisma.TransactionAttachmentOrderByWithRelationInput | Prisma.TransactionAttachmentOrderByWithRelationInput[]
+  cursor?: Prisma.TransactionAttachmentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TransactionAttachmentScalarFieldEnum | Prisma.TransactionAttachmentScalarFieldEnum[]
+}
+
+/**
  * user.userCredentials
  */
 export type user$userCredentialsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -8763,6 +13149,222 @@ export type user$userSessionsArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.UserSessionScalarFieldEnum | Prisma.UserSessionScalarFieldEnum[]
+}
+
+/**
+ * user.friendshipsAsA
+ */
+export type user$friendshipsAsAArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Friendship
+   */
+  select?: Prisma.FriendshipSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Friendship
+   */
+  omit?: Prisma.FriendshipOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FriendshipInclude<ExtArgs> | null
+  where?: Prisma.FriendshipWhereInput
+  orderBy?: Prisma.FriendshipOrderByWithRelationInput | Prisma.FriendshipOrderByWithRelationInput[]
+  cursor?: Prisma.FriendshipWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.FriendshipScalarFieldEnum | Prisma.FriendshipScalarFieldEnum[]
+}
+
+/**
+ * user.friendshipsAsB
+ */
+export type user$friendshipsAsBArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Friendship
+   */
+  select?: Prisma.FriendshipSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Friendship
+   */
+  omit?: Prisma.FriendshipOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FriendshipInclude<ExtArgs> | null
+  where?: Prisma.FriendshipWhereInput
+  orderBy?: Prisma.FriendshipOrderByWithRelationInput | Prisma.FriendshipOrderByWithRelationInput[]
+  cursor?: Prisma.FriendshipWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.FriendshipScalarFieldEnum | Prisma.FriendshipScalarFieldEnum[]
+}
+
+/**
+ * user.friendshipsRequested
+ */
+export type user$friendshipsRequestedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Friendship
+   */
+  select?: Prisma.FriendshipSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Friendship
+   */
+  omit?: Prisma.FriendshipOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FriendshipInclude<ExtArgs> | null
+  where?: Prisma.FriendshipWhereInput
+  orderBy?: Prisma.FriendshipOrderByWithRelationInput | Prisma.FriendshipOrderByWithRelationInput[]
+  cursor?: Prisma.FriendshipWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.FriendshipScalarFieldEnum | Prisma.FriendshipScalarFieldEnum[]
+}
+
+/**
+ * user.blocksMade
+ */
+export type user$blocksMadeArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UserBlock
+   */
+  select?: Prisma.UserBlockSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the UserBlock
+   */
+  omit?: Prisma.UserBlockOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserBlockInclude<ExtArgs> | null
+  where?: Prisma.UserBlockWhereInput
+  orderBy?: Prisma.UserBlockOrderByWithRelationInput | Prisma.UserBlockOrderByWithRelationInput[]
+  cursor?: Prisma.UserBlockWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.UserBlockScalarFieldEnum | Prisma.UserBlockScalarFieldEnum[]
+}
+
+/**
+ * user.blocksReceived
+ */
+export type user$blocksReceivedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UserBlock
+   */
+  select?: Prisma.UserBlockSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the UserBlock
+   */
+  omit?: Prisma.UserBlockOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserBlockInclude<ExtArgs> | null
+  where?: Prisma.UserBlockWhereInput
+  orderBy?: Prisma.UserBlockOrderByWithRelationInput | Prisma.UserBlockOrderByWithRelationInput[]
+  cursor?: Prisma.UserBlockWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.UserBlockScalarFieldEnum | Prisma.UserBlockScalarFieldEnum[]
+}
+
+/**
+ * user.conversationsCreated
+ */
+export type user$conversationsCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Conversation
+   */
+  select?: Prisma.ConversationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Conversation
+   */
+  omit?: Prisma.ConversationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ConversationInclude<ExtArgs> | null
+  where?: Prisma.ConversationWhereInput
+  orderBy?: Prisma.ConversationOrderByWithRelationInput | Prisma.ConversationOrderByWithRelationInput[]
+  cursor?: Prisma.ConversationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ConversationScalarFieldEnum | Prisma.ConversationScalarFieldEnum[]
+}
+
+/**
+ * user.conversationParticipants
+ */
+export type user$conversationParticipantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ConversationParticipant
+   */
+  select?: Prisma.ConversationParticipantSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ConversationParticipant
+   */
+  omit?: Prisma.ConversationParticipantOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ConversationParticipantInclude<ExtArgs> | null
+  where?: Prisma.ConversationParticipantWhereInput
+  orderBy?: Prisma.ConversationParticipantOrderByWithRelationInput | Prisma.ConversationParticipantOrderByWithRelationInput[]
+  cursor?: Prisma.ConversationParticipantWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ConversationParticipantScalarFieldEnum | Prisma.ConversationParticipantScalarFieldEnum[]
+}
+
+/**
+ * user.messagesSent
+ */
+export type user$messagesSentArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Message
+   */
+  select?: Prisma.MessageSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Message
+   */
+  omit?: Prisma.MessageOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MessageInclude<ExtArgs> | null
+  where?: Prisma.MessageWhereInput
+  orderBy?: Prisma.MessageOrderByWithRelationInput | Prisma.MessageOrderByWithRelationInput[]
+  cursor?: Prisma.MessageWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MessageScalarFieldEnum | Prisma.MessageScalarFieldEnum[]
+}
+
+/**
+ * user.messageReactions
+ */
+export type user$messageReactionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MessageReaction
+   */
+  select?: Prisma.MessageReactionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MessageReaction
+   */
+  omit?: Prisma.MessageReactionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MessageReactionInclude<ExtArgs> | null
+  where?: Prisma.MessageReactionWhereInput
+  orderBy?: Prisma.MessageReactionOrderByWithRelationInput | Prisma.MessageReactionOrderByWithRelationInput[]
+  cursor?: Prisma.MessageReactionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MessageReactionScalarFieldEnum | Prisma.MessageReactionScalarFieldEnum[]
 }
 
 /**

@@ -25,6 +25,8 @@ import enMusicPlaylists from "@/locales/en/music/playlists.json"
 import enMusicVersions from "@/locales/en/music/versions.json"
 import enMusicUpload from "@/locales/en/music/upload.json"
 import enReportsOverview from "@/locales/en/reports/overview.json"
+import enChatConversations from "@/locales/en/chat/conversations.json"
+import enChatFriends from "@/locales/en/chat/friends.json"
 import enSeo from "@/locales/en/seo.json"
 import enMarketingLanding from "@/locales/en/marketing/landing.json"
 import loTranslation from "@/locales/lo/translation.json"
@@ -53,6 +55,8 @@ import loMusicPlaylists from "@/locales/lo/music/playlists.json"
 import loMusicVersions from "@/locales/lo/music/versions.json"
 import loMusicUpload from "@/locales/lo/music/upload.json"
 import loReportsOverview from "@/locales/lo/reports/overview.json"
+import loChatConversations from "@/locales/lo/chat/conversations.json"
+import loChatFriends from "@/locales/lo/chat/friends.json"
 import loSeo from "@/locales/lo/seo.json"
 import loMarketingLanding from "@/locales/lo/marketing/landing.json"
 
@@ -84,6 +88,8 @@ export const i18nResources = {
     "music/versions": enMusicVersions,
     "music/upload": enMusicUpload,
     "reports/overview": enReportsOverview,
+    "chat/conversations": enChatConversations,
+    "chat/friends": enChatFriends,
     seo: enSeo,
     "marketing/landing": enMarketingLanding,
   },
@@ -114,6 +120,8 @@ export const i18nResources = {
     "music/versions": loMusicVersions,
     "music/upload": loMusicUpload,
     "reports/overview": loReportsOverview,
+    "chat/conversations": loChatConversations,
+    "chat/friends": loChatFriends,
     seo: loSeo,
     "marketing/landing": loMarketingLanding,
   },

@@ -460,6 +460,40 @@ enum DocumentStatus {
   @@map("document_status")
 }
 
+// Chat
+enum ConversationType {
+  DIRECT
+  GROUP
+
+  @@map("conversation_type")
+}
+
+enum ParticipantRole {
+  OWNER
+  ADMIN
+  MEMBER
+
+  @@map("participant_role")
+}
+
+enum MessageType {
+  TEXT
+  IMAGE
+  FILE
+  AUDIO
+  SYSTEM
+
+  @@map("message_type")
+}
+
+enum FriendshipStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+
+  @@map("friendship_status")
+}
+
 // ==========================================
 // 01. CORE / USER
 // ==========================================
@@ -514,18 +548,31 @@ model user {
   listeningHistories ListeningHistory[] @relation("UserToListeningHistory")
 
   // Finance
-  financeCategories   Category[]           @relation("UserToCategory")
-  financeAccounts     FinanceAccount[]     @relation("UserToFinanceAccount")
-  monthlyBudgets      MonthlyBudget[]      @relation("UserToMonthlyBudget")
-  transactions        Transaction[]        @relation("UserToTransaction")
-  transfers           Transfer[]           @relation("UserToTransfer")
-  recurringExpenses   RecurringExpense[]   @relation("UserToRecurringExpense")
-  savingsGoals        SavingsGoal[]        @relation("UserToSavingsGoal")
-  debts               Debt[]               @relation("UserToDebt")
-  userCredentials     userCredentials?     @relation("UserToUserCredentials")
-  userDevices         UserDevice[]
-  deviceVerifications DeviceVerification[]
-  userSessions        UserSession[]
+  financeCategories      Category[]              @relation("UserToCategory")
+  financeAccounts        FinanceAccount[]        @relation("UserToFinanceAccount")
+  monthlyBudgets         MonthlyBudget[]         @relation("UserToMonthlyBudget")
+  transactions           Transaction[]           @relation("UserToTransaction")
+  transfers              Transfer[]              @relation("UserToTransfer")
+  recurringExpenses      RecurringExpense[]      @relation("UserToRecurringExpense")
+  savingsGoals           SavingsGoal[]           @relation("UserToSavingsGoal")
+  debts                  Debt[]                  @relation("UserToDebt")
+  contacts               Contact[]               @relation("UserToContact")
+  transactionAttachments TransactionAttachment[] @relation("UserToTransactionAttachment")
+  userCredentials        userCredentials?        @relation("UserToUserCredentials")
+  userDevices            UserDevice[]
+  deviceVerifications    DeviceVerification[]
+  userSessions           UserSession[]
+
+  // Chat
+  friendshipsAsA           Friendship[]              @relation("FriendshipUserA")
+  friendshipsAsB           Friendship[]              @relation("FriendshipUserB")
+  friendshipsRequested     Friendship[]              @relation("FriendshipRequester")
+  blocksMade               UserBlock[]               @relation("UserBlockBlocker")
+  blocksReceived           UserBlock[]               @relation("UserBlockBlocked")
+  conversationsCreated     Conversation[]            @relation("ConversationCreator")
+  conversationParticipants ConversationParticipant[] @relation("UserToConversationParticipant")
+  messagesSent             Message[]                 @relation("UserToMessage")
+  messageReactions         MessageReaction[]         @relation("UserToMessageReaction")
 
   @@index([role])
   @@map("users")
@@ -1092,11 +1139,13 @@ model FinanceAccount {
   isDefault Boolean @default(false) @map("is_default")
   isActive  Boolean @default(true) @map("is_active")
 
-  transactions      Transaction[]      @relation("FinanceAccountToTransaction")
-  sentTransfers     Transfer[]         @relation("TransferFromAccount")
-  receivedTransfers Transfer[]         @relation("TransferToAccount")
-  recurringExpenses RecurringExpense[] @relation("FinanceAccountToRecurringExpense")
-  debtPayments      DebtPayment[]      @relation("FinanceAccountToDebtPayment")
+  transactions         Transaction[]         @relation("FinanceAccountToTransaction")
+  sentTransfers        Transfer[]            @relation("TransferFromAccount")
+  receivedTransfers    Transfer[]            @relation("TransferToAccount")
+  recurringExpenses    RecurringExpense[]    @relation("FinanceAccountToRecurringExpense")
+  debtPayments         DebtPayment[]         @relation("FinanceAccountToDebtPayment")
+  savingsGoals         SavingsGoal[]         @relation("FinanceAccountToSavingsGoal")
+  savingsContributions SavingsContribution[] @relation("FinanceAccountToSavingsContribution")
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -1202,10 +1251,13 @@ model Transaction {
   debtPayment  DebtPayment?         @relation("TransactionToDebtPayment")
   recurringLog RecurringExpenseLog? @relation("TransactionToRecurringExpenseLog")
 
+  savingsContribution SavingsContribution?    @relation("TransactionToSavingsContribution")
+  attachments         TransactionAttachment[] @relation("TransactionToTransactionAttachment")
+
   @@index([userId, transactionAt])
   @@index([accountId, transactionAt])
   @@index([categoryId])
-  @@index([type, transactionAt])
+  @@index([userId, type, transactionAt])
   @@map("transactions")
 }
 
@@ -1222,6 +1274,10 @@ model Transfer {
 
   amount BigInt
   note   String?
+
+  // Cross-currency transfer: amount received in the destination account's currency
+  toAmount     BigInt?  @map("to_amount")
+  exchangeRate Decimal? @map("exchange_rate") @db.Decimal(20, 8)
 
   transferredAt DateTime @default(now()) @map("transferred_at")
   createdAt     DateTime @default(now()) @map("created_at")
@@ -1297,6 +1353,10 @@ model SavingsGoal {
   targetAmount BigInt    @map("target_amount")
   targetDate   DateTime? @map("target_date") @db.Date
 
+  // Account where the savings are kept
+  accountId String?         @map("account_id") @db.Uuid
+  account   FinanceAccount? @relation("FinanceAccountToSavingsGoal", fields: [accountId], references: [id], onDelete: SetNull)
+
   contributions SavingsContribution[] @relation("SavingsGoalToSavingsContribution")
 
   isCompleted Boolean @default(false) @map("is_completed")
@@ -1314,6 +1374,12 @@ model SavingsContribution {
   savingsGoalId String      @map("savings_goal_id") @db.Uuid
   savingsGoal   SavingsGoal @relation("SavingsGoalToSavingsContribution", fields: [savingsGoalId], references: [id], onDelete: Cascade)
 
+  accountId String?         @map("account_id") @db.Uuid
+  account   FinanceAccount? @relation("FinanceAccountToSavingsContribution", fields: [accountId], references: [id], onDelete: SetNull)
+
+  transactionId String?      @unique @map("transaction_id") @db.Uuid
+  transaction   Transaction? @relation("TransactionToSavingsContribution", fields: [transactionId], references: [id], onDelete: SetNull)
+
   amount        BigInt
   note          String?
   contributedAt DateTime @default(now()) @map("contributed_at")
@@ -1321,6 +1387,7 @@ model SavingsContribution {
   createdAt DateTime @default(now()) @map("created_at")
 
   @@index([savingsGoalId, contributedAt])
+  @@index([accountId])
   @@map("savings_contributions")
 }
 
@@ -1331,6 +1398,9 @@ model Debt {
 
   direction  DebtDirection
   personName String        @map("person_name")
+
+  contactId String?  @map("contact_id") @db.Uuid
+  contact   Contact? @relation("ContactToDebt", fields: [contactId], references: [id], onDelete: SetNull)
 
   title       String?
   description String? @db.Text
@@ -1346,6 +1416,7 @@ model Debt {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   @@index([userId, status])
+  @@index([contactId])
   @@map("debts")
 }
 
@@ -1369,4 +1440,209 @@ model DebtPayment {
 
   @@index([debtId, paidAt])
   @@map("debt_payments")
+}
+
+model Contact {
+  id     String @id @default(uuid()) @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  user   user   @relation("UserToContact", fields: [userId], references: [id], onDelete: Cascade)
+
+  name     String
+  nickname String?
+  phone    String?
+  email    String?
+  avatar   String?
+  note     String? @db.Text
+  isActive Boolean @default(true) @map("is_active")
+
+  debts Debt[] @relation("ContactToDebt")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([userId, name])
+  @@index([userId, isActive])
+  @@map("contacts")
+}
+
+model TransactionAttachment {
+  id     String @id @default(uuid()) @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  user   user   @relation("UserToTransactionAttachment", fields: [userId], references: [id], onDelete: Cascade)
+
+  transactionId String      @map("transaction_id") @db.Uuid
+  transaction   Transaction @relation("TransactionToTransactionAttachment", fields: [transactionId], references: [id], onDelete: Cascade)
+
+  fileName   String @map("file_name")
+  storageKey String @unique @map("storage_key")
+  mimeType   String @map("mime_type")
+  sizeBytes  BigInt @map("size_bytes")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([transactionId])
+  @@index([userId, createdAt])
+  @@map("transaction_attachments")
+}
+
+// ==========================================
+// 06. CHAT (friends-only, real-time)
+// ==========================================
+
+// One row per pair of users. userAId is always the smaller id, so a pair has one row
+// whichever side sent the request.
+model Friendship {
+  id String @id @default(uuid()) @db.Uuid
+
+  userAId String @map("user_a_id") @db.Uuid
+  userA   user   @relation("FriendshipUserA", fields: [userAId], references: [id], onDelete: Cascade)
+
+  userBId String @map("user_b_id") @db.Uuid
+  userB   user   @relation("FriendshipUserB", fields: [userBId], references: [id], onDelete: Cascade)
+
+  requestedById String @map("requested_by_id") @db.Uuid
+  requestedBy   user   @relation("FriendshipRequester", fields: [requestedById], references: [id], onDelete: Cascade)
+
+  status      FriendshipStatus @default(PENDING)
+  respondedAt DateTime?        @map("responded_at")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([userAId, userBId])
+  @@index([userAId, status])
+  @@index([userBId, status])
+  @@map("friendships")
+}
+
+model UserBlock {
+  blockerId String @map("blocker_id") @db.Uuid
+  blocker   user   @relation("UserBlockBlocker", fields: [blockerId], references: [id], onDelete: Cascade)
+
+  blockedId String @map("blocked_id") @db.Uuid
+  blocked   user   @relation("UserBlockBlocked", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@id([blockerId, blockedId])
+  @@index([blockedId])
+  @@map("user_blocks")
+}
+
+model Conversation {
+  id   String           @id @default(uuid()) @db.Uuid
+  type ConversationType
+
+  // GROUP only
+  title  String?
+  avatar String?
+
+  // DIRECT only: "<smaller user id>:<larger user id>", so a pair has one direct conversation
+  directKey String? @unique @map("direct_key")
+
+  createdById String? @map("created_by_id") @db.Uuid
+  createdBy   user?   @relation("ConversationCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  lastMessageAt DateTime? @map("last_message_at")
+
+  participants ConversationParticipant[] @relation("ConversationToParticipant")
+  messages     Message[]                 @relation("ConversationToMessage")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("conversations")
+}
+
+model ConversationParticipant {
+  conversationId String       @map("conversation_id") @db.Uuid
+  conversation   Conversation @relation("ConversationToParticipant", fields: [conversationId], references: [id], onDelete: Cascade)
+
+  userId String @map("user_id") @db.Uuid
+  user   user   @relation("UserToConversationParticipant", fields: [userId], references: [id], onDelete: Cascade)
+
+  role ParticipantRole @default(MEMBER)
+
+  // Read state: messages created after lastReadAt (sent by others) are unread
+  lastReadMessageId String?   @map("last_read_message_id") @db.Uuid
+  lastReadAt        DateTime? @map("last_read_at")
+
+  mutedUntil DateTime? @map("muted_until")
+  isPinned   Boolean   @default(false) @map("is_pinned")
+  isArchived Boolean   @default(false) @map("is_archived")
+
+  joinedAt DateTime  @default(now()) @map("joined_at")
+  leftAt   DateTime? @map("left_at")
+
+  @@id([conversationId, userId])
+  @@index([userId, leftAt])
+  @@map("conversation_participants")
+}
+
+model Message {
+  id String @id @default(uuid()) @db.Uuid
+
+  conversationId String       @map("conversation_id") @db.Uuid
+  conversation   Conversation @relation("ConversationToMessage", fields: [conversationId], references: [id], onDelete: Cascade)
+
+  // null = SYSTEM message, or the sender's account was deleted
+  senderId String? @map("sender_id") @db.Uuid
+  sender   user?   @relation("UserToMessage", fields: [senderId], references: [id], onDelete: SetNull)
+
+  type    MessageType @default(TEXT)
+  content String?     @db.Text
+
+  replyToId String?   @map("reply_to_id") @db.Uuid
+  replyTo   Message?  @relation("MessageReply", fields: [replyToId], references: [id], onDelete: SetNull)
+  replies   Message[] @relation("MessageReply")
+
+  // Generated by the client; a retried send with the same id is not saved twice
+  clientMessageId String @map("client_message_id")
+
+  editedAt  DateTime? @map("edited_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  attachments MessageAttachment[] @relation("MessageToMessageAttachment")
+  reactions   MessageReaction[]   @relation("MessageToMessageReaction")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([senderId, clientMessageId])
+  @@index([conversationId, createdAt])
+  @@map("messages")
+}
+
+model MessageAttachment {
+  id String @id @default(uuid()) @db.Uuid
+
+  messageId String  @map("message_id") @db.Uuid
+  message   Message @relation("MessageToMessageAttachment", fields: [messageId], references: [id], onDelete: Cascade)
+
+  fileName        String @map("file_name")
+  storageKey      String @unique @map("storage_key")
+  mimeType        String @map("mime_type")
+  sizeBytes       BigInt @map("size_bytes")
+  width           Int?
+  height          Int?
+  durationSeconds Int?   @map("duration_seconds")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([messageId])
+  @@map("message_attachments")
+}
+
+model MessageReaction {
+  messageId String  @map("message_id") @db.Uuid
+  message   Message @relation("MessageToMessageReaction", fields: [messageId], references: [id], onDelete: Cascade)
+
+  userId String @map("user_id") @db.Uuid
+  user   user   @relation("UserToMessageReaction", fields: [userId], references: [id], onDelete: Cascade)
+
+  emoji String
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@id([messageId, userId, emoji])
+  @@map("message_reactions")
 }

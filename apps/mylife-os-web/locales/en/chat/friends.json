@@ -1,0 +1,49 @@
+{
+  "title": "Friends",
+  "subtitle": "Add friends to start chatting",
+  "searchTitle": "Find a friend",
+  "searchPlaceholder": "Email or phone number",
+  "search": "Search",
+  "searchHint": "Enter the exact email or phone number of the person you want to add.",
+  "noResult": "No user found.",
+  "tabs": {
+    "friends": "Friends ({{count}})",
+    "requests": "Requests ({{count}})",
+    "blocked": "Blocked ({{count}})"
+  },
+  "incoming": "Received",
+  "outgoing": "Sent",
+  "emptyFriends": "No friends yet. Search above to add someone.",
+  "emptyIncoming": "No requests received.",
+  "emptyOutgoing": "No requests sent.",
+  "emptyBlocked": "You have not blocked anyone.",
+  "friendsSince": "Friends since {{date}}",
+  "requestedAt": "Requested {{date}}",
+  "actions": {
+    "addFriend": "Add friend",
+    "accept": "Accept",
+    "decline": "Decline",
+    "cancelRequest": "Cancel request",
+    "message": "Message",
+    "removeFriend": "Remove friend",
+    "block": "Block",
+    "unblock": "Unblock",
+    "more": "More actions"
+  },
+  "relation": {
+    "FRIEND": "Friends",
+    "REQUEST_SENT": "Request sent",
+    "REQUEST_RECEIVED": "Sent you a request",
+    "BLOCKED": "Blocked"
+  },
+  "removeTitle": "Remove {{name}} from friends?",
+  "removeDescription": "You will no longer be able to message each other.",
+  "blockTitle": "Block {{name}}?",
+  "blockDescription": "They will be removed from your friends and cannot send you requests or messages.",
+  "cancel": "Cancel",
+  "online": "Online",
+  "offline": "Offline",
+  "loadError": "Could not load your friends.",
+  "retry": "Try again",
+  "saveError": "Something went wrong. Please try again."
+}

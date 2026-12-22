@@ -1,0 +1,49 @@
+{
+  "title": "ໝູ່",
+  "subtitle": "ເພີ່ມໝູ່ເພື່ອເລີ່ມແຊັດ",
+  "searchTitle": "ຊອກຫາໝູ່",
+  "searchPlaceholder": "ອີເມວ ຫຼື ເບີໂທລະສັບ",
+  "search": "ຄົ້ນຫາ",
+  "searchHint": "ໃສ່ອີເມວ ຫຼື ເບີໂທລະສັບຂອງຄົນທີ່ທ່ານຕ້ອງການເພີ່ມໃຫ້ຖືກຕ້ອງທັງໝົດ.",
+  "noResult": "ບໍ່ພົບຜູ້ໃຊ້.",
+  "tabs": {
+    "friends": "ໝູ່ ({{count}})",
+    "requests": "ຄຳຂໍ ({{count}})",
+    "blocked": "ບລັອກ ({{count}})"
+  },
+  "incoming": "ໄດ້ຮັບ",
+  "outgoing": "ສົ່ງແລ້ວ",
+  "emptyFriends": "ຍັງບໍ່ມີໝູ່. ຄົ້ນຫາດ້ານເທິງເພື່ອເພີ່ມໝູ່.",
+  "emptyIncoming": "ບໍ່ມີຄຳຂໍທີ່ໄດ້ຮັບ.",
+  "emptyOutgoing": "ບໍ່ມີຄຳຂໍທີ່ສົ່ງ.",
+  "emptyBlocked": "ທ່ານຍັງບໍ່ໄດ້ບລັອກໃຜ.",
+  "friendsSince": "ເປັນໝູ່ຕັ້ງແຕ່ {{date}}",
+  "requestedAt": "ຂໍເມື່ອ {{date}}",
+  "actions": {
+    "addFriend": "ເພີ່ມໝູ່",
+    "accept": "ຮັບ",
+    "decline": "ປະຕິເສດ",
+    "cancelRequest": "ຍົກເລີກຄຳຂໍ",
+    "message": "ສົ່ງຂໍ້ຄວາມ",
+    "removeFriend": "ລຶບໝູ່",
+    "block": "ບລັອກ",
+    "unblock": "ຍົກເລີກບລັອກ",
+    "more": "ເພີ່ມເຕີມ"
+  },
+  "relation": {
+    "FRIEND": "ເປັນໝູ່ກັນແລ້ວ",
+    "REQUEST_SENT": "ສົ່ງຄຳຂໍແລ້ວ",
+    "REQUEST_RECEIVED": "ສົ່ງຄຳຂໍຫາທ່ານ",
+    "BLOCKED": "ບລັອກແລ້ວ"
+  },
+  "removeTitle": "ລຶບ {{name}} ອອກຈາກໝູ່ບໍ?",
+  "removeDescription": "ທ່ານຈະບໍ່ສາມາດສົ່ງຂໍ້ຄວາມຫາກັນໄດ້ອີກ.",
+  "blockTitle": "ບລັອກ {{name}} ບໍ?",
+  "blockDescription": "ຄົນນີ້ຈະຖືກລຶບອອກຈາກໝູ່ ແລະ ສົ່ງຄຳຂໍ ຫຼື ຂໍ້ຄວາມຫາທ່ານບໍ່ໄດ້.",
+  "cancel": "ຍົກເລີກ",
+  "online": "ອອນລາຍ",
+  "offline": "ອອບລາຍ",
+  "loadError": "ບໍ່ສາມາດໂຫຼດລາຍຊື່ໝູ່ໄດ້.",
+  "retry": "ລອງໃໝ່",
+  "saveError": "ເກີດຂໍ້ຜິດພາດ. ກະລຸນາລອງໃໝ່."
+}

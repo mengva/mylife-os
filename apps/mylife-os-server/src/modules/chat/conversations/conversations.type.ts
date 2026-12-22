@@ -1,0 +1,75 @@
+import type { ConversationType, MessageType } from "@/server/packages/schema/chat";
+import type { ChatUserDto } from "../chat.utils";
+
+export interface MessageReplyDto {
+    id: string;
+    senderId: string | null;
+    content: string | null;
+    isDeleted: boolean;
+}
+
+export interface MessageDto {
+    id: string;
+    conversationId: string;
+    senderId: string | null;
+    type: MessageType;
+    /** null when the message was deleted. */
+    content: string | null;
+    isDeleted: boolean;
+    isMine: boolean;
+    replyTo: MessageReplyDto | null;
+    clientMessageId: string;
+    createdAt: string;
+    editedAt: string | null;
+}
+
+export interface ConversationDto {
+    id: string;
+    type: ConversationType;
+    /** Group title, or the other person's name in a direct conversation. */
+    title: string;
+    avatar: string | null;
+    /** The other person (direct conversations only). */
+    otherUser: ChatUserDto | null;
+    participants: ChatUserDto[];
+    lastMessage: MessageDto | null;
+    lastMessageAt: string | null;
+    unreadCount: number;
+    /** When the other person last read the conversation (direct only), for "Seen". */
+    otherLastReadAt: string | null;
+    /** False when a direct conversation's users are no longer friends or one blocked the other. */
+    canSend: boolean;
+}
+
+export interface MessagePageDto {
+    /** Oldest first. */
+    items: MessageDto[];
+    hasMore: boolean;
+    /** Pass as `cursor` to load older messages. */
+    nextCursor: string | null;
+}
+
+// ------------------------------------------------------------------ WebSocket payloads
+
+export interface MessageDeletedEventDto {
+    conversationId: string;
+    messageId: string;
+}
+
+export interface MessageReadEventDto {
+    conversationId: string;
+    userId: string;
+    messageId: string;
+    readAt: string;
+}
+
+export interface TypingEventDto {
+    conversationId: string;
+    userId: string;
+    isTyping: boolean;
+}
+
+export interface PresenceEventDto {
+    userId: string;
+    isOnline: boolean;
+}

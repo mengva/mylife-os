@@ -28,10 +28,14 @@ export type AggregateTransfer = {
 
 export type TransferAvgAggregateOutputType = {
   amount: number | null
+  toAmount: number | null
+  exchangeRate: runtime.Decimal | null
 }
 
 export type TransferSumAggregateOutputType = {
   amount: bigint | null
+  toAmount: bigint | null
+  exchangeRate: runtime.Decimal | null
 }
 
 export type TransferMinAggregateOutputType = {
@@ -41,6 +45,8 @@ export type TransferMinAggregateOutputType = {
   toAccountId: string | null
   amount: bigint | null
   note: string | null
+  toAmount: bigint | null
+  exchangeRate: runtime.Decimal | null
   transferredAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -53,6 +59,8 @@ export type TransferMaxAggregateOutputType = {
   toAccountId: string | null
   amount: bigint | null
   note: string | null
+  toAmount: bigint | null
+  exchangeRate: runtime.Decimal | null
   transferredAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -65,6 +73,8 @@ export type TransferCountAggregateOutputType = {
   toAccountId: number
   amount: number
   note: number
+  toAmount: number
+  exchangeRate: number
   transferredAt: number
   createdAt: number
   updatedAt: number
@@ -74,10 +84,14 @@ export type TransferCountAggregateOutputType = {
 
 export type TransferAvgAggregateInputType = {
   amount?: true
+  toAmount?: true
+  exchangeRate?: true
 }
 
 export type TransferSumAggregateInputType = {
   amount?: true
+  toAmount?: true
+  exchangeRate?: true
 }
 
 export type TransferMinAggregateInputType = {
@@ -87,6 +101,8 @@ export type TransferMinAggregateInputType = {
   toAccountId?: true
   amount?: true
   note?: true
+  toAmount?: true
+  exchangeRate?: true
   transferredAt?: true
   createdAt?: true
   updatedAt?: true
@@ -99,6 +115,8 @@ export type TransferMaxAggregateInputType = {
   toAccountId?: true
   amount?: true
   note?: true
+  toAmount?: true
+  exchangeRate?: true
   transferredAt?: true
   createdAt?: true
   updatedAt?: true
@@ -111,6 +129,8 @@ export type TransferCountAggregateInputType = {
   toAccountId?: true
   amount?: true
   note?: true
+  toAmount?: true
+  exchangeRate?: true
   transferredAt?: true
   createdAt?: true
   updatedAt?: true
@@ -210,6 +230,8 @@ export type TransferGroupByOutputType = {
   toAccountId: string
   amount: bigint
   note: string | null
+  toAmount: bigint | null
+  exchangeRate: runtime.Decimal | null
   transferredAt: Date
   createdAt: Date
   updatedAt: Date
@@ -245,6 +267,8 @@ export type TransferWhereInput = {
   toAccountId?: Prisma.UuidFilter<"Transfer"> | string
   amount?: Prisma.BigIntFilter<"Transfer"> | bigint | number
   note?: Prisma.StringNullableFilter<"Transfer"> | string | null
+  toAmount?: Prisma.BigIntNullableFilter<"Transfer"> | bigint | number | null
+  exchangeRate?: Prisma.DecimalNullableFilter<"Transfer"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   transferredAt?: Prisma.DateTimeFilter<"Transfer"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"Transfer"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Transfer"> | Date | string
@@ -260,6 +284,8 @@ export type TransferOrderByWithRelationInput = {
   toAccountId?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
+  toAmount?: Prisma.SortOrderInput | Prisma.SortOrder
+  exchangeRate?: Prisma.SortOrderInput | Prisma.SortOrder
   transferredAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -278,6 +304,8 @@ export type TransferWhereUniqueInput = Prisma.AtLeast<{
   toAccountId?: Prisma.UuidFilter<"Transfer"> | string
   amount?: Prisma.BigIntFilter<"Transfer"> | bigint | number
   note?: Prisma.StringNullableFilter<"Transfer"> | string | null
+  toAmount?: Prisma.BigIntNullableFilter<"Transfer"> | bigint | number | null
+  exchangeRate?: Prisma.DecimalNullableFilter<"Transfer"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   transferredAt?: Prisma.DateTimeFilter<"Transfer"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"Transfer"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Transfer"> | Date | string
@@ -293,6 +321,8 @@ export type TransferOrderByWithAggregationInput = {
   toAccountId?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
+  toAmount?: Prisma.SortOrderInput | Prisma.SortOrder
+  exchangeRate?: Prisma.SortOrderInput | Prisma.SortOrder
   transferredAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -313,6 +343,8 @@ export type TransferScalarWhereWithAggregatesInput = {
   toAccountId?: Prisma.UuidWithAggregatesFilter<"Transfer"> | string
   amount?: Prisma.BigIntWithAggregatesFilter<"Transfer"> | bigint | number
   note?: Prisma.StringNullableWithAggregatesFilter<"Transfer"> | string | null
+  toAmount?: Prisma.BigIntNullableWithAggregatesFilter<"Transfer"> | bigint | number | null
+  exchangeRate?: Prisma.DecimalNullableWithAggregatesFilter<"Transfer"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   transferredAt?: Prisma.DateTimeWithAggregatesFilter<"Transfer"> | Date | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Transfer"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Transfer"> | Date | string
@@ -322,6 +354,8 @@ export type TransferCreateInput = {
   id?: string
   amount: bigint | number
   note?: string | null
+  toAmount?: bigint | number | null
+  exchangeRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   transferredAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -337,6 +371,8 @@ export type TransferUncheckedCreateInput = {
   toAccountId: string
   amount: bigint | number
   note?: string | null
+  toAmount?: bigint | number | null
+  exchangeRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   transferredAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -346,6 +382,8 @@ export type TransferUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  exchangeRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   transferredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -361,6 +399,8 @@ export type TransferUncheckedUpdateInput = {
   toAccountId?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  exchangeRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   transferredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -373,6 +413,8 @@ export type TransferCreateManyInput = {
   toAccountId: string
   amount: bigint | number
   note?: string | null
+  toAmount?: bigint | number | null
+  exchangeRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   transferredAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -382,6 +424,8 @@ export type TransferUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  exchangeRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   transferredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -394,6 +438,8 @@ export type TransferUncheckedUpdateManyInput = {
   toAccountId?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  exchangeRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   transferredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -416,6 +462,8 @@ export type TransferCountOrderByAggregateInput = {
   toAccountId?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   note?: Prisma.SortOrder
+  toAmount?: Prisma.SortOrder
+  exchangeRate?: Prisma.SortOrder
   transferredAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -423,6 +471,8 @@ export type TransferCountOrderByAggregateInput = {
 
 export type TransferAvgOrderByAggregateInput = {
   amount?: Prisma.SortOrder
+  toAmount?: Prisma.SortOrder
+  exchangeRate?: Prisma.SortOrder
 }
 
 export type TransferMaxOrderByAggregateInput = {
@@ -432,6 +482,8 @@ export type TransferMaxOrderByAggregateInput = {
   toAccountId?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   note?: Prisma.SortOrder
+  toAmount?: Prisma.SortOrder
+  exchangeRate?: Prisma.SortOrder
   transferredAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -444,6 +496,8 @@ export type TransferMinOrderByAggregateInput = {
   toAccountId?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   note?: Prisma.SortOrder
+  toAmount?: Prisma.SortOrder
+  exchangeRate?: Prisma.SortOrder
   transferredAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -451,6 +505,8 @@ export type TransferMinOrderByAggregateInput = {
 
 export type TransferSumOrderByAggregateInput = {
   amount?: Prisma.SortOrder
+  toAmount?: Prisma.SortOrder
+  exchangeRate?: Prisma.SortOrder
 }
 
 export type TransferCreateNestedManyWithoutUserInput = {
@@ -579,10 +635,20 @@ export type TransferUncheckedUpdateManyWithoutToAccountNestedInput = {
   deleteMany?: Prisma.TransferScalarWhereInput | Prisma.TransferScalarWhereInput[]
 }
 
+export type NullableDecimalFieldUpdateOperationsInput = {
+  set?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  increment?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  decrement?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  multiply?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
+}
+
 export type TransferCreateWithoutUserInput = {
   id?: string
   amount: bigint | number
   note?: string | null
+  toAmount?: bigint | number | null
+  exchangeRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   transferredAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -596,6 +662,8 @@ export type TransferUncheckedCreateWithoutUserInput = {
   toAccountId: string
   amount: bigint | number
   note?: string | null
+  toAmount?: bigint | number | null
+  exchangeRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   transferredAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -637,6 +705,8 @@ export type TransferScalarWhereInput = {
   toAccountId?: Prisma.UuidFilter<"Transfer"> | string
   amount?: Prisma.BigIntFilter<"Transfer"> | bigint | number
   note?: Prisma.StringNullableFilter<"Transfer"> | string | null
+  toAmount?: Prisma.BigIntNullableFilter<"Transfer"> | bigint | number | null
+  exchangeRate?: Prisma.DecimalNullableFilter<"Transfer"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   transferredAt?: Prisma.DateTimeFilter<"Transfer"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"Transfer"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Transfer"> | Date | string
@@ -646,6 +716,8 @@ export type TransferCreateWithoutFromAccountInput = {
   id?: string
   amount: bigint | number
   note?: string | null
+  toAmount?: bigint | number | null
+  exchangeRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   transferredAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -659,6 +731,8 @@ export type TransferUncheckedCreateWithoutFromAccountInput = {
   toAccountId: string
   amount: bigint | number
   note?: string | null
+  toAmount?: bigint | number | null
+  exchangeRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   transferredAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -678,6 +752,8 @@ export type TransferCreateWithoutToAccountInput = {
   id?: string
   amount: bigint | number
   note?: string | null
+  toAmount?: bigint | number | null
+  exchangeRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   transferredAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -691,6 +767,8 @@ export type TransferUncheckedCreateWithoutToAccountInput = {
   fromAccountId: string
   amount: bigint | number
   note?: string | null
+  toAmount?: bigint | number | null
+  exchangeRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   transferredAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -744,6 +822,8 @@ export type TransferCreateManyUserInput = {
   toAccountId: string
   amount: bigint | number
   note?: string | null
+  toAmount?: bigint | number | null
+  exchangeRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   transferredAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -753,6 +833,8 @@ export type TransferUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  exchangeRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   transferredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -766,6 +848,8 @@ export type TransferUncheckedUpdateWithoutUserInput = {
   toAccountId?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  exchangeRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   transferredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -777,6 +861,8 @@ export type TransferUncheckedUpdateManyWithoutUserInput = {
   toAccountId?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  exchangeRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   transferredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -788,6 +874,8 @@ export type TransferCreateManyFromAccountInput = {
   toAccountId: string
   amount: bigint | number
   note?: string | null
+  toAmount?: bigint | number | null
+  exchangeRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   transferredAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -799,6 +887,8 @@ export type TransferCreateManyToAccountInput = {
   fromAccountId: string
   amount: bigint | number
   note?: string | null
+  toAmount?: bigint | number | null
+  exchangeRate?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   transferredAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -808,6 +898,8 @@ export type TransferUpdateWithoutFromAccountInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  exchangeRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   transferredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -821,6 +913,8 @@ export type TransferUncheckedUpdateWithoutFromAccountInput = {
   toAccountId?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  exchangeRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   transferredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -832,6 +926,8 @@ export type TransferUncheckedUpdateManyWithoutFromAccountInput = {
   toAccountId?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  exchangeRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   transferredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -841,6 +937,8 @@ export type TransferUpdateWithoutToAccountInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  exchangeRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   transferredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -854,6 +952,8 @@ export type TransferUncheckedUpdateWithoutToAccountInput = {
   fromAccountId?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  exchangeRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   transferredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -865,6 +965,8 @@ export type TransferUncheckedUpdateManyWithoutToAccountInput = {
   fromAccountId?: Prisma.StringFieldUpdateOperationsInput | string
   amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  toAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  exchangeRate?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   transferredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -879,6 +981,8 @@ export type TransferSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   toAccountId?: boolean
   amount?: boolean
   note?: boolean
+  toAmount?: boolean
+  exchangeRate?: boolean
   transferredAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -894,6 +998,8 @@ export type TransferSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   toAccountId?: boolean
   amount?: boolean
   note?: boolean
+  toAmount?: boolean
+  exchangeRate?: boolean
   transferredAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -909,6 +1015,8 @@ export type TransferSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   toAccountId?: boolean
   amount?: boolean
   note?: boolean
+  toAmount?: boolean
+  exchangeRate?: boolean
   transferredAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -924,12 +1032,14 @@ export type TransferSelectScalar = {
   toAccountId?: boolean
   amount?: boolean
   note?: boolean
+  toAmount?: boolean
+  exchangeRate?: boolean
   transferredAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type TransferOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "fromAccountId" | "toAccountId" | "amount" | "note" | "transferredAt" | "createdAt" | "updatedAt", ExtArgs["result"]["transfer"]>
+export type TransferOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "fromAccountId" | "toAccountId" | "amount" | "note" | "toAmount" | "exchangeRate" | "transferredAt" | "createdAt" | "updatedAt", ExtArgs["result"]["transfer"]>
 export type TransferInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
   fromAccount?: boolean | Prisma.FinanceAccountDefaultArgs<ExtArgs>
@@ -960,6 +1070,8 @@ export type $TransferPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     toAccountId: string
     amount: bigint
     note: string | null
+    toAmount: bigint | null
+    exchangeRate: runtime.Decimal | null
     transferredAt: Date
     createdAt: Date
     updatedAt: Date
@@ -1395,6 +1507,8 @@ export interface TransferFieldRefs {
   readonly toAccountId: Prisma.FieldRef<"Transfer", 'String'>
   readonly amount: Prisma.FieldRef<"Transfer", 'BigInt'>
   readonly note: Prisma.FieldRef<"Transfer", 'String'>
+  readonly toAmount: Prisma.FieldRef<"Transfer", 'BigInt'>
+  readonly exchangeRate: Prisma.FieldRef<"Transfer", 'Decimal'>
   readonly transferredAt: Prisma.FieldRef<"Transfer", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Transfer", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Transfer", 'DateTime'>

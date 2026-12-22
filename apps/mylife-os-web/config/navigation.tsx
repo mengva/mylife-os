@@ -23,6 +23,9 @@ import {
   ListMusic,
   Disc3,
   User2,
+  MessagesSquare,
+  MessageCircle,
+  Users,
 } from "lucide-react";
 
 export interface NavLink {
@@ -202,7 +205,29 @@ export const resources: IResources[] = [
     ],
   },
 
-  // 7. Reports
+  // 7. Chat
+  {
+    title: "nav.chat",
+    subject: "chat",
+    href: "/chat",
+    icon: <MessagesSquare size={18} />,
+    sub: [
+      {
+        title: "nav.chatConversations",
+        subject: "conversations",
+        href: "/chat/conversations",
+        icon: <MessageCircle size={18} />,
+      },
+      {
+        title: "nav.chatFriends",
+        subject: "friends",
+        href: "/chat/friends",
+        icon: <Users size={18} />,
+      },
+    ],
+  },
+
+  // 8. Reports
   {
     title: "nav.reports",
     subject: "reports",
@@ -210,7 +235,7 @@ export const resources: IResources[] = [
     icon: <ChartNoAxesCombined size={18} />,
   },
 
-  // 8. Settings
+  // 9. Settings
   {
     title: "nav.settings",
     subject: "settings",

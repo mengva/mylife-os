@@ -1,0 +1,217 @@
+import {
+    CHAT_SERVER_EVENTS,
+    type ZodValidationDeleteMessage,
+    type ZodValidationGetConversation,
+    type ZodValidationListMessages,
+    type ZodValidationMarkConversationRead,
+    type ZodValidationOpenDirectConversation,
+    type ZodValidationSendMessage,
+} from "@/server/packages/schema/chat";
+import { sendToUser, sendToUsers } from "@/server/utils/util.wsRegistry";
+import { chatError, toChatUserDto, toDirectKey, type ChatActor } from "../chat.utils";
+import { ChatFriendsServices } from "../friends/friends.services";
+import { ChatConversationsRepository as Repo, type ConversationRow, type MessageRow } from "./conversations.repository";
+import type {
+    ConversationDto,
+    MessageDeletedEventDto,
+    MessageDto,
+    MessagePageDto,
+    MessageReadEventDto,
+} from "./conversations.type";
+
+const isUniqueViolation = (error: unknown): boolean =>
+    typeof error === "object" && error !== null && (error as { code?: string }).code === "P2002";
+
+export const toMessageDto = (row: MessageRow, viewerId: string): MessageDto => ({
+    id: row.id,
+    conversationId: row.conversationId,
+    senderId: row.senderId,
+    type: row.type,
+    content: row.deletedAt ? null : row.content,
+    isDeleted: row.deletedAt !== null,
+    isMine: row.senderId === viewerId,
+    replyTo: row.replyTo
+        ? {
+            id: row.replyTo.id,
+            senderId: row.replyTo.senderId,
+            content: row.replyTo.deletedAt ? null : row.replyTo.content,
+            isDeleted: row.replyTo.deletedAt !== null,
+        }
+        : null,
+    clientMessageId: row.clientMessageId,
+    createdAt: row.createdAt.toISOString(),
+    editedAt: row.editedAt?.toISOString() ?? null,
+});
+
+const toConversationDto = async (row: ConversationRow, viewerId: string): Promise<ConversationDto> => {
+    const me = row.participants.find((p) => p.userId === viewerId);
+    const others = row.participants.filter((p) => p.userId !== viewerId);
+    const other = row.type === "DIRECT" ? others[0] ?? null : null;
+    const otherUser = other ? toChatUserDto(other.user) : null;
+
+    const [unreadCount, canSend] = await Promise.all([
+        Repo.countUnread(row.id, viewerId, me?.lastReadAt ?? null),
+        row.type === "DIRECT" ? (other ? ChatFriendsServices.canChat(viewerId, other.userId) : false) : true,
+    ]);
+
+    const lastRow = row.messages[0];
+    return {
+        id: row.id,
+        type: row.type,
+        title: row.type === "DIRECT" ? otherUser?.displayName ?? "" : row.title ?? "",
+        avatar: row.type === "DIRECT" ? otherUser?.avatar ?? null : row.avatar,
+        otherUser,
+        participants: row.participants.map((p) => toChatUserDto(p.user)),
+        lastMessage: lastRow ? toMessageDto(lastRow, viewerId) : null,
+        lastMessageAt: row.lastMessageAt?.toISOString() ?? null,
+        unreadCount,
+        otherLastReadAt: other?.lastReadAt?.toISOString() ?? null,
+        canSend,
+    };
+};
+
+/** Sends a new message to every participant, each with their own `isMine`. */
+const broadcastNewMessage = (participantIds: string[], row: MessageRow) => {
+    for (const userId of new Set(participantIds)) {
+        sendToUser(userId, CHAT_SERVER_EVENTS.MESSAGE_NEW, toMessageDto(row, userId));
+    }
+};
+
+export class ChatConversationsServices {
+    static async list(actor: ChatActor): Promise<ConversationDto[]> {
+        const rows = await Repo.findManyForUser(actor.userId);
+        // A direct conversation with no messages yet is only shown once someone writes.
+        const visible = rows.filter((row) => row.type === "GROUP" || row.messages.length > 0);
+        return Promise.all(visible.map((row) => toConversationDto(row, actor.userId)));
+    }
+
+    static async get(actor: ChatActor, input: ZodValidationGetConversation): Promise<ConversationDto> {
+        const row = await Repo.findForUser(input.conversationId, actor.userId);
+        if (!row) return chatError(actor, "conversationNotFound", "NOT_FOUND");
+        return toConversationDto(row, actor.userId);
+    }
+
+    /** Returns the direct conversation with a friend, creating it the first time. */
+    static async openDirect(actor: ChatActor, input: ZodValidationOpenDirectConversation): Promise<ConversationDto> {
+        if (input.userId === actor.userId) chatError(actor, "cannotSendMessage", "BAD_REQUEST");
+        if (!(await ChatFriendsServices.canChat(actor.userId, input.userId))) {
+            chatError(actor, "notFriends", "FORBIDDEN");
+        }
+
+        const directKey = toDirectKey(actor.userId, input.userId);
+        let conversation = await Repo.findByDirectKey(directKey);
+        if (!conversation) {
+            try {
+                conversation = await Repo.createDirect(directKey, actor.userId, input.userId);
+            } catch (error) {
+                // Both users opened the chat at the same moment: use the row the other request created.
+                if (!isUniqueViolation(error)) throw error;
+                conversation = await Repo.findByDirectKey(directKey);
+            }
+        }
+        if (!conversation) return chatError(actor, "conversationNotFound", "NOT_FOUND");
+
+        return ChatConversationsServices.get(actor, { conversationId: conversation.id });
+    }
+
+    static async listMessages(actor: ChatActor, input: ZodValidationListMessages): Promise<MessagePageDto> {
+        const participant = await Repo.findParticipant(input.conversationId, actor.userId);
+        if (!participant) return chatError(actor, "conversationNotFound", "NOT_FOUND");
+
+        if (input.cursor) {
+            const cursor = await Repo.findMessage(input.cursor);
+            if (!cursor || cursor.conversationId !== input.conversationId) {
+                return chatError(actor, "messageNotFound", "NOT_FOUND");
+            }
+        }
+
+        const rows = await Repo.findMessages(input.conversationId, input.limit, input.cursor);
+        const hasMore = rows.length > input.limit;
+        const page = hasMore ? rows.slice(0, input.limit) : rows;
+        const items = page.map((row) => toMessageDto(row, actor.userId)).reverse();
+
+        return { items, hasMore, nextCursor: hasMore ? items[0]?.id ?? null : null };
+    }
+
+    static async sendMessage(actor: ChatActor, input: ZodValidationSendMessage): Promise<MessageDto> {
+        // A retry of a message that was already saved returns it unchanged.
+        const existing = await Repo.findMessageByClientId(actor.userId, input.clientMessageId);
+        if (existing) {
+            if (existing.conversationId !== input.conversationId) chatError(actor, "messageNotFound", "CONFLICT");
+            return toMessageDto(existing, actor.userId);
+        }
+
+        const participant = await Repo.findParticipant(input.conversationId, actor.userId);
+        if (!participant) return chatError(actor, "conversationNotFound", "NOT_FOUND");
+
+        const participantIds = await Repo.findActiveParticipantIds(input.conversationId);
+        if (participant.conversation.type === "DIRECT") {
+            const otherId = participantIds.find((id) => id !== actor.userId);
+            if (!otherId || !(await ChatFriendsServices.canChat(actor.userId, otherId))) {
+                chatError(actor, "cannotSendMessage", "FORBIDDEN");
+            }
+        }
+
+        if (input.replyToId) {
+            const reply = await Repo.findMessage(input.replyToId);
+            if (!reply || reply.conversationId !== input.conversationId) chatError(actor, "replyNotFound", "NOT_FOUND");
+        }
+
+        let row: MessageRow;
+        try {
+            row = await Repo.createMessage({
+                conversationId: input.conversationId,
+                senderId: actor.userId,
+                content: input.content,
+                clientMessageId: input.clientMessageId,
+                replyToId: input.replyToId,
+            });
+        } catch (error) {
+            // Two retries raced: the other one saved it.
+            if (!isUniqueViolation(error)) throw error;
+            const saved = await Repo.findMessageByClientId(actor.userId, input.clientMessageId);
+            if (!saved) throw error;
+            return toMessageDto(saved, actor.userId);
+        }
+
+        broadcastNewMessage(participantIds, row);
+        return toMessageDto(row, actor.userId);
+    }
+
+    static async markRead(actor: ChatActor, input: ZodValidationMarkConversationRead): Promise<{ conversationId: string }> {
+        const participant = await Repo.findParticipant(input.conversationId, actor.userId);
+        if (!participant) return chatError(actor, "conversationNotFound", "NOT_FOUND");
+
+        const message = await Repo.findMessage(input.messageId);
+        if (!message || message.conversationId !== input.conversationId) {
+            return chatError(actor, "messageNotFound", "NOT_FOUND");
+        }
+
+        const { count } = await Repo.markRead(input.conversationId, actor.userId, message.id, message.createdAt);
+        if (count > 0) {
+            const participantIds = await Repo.findActiveParticipantIds(input.conversationId);
+            const event: MessageReadEventDto = {
+                conversationId: input.conversationId,
+                userId: actor.userId,
+                messageId: message.id,
+                readAt: message.createdAt.toISOString(),
+            };
+            sendToUsers(participantIds, CHAT_SERVER_EVENTS.MESSAGE_READ, event);
+        }
+        return { conversationId: input.conversationId };
+    }
+
+    static async deleteMessage(actor: ChatActor, input: ZodValidationDeleteMessage): Promise<MessageDeletedEventDto> {
+        const message = await Repo.findMessage(input.messageId);
+        if (!message || message.deletedAt) return chatError(actor, "messageNotFound", "NOT_FOUND");
+        if (message.senderId !== actor.userId) return chatError(actor, "cannotDeleteMessage", "FORBIDDEN");
+
+        const participant = await Repo.findParticipant(message.conversationId, actor.userId);
+        if (!participant) return chatError(actor, "conversationNotFound", "NOT_FOUND");
+
+        await Repo.softDeleteMessage(message.id);
+        const event: MessageDeletedEventDto = { conversationId: message.conversationId, messageId: message.id };
+        sendToUsers(await Repo.findActiveParticipantIds(message.conversationId), CHAT_SERVER_EVENTS.MESSAGE_DELETED, event);
+        return event;
+    }
+}

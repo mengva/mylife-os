@@ -1,4 +1,6 @@
 import { tRPCUserAuthRouter } from "@/server/modules/auth/trpc/auth.router";
+import { tRPCChatConversationsRouter } from "@/server/modules/chat/conversations/trpc/conversations.router";
+import { tRPCChatFriendsRouter } from "@/server/modules/chat/friends/trpc/friends.router";
 import { tRPCFinanceAccountsRouter } from "@/server/modules/finance/accounts/trpc/accounts.router";
 import { tRPCFinanceBudgetsRouter } from "@/server/modules/finance/budgets/trpc/budgets.router";
 import { tRPCFinanceCategoriesRouter } from "@/server/modules/finance/categories/trpc/categories.router";
@@ -38,6 +40,10 @@ export const appRouter = router({
       goals: tRPCGoalsRouter,
       habits: tRPCHabitsRouter,
       learning: tRPCLearningRouter,
+    }),
+    chat: router({
+      friends: tRPCChatFriendsRouter,
+      conversations: tRPCChatConversationsRouter,
     }),
     reports: tRPCReportsRouter,
     settings: router({

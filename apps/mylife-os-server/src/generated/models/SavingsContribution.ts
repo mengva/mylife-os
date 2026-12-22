@@ -37,6 +37,8 @@ export type SavingsContributionSumAggregateOutputType = {
 export type SavingsContributionMinAggregateOutputType = {
   id: string | null
   savingsGoalId: string | null
+  accountId: string | null
+  transactionId: string | null
   amount: bigint | null
   note: string | null
   contributedAt: Date | null
@@ -46,6 +48,8 @@ export type SavingsContributionMinAggregateOutputType = {
 export type SavingsContributionMaxAggregateOutputType = {
   id: string | null
   savingsGoalId: string | null
+  accountId: string | null
+  transactionId: string | null
   amount: bigint | null
   note: string | null
   contributedAt: Date | null
@@ -55,6 +59,8 @@ export type SavingsContributionMaxAggregateOutputType = {
 export type SavingsContributionCountAggregateOutputType = {
   id: number
   savingsGoalId: number
+  accountId: number
+  transactionId: number
   amount: number
   note: number
   contributedAt: number
@@ -74,6 +80,8 @@ export type SavingsContributionSumAggregateInputType = {
 export type SavingsContributionMinAggregateInputType = {
   id?: true
   savingsGoalId?: true
+  accountId?: true
+  transactionId?: true
   amount?: true
   note?: true
   contributedAt?: true
@@ -83,6 +91,8 @@ export type SavingsContributionMinAggregateInputType = {
 export type SavingsContributionMaxAggregateInputType = {
   id?: true
   savingsGoalId?: true
+  accountId?: true
+  transactionId?: true
   amount?: true
   note?: true
   contributedAt?: true
@@ -92,6 +102,8 @@ export type SavingsContributionMaxAggregateInputType = {
 export type SavingsContributionCountAggregateInputType = {
   id?: true
   savingsGoalId?: true
+  accountId?: true
+  transactionId?: true
   amount?: true
   note?: true
   contributedAt?: true
@@ -188,6 +200,8 @@ export type SavingsContributionGroupByArgs<ExtArgs extends runtime.Types.Extensi
 export type SavingsContributionGroupByOutputType = {
   id: string
   savingsGoalId: string
+  accountId: string | null
+  transactionId: string | null
   amount: bigint
   note: string | null
   contributedAt: Date
@@ -220,39 +234,53 @@ export type SavingsContributionWhereInput = {
   NOT?: Prisma.SavingsContributionWhereInput | Prisma.SavingsContributionWhereInput[]
   id?: Prisma.UuidFilter<"SavingsContribution"> | string
   savingsGoalId?: Prisma.UuidFilter<"SavingsContribution"> | string
+  accountId?: Prisma.UuidNullableFilter<"SavingsContribution"> | string | null
+  transactionId?: Prisma.UuidNullableFilter<"SavingsContribution"> | string | null
   amount?: Prisma.BigIntFilter<"SavingsContribution"> | bigint | number
   note?: Prisma.StringNullableFilter<"SavingsContribution"> | string | null
   contributedAt?: Prisma.DateTimeFilter<"SavingsContribution"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"SavingsContribution"> | Date | string
   savingsGoal?: Prisma.XOR<Prisma.SavingsGoalScalarRelationFilter, Prisma.SavingsGoalWhereInput>
+  account?: Prisma.XOR<Prisma.FinanceAccountNullableScalarRelationFilter, Prisma.FinanceAccountWhereInput> | null
+  transaction?: Prisma.XOR<Prisma.TransactionNullableScalarRelationFilter, Prisma.TransactionWhereInput> | null
 }
 
 export type SavingsContributionOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   savingsGoalId?: Prisma.SortOrder
+  accountId?: Prisma.SortOrderInput | Prisma.SortOrder
+  transactionId?: Prisma.SortOrderInput | Prisma.SortOrder
   amount?: Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
   contributedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   savingsGoal?: Prisma.SavingsGoalOrderByWithRelationInput
+  account?: Prisma.FinanceAccountOrderByWithRelationInput
+  transaction?: Prisma.TransactionOrderByWithRelationInput
 }
 
 export type SavingsContributionWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  transactionId?: string
   AND?: Prisma.SavingsContributionWhereInput | Prisma.SavingsContributionWhereInput[]
   OR?: Prisma.SavingsContributionWhereInput[]
   NOT?: Prisma.SavingsContributionWhereInput | Prisma.SavingsContributionWhereInput[]
   savingsGoalId?: Prisma.UuidFilter<"SavingsContribution"> | string
+  accountId?: Prisma.UuidNullableFilter<"SavingsContribution"> | string | null
   amount?: Prisma.BigIntFilter<"SavingsContribution"> | bigint | number
   note?: Prisma.StringNullableFilter<"SavingsContribution"> | string | null
   contributedAt?: Prisma.DateTimeFilter<"SavingsContribution"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"SavingsContribution"> | Date | string
   savingsGoal?: Prisma.XOR<Prisma.SavingsGoalScalarRelationFilter, Prisma.SavingsGoalWhereInput>
-}, "id">
+  account?: Prisma.XOR<Prisma.FinanceAccountNullableScalarRelationFilter, Prisma.FinanceAccountWhereInput> | null
+  transaction?: Prisma.XOR<Prisma.TransactionNullableScalarRelationFilter, Prisma.TransactionWhereInput> | null
+}, "id" | "transactionId">
 
 export type SavingsContributionOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   savingsGoalId?: Prisma.SortOrder
+  accountId?: Prisma.SortOrderInput | Prisma.SortOrder
+  transactionId?: Prisma.SortOrderInput | Prisma.SortOrder
   amount?: Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
   contributedAt?: Prisma.SortOrder
@@ -270,6 +298,8 @@ export type SavingsContributionScalarWhereWithAggregatesInput = {
   NOT?: Prisma.SavingsContributionScalarWhereWithAggregatesInput | Prisma.SavingsContributionScalarWhereWithAggregatesInput[]
   id?: Prisma.UuidWithAggregatesFilter<"SavingsContribution"> | string
   savingsGoalId?: Prisma.UuidWithAggregatesFilter<"SavingsContribution"> | string
+  accountId?: Prisma.UuidNullableWithAggregatesFilter<"SavingsContribution"> | string | null
+  transactionId?: Prisma.UuidNullableWithAggregatesFilter<"SavingsContribution"> | string | null
   amount?: Prisma.BigIntWithAggregatesFilter<"SavingsContribution"> | bigint | number
   note?: Prisma.StringNullableWithAggregatesFilter<"SavingsContribution"> | string | null
   contributedAt?: Prisma.DateTimeWithAggregatesFilter<"SavingsContribution"> | Date | string
@@ -283,11 +313,15 @@ export type SavingsContributionCreateInput = {
   contributedAt?: Date | string
   createdAt?: Date | string
   savingsGoal: Prisma.SavingsGoalCreateNestedOneWithoutContributionsInput
+  account?: Prisma.FinanceAccountCreateNestedOneWithoutSavingsContributionsInput
+  transaction?: Prisma.TransactionCreateNestedOneWithoutSavingsContributionInput
 }
 
 export type SavingsContributionUncheckedCreateInput = {
   id?: string
   savingsGoalId: string
+  accountId?: string | null
+  transactionId?: string | null
   amount: bigint | number
   note?: string | null
   contributedAt?: Date | string
@@ -301,11 +335,15 @@ export type SavingsContributionUpdateInput = {
   contributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   savingsGoal?: Prisma.SavingsGoalUpdateOneRequiredWithoutContributionsNestedInput
+  account?: Prisma.FinanceAccountUpdateOneWithoutSavingsContributionsNestedInput
+  transaction?: Prisma.TransactionUpdateOneWithoutSavingsContributionNestedInput
 }
 
 export type SavingsContributionUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   savingsGoalId?: Prisma.StringFieldUpdateOperationsInput | string
+  accountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  transactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -315,6 +353,8 @@ export type SavingsContributionUncheckedUpdateInput = {
 export type SavingsContributionCreateManyInput = {
   id?: string
   savingsGoalId: string
+  accountId?: string | null
+  transactionId?: string | null
   amount: bigint | number
   note?: string | null
   contributedAt?: Date | string
@@ -332,6 +372,8 @@ export type SavingsContributionUpdateManyMutationInput = {
 export type SavingsContributionUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   savingsGoalId?: Prisma.StringFieldUpdateOperationsInput | string
+  accountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  transactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -348,9 +390,16 @@ export type SavingsContributionOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type SavingsContributionNullableScalarRelationFilter = {
+  is?: Prisma.SavingsContributionWhereInput | null
+  isNot?: Prisma.SavingsContributionWhereInput | null
+}
+
 export type SavingsContributionCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   savingsGoalId?: Prisma.SortOrder
+  accountId?: Prisma.SortOrder
+  transactionId?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   note?: Prisma.SortOrder
   contributedAt?: Prisma.SortOrder
@@ -364,6 +413,8 @@ export type SavingsContributionAvgOrderByAggregateInput = {
 export type SavingsContributionMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   savingsGoalId?: Prisma.SortOrder
+  accountId?: Prisma.SortOrder
+  transactionId?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   note?: Prisma.SortOrder
   contributedAt?: Prisma.SortOrder
@@ -373,6 +424,8 @@ export type SavingsContributionMaxOrderByAggregateInput = {
 export type SavingsContributionMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   savingsGoalId?: Prisma.SortOrder
+  accountId?: Prisma.SortOrder
+  transactionId?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   note?: Prisma.SortOrder
   contributedAt?: Prisma.SortOrder
@@ -381,6 +434,80 @@ export type SavingsContributionMinOrderByAggregateInput = {
 
 export type SavingsContributionSumOrderByAggregateInput = {
   amount?: Prisma.SortOrder
+}
+
+export type SavingsContributionCreateNestedManyWithoutAccountInput = {
+  create?: Prisma.XOR<Prisma.SavingsContributionCreateWithoutAccountInput, Prisma.SavingsContributionUncheckedCreateWithoutAccountInput> | Prisma.SavingsContributionCreateWithoutAccountInput[] | Prisma.SavingsContributionUncheckedCreateWithoutAccountInput[]
+  connectOrCreate?: Prisma.SavingsContributionCreateOrConnectWithoutAccountInput | Prisma.SavingsContributionCreateOrConnectWithoutAccountInput[]
+  createMany?: Prisma.SavingsContributionCreateManyAccountInputEnvelope
+  connect?: Prisma.SavingsContributionWhereUniqueInput | Prisma.SavingsContributionWhereUniqueInput[]
+}
+
+export type SavingsContributionUncheckedCreateNestedManyWithoutAccountInput = {
+  create?: Prisma.XOR<Prisma.SavingsContributionCreateWithoutAccountInput, Prisma.SavingsContributionUncheckedCreateWithoutAccountInput> | Prisma.SavingsContributionCreateWithoutAccountInput[] | Prisma.SavingsContributionUncheckedCreateWithoutAccountInput[]
+  connectOrCreate?: Prisma.SavingsContributionCreateOrConnectWithoutAccountInput | Prisma.SavingsContributionCreateOrConnectWithoutAccountInput[]
+  createMany?: Prisma.SavingsContributionCreateManyAccountInputEnvelope
+  connect?: Prisma.SavingsContributionWhereUniqueInput | Prisma.SavingsContributionWhereUniqueInput[]
+}
+
+export type SavingsContributionUpdateManyWithoutAccountNestedInput = {
+  create?: Prisma.XOR<Prisma.SavingsContributionCreateWithoutAccountInput, Prisma.SavingsContributionUncheckedCreateWithoutAccountInput> | Prisma.SavingsContributionCreateWithoutAccountInput[] | Prisma.SavingsContributionUncheckedCreateWithoutAccountInput[]
+  connectOrCreate?: Prisma.SavingsContributionCreateOrConnectWithoutAccountInput | Prisma.SavingsContributionCreateOrConnectWithoutAccountInput[]
+  upsert?: Prisma.SavingsContributionUpsertWithWhereUniqueWithoutAccountInput | Prisma.SavingsContributionUpsertWithWhereUniqueWithoutAccountInput[]
+  createMany?: Prisma.SavingsContributionCreateManyAccountInputEnvelope
+  set?: Prisma.SavingsContributionWhereUniqueInput | Prisma.SavingsContributionWhereUniqueInput[]
+  disconnect?: Prisma.SavingsContributionWhereUniqueInput | Prisma.SavingsContributionWhereUniqueInput[]
+  delete?: Prisma.SavingsContributionWhereUniqueInput | Prisma.SavingsContributionWhereUniqueInput[]
+  connect?: Prisma.SavingsContributionWhereUniqueInput | Prisma.SavingsContributionWhereUniqueInput[]
+  update?: Prisma.SavingsContributionUpdateWithWhereUniqueWithoutAccountInput | Prisma.SavingsContributionUpdateWithWhereUniqueWithoutAccountInput[]
+  updateMany?: Prisma.SavingsContributionUpdateManyWithWhereWithoutAccountInput | Prisma.SavingsContributionUpdateManyWithWhereWithoutAccountInput[]
+  deleteMany?: Prisma.SavingsContributionScalarWhereInput | Prisma.SavingsContributionScalarWhereInput[]
+}
+
+export type SavingsContributionUncheckedUpdateManyWithoutAccountNestedInput = {
+  create?: Prisma.XOR<Prisma.SavingsContributionCreateWithoutAccountInput, Prisma.SavingsContributionUncheckedCreateWithoutAccountInput> | Prisma.SavingsContributionCreateWithoutAccountInput[] | Prisma.SavingsContributionUncheckedCreateWithoutAccountInput[]
+  connectOrCreate?: Prisma.SavingsContributionCreateOrConnectWithoutAccountInput | Prisma.SavingsContributionCreateOrConnectWithoutAccountInput[]
+  upsert?: Prisma.SavingsContributionUpsertWithWhereUniqueWithoutAccountInput | Prisma.SavingsContributionUpsertWithWhereUniqueWithoutAccountInput[]
+  createMany?: Prisma.SavingsContributionCreateManyAccountInputEnvelope
+  set?: Prisma.SavingsContributionWhereUniqueInput | Prisma.SavingsContributionWhereUniqueInput[]
+  disconnect?: Prisma.SavingsContributionWhereUniqueInput | Prisma.SavingsContributionWhereUniqueInput[]
+  delete?: Prisma.SavingsContributionWhereUniqueInput | Prisma.SavingsContributionWhereUniqueInput[]
+  connect?: Prisma.SavingsContributionWhereUniqueInput | Prisma.SavingsContributionWhereUniqueInput[]
+  update?: Prisma.SavingsContributionUpdateWithWhereUniqueWithoutAccountInput | Prisma.SavingsContributionUpdateWithWhereUniqueWithoutAccountInput[]
+  updateMany?: Prisma.SavingsContributionUpdateManyWithWhereWithoutAccountInput | Prisma.SavingsContributionUpdateManyWithWhereWithoutAccountInput[]
+  deleteMany?: Prisma.SavingsContributionScalarWhereInput | Prisma.SavingsContributionScalarWhereInput[]
+}
+
+export type SavingsContributionCreateNestedOneWithoutTransactionInput = {
+  create?: Prisma.XOR<Prisma.SavingsContributionCreateWithoutTransactionInput, Prisma.SavingsContributionUncheckedCreateWithoutTransactionInput>
+  connectOrCreate?: Prisma.SavingsContributionCreateOrConnectWithoutTransactionInput
+  connect?: Prisma.SavingsContributionWhereUniqueInput
+}
+
+export type SavingsContributionUncheckedCreateNestedOneWithoutTransactionInput = {
+  create?: Prisma.XOR<Prisma.SavingsContributionCreateWithoutTransactionInput, Prisma.SavingsContributionUncheckedCreateWithoutTransactionInput>
+  connectOrCreate?: Prisma.SavingsContributionCreateOrConnectWithoutTransactionInput
+  connect?: Prisma.SavingsContributionWhereUniqueInput
+}
+
+export type SavingsContributionUpdateOneWithoutTransactionNestedInput = {
+  create?: Prisma.XOR<Prisma.SavingsContributionCreateWithoutTransactionInput, Prisma.SavingsContributionUncheckedCreateWithoutTransactionInput>
+  connectOrCreate?: Prisma.SavingsContributionCreateOrConnectWithoutTransactionInput
+  upsert?: Prisma.SavingsContributionUpsertWithoutTransactionInput
+  disconnect?: Prisma.SavingsContributionWhereInput | boolean
+  delete?: Prisma.SavingsContributionWhereInput | boolean
+  connect?: Prisma.SavingsContributionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SavingsContributionUpdateToOneWithWhereWithoutTransactionInput, Prisma.SavingsContributionUpdateWithoutTransactionInput>, Prisma.SavingsContributionUncheckedUpdateWithoutTransactionInput>
+}
+
+export type SavingsContributionUncheckedUpdateOneWithoutTransactionNestedInput = {
+  create?: Prisma.XOR<Prisma.SavingsContributionCreateWithoutTransactionInput, Prisma.SavingsContributionUncheckedCreateWithoutTransactionInput>
+  connectOrCreate?: Prisma.SavingsContributionCreateOrConnectWithoutTransactionInput
+  upsert?: Prisma.SavingsContributionUpsertWithoutTransactionInput
+  disconnect?: Prisma.SavingsContributionWhereInput | boolean
+  delete?: Prisma.SavingsContributionWhereInput | boolean
+  connect?: Prisma.SavingsContributionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SavingsContributionUpdateToOneWithWhereWithoutTransactionInput, Prisma.SavingsContributionUpdateWithoutTransactionInput>, Prisma.SavingsContributionUncheckedUpdateWithoutTransactionInput>
 }
 
 export type SavingsContributionCreateNestedManyWithoutSavingsGoalInput = {
@@ -425,16 +552,136 @@ export type SavingsContributionUncheckedUpdateManyWithoutSavingsGoalNestedInput 
   deleteMany?: Prisma.SavingsContributionScalarWhereInput | Prisma.SavingsContributionScalarWhereInput[]
 }
 
-export type SavingsContributionCreateWithoutSavingsGoalInput = {
+export type SavingsContributionCreateWithoutAccountInput = {
   id?: string
+  amount: bigint | number
+  note?: string | null
+  contributedAt?: Date | string
+  createdAt?: Date | string
+  savingsGoal: Prisma.SavingsGoalCreateNestedOneWithoutContributionsInput
+  transaction?: Prisma.TransactionCreateNestedOneWithoutSavingsContributionInput
+}
+
+export type SavingsContributionUncheckedCreateWithoutAccountInput = {
+  id?: string
+  savingsGoalId: string
+  transactionId?: string | null
   amount: bigint | number
   note?: string | null
   contributedAt?: Date | string
   createdAt?: Date | string
 }
 
+export type SavingsContributionCreateOrConnectWithoutAccountInput = {
+  where: Prisma.SavingsContributionWhereUniqueInput
+  create: Prisma.XOR<Prisma.SavingsContributionCreateWithoutAccountInput, Prisma.SavingsContributionUncheckedCreateWithoutAccountInput>
+}
+
+export type SavingsContributionCreateManyAccountInputEnvelope = {
+  data: Prisma.SavingsContributionCreateManyAccountInput | Prisma.SavingsContributionCreateManyAccountInput[]
+  skipDuplicates?: boolean
+}
+
+export type SavingsContributionUpsertWithWhereUniqueWithoutAccountInput = {
+  where: Prisma.SavingsContributionWhereUniqueInput
+  update: Prisma.XOR<Prisma.SavingsContributionUpdateWithoutAccountInput, Prisma.SavingsContributionUncheckedUpdateWithoutAccountInput>
+  create: Prisma.XOR<Prisma.SavingsContributionCreateWithoutAccountInput, Prisma.SavingsContributionUncheckedCreateWithoutAccountInput>
+}
+
+export type SavingsContributionUpdateWithWhereUniqueWithoutAccountInput = {
+  where: Prisma.SavingsContributionWhereUniqueInput
+  data: Prisma.XOR<Prisma.SavingsContributionUpdateWithoutAccountInput, Prisma.SavingsContributionUncheckedUpdateWithoutAccountInput>
+}
+
+export type SavingsContributionUpdateManyWithWhereWithoutAccountInput = {
+  where: Prisma.SavingsContributionScalarWhereInput
+  data: Prisma.XOR<Prisma.SavingsContributionUpdateManyMutationInput, Prisma.SavingsContributionUncheckedUpdateManyWithoutAccountInput>
+}
+
+export type SavingsContributionScalarWhereInput = {
+  AND?: Prisma.SavingsContributionScalarWhereInput | Prisma.SavingsContributionScalarWhereInput[]
+  OR?: Prisma.SavingsContributionScalarWhereInput[]
+  NOT?: Prisma.SavingsContributionScalarWhereInput | Prisma.SavingsContributionScalarWhereInput[]
+  id?: Prisma.UuidFilter<"SavingsContribution"> | string
+  savingsGoalId?: Prisma.UuidFilter<"SavingsContribution"> | string
+  accountId?: Prisma.UuidNullableFilter<"SavingsContribution"> | string | null
+  transactionId?: Prisma.UuidNullableFilter<"SavingsContribution"> | string | null
+  amount?: Prisma.BigIntFilter<"SavingsContribution"> | bigint | number
+  note?: Prisma.StringNullableFilter<"SavingsContribution"> | string | null
+  contributedAt?: Prisma.DateTimeFilter<"SavingsContribution"> | Date | string
+  createdAt?: Prisma.DateTimeFilter<"SavingsContribution"> | Date | string
+}
+
+export type SavingsContributionCreateWithoutTransactionInput = {
+  id?: string
+  amount: bigint | number
+  note?: string | null
+  contributedAt?: Date | string
+  createdAt?: Date | string
+  savingsGoal: Prisma.SavingsGoalCreateNestedOneWithoutContributionsInput
+  account?: Prisma.FinanceAccountCreateNestedOneWithoutSavingsContributionsInput
+}
+
+export type SavingsContributionUncheckedCreateWithoutTransactionInput = {
+  id?: string
+  savingsGoalId: string
+  accountId?: string | null
+  amount: bigint | number
+  note?: string | null
+  contributedAt?: Date | string
+  createdAt?: Date | string
+}
+
+export type SavingsContributionCreateOrConnectWithoutTransactionInput = {
+  where: Prisma.SavingsContributionWhereUniqueInput
+  create: Prisma.XOR<Prisma.SavingsContributionCreateWithoutTransactionInput, Prisma.SavingsContributionUncheckedCreateWithoutTransactionInput>
+}
+
+export type SavingsContributionUpsertWithoutTransactionInput = {
+  update: Prisma.XOR<Prisma.SavingsContributionUpdateWithoutTransactionInput, Prisma.SavingsContributionUncheckedUpdateWithoutTransactionInput>
+  create: Prisma.XOR<Prisma.SavingsContributionCreateWithoutTransactionInput, Prisma.SavingsContributionUncheckedCreateWithoutTransactionInput>
+  where?: Prisma.SavingsContributionWhereInput
+}
+
+export type SavingsContributionUpdateToOneWithWhereWithoutTransactionInput = {
+  where?: Prisma.SavingsContributionWhereInput
+  data: Prisma.XOR<Prisma.SavingsContributionUpdateWithoutTransactionInput, Prisma.SavingsContributionUncheckedUpdateWithoutTransactionInput>
+}
+
+export type SavingsContributionUpdateWithoutTransactionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  savingsGoal?: Prisma.SavingsGoalUpdateOneRequiredWithoutContributionsNestedInput
+  account?: Prisma.FinanceAccountUpdateOneWithoutSavingsContributionsNestedInput
+}
+
+export type SavingsContributionUncheckedUpdateWithoutTransactionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  savingsGoalId?: Prisma.StringFieldUpdateOperationsInput | string
+  accountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type SavingsContributionCreateWithoutSavingsGoalInput = {
+  id?: string
+  amount: bigint | number
+  note?: string | null
+  contributedAt?: Date | string
+  createdAt?: Date | string
+  account?: Prisma.FinanceAccountCreateNestedOneWithoutSavingsContributionsInput
+  transaction?: Prisma.TransactionCreateNestedOneWithoutSavingsContributionInput
+}
+
 export type SavingsContributionUncheckedCreateWithoutSavingsGoalInput = {
   id?: string
+  accountId?: string | null
+  transactionId?: string | null
   amount: bigint | number
   note?: string | null
   contributedAt?: Date | string
@@ -467,20 +714,50 @@ export type SavingsContributionUpdateManyWithWhereWithoutSavingsGoalInput = {
   data: Prisma.XOR<Prisma.SavingsContributionUpdateManyMutationInput, Prisma.SavingsContributionUncheckedUpdateManyWithoutSavingsGoalInput>
 }
 
-export type SavingsContributionScalarWhereInput = {
-  AND?: Prisma.SavingsContributionScalarWhereInput | Prisma.SavingsContributionScalarWhereInput[]
-  OR?: Prisma.SavingsContributionScalarWhereInput[]
-  NOT?: Prisma.SavingsContributionScalarWhereInput | Prisma.SavingsContributionScalarWhereInput[]
-  id?: Prisma.UuidFilter<"SavingsContribution"> | string
-  savingsGoalId?: Prisma.UuidFilter<"SavingsContribution"> | string
-  amount?: Prisma.BigIntFilter<"SavingsContribution"> | bigint | number
-  note?: Prisma.StringNullableFilter<"SavingsContribution"> | string | null
-  contributedAt?: Prisma.DateTimeFilter<"SavingsContribution"> | Date | string
-  createdAt?: Prisma.DateTimeFilter<"SavingsContribution"> | Date | string
+export type SavingsContributionCreateManyAccountInput = {
+  id?: string
+  savingsGoalId: string
+  transactionId?: string | null
+  amount: bigint | number
+  note?: string | null
+  contributedAt?: Date | string
+  createdAt?: Date | string
+}
+
+export type SavingsContributionUpdateWithoutAccountInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  savingsGoal?: Prisma.SavingsGoalUpdateOneRequiredWithoutContributionsNestedInput
+  transaction?: Prisma.TransactionUpdateOneWithoutSavingsContributionNestedInput
+}
+
+export type SavingsContributionUncheckedUpdateWithoutAccountInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  savingsGoalId?: Prisma.StringFieldUpdateOperationsInput | string
+  transactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type SavingsContributionUncheckedUpdateManyWithoutAccountInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  savingsGoalId?: Prisma.StringFieldUpdateOperationsInput | string
+  transactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type SavingsContributionCreateManySavingsGoalInput = {
   id?: string
+  accountId?: string | null
+  transactionId?: string | null
   amount: bigint | number
   note?: string | null
   contributedAt?: Date | string
@@ -493,10 +770,14 @@ export type SavingsContributionUpdateWithoutSavingsGoalInput = {
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  account?: Prisma.FinanceAccountUpdateOneWithoutSavingsContributionsNestedInput
+  transaction?: Prisma.TransactionUpdateOneWithoutSavingsContributionNestedInput
 }
 
 export type SavingsContributionUncheckedUpdateWithoutSavingsGoalInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  accountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  transactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -505,6 +786,8 @@ export type SavingsContributionUncheckedUpdateWithoutSavingsGoalInput = {
 
 export type SavingsContributionUncheckedUpdateManyWithoutSavingsGoalInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  accountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  transactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -516,61 +799,85 @@ export type SavingsContributionUncheckedUpdateManyWithoutSavingsGoalInput = {
 export type SavingsContributionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   savingsGoalId?: boolean
+  accountId?: boolean
+  transactionId?: boolean
   amount?: boolean
   note?: boolean
   contributedAt?: boolean
   createdAt?: boolean
   savingsGoal?: boolean | Prisma.SavingsGoalDefaultArgs<ExtArgs>
+  account?: boolean | Prisma.SavingsContribution$accountArgs<ExtArgs>
+  transaction?: boolean | Prisma.SavingsContribution$transactionArgs<ExtArgs>
 }, ExtArgs["result"]["savingsContribution"]>
 
 export type SavingsContributionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   savingsGoalId?: boolean
+  accountId?: boolean
+  transactionId?: boolean
   amount?: boolean
   note?: boolean
   contributedAt?: boolean
   createdAt?: boolean
   savingsGoal?: boolean | Prisma.SavingsGoalDefaultArgs<ExtArgs>
+  account?: boolean | Prisma.SavingsContribution$accountArgs<ExtArgs>
+  transaction?: boolean | Prisma.SavingsContribution$transactionArgs<ExtArgs>
 }, ExtArgs["result"]["savingsContribution"]>
 
 export type SavingsContributionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   savingsGoalId?: boolean
+  accountId?: boolean
+  transactionId?: boolean
   amount?: boolean
   note?: boolean
   contributedAt?: boolean
   createdAt?: boolean
   savingsGoal?: boolean | Prisma.SavingsGoalDefaultArgs<ExtArgs>
+  account?: boolean | Prisma.SavingsContribution$accountArgs<ExtArgs>
+  transaction?: boolean | Prisma.SavingsContribution$transactionArgs<ExtArgs>
 }, ExtArgs["result"]["savingsContribution"]>
 
 export type SavingsContributionSelectScalar = {
   id?: boolean
   savingsGoalId?: boolean
+  accountId?: boolean
+  transactionId?: boolean
   amount?: boolean
   note?: boolean
   contributedAt?: boolean
   createdAt?: boolean
 }
 
-export type SavingsContributionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "savingsGoalId" | "amount" | "note" | "contributedAt" | "createdAt", ExtArgs["result"]["savingsContribution"]>
+export type SavingsContributionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "savingsGoalId" | "accountId" | "transactionId" | "amount" | "note" | "contributedAt" | "createdAt", ExtArgs["result"]["savingsContribution"]>
 export type SavingsContributionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   savingsGoal?: boolean | Prisma.SavingsGoalDefaultArgs<ExtArgs>
+  account?: boolean | Prisma.SavingsContribution$accountArgs<ExtArgs>
+  transaction?: boolean | Prisma.SavingsContribution$transactionArgs<ExtArgs>
 }
 export type SavingsContributionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   savingsGoal?: boolean | Prisma.SavingsGoalDefaultArgs<ExtArgs>
+  account?: boolean | Prisma.SavingsContribution$accountArgs<ExtArgs>
+  transaction?: boolean | Prisma.SavingsContribution$transactionArgs<ExtArgs>
 }
 export type SavingsContributionIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   savingsGoal?: boolean | Prisma.SavingsGoalDefaultArgs<ExtArgs>
+  account?: boolean | Prisma.SavingsContribution$accountArgs<ExtArgs>
+  transaction?: boolean | Prisma.SavingsContribution$transactionArgs<ExtArgs>
 }
 
 export type $SavingsContributionPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "SavingsContribution"
   objects: {
     savingsGoal: Prisma.$SavingsGoalPayload<ExtArgs>
+    account: Prisma.$FinanceAccountPayload<ExtArgs> | null
+    transaction: Prisma.$TransactionPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     savingsGoalId: string
+    accountId: string | null
+    transactionId: string | null
     amount: bigint
     note: string | null
     contributedAt: Date
@@ -970,6 +1277,8 @@ readonly fields: SavingsContributionFieldRefs;
 export interface Prisma__SavingsContributionClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   savingsGoal<T extends Prisma.SavingsGoalDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SavingsGoalDefaultArgs<ExtArgs>>): Prisma.Prisma__SavingsGoalClient<runtime.Types.Result.GetResult<Prisma.$SavingsGoalPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  account<T extends Prisma.SavingsContribution$accountArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SavingsContribution$accountArgs<ExtArgs>>): Prisma.Prisma__FinanceAccountClient<runtime.Types.Result.GetResult<Prisma.$FinanceAccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  transaction<T extends Prisma.SavingsContribution$transactionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SavingsContribution$transactionArgs<ExtArgs>>): Prisma.Prisma__TransactionClient<runtime.Types.Result.GetResult<Prisma.$TransactionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1001,6 +1310,8 @@ export interface Prisma__SavingsContributionClient<T, Null = never, ExtArgs exte
 export interface SavingsContributionFieldRefs {
   readonly id: Prisma.FieldRef<"SavingsContribution", 'String'>
   readonly savingsGoalId: Prisma.FieldRef<"SavingsContribution", 'String'>
+  readonly accountId: Prisma.FieldRef<"SavingsContribution", 'String'>
+  readonly transactionId: Prisma.FieldRef<"SavingsContribution", 'String'>
   readonly amount: Prisma.FieldRef<"SavingsContribution", 'BigInt'>
   readonly note: Prisma.FieldRef<"SavingsContribution", 'String'>
   readonly contributedAt: Prisma.FieldRef<"SavingsContribution", 'DateTime'>
@@ -1403,6 +1714,44 @@ export type SavingsContributionDeleteManyArgs<ExtArgs extends runtime.Types.Exte
    * Limit how many SavingsContributions to delete.
    */
   limit?: number
+}
+
+/**
+ * SavingsContribution.account
+ */
+export type SavingsContribution$accountArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FinanceAccount
+   */
+  select?: Prisma.FinanceAccountSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the FinanceAccount
+   */
+  omit?: Prisma.FinanceAccountOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FinanceAccountInclude<ExtArgs> | null
+  where?: Prisma.FinanceAccountWhereInput
+}
+
+/**
+ * SavingsContribution.transaction
+ */
+export type SavingsContribution$transactionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Transaction
+   */
+  select?: Prisma.TransactionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Transaction
+   */
+  omit?: Prisma.TransactionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TransactionInclude<ExtArgs> | null
+  where?: Prisma.TransactionWhereInput
 }
 
 /**

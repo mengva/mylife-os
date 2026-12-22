@@ -14,7 +14,8 @@ import { SecurityHeaders } from '@/server/config/config.secureHeader';
 import { getAllowedOrigins } from '@/server/config/config.origins';
 import { DeviceCryptoHelper } from '@/server/utils/util.deviceCrypto';
 import { consumeWsTicket, type WsIdentity } from '@/server/utils/util.wsTicket';
-import { WS_CLOSE, registerSocket, unregisterSocket } from '@/server/utils/util.wsRegistry';
+import { WS_CLOSE, isUserOnline, registerSocket, unregisterSocket } from '@/server/utils/util.wsRegistry';
+import { broadcastPresence, handleChatSocketMessage } from '@/server/modules/chat/conversations/conversations.realtime';
 import { prisma } from '@/server/config/config.db';
 import { redis } from '@/server/lib/redis';
 import { createDemoSuperAdmin } from '@/server/script/user';
@@ -314,7 +315,11 @@ app.get(
 
         return {
             onOpen(_evt, ws) {
+                const cameOnline = !isUserOnline(identity.userId);
                 registerSocket(ws, identity);
+                if (cameOnline) {
+                    broadcastPresence(identity.userId, true).catch((error) => console.error('[chat] presence', error));
+                }
                 console.log(`Client connected: ${identity.userId}`);
                 ws.send(JSON.stringify({ event: 'connected' }));
             },
@@ -339,7 +344,7 @@ app.get(
                     return;
                 }
 
-                let message: { type?: string } | null = null;
+                let message: { type?: string; data?: unknown } | null = null;
                 try {
                     message = JSON.parse(evt.data);
                 } catch {
@@ -350,10 +355,16 @@ app.get(
                 // Add your real events here. Client messages are untrusted input.
                 if (message?.type === 'ping') {
                     ws.send(JSON.stringify({ event: 'pong' }));
+                    return;
+                }
+
+                if (message && typeof message === 'object') {
+                    handleChatSocketMessage(identity, message).catch((error) => console.error('[chat] socket message', error));
                 }
             },
             onClose(_evt, ws) {
                 unregisterSocket(ws);
+                broadcastPresence(identity.userId, false).catch((error) => console.error('[chat] presence', error));
                 console.log(`Client disconnected: ${identity.userId}`);
             },
             onError(evt) {
