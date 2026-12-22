@@ -70,7 +70,35 @@ Migrations do **not** run on start. Run the `migrate` service on purpose.
 
 Change the host ports with `SERVER_PORT` / `WEB_PORT` (e.g. `WEB_PORT=8080`).
 
-## 4. Notes
+## 4. Run on your own PC (http://localhost)
+
+Add the local override file `docker-compose.local.yml`:
+
+```bash
+# Start (build when code changed)
+docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build
+
+# Stop and remove the containers
+docker compose -f docker-compose.yml -f docker-compose.local.yml down
+```
+
+Then open http://localhost:3000 (the API is at http://localhost:8001).
+
+What the override changes:
+
+- `web` shares the `server` container's network, so `localhost:8001` is the
+  API for both the browser and the web container. Both ports are published
+  on `server`.
+- `server` runs with `NODE_ENV=development`. In production it redirects
+  `x-forwarded-proto: http` requests to HTTPS, which does not exist on localhost.
+
+Keep the default ports (8001 / 3000) in local mode. The web bundle is built
+with `http://localhost:8001`, so a different API port also needs a rebuild
+with a matching `NEXT_PUBLIC_API_BASE_URL`.
+
+Stop `bun run start:server` / `next start` first: they use the same ports.
+
+## 5. Notes
 
 - Both containers run as non-root users (`bun` / `node`) and have a
   `HEALTHCHECK`. `web` starts only once `server` reports healthy (`/health`).
