@@ -1,0 +1,109 @@
+import { TRPCError } from "@trpc/server";
+import type { MyContext } from "@/server/server/trpc/trpc.context";
+import { AppError } from "@/server/utils/util.errors";
+import { tRPCErrorHelper } from "@/server/utils/util.handleTRPCError";
+import type { ErrorCode } from "@/server/utils/util.variable";
+import { getFinanceMessage, type FinanceMessageKey } from "@/server/locales/finance/locale.finance";
+import type { Locale } from "@/server/packages/locale/common";
+import { CATEGORY_COLOR_TOKENS, type CategoryColorToken } from "@/server/packages/schema/finance";
+
+// Helpers shared by every finance feature (services and controllers).
+
+/** What every finance service needs from the request: who is calling and in which language. */
+export interface FinanceActor {
+    userId: string;
+    locale: Locale;
+}
+
+export const toFinanceActor = (ctx: MyContext): FinanceActor => ({
+    userId: ctx.userInfo.userId,
+    locale: ctx.locale,
+});
+
+/** Throws a localized AppError (mapped to a TRPCError by `runFinance`). */
+export const financeError = (actor: FinanceActor, key: FinanceMessageKey, code: ErrorCode): never => {
+    throw new AppError(getFinanceMessage(actor.locale, key), code);
+};
+
+/**
+ * Runs a finance controller call. AppError keeps its code and message; any other
+ * error is logged and returned as a generic message, so database details never
+ * reach the client.
+ */
+export const runFinance = async <T>(actor: FinanceActor, handler: () => Promise<T>): Promise<T> => {
+    try {
+        return await handler();
+    } catch (error) {
+        if (error instanceof TRPCError || error instanceof AppError) {
+            return tRPCErrorHelper.tRPCError(error);
+        }
+        console.error("[finance]", error);
+        throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: getFinanceMessage(actor.locale, "serverError"),
+            cause: error,
+        });
+    }
+};
+
+/** Successful mutation response (same shape as HandlerSuccess.success). */
+export const financeSuccess = <T>(actor: FinanceActor, key: FinanceMessageKey, data: T) => ({
+    success: true as const,
+    message: getFinanceMessage(actor.locale, key),
+    data,
+});
+
+// ---------------------------------------------------------------------------
+// Amounts: stored as BigInt, sent over the API as whole numbers.
+// Shared schemas cap amounts at FINANCE_MAX_AMOUNT, so Number() stays exact.
+// ---------------------------------------------------------------------------
+
+export const toBigIntAmount = (value: number): bigint => BigInt(Math.trunc(value));
+
+export const toNumberAmount = (value: bigint | number | null | undefined): number =>
+    value == null ? 0 : Number(value);
+
+// ---------------------------------------------------------------------------
+// Dates: the API uses "YYYY-MM-DD" strings.
+// ---------------------------------------------------------------------------
+
+/** "YYYY-MM-DD" -> Date at 00:00 UTC (for @db.Date columns). */
+export const dateOnlyToDate = (value: string): Date => new Date(`${value}T00:00:00.000Z`);
+
+/**
+ * "YYYY-MM-DD" -> Date at 12:00 UTC (for DateTime columns). Noon keeps the same
+ * calendar day in every timezone from UTC-11 to UTC+11, including Laos (UTC+7).
+ */
+export const dateOnlyToTimestamp = (value: string): Date => new Date(`${value}T12:00:00.000Z`);
+
+/** Optional date input ("" / null / undefined mean "no date"). Returns undefined when the field was not sent. */
+export const optionalDateOnly = (value: string | null | undefined): Date | null | undefined => {
+    if (value === undefined) return undefined;
+    if (value === null || value === "") return null;
+    return dateOnlyToDate(value);
+};
+
+/** Date -> "YYYY-MM-DD" (UTC). */
+export const toDateOnly = (value: Date | null | undefined): string | null =>
+    value ? value.toISOString().slice(0, 10) : null;
+
+/** Empty or whitespace-only text becomes null. Undefined stays undefined (field not sent). */
+export const emptyToNull = (value: string | null | undefined): string | null | undefined => {
+    if (value === undefined) return undefined;
+    const trimmed = value?.trim() ?? "";
+    return trimmed === "" ? null : trimmed;
+};
+
+/** [start, end) of a calendar month in UTC. */
+export const monthRange = (year: number, month: number) => ({
+    start: new Date(Date.UTC(year, month - 1, 1)),
+    end: new Date(Date.UTC(year, month, 1)),
+});
+
+// ---------------------------------------------------------------------------
+// Category colors are theme token names. Older rows may hold any string;
+// only known tokens are sent to the client.
+// ---------------------------------------------------------------------------
+
+export const toCategoryColorToken = (value: string | null | undefined): CategoryColorToken | null =>
+    value && (CATEGORY_COLOR_TOKENS as readonly string[]).includes(value) ? (value as CategoryColorToken) : null;

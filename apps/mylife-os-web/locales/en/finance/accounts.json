@@ -1,0 +1,43 @@
+{
+  "title": "Accounts",
+  "subtitle": "Your cash, bank and e-wallet balances in one place.",
+  "newAccount": "New account",
+  "showArchived": "Show archived accounts",
+  "empty": "No accounts yet. Add your first account to start tracking money.",
+  "stats": {
+    "totalBalance": "Total balance",
+    "activeAccounts": "Active accounts",
+    "defaultAccount": "Default account"
+  },
+  "badge": {
+    "default": "Default",
+    "archived": "Archived"
+  },
+  "card": {
+    "balance": "Current balance",
+    "opening": "Opening balance",
+    "setDefault": "Make default"
+  },
+  "form": {
+    "newTitle": "New account",
+    "editTitle": "Edit account",
+    "name": "Account name",
+    "namePlaceholder": "e.g. BCEL savings",
+    "currency": "Currency",
+    "openingBalance": "Opening balance",
+    "openingBalanceHint": "The amount in this account before you started tracking.",
+    "isDefault": "Use as the default account"
+  },
+  "transfer": {
+    "button": "Transfer",
+    "title": "Transfer between accounts",
+    "from": "From account",
+    "to": "To account",
+    "submit": "Transfer",
+    "needTwoAccounts": "You need at least two active accounts to make a transfer.",
+    "history": "Recent transfers",
+    "empty": "No transfers yet."
+  },
+  "deleteAccountTitle": "Delete \"{{name}}\"?",
+  "deleteAccountDescription": "Only accounts without transactions, transfers or debt payments can be deleted. Archive it instead to keep its history."
+}

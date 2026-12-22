@@ -1,0 +1,123 @@
+"use client"
+
+import { useEffect } from "react"
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { ArrowRightLeft, X } from "lucide-react"
+import { useT } from "next-i18next/client"
+import { Button } from "@workspace/ui/components/button"
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@workspace/ui/components/dialog"
+import { Input } from "@workspace/ui/components/input"
+import { NativeSelect, NativeSelectOption } from "@workspace/ui/components/native-select"
+import { getFinanceAccountsValidation, type ZodValidationCreateTransfer } from "@/server/packages/schema/finance"
+import { FormField } from "@/components/finance/form-field"
+import { formatMoney, todayDateOnly } from "@/lib/finance/finance-format"
+import { useAppLocale } from "@/lib/i18n/use-app-locale"
+import { COMMON_NS, NS } from "../accounts.constants"
+import type { FinanceAccount } from "../accounts.types"
+
+interface Props {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  accounts: FinanceAccount[]
+  onSave: (values: ZodValidationCreateTransfer) => Promise<unknown>
+}
+
+export function TransferFormDialog({ open, onOpenChange, accounts, onSave }: Props) {
+  const { t } = useT(NS)
+  const { t: tc } = useT(COMMON_NS)
+  const locale = useAppLocale()
+  const active = accounts.filter((a) => a.isActive)
+
+  const form = useForm<ZodValidationCreateTransfer>({
+    resolver: zodResolver(getFinanceAccountsValidation(locale).zodValidationCreateTransfer),
+  })
+  const { register, handleSubmit, reset, formState } = form
+  const errors = formState.errors
+
+  useEffect(() => {
+    if (!open) return
+    reset({
+      fromAccountId: active[0]?.id ?? "",
+      toAccountId: active[1]?.id ?? "",
+      amount: undefined as unknown as number,
+      note: "",
+      transferredAt: todayDateOnly(),
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reset only when the dialog opens
+  }, [open])
+
+  const submit = handleSubmit(async (values) => {
+    try {
+      await onSave(values)
+      onOpenChange(false)
+    } catch {
+      // Error toast already shown.
+    }
+  })
+
+  const accountOptions = active.map((a) => (
+    <NativeSelectOption key={a.id} value={a.id}>
+      {a.name} · {formatMoney(a.balance, locale, a.currencyCode)}
+    </NativeSelectOption>
+  ))
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{t("transfer.title")}</DialogTitle>
+        </DialogHeader>
+
+        {active.length < 2 ? (
+          <p className="text-sm text-muted-foreground">{t("transfer.needTwoAccounts")}</p>
+        ) : (
+          <form onSubmit={submit} className="space-y-4" noValidate>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <FormField id="tr-from" label={t("transfer.from")} error={errors.fromAccountId?.message}>
+                <NativeSelect id="tr-from" className="w-full" {...register("fromAccountId")}>
+                  {accountOptions}
+                </NativeSelect>
+              </FormField>
+              <FormField id="tr-to" label={t("transfer.to")} error={errors.toAccountId?.message}>
+                <NativeSelect id="tr-to" className="w-full" {...register("toAccountId")}>
+                  {accountOptions}
+                </NativeSelect>
+              </FormField>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <FormField id="tr-amount" label={tc("fields.amount")} error={errors.amount?.message}>
+                <Input
+                  id="tr-amount"
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  step={1}
+                  aria-invalid={!!errors.amount}
+                  {...register("amount", { valueAsNumber: true })}
+                />
+              </FormField>
+              <FormField id="tr-date" label={tc("fields.date")} error={errors.transferredAt?.message}>
+                <Input id="tr-date" type="date" max={todayDateOnly()} {...register("transferredAt")} />
+              </FormField>
+            </div>
+            <FormField id="tr-note" label={tc("fields.note")} error={errors.note?.message}>
+              <Input id="tr-note" placeholder={tc("fields.notePlaceholder")} {...register("note")} />
+            </FormField>
+
+            <DialogFooter className="gap-2">
+              <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={formState.isSubmitting}>
+                <X className="size-4" />
+                {tc("actions.cancel")}
+              </Button>
+              <Button type="submit" disabled={formState.isSubmitting}>
+                <ArrowRightLeft className="size-4" />
+                {t("transfer.submit")}
+              </Button>
+            </DialogFooter>
+          </form>
+        )}
+      </DialogContent>
+    </Dialog>
+  )
+}

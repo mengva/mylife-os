@@ -1,0 +1,40 @@
+{
+  "title": "Savings",
+  "subtitle": "Save toward the things that matter and watch your progress grow.",
+  "newGoal": "New savings goal",
+  "showCompleted": "Show completed goals",
+  "empty": "No savings goals yet.",
+  "completed": "Completed",
+  "of": "of",
+  "remaining": "Remaining",
+  "daysLeft_one": "{{count}} day left",
+  "daysLeft_other": "{{count}} days left",
+  "daysOverdue_one": "{{count}} day overdue",
+  "daysOverdue_other": "{{count}} days overdue",
+  "deposit": "Add money",
+  "withdraw": "Withdraw",
+  "history": "History",
+  "historyTitle": "History · {{name}}",
+  "historyEmpty": "No contributions yet.",
+  "stats": {
+    "saved": "Total saved",
+    "overall": "{{percent}}% of all targets",
+    "target": "Total target",
+    "completed": "Goals completed"
+  },
+  "form": {
+    "newTitle": "New savings goal",
+    "editTitle": "Edit savings goal",
+    "title": "Goal name",
+    "titlePlaceholder": "e.g. New laptop",
+    "targetAmount": "Target amount",
+    "targetDate": "Target date (optional)"
+  },
+  "contribution": {
+    "depositTitle": "Add money to goal",
+    "withdrawTitle": "Withdraw from goal",
+    "saved": "Saved"
+  },
+  "deleteTitle": "Delete \"{{name}}\"?",
+  "deleteDescription": "The goal and its contribution history will be deleted."
+}

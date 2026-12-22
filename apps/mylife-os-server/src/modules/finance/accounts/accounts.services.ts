@@ -1,0 +1,198 @@
+import { prisma } from "@/server/config/config.db";
+import { DEFAULT_CURRENCY_CODE } from "@/server/packages/schema/finance";
+import type {
+    ZodValidationCreateAccount,
+    ZodValidationCreateTransfer,
+    ZodValidationDeleteAccount,
+    ZodValidationDeleteTransfer,
+    ZodValidationListAccounts,
+    ZodValidationListTransfers,
+    ZodValidationUpdateAccount,
+} from "@/server/packages/schema/finance";
+import {
+    dateOnlyToTimestamp,
+    emptyToNull,
+    financeError,
+    toBigIntAmount,
+    toDateOnly,
+    toNumberAmount,
+    type FinanceActor,
+} from "../finance.utils";
+import { FinanceAccountsRepository as Repo, type AccountRow, type TransferRow } from "./accounts.repository";
+import type { FinanceAccountDto, FinanceAccountsSummaryDto, TransferDto, TransferListDto } from "./accounts.type";
+
+const toAccountDto = (row: AccountRow, balance: number): FinanceAccountDto => ({
+    id: row.id,
+    name: row.name,
+    type: row.type,
+    currencyCode: row.currencyCode,
+    openingBalance: toNumberAmount(row.openingBalance),
+    balance,
+    note: row.note,
+    isDefault: row.isDefault,
+    isActive: row.isActive,
+    createdAt: row.createdAt.toISOString(),
+});
+
+const toTransferDto = (row: TransferRow): TransferDto => ({
+    id: row.id,
+    fromAccountId: row.fromAccountId,
+    fromAccountName: row.fromAccount.name,
+    toAccountId: row.toAccountId,
+    toAccountName: row.toAccount.name,
+    amount: toNumberAmount(row.amount),
+    note: row.note,
+    transferredAt: toDateOnly(row.transferredAt) ?? "",
+});
+
+export class FinanceAccountsServices {
+    /**
+     * Movement per account (income - expense + transfers in - transfers out),
+     * without the opening balance. Used by accounts and the finance overview.
+     */
+    static async computeMovements(userId: string): Promise<Map<string, number>> {
+        const [txSums, outSums, inSums] = await Promise.all([
+            Repo.sumTransactionsByAccount(userId),
+            Repo.sumTransfersOut(userId),
+            Repo.sumTransfersIn(userId),
+        ]);
+        const movement = new Map<string, number>();
+        const add = (id: string, value: number) => movement.set(id, (movement.get(id) ?? 0) + value);
+
+        for (const row of txSums) {
+            const amount = toNumberAmount(row._sum.amount);
+            add(row.accountId, row.type === "INCOME" ? amount : -amount);
+        }
+        for (const row of outSums) add(row.fromAccountId, -toNumberAmount(row._sum.amount));
+        for (const row of inSums) add(row.toAccountId, toNumberAmount(row._sum.amount));
+        return movement;
+    }
+
+    static async list(actor: FinanceActor, input: ZodValidationListAccounts): Promise<FinanceAccountsSummaryDto> {
+        const [rows, movement] = await Promise.all([
+            Repo.findMany(actor.userId, input.includeInactive ?? false),
+            this.computeMovements(actor.userId),
+        ]);
+        const accounts = rows.map((row) =>
+            toAccountDto(row, toNumberAmount(row.openingBalance) + (movement.get(row.id) ?? 0))
+        );
+        const totalBalance = accounts.filter((a) => a.isActive).reduce((sum, a) => sum + a.balance, 0);
+        return { accounts, totalBalance };
+    }
+
+    /** Loads an account of the caller or throws NOT_FOUND. */
+    static async requireAccount(actor: FinanceActor, accountId: string, options: { active?: boolean } = {}) {
+        const account = await Repo.findById(actor.userId, accountId);
+        if (!account) return financeError(actor, "accountNotFound", "NOT_FOUND");
+        if (options.active && !account.isActive) return financeError(actor, "accountInactive", "BAD_REQUEST");
+        return account;
+    }
+
+    static async create(actor: FinanceActor, input: ZodValidationCreateAccount): Promise<FinanceAccountDto> {
+        const row = await prisma.$transaction(async (tx) => {
+            // The first account always becomes the default one.
+            const isDefault = input.isDefault === true || (await Repo.countActive(actor.userId, tx)) === 0;
+            if (isDefault) await Repo.clearDefault(actor.userId, null, tx);
+            return Repo.create(
+                {
+                    userId: actor.userId,
+                    name: input.name,
+                    type: input.type,
+                    currencyCode: input.currencyCode || DEFAULT_CURRENCY_CODE,
+                    openingBalance: toBigIntAmount(input.openingBalance),
+                    note: emptyToNull(input.note) ?? null,
+                    isDefault,
+                },
+                tx
+            );
+        });
+        return toAccountDto(row, toNumberAmount(row.openingBalance));
+    }
+
+    static async update(actor: FinanceActor, input: ZodValidationUpdateAccount): Promise<FinanceAccountDto> {
+        const current = await this.requireAccount(actor, input.accountId);
+
+        const row = await prisma.$transaction(async (tx) => {
+            const willBeActive = input.isActive ?? current.isActive;
+            // An archived account cannot stay the default one.
+            let isDefault = input.isDefault ?? current.isDefault;
+            if (!willBeActive) isDefault = false;
+
+            if (isDefault && !current.isDefault) await Repo.clearDefault(actor.userId, current.id, tx);
+
+            const updated = await Repo.update(
+                current.id,
+                {
+                    name: input.name,
+                    type: input.type,
+                    currencyCode: input.currencyCode,
+                    openingBalance: input.openingBalance === undefined ? undefined : toBigIntAmount(input.openingBalance),
+                    note: emptyToNull(input.note),
+                    isActive: input.isActive,
+                    isDefault,
+                },
+                tx
+            );
+
+            // Losing the default flag: hand it to the oldest remaining active account.
+            if (current.isDefault && !isDefault) {
+                const next = await Repo.findOldestActive(actor.userId, current.id, tx);
+                if (next) await Repo.update(next.id, { isDefault: true }, tx);
+            }
+            return updated;
+        });
+
+        const movement = await this.computeMovements(actor.userId);
+        return toAccountDto(row, toNumberAmount(row.openingBalance) + (movement.get(row.id) ?? 0));
+    }
+
+    static async remove(actor: FinanceActor, input: ZodValidationDeleteAccount): Promise<{ id: string }> {
+        const current = await this.requireAccount(actor, input.accountId);
+        if ((await Repo.countReferences(current.id)) > 0) {
+            return financeError(actor, "accountInUse", "CONFLICT");
+        }
+        return prisma.$transaction(async (tx) => {
+            const deleted = await Repo.delete(current.id, tx);
+            if (current.isDefault) {
+                const next = await Repo.findOldestActive(actor.userId, current.id, tx);
+                if (next) await Repo.update(next.id, { isDefault: true }, tx);
+            }
+            return deleted;
+        });
+    }
+
+    // ----- transfers -----
+
+    static async listTransfers(actor: FinanceActor, input: ZodValidationListTransfers): Promise<TransferListDto> {
+        if (input.accountId) await this.requireAccount(actor, input.accountId);
+        const [rows, total] = await Repo.findTransfers(
+            actor.userId,
+            input.accountId,
+            (input.page - 1) * input.limit,
+            input.limit
+        );
+        return { items: rows.map(toTransferDto), total, page: input.page, limit: input.limit };
+    }
+
+    static async createTransfer(actor: FinanceActor, input: ZodValidationCreateTransfer): Promise<TransferDto> {
+        // Both accounts must belong to the caller and be active (ids from the client are never trusted).
+        await this.requireAccount(actor, input.fromAccountId, { active: true });
+        await this.requireAccount(actor, input.toAccountId, { active: true });
+
+        const row = await Repo.createTransfer({
+            userId: actor.userId,
+            fromAccountId: input.fromAccountId,
+            toAccountId: input.toAccountId,
+            amount: toBigIntAmount(input.amount),
+            note: emptyToNull(input.note) ?? null,
+            transferredAt: dateOnlyToTimestamp(input.transferredAt),
+        });
+        return toTransferDto(row);
+    }
+
+    static async removeTransfer(actor: FinanceActor, input: ZodValidationDeleteTransfer): Promise<{ id: string }> {
+        const transfer = await Repo.findTransferById(actor.userId, input.transferId);
+        if (!transfer) return financeError(actor, "transferNotFound", "NOT_FOUND");
+        return Repo.deleteTransfer(transfer.id);
+    }
+}

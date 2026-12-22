@@ -1,0 +1,73 @@
+{
+  "actions": {
+    "save": "ບັນທຶກ",
+    "cancel": "ຍົກເລີກ",
+    "edit": "ແກ້ໄຂ",
+    "delete": "ລຶບ",
+    "add": "ເພີ່ມ",
+    "archive": "ເກັບໄວ້",
+    "restore": "ນຳກັບມາໃຊ້",
+    "close": "ປິດ",
+    "confirm": "ຢືນຢັນ",
+    "retry": "ລອງໃໝ່",
+    "viewAll": "ເບິ່ງທັງໝົດ"
+  },
+  "fields": {
+    "amount": "ຈຳນວນເງິນ",
+    "note": "ໝາຍເຫດ",
+    "date": "ວັນທີ",
+    "description": "ລາຍລະອຽດ",
+    "account": "ບັນຊີ",
+    "category": "ໝວດໝູ່",
+    "type": "ປະເພດ",
+    "bucket": "ກຸ່ມງົບປະມານ",
+    "notePlaceholder": "ໝາຍເຫດ (ບໍ່ບັງຄັບ)"
+  },
+  "accountType": {
+    "CASH": "ເງິນສົດ",
+    "BANK": "ທະນາຄານ",
+    "E_WALLET": "ກະເປົາເງິນອອນລາຍ",
+    "SAVINGS": "ເງິນຝາກປະຢັດ",
+    "OTHER": "ອື່ນໆ"
+  },
+  "transactionType": {
+    "INCOME": "ລາຍຮັບ",
+    "EXPENSE": "ລາຍຈ່າຍ"
+  },
+  "bucket": {
+    "NEEDS": "ຈຳເປັນ",
+    "WANTS": "ຢາກໄດ້",
+    "SAVINGS": "ເງິນອອມ",
+    "UNASSIGNED": "ບໍ່ໄດ້ກຳນົດ",
+    "none": "ບໍ່ມີກຸ່ມ"
+  },
+  "color": {
+    "brand": "ສີຫຼັກ",
+    "needs": "ຈຳເປັນ",
+    "wants": "ຢາກໄດ້",
+    "savings": "ເງິນອອມ",
+    "income": "ລາຍຮັບ",
+    "expense": "ລາຍຈ່າຍ",
+    "accent-2": "ສີເສີມ",
+    "health": "ສີແດດ"
+  },
+  "debtDirection": {
+    "MONEY_I_OWE": "ຂ້ອຍຕິດໜີ້",
+    "MONEY_OWED_TO_ME": "ຄົນອື່ນຕິດໜີ້ຂ້ອຍ"
+  },
+  "debtStatus": {
+    "ACTIVE": "ຍັງຄ້າງ",
+    "PAID": "ຊຳລະແລ້ວ",
+    "CANCELLED": "ຍົກເລີກ"
+  },
+  "noCategory": "ບໍ່ມີໝວດໝູ່",
+  "loadError": "ບໍ່ສາມາດໂຫຼດຂໍ້ມູນໄດ້. ກະລຸນາລອງໃໝ່.",
+  "saveError": "ບໍ່ສາມາດບັນທຶກໄດ້. ກະລຸນາລອງໃໝ່.",
+  "deleteTitle": "ລຶບລາຍການນີ້ບໍ?",
+  "deleteDescription": "ບໍ່ສາມາດກູ້ຄືນໄດ້.",
+  "pagination": {
+    "previous": "ກ່ອນໜ້າ",
+    "next": "ຖັດໄປ",
+    "page": "ໜ້າ {{page}} ຈາກ {{pages}}"
+  }
+}

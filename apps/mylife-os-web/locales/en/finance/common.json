@@ -1,0 +1,73 @@
+{
+  "actions": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "delete": "Delete",
+    "add": "Add",
+    "archive": "Archive",
+    "restore": "Restore",
+    "close": "Close",
+    "confirm": "Confirm",
+    "retry": "Try again",
+    "viewAll": "View all"
+  },
+  "fields": {
+    "amount": "Amount",
+    "note": "Note",
+    "date": "Date",
+    "description": "Description",
+    "account": "Account",
+    "category": "Category",
+    "type": "Type",
+    "bucket": "Budget bucket",
+    "notePlaceholder": "Optional note"
+  },
+  "accountType": {
+    "CASH": "Cash",
+    "BANK": "Bank",
+    "E_WALLET": "E-wallet",
+    "SAVINGS": "Savings",
+    "OTHER": "Other"
+  },
+  "transactionType": {
+    "INCOME": "Income",
+    "EXPENSE": "Expense"
+  },
+  "bucket": {
+    "NEEDS": "Needs",
+    "WANTS": "Wants",
+    "SAVINGS": "Savings",
+    "UNASSIGNED": "Not assigned",
+    "none": "No bucket"
+  },
+  "color": {
+    "brand": "Brand",
+    "needs": "Needs",
+    "wants": "Wants",
+    "savings": "Savings",
+    "income": "Income",
+    "expense": "Expense",
+    "accent-2": "Accent",
+    "health": "Sun"
+  },
+  "debtDirection": {
+    "MONEY_I_OWE": "I owe",
+    "MONEY_OWED_TO_ME": "Owed to me"
+  },
+  "debtStatus": {
+    "ACTIVE": "Active",
+    "PAID": "Paid",
+    "CANCELLED": "Cancelled"
+  },
+  "noCategory": "No category",
+  "loadError": "Could not load data. Please try again.",
+  "saveError": "Could not save. Please try again.",
+  "deleteTitle": "Delete this item?",
+  "deleteDescription": "This cannot be undone.",
+  "pagination": {
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {{page}} of {{pages}}"
+  }
+}

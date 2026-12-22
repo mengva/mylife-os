@@ -1,0 +1,50 @@
+{
+  "title": "Debts",
+  "subtitle": "Keep track of money you owe and money owed to you.",
+  "newDebt": "New debt",
+  "empty": "No debts here.",
+  "of": "of",
+  "paid": "Paid",
+  "payments_one": "{{count}} payment",
+  "payments_other": "{{count}} payments",
+  "due": "Due",
+  "overdue": "Overdue since",
+  "recordPayment": "Record payment",
+  "recordReceived": "Record money received",
+  "history": "Payments",
+  "historyTitle": "Payments · {{name}}",
+  "historyEmpty": "No payments yet.",
+  "stats": {
+    "iOwe": "I owe (remaining)",
+    "owedToMe": "Owed to me (remaining)",
+    "overdue": "Overdue debts"
+  },
+  "filters": {
+    "all": "All",
+    "status": "Status",
+    "allStatuses": "All statuses"
+  },
+  "form": {
+    "newTitle": "New debt",
+    "editTitle": "Edit debt",
+    "direction": "Debt type",
+    "personName": "Person",
+    "title": "Title (optional)",
+    "titlePlaceholder": "e.g. Lunch, phone repair",
+    "dueDate": "Due date (optional)",
+    "status": "Status",
+    "statusHint": "Active and paid follow the payments automatically. Choose Cancelled to stop tracking."
+  },
+  "payment": {
+    "payTitle": "Record a payment",
+    "receiveTitle": "Record money received",
+    "remaining": "Remaining",
+    "fromAccount": "Pay from account",
+    "toAccount": "Receive into account",
+    "expenseHint": "An expense transaction is added to this account.",
+    "incomeHint": "An income transaction is added to this account.",
+    "noAccounts": "Create an active account first."
+  },
+  "deleteTitle": "Delete the debt with {{name}}?",
+  "deleteDescription": "The debt, its payments and the transactions those payments created will be deleted."
+}

@@ -1,0 +1,50 @@
+"use client"
+
+import { useT } from "next-i18next/client"
+import trpc from "@/lib/trpc/client"
+import { runWithToast } from "@/lib/finance/finance-toast"
+import type {
+  ZodValidationAddDebtPayment,
+  ZodValidationCreateDebt,
+  ZodValidationUpdateDebt,
+} from "@/server/packages/schema/finance"
+import { COMMON_NS } from "../debts.constants"
+import type { DebtDirectionFilter, DebtStatusFilter } from "../debts.types"
+
+export function useDebts(direction: DebtDirectionFilter, status: DebtStatusFilter) {
+  const { t } = useT(COMMON_NS)
+  const utils = trpc.useUtils()
+  // Payments create transactions, so balances and reports change too.
+  const onSuccess = () => utils.app.finance.invalidate()
+
+  const query = trpc.app.finance.debts.list.useQuery({
+    direction: direction === "ALL" ? undefined : direction,
+    status: status === "ALL" ? undefined : status,
+  })
+  const createMutation = trpc.app.finance.debts.create.useMutation({ onSuccess })
+  const updateMutation = trpc.app.finance.debts.update.useMutation({ onSuccess })
+  const deleteMutation = trpc.app.finance.debts.delete.useMutation({ onSuccess })
+  const addPaymentMutation = trpc.app.finance.debts.addPayment.useMutation({ onSuccess })
+  const deletePaymentMutation = trpc.app.finance.debts.deletePayment.useMutation({ onSuccess })
+
+  const fallback = t("saveError")
+
+  return {
+    debts: query.data?.items ?? [],
+    totals: query.data?.totals ?? { iOwe: 0, owedToMe: 0 },
+    isLoading: query.isLoading,
+    isError: query.isError,
+    refetch: query.refetch,
+    create: (input: ZodValidationCreateDebt) => runWithToast(createMutation.mutateAsync(input), fallback),
+    update: (input: ZodValidationUpdateDebt) => runWithToast(updateMutation.mutateAsync(input), fallback),
+    remove: (debtId: string) => runWithToast(deleteMutation.mutateAsync({ debtId }), fallback),
+    addPayment: (input: ZodValidationAddDebtPayment) => runWithToast(addPaymentMutation.mutateAsync(input), fallback),
+    removePayment: (debtPaymentId: string) => runWithToast(deletePaymentMutation.mutateAsync({ debtPaymentId }), fallback),
+  }
+}
+
+/** One debt with its payments (loaded only while the history dialog is open). */
+export function useDebtDetail(debtId: string | null) {
+  const query = trpc.app.finance.debts.get.useQuery({ debtId: debtId ?? "" }, { enabled: debtId !== null })
+  return { data: query.data, isLoading: query.isLoading }
+}

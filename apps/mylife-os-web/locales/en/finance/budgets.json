@@ -1,0 +1,44 @@
+{
+  "title": "Budgets",
+  "subtitle": "Plan each month and split your income into needs, wants and savings.",
+  "editBudget": "Edit budget",
+  "createBudget": "Create a budget for this month",
+  "noBudget": "There is no budget for this month yet.",
+  "month": {
+    "previous": "Previous month",
+    "next": "Next month",
+    "current": "This month"
+  },
+  "stats": {
+    "plannedIncome": "Planned income",
+    "actualIncome": "Income received",
+    "actualExpense": "Spent",
+    "leftToSpend": "Left this month",
+    "categoryPlanned": "Category budgets: {{amount}}"
+  },
+  "bucket": {
+    "of": "of",
+    "left": "Left",
+    "over": "Over budget by",
+    "unassignedHint": "Expenses without a budget bucket"
+  },
+  "form": {
+    "newTitle": "Create monthly budget",
+    "editTitle": "Edit monthly budget",
+    "plannedIncome": "Planned income",
+    "ratioTotal": "Total: {{total}}% (must be 100%)"
+  },
+  "categories": {
+    "title": "Category budgets",
+    "add": "Add category",
+    "empty": "No category budgets yet. Add one to track a spending limit.",
+    "deleteTitle": "Remove the budget for \"{{name}}\"?",
+    "deleteDescription": "The category and its transactions are not changed."
+  },
+  "categoryForm": {
+    "newTitle": "Add category budget",
+    "editTitle": "Budget for {{name}}",
+    "plannedAmount": "Planned amount",
+    "noCategories": "Every expense category already has a budget this month. Create a new expense category first."
+  }
+}

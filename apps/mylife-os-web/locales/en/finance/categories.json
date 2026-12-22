@@ -1,0 +1,22 @@
+{
+  "title": "Categories",
+  "subtitle": "Group your income and spending, and link expenses to a budget bucket.",
+  "newCategory": "New category",
+  "searchPlaceholder": "Search categories…",
+  "showArchived": "Show archived",
+  "archived": "Archived",
+  "empty": "No categories here yet.",
+  "transactionCount_one": "{{count}} transaction",
+  "transactionCount_other": "{{count}} transactions",
+  "form": {
+    "newTitle": "New category",
+    "editTitle": "Edit category",
+    "name": "Category name",
+    "namePlaceholder": "e.g. Food",
+    "icon": "Icon",
+    "color": "Color",
+    "bucketHint": "Only expense categories have a bucket."
+  },
+  "deleteTitle": "Delete \"{{name}}\"?",
+  "deleteDescription": "Transactions in this category are kept but will have no category. Its budgets are removed."
+}

@@ -1,0 +1,31 @@
+{
+  "title": "Finance overview",
+  "addTransaction": "Add transaction",
+  "hero": {
+    "totalBalance_one": "Total balance across {{count}} account",
+    "totalBalance_other": "Total balance across {{count}} accounts",
+    "income": "Income",
+    "expense": "Expenses",
+    "net": "Net",
+    "split": "Spending split by budget bucket"
+  },
+  "stats": {
+    "plannedIncome": "Planned income",
+    "noBudget": "No budget",
+    "savings": "Saved toward goals",
+    "savingsHint": "{{percent}}% of targets",
+    "iOwe": "I owe",
+    "owedToMe": "Owed to me"
+  },
+  "recent": "Recent transactions",
+  "noTransactions": "No transactions yet.",
+  "shortcuts": "Shortcuts",
+  "links": {
+    "transactions": "Transactions",
+    "accounts": "Accounts",
+    "categories": "Categories",
+    "budgets": "Budgets",
+    "savings": "Savings",
+    "debts": "Debts"
+  }
+}

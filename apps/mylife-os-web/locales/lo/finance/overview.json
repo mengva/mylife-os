@@ -1,0 +1,31 @@
+{
+  "title": "ພາບລວມການເງິນ",
+  "addTransaction": "ເພີ່ມລາຍການ",
+  "hero": {
+    "totalBalance_one": "ຍອດເງິນລວມຈາກ {{count}} ບັນຊີ",
+    "totalBalance_other": "ຍອດເງິນລວມຈາກ {{count}} ບັນຊີ",
+    "income": "ລາຍຮັບ",
+    "expense": "ລາຍຈ່າຍ",
+    "net": "ສຸດທິ",
+    "split": "ການໃຊ້ຈ່າຍແບ່ງຕາມກຸ່ມງົບປະມານ"
+  },
+  "stats": {
+    "plannedIncome": "ລາຍຮັບທີ່ວາງແຜນ",
+    "noBudget": "ບໍ່ມີງົບປະມານ",
+    "savings": "ອອມໄດ້ຕາມເປົ້າໝາຍ",
+    "savingsHint": "{{percent}}% ຂອງເປົ້າໝາຍ",
+    "iOwe": "ຂ້ອຍຕິດໜີ້",
+    "owedToMe": "ຄົນອື່ນຕິດໜີ້ຂ້ອຍ"
+  },
+  "recent": "ລາຍການຫຼ້າສຸດ",
+  "noTransactions": "ຍັງບໍ່ມີລາຍການ.",
+  "shortcuts": "ທາງລັດ",
+  "links": {
+    "transactions": "ລາຍການເງິນ",
+    "accounts": "ບັນຊີ",
+    "categories": "ໝວດໝູ່",
+    "budgets": "ງົບປະມານ",
+    "savings": "ເງິນອອມ",
+    "debts": "ໜີ້ສິນ"
+  }
+}

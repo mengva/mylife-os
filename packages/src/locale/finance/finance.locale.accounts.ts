@@ -1,0 +1,38 @@
+import type { Locale } from "../common/common.locale.type";
+import { createValidationLocale } from "../common/common.locale.constants";
+
+// Validation text for the finance accounts feature. Shared amount/date/note text lives in finance.locale.validate.ts.
+
+const en = {
+    invalidCurrencyCode: "Use a 3-letter currency code, for example LAK",
+    sameAccount: "Choose two different accounts",
+};
+
+export type ValidationMessageKey = keyof typeof en;
+
+const lo: Record<ValidationMessageKey, string> = {
+    invalidCurrencyCode: "ກະລຸນາໃຊ້ລະຫັດສະກຸນເງິນ 3 ຕົວອັກສອນ ເຊັ່ນ LAK",
+    sameAccount: "ກະລຸນາເລືອກສອງບັນຊີທີ່ແຕກຕ່າງກັນ",
+};
+
+const enLabels = {
+    accountName: "Account name",
+    currencyCode: "Currency",
+    openingBalance: "Opening balance",
+    transferAmount: "Transfer amount",
+};
+
+export type ValidationLabelKey = keyof typeof enLabels;
+
+const loLabels: Record<ValidationLabelKey, string> = {
+    accountName: "ຊື່ບັນຊີ",
+    currencyCode: "ສະກຸນເງິນ",
+    openingBalance: "ຍອດເງິນເລີ່ມຕົ້ນ",
+    transferAmount: "ຈຳນວນເງິນໂອນ",
+};
+
+export const { getValidationMessage, getValidationLabel } =
+    createValidationLocale<ValidationMessageKey, ValidationLabelKey>({
+        messages: { en, lo } satisfies Record<Locale, Record<ValidationMessageKey, string>>,
+        labels: { en: enLabels, lo: loLabels },
+    });

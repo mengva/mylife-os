@@ -1,0 +1,22 @@
+{
+  "title": "ໝວດໝູ່",
+  "subtitle": "ຈັດກຸ່ມລາຍຮັບ ແລະ ລາຍຈ່າຍ, ແລະ ເຊື່ອມລາຍຈ່າຍກັບກຸ່ມງົບປະມານ.",
+  "newCategory": "ເພີ່ມໝວດໝູ່",
+  "searchPlaceholder": "ຄົ້ນຫາໝວດໝູ່…",
+  "showArchived": "ສະແດງທີ່ເກັບໄວ້",
+  "archived": "ເກັບໄວ້",
+  "empty": "ຍັງບໍ່ມີໝວດໝູ່.",
+  "transactionCount_one": "{{count}} ລາຍການ",
+  "transactionCount_other": "{{count}} ລາຍການ",
+  "form": {
+    "newTitle": "ເພີ່ມໝວດໝູ່",
+    "editTitle": "ແກ້ໄຂໝວດໝູ່",
+    "name": "ຊື່ໝວດໝູ່",
+    "namePlaceholder": "ເຊັ່ນ: ອາຫານ",
+    "icon": "ໄອຄອນ",
+    "color": "ສີ",
+    "bucketHint": "ມີແຕ່ໝວດໝູ່ລາຍຈ່າຍທີ່ມີກຸ່ມງົບປະມານ."
+  },
+  "deleteTitle": "ລຶບ \"{{name}}\" ບໍ?",
+  "deleteDescription": "ລາຍການໃນໝວດໝູ່ນີ້ຍັງຢູ່ ແຕ່ຈະບໍ່ມີໝວດໝູ່. ງົບປະມານຂອງໝວດໝູ່ນີ້ຈະຖືກລຶບ."
+}

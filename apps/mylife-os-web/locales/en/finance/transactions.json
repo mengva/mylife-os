@@ -1,0 +1,35 @@
+{
+  "title": "Transactions",
+  "subtitle": "Every income and expense, filtered the way you need.",
+  "newTransaction": "New transaction",
+  "empty": "No transactions match these filters.",
+  "debtPayment": "Debt payment",
+  "debtPaymentLocked": "Created by a debt payment. Manage it from Debts.",
+  "unsettled": "not settled",
+  "stats": {
+    "income": "Income",
+    "expense": "Expense",
+    "net": "Net",
+    "count_one": "{{count}} transaction",
+    "count_other": "{{count}} transactions"
+  },
+  "filters": {
+    "search": "Search note, category or person…",
+    "allTypes": "All types",
+    "allAccounts": "All accounts",
+    "allCategories": "All categories",
+    "from": "From date",
+    "to": "To date",
+    "reset": "Reset filters"
+  },
+  "form": {
+    "newTitle": "New transaction",
+    "editTitle": "Edit transaction",
+    "noAccounts": "Create an account first",
+    "splitTitle": "Shared bill (optional)",
+    "sharedWith": "Shared with",
+    "sharedWithPlaceholder": "e.g. Noy, Kham",
+    "totalBill": "Total bill",
+    "isSettled": "Everyone has paid their share"
+  }
+}

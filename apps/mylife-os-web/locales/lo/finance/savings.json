@@ -1,0 +1,40 @@
+{
+  "title": "ເງິນອອມ",
+  "subtitle": "ອອມເງິນເພື່ອສິ່ງທີ່ສຳຄັນ ແລະ ເບິ່ງຄວາມຄືບໜ້າ.",
+  "newGoal": "ເພີ່ມເປົ້າໝາຍເງິນອອມ",
+  "showCompleted": "ສະແດງເປົ້າໝາຍທີ່ສຳເລັດແລ້ວ",
+  "empty": "ຍັງບໍ່ມີເປົ້າໝາຍເງິນອອມ.",
+  "completed": "ສຳເລັດ",
+  "of": "ຈາກ",
+  "remaining": "ຍັງເຫຼືອ",
+  "daysLeft_one": "ເຫຼືອ {{count}} ມື້",
+  "daysLeft_other": "ເຫຼືອ {{count}} ມື້",
+  "daysOverdue_one": "ກາຍກຳນົດ {{count}} ມື້",
+  "daysOverdue_other": "ກາຍກຳນົດ {{count}} ມື້",
+  "deposit": "ເພີ່ມເງິນ",
+  "withdraw": "ຖອນເງິນ",
+  "history": "ປະຫວັດ",
+  "historyTitle": "ປະຫວັດ · {{name}}",
+  "historyEmpty": "ຍັງບໍ່ມີລາຍການເງິນອອມ.",
+  "stats": {
+    "saved": "ອອມໄດ້ທັງໝົດ",
+    "overall": "{{percent}}% ຂອງເປົ້າໝາຍທັງໝົດ",
+    "target": "ເປົ້າໝາຍລວມ",
+    "completed": "ເປົ້າໝາຍທີ່ສຳເລັດ"
+  },
+  "form": {
+    "newTitle": "ເພີ່ມເປົ້າໝາຍເງິນອອມ",
+    "editTitle": "ແກ້ໄຂເປົ້າໝາຍເງິນອອມ",
+    "title": "ຊື່ເປົ້າໝາຍ",
+    "titlePlaceholder": "ເຊັ່ນ: ຄອມພິວເຕີໃໝ່",
+    "targetAmount": "ຈຳນວນເງິນເປົ້າໝາຍ",
+    "targetDate": "ວັນທີເປົ້າໝາຍ (ບໍ່ບັງຄັບ)"
+  },
+  "contribution": {
+    "depositTitle": "ເພີ່ມເງິນເຂົ້າເປົ້າໝາຍ",
+    "withdrawTitle": "ຖອນເງິນຈາກເປົ້າໝາຍ",
+    "saved": "ອອມແລ້ວ"
+  },
+  "deleteTitle": "ລຶບ \"{{name}}\" ບໍ?",
+  "deleteDescription": "ເປົ້າໝາຍ ແລະ ປະຫວັດເງິນອອມຈະຖືກລຶບ."
+}
