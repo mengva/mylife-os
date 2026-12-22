@@ -1,0 +1,35 @@
+# Build context for apps/mylife-os-server/Dockerfile and apps/mylife-os-web/Dockerfile.
+# Both images are built from the monorepo root (see docker-compose.yml).
+
+# Version control and editor/agent tooling
+.git
+.github
+.clinerules
+.vscode
+.idea
+
+# Dependencies and build output: always rebuilt inside the image
+**/node_modules
+**/.next
+**/dist
+**/.turbo
+**/coverage
+*.tsbuildinfo
+**/*.log
+
+# Env files hold secrets. They are passed at runtime with env_file and are
+# never baked into an image.
+**/.env
+**/.env.*
+# Exception: shared, non-secret validation settings (file limits, MIME types).
+# apps/mylife-os-web/next.config.js inlines them into the bundle at build time.
+!packages/.env
+
+# Docker files themselves
+**/Dockerfile*
+docker-compose*.yml
+.dockerignore
+
+# OS junk
+**/.DS_Store
+**/Thumbs.db

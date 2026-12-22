@@ -1,0 +1,70 @@
+# myLifeOS production stack.
+# See docs/DOCKER.md for setup and commands.
+#
+# PostgreSQL is NOT started here: the server uses the existing DATABASE_URL
+# from apps/mylife-os-server/.env. Redis is Upstash (HTTP), also external.
+
+name: mylife-os
+
+services:
+  server:
+    build:
+      context: .
+      dockerfile: apps/mylife-os-server/Dockerfile
+      target: runner
+    image: mylife-os-server:latest
+    restart: unless-stopped
+    init: true
+    # Later files override earlier ones: shared settings first, server secrets last.
+    env_file:
+      - packages/.env
+      - apps/mylife-os-server/.env
+    environment:
+      NODE_ENV: production
+      PORT: "8001"
+    ports:
+      - "${SERVER_PORT:-8001}:8001"
+    stop_grace_period: 30s
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/mylife-os-web/Dockerfile
+      target: runner
+      args:
+        # Inlined into the bundle at build time. Must be the API's PUBLIC URL:
+        # the browser opens WebSockets to it, and the web container's /trpc
+        # rewrite and server-side tRPC calls use it too.
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8001}
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-}
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+    image: mylife-os-web:latest
+    restart: unless-stopped
+    init: true
+    env_file:
+      - packages/.env
+      - apps/mylife-os-web/.env
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    depends_on:
+      server:
+        condition: service_healthy
+    stop_grace_period: 30s
+
+  # One-off: apply Prisma migrations to DATABASE_URL.
+  #   docker compose --profile tools run --rm migrate
+  migrate:
+    profiles: ["tools"]
+    build:
+      context: .
+      dockerfile: apps/mylife-os-server/Dockerfile
+      target: builder
+    image: mylife-os-server:builder
+    env_file:
+      - apps/mylife-os-server/.env
+    working_dir: /app/apps/mylife-os-server
+    command: ["bunx", "--bun", "prisma", "migrate", "deploy"]
+    restart: "no"

@@ -1,0 +1,80 @@
+# Docker (production)
+
+Two images, built from the monorepo root:
+
+| Service | Dockerfile | Port | Runs |
+|---|---|---|---|
+| `server` | `apps/mylife-os-server/Dockerfile` | 8001 | `bun dist/server.js` (Hono + tRPC + WebSocket) |
+| `web` | `apps/mylife-os-web/Dockerfile` | 3000 | `next start` |
+| `migrate` (on demand) | server `builder` stage | – | `prisma migrate deploy` |
+
+Not in Docker: PostgreSQL (the existing `DATABASE_URL`) and Redis (Upstash, over HTTP).
+
+## 1. Env files
+
+The images contain **no secrets**. Compose passes these files at runtime:
+
+| Service | `env_file` (later overrides earlier) |
+|---|---|
+| `server`, `migrate` | `packages/.env`, `apps/mylife-os-server/.env` |
+| `web` | `packages/.env`, `apps/mylife-os-web/.env` |
+
+Compose always sets `NODE_ENV=production` and `PORT` itself.
+
+Check `apps/mylife-os-server/.env` for production:
+
+- `DATABASE_URL`: your existing database. It must be reachable from inside a
+  container, so use the real host and not `localhost`.
+- `CORS_ORIGIN` and `API_ORIGIN`: the public web and API origins.
+- `TRUST_PROXY`: set it when a reverse proxy or load balancer sits in front.
+
+## 2. Build-time values for the web app
+
+`NEXT_PUBLIC_*` values are inlined by `next build`, so changing them needs a
+rebuild. Set them in a root `.env` file, which Compose reads automatically and
+which is git-ignored and never copied into an image:
+
+```env
+# <repo root>/.env
+NEXT_PUBLIC_API_BASE_URL=https://api.your-domain.com
+NEXT_PUBLIC_SITE_URL=https://your-domain.com
+```
+
+`NEXT_PUBLIC_API_BASE_URL` must be the API's **public** URL. The browser opens
+WebSockets to it, and the web container uses it for the `/trpc` rewrite and
+server-side tRPC calls. The default `http://localhost:8001` only works when the
+browser and the API are on the same machine. Inside the web container,
+`localhost` is the container itself, so server-side calls fail with that value.
+
+## 3. Commands
+
+```bash
+# Build and start (detached)
+docker compose up -d --build
+
+# Apply database migrations (run when migrations change)
+docker compose --profile tools run --rm migrate
+
+# Status, health and logs
+docker compose ps
+docker compose logs -f server web
+
+# Readiness (database + Redis)
+curl http://localhost:8001/ready
+
+# Stop
+docker compose down
+```
+
+Migrations do **not** run on start. Run the `migrate` service on purpose.
+
+Change the host ports with `SERVER_PORT` / `WEB_PORT` (e.g. `WEB_PORT=8080`).
+
+## 4. Notes
+
+- Both containers run as non-root users (`bun` / `node`) and have a
+  `HEALTHCHECK`. `web` starts only once `server` reports healthy (`/health`).
+- `server` handles SIGTERM with a graceful shutdown. `stop_grace_period` is 30s.
+- The web image uses `next start` with production `node_modules`. Adding
+  `output: "standalone"` to `next.config.js` would shrink it, but that change
+  has not been approved, so it isn't made.
