@@ -14,10 +14,12 @@ import {
   DEFAULT_PALETTE,
   getPaletteCssVariables,
   isPaletteId,
+  PALETTES,
   type PaletteId,
 } from "@/theme/palettes"
-import { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import { TRPCProvider } from "@/lib/trpc"
+import { createRootMetadata } from "@/lib/seo/metadata"
 
 const notoSansLao = Noto_Sans_Lao({
   subsets: ["lao", "latin"],
@@ -36,10 +38,26 @@ const phetsarath = localFont({
   variable: "--font-phetsarath",
 })
 
-export const metadata: Metadata = {
-  title: "mylifeOS",
-  description:
-    "mylifeOS is a personal life management system that helps you organize your daily activities, finances, and personal growth.",
+// Title template, description, Open Graph, Twitter and robots defaults (en + lo text
+// from locales/<locale>/seo.json). Pages override title/description/canonical.
+export function generateMetadata(): Promise<Metadata> {
+  return createRootMetadata()
+}
+
+const defaultPalette = PALETTES[DEFAULT_PALETTE]
+
+// Initial browser UI color before JS runs; ThemeSwitch updates it at runtime.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  colorScheme: "light dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: defaultPalette.light.bg },
+    {
+      media: "(prefers-color-scheme: dark)",
+      color: defaultPalette.dark.bg ?? defaultPalette.light.deep,
+    },
+  ],
 }
 
 export default async function RootLayout({

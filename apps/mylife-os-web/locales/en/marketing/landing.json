@@ -1,0 +1,86 @@
+{
+  "nav": {
+    "label": "Main",
+    "features": "Features",
+    "faq": "FAQ",
+    "signIn": "Sign in"
+  },
+  "hero": {
+    "eyebrow": "Personal life operating system",
+    "title": "Money, daily life and personal growth in one place",
+    "subtitle": "myLife OS brings your finances, daily activities, journal, goals, habits and music together in one private workspace, in English and Lao.",
+    "primaryCta": "Get started",
+    "secondaryCta": "See what's inside"
+  },
+  "features": {
+    "title": "Everything you need to run your life",
+    "subtitle": "Four modules that work together, so you do not need a separate app for each part of your life.",
+    "finance": {
+      "title": "Finance",
+      "description": "See where your money goes and plan where it should go.",
+      "items": ["Accounts and transactions", "Income and expense categories", "Monthly budgets", "Savings goals", "Debt tracking"]
+    },
+    "dailyLife": {
+      "title": "Daily life",
+      "description": "Plan your days and remember what mattered.",
+      "items": ["Daily activities and schedule", "Personal journal", "Mood tracking"]
+    },
+    "personalGrowth": {
+      "title": "Personal growth",
+      "description": "Turn intentions into progress you can measure.",
+      "items": ["Goals with milestones", "Habit tracking", "Learning progress"]
+    },
+    "music": {
+      "title": "Music",
+      "description": "Keep your own songs and recordings organized.",
+      "items": ["Music library", "Playlists", "Audio upload", "Song versions"]
+    },
+    "reports": {
+      "title": "Reports",
+      "description": "Summaries across modules show how your month is going."
+    }
+  },
+  "highlights": {
+    "title": "Built for you",
+    "bilingual": {
+      "title": "English and Lao",
+      "description": "Switch the whole app between English and Lao at any time."
+    },
+    "secure": {
+      "title": "Private by design",
+      "description": "Your workspace is only visible to you. Sign-in uses one-time codes and trusted-device checks."
+    },
+    "personal": {
+      "title": "Make it yours",
+      "description": "Choose a color palette and light or dark mode."
+    }
+  },
+  "faq": {
+    "title": "Frequently asked questions",
+    "items": [
+      {
+        "question": "What is myLife OS?",
+        "answer": "myLife OS is a web app for managing your personal life: finances, daily activities, journal, goals, habits, learning and music, in one workspace."
+      },
+      {
+        "question": "Which languages does myLife OS support?",
+        "answer": "English and Lao. You can switch languages at any time from the language menu."
+      },
+      {
+        "question": "Who can see my data?",
+        "answer": "Only you. Every page of your workspace needs you to sign in, and sign-in is protected with one-time codes and trusted-device checks."
+      },
+      {
+        "question": "Do I need to install anything?",
+        "answer": "No. myLife OS runs in your web browser on desktop and mobile."
+      }
+    ]
+  },
+  "cta": {
+    "title": "Start organizing your life today",
+    "button": "Sign in to myLife OS"
+  },
+  "footer": {
+    "rights": "All rights reserved."
+  }
+}

@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 "use client"
 
 import {
@@ -5,7 +6,6 @@ import {
     ChevronRight,
     ChevronsLeft,
     ChevronsRight,
-    LayoutDashboard,
 } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"

@@ -1,7 +1,7 @@
 /* eslint-disable no-unused-vars */
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { AUTH_TOKEN_NAME } from "./config/constants";
+import { AUTH_TOKEN_NAME, PROTECTED_ROUTE_PREFIXES } from "./config/constants";
 
 const LOCALES = ["en", "lo"] as const;
 const DEFAULT_LOCALE = "en";
@@ -46,7 +46,11 @@ const isBypassedPath = (pathname: string): boolean => {
     pathname.startsWith("/_next") ||
     pathname === "/favicon.ico" ||
     pathname === "/sitemap.xml" ||
-    pathname === "/robots.txt"
+    pathname === "/robots.txt" ||
+    // Generated SEO images (app/icon.tsx, app/opengraph-image.tsx, ...) have no extension.
+    pathname === "/icon" ||
+    pathname === "/apple-icon" ||
+    pathname === "/opengraph-image"
   ) {
     return true;
   }
@@ -75,26 +79,17 @@ export async function proxy(request: NextRequest) {
   }
 
   const token = request.cookies.get(AUTH_TOKEN_NAME)?.value;
-  const PROTECTED_PREFIXES = [
-    "/dashboard",
-    "/daily-life",
-    "/finance",
-    "/personal-growth",
-    "/reports",
-    "/settings",
-    "/user",
-  ];
-  const isProtectedRoute = PROTECTED_PREFIXES.some(
+  const isProtectedRoute = PROTECTED_ROUTE_PREFIXES.some(
     (prefix) =>
       pathWithoutLocale === prefix ||
       pathWithoutLocale.startsWith(`${prefix}/`)
   );
   const isRootRoute = pathWithoutLocale === "/";
 
-  // 1. Root route ("/") -> /dashboard ຖ້າ login ແລ້ວ, ຫຼື /login ຖ້າຍັງບໍ່ໄດ້ login
-  if (isRootRoute) {
-    const destination = token ? "/dashboard" : "/login";
-    const response = NextResponse.redirect(new URL(destination, request.url));
+  // 1. Root route ("/"): signed-in users go to /dashboard. Guests (and search / AI
+  //    crawlers) get the public landing page, so the site has content to index.
+  if (isRootRoute && token) {
+    const response = NextResponse.redirect(new URL("/dashboard", request.url));
     response.cookies.set(LOCALE_COOKIE, activeLocale, { path: "/" });
     return response;
   }

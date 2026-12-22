@@ -1,3 +1,5 @@
+/* eslint-disable react-hooks/immutability */
+/* eslint-disable no-unused-vars */
 "use client"
 
 import {

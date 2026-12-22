@@ -1,0 +1,46 @@
+import enSeo from "@/locales/en/seo.json"
+import loSeo from "@/locales/lo/seo.json"
+import enLanding from "@/locales/en/marketing/landing.json"
+import { PUBLIC_PAGES, absoluteUrl } from "@/lib/seo/site"
+
+// Static: built once from the translation files, so it never drifts from the site text.
+export const dynamic = "force-static"
+
+/** /llms.txt (https://llmstxt.org): a plain-markdown summary of the site for AI agents. */
+export function GET() {
+  const f = enLanding.features
+  const modules = [f.finance, f.dailyLife, f.personalGrowth, f.music]
+    .map((m) => `- **${m.title}**: ${m.description} (${m.items.join(", ")})`)
+    .concat(`- **${f.reports.title}**: ${f.reports.description}`)
+
+  const pages = PUBLIC_PAGES.map(
+    ({ path, page }) =>
+      `- [${enSeo.pages[page].title}](${absoluteUrl(path)}): ${enSeo.pages[page].description}`
+  )
+
+  const faq = enLanding.faq.items.map((item) => `### ${item.question}\n\n${item.answer}`)
+
+  const body = [
+    `# ${enSeo.siteName}`,
+    `> ${enSeo.description}`,
+    `Lao (ພາສາລາວ): ${loSeo.description}`,
+    `## Modules`,
+    modules.join("\n"),
+    `## Public pages`,
+    pages.join("\n"),
+    `## Notes for agents`,
+    [
+      "- The workspace (dashboard, finance, daily life, personal growth, music, reports, settings) is private: every page requires sign-in and is blocked in robots.txt.",
+      "- The interface is available in English and Lao; the language is chosen with a cookie, so every page has a single URL.",
+    ].join("\n"),
+    `## FAQ`,
+    faq.join("\n\n"),
+  ].join("\n\n")
+
+  return new Response(`${body}\n`, {
+    headers: {
+      "Content-Type": "text/markdown; charset=utf-8",
+      "Cache-Control": "public, max-age=3600",
+    },
+  })
+}

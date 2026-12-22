@@ -25,6 +25,8 @@ import enMusicPlaylists from "@/locales/en/music/playlists.json"
 import enMusicVersions from "@/locales/en/music/versions.json"
 import enMusicUpload from "@/locales/en/music/upload.json"
 import enReportsOverview from "@/locales/en/reports/overview.json"
+import enSeo from "@/locales/en/seo.json"
+import enMarketingLanding from "@/locales/en/marketing/landing.json"
 import loTranslation from "@/locales/lo/translation.json"
 import loSidebar from "@/locales/lo/layout/sidebar.json"
 import loTopbar from "@/locales/lo/layout/topbar.json"
@@ -51,6 +53,8 @@ import loMusicPlaylists from "@/locales/lo/music/playlists.json"
 import loMusicVersions from "@/locales/lo/music/versions.json"
 import loMusicUpload from "@/locales/lo/music/upload.json"
 import loReportsOverview from "@/locales/lo/reports/overview.json"
+import loSeo from "@/locales/lo/seo.json"
+import loMarketingLanding from "@/locales/lo/marketing/landing.json"
 
 export const i18nResources = {
   en: {
@@ -80,6 +84,8 @@ export const i18nResources = {
     "music/versions": enMusicVersions,
     "music/upload": enMusicUpload,
     "reports/overview": enReportsOverview,
+    seo: enSeo,
+    "marketing/landing": enMarketingLanding,
   },
   lo: {
     translation: loTranslation,
@@ -108,5 +114,7 @@ export const i18nResources = {
     "music/versions": loMusicVersions,
     "music/upload": loMusicUpload,
     "reports/overview": loReportsOverview,
+    seo: loSeo,
+    "marketing/landing": loMarketingLanding,
   },
 }

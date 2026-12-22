@@ -1,0 +1,54 @@
+{
+  "siteName": "myLife OS",
+  "tagline": "Your personal life operating system",
+  "imageSubtitle": "Finance · Daily life · Goals & habits · Music — in English and Lao",
+  "description": "myLife OS is a personal life management app in English and Lao. Track your finances, budgets and savings, plan daily activities, keep a journal, and build goals, habits and learning in one place.",
+  "keywords": [
+    "myLife OS",
+    "personal life management",
+    "personal finance tracker",
+    "budget planner",
+    "expense tracker",
+    "savings goals",
+    "debt tracker",
+    "daily planner",
+    "journal app",
+    "habit tracker",
+    "goal setting",
+    "Lao language app"
+  ],
+  "pages": {
+    "home": {
+      "title": "myLife OS – Personal finance, journal, goals and habits in one app",
+      "description": "Manage money, daily life and personal growth in one place. myLife OS tracks budgets, savings and debts, plans activities, keeps your journal and builds habits, in English and Lao."
+    },
+    "login": {
+      "title": "Sign in",
+      "description": "Sign in to myLife OS to manage your finances, daily activities, journal, goals and habits."
+    },
+    "register": {
+      "title": "Create an account",
+      "description": "Create a myLife OS account to organize your money, daily life and personal growth."
+    },
+    "loginOtp": {
+      "title": "Verify sign-in code",
+      "description": "Enter the verification code to finish signing in to myLife OS."
+    },
+    "loginEmailCode": {
+      "title": "Sign in with an email code",
+      "description": "Get a one-time code by email to sign in to myLife OS without a password."
+    },
+    "resetPassword": {
+      "title": "Reset password",
+      "description": "Reset the password of your myLife OS account."
+    },
+    "verifyOtp": {
+      "title": "Verify code",
+      "description": "Enter the verification code sent to you by myLife OS."
+    },
+    "app": {
+      "title": "My workspace",
+      "description": "Your private myLife OS workspace."
+    }
+  }
+}
