@@ -1,0 +1,52 @@
+{
+  "title": "Activity history",
+  "subtitle": "Review changes made to your account and records.",
+  "filters": {
+    "label": "Activity filters",
+    "search": "Search activity",
+    "action": "Filter by action",
+    "allActions": "All actions",
+    "entity": "Filter by type",
+    "allEntities": "All types",
+    "from": "From date",
+    "to": "To date",
+    "clear": "Clear filters"
+  },
+  "action": {
+    "CREATE": "Create",
+    "UPDATE": "Update",
+    "DELETE": "Delete"
+  },
+  "table": {
+    "action": "Action",
+    "entity": "Type",
+    "record": "Record",
+    "description": "Description",
+    "date": "Date and time",
+    "changed": "{{count}} field changed",
+    "changed_other": "{{count}} fields changed"
+  },
+  "empty": "No activity matches these filters.",
+  "emptyAll": "No activity yet. Changes you make to your profile and preferences will appear here.",
+  "events": "{{count}} event",
+  "events_other": "{{count}} events",
+  "page": "Page {{page}} of {{pages}}",
+  "previous": "Previous page",
+  "next": "Next page",
+  "details": {
+    "fallbackDescription": "Record activity",
+    "changedFields": "Changed fields",
+    "field": "Field",
+    "before": "Before",
+    "after": "After",
+    "previousData": "Previous data",
+    "updatedData": "Updated data",
+    "device": "Device",
+    "ipAddress": "IP address",
+    "noValue": "—"
+  },
+  "error": {
+    "load": "Could not load activity history.",
+    "range": "The start date must be on or before the end date."
+  }
+}

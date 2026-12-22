@@ -13,6 +13,12 @@ const en = {
     activityDescriptionTooLong: "{label} is too long",
     invalidDateFormat: "Enter a valid date in YYYY-MM-DD format",
     dateInFuture: "Date cannot be in the future",
+    invalidDateTime: "Enter a valid date and time",
+    invalidTime: "Enter a valid time in HH:mm format",
+    endBeforeStart: "{label} must be after the start time",
+    invalidColor: "{label} must be a colour like #22c55e",
+    rangeInvalid: "The end of the date range must be after its start",
+    rangeTooLong: "The date range can be at most {max} days",
 };
 
 export type ValidationMessageKey = keyof typeof en;
@@ -27,6 +33,12 @@ const lo: Record<ValidationMessageKey, string> = {
     activityDescriptionTooLong: "{label} ຍາວເກີນໄປ",
     invalidDateFormat: "ກະລຸນາໃສ່ວັນທີໃຫ້ຖືກຕ້ອງ ຮູບແບບ YYYY-MM-DD",
     dateInFuture: "ວັນທີຕ້ອງບໍ່ແມ່ນວັນທີໃນອະນາຄົດ",
+    invalidDateTime: "ກະລຸນາໃສ່ວັນທີ ແລະ ເວລາໃຫ້ຖືກຕ້ອງ",
+    invalidTime: "ກະລຸນາໃສ່ເວລາໃຫ້ຖືກຕ້ອງ ຮູບແບບ HH:mm",
+    endBeforeStart: "{label} ຕ້ອງຢູ່ຫຼັງເວລາເລີ່ມ",
+    invalidColor: "{label} ຕ້ອງເປັນລະຫັດສີ ເຊັ່ນ #22c55e",
+    rangeInvalid: "ວັນທີສິ້ນສຸດຂອງຊ່ວງເວລາຕ້ອງຢູ່ຫຼັງວັນທີເລີ່ມ",
+    rangeTooLong: "ຊ່ວງເວລາຍາວໄດ້ສູງສຸດ {max} ມື້",
 };
 
 const enLabels = {
@@ -36,6 +48,16 @@ const enLabels = {
     activityDescription: "Activity description",
     activityCategory: "Activity category",
     tag: "Tag",
+    activityTitle: "Title",
+    location: "Location",
+    startAt: "Start",
+    endAt: "End",
+    startTime: "Start time",
+    endTime: "End time",
+    categoryName: "Category name",
+    categoryColor: "Category colour",
+    from: "From",
+    to: "To",
 };
 
 export type ValidationLabelKey = keyof typeof enLabels;
@@ -47,6 +69,16 @@ const loLabels: Record<ValidationLabelKey, string> = {
     activityDescription: "ລາຍລະອຽດກິດຈະກຳ",
     activityCategory: "ໝວດໝູ່ກິດຈະກຳ",
     tag: "ແທັກ",
+    activityTitle: "ຫົວຂໍ້",
+    location: "ສະຖານທີ່",
+    startAt: "ເວລາເລີ່ມ",
+    endAt: "ເວລາສິ້ນສຸດ",
+    startTime: "ເວລາເລີ່ມ",
+    endTime: "ເວລາສິ້ນສຸດ",
+    categoryName: "ຊື່ໝວດໝູ່",
+    categoryColor: "ສີໝວດໝູ່",
+    from: "ຈາກ",
+    to: "ຫາ",
 };
 
 export const { getValidationMessage, getValidationLabel } =

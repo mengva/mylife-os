@@ -1,0 +1,51 @@
+{
+  "title": "Preferences",
+  "subtitle": "Choose how MyLife OS looks and how it shows dates and money.",
+  "appearance": {
+    "title": "Appearance",
+    "hint": "Theme is saved to your account. The colour palette is saved on this device.",
+    "theme": "Theme",
+    "palette": "Colour palette",
+    "paletteGroup": "Colour palettes"
+  },
+  "theme": {
+    "LIGHT": "Light",
+    "DARK": "Dark",
+    "SYSTEM": "System"
+  },
+  "region": {
+    "title": "Language and region",
+    "hint": "Used for text, dates, currency and calendars.",
+    "language": "Language",
+    "currency": "Default currency",
+    "timezone": "Time zone",
+    "dateFormat": "Date format",
+    "weekStartsOn": "First day of the week"
+  },
+  "language": {
+    "lo": "ລາວ (Lao)",
+    "en": "English"
+  },
+  "currency": {
+    "LAK": "LAK · Lao kip",
+    "THB": "THB · Thai baht",
+    "USD": "USD · US dollar",
+    "CNY": "CNY · Chinese yuan",
+    "VND": "VND · Vietnamese dong",
+    "EUR": "EUR · Euro"
+  },
+  "weekday": {
+    "0": "Sunday",
+    "1": "Monday",
+    "6": "Saturday"
+  },
+  "dateExample": "Example: {{example}}",
+  "lastSaved": "Last saved {{date}}",
+  "notSavedYet": "Using default preferences",
+  "save": "Save preferences",
+  "reset": "Discard changes",
+  "error": {
+    "load": "Could not load your preferences.",
+    "save": "Could not save your preferences."
+  }
+}

@@ -8,7 +8,13 @@ import {
 import type { Locale } from "../../../locale/common/common.locale.type";
 import { DEFAULT_MOOD, MOOD_TYPES } from "../../../emoji/mood.constants";
 import { buildPastOrTodayDateSchema, zodSanitizeInput } from "../../common/common.variables";
-import { JOURNAL_ENTRY_MAX_LENGTH, JOURNAL_TAG_MAX_LENGTH } from "./journal.constants";
+import {
+    JOURNAL_CONTENT_MAX_LENGTH,
+    JOURNAL_ENTRY_MAX_LENGTH,
+    JOURNAL_SECTION_MAX_LENGTH,
+    JOURNAL_TAG_MAX_LENGTH,
+    JOURNAL_TITLE_MAX_LENGTH,
+} from "./journal.constants";
 
 // ==========================================
 // Build journal field schemas for a locale
@@ -48,11 +54,45 @@ const buildJournalValidation = (locale: Locale) => {
         inFuture: msg("dateInFuture"),
     });
 
+    // ---- Fields that match Prisma `DailyJournal` / `DailyMood` ----
+
+    /** Optional trimmed text, no HTML or links. "", null or undefined mean "no value". */
+    const optionalText = (label: string, max: number) =>
+        zodSanitizeInput(label, locale)(z.string().trim().max(max, msg("tooLong", { label }))).nullish();
+
+    const zodValidationJournalTitle = optionalText(lbl("journalTitle"), JOURNAL_TITLE_MAX_LENGTH);
+
+    const zodValidationJournalContent = zodSanitizeInput(lbl("journalContent"), locale)(
+        z.string({ required_error: msg("required", { label: lbl("journalContent") }) })
+            .trim()
+            .min(1, msg("required", { label: lbl("journalContent") }))
+            .max(JOURNAL_CONTENT_MAX_LENGTH, msg("journalEntryTooLong", { label: lbl("journalContent") }))
+    );
+
+    const zodValidationJournalHighlights = optionalText(lbl("highlights"), JOURNAL_SECTION_MAX_LENGTH);
+    const zodValidationJournalGratitude = optionalText(lbl("gratitude"), JOURNAL_SECTION_MAX_LENGTH);
+    const zodValidationJournalLessons = optionalText(lbl("lessons"), JOURNAL_SECTION_MAX_LENGTH);
+
+    /** The day's mood (Prisma `DailyMood`); null means "no mood for this day". */
+    const zodValidationJournalOptionalMood = z
+        .enum(MOOD_TYPES, {
+            errorMap: () => ({
+                message: msg("journalMoodInvalid", { label: lbl("mood") }),
+            }),
+        })
+        .nullable();
+
     return {
         zodValidationJournalEntry,
         zodValidationJournalMood,
         zodValidationJournalDate,
         zodValidationJournalTag,
+        zodValidationJournalTitle,
+        zodValidationJournalContent,
+        zodValidationJournalHighlights,
+        zodValidationJournalGratitude,
+        zodValidationJournalLessons,
+        zodValidationJournalOptionalMood,
     };
 };
 
@@ -80,3 +120,6 @@ export const zodValidationJournalEntry = defaultSchemas.zodValidationJournalEntr
 export const zodValidationJournalMood = defaultSchemas.zodValidationJournalMood;
 export const zodValidationJournalDate = defaultSchemas.zodValidationJournalDate;
 export const zodValidationJournalTag = defaultSchemas.zodValidationJournalTag;
+export const zodValidationJournalTitle = defaultSchemas.zodValidationJournalTitle;
+export const zodValidationJournalContent = defaultSchemas.zodValidationJournalContent;
+export const zodValidationJournalOptionalMood = defaultSchemas.zodValidationJournalOptionalMood;

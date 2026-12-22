@@ -1,32 +1,14 @@
-export interface ActivityCategory {
-  id: string
-  name: string
-  icon: string | null
-  color: string | null
-  sortOrder: number
-  isActive: boolean
-}
+import type { inferRouterOutputs } from "@trpc/server"
+import type { AppRouter } from "@/server/server/trpc/trpc.router"
+import type { ZodValidationCreateActivityInput } from "@/server/packages/schema/daily-life"
 
-export interface Activity {
-  id: string
-  categoryId: string | null
-  title: string
-  description: string | null
-  location: string | null
-  startAt: string
-  endAt: string | null
-  isAllDay: boolean
-  isCompleted: boolean
-}
+// Types inferred from the tRPC router outputs (single source of truth: the backend).
+type ActivitiesOutputs = inferRouterOutputs<AppRouter>["app"]["dailyLife"]["activities"]
 
-export interface ActivityInput {
-  title: string
-  categoryId: string | null
-  description: string | null
-  location: string | null
-  startAt: string
-  endAt: string | null
-  isAllDay: boolean
-}
+export type Activity = ActivitiesOutputs["list"][number]
+export type ActivityCategory = ActivitiesOutputs["categories"]["list"][number]
+
+/** Values sent to create / update (built from the dialog form). */
+export type ActivityInput = Required<ZodValidationCreateActivityInput>
 
 export type StatusFilter = "all" | "pending" | "done"

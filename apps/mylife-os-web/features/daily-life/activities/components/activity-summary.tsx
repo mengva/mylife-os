@@ -2,6 +2,7 @@
 
 import { useT } from "next-i18next/client"
 import { NS } from "../activities.constants"
+import { categoryColor } from "../activities.utils"
 import type { Activity, ActivityCategory } from "../activities.types"
 
 interface Props {
@@ -30,7 +31,7 @@ export function ActivitySummary({ items, categories }: Props) {
           {categories.map((c) => (
             <li key={c.id} className="flex items-center justify-between py-1.5">
               <span className="flex items-center gap-2">
-                <span className="size-2.5 rounded-[3px]" style={{ background: c.color ?? "var(--primary)" }} />
+                <span className="size-2.5 rounded-[3px]" style={{ background: categoryColor(c.color) }} />
                 {c.name}
               </span>
               <b>{items.filter((a) => a.categoryId === c.id).length}</b>

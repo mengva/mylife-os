@@ -2,7 +2,7 @@ import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
 import type { MyContext } from "./trpc.context";
 import { AUTH_TOKEN_NAME } from "@/server/utils/util.variable";
-import { UserAuthMiddlewareHelper } from "@/server/utils/util.authMiiddleware";
+import { UserAuthMiddlewareHelper, type AuthResult } from "@/server/utils/util.authMiiddleware";
 import { tRPCErrorHelper } from "@/server/utils/util.handleTRPCError";
 
 export const t = initTRPC.context<MyContext>().create({
@@ -31,12 +31,34 @@ export function getAuthContextKeys(ctx: MyContext) {
   };
 }
 
+/**
+ * One auth check per HTTP request, shared by every procedure in a tRPC batch.
+ *
+ * A batch (`/trpc/a,b,c?batch=1`) is ONE signed request with ONE x-request-id, but
+ * the middleware runs once per procedure. Checking each one separately made the replay
+ * guard accept only the first procedure and reject the rest with UNAUTHORIZED, which
+ * the dashboard took as an invalid session and signed the user out (e.g. when the tab
+ * regains focus and several queries refetch together).
+ * The signature covers the whole batch URL, so one successful check is valid for all of it.
+ * Keyed by the raw Request, so the entry is dropped with the request.
+ */
+const authByRequest = new WeakMap<Request, Promise<AuthResult>>();
+
+const requireAuthOnce = (ctx: MyContext): Promise<AuthResult> => {
+  let authPromise = authByRequest.get(ctx.req);
+  if (!authPromise) {
+    authPromise = UserAuthMiddlewareHelper.requireAuth(getAuthContextKeys(ctx));
+    authByRequest.set(ctx.req, authPromise);
+  }
+  return authPromise;
+};
+
 // ============================================
 // Auth Middleware
 // ============================================
 const isAuthenticated = t.middleware(async ({ ctx, next }) => {
   try {
-    const authData = await UserAuthMiddlewareHelper.requireAuth(getAuthContextKeys(ctx));
+    const authData = await requireAuthOnce(ctx);
 
     return next({
       ctx: {
@@ -58,7 +80,14 @@ const isAuthenticated = t.middleware(async ({ ctx, next }) => {
 });
 
 const isUnauthenticatedOnly = t.middleware(async ({ ctx, next }) => {
-  await UserAuthMiddlewareHelper.preventReAuth(getAuthContextKeys(ctx));
+  try {
+    await UserAuthMiddlewareHelper.preventReAuth(getAuthContextKeys(ctx), () => requireAuthOnce(ctx));
+  } catch (error) {
+    // Map AuthError (e.g. "already authenticated" -> BAD_REQUEST) to its tRPC code,
+    // instead of letting tRPC report it as INTERNAL_SERVER_ERROR.
+    if (error instanceof TRPCError) throw error;
+    throw tRPCErrorHelper.tRPCError(error as any);
+  }
   return next();
 });
 

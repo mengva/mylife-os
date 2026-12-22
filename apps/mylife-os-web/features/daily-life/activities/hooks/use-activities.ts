@@ -1,63 +1,102 @@
 "use client"
 
-import { useCallback, useEffect, useState } from "react"
-import { activitiesApi } from "../activities.api"
+import { useMemo } from "react"
+import toast from "react-hot-toast"
+import { useT } from "next-i18next/client"
+import trpc from "@/lib/trpc/client"
+import { runWithToast } from "@/lib/finance/finance-toast"
+import { getApiErrorMessage } from "@/lib/finance/finance-format"
+import type { ZodValidationCreateActivityCategoryInput } from "@/server/packages/schema/daily-life"
+import { NS } from "../activities.constants"
 import { addDays } from "../activities.utils"
-import type { Activity, ActivityCategory, ActivityInput } from "../activities.types"
+import type { Activity, ActivityInput } from "../activities.types"
 
+/** Activities of one week (from `weekStart`, 7 days) plus the user's categories. */
 export function useActivities(weekStart: Date) {
-  const [activities, setActivities] = useState<Activity[]>([])
-  const [categories, setCategories] = useState<ActivityCategory[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(false)
+  const { t } = useT(NS)
+  const utils = trpc.useUtils()
 
-  const from = weekStart.toISOString()
-  const to = addDays(weekStart, 7).toISOString()
+  const range = useMemo(
+    () => ({
+      from: weekStart.toISOString(),
+      to: addDays(weekStart, 7).toISOString(),
+    }),
+    [weekStart]
+  )
 
-  const reload = useCallback(async () => {
-    setLoading(true)
-    setError(false)
+  const listQuery = trpc.app.dailyLife.activities.list.useQuery(range)
+  const categoriesQuery =
+    trpc.app.dailyLife.activities.categories.list.useQuery()
+
+  const refresh = () => utils.app.dailyLife.activities.list.invalidate()
+
+  const createMutation = trpc.app.dailyLife.activities.create.useMutation({
+    onSuccess: refresh,
+  })
+  const updateMutation = trpc.app.dailyLife.activities.update.useMutation({
+    onSuccess: refresh,
+  })
+  const removeMutation = trpc.app.dailyLife.activities.remove.useMutation({
+    onSuccess: refresh,
+  })
+  const toggleMutation = trpc.app.dailyLife.activities.toggle.useMutation()
+  const createCategoryMutation =
+    trpc.app.dailyLife.activities.categories.create.useMutation({
+      onSuccess: (result) => {
+        // Show the new category at once (the dialog selects it), then refetch.
+        utils.app.dailyLife.activities.categories.list.setData(
+          undefined,
+          (list) => [...(list ?? []), result.data]
+        )
+        return utils.app.dailyLife.activities.categories.list.invalidate()
+      },
+    })
+
+  const fallback = t("error.save")
+
+  /** Marks done / not done right away; reverts when the server refuses. */
+  const toggle = async (activity: Activity) => {
+    const next = !activity.isCompleted
+    const setCompleted = (value: boolean) =>
+      utils.app.dailyLife.activities.list.setData(range, (list) =>
+        list?.map((item) =>
+          item.id === activity.id ? { ...item, isCompleted: value } : item
+        )
+      )
+
+    setCompleted(next)
     try {
-      setActivities(await activitiesApi.list(from, to))
-    } catch {
-      setError(true)
-    } finally {
-      setLoading(false)
-    }
-  }, [from, to])
-
-  useEffect(() => {
-    reload()
-  }, [reload])
-
-  useEffect(() => {
-    activitiesApi
-      .categories()
-      .then((c) => setCategories(c.filter((x) => x.isActive).sort((a, b) => a.sortOrder - b.sortOrder)))
-      .catch(() => setError(true))
-  }, [])
-
-  const save = async (id: string | null, input: ActivityInput) => {
-    if (id) await activitiesApi.update(id, input)
-    else await activitiesApi.create(input)
-    await reload()
-  }
-
-  const remove = async (id: string) => {
-    await activitiesApi.remove(id)
-    await reload()
-  }
-
-  const toggle = async (a: Activity) => {
-    const next = !a.isCompleted
-    setActivities((list) => list.map((x) => (x.id === a.id ? { ...x, isCompleted: next } : x)))
-    try {
-      await activitiesApi.toggle(a.id, next)
-    } catch {
-      setActivities((list) => list.map((x) => (x.id === a.id ? { ...x, isCompleted: !next } : x)))
-      setError(true)
+      await toggleMutation.mutateAsync({ id: activity.id, isCompleted: next })
+    } catch (error) {
+      setCompleted(!next)
+      toast.error(getApiErrorMessage(error, fallback))
     }
   }
 
-  return { activities, categories, loading, error, save, remove, toggle }
+  return {
+    activities: listQuery.data ?? [],
+    categories: categoriesQuery.data ?? [],
+    loading: listQuery.isLoading,
+    error: listQuery.isError || categoriesQuery.isError,
+    save: async (id: string | null, input: ActivityInput) => {
+      if (id)
+        await runWithToast(
+          updateMutation.mutateAsync({ id, ...input }),
+          fallback
+        )
+      else await runWithToast(createMutation.mutateAsync(input), fallback)
+    },
+    remove: async (id: string) => {
+      await runWithToast(removeMutation.mutateAsync({ id }), fallback)
+    },
+    toggle,
+    /** Creates a category and returns it, so the dialog can select it. */
+    createCategory: async (input: ZodValidationCreateActivityCategoryInput) => {
+      const result = await runWithToast(
+        createCategoryMutation.mutateAsync(input),
+        fallback
+      )
+      return result.data
+    },
+  }
 }

@@ -1,0 +1,49 @@
+"use client"
+
+import { useMemo } from "react"
+import { useT } from "next-i18next/client"
+import trpc from "@/lib/trpc/client"
+import { runWithToast } from "@/lib/finance/finance-toast"
+import type { ZodValidationJournalForm } from "@/server/packages/schema/daily-life"
+import { NS } from "../journal.constants"
+import type { JournalDto, JournalEntry } from "../journal.types"
+
+const toEntry = (dto: JournalDto): JournalEntry => ({
+    id: dto.id,
+    mood: dto.mood,
+    title: dto.title ?? "",
+    content: dto.content,
+    high: dto.highlights ?? "",
+    grat: dto.gratitude ?? "",
+    less: dto.lessons ?? "",
+})
+
+/** The user's recent journal entries, keyed by day ("YYYY-MM-DD"). */
+export function useJournal() {
+    const { t } = useT(NS)
+    const utils = trpc.useUtils()
+    const query = trpc.app.dailyLife.journal.list.useQuery()
+
+    const refresh = () => utils.app.dailyLife.journal.invalidate()
+    const saveMutation = trpc.app.dailyLife.journal.save.useMutation({ onSuccess: refresh })
+    const removeMutation = trpc.app.dailyLife.journal.remove.useMutation({ onSuccess: refresh })
+
+    const entries = useMemo<Record<string, JournalEntry>>(
+        () => Object.fromEntries((query.data ?? []).map((dto) => [dto.date, toEntry(dto)])),
+        [query.data]
+    )
+
+    const fallback = t("journal.errorSave")
+
+    return {
+        entries,
+        loading: query.isLoading,
+        error: query.isError,
+        save: async (date: string, values: ZodValidationJournalForm) => {
+            await runWithToast(saveMutation.mutateAsync({ date, ...values }), fallback)
+        },
+        remove: async (date: string) => {
+            await runWithToast(removeMutation.mutateAsync({ date }), fallback)
+        },
+    }
+}

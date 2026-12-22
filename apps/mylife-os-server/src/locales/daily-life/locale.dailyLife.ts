@@ -13,6 +13,12 @@ const messages = {
     journalLoaded: 'Journal entries loaded successfully.',
     journalSaved: 'Journal entry saved successfully.',
     journalDeleted: 'Journal entry deleted successfully.',
+    activityCompleted: 'Activity marked as completed.',
+    activityReopened: 'Activity marked as not completed.',
+    categoryCreated: 'Activity category created successfully.',
+    categoryExists: 'An activity category with this name already exists.',
+    journalNotFound: 'No journal entry for this day.',
+    serverError: 'Something went wrong. Please try again.',
   },
   lo: {
     invalidInput: 'ຂໍ້ມູນທີ່ສົ່ງມາບໍ່ຖືກຕ້ອງ.',
@@ -26,6 +32,12 @@ const messages = {
     journalLoaded: 'ດຶງບັນທຶກປະຈຳວັນສຳເລັດ.',
     journalSaved: 'ບັນທຶກປະຈຳວັນສຳເລັດ.',
     journalDeleted: 'ລຶບບັນທຶກປະຈຳວັນສຳເລັດ.',
+    activityCompleted: 'ໝາຍກິດຈະກຳວ່າສຳເລັດແລ້ວ.',
+    activityReopened: 'ໝາຍກິດຈະກຳວ່າຍັງບໍ່ສຳເລັດ.',
+    categoryCreated: 'ສ້າງໝວດໝູ່ກິດຈະກຳສຳເລັດ.',
+    categoryExists: 'ມີໝວດໝູ່ກິດຈະກຳຊື່ນີ້ແລ້ວ.',
+    journalNotFound: 'ບໍ່ມີບັນທຶກປະຈຳວັນຂອງມື້ນີ້.',
+    serverError: 'ມີບາງຢ່າງຜິດພາດ. ກະລຸນາລອງໃໝ່.',
   },
 } satisfies Record<Locale, Record<string, string>>;
 

@@ -1,287 +1,96 @@
-"use client";
+"use client"
 
-import { useQuery } from "@tanstack/react-query";
-import { Activity, ChevronLeft, ChevronRight, Search } from "lucide-react";
-import { type ReactNode, useState } from "react";
-import { Badge } from "@workspace/ui/components/badge";
-import { Button } from "@workspace/ui/components/button";
-import { Input } from "@workspace/ui/components/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@workspace/ui/components/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@workspace/ui/components/table";
-import { Loading } from "@/components/common/loading";
-import ActivityHistoryDetails, {
-  actionVariant,
-  type AuditEvent,
-} from "./activity-history-details";
-
-type AuditResponse = {
-  meta: {
-    currentPage: number;
-    pageCount: number;
-    totalCount: number;
-    previousPage: number | null;
-    nextPage: number | null;
-  };
-  result: AuditEvent[];
-};
-
-type AuditFilters = {
-  page: number;
-  search: string;
-  action: string;
-  entity: string;
-  from: string;
-  to: string;
-};
-
-const fetchAuditEvents = async ({
-  page,
-  search,
-  action,
-  entity,
-  from,
-  to,
-}: AuditFilters) => {
-  const params = new URLSearchParams({ page: String(page), limit: "20" });
-  if (search.trim()) {
-    params.set("search", search.trim());
-  }
-  if (action) {
-    params.set("action", action);
-  }
-  if (entity.trim()) {
-    params.set("entity", entity.trim());
-  }
-  if (from) {
-    params.set("from", new Date(`${from}T00:00:00`).toISOString());
-  }
-  if (to) {
-    params.set("to", new Date(`${to}T23:59:59.999`).toISOString());
-  }
-
-  return params;
-};
-
-function EventTable({
-  events,
-  onSelect,
-}: {
-  events: AuditEvent[];
-  onSelect: (event: AuditEvent) => void;
-}) {
-  return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>Action</TableHead>
-          <TableHead>Entity</TableHead>
-          <TableHead>Record</TableHead>
-          <TableHead>Description</TableHead>
-          <TableHead>Date and time</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {events.map((event) => (
-          <TableRow
-            key={event.id}
-            className="cursor-pointer"
-            onClick={() => onSelect(event)}
-          >
-            <TableCell>
-              <Badge variant={actionVariant(event.action)}>{event.action}</Badge>
-            </TableCell>
-            <TableCell className="font-medium">{event.entity}</TableCell>
-            <TableCell>{event.entityId}</TableCell>
-            <TableCell>{event.description || "—"}</TableCell>
-            <TableCell>{new Date(event.createdAt).toLocaleString()}</TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
-  );
-}
+import { type ReactNode, useState } from "react"
+import { Activity, ChevronLeft, ChevronRight } from "lucide-react"
+import { useT } from "next-i18next/client"
+import { Button } from "@workspace/ui/components/button"
+import { Loading } from "@/components/common/loading"
+import type { Locale } from "@/server/packages/locale/common"
+import { useActivityHistory } from "../hooks/use-activity-history"
+import { NS } from "../activity-history.constants"
+import type { ActivityHistoryFilters, AuditEvent } from "../activity-history.types"
+import { EMPTY_FILTERS, hasFilters } from "../activity-history.utils"
+import ActivityHistoryDetails from "./activity-history-details"
+import { ActivityHistoryFiltersBar } from "./activity-history-filters"
+import { ActivityHistoryTable } from "./activity-history-table"
 
 export default function ActivityHistoryPage() {
-  const [search, setSearch] = useState("");
-  const [action, setAction] = useState("");
-  const [entity, setEntity] = useState("");
-  const [from, setFrom] = useState("");
-  const [to, setTo] = useState("");
-  const [page, setPage] = useState(1);
-  const [selected, setSelected] = useState<AuditEvent | null>(null);
+  const { t, i18n } = useT(NS)
+  const locale: Locale = i18n.language?.startsWith("lo") ? "lo" : "en"
+  const [filters, setFilters] = useState<ActivityHistoryFilters>(EMPTY_FILTERS)
+  const [page, setPage] = useState(1)
+  const [selected, setSelected] = useState<AuditEvent | null>(null)
+  const { events, meta, loading, fetching, error, rangeInvalid, entities } = useActivityHistory(filters, page)
 
-  const query = useQuery({
-    queryKey: ["activity-history", search, action, entity, from, to, page],
-    queryFn: () => fetchAuditEvents({ page, search, action, entity, from, to }),
-  });
+  const changeFilters = (next: ActivityHistoryFilters) => {
+    setPage(1)
+    setFilters(next)
+  }
 
-  const response = query.data as (AuditResponse & { status?: string }) | undefined;
-  const events = response?.result ?? [];
-  const meta = response?.meta;
-
-  let eventContent: ReactNode;
-  if (query.isLoading) {
-    eventContent = <Loading />;
-  } else if (query.isError) {
-    eventContent = (
-      <p className="p-8 text-center text-destructive">
-        Could not load activity history.
-      </p>
-    );
+  let content: ReactNode
+  if (loading) {
+    content = <Loading />
+  } else if (error) {
+    content = <p className="p-8 text-center text-destructive">{t("error.load")}</p>
   } else if (events.length === 0) {
-    eventContent = (
-      <p className="p-8 text-center text-muted-foreground">
-        No activity matches these filters.
-      </p>
-    );
+    content = (
+      <p className="p-8 text-center text-muted-foreground">{hasFilters(filters) ? t("empty") : t("emptyAll")}</p>
+    )
   } else {
-    eventContent = <EventTable events={events} onSelect={setSelected} />;
+    content = <ActivityHistoryTable events={events} locale={locale} onSelect={setSelected} />
   }
 
   return (
-    <main className="space-y-6">
+    <div className="space-y-5">
       <header>
         <div className="flex items-center gap-2">
-          <Activity className="h-6 w-6" />
-          <h1 className="text-2xl font-bold">Activity History</h1>
+          <Activity className="size-6 text-primary" aria-hidden="true" />
+          <h1 className="text-2xl font-semibold">{t("title")}</h1>
         </div>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Review changes made to your account and records.
-        </p>
+        <p className="mt-1 text-muted-foreground">{t("subtitle")}</p>
       </header>
 
+      <ActivityHistoryFiltersBar
+        filters={filters}
+        entities={entities}
+        rangeInvalid={rangeInvalid}
+        onChange={changeFilters}
+      />
+
       <section
-        className="grid gap-3 rounded-lg border bg-card p-4 md:grid-cols-2 xl:grid-cols-5"
-        aria-label="Activity filters"
+        className={`overflow-hidden rounded-2xl border border-border bg-card text-card-foreground transition-opacity ${
+          fetching && !loading ? "opacity-70" : ""
+        }`}
+        aria-busy={fetching}
       >
-        {/* Search */}
-        <label className="relative">
-          <span className="sr-only">Search activity</span>
-          <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-          <Input
-            className="pl-9"
-            placeholder="Search activity"
-            value={search}
-            onChange={(event) => {
-              setPage(1);
-              setSearch(event.target.value);
-            }}
-          />
-        </label>
-
-        {/* Action – converted to shadcn Select */}
-        <div>
-          <span className="sr-only">Filter by action</span>
-          <Select
-            value={action || "all"}
-            onValueChange={(value) => {
-              setPage(1);
-              if (!!value) {
-                setAction(value === "all" ? "" : value);
-              }
-            }}
-          >
-            <SelectTrigger className="w-full">
-              <SelectValue placeholder="All actions" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All actions</SelectItem>
-              <SelectItem value="CREATE">Create</SelectItem>
-              <SelectItem value="UPDATE">Update</SelectItem>
-              <SelectItem value="DELETE">Delete</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-
-        {/* Entity */}
-        <label>
-          <span className="sr-only">Filter by entity</span>
-          <Input
-            placeholder="Entity name"
-            value={entity}
-            onChange={(event) => {
-              setPage(1);
-              setEntity(event.target.value);
-            }}
-          />
-        </label>
-
-        {/* From date */}
-        <label>
-          <span className="sr-only">From date</span>
-          <Input
-            type="date"
-            aria-label="From date"
-            value={from}
-            onChange={(event) => {
-              setPage(1);
-              setFrom(event.target.value);
-            }}
-          />
-        </label>
-
-        {/* To date */}
-        <label>
-          <span className="sr-only">To date</span>
-          <Input
-            type="date"
-            aria-label="To date"
-            value={to}
-            onChange={(event) => {
-              setPage(1);
-              setTo(event.target.value);
-            }}
-          />
-        </label>
-      </section>
-
-      <section className="rounded-lg border bg-card">
-        {eventContent}
-        <footer className="flex items-center justify-between border-t p-3 text-sm text-muted-foreground">
-          <span>{meta ? `${meta.totalCount} events` : ""}</span>
+        {content}
+        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-border p-3 text-sm text-muted-foreground">
+          <span>{meta ? t("events", { count: meta.totalCount }) : ""}</span>
           <div className="flex items-center gap-2">
-            <span>
-              Page {meta?.currentPage ?? page} of {meta?.pageCount ?? 1}
-            </span>
+            <span>{t("page", { page: meta?.currentPage ?? page, pages: meta?.pageCount ?? 1 })}</span>
             <Button
               variant="outline"
               size="icon"
-              aria-label="Previous page"
+              aria-label={t("previous")}
               disabled={!meta?.previousPage}
               onClick={() => setPage((current) => current - 1)}
             >
-              <ChevronLeft className="h-4 w-4" />
+              <ChevronLeft className="size-4" />
             </Button>
             <Button
               variant="outline"
               size="icon"
-              aria-label="Next page"
+              aria-label={t("next")}
               disabled={!meta?.nextPage}
               onClick={() => setPage((current) => current + 1)}
             >
-              <ChevronRight className="h-4 w-4" />
+              <ChevronRight className="size-4" />
             </Button>
           </div>
         </footer>
       </section>
 
-      <ActivityHistoryDetails
-        event={selected}
-        onClose={() => setSelected(null)}
-      />
-    </main>
-  );
+      <ActivityHistoryDetails event={selected} locale={locale} onClose={() => setSelected(null)} />
+    </div>
+  )
 }

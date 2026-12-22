@@ -36,6 +36,11 @@ const enLabels = {
     journalEntry: "Journal entry",
     mood: "Mood",
     tag: "Tag",
+    journalTitle: "Title",
+    journalContent: "Your day",
+    highlights: "Highlights",
+    gratitude: "Gratitude",
+    lessons: "Lessons",
 };
 
 export type ValidationLabelKey = keyof typeof enLabels;
@@ -46,6 +51,11 @@ const loLabels: Record<ValidationLabelKey, string> = {
     journalEntry: "ບົດບັນທຶກ",
     mood: "ອາລົມ",
     tag: "ແທັກ",
+    journalTitle: "ຫົວຂໍ້",
+    journalContent: "ເລື່ອງລາວມື້ນີ້",
+    highlights: "ຈຸດເດັ່ນ",
+    gratitude: "ຄວາມຂອບໃຈ",
+    lessons: "ບົດຮຽນ",
 };
 
 export const { getValidationMessage, getValidationLabel } =

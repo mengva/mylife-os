@@ -29,6 +29,10 @@ import enChatConversations from "@/locales/en/chat/conversations.json"
 import enChatFriends from "@/locales/en/chat/friends.json"
 import enSeo from "@/locales/en/seo.json"
 import enMarketingLanding from "@/locales/en/marketing/landing.json"
+import enSettingsProfile from "@/locales/en/settings/profile.json"
+import enSettingsPreferences from "@/locales/en/settings/preferences.json"
+import enSettingsActivityHistory from "@/locales/en/settings/activity-history.json"
+import enSettingsBackup from "@/locales/en/settings/backup.json"
 import loTranslation from "@/locales/lo/translation.json"
 import loSidebar from "@/locales/lo/layout/sidebar.json"
 import loTopbar from "@/locales/lo/layout/topbar.json"
@@ -59,6 +63,10 @@ import loChatConversations from "@/locales/lo/chat/conversations.json"
 import loChatFriends from "@/locales/lo/chat/friends.json"
 import loSeo from "@/locales/lo/seo.json"
 import loMarketingLanding from "@/locales/lo/marketing/landing.json"
+import loSettingsProfile from "@/locales/lo/settings/profile.json"
+import loSettingsPreferences from "@/locales/lo/settings/preferences.json"
+import loSettingsActivityHistory from "@/locales/lo/settings/activity-history.json"
+import loSettingsBackup from "@/locales/lo/settings/backup.json"
 
 export const i18nResources = {
   en: {
@@ -90,8 +98,12 @@ export const i18nResources = {
     "reports/overview": enReportsOverview,
     "chat/conversations": enChatConversations,
     "chat/friends": enChatFriends,
-    seo: enSeo,
+    "seo": enSeo,
     "marketing/landing": enMarketingLanding,
+    "settings/profile": enSettingsProfile,
+    "settings/preferences": enSettingsPreferences,
+    "settings/activity-history": enSettingsActivityHistory,
+    "settings/backup": enSettingsBackup,
   },
   lo: {
     translation: loTranslation,
@@ -122,7 +134,11 @@ export const i18nResources = {
     "reports/overview": loReportsOverview,
     "chat/conversations": loChatConversations,
     "chat/friends": loChatFriends,
-    seo: loSeo,
+    "seo": loSeo,
     "marketing/landing": loMarketingLanding,
+    "settings/profile": loSettingsProfile,
+    "settings/preferences": loSettingsPreferences,
+    "settings/activity-history": loSettingsActivityHistory,
+    "settings/backup": loSettingsBackup,
   },
 }

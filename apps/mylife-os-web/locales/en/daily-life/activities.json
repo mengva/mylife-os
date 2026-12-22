@@ -26,7 +26,8 @@
         "description": "Press “New activity” to start planning this day."
     },
     "error": {
-        "load": "Could not load activities."
+        "load": "Could not load activities.",
+        "save": "Could not save. Please try again."
     },
     "dialog": {
         "newTitle": "New activity",
@@ -43,6 +44,26 @@
         "save": "Save",
         "cancel": "Cancel",
         "delete": "Delete",
-        "confirmDelete": "Delete this activity?"
+        "confirmDelete": "Delete this activity?",
+        "titlePlaceholder": "e.g. Morning run",
+        "locationPlaceholder": "e.g. Home"
+    },
+    "category": {
+        "add": "New",
+        "title": "New category",
+        "name": "Category name",
+        "namePlaceholder": "e.g. Work",
+        "color": "Colour",
+        "create": "Create"
+    },
+    "color": {
+        "brand": "Brand",
+        "needs": "Needs",
+        "wants": "Wants",
+        "savings": "Savings",
+        "income": "Income",
+        "expense": "Expense",
+        "accent-2": "Accent",
+        "health": "Sun"
     }
 }

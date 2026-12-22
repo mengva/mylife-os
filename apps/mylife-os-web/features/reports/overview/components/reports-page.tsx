@@ -41,7 +41,7 @@ export default function ReportsPage() {
 
   return (
     // Keep theme backgrounds when printing (browsers drop them by default).
-    <div className="space-y-5 p-4 md:p-6 print:space-y-4 print:p-0 [print-color-adjust:exact]">
+    <div className="space-y-5 print:space-y-4 print:p-0 [print-color-adjust:exact]">
       <FinancePageHeader
         title={t("title")}
         subtitle={rangeText ? `${t("subtitle")} · ${rangeText}` : t("subtitle")}

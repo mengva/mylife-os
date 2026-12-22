@@ -28,7 +28,7 @@ export default function VersionsPage() {
   const linkedAudio = songAudio.filter((_, i) => (i % v.versions.length) + 1 === v.current.versionNumber)
 
   return (
-    <div className="space-y-5 p-4 md:p-6">
+    <div className="space-y-5">
       <FinancePageHeader
         title={t("title")}
         subtitle={t("subtitle")}

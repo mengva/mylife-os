@@ -11,11 +11,20 @@
   "status": { "all": "ທຸກສະຖານະ", "pending": "ຍັງບໍ່ແລ້ວ", "done": "ສຳເລັດແລ້ວ" },
   "summary": { "title": "ຄວາມຄືບໜ້າ", "progress": "{{done}} ຈາກ {{total}} ແລ້ວ", "byCategory": "ຕາມໝວດ" },
   "empty": { "title": "ບໍ່ມີກິດຈະກຳ", "description": "ກົດ “ເພີ່ມກິດຈະກຳ” ເພື່ອເລີ່ມວາງແຜນມື້ນີ້." },
-  "error": { "load": "ໂຫຼດກິດຈະກຳບໍ່ສຳເລັດ." },
+  "error": { "load": "ໂຫຼດກິດຈະກຳບໍ່ສຳເລັດ.", "save": "ບັນທຶກບໍ່ສຳເລັດ. ກະລຸນາລອງໃໝ່." },
   "dialog": {
     "newTitle": "ກິດຈະກຳໃໝ່", "editTitle": "ແກ້ໄຂກິດຈະກຳ", "title": "ຫົວຂໍ້",
     "category": "ໝວດ", "noCategory": "ບໍ່ມີໝວດ", "date": "ວັນທີ", "allDay": "ກິດຈະກຳທັງວັນ",
     "start": "ເລີ່ມ", "end": "ສິ້ນສຸດ", "location": "ສະຖານທີ່", "description": "ລາຍລະອຽດ",
-    "save": "ບັນທຶກ", "cancel": "ຍົກເລີກ", "delete": "ລຶບ", "confirmDelete": "ລຶບກິດຈະກຳນີ້ບໍ?"
+    "save": "ບັນທຶກ", "cancel": "ຍົກເລີກ", "delete": "ລຶບ", "confirmDelete": "ລຶບກິດຈະກຳນີ້ບໍ?",
+    "titlePlaceholder": "ເຊັ່ນ: ແລ່ນຕອນເຊົ້າ", "locationPlaceholder": "ເຊັ່ນ: ເຮືອນ"
+  },
+  "category": {
+    "add": "ໃໝ່", "title": "ໝວດໝູ່ໃໝ່", "name": "ຊື່ໝວດໝູ່",
+    "namePlaceholder": "ເຊັ່ນ: ວຽກ", "color": "ສີ", "create": "ສ້າງ"
+  },
+  "color": {
+    "brand": "ສີຫຼັກ", "needs": "ຈຳເປັນ", "wants": "ຢາກໄດ້", "savings": "ເງິນອອມ",
+    "income": "ລາຍຮັບ", "expense": "ລາຍຈ່າຍ", "accent-2": "ສີເສີມ", "health": "ສີແດດ"
   }
 }

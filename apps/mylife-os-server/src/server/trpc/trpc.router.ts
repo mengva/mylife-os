@@ -1,6 +1,8 @@
 import { tRPCUserAuthRouter } from "@/server/modules/auth/trpc/auth.router";
 import { tRPCChatConversationsRouter } from "@/server/modules/chat/conversations/trpc/conversations.router";
 import { tRPCChatFriendsRouter } from "@/server/modules/chat/friends/trpc/friends.router";
+import { tRPCDailyLifeActivitiesRouter } from "@/server/modules/daily-life/activities/trpc/activities.router";
+import { tRPCDailyLifeJournalRouter } from "@/server/modules/daily-life/journal/trpc/journal.router";
 import { tRPCFinanceAccountsRouter } from "@/server/modules/finance/accounts/trpc/accounts.router";
 import { tRPCFinanceBudgetsRouter } from "@/server/modules/finance/budgets/trpc/budgets.router";
 import { tRPCFinanceCategoriesRouter } from "@/server/modules/finance/categories/trpc/categories.router";
@@ -13,6 +15,10 @@ import { tRPCGoalsRouter } from "@/server/modules/personal-growth/goals/trpc/goa
 import { tRPCHabitsRouter } from "@/server/modules/personal-growth/habits/trpc/habits.router";
 import { tRPCLearningRouter } from "@/server/modules/personal-growth/learning/trpc/learning.router";
 import { tRPCReportsRouter } from "@/server/modules/reports/trpc/reports.router";
+import { tRPCSettingsActivityHistoryRouter } from "@/server/modules/settings/activity-history/trpc/activity-history.router";
+import { tRPCSettingsBackupRouter } from "@/server/modules/settings/backup/trpc/backup.router";
+import { tRPCSettingsPreferencesRouter } from "@/server/modules/settings/preferences/trpc/preferences.router";
+import { tRPCSettingsProfileRouter } from "@/server/modules/settings/profile/trpc/profile.routes";
 import { router } from "./trpc.procedures";
 
 export const appRouter = router({
@@ -21,8 +27,8 @@ export const appRouter = router({
     dashboard: router({}),
     user: router({}),
     dailyLife: router({
-      activities: router({}),
-      journal: router({}),
+      activities: tRPCDailyLifeActivitiesRouter,
+      journal: tRPCDailyLifeJournalRouter,
     }),
     finance: router({
       accounts: tRPCFinanceAccountsRouter,
@@ -47,10 +53,10 @@ export const appRouter = router({
     }),
     reports: tRPCReportsRouter,
     settings: router({
-      activityHistory: router({}),
-      backup: router({}),
-      preferences: router({}),
-      profile: router({}),
+      activityHistory: tRPCSettingsActivityHistoryRouter,
+      backup: tRPCSettingsBackupRouter,
+      preferences: tRPCSettingsPreferencesRouter,
+      profile: tRPCSettingsProfileRouter,
     }),
   }),
 });

@@ -43,6 +43,11 @@ interface UserSessionContextValue {
   setUserId: React.Dispatch<React.SetStateAction<string>>;
 }
 
+const AUTH_REJECTED_CODES = new Set(["UNAUTHORIZED", "NOT_FOUND"]);
+
+const isAuthRejectedCode = (code: string | undefined): boolean =>
+  code !== undefined && AUTH_REJECTED_CODES.has(code);
+
 export const UserAuthContext = createContext<UserSessionContextValue | undefined>(
   undefined
 );
@@ -60,12 +65,18 @@ const DashboardLayout = memo(({ children }: DashboardLayoutProps) => {
   const {
     data: sessionResponse,
     isLoading: isSessionLoading,
+    isSuccess: isSessionSuccess,
     isError: isSessionError,
+    error: sessionError,
     refetch: refreshSession,
     isRefetching: isSessionRefetching,
   } = trpc.app.auth.getSession.useQuery(undefined, {
     refetchOnWindowFocus: true,
-    retry: false,
+    // Retry only temporary failures (server reload, network, 5xx).
+    // A rejected session (UNAUTHORIZED / NOT_FOUND) is final: do not retry it.
+    retry: (failureCount, error) =>
+      !isAuthRejectedCode(error?.data?.code) && failureCount < 5,
+    retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 8000),
   });
 
   const sessionData = sessionResponse?.data as UserData | null;
@@ -84,8 +95,17 @@ const DashboardLayout = memo(({ children }: DashboardLayoutProps) => {
   useEffect(() => {
     if (!isHydrated || isSessionLoading) return;
 
-    const isInvalidSession =
-      isSessionError || !sessionResponse?.success || !sessionData?.id;
+    // Sign out only when the server really rejected the session. A temporary
+    // failure (server reload while editing code, network error, 5xx) must not
+    // revoke the session and clear the cookie.
+    const isRejectedByServer =
+      isSessionError && isAuthRejectedCode(sessionError?.data?.code);
+    // Only a request that really succeeded can prove the session is empty.
+    // While a retry is paused (browser tab not focused, e.g. while editing code)
+    // the query is still pending with no data: that is not an empty session.
+    const isEmptySession =
+      isSessionSuccess && (!sessionResponse?.success || !sessionData?.id);
+    const isInvalidSession = isRejectedByServer || isEmptySession;
 
     if (isInvalidSession && !hasHandledInvalidSession.current) {
       hasHandledInvalidSession.current = true;
@@ -99,7 +119,9 @@ const DashboardLayout = memo(({ children }: DashboardLayoutProps) => {
   }, [
     isHydrated,
     isSessionLoading,
+    isSessionSuccess,
     isSessionError,
+    sessionError,
     sessionResponse,
     sessionData,
     signOutMutation,

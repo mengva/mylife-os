@@ -1,0 +1,11 @@
+import { protectedProcedure, router } from "@/server/server/trpc/trpc.procedures";
+import { getSettingsProfileValidation } from "@/server/packages/schema/settings";
+import { tRPCProfileController as Controller } from "./profile.controller";
+
+// Input schemas: English messages by default; the client shows its own localized form errors.
+const { zodValidationUpdateProfile } = getSettingsProfileValidation();
+
+export const tRPCSettingsProfileRouter = router({
+    get: protectedProcedure.query(({ ctx }) => Controller.get(ctx)),
+    update: protectedProcedure.input(zodValidationUpdateProfile).mutation(({ ctx, input }) => Controller.update(ctx, input)),
+});

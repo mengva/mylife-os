@@ -5,6 +5,7 @@ import { useT } from "next-i18next/client"
 import { Input } from "@workspace/ui/components/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui/components/select"
 import { NS } from "../activities.constants"
+import { categoryColor } from "../activities.utils"
 import type { ActivityCategory, StatusFilter } from "../activities.types"
 import { cn } from "@workspace/ui/lib/utils"
 
@@ -46,7 +47,7 @@ export function ActivityFilters({ search, onSearch, status, onStatus, categories
         </button>
         {categories.map((c) => (
           <button key={c.id} type="button" onClick={() => onCategory(c.id)} className={cn(chip, categoryId === c.id ? "border-foreground bg-foreground text-background" : "bg-card hover:bg-muted")}>
-            <span className="size-2.5 rounded-full" style={{ background: c.color ?? "var(--primary)" }} />
+            <span className="size-2.5 rounded-full" style={{ background: categoryColor(c.color) }} />
             {c.name}
           </button>
         ))}

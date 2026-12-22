@@ -11,7 +11,9 @@ import { JournalStreakCard } from "./journal-streak-card"
 import { JournalCalendarCard } from "./journal-calendar-card"
 import { JournalRecentList } from "./journal-recent-list"
 import { JournalEditorCard } from "./journal-editor-card"
-import type { JournalEntry } from "../journal.types"
+import { Loading } from "@/components/common/loading"
+import type { ZodValidationJournalForm } from "@/server/packages/schema/daily-life"
+import { useJournal } from "../hooks/use-journal"
 import { iso, parseDate } from "../data/mood-catalog"
 
 export default function DailyJournalPage() {
@@ -23,10 +25,12 @@ export default function DailyJournalPage() {
     const [selected, setSelected] = useState<string>(today)
     const [month, setMonth] = useState<string>(today.slice(0, 7))
     const [search, setSearch] = useState<string>("")
-    const [entries, setEntries] = useState<Record<string, JournalEntry>>({})
+    const { entries, loading, error, save, remove } = useJournal()
     const [confirmOpen, setConfirmOpen] = useState<boolean>(false)
 
     const entry = entries[selected] ?? null
+    // "YYYY-MM-DD" strings compare in date order. A future day cannot have an entry yet.
+    const isFutureDate = selected > today
 
     const selectDate = useCallback((k: string) => {
         setSelected(k)
@@ -48,22 +52,24 @@ export default function DailyJournalPage() {
     }, [])
 
     const saveEntry = useCallback(
-        (next: JournalEntry) => {
-            setEntries((prev) => ({ ...prev, [selected]: next }))
+        async (values: ZodValidationJournalForm) => {
+            if (selected > today) return
+            await save(selected, values)
         },
-        [selected]
+        [save, selected, today]
     )
 
-    const handleDelete = useCallback(() => {
-        setEntries((prev) => {
-            const next = { ...prev }
-            delete next[selected]
-            return next
-        })
-        setSelected(today)
-        setMonth(today.slice(0, 7))
-        setConfirmOpen(false)
-    }, [selected, today])
+    const handleDelete = useCallback(async () => {
+        try {
+            await remove(selected)
+            setSelected(today)
+            setMonth(today.slice(0, 7))
+        } catch {
+            // The error toast is already shown.
+        } finally {
+            setConfirmOpen(false)
+        }
+    }, [remove, selected, today])
 
     return (
         <div className="font-body space-y-6">
@@ -84,6 +90,11 @@ export default function DailyJournalPage() {
                 </Button>
             </div>
 
+            {error && <p className="text-sm text-destructive">{t("journal.errorLoad")}</p>}
+
+            {loading ? (
+                <Loading />
+            ) : (
             <div className="grid gap-5 lg:grid-cols-[340px_1fr] lg:items-start">
                 <div className="space-y-4">
                     <JournalStreakCard entries={entries} today={today} />
@@ -112,11 +123,13 @@ export default function DailyJournalPage() {
                         locale={locale}
                         selectedDate={selected}
                         entry={entry}
+                        isFutureDate={isFutureDate}
                         onSave={saveEntry}
                         onRequestDelete={() => setConfirmOpen(true)}
                     />
                 </Card>
             </div>
+            )}
 
             <ConfirmDialog
                 open={confirmOpen}

@@ -55,7 +55,7 @@ export default function AccountsPage() {
   }
 
   return (
-    <div className="space-y-5 p-4 md:p-6">
+    <div className="space-y-5">
       <FinancePageHeader
         title={t("title")}
         subtitle={t("subtitle")}

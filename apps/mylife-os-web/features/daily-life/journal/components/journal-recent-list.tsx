@@ -33,7 +33,7 @@ const LEGACY_EMOJI_MAP: Record<string, string> = {
     CLOWN: "🤡",
 };
 
-function getMoodEmoji(mood: MoodType | string | undefined): string {
+function getMoodEmoji(mood: MoodType | string | null | undefined): string {
     if (!mood) return "🙂";
     if (mood in EMO_MAP) {
         return EMO_MAP[mood as keyof typeof EMO_MAP];

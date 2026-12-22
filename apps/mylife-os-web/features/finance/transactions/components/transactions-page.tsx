@@ -64,7 +64,7 @@ export default function TransactionsPage() {
   }
 
   return (
-    <div className="space-y-5 p-4 md:p-6">
+    <div className="space-y-5">
       <FinancePageHeader
         title={t("title")}
         subtitle={t("subtitle")}
@@ -129,9 +129,9 @@ export default function TransactionsPage() {
                       tx.isDebtPayment
                         ? undefined
                         : () => {
-                            setEditing(tx)
-                            setFormOpen(true)
-                          }
+                          setEditing(tx)
+                          setFormOpen(true)
+                        }
                     }
                     onDelete={() => setPendingDelete(tx)}
                   />

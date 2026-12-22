@@ -5,14 +5,38 @@ import { zodValidationJournalId } from "../../common/common.variables";
 
 export const getDailyLifeJournalValidation = (locale?: Locale) => {
     const {
-        // zodValidationJournalId,
         zodValidationJournalEntry,
         zodValidationJournalMood,
         zodValidationJournalDate,
         zodValidationJournalTag,
+        zodValidationJournalTitle,
+        zodValidationJournalContent,
+        zodValidationJournalHighlights,
+        zodValidationJournalGratitude,
+        zodValidationJournalLessons,
+        zodValidationJournalOptionalMood,
     } = getJournalValidation(locale);
 
+    /** The editor fields (Prisma `DailyJournal` + the day's `DailyMood`). */
+    const journalFields = {
+        title: zodValidationJournalTitle,
+        content: zodValidationJournalContent,
+        highlights: zodValidationJournalHighlights,
+        gratitude: zodValidationJournalGratitude,
+        lessons: zodValidationJournalLessons,
+        mood: zodValidationJournalOptionalMood,
+    };
+
     return {
+        /** One day ("YYYY-MM-DD", today or earlier). */
+        zodValidationJournalByDate: z.object({ date: zodValidationJournalDate }),
+        /** Creates or replaces the entry of that day (one entry per user and day). */
+        zodValidationSaveJournal: z.object({ date: zodValidationJournalDate, ...journalFields }),
+        zodValidationDeleteJournal: z.object({ date: zodValidationJournalDate }),
+        /** The journal editor form (the day comes from the calendar, not the form). */
+        zodValidationJournalForm: z.object(journalFields),
+
+        // ---- Earlier contract (kept for backward compatibility) ----
         zodValidationCreateJournalEntry: z.object({
             entry: zodValidationJournalEntry,
             mood: zodValidationJournalMood,
@@ -50,3 +74,13 @@ export type ZodValidationUpdateJournalEntry = z.infer<typeof zodValidationUpdate
 export type ZodValidationDeleteJournalEntry = z.infer<typeof zodValidationDeleteJournalEntry>;
 export type ZodValidationAddTagToJournal = z.infer<typeof zodValidationAddTagToJournal>;
 export type ZodValidationRemoveTagFromJournal = z.infer<typeof zodValidationRemoveTagFromJournal>;
+
+export const zodValidationJournalByDate = defaultJournalValidation.zodValidationJournalByDate;
+export const zodValidationSaveJournal = defaultJournalValidation.zodValidationSaveJournal;
+export const zodValidationDeleteJournal = defaultJournalValidation.zodValidationDeleteJournal;
+export const zodValidationJournalForm = defaultJournalValidation.zodValidationJournalForm;
+
+export type ZodValidationJournalByDate = z.output<typeof zodValidationJournalByDate>;
+export type ZodValidationSaveJournal = z.output<typeof zodValidationSaveJournal>;
+export type ZodValidationDeleteJournal = z.output<typeof zodValidationDeleteJournal>;
+export type ZodValidationJournalForm = z.input<typeof zodValidationJournalForm>;

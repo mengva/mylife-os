@@ -121,7 +121,7 @@ export function AppTopbar({ userRole, onOpenSidebar }: AppTopbarProps) {
                     >
                         <Menu className="size-[18px]" aria-hidden="true" />
                     </button>
-                    <div className="min-w-0">
+                    <div className="min-w-0 hidden md:block">
                         <h1 className="font-display truncate text-base font-bold leading-5 sm:text-lg">
                             {pageTitle}
                         </h1>
@@ -170,7 +170,7 @@ export function AppTopbar({ userRole, onOpenSidebar }: AppTopbarProps) {
                             ))}
                         </div>
 
-                        <PalettePicker
+                        {/* <PalettePicker
                             palette={palette}
                             language={language}
                             title={tTopbar("topbar.palette")}
@@ -179,7 +179,7 @@ export function AppTopbar({ userRole, onOpenSidebar }: AppTopbarProps) {
                             onCookieSet={(nextPalette) => {
                                 document.cookie = `palette=${nextPalette};path=/;max-age=${365 * 24 * 60 * 60};SameSite=Lax`
                             }}
-                        />
+                        /> */}
                     </div>
 
                     <div className="flex items-center gap-2.5">
@@ -288,7 +288,7 @@ export function AppTopbar({ userRole, onOpenSidebar }: AppTopbarProps) {
                             {signOutMutation.isPending && (
                                 <Loader2 className="mr-2 size-4 animate-spin" aria-hidden="true" />
                             )}
-                            {t("buttonConfirmDialogLogOut")}
+                            <span>{t("buttonConfirmDialogLogOut")}</span>
                         </Button>
                     </DialogFooter>
                 </DialogContent>

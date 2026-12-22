@@ -1,0 +1,37 @@
+{
+  "title": "Data backup",
+  "subtitle": "Download a copy of everything you have saved in MyLife OS.",
+  "export": {
+    "title": "Export your data",
+    "hint": "Choose what to include. The backup is a JSON file you can keep on your own device.",
+    "selectAll": "Select all",
+    "records": "{{count}} record",
+    "records_other": "{{count}} records",
+    "download": "Download backup",
+    "downloading": "Preparing backup…",
+    "selectOne": "Select at least one section."
+  },
+  "section": {
+    "profile": "Profile and preferences",
+    "profileHint": "Your personal details and settings.",
+    "dailyLife": "Daily life",
+    "dailyLifeHint": "Activities, journal entries and moods.",
+    "personalGrowth": "Personal growth",
+    "personalGrowthHint": "Goals, habits and learning records.",
+    "finance": "Finance",
+    "financeHint": "Accounts, transactions, budgets, savings and debts.",
+    "music": "Music",
+    "musicHint": "Songs, versions and playlists (audio files not included)."
+  },
+  "security": {
+    "title": "About your backup",
+    "excluded": "Passwords, sign-in sessions and devices are never included.",
+    "ownOnly": "Only your own records are exported.",
+    "notEncrypted": "The file is not encrypted. Store it somewhere safe and don't share it.",
+    "amounts": "Money amounts are saved as text so large values stay exact."
+  },
+  "error": {
+    "load": "Could not load your data summary.",
+    "export": "Could not create the backup."
+  }
+}

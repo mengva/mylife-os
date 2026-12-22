@@ -1,0 +1,55 @@
+import { DEFAULT_PREFERENCES, type ZodValidationUpdatePreferences } from "@/server/packages/schema/settings";
+import { getSettingsMessage } from "@/server/locales/settings/locale.settings";
+import { ActivityHistoryRepository } from "../activity-history/activity-history.repository";
+import { diffRecords, type SettingsActor } from "../settings.utils";
+import { PreferencesRepository as Repo, type PreferencesRow } from "./preferences.repository";
+import type { PreferencesDto } from "./preferences.type";
+
+const toPreferencesDto = (row: PreferencesRow | null): PreferencesDto =>
+    row
+        ? {
+            currencyCode: row.currencyCode,
+            locale: row.locale,
+            timezone: row.timezone,
+            dateFormat: row.dateFormat,
+            theme: row.theme,
+            weekStartsOn: row.weekStartsOn,
+            updatedAt: row.updatedAt.toISOString(),
+        }
+        : { ...DEFAULT_PREFERENCES, updatedAt: null };
+
+const comparable = ({ updatedAt: _updatedAt, ...values }: PreferencesDto) => values;
+
+export class PreferencesServices {
+    /** Reading never creates a row: users without one get the schema defaults. */
+    static async get(actor: SettingsActor): Promise<PreferencesDto> {
+        return toPreferencesDto(await Repo.findByUserId(actor.userId));
+    }
+
+    /** Saves the preferences and the audit entry in one transaction. */
+    static async update(actor: SettingsActor, input: ZodValidationUpdatePreferences): Promise<PreferencesDto> {
+        return Repo.transaction(async (db) => {
+            const before = toPreferencesDto(await Repo.findByUserId(actor.userId, db));
+            const row = await Repo.upsert(actor.userId, input, db);
+            const after = toPreferencesDto(row);
+
+            const diff = diffRecords(comparable(before), comparable(after));
+            if (diff.changedFields.length > 0) {
+                await ActivityHistoryRepository.create(
+                    {
+                        userId: actor.userId,
+                        action: before.updatedAt ? "UPDATE" : "CREATE",
+                        entity: "preferences",
+                        entityId: row.id,
+                        ...diff,
+                        description: getSettingsMessage(actor.locale, "auditPreferencesUpdated"),
+                        ipAddress: actor.ipAddress,
+                        userAgent: actor.userAgent,
+                    },
+                    db
+                );
+            }
+            return after;
+        });
+    }
+}

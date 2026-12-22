@@ -10,6 +10,7 @@
         "none": "No entries found",
         "newEntry": "No entry for this day yet",
         "hasEntry": "Editing entry",
+        "futureLocked": "You can't write a journal for a future day yet.",
         "mood": "How are you feeling?",
         "title": "Title",
         "content": "Your day",
@@ -22,6 +23,8 @@
         "saved": "Saved",
         "confirm": "Delete this entry?",
         "words": "words",
-        "untitled": "Untitled"
+        "untitled": "Untitled",
+        "errorLoad": "Could not load journal entries.",
+        "errorSave": "Could not save. Please try again."
     }
 }

@@ -39,12 +39,9 @@ export async function getBrowserFingerprint(): Promise<string> {
     components.push(`userAgent:${navigator.userAgent}`);
     components.push(`language:${navigator.language}`);
 
-    // 2. Screen information
-    components.push(
-        `screen:${window.screen.width}x${window.screen.height}x${window.screen.colorDepth}`
-    );
-
-    components.push(`pixelRatio:${window.devicePixelRatio}`);
+    // 2. Screen size and devicePixelRatio are NOT used: they change when the
+    //    user zooms the page or moves the window to another monitor, which
+    //    would break the strict server-side fingerprint match and sign the user out.
 
     // 3. Timezone
     components.push(

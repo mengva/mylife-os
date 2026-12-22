@@ -41,15 +41,22 @@ export class UserAuthMiddlewareHelper {
     /**
      * Blocks sign-in only when the caller proves it owns an authenticated, device-bound session.
      * A bare cookie (copied/stolen) proves nothing, so it is ignored and the normal login flow continues.
+     *
+     * `checkAuth` lets tRPC pass its once-per-request check, so a guest procedure in a batch
+     * does not use up the request id that other procedures of the same batch also verify.
+     * Defaults to a direct requireAuth() call (REST: one procedure per request).
      */
-    public static async preventReAuth(params: RequireAuthParams): Promise<void> {
+    public static async preventReAuth(
+        params: RequireAuthParams,
+        checkAuth: () => Promise<AuthResult> = () => this.requireAuth(params)
+    ): Promise<void> {
         if (!params.token) {
             return;
         }
 
         let isAuthenticated = false;
         try {
-            await this.requireAuth(params);
+            await checkAuth();
             isAuthenticated = true;
         } catch {
             isAuthenticated = false;

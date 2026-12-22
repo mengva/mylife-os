@@ -1,0 +1,62 @@
+{
+  "title": "Personal profile",
+  "subtitle": "Your personal details and account overview.",
+  "memberSince": "Member since {{date}}",
+  "role": {
+    "SUPER_ADMIN": "Super admin",
+    "ADMIN": "Admin",
+    "EDITOR": "Editor",
+    "VIEWER": "Member"
+  },
+  "account": {
+    "title": "Account",
+    "email": "Email",
+    "phone": "Phone",
+    "readOnlyNote": "Email and phone need verification to change, so they can't be edited here."
+  },
+  "security": {
+    "title": "Sign-in and security",
+    "activeSessions": "Active sessions",
+    "trustedDevices": "Trusted devices",
+    "lastSignIn": "Last sign-in",
+    "never": "No sign-in yet"
+  },
+  "sections": {
+    "personal": "Personal information",
+    "personalHint": "Your name as it appears across MyLife OS.",
+    "background": "Background",
+    "backgroundHint": "Optional details about you.",
+    "address": "Address",
+    "addressHint": "Where you live. All fields are optional."
+  },
+  "form": {
+    "firstName": "First name",
+    "lastName": "Last name",
+    "englishFirstName": "First name (English)",
+    "englishLastName": "Last name (English)",
+    "dateOfBirth": "Date of birth",
+    "gender": "Gender",
+    "genderNone": "Prefer not to say",
+    "bio": "Bio",
+    "bioPlaceholder": "A few words about yourself",
+    "nationality": "Nationality",
+    "ethnicGroup": "Ethnic group",
+    "religion": "Religion",
+    "country": "Country",
+    "province": "Province",
+    "district": "District",
+    "village": "Village"
+  },
+  "gender": {
+    "MALE": "Male",
+    "FEMALE": "Female",
+    "OTHER": "Other"
+  },
+  "save": "Save changes",
+  "reset": "Discard changes",
+  "unsaved": "You have unsaved changes.",
+  "error": {
+    "load": "Could not load your profile.",
+    "save": "Could not save your profile."
+  }
+}

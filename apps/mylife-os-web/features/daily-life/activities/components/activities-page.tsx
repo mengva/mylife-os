@@ -11,7 +11,7 @@ import { ActivitySummary } from "./activity-summary"
 import { WeekStrip } from "./week-strip"
 import { useActivities } from "../hooks/use-activities"
 import { NS, WEEK_STARTS_ON } from "../activities.constants"
-import { addDays, dateOf, parseISODate, startOfWeek, toISODate } from "../activities.utils"
+import { addDays, categoryColor, dateOf, parseISODate, startOfWeek, toISODate } from "../activities.utils"
 import type { Activity, StatusFilter } from "../activities.types"
 import { Loading } from "@/components/common/loading"
 
@@ -30,7 +30,7 @@ export default function DailyActivitiesPage() {
   const parseDate = parseISODate(selected)
 
   const weekStart = useMemo(() => startOfWeek(parseDate ? parseDate : new Date(), WEEK_STARTS_ON), [selected])
-  const { activities, categories, loading, error, save, remove, toggle } = useActivities(weekStart)
+  const { activities, categories, loading, error, save, remove, toggle, createCategory } = useActivities(weekStart)
 
   const catById = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories])
 
@@ -135,7 +135,7 @@ export default function DailyActivitiesPage() {
                 <ActivityCard
                   key={a.id}
                   activity={a}
-                  color={cat?.color ?? "var(--primary)"}
+                  color={categoryColor(cat?.color)}
                   categoryName={cat?.name}
                   onEdit={() => openEdit(a)}
                   onToggle={() => toggle(a)}
@@ -158,6 +158,7 @@ export default function DailyActivitiesPage() {
         categories={categories}
         onSave={(input) => save(editing?.id ?? null, input)}
         onDelete={() => remove(editing!.id)}
+        onCreateCategory={createCategory}
       />
     </div>
   )

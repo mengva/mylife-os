@@ -42,7 +42,7 @@ export default function BudgetsPage() {
   const plannedExpense = data?.categories.reduce((sum, c) => sum + c.plannedAmount, 0) ?? 0
 
   return (
-    <div className="space-y-5 p-4 md:p-6">
+    <div className="space-y-5">
       <FinancePageHeader
         title={t("title")}
         subtitle={t("subtitle")}
