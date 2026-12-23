@@ -9,6 +9,9 @@ export const STATUSES = ADMIN_USER_STATUSES
 export const ASSIGNABLE_ROLES = ASSIGNABLE_USER_ROLES
 export const PAGE_SIZE = ADMIN_USERS_PAGE_SIZE
 
+/** Length of the password filled in for a new user (shared schema allows 6-128). */
+export const GENERATED_PASSWORD_LENGTH = 14
+
 /** Wait this long after typing before searching. */
 export const SEARCH_DEBOUNCE_MS = 300
 

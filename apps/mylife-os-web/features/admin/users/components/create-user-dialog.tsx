@@ -1,7 +1,10 @@
 "use client"
 
-import { Check, X } from "lucide-react"
+import { useState } from "react"
+import { Check, Copy, Eye, EyeOff, RefreshCw, X } from "lucide-react"
 import { useT } from "next-i18next/client"
+import type { UseFormReturn } from "react-hook-form"
+import toast from "react-hot-toast"
 import { Button } from "@workspace/ui/components/button"
 import {
   Dialog,
@@ -13,7 +16,10 @@ import {
 } from "@workspace/ui/components/dialog"
 import { Input } from "@workspace/ui/components/input"
 import { NativeSelect, NativeSelectOption } from "@workspace/ui/components/native-select"
-import type { ZodValidationCreateAdminUser } from "@/server/packages/schema/admin"
+import type {
+  ZodValidationCreateAdminUser,
+  ZodValidationCreateAdminUserInput,
+} from "@/server/packages/schema/admin"
 import { FormField } from "@/components/common/form-field"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { useCreateUserForm } from "../hooks/use-create-user-form"
@@ -32,7 +38,13 @@ export function CreateUserDialog({ open, onOpenChange, roles, onSave }: Props) {
   const { t } = useT(NS)
   const locale = useAppLocale()
   const defaultRole: AssignableRole = roles.includes("USER") ? "USER" : (roles[0] ?? "USER")
-  const { form, submit } = useCreateUserForm(open, locale, defaultRole, onSave, () => onOpenChange(false))
+  const { form, submit, regeneratePassword } = useCreateUserForm(
+    open,
+    locale,
+    defaultRole,
+    onSave,
+    () => onOpenChange(false)
+  )
   const { register, formState } = form
   const errors = formState.errors
 
@@ -98,32 +110,7 @@ export function CreateUserDialog({ open, onOpenChange, roles, onSave }: Props) {
             </NativeSelect>
           </FormField>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <FormField id="cu-password" required label={t("create.password")} error={errors.password?.message}>
-              <Input
-                id="cu-password"
-                type="password"
-                autoComplete="new-password"
-                aria-invalid={!!errors.password}
-                {...register("password")}
-              />
-            </FormField>
-            <FormField
-              id="cu-confirm-password"
-              required
-              label={t("create.confirmPassword")}
-              error={errors.confirmPassword?.message}
-            >
-              <Input
-                id="cu-confirm-password"
-                type="password"
-                autoComplete="new-password"
-                aria-invalid={!!errors.confirmPassword}
-                {...register("confirmPassword")}
-              />
-            </FormField>
-          </div>
-          <p className="text-xs text-muted-foreground">{t("create.passwordHint")}</p>
+          <PasswordFields form={form} onRegenerate={regeneratePassword} disabled={formState.isSubmitting} />
 
           <DialogFooter className="gap-2">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={formState.isSubmitting}>
@@ -138,5 +125,91 @@ export function CreateUserDialog({ open, onOpenChange, roles, onSave }: Props) {
         </form>
       </DialogContent>
     </Dialog>
+  )
+}
+
+interface PasswordFieldsProps {
+  form: UseFormReturn<ZodValidationCreateAdminUserInput, unknown, ZodValidationCreateAdminUser>
+  onRegenerate: () => void
+  disabled: boolean
+}
+
+/**
+ * Password + confirm, pre-filled with a random password. Show / copy / new buttons, so the admin
+ * can pass the password on. Hidden again each time the dialog opens (this unmounts with it).
+ */
+function PasswordFields({ form, onRegenerate, disabled }: PasswordFieldsProps) {
+  const { t } = useT(NS)
+  const [visible, setVisible] = useState(false)
+  const { register, formState, getValues } = form
+  const errors = formState.errors
+  const inputType = visible ? "text" : "password"
+
+  const copyPassword = async () => {
+    const password = getValues("password")
+    if (!password) return
+    try {
+      await navigator.clipboard.writeText(password)
+      toast.success(t("create.passwordCopied"))
+    } catch {
+      toast.error(t("create.copyFailed"))
+    }
+  }
+
+  return (
+    <div className="space-y-2">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <FormField id="cu-password" required label={t("create.password")} error={errors.password?.message}>
+          <Input
+            id="cu-password"
+            type={inputType}
+            autoComplete="new-password"
+            spellCheck={false}
+            className="font-mono"
+            aria-invalid={!!errors.password}
+            {...register("password")}
+          />
+        </FormField>
+        <FormField
+          id="cu-confirm-password"
+          required
+          label={t("create.confirmPassword")}
+          error={errors.confirmPassword?.message}
+        >
+          <Input
+            id="cu-confirm-password"
+            type={inputType}
+            autoComplete="new-password"
+            spellCheck={false}
+            className="font-mono"
+            aria-invalid={!!errors.confirmPassword}
+            {...register("confirmPassword")}
+          />
+        </FormField>
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => setVisible((value) => !value)}
+          aria-pressed={visible}
+        >
+          {visible ? <EyeOff className="size-4" aria-hidden="true" /> : <Eye className="size-4" aria-hidden="true" />}
+          {visible ? t("create.hidePassword") : t("create.showPassword")}
+        </Button>
+        <Button type="button" variant="outline" size="sm" onClick={() => void copyPassword()}>
+          <Copy className="size-4" aria-hidden="true" />
+          {t("create.copyPassword")}
+        </Button>
+        <Button type="button" variant="outline" size="sm" onClick={onRegenerate} disabled={disabled}>
+          <RefreshCw className="size-4" aria-hidden="true" />
+          {t("create.generatePassword")}
+        </Button>
+      </div>
+
+      <p className="text-xs text-muted-foreground">{t("create.passwordHint")}</p>
+    </div>
   )
 }
