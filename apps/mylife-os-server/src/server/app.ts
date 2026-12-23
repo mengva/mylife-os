@@ -349,7 +349,7 @@ app.get(
                     return;
                 }
 
-                let message: { type?: string; data?: unknown } | null = null;
+                let message: { type?: string; data?: unknown } | null;
                 try {
                     message = JSON.parse(evt.data);
                 } catch {

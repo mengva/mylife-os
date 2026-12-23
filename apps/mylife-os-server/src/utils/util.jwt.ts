@@ -52,8 +52,8 @@ export class JwtHelper {
             const decoded = jwt.verify(token, secret) as VerifyTokenPayloadDto;
             return decoded;
         } catch (error) {
-            // Handle expired or malformed token
-            throw new Error("Invalid or expired token");
+            // Handle expired or malformed token (the jwt error stays available as `cause`)
+            throw new Error("Invalid or expired token", { cause: error });
         }
     }
 }

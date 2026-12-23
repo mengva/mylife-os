@@ -61,7 +61,7 @@ export class UserAuthMiddlewareHelper {
             return;
         }
 
-        let isAuthenticated = false;
+        let isAuthenticated: boolean;
         try {
             await checkAuth();
             isAuthenticated = true;

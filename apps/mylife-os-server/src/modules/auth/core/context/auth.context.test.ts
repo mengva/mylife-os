@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { Hono, type Context as HonoContext } from "hono";
+import { Hono } from "hono";
 import type { AppEnv } from "@/server/server/trpc/trpc.context";
 import {
     buildAuthContextFromRequest,
