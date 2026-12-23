@@ -20,6 +20,12 @@ const [
     { EmailHelper },
     { AUTH_TOKEN_NAME, REGISTER_TOKEN_NAME },
     { zodValidationRegister },
+    { AuthError },
+    { t },
+    { tRPCAuthController },
+    { restAuthController },
+    { fetchRequestHandler },
+    { Hono },
 ] = await Promise.all([
     import("./auth.services"),
     import("./auth.repository"),
@@ -30,6 +36,12 @@ const [
     import("@/server/utils/util.email"),
     import("@/server/utils/util.variable"),
     import("@/server/packages/schema/auth"),
+    import("./core/error/auth.error"),
+    import("@/server/server/trpc/trpc.procedures"),
+    import("./trpc/auth.controller"),
+    import("./rest/auth.controller"),
+    import("@trpc/server/adapters/fetch"),
+    import("hono"),
 ]);
 
 const CODE = "123456";
@@ -62,10 +74,11 @@ let store: Map<string, unknown>;
 let cookies: Record<string, string>;
 let sentMail: Array<{ to: string; subject: string; html: string }>;
 let taken: { email: boolean; phone: boolean };
+let takenLookups: Array<{ email: string; phone: string }>;
 let createdUsers: Array<Record<string, unknown>>;
 
-const authContext = () => ({
-    getCookie: (name: string) => cookies[name],
+const authContext = (jar: Record<string, string> = cookies) => ({
+    getCookie: (name: string) => jar[name],
     token: "",
     authToken: "",
     otpChallengeCookie: "",
@@ -86,10 +99,13 @@ const authContext = () => ({
 });
 
 /** Applies the cookie operations of a service result, like the transport adapters do. */
-const applyCookies = (result: { cookies: Array<{ action: string; name: string; value?: string }> }) => {
+const applyCookies = (
+    result: { cookies: Array<{ action: string; name: string; value?: string }> },
+    jar: Record<string, string> = cookies
+) => {
     for (const op of result.cookies) {
-        if (op.action === "set") cookies[op.name] = op.value ?? "";
-        else delete cookies[op.name];
+        if (op.action === "set") jar[op.name] = op.value ?? "";
+        else delete jar[op.name];
     }
 };
 
@@ -98,9 +114,15 @@ const errorOf = async (promise: Promise<unknown>) => {
         await promise;
         return null;
     } catch (error) {
-        return error as { code?: string; message?: string };
+        return error as { code?: string; message?: string; fieldErrors?: Record<string, string> };
     }
 };
+
+/** Pending registrations or codes in the fake Redis (rate-limit counters are not counted). */
+const pendingKeys = () => [...store.keys()].filter((key) => key.startsWith("session:") || key.startsWith("otp:"));
+
+const EMAIL_REGISTERED = "This email address is already registered.";
+const PHONE_REGISTERED = "This phone number is already registered.";
 
 beforeEach(() => {
     patches = [];
@@ -108,6 +130,7 @@ beforeEach(() => {
     cookies = {};
     sentMail = [];
     taken = { email: false, phone: false };
+    takenLookups = [];
     createdUsers = [];
     process.env.PUBLIC_REGISTRATION = "true";
 
@@ -126,7 +149,10 @@ beforeEach(() => {
     replace(repo, "deleteRegisterOtp", async (emailHash: string) => (store.delete(`otp:${emailHash}`) ? 1 : 0));
     replace(repo, "incrementRegisterAttempts", async (emailHash: string) => counter(`attempts:${emailHash}`));
     replace(repo, "deleteRegisterAttempts", async (emailHash: string) => void store.delete(`attempts:${emailHash}`));
-    replace(repo, "findTakenUserFields", async () => taken);
+    replace(repo, "findTakenUserFields", async (email: string, phone: string) => {
+        takenLookups.push({ email, phone });
+        return taken;
+    });
     replace(repo, "createSelfRegisteredUser", async (data: Record<string, unknown>) => {
         createdUsers.push(data);
         return { id: "new-user-id", email: data.email, role: "USER" };
@@ -216,32 +242,119 @@ describe("self-registration", () => {
         expect(authCookieOf(notRemembered)?.maxAge).toBeUndefined();
     });
 
-    it("answers the same for an email that already has an account, but never creates one", async () => {
-        taken = { email: true, phone: false };
+    // ----- Duplicate email / phone: refused before any code exists -----
 
-        const sent = await tRPCAuthServices.register(authContext(), zodValidationRegister.parse(INPUT));
-        applyCookies(sent);
+    const expectRefusedWithoutCode = async (expectedFieldErrors: Record<string, string>) => {
+        let hashed = false;
+        replace(BcryptHelper, "bcryptHash", async (value: string) => {
+            hashed = true;
+            return `hash:${value}`;
+        });
 
-        expect(sent.response.success).toBe(true);
-        expect(cookies[REGISTER_TOKEN_NAME]).toBeTruthy();
-        // The owner gets a notice, never a code
-        expect(sentMail).toHaveLength(1);
-        expect(sentMail[0]!.subject).toContain("already have an account");
-        expect(sentMail[0]!.html).not.toContain(CODE);
+        const error = await errorOf(tRPCAuthServices.register(authContext(), zodValidationRegister.parse(INPUT)));
 
-        const error = await errorOf(tRPCAuthServices.verifyRegister(authContext(), DEVICE));
-        expect(error?.code).toBe("UNAUTHORIZED");
+        expect(error).toBeInstanceOf(AuthError);
+        expect(error?.code).toBe("CONFLICT");
+        expect(error?.fieldErrors).toEqual(expectedFieldErrors);
+        // Nothing generated, stored or sent
+        expect(hashed).toBe(false);
+        expect(pendingKeys()).toHaveLength(0);
+        expect(sentMail).toHaveLength(0);
+        expect(cookies[REGISTER_TOKEN_NAME]).toBeUndefined();
         expect(createdUsers).toHaveLength(0);
+    };
+
+    it("refuses an email that is already registered, before any code is generated or sent", async () => {
+        taken = { email: true, phone: false };
+        await expectRefusedWithoutCode({ email: EMAIL_REGISTERED });
     });
 
-    it("tells a proven email owner that the phone is taken, and ends the pending registration", async () => {
+    it("refuses a phone number that is already registered, before any code is generated or sent", async () => {
+        taken = { email: false, phone: true };
+        await expectRefusedWithoutCode({ phone: PHONE_REGISTERED });
+    });
+
+    it("names both fields when the email and the phone are both registered", async () => {
+        taken = { email: true, phone: true };
+        await expectRefusedWithoutCode({ email: EMAIL_REGISTERED, phone: PHONE_REGISTERED });
+    });
+
+    it("gives the field messages in Lao for a Lao request", async () => {
+        taken = { email: true, phone: true };
+        const error = await errorOf(
+            tRPCAuthServices.register({ ...authContext(), locale: "lo" }, zodValidationRegister.parse(INPUT))
+        );
+        expect(error?.fieldErrors).toEqual({
+            email: "ອີເມວນີ້ຖືກລົງທະບຽນແລ້ວ.",
+            phone: "ເບີໂທນີ້ຖືກລົງທະບຽນແລ້ວ.",
+        });
+    });
+
+    it("checks the normalized email and phone (case, spaces, local phone format)", async () => {
+        const input = zodValidationRegister.parse({ ...INPUT, email: "  NEW.User@EXAMPLE.test  ", phone: "020 5555 1234" });
+        await tRPCAuthServices.register(authContext(), input);
+
+        // Same values as stored on create (see the happy-path test)
+        expect(takenLookups).toEqual([{ email: "new.user@example.test", phone: "+8562055551234" }]);
+    });
+
+    it("limits how often one phone number can be tried", async () => {
+        for (let i = 0; i < 5; i++) {
+            const input = zodValidationRegister.parse({ ...INPUT, email: `user${i}@example.test` });
+            await tRPCAuthServices.register(authContext(), input);
+        }
+        const sixth = zodValidationRegister.parse({ ...INPUT, email: "user5@example.test" });
+        expect((await errorOf(tRPCAuthServices.register(authContext(), sixth)))?.code).toBe("TOO_MANY_REQUESTS");
+        // The limit hits before the duplicate check
+        expect(takenLookups).toHaveLength(5);
+    });
+
+    // ----- Still checked after the code (the email / phone may be used meanwhile) -----
+
+    it("tells a proven email owner that the phone was taken meanwhile, on the phone field", async () => {
         applyCookies(await tRPCAuthServices.register(authContext(), zodValidationRegister.parse(INPUT)));
         taken = { email: false, phone: true };
 
         const error = await errorOf(tRPCAuthServices.verifyRegister(authContext(), DEVICE));
         expect(error?.code).toBe("CONFLICT");
         expect(error?.message).toContain("phone");
+        expect(error?.fieldErrors).toEqual({ phone: PHONE_REGISTERED });
         expect(createdUsers).toHaveLength(0);
+    });
+
+    it("lets only one of two concurrent registrations with the same phone create an account", async () => {
+        const jarA: Record<string, string> = {};
+        const jarB: Record<string, string> = {};
+        const contextA = () => authContext(jarA);
+        const contextB = () => ({ ...authContext(jarB), deviceFingerprint: "e".repeat(64) });
+
+        // Like the @unique columns on User: a second insert of the same email / phone fails (P2002).
+        replace(repo, "createSelfRegisteredUser", async (data: Record<string, unknown>) => {
+            await Promise.resolve();
+            const clash = ["email", "phone"].find((field) => createdUsers.some((user) => user[field] === data[field]));
+            if (clash) throw Object.assign(new Error("Unique constraint failed"), { code: "P2002", meta: { target: [clash] } });
+            createdUsers.push(data);
+            return { id: `user-${createdUsers.length}`, email: data.email, role: "USER" };
+        });
+
+        // Both pass the check: neither account exists yet
+        applyCookies(await tRPCAuthServices.register(contextA(), zodValidationRegister.parse(INPUT)), jarA);
+        applyCookies(
+            await tRPCAuthServices.register(contextB(), zodValidationRegister.parse({ ...INPUT, email: "other@example.test" })),
+            jarB
+        );
+
+        // Both verify at the same time; the unique constraint stops the second insert
+        const results = await Promise.allSettled([
+            tRPCAuthServices.verifyRegister(contextA(), DEVICE),
+            tRPCAuthServices.verifyRegister(contextB(), DEVICE),
+        ]);
+
+        expect(results.filter((result) => result.status === "fulfilled")).toHaveLength(1);
+        const rejected = results.find((result) => result.status === "rejected") as PromiseRejectedResult;
+        expect(rejected.reason.code).toBe("CONFLICT");
+        expect(rejected.reason.fieldErrors).toEqual({ phone: PHONE_REGISTERED });
+        expect(createdUsers).toHaveLength(1);
     });
 
     it("locks the code after too many wrong attempts", async () => {
@@ -288,5 +401,64 @@ describe("self-registration", () => {
     it("is open by default", () => {
         delete process.env.PUBLIC_REGISTRATION;
         expect(tRPCAuthServices.registrationStatus()).toEqual({ open: true });
+    });
+});
+
+describe("duplicate field errors over tRPC and REST", () => {
+    const FIELD_ERRORS = { email: EMAIL_REGISTERED, phone: PHONE_REGISTERED };
+
+    beforeEach(() => {
+        replace(tRPCAuthServices, "register", async () => {
+            throw new AuthError("Please change the email address or phone number that is already registered.", "CONFLICT", undefined, FIELD_ERRORS);
+        });
+    });
+
+    it("tRPC puts them in error.data.fieldErrors, next to the usual code", async () => {
+        const testRouter = t.router({
+            register: t.procedure.mutation(({ ctx }) => tRPCAuthController.register(ctx, zodValidationRegister.parse(INPUT))),
+        });
+        const response = await fetchRequestHandler({
+            endpoint: "/trpc",
+            req: new Request("https://api.mylifeos.test/trpc/register", {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: "{}",
+            }),
+            router: testRouter,
+            createContext: () =>
+                ({
+                    getCookie: () => undefined,
+                    authHeaders: { deviceId: "", requestId: "", timestamp: 0, signature: "" },
+                    canonicalRequest: { origin: "", method: "POST", pathWithQuery: "/trpc/register", bodySha256: "" },
+                    deviceFingerprint: FINGERPRINT,
+                    locale: "en",
+                }) as never,
+        });
+        const body = (await response.json()) as { error: { json: { data: Record<string, unknown> } } };
+
+        expect(response.status).toBe(409);
+        expect(body.error.json.data.code).toBe("CONFLICT");
+        expect(body.error.json.data.fieldErrors).toEqual(FIELD_ERRORS);
+    });
+
+    it("REST puts the same object in fieldErrors", async () => {
+        const app = new Hono();
+        app.post("/register", (c) => restAuthController.register(c as never, zodValidationRegister.parse(INPUT)));
+        const response = await app.request("/register", { method: "POST" });
+        const body = (await response.json()) as Record<string, unknown>;
+
+        expect(response.status).toBe(409);
+        expect(body).toMatchObject({ success: false, fieldErrors: FIELD_ERRORS });
+    });
+
+    it("other errors keep their usual shape (no fieldErrors)", async () => {
+        replace(tRPCAuthServices, "register", async () => {
+            throw new AuthError("closed", "FORBIDDEN");
+        });
+        const app = new Hono();
+        app.post("/register", (c) => restAuthController.register(c as never, zodValidationRegister.parse(INPUT)));
+        const body = (await (await app.request("/register", { method: "POST" })).json()) as Record<string, unknown>;
+
+        expect(body).toEqual({ success: false, message: "closed" });
     });
 });

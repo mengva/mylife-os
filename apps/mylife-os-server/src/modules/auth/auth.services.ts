@@ -1,5 +1,5 @@
 import crypto from "crypto";
-import { AuthError } from "@/server/modules/auth/core/error/auth.error";
+import { AuthError, type AuthFieldErrors } from "@/server/modules/auth/core/error/auth.error";
 import { ServerResponseDto } from "@/server/interfaces/interface.constants";
 import { BcryptHelper } from "@/server/utils/util.bcrypt";
 import {
@@ -1353,12 +1353,12 @@ export class tRPCAuthServices {
     // -----------------------------------------------------------------------
     // Self-registration (email code)
     //
-    // 1. register: the details wait in Redis (password already hashed) and a code is emailed.
-    //    Nothing is written to the database yet.
+    // 1. register: an email or phone that is already registered is refused (CONFLICT with
+    //    fieldErrors) before any code exists. Otherwise the details wait in Redis (password
+    //    already hashed) and a code is emailed. Nothing is written to the database yet.
     // 2. verifyRegister: the right code creates the account (role is ALWAYS USER), trusts this
     //    device and signs the user in ("Remember me" from the details step decides the session).
-    // An email that already has an account gets the same answers from outside (a decoy session),
-    // and its owner gets a "you already have an account" email instead of a code.
+    //    Email and phone are checked again here, and the unique constraints catch a race.
     // -----------------------------------------------------------------------
 
     /** Whether visitors may register themselves (PUBLIC_REGISTRATION). */
@@ -1372,6 +1372,21 @@ export class tRPCAuthServices {
         code: ConstructorParameters<typeof AuthError>[1]
     ): AuthError {
         return new AuthError(getAuthRegisterMessage(authContext.locale, key), code);
+    }
+
+    /**
+     * CONFLICT for an email and/or phone that is already registered, with one message per
+     * taken field (`fieldErrors`), so the form shows each under its input.
+     */
+    private static registeredFieldsError(
+        authContext: AuthContext,
+        taken: { email: boolean; phone: boolean },
+        message: string = getAuthRegisterMessage(authContext.locale, "detailsRegistered")
+    ): AuthError {
+        const fieldErrors: AuthFieldErrors = {};
+        if (taken.email) fieldErrors.email = getAuthRegisterMessage(authContext.locale, "emailRegistered");
+        if (taken.phone) fieldErrors.phone = getAuthRegisterMessage(authContext.locale, "phoneRegistered");
+        return new AuthError(message, "CONFLICT", undefined, fieldErrors);
     }
 
     private static requireRegistrationOpen(authContext: AuthContext): void {
@@ -1474,13 +1489,21 @@ export class tRPCAuthServices {
                 authContext
             );
             await this.enforceRateLimit(`register_send:${emailHash}`, 5, authContext);
+            // The phone is checked below too, so limit how often one number can be tried.
+            await this.enforceRateLimit(
+                `register_phone:${repo.hash(input.phone)}`,
+                C.REGISTER_MAX_PER_PHONE,
+                authContext
+            );
 
-            // Only the email is checked now. The phone is checked after the email is proven,
-            // so nobody can probe which phone numbers have accounts without owning an inbox.
+            // Duplicate check BEFORE anything is hashed, stored, generated or emailed.
+            // Email: trimmed + lower-cased here, compared case-insensitively.
+            // Phone: already normalized to +85620XXXXXXXX by the shared schema (same as stored).
             const taken = await repo.findTakenUserFields(email, input.phone);
-            const isDecoy = taken.email;
+            if (taken.email || taken.phone) {
+                throw this.registeredFieldsError(authContext, taken);
+            }
 
-            // Hash in both cases, so both take the same time.
             const passwordHash = await BcryptHelper.bcryptHash(input.password);
 
             const session: RegisterSession = {
@@ -1489,16 +1512,12 @@ export class tRPCAuthServices {
                 firstName: input.firstName.trim(),
                 lastName: input.lastName.trim(),
                 phone: input.phone,
-                passwordHash: isDecoy ? "" : passwordHash,
+                passwordHash,
                 deviceFingerprint,
-                isDecoy,
             };
 
             const token = crypto.randomBytes(32).toString("hex");
             await this.issueRegisterOtp(token, session, authContext.locale);
-            if (isDecoy) {
-                await this.sendAuthNoticeEmail({ kind: "registerExisting", to: email, locale: authContext.locale });
-            }
 
             this.recordSetCookie(cookies, REGISTER_TOKEN_NAME, token, C.REGISTER_TTL_SECONDS);
             await this.padResponseTime(startedAt);
@@ -1593,11 +1612,15 @@ export class tRPCAuthServices {
                 throw invalidCode();
             }
 
-            // The email is proven now, so it is safe to say exactly what is already used.
+            // Checked again: another registration may have used the email / phone since the code was sent.
             const taken = await repo.findTakenUserFields(session.email, session.phone);
             if (taken.email || taken.phone) {
                 await this.endRegisterSession(token, session, cookies);
-                throw this.registerError(authContext, taken.email ? "emailTaken" : "phoneTaken", "CONFLICT");
+                throw this.registeredFieldsError(
+                    authContext,
+                    taken,
+                    getAuthRegisterMessage(authContext.locale, taken.email ? "emailTaken" : "phoneTaken")
+                );
             }
 
             let user: { id: string };
@@ -1621,7 +1644,12 @@ export class tRPCAuthServices {
                 if ((error as { code?: string })?.code === "P2002") {
                     await this.endRegisterSession(token, session, cookies);
                     const target = String((error as { meta?: { target?: unknown } }).meta?.target ?? "");
-                    throw this.registerError(authContext, target.includes("phone") ? "phoneTaken" : "emailTaken", "CONFLICT");
+                    const isPhone = target.includes("phone");
+                    throw this.registeredFieldsError(
+                        authContext,
+                        { email: !isPhone, phone: isPhone },
+                        getAuthRegisterMessage(authContext.locale, isPhone ? "phoneTaken" : "emailTaken")
+                    );
                 }
                 throw error;
             }

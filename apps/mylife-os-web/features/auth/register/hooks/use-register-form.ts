@@ -40,6 +40,19 @@ const EMPTY_DETAILS: ZodValidationRegisterInput = {
 /** The server ended the pending registration (email or phone already used): back to the details. */
 const isConflict = (error: unknown) => error instanceof TRPCClientError && error.data?.code === "CONFLICT"
 
+/** Details fields the server can flag (e.g. "already registered"). */
+const SERVER_FIELDS = ["email", "phone"] as const
+
+/** Localized per-field messages the server sent with the error (`error.data.fieldErrors`). */
+const getServerFieldErrors = (error: unknown) => {
+  if (!(error instanceof TRPCClientError)) return []
+  const fieldErrors = (error.data as { fieldErrors?: Record<string, unknown> } | undefined)?.fieldErrors
+  return SERVER_FIELDS.flatMap((name) => {
+    const message = fieldErrors?.[name]
+    return typeof message === "string" && message ? [{ name, message }] : []
+  })
+}
+
 /**
  * Self-registration in two steps: details -> email code. The same shared schemas run here and on the
  * server. There is no role field: the server always creates a USER account.
@@ -83,8 +96,25 @@ export const useRegisterForm = () => {
   const lastSubmittedCode = useRef<string | null>(null)
 
   const fallback = t("error.requestFailed")
+  // Blocks a second submit in the moment before the button is disabled.
+  const isSubmittingDetails = useRef(false)
+
+  /**
+   * Shows the server's field messages under their inputs (FormMessage). They clear when the
+   * field is edited (react-hook-form re-validates a field on change after a submit).
+   * Returns false when the error has no field messages.
+   */
+  const showServerFieldErrors = (error: unknown): boolean => {
+    const fieldErrors = getServerFieldErrors(error)
+    fieldErrors.forEach(({ name, message }) => {
+      detailsForm.setError(name, { type: "server", message })
+    })
+    return fieldErrors.length > 0
+  }
 
   const sendCode = async (values: ZodValidationRegister) => {
+    if (isSubmittingDetails.current) return
+    isSubmittingDetails.current = true
     detailsForm.clearErrors("root")
     try {
       const result = await registerMutation.mutateAsync(values)
@@ -99,7 +129,11 @@ export const useRegisterForm = () => {
       cooldown.start(RESEND_COOLDOWN_SECONDS)
       setStep("code")
     } catch (error) {
+      // Email / phone already registered: the messages go under those inputs.
+      if (showServerFieldErrors(error)) return
       detailsForm.setError("root", { type: "server", message: getApiErrorMessage(error, fallback) })
+    } finally {
+      isSubmittingDetails.current = false
     }
   }
 
@@ -158,7 +192,7 @@ export const useRegisterForm = () => {
       if (isConflict(error)) {
         // Keep what the user typed so they can change the phone (or sign in instead).
         setStep("details")
-        detailsForm.setError("root", { type: "server", message })
+        if (!showServerFieldErrors(error)) detailsForm.setError("root", { type: "server", message })
         return
       }
       codeForm.setValue("code", "")
