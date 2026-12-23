@@ -73,6 +73,7 @@ export function RegisterForm() {
     email,
     detailsForm,
     codeForm,
+    code,
     statusMessage,
     rememberMe,
     setRememberMe,
@@ -200,8 +201,6 @@ export function RegisterForm() {
       </Form>
     )
   }
-
-  const code = codeForm.watch("code")
 
   return (
     <Form {...codeForm}>

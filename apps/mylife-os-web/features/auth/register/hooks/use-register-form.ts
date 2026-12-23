@@ -1,11 +1,11 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { TRPCClientError } from "@trpc/client"
 import { useT } from "next-i18next/client"
 import { useRouter } from "next/navigation"
-import { useForm } from "react-hook-form"
+import { useForm, useWatch } from "react-hook-form"
 import toast from "react-hot-toast"
 import trpc from "@/lib/trpc/client"
 import {
@@ -24,7 +24,7 @@ import {
   type ZodValidationRegister,
   type ZodValidationRegisterInput,
 } from "@/server/packages/schema/auth"
-import { REGISTER_NS, RESEND_COOLDOWN_SECONDS } from "../register.constants"
+import { OTP_LENGTH, REGISTER_NS, RESEND_COOLDOWN_SECONDS } from "../register.constants"
 
 export type RegisterStep = "details" | "code"
 
@@ -78,6 +78,9 @@ export const useRegisterForm = () => {
     resolver: zodResolver(schemas.code),
     defaultValues: { code: "" },
   })
+  const code = useWatch({ control: codeForm.control, name: "code" })
+  // The code last sent to the server: the same code is never auto-sent twice (no loop after an error).
+  const lastSubmittedCode = useRef<string | null>(null)
 
   const fallback = t("error.requestFailed")
 
@@ -91,6 +94,7 @@ export const useRegisterForm = () => {
       }
       setEmail(values.email.trim())
       codeForm.reset({ code: "" })
+      lastSubmittedCode.current = null
       setStatusMessage(result.message || "")
       cooldown.start(RESEND_COOLDOWN_SECONDS)
       setStep("code")
@@ -100,6 +104,7 @@ export const useRegisterForm = () => {
   }
 
   const resendCode = async () => {
+    lastSubmittedCode.current = null
     codeForm.clearErrors("root")
     setStatusMessage("")
     codeForm.setValue("code", "")
@@ -117,6 +122,7 @@ export const useRegisterForm = () => {
   }
 
   const verify = async (values: ZodValidationOTPCodeForm) => {
+    lastSubmittedCode.current = values.code
     codeForm.clearErrors("root")
     setStatusMessage("")
     try {
@@ -161,23 +167,44 @@ export const useRegisterForm = () => {
   }
 
   const changeDetails = () => {
+    lastSubmittedCode.current = null
     codeForm.reset({ code: "" })
     setStatusMessage("")
     setStep("details")
   }
+
+  // Auto-submit once all 6 digits are in (the button still works).
+  const submitCode = useEffectEvent(() => {
+    void codeForm.handleSubmit(verify)()
+  })
+  const isVerifying = verifyMutation.isPending
+  const isResending = resendMutation.isPending
+
+  useEffect(() => {
+    if (
+      step === "code" &&
+      code.length === OTP_LENGTH &&
+      !isVerifying &&
+      !isResending &&
+      lastSubmittedCode.current !== code
+    ) {
+      submitCode()
+    }
+  }, [step, code, isVerifying, isResending])
 
   return {
     step,
     email,
     detailsForm,
     codeForm,
+    code,
     statusMessage,
     rememberMe,
     setRememberMe,
     cooldownSeconds: cooldown.seconds,
     isSending: registerMutation.isPending,
-    isResending: resendMutation.isPending,
-    isVerifying: verifyMutation.isPending,
+    isResending,
+    isVerifying,
     sendCode,
     resendCode,
     verify,
