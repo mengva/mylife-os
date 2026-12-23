@@ -96,7 +96,13 @@
     "role": "Role",
     "password": "Password",
     "confirmPassword": "Confirm password",
-    "passwordHint": "Share the password with the user privately. They can change it later with \"Forgot password\".",
+    "passwordHint": "A strong password is filled in for you. Copy it and share it with the user privately. They can change it later with \"Forgot password\".",
+    "showPassword": "Show",
+    "hidePassword": "Hide",
+    "copyPassword": "Copy",
+    "generatePassword": "New password",
+    "passwordCopied": "Password copied",
+    "copyFailed": "Could not copy. Show the password and copy it by hand.",
     "submit": "Create user",
     "saving": "Creating..."
   }
