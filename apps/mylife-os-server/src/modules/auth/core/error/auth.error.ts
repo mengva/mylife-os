@@ -3,22 +3,36 @@ import { AppError } from "@/server/utils/util.errors";
 import { ErrorCode } from "@/server/utils/util.variable";
 
 /**
+ * Form field -> localized message, for errors the form shows under its inputs
+ * (e.g. an email or phone number that is already registered).
+ * Sent to the client as `fieldErrors` by both the tRPC and the REST adapter.
+ */
+export type AuthFieldErrors = Partial<Record<string, string>>;
+
+/**
  * Shared authentication error class.
- * 
+ *
  * Preserves the original error as `cause` when wrapping unknown errors.
  * Never exposes stack traces, secrets, database errors, Redis details, or
  * internal implementation details to clients.
  */
 export class AuthError extends AppError {
+    /** Optional per-field messages; only set for errors meant to be shown on form fields. */
+    public fieldErrors?: AuthFieldErrors;
+
     constructor(
         message: string,
         code: ErrorCode = 'INTERNAL_SERVER_ERROR',
-        cause?: unknown
+        cause?: unknown,
+        fieldErrors?: AuthFieldErrors
     ) {
         super(message, code as any);
         this.name = 'AuthError';
         if (cause) {
             this.cause = cause;
+        }
+        if (fieldErrors && Object.keys(fieldErrors).length > 0) {
+            this.fieldErrors = fieldErrors;
         }
     }
 

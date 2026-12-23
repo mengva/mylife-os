@@ -6,12 +6,19 @@ import { UserAuthMiddlewareHelper, type AuthResult } from "@/server/utils/util.a
 import { tRPCErrorHelper } from "@/server/utils/util.handleTRPCError";
 import { executeCookieOperationsOnTRPC, getSessionRenewalCookies } from "@/server/modules/auth/core/cookie/auth.cookie";
 import { getAuthMiddlewareMessage } from "@/server/locales/auth/locale.auth.middleware";
+import { AuthError } from "@/server/modules/auth/core/error/auth.error";
 import { can, type Permission } from "@/server/packages/schema/auth";
 import type { Locale } from "@/server/packages/locale/common";
 import type { ZodTypeAny } from "zod";
 
 export const t = initTRPC.context<MyContext>().create({
   transformer: superjson,
+  // Adds `fieldErrors` (field -> localized message) when the error carries them, so a form can
+  // show each message under its input. Same field as the REST adapter. Nothing else changes.
+  errorFormatter({ shape, error }) {
+    const fieldErrors = error.cause instanceof AuthError ? error.cause.fieldErrors : undefined;
+    return fieldErrors ? { ...shape, data: { ...shape.data, fieldErrors } } : shape;
+  },
 });
 
 /**

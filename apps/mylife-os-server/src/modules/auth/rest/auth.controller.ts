@@ -61,6 +61,8 @@ export class restAuthController {
                     {
                         success: false,
                         message: error.message,
+                        // Same field-specific messages as the tRPC error data
+                        ...(error.fieldErrors ? { fieldErrors: error.fieldErrors } : {}),
                     },
                     httpCode as ContentfulStatusCode
                 );

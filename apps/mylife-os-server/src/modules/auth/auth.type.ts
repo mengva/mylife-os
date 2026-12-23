@@ -42,7 +42,8 @@ export type PasswordResetOtpRecord = {
 
 /**
  * Self-registration waiting for its email code. No account exists yet.
- * isDecoy: the email already has an account; it looks the same from outside, and no account is created.
+ * isDecoy: the email already has an account; no account is created. New registrations are refused
+ * before a code is sent, so this is only true for sessions created before that check existed.
  */
 export type RegisterSession = {
     /** Hash of the normalized email: the key of the code (one code per email). */
@@ -102,4 +103,6 @@ export const AUTH_CONSTANTS = {
     REGISTER_MAX_ATTEMPTS: 5,
     /** Register requests per IP per rate-limit window. */
     REGISTER_MAX_PER_IP: 10,
+    /** Register requests per phone number per rate-limit window (limits probing which numbers are used). */
+    REGISTER_MAX_PER_PHONE: 5,
 } as const;
