@@ -27,7 +27,6 @@ export const appRouter = router({
   app: router({
     auth: tRPCUserAuthRouter,
     dashboard: tRPCDashboardRouter,
-    user: router({}),
     admin: router({
       users: tRPCAdminUsersRouter,
     }),
