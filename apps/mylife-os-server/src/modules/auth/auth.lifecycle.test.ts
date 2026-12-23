@@ -15,6 +15,7 @@ const [
     { DeviceCryptoHelper },
     { AUTH_TOKEN_NAME, OTP_CHALLENGE_TOKEN_NAME },
     { UserAuthMiddlewareHelper },
+    { EmailHelper },
 ] = await Promise.all([
     import("./auth.services"),
     import("./auth.repository"),
@@ -23,6 +24,7 @@ const [
     import("@/server/utils/util.deviceCrypto"),
     import("@/server/utils/util.variable"),
     import("@/server/utils/util.authMiiddleware"),
+    import("@/server/utils/util.email"),
 ]);
 
 const USER_ID = "550e8400-e29b-41d4-a716-446655440000";
@@ -83,6 +85,9 @@ describe("password sign-in device trust lifecycle", () => {
             ipAddress: "127.0.0.1",
         };
 
+        // Never send real email from a test (the code mail goes through SMTP otherwise).
+        const sentMail: unknown[] = [];
+        replace(EmailHelper, "transporter", () => ({ sendMail: async (mail: unknown) => void sentMail.push(mail) }));
         replace(repo, "incrementWithTtl", async () => ++rateCount);
         replace(repo, "deleteKey", async () => undefined);
         replace(repo, "findActiveUserWithCredentialsByEmail", async () => user);
@@ -112,6 +117,8 @@ describe("password sign-in device trust lifecycle", () => {
             device: trustedDevice,
         }));
         replace(repo, "deleteOtpChallenge", async () => undefined);
+        // signIn expires the previous challenge; without this the test would reach the real database.
+        replace(repo, "expireUnusedChallenge", async () => undefined);
         replace(repo, "revokeActiveSessionsOfDevice", async () => undefined);
         replace(repo, "findTrustedDevice", async () => trustedDevice);
         replace(repo, "touchTrustedDevice", async () => trustedDevice);
