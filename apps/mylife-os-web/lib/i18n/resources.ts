@@ -78,7 +78,7 @@ import loAdminUsers from "@/locales/lo/admin/users.json"
 
 export const i18nResources = {
   en: {
-    translation: enTranslation,
+    "translation": enTranslation,
     "layout/sidebar": enSidebar,
     "layout/topbar": enTopbar,
     "auth/login": enLogin,
@@ -118,7 +118,7 @@ export const i18nResources = {
     "admin/users": enAdminUsers,
   },
   lo: {
-    translation: loTranslation,
+    "translation": loTranslation,
     "layout/sidebar": loSidebar,
     "layout/topbar": loTopbar,
     "auth/login": loLogin,

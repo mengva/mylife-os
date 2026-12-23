@@ -32,6 +32,7 @@ const apiBaseUrl = resolveApiBaseUrl(
 );
 
 export default {
+  devIndicators: false,
   env: Object.fromEntries(sharedEnvKeys.map((key) => [key, process.env[key] ?? ''])),
   async rewrites() {
     return [
