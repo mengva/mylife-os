@@ -1,6 +1,7 @@
 import { tRPCUserAuthRouter } from "@/server/modules/auth/trpc/auth.router";
 import { tRPCChatConversationsRouter } from "@/server/modules/chat/conversations/trpc/conversations.router";
 import { tRPCChatFriendsRouter } from "@/server/modules/chat/friends/trpc/friends.router";
+import { tRPCDashboardRouter } from "@/server/modules/dashboard/trpc/dashboard.router";
 import { tRPCDailyLifeActivitiesRouter } from "@/server/modules/daily-life/activities/trpc/activities.router";
 import { tRPCDailyLifeJournalRouter } from "@/server/modules/daily-life/journal/trpc/journal.router";
 import { tRPCFinanceAccountsRouter } from "@/server/modules/finance/accounts/trpc/accounts.router";
@@ -24,7 +25,7 @@ import { router } from "./trpc.procedures";
 export const appRouter = router({
   app: router({
     auth: tRPCUserAuthRouter,
-    dashboard: router({}),
+    dashboard: tRPCDashboardRouter,
     user: router({}),
     dailyLife: router({
       activities: tRPCDailyLifeActivitiesRouter,

@@ -1,0 +1,85 @@
+{
+    "title": "Dashboard",
+    "retry": "Try again",
+    "viewAll": "View all",
+    "error": {
+        "load": "Could not load the dashboard."
+    },
+    "period": {
+        "label": "Period",
+        "start": "Start date",
+        "end": "End date",
+        "placeholder": "YYYY/MM/DD",
+        "openPicker": "Pick a date",
+        "apply": "Apply",
+        "thisMonth": "This month",
+        "last30Days": "Last 30 days",
+        "range": "{{start}} – {{end}}"
+    },
+    "hero": {
+        "greeting": "Sabaidee {{name}}",
+        "greetingNoName": "Sabaidee",
+        "balanceAcross_one": "total balance across {{count}} account",
+        "balanceAcross_other": "total balance across {{count}} accounts",
+        "netChange": "{{value}} net vs previous period",
+        "noPrevious": "No earlier period to compare",
+        "income": "Income",
+        "expenses": "Expenses",
+        "saved": "Saved",
+        "bucketsAria": "Needs {{needs}}%, wants {{wants}}%, savings {{savings}}%",
+        "bucketWithPlan": "{{label}} {{percent}}% (plan {{plan}}%)",
+        "bucketNoPlan": "{{label}} {{percent}}%"
+    },
+    "buckets": {
+        "NEEDS": "Needs",
+        "WANTS": "Wants",
+        "SAVINGS": "Savings"
+    },
+    "cashFlow": {
+        "title": "Cash flow",
+        "income": "Income",
+        "expenses": "Expenses",
+        "aria": "Income and expenses from {{start}} to {{end}}",
+        "empty": "No transactions in this period"
+    },
+    "categories": {
+        "title": "Where money went",
+        "other": "Other",
+        "uncategorized": "Uncategorized",
+        "empty": "No spending in this period"
+    },
+    "activities": {
+        "today": "Today",
+        "allDay": "All day",
+        "done": "Done",
+        "more_one": "+{{count}} more activity",
+        "more_other": "+{{count}} more activities",
+        "empty": "No activities on this day"
+    },
+    "habits": {
+        "title": "Habits",
+        "streak_one": "day streak",
+        "streak_other": "day streak",
+        "doneOf": "{{done}} of {{total}} done",
+        "empty": "No active habits yet",
+        "heatmapAria": "{{date}}: level {{level}} of 3"
+    },
+    "upcoming": {
+        "title": "Coming up",
+        "empty": "Nothing due in the next 30 days",
+        "MONEY_I_OWE": "Debt · I owe",
+        "MONEY_OWED_TO_ME": "Debt · owed to me",
+        "recurring": "Recurring · {{interval}}",
+        "interval": {
+            "DAILY": "daily",
+            "WEEKLY": "weekly",
+            "MONTHLY": "monthly",
+            "YEARLY": "yearly"
+        }
+    },
+    "transactions": {
+        "title": "Recent transactions",
+        "uncategorized": "Uncategorized",
+        "empty": "No transactions in this period"
+    }
+}

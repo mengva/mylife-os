@@ -1,0 +1,85 @@
+{
+    "title": "ໜ້າຫຼັກ",
+    "retry": "ລອງໃໝ່",
+    "viewAll": "ເບິ່ງທັງໝົດ",
+    "error": {
+        "load": "ບໍ່ສາມາດໂຫຼດໜ້າຫຼັກໄດ້."
+    },
+    "period": {
+        "label": "ໄລຍະເວລາ",
+        "start": "ວັນທີເລີ່ມ",
+        "end": "ວັນທີສິ້ນສຸດ",
+        "placeholder": "YYYY/MM/DD",
+        "openPicker": "ເລືອກວັນທີ",
+        "apply": "ນຳໃຊ້",
+        "thisMonth": "ເດືອນນີ້",
+        "last30Days": "30 ມື້ຜ່ານມາ",
+        "range": "{{start}} – {{end}}"
+    },
+    "hero": {
+        "greeting": "ສະບາຍດີ {{name}}",
+        "greetingNoName": "ສະບາຍດີ",
+        "balanceAcross_one": "ຍອດເງິນລວມຈາກ {{count}} ບັນຊີ",
+        "balanceAcross_other": "ຍອດເງິນລວມຈາກ {{count}} ບັນຊີ",
+        "netChange": "{{value}} ເງິນເຫຼືອ ທຽບກັບໄລຍະກ່ອນ",
+        "noPrevious": "ບໍ່ມີໄລຍະກ່ອນໜ້າໃຫ້ທຽບ",
+        "income": "ລາຍຮັບ",
+        "expenses": "ລາຍຈ່າຍ",
+        "saved": "ເງິນເຫຼືອ",
+        "bucketsAria": "ຈຳເປັນ {{needs}}%, ຢາກໄດ້ {{wants}}%, ເງິນອອມ {{savings}}%",
+        "bucketWithPlan": "{{label}} {{percent}}% (ແຜນ {{plan}}%)",
+        "bucketNoPlan": "{{label}} {{percent}}%"
+    },
+    "buckets": {
+        "NEEDS": "ຈຳເປັນ",
+        "WANTS": "ຢາກໄດ້",
+        "SAVINGS": "ເງິນອອມ"
+    },
+    "cashFlow": {
+        "title": "ກະແສເງິນ",
+        "income": "ລາຍຮັບ",
+        "expenses": "ລາຍຈ່າຍ",
+        "aria": "ລາຍຮັບ ແລະ ລາຍຈ່າຍ ຈາກ {{start}} ຫາ {{end}}",
+        "empty": "ບໍ່ມີທຸລະກຳໃນໄລຍະນີ້"
+    },
+    "categories": {
+        "title": "ເງິນໃຊ້ໄປໃສ",
+        "other": "ອື່ນໆ",
+        "uncategorized": "ບໍ່ມີໝວດ",
+        "empty": "ບໍ່ມີລາຍຈ່າຍໃນໄລຍະນີ້"
+    },
+    "activities": {
+        "today": "ມື້ນີ້",
+        "allDay": "ໝົດມື້",
+        "done": "ສຳເລັດ",
+        "more_one": "+ອີກ {{count}} ກິດຈະກຳ",
+        "more_other": "+ອີກ {{count}} ກິດຈະກຳ",
+        "empty": "ບໍ່ມີກິດຈະກຳໃນມື້ນີ້"
+    },
+    "habits": {
+        "title": "ນິໄສ",
+        "streak_one": "ມື້ຕິດຕໍ່ກັນ",
+        "streak_other": "ມື້ຕິດຕໍ່ກັນ",
+        "doneOf": "ສຳເລັດ {{done}} ຈາກ {{total}}",
+        "empty": "ຍັງບໍ່ມີນິໄສທີ່ເປີດໃຊ້",
+        "heatmapAria": "{{date}}: ລະດັບ {{level}} ຈາກ 3"
+    },
+    "upcoming": {
+        "title": "ທີ່ຈະມາເຖິງ",
+        "empty": "ບໍ່ມີລາຍການຄົບກຳນົດໃນ 30 ມື້ຂ້າງໜ້າ",
+        "MONEY_I_OWE": "ໜີ້ · ຂ້ອຍຕິດ",
+        "MONEY_OWED_TO_ME": "ໜີ້ · ຄົນອື່ນຕິດຂ້ອຍ",
+        "recurring": "ປະຈຳ · {{interval}}",
+        "interval": {
+            "DAILY": "ທຸກມື້",
+            "WEEKLY": "ທຸກອາທິດ",
+            "MONTHLY": "ທຸກເດືອນ",
+            "YEARLY": "ທຸກປີ"
+        }
+    },
+    "transactions": {
+        "title": "ທຸລະກຳລ່າສຸດ",
+        "uncategorized": "ບໍ່ມີໝວດ",
+        "empty": "ບໍ່ມີທຸລະກຳໃນໄລຍະນີ້"
+    }
+}

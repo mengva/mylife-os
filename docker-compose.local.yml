@@ -1,0 +1,29 @@
+# Local PC override: run the Docker stack on http://localhost.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build
+#   docker compose -f docker-compose.yml -f docker-compose.local.yml down
+#
+# Why it is needed:
+# - The web image is built with NEXT_PUBLIC_API_BASE_URL=http://localhost:8001.
+#   The browser reaches that through the published port, but inside a normal web
+#   container "localhost" is the web container itself, so the /trpc rewrite and
+#   server-side tRPC calls fail. Here web shares the server's network namespace,
+#   so localhost:8001 is the API for the browser and for the web container alike.
+# - With NODE_ENV=production the server redirects requests carrying
+#   x-forwarded-proto: http (the Next /trpc proxy sends it) to HTTPS, which does
+#   not exist on localhost. Local runs use development mode, like `bun run start:server`.
+#
+# Do not use this file for a real deployment; use docker-compose.yml with real URLs.
+
+services:
+  server:
+    environment:
+      NODE_ENV: development
+    # web shares this network namespace, so its port is published here.
+    ports: !override
+      - "${SERVER_PORT:-8001}:8001"
+      - "${WEB_PORT:-3000}:3000"
+
+  web:
+    network_mode: "service:server"
+    ports: !reset []
