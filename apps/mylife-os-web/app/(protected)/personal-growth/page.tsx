@@ -1,6 +1,6 @@
 "use client"
 
-import { Target, Repeat, GraduationCap, User } from "lucide-react"
+import { Target, Repeat, GraduationCap } from "lucide-react"
 import Link from "next/link"
 import { useT } from "next-i18next/client"
 

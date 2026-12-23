@@ -19,7 +19,8 @@ export default [
     rules: {
       "no-undef": "off",
       "no-unused-vars": "off",
-      "@typescript-eslint/no-unused-vars": "warn",
+      // ignoreRestSiblings: `{ asChild: _asChild, ...props }` drops a prop on purpose.
+      "@typescript-eslint/no-unused-vars": ["warn", { ignoreRestSiblings: true }],
     },
   },
 ]
