@@ -43,8 +43,11 @@
       "devDependencies": {
         "@types/bun": "latest",
         "@types/jsonwebtoken": "^9.0.10",
+        "@workspace/eslint-config": "*",
+        "eslint": "^10",
         "prisma": "7",
         "prisma-dbml-generator": "^0.12.0",
+        "typescript-eslint": "^8.77.0",
       },
     },
     "apps/mylife-os-web": {

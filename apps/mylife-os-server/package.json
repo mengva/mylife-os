@@ -3,6 +3,8 @@
   "scripts": {
     "dev": "bun --hot src/server/server.ts",
     "typecheck": "tsc --noEmit",
+    "lint": "eslint",
+    "test": "bun test",
     "postinstall": "prisma skills sync || exit 0",
     "seed:demo": "bun run src/script/user.ts"
   },
@@ -28,7 +30,10 @@
   "devDependencies": {
     "@types/bun": "latest",
     "@types/jsonwebtoken": "^9.0.10",
+    "@workspace/eslint-config": "*",
+    "eslint": "^10",
     "prisma": "7",
-    "prisma-dbml-generator": "^0.12.0"
+    "prisma-dbml-generator": "^0.12.0",
+    "typescript-eslint": "^8.77.0"
   }
 }

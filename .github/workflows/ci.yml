@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch or pull request cancels the older run.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Typecheck, lint, test and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4 # same as packageManager in package.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22 # Next.js and ESLint run on Node (engines: >=20.9.0)
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      # The .env files are not in git. The server reads these at import time.
+      # Placeholders only: the tests mock the database, Redis and email, so no real
+      # secret is needed or used here.
+      - name: Write placeholder env files
+        run: |
+          cat > packages/.env <<'EOF'
+          PROJECT_NAME=mylife-OS
+          VALIDATE_MAX_FILE_SIZE_STR=10MB
+          VALIDATE_MAX_FILE_SIZE_NUMBER=10485760
+          MAX_FILE_SIZE=5242880
+          ALLOWED_IMAGE_FORMATS=jpg,jpeg,png,webp
+          ALLOWED_IMAGE_MIME_TYPES=image/jpeg,image/png,image/jpg,image/webp
+          ALLOWED_DOCUMENT_FORMATS=pdf,doc,docx
+          ALLOWED_DOCUMENT_MIME_TYPES=application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document
+          ALLOWED_FILE_FORMATS=jpg,jpeg,png,webp,pdf,doc,docx
+          ALLOWED_FILE_MIME_TYPES=image/jpeg,image/png,image/jpg,image/webp,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document
+          ALLOWED_FILE_TYPES=image/jpeg,image/png,image/webp,image/gif,application/pdf
+          ALLOWED_FILE_SIGNATURES=25504446:application/pdf,ffd8ff:image/jpeg,89504e47:image/png,47494638:image/gif,52494646:image/webp
+          CLOUDINARY_FOLDER=mylife-OS
+          CLOUDINARY_IMAGE_RESOURCE_TYPE=image
+          CLOUDINARY_DOCUMENT_RESOURCE_TYPE=raw
+          EOF
+          cat > apps/mylife-os-server/.env <<'EOF'
+          EMAIL_ADDRESS=ci@example.test
+          EMAIL_PASSWORD=ci-placeholder
+          EOF
+
+      - name: Typecheck
+        run: bun run typecheck
+
+      - name: Lint
+        run: bun run lint
+
+      - name: Test
+        run: bun run test
+
+      - name: Build web
+        run: bun run build:web

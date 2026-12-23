@@ -8,6 +8,7 @@
     "lint": "turbo lint",
     "format": "turbo format",
     "typecheck": "turbo typecheck",
+    "test": "turbo test",
     "server": "cd apps/mylife-os-server && bun --hot src/server/server.ts",
     "build:server": "bun run db:generate && cd apps/mylife-os-server && bun build src/server/server.ts --outdir dist --target bun --packages external",
     "start:server": "cd apps/mylife-os-server && bun dist/server.js",
