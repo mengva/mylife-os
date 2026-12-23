@@ -95,7 +95,6 @@ export function ThemeSwitch() {
   );
 }
 
-
 export function SwitchTheme() {
   const { theme, setTheme } = useTheme();
 
