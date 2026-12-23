@@ -1,56 +1,31 @@
 /* eslint-disable no-unused-vars */
 "use client";
 
-import React, { createContext, memo, useEffect, useRef, useState } from "react";
+import React, { memo, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import trpc from "@/lib/trpc/client";
 import { UserRoleDto } from "@/types/common.types";
+import {
+  UserAuthContext,
+  type UserData,
+  type UserSessionContextValue,
+} from "@/lib/auth/user-auth-context";
 import { Loading } from "../common/loading";
 import { AppShell } from "./app-shell";
 
+// The context lives in lib/auth/user-auth-context.ts (the sidebar and topbar import it there,
+// which avoids an import cycle). Re-exported so existing imports from this file keep working.
+export { UserAuthContext };
+export type { UserData };
+
 interface DashboardLayoutProps {
   children: React.ReactNode;
-}
-
-export interface UserData {
-  email: string;
-  firstName: string;
-  lastName: string;
-  id: string;
-  phone: string;
-  englishFirstName: string | null;
-  englishLastName: string | null;
-  nationality: string | null;
-  ethnicGroup: string | null;
-  religion: string | null;
-  role: UserRoleDto;
-  isActive: boolean;
-  createdAt: Date;
-  countryName: string | null;
-  provinceName: string | null;
-  districtName: string | null;
-  villageName: string | null;
-}
-
-interface UserSessionContextValue {
-  userId: string;
-  userRole: UserRoleDto;
-  userData: UserData | {};
-  isSessionLoading: boolean;
-  isSessionRefetching: boolean;
-  refreshSession: () => void;
-  setUserRole: React.Dispatch<React.SetStateAction<UserRoleDto>>;
-  setUserId: React.Dispatch<React.SetStateAction<string>>;
 }
 
 const AUTH_REJECTED_CODES = new Set(["UNAUTHORIZED", "NOT_FOUND"]);
 
 const isAuthRejectedCode = (code: string | undefined): boolean =>
   code !== undefined && AUTH_REJECTED_CODES.has(code);
-
-export const UserAuthContext = createContext<UserSessionContextValue | undefined>(
-  undefined
-);
 
 const DashboardLayout = memo(({ children }: DashboardLayoutProps) => {
   const router = useRouter();

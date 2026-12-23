@@ -1,6 +1,8 @@
 import * as dotenv from "dotenv";
 import { SecureEnv } from "./config.secureEnv";
-import { SecurityHeaders } from "./config.secureHeader";
+// Keep this file a leaf: config.secureHeader, trpc.context, redis and the cookie helpers all
+// depend on it, so loading any of them here creates an import cycle at startup.
+// Code that needs SecurityHeaders uses the config.secureHeader module directly.
 
 dotenv.config();
 
@@ -10,4 +12,3 @@ export const isDev = SecureEnv.isDevelopment();
 export const corsOrigins = SecureEnv.getCorsOrigins;
 export const fileConfig = SecureEnv.getFileConfig();
 export const list = SecureEnv.getList;
-export const header = SecurityHeaders;

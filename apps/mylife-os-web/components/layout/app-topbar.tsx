@@ -32,7 +32,7 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from "@workspace/ui/components/dropdown-menu"
-import { UserAuthContext, UserData } from "./dashboard-layout"
+import { UserAuthContext, type UserData } from "@/lib/auth/user-auth-context"
 import { IResources, NavLink, resources } from "@/config/navigation"
 import {
     Dialog,
