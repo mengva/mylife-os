@@ -101,7 +101,7 @@ export function DebtFormDialog({ open, onOpenChange, debt, onCreate, onUpdate }:
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <FormField id="db-person" label={t("form.personName")} error={errors.personName?.message}>
+            <FormField id="db-person" required label={t("form.personName")} error={errors.personName?.message}>
               <Input id="db-person" aria-invalid={!!errors.personName} {...register("personName")} />
             </FormField>
             <FormField id="db-title" label={t("form.title")} error={errors.title?.message}>
@@ -110,7 +110,7 @@ export function DebtFormDialog({ open, onOpenChange, debt, onCreate, onUpdate }:
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <FormField id="db-amount" label={tc("fields.amount")} error={errors.principalAmount?.message}>
+            <FormField id="db-amount" required label={tc("fields.amount")} error={errors.principalAmount?.message}>
               <Input
                 id="db-amount"
                 type="number"

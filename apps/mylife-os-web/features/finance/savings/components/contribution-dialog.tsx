@@ -71,7 +71,7 @@ export function ContributionDialog({ goal, mode, onOpenChange, onSave }: Props) 
         )}
         <form onSubmit={submit} className="space-y-4" noValidate>
           <div className="grid gap-4 sm:grid-cols-2">
-            <FormField id="sc-amount" label={tc("fields.amount")} error={errors.amount?.message}>
+            <FormField id="sc-amount" required label={tc("fields.amount")} error={errors.amount?.message}>
               <Input
                 id="sc-amount"
                 type="number"
@@ -83,7 +83,7 @@ export function ContributionDialog({ goal, mode, onOpenChange, onSave }: Props) 
                 {...register("amount", { valueAsNumber: true })}
               />
             </FormField>
-            <FormField id="sc-date" label={tc("fields.date")} error={errors.contributedAt?.message}>
+            <FormField id="sc-date" required label={tc("fields.date")} error={errors.contributedAt?.message}>
               <Input id="sc-date" type="date" max={todayDateOnly()} {...register("contributedAt")} />
             </FormField>
           </div>

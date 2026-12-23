@@ -82,13 +82,13 @@ export function CategoryFormDialog({ open, onOpenChange, category, defaultType, 
             <FormField id="cat-icon" label={t("form.icon")} error={errors.icon?.message}>
               <Input id="cat-icon" maxLength={8} className="text-center text-lg" placeholder="🍜" {...register("icon")} />
             </FormField>
-            <FormField id="cat-name" label={t("form.name")} error={errors.name?.message}>
+            <FormField id="cat-name" required label={t("form.name")} error={errors.name?.message}>
               <Input id="cat-name" placeholder={t("form.namePlaceholder")} aria-invalid={!!errors.name} {...register("name")} />
             </FormField>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <FormField id="cat-type" label={tc("fields.type")} error={errors.type?.message}>
+            <FormField id="cat-type" required label={tc("fields.type")} error={errors.type?.message}>
               <NativeSelect id="cat-type" className="w-full" {...register("type")}>
                 {CATEGORY_TYPES.map((value) => (
                   <NativeSelectOption key={value} value={value}>

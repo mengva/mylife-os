@@ -81,7 +81,7 @@ export function LearningFormDialog({ open, today, topics, onOpenChange, onSave }
         </DialogHeader>
 
         <form onSubmit={submit} className="space-y-4" noValidate>
-          <FormField id="l-title" label={t("form.title")} error={errors.title}>
+          <FormField id="l-title" required label={t("form.title")} error={errors.title}>
             <Input id="l-title" value={title} onChange={(e) => setTitle(e.target.value)} aria-invalid={!!errors.title} autoFocus />
           </FormField>
 
@@ -95,7 +95,7 @@ export function LearningFormDialog({ open, today, topics, onOpenChange, onSave }
           </FormField>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <FormField id="l-minutes" label={t("form.minutes")} error={errors.durationMinutes}>
+            <FormField id="l-minutes" required label={t("form.minutes")} error={errors.durationMinutes}>
               <Input
                 id="l-minutes"
                 type="number"
@@ -107,7 +107,7 @@ export function LearningFormDialog({ open, today, topics, onOpenChange, onSave }
                 aria-invalid={!!errors.durationMinutes}
               />
             </FormField>
-            <FormField id="l-date" label={t("form.date")} error={errors.learnedAt}>
+            <FormField id="l-date" required label={t("form.date")} error={errors.learnedAt}>
               <Input
                 id="l-date"
                 type="date"

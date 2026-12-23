@@ -128,7 +128,7 @@ export function TransactionFormDialog({ open, onOpenChange, transaction, account
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <FormField id="tx-amount" label={tc("fields.amount")} error={errors.amount?.message}>
+            <FormField id="tx-amount" required label={tc("fields.amount")} error={errors.amount?.message}>
               <Input
                 id="tx-amount"
                 type="number"
@@ -141,13 +141,13 @@ export function TransactionFormDialog({ open, onOpenChange, transaction, account
                 {...register("amount", { valueAsNumber: true })}
               />
             </FormField>
-            <FormField id="tx-date" label={tc("fields.date")} error={errors.transactionAt?.message}>
+            <FormField id="tx-date" required label={tc("fields.date")} error={errors.transactionAt?.message}>
               <Input id="tx-date" type="date" max={todayDateOnly()} {...register("transactionAt")} />
             </FormField>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <FormField id="tx-account" label={tc("fields.account")} error={errors.accountId?.message}>
+            <FormField id="tx-account" required label={tc("fields.account")} error={errors.accountId?.message}>
               <NativeSelect id="tx-account" className="w-full" {...register("accountId")}>
                 {activeAccounts.length === 0 && <NativeSelectOption value="">{t("form.noAccounts")}</NativeSelectOption>}
                 {activeAccounts.map((a) => (

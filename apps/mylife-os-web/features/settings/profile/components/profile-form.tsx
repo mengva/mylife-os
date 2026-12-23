@@ -15,6 +15,9 @@ import { GENDERS, NS } from "../profile.constants"
 import type { Profile, ProfileFormValues } from "../profile.types"
 import { ProfileField } from "./profile-field"
 
+/** Fields the shared profile schema rejects when empty: their labels get a "*". */
+const REQUIRED_FIELDS: ReadonlySet<keyof ProfileFormValues> = new Set(["firstName", "lastName"])
+
 const NO_GENDER = "none"
 
 function FormSection({ title, hint, children }: { title: string; hint: string; children: ReactNode }) {
@@ -47,7 +50,7 @@ export function ProfileForm({ profile, locale, saving, onSave }: Props) {
 
   /** Text input wired to the form with its error message. */
   const textField = (name: Exclude<keyof ProfileFormValues, "gender">, label: string, props?: { type?: string; max?: string }) => (
-    <ProfileField id={`profile-${name}`} label={label} error={errors[name]?.message}>
+    <ProfileField id={`profile-${name}`} label={label} error={errors[name]?.message} required={REQUIRED_FIELDS.has(name)}>
       <Input
         id={`profile-${name}`}
         aria-invalid={errors[name] ? true : undefined}

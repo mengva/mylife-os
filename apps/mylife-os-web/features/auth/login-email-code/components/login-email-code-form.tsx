@@ -17,6 +17,7 @@ import { Input } from "@workspace/ui/components/input"
 import { OtpCodeInput } from "@/components/common/otp-code-input"
 import { useLoginEmailCode } from "../hooks/use-login-email-code"
 import { LOGIN_EMAIL_CODE_NS, OTP_LENGTH } from "../login-email-code.constants"
+import { RequiredMark } from "@/components/common/required-mark"
 
 export function LoginEmailCodeForm() {
   const { t } = useT(LOGIN_EMAIL_CODE_NS)
@@ -70,7 +71,10 @@ export function LoginEmailCodeForm() {
               name="email"
               render={({ field }) => (
                 <FormItem className="login-form-field space-y-2">
-                  <FormLabel className="login-form-label">{t("email.label")}</FormLabel>
+                  <FormLabel className="login-form-label">
+                    {t("email.label")}
+                    <RequiredMark />
+                  </FormLabel>
                   <FormControl>
                     <Input
                       {...field}
@@ -141,7 +145,10 @@ export function LoginEmailCodeForm() {
             name="code"
             render={({ field }) => (
               <FormItem className="login-form-field space-y-2">
-                <FormLabel className="login-form-label">{t("code.label")}</FormLabel>
+                <FormLabel className="login-form-label">
+                  {t("code.label")}
+                  <RequiredMark />
+                </FormLabel>
                 <FormControl>
                   <OtpCodeInput
                     name={field.name}

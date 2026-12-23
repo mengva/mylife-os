@@ -20,6 +20,7 @@ import { OtpCodeInput } from "@/components/common/otp-code-input"
 import { useResetPasswordForm } from "../hooks/use-reset-password-form"
 import { OTP_LENGTH, RESET_PASSWORD_NS } from "../reset-password.constants"
 import { PasswordStrength } from "./password-strength"
+import { RequiredMark } from "@/components/common/required-mark"
 
 type PasswordFieldName = "password" | "confirmPassword"
 
@@ -111,7 +112,10 @@ export function ResetPasswordForm() {
               name="email"
               render={({ field }) => (
                 <FormItem className="login-form-field space-y-2">
-                  <FormLabel className="login-form-label">{t("email.label")}</FormLabel>
+                  <FormLabel className="login-form-label">
+                    {t("email.label")}
+                    <RequiredMark />
+                  </FormLabel>
                   <FormControl>
                     <Input
                       {...field}
@@ -176,7 +180,10 @@ export function ResetPasswordForm() {
             name="code"
             render={({ field }) => (
               <FormItem className="login-form-field space-y-2">
-                <FormLabel className="login-form-label">{t("reset.codeLabel")}</FormLabel>
+                <FormLabel className="login-form-label">
+                  {t("reset.codeLabel")}
+                  <RequiredMark />
+                </FormLabel>
                 <FormControl>
                   <OtpCodeInput
                     name={field.name}
@@ -200,7 +207,10 @@ export function ResetPasswordForm() {
             name="password"
             render={({ field }) => (
               <FormItem className="login-form-field space-y-2">
-                <FormLabel className="login-form-label">{t("reset.passwordLabel")}</FormLabel>
+                <FormLabel className="login-form-label">
+                  {t("reset.passwordLabel")}
+                  <RequiredMark />
+                </FormLabel>
                 <PasswordInput field={field} disabled={isResetting} />
                 <FormMessage />
                 <PasswordStrength value={password} />
@@ -213,7 +223,10 @@ export function ResetPasswordForm() {
             name="confirmPassword"
             render={({ field }) => (
               <FormItem className="login-form-field space-y-2">
-                <FormLabel className="login-form-label">{t("reset.confirmLabel")}</FormLabel>
+                <FormLabel className="login-form-label">
+                  {t("reset.confirmLabel")}
+                  <RequiredMark />
+                </FormLabel>
                 <PasswordInput field={field} disabled={isResetting} />
                 <FormMessage />
               </FormItem>

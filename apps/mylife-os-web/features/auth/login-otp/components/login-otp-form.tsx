@@ -30,6 +30,7 @@ import {
 import { zodValidationVerifyOtp } from "@/server/packages/schema/auth"
 import { LOGIN_OTP_NS } from "../login-otp.constants"
 import { clearPendingRememberMe, readPendingRememberMe } from "@/lib/auth/remember-me"
+import { RequiredMark } from "@/components/common/required-mark"
 
 const errorMessage = (error: unknown, fallback: string) => {
   if (error instanceof TRPCClientError || error instanceof Error) {
@@ -183,6 +184,7 @@ export function LoginOtpForm() {
               <FormItem className="login-form-field space-y-2">
                 <FormLabel className="login-form-label">
                   {t("form.codeLabel")}
+                  <RequiredMark />
                 </FormLabel>
                 <FormControl>
                   <Input

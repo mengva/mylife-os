@@ -74,19 +74,19 @@ export function TransferFormDialog({ open, onOpenChange, accounts, onSave }: Pro
         ) : (
           <form onSubmit={submit} className="space-y-4" noValidate>
             <div className="grid gap-4 sm:grid-cols-2">
-              <FormField id="tr-from" label={t("transfer.from")} error={errors.fromAccountId?.message}>
+              <FormField id="tr-from" required label={t("transfer.from")} error={errors.fromAccountId?.message}>
                 <NativeSelect id="tr-from" className="w-full" {...register("fromAccountId")}>
                   {accountOptions}
                 </NativeSelect>
               </FormField>
-              <FormField id="tr-to" label={t("transfer.to")} error={errors.toAccountId?.message}>
+              <FormField id="tr-to" required label={t("transfer.to")} error={errors.toAccountId?.message}>
                 <NativeSelect id="tr-to" className="w-full" {...register("toAccountId")}>
                   {accountOptions}
                 </NativeSelect>
               </FormField>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
-              <FormField id="tr-amount" label={tc("fields.amount")} error={errors.amount?.message}>
+              <FormField id="tr-amount" required label={tc("fields.amount")} error={errors.amount?.message}>
                 <Input
                   id="tr-amount"
                   type="number"
@@ -97,7 +97,7 @@ export function TransferFormDialog({ open, onOpenChange, accounts, onSave }: Pro
                   {...register("amount", { valueAsNumber: true })}
                 />
               </FormField>
-              <FormField id="tr-date" label={tc("fields.date")} error={errors.transferredAt?.message}>
+              <FormField id="tr-date" required label={tc("fields.date")} error={errors.transferredAt?.message}>
                 <Input id="tr-date" type="date" max={todayDateOnly()} {...register("transferredAt")} />
               </FormField>
             </div>

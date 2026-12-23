@@ -18,6 +18,7 @@ import trpc from "@/lib/trpc/client"
 import { useLoginForm } from "../hooks/use-login-form"
 import { useT } from "next-i18next/client"
 import { LOGIN_NS } from "../login.constants"
+import { RequiredMark } from "@/components/common/required-mark"
 
 export function UserLoginForm() {
   const { t } = useT(LOGIN_NS)
@@ -46,6 +47,7 @@ export function UserLoginForm() {
               <FormItem className="login-form-field space-y-2">
                 <FormLabel className="login-form-label">
                   {t("form.userLabel")}
+                  <RequiredMark />
                 </FormLabel>
                 <div className="login-form-control">
                   <FormControl>
@@ -70,6 +72,7 @@ export function UserLoginForm() {
               <FormItem className="login-form-field space-y-2">
                 <FormLabel className="login-form-label">
                   {t("form.passLabel")}
+                  <RequiredMark />
                 </FormLabel>
                 <div className="login-form-control">
                   <FormControl>

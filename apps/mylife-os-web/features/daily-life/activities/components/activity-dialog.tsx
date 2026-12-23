@@ -42,6 +42,7 @@ import type {
   ActivityInput,
 } from "../activities.types"
 import { ActivityCategoryDialog } from "./activity-category-dialog"
+import { RequiredMark } from "@/components/common/required-mark"
 
 interface Props {
   open: boolean
@@ -158,7 +159,10 @@ export function ActivityDialog({
                 name="title"
                 render={({ field }) => (
                   <FormItem className="space-y-1.5">
-                    <FormLabel>{t("dialog.title")}</FormLabel>
+                    <FormLabel className="gap-0">
+                      {t("dialog.title")}
+                      <RequiredMark />
+                    </FormLabel>
                     <FormControl>
                       <Input
                         {...field}
@@ -217,7 +221,10 @@ export function ActivityDialog({
                   name="date"
                   render={({ field }) => (
                     <FormItem className="space-y-1.5">
-                      <FormLabel>{t("dialog.date")}</FormLabel>
+                      <FormLabel className="gap-0">
+                        {t("dialog.date")}
+                        <RequiredMark />
+                      </FormLabel>
                       <FormControl>
                         <Input {...field} type="date" disabled={isLoading} />
                       </FormControl>
@@ -255,7 +262,10 @@ export function ActivityDialog({
                     name="startTime"
                     render={({ field }) => (
                       <FormItem className="space-y-1.5">
-                        <FormLabel>{t("dialog.start")}</FormLabel>
+                        <FormLabel className="gap-0">
+                          {t("dialog.start")}
+                          <RequiredMark />
+                        </FormLabel>
                         <FormControl>
                           <Input {...field} type="time" disabled={isLoading} />
                         </FormControl>

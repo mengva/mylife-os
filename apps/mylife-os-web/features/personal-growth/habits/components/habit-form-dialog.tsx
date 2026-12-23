@@ -82,7 +82,7 @@ export function HabitFormDialog({ open, today, onOpenChange, onSave }: Props) {
         </DialogHeader>
 
         <form onSubmit={submit} className="space-y-4" noValidate>
-          <FormField id="h-name" label={t("form.name")} error={errors.name}>
+          <FormField id="h-name" required label={t("form.name")} error={errors.name}>
             <Input id="h-name" value={name} onChange={(e) => setName(e.target.value)} aria-invalid={!!errors.name} autoFocus />
           </FormField>
 
@@ -102,7 +102,7 @@ export function HabitFormDialog({ open, today, onOpenChange, onSave }: Props) {
           </FormField>
 
           {frequency !== "DAILY" && (
-            <FormField id="h-target" label={t("form.target")} error={errors.targetCount}>
+            <FormField id="h-target" required label={t("form.target")} error={errors.targetCount}>
               <Input
                 id="h-target"
                 type="number"

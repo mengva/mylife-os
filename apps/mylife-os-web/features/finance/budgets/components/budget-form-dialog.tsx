@@ -78,7 +78,7 @@ export function BudgetFormDialog({ open, onOpenChange, period, budget, suggested
         </DialogHeader>
 
         <form onSubmit={submit} className="space-y-4" noValidate>
-          <FormField id="bd-income" label={t("form.plannedIncome")} error={errors.plannedIncomeAmount?.message}>
+          <FormField id="bd-income" required label={t("form.plannedIncome")} error={errors.plannedIncomeAmount?.message}>
             <Input
               id="bd-income"
               type="number"
@@ -91,7 +91,7 @@ export function BudgetFormDialog({ open, onOpenChange, period, budget, suggested
 
           <div className="grid grid-cols-3 gap-3">
             {RATIO_FIELDS.map(({ name, bucket }) => (
-              <FormField key={name} id={`bd-${name}`} label={`${tc(`bucket.${bucket}`)} %`} error={errors[name]?.message}>
+              <FormField key={name} id={`bd-${name}`} required label={`${tc(`bucket.${bucket}`)} %`} error={errors[name]?.message}>
                 <Input
                   id={`bd-${name}`}
                   type="number"

@@ -33,6 +33,7 @@ import { CATEGORY_COLOR_CLASS } from "@/components/finance/category-color"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { NS } from "../activities.constants"
 import type { ActivityCategory } from "../activities.types"
+import { RequiredMark } from "@/components/common/required-mark"
 
 interface Props {
   open: boolean
@@ -96,7 +97,10 @@ export function ActivityCategoryDialog({
               name="name"
               render={({ field }) => (
                 <FormItem className="space-y-1.5">
-                  <FormLabel>{t("category.name")}</FormLabel>
+                  <FormLabel className="gap-0">
+                    {t("category.name")}
+                    <RequiredMark />
+                  </FormLabel>
                   <FormControl>
                     <Input
                       {...field}
@@ -115,7 +119,10 @@ export function ActivityCategoryDialog({
               name="color"
               render={({ field }) => (
                 <FormItem className="space-y-1.5">
-                  <FormLabel>{t("category.color")}</FormLabel>
+                  <FormLabel className="gap-0">
+                    {t("category.color")}
+                    <RequiredMark />
+                  </FormLabel>
                   <div role="radiogroup" className="flex flex-wrap gap-2">
                     {ACTIVITY_CATEGORY_COLORS.map((token) => (
                       <button

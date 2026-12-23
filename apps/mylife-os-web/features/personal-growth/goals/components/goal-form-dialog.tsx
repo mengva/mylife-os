@@ -10,6 +10,7 @@ import { Label } from "@workspace/ui/components/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui/components/select"
 import { Textarea } from "@workspace/ui/components/textarea"
 import { GOAL_PROGRESS_MAX, GOAL_PROGRESS_MIN, GOAL_PROGRESS_STEP } from "@/server/packages/schema/personal-growth"
+import { RequiredMark } from "@/components/common/required-mark"
 import { NS, STATUSES } from "../goals.constants"
 import { toDateInput } from "../goals.utils"
 import type { Goal, GoalInput, GoalStatus } from "../goals.types"
@@ -71,7 +72,10 @@ export function GoalFormDialog({ open, onOpenChange, goal, onSave }: Props) {
 
                 <form onSubmit={submit} className="space-y-4">
                     <div className="space-y-1.5">
-                        <Label htmlFor="g-title">{t("form.title")}</Label>
+                        <Label htmlFor="g-title" className="gap-0">
+                            {t("form.title")}
+                            <RequiredMark />
+                        </Label>
                         <Input id="g-title" value={title} onChange={(e) => setTitle(e.target.value)} required />
                     </div>
 

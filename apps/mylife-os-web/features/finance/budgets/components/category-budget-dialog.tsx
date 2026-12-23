@@ -71,7 +71,7 @@ export function CategoryBudgetDialog({ open, onOpenChange, monthlyBudgetId, edit
         ) : (
           <form onSubmit={submit} className="space-y-4" noValidate>
             {!editing && (
-              <FormField id="cb-category" label={tc("fields.category")} error={errors.categoryId?.message}>
+              <FormField id="cb-category" required label={tc("fields.category")} error={errors.categoryId?.message}>
                 <NativeSelect id="cb-category" className="w-full" {...register("categoryId")}>
                   {availableCategories.map((c) => (
                     <NativeSelectOption key={c.id} value={c.id}>
@@ -82,7 +82,7 @@ export function CategoryBudgetDialog({ open, onOpenChange, monthlyBudgetId, edit
                 </NativeSelect>
               </FormField>
             )}
-            <FormField id="cb-amount" label={t("categoryForm.plannedAmount")} error={errors.plannedAmount?.message}>
+            <FormField id="cb-amount" required label={t("categoryForm.plannedAmount")} error={errors.plannedAmount?.message}>
               <Input
                 id="cb-amount"
                 type="number"

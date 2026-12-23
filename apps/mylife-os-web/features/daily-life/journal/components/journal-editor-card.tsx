@@ -15,6 +15,7 @@ import { NS } from "../journal.constants"
 import type { JournalEntry } from "../journal.types"
 import { EmojiPickerBox } from "./emoji-picker-box"
 import { MoodKey, parseDate } from "../data/mood-catalog"
+import { RequiredMark } from "@/components/common/required-mark"
 
 interface JournalEditorCardProps {
     lang?: "lo" | "en"
@@ -160,7 +161,10 @@ export function JournalEditorCard({
                             name="content"
                             render={({ field }) => (
                                 <FormItem className="space-y-2">
-                                    <FormLabel>{t("journal.content")}</FormLabel>
+                                    <FormLabel className="gap-0">
+                                        {t("journal.content")}
+                                        <RequiredMark />
+                                    </FormLabel>
                                     <FormControl>
                                         <Textarea
                                             {...field}

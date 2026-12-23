@@ -82,12 +82,12 @@ export function AccountFormDialog({ open, onOpenChange, account, onSave }: Props
         </DialogHeader>
 
         <form onSubmit={submit} className="space-y-4" noValidate>
-          <FormField id="acc-name" label={t("form.name")} error={errors.name?.message}>
+          <FormField id="acc-name" required label={t("form.name")} error={errors.name?.message}>
             <Input id="acc-name" placeholder={t("form.namePlaceholder")} aria-invalid={!!errors.name} {...register("name")} />
           </FormField>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <FormField id="acc-type" label={tc("fields.type")} error={errors.type?.message}>
+            <FormField id="acc-type" required label={tc("fields.type")} error={errors.type?.message}>
               <NativeSelect id="acc-type" className="w-full" {...register("type")}>
                 {ACCOUNT_TYPES.map((type) => (
                   <NativeSelectOption key={type} value={type}>
@@ -96,13 +96,14 @@ export function AccountFormDialog({ open, onOpenChange, account, onSave }: Props
                 ))}
               </NativeSelect>
             </FormField>
-            <FormField id="acc-currency" label={t("form.currency")} error={errors.currencyCode?.message}>
+            <FormField id="acc-currency" required label={t("form.currency")} error={errors.currencyCode?.message}>
               <Input id="acc-currency" maxLength={3} className="uppercase" aria-invalid={!!errors.currencyCode} {...register("currencyCode")} />
             </FormField>
           </div>
 
           <FormField
             id="acc-opening"
+            required
             label={t("form.openingBalance")}
             hint={t("form.openingBalanceHint")}
             error={errors.openingBalance?.message}

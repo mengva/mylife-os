@@ -78,6 +78,7 @@ export function DebtPaymentDialog({ debt, accounts, onOpenChange, onSave }: Prop
           <form onSubmit={submit} className="space-y-4" noValidate>
             <FormField
               id="dp-account"
+              required
               label={iOwe ? t("payment.fromAccount") : t("payment.toAccount")}
               error={errors.accountId?.message}
               hint={iOwe ? t("payment.expenseHint") : t("payment.incomeHint")}
@@ -91,7 +92,7 @@ export function DebtPaymentDialog({ debt, accounts, onOpenChange, onSave }: Prop
               </NativeSelect>
             </FormField>
             <div className="grid gap-4 sm:grid-cols-2">
-              <FormField id="dp-amount" label={tc("fields.amount")} error={errors.amount?.message}>
+              <FormField id="dp-amount" required label={tc("fields.amount")} error={errors.amount?.message}>
                 <Input
                   id="dp-amount"
                   type="number"
@@ -103,7 +104,7 @@ export function DebtPaymentDialog({ debt, accounts, onOpenChange, onSave }: Prop
                   {...register("amount", { valueAsNumber: true })}
                 />
               </FormField>
-              <FormField id="dp-date" label={tc("fields.date")} error={errors.paidAt?.message}>
+              <FormField id="dp-date" required label={tc("fields.date")} error={errors.paidAt?.message}>
                 <Input id="dp-date" type="date" max={todayDateOnly()} {...register("paidAt")} />
               </FormField>
             </div>

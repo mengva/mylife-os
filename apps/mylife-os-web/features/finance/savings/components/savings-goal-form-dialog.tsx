@@ -59,14 +59,14 @@ export function SavingsGoalFormDialog({ open, onOpenChange, goal, onSave }: Prop
           <DialogTitle>{goal ? t("form.editTitle") : t("form.newTitle")}</DialogTitle>
         </DialogHeader>
         <form onSubmit={submit} className="space-y-4" noValidate>
-          <FormField id="sg-title" label={t("form.title")} error={errors.title?.message}>
+          <FormField id="sg-title" required label={t("form.title")} error={errors.title?.message}>
             <Input id="sg-title" placeholder={t("form.titlePlaceholder")} aria-invalid={!!errors.title} {...register("title")} />
           </FormField>
           <FormField id="sg-desc" label={tc("fields.description")} error={errors.description?.message}>
             <Textarea id="sg-desc" rows={2} {...register("description")} />
           </FormField>
           <div className="grid gap-4 sm:grid-cols-2">
-            <FormField id="sg-target" label={t("form.targetAmount")} error={errors.targetAmount?.message}>
+            <FormField id="sg-target" required label={t("form.targetAmount")} error={errors.targetAmount?.message}>
               <Input
                 id="sg-target"
                 type="number"
