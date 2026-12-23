@@ -259,19 +259,4 @@ export class RateLimiterMiddleware {
             ? this.limitAuth(c, locale, authCalls)
             : this.limitApi(c, locale);
     }
-
-    public static getUserAgent(reqHeader: HonoContext['req']['raw']['headers']) {
-        return reqHeader.get('User-Agent');
-    }
-
-    /** Kept for existing callers: throws a 429 error instead of returning a result. */
-    public static async rateLimitAuthAndApi(c: HonoContext, locale?: Locale) {
-        const result = await this.check(c, locale);
-
-        if (result.limited) {
-            const err = new Error(result.message) as Error & { statusCode?: number };
-            err.statusCode = 429;
-            throw err;
-        }
-    }
 }

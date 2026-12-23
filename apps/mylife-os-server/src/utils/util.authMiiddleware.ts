@@ -1,5 +1,4 @@
 import type { Locale } from "../server/trpc/trpc.context.js";
-import { t } from "../server/trpc/trpc.procedures.js";
 import { UserRoleDto } from "../interfaces/interface.constants.js";
 import { getAuthMiddlewareMessage } from "../locales/auth/locale.auth.middleware.js";
 import { SessionHelper } from "./util.session.js";
@@ -178,29 +177,4 @@ export class UserAuthMiddlewareHelper {
             deviceFingerprint: device.deviceFingerprint,
         };
     }
-
-    public static hasRole = (allowedRoles: UserRoleDto[]) => t.middleware(async ({ ctx, next }) => {
-        const { userId, role, sessionId, deviceId } = ctx.userInfo || {};
-
-        if (!userId) {
-            throw new AuthError(
-                getAuthMiddlewareMessage(ctx.locale, "mustBeLoggedIn"),
-                "UNAUTHORIZED"
-            );
-        }
-
-        if (!allowedRoles.includes(role as UserRoleDto)) {
-            throw new AuthError(
-                getAuthMiddlewareMessage(ctx.locale, "noPermission"),
-                "FORBIDDEN"
-            );
-        }
-
-        return next({
-            ctx: {
-                ...ctx,
-                userInfo: { ...ctx.userInfo, userId, role, sessionId, deviceId },
-            },
-        });
-    });
 }

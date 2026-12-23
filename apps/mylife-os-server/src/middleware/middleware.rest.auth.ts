@@ -2,8 +2,6 @@ import { TRPCError } from "@trpc/server";
 import type { Context as HonoContext, MiddlewareHandler } from "hono";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import type { AppEnv } from "@/server/server/trpc/trpc.context";
-import type { UserRoleDto } from "@/server/interfaces/interface.constants";
-import { getAuthMiddlewareMessage } from "@/server/locales/auth/locale.auth.middleware";
 import { buildAuthContextFromRequest } from "@/server/modules/auth/core/context/auth.context";
 import { RequireAuthParams, UserAuthMiddlewareHelper } from "@/server/utils/util.authMiiddleware";
 import { ERROR_MAP } from "@/server/utils/util.errorMapper";
@@ -82,34 +80,5 @@ export class RESTUserAuthMiddleware {
         } catch (error) {
             return handleMiddlewareError(c, error);
         }
-    };
-
-    public static hasRole = (allowedRoles: UserRoleDto[]): MiddlewareHandler<AppEnv> => {
-        return async (c, next) => {
-            const userInfo = c.get("userInfo");
-            const locale = c.get("locale");
-
-            if (!userInfo?.userId) {
-                return c.json(
-                    {
-                        success: false,
-                        message: getAuthMiddlewareMessage(locale, "mustBeLoggedIn"),
-                    },
-                    401
-                );
-            }
-
-            if (!allowedRoles.includes(userInfo.role)) {
-                return c.json(
-                    {
-                        success: false,
-                        message: getAuthMiddlewareMessage(locale, "noPermission"),
-                    },
-                    403
-                );
-            }
-
-            return await next();
-        };
     };
 }
