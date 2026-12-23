@@ -3,11 +3,11 @@
 import { Monitor, Moon, Palette, Sun } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 import { useT } from "next-i18next/client"
-import { PalettePicker } from "@/components/theme/palette-picker"
 import { usePalette } from "@/components/theme/palette-provider"
 import type { Locale } from "@/server/packages/locale/common"
 import type { PreferenceThemeValue } from "@/server/packages/schema/settings"
 import { NS, THEMES } from "../preferences.constants"
+import { PaletteGrid } from "./palette-grid"
 
 const THEME_ICON: Record<PreferenceThemeValue, LucideIcon> = { LIGHT: Sun, DARK: Moon, SYSTEM: Monitor }
 
@@ -63,14 +63,10 @@ export function AppearanceCard({ theme, locale, onThemeChange }: Props) {
       </div>
 
       <div className="space-y-2">
-        <p className="text-sm font-medium">{t("appearance.palette")}</p>
-        <PalettePicker
-          palette={palette}
-          language={locale}
-          title={t("appearance.palette")}
-          groupLabel={t("appearance.paletteGroup")}
-          onChange={setPalette}
-        />
+        <p id="pref-palette-label" className="text-sm font-medium">
+          {t("appearance.palette")}
+        </p>
+        <PaletteGrid palette={palette} locale={locale} labelId="pref-palette-label" onChange={setPalette} />
       </div>
     </section>
   )
