@@ -108,7 +108,7 @@ const DashboardLayout = memo(({ children }: DashboardLayoutProps) => {
   }, []);
 
   if (!isHydrated || isSessionLoading || isSessionError || !sessionData?.id || !userId) {
-    return <Loading />;
+    return <Loading fullScreen />;
   }
 
   const contextValue: UserSessionContextValue = {
