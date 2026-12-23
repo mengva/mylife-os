@@ -14,6 +14,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@workspace/ui/components/form"
+import trpc from "@/lib/trpc/client"
 import { useLoginForm } from "../hooks/use-login-form"
 import { useT } from "next-i18next/client"
 import { LOGIN_NS } from "../login.constants"
@@ -22,6 +23,8 @@ export function UserLoginForm() {
   const { t } = useT(LOGIN_NS)
   const { form, onSubmit, isLoading } = useLoginForm()
   const [showPassword, setShowPassword] = useState(false)
+  // Self-registration can be turned off (PUBLIC_REGISTRATION); hide the link then.
+  const registration = trpc.app.auth.registrationStatus.useQuery(undefined, { retry: false, staleTime: 60_000 })
 
   return (
     <Form {...form}>
@@ -128,6 +131,15 @@ export function UserLoginForm() {
               {t("form.emailCode")}
             </Link>
           </div>
+
+          {registration.data?.open && (
+            <div className="mt-3 text-center text-sm text-muted-foreground">
+              {t("form.noAccount")}{" "}
+              <Link href="/register" className="login-forgot hover:underline">
+                {t("form.register")}
+              </Link>
+            </div>
+          )}
         </div>
       </form>
     </Form>

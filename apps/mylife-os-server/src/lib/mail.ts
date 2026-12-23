@@ -1,7 +1,12 @@
 import { env } from "../config/config.env";
 import { EmailHelper, type MailOptionsDto } from "../utils/util.email";
 import type { Locale } from "@/server/packages/locale/common";
-import { getAuthMailText, type AuthMailKind } from "../locales/auth/locale.auth.mail";
+import {
+    getAuthMailText,
+    getAuthNoticeMailText,
+    type AuthMailKind,
+    type AuthNoticeMailKind,
+} from "../locales/auth/locale.auth.mail";
 
 const APP_NAME = "MyLife OS";
 
@@ -36,14 +41,27 @@ export type AuthCodeMailParams = {
     locale?: Locale;
 };
 
+/** Text shared by every auth email layout. */
+type MailLayoutText = {
+    lang: string;
+    subject: string;
+    heading: string;
+    intro: string;
+    ignore: string;
+    footer: string;
+};
+
+export type AuthNoticeMailParams = {
+    kind: AuthNoticeMailKind;
+    to: string;
+    locale?: Locale;
+};
+
 export class MailServices {
 
-    /** Builds the email for a one-time auth code (device verification, sign-in or password reset). */
-    public static authCodeEmail(params: AuthCodeMailParams): MailOptionsDto {
-        const minutes = Math.max(1, Math.round(params.ttlSeconds / 60));
-        const text = getAuthMailText(params.locale, params.kind, { minutes });
+    /** The shared email frame. `middle` is HTML placed between the intro and the "ignore" line. */
+    private static layout(text: MailLayoutText, to: string, middle: string): MailOptionsDto {
         const c = MAIL_COLORS;
-        const code = escapeHtml(params.code);
 
         const html = `<!DOCTYPE html>
 <html lang="${text.lang}">
@@ -53,12 +71,7 @@ export class MailServices {
     <div style="background:${c.surface};border:1px solid ${c.line};border-radius:16px;padding:28px;">
       <h1 style="margin:0 0 12px;font-size:22px;line-height:1.3;">${escapeHtml(text.heading)}</h1>
       <p style="margin:0 0 20px;font-size:15px;line-height:1.6;">${escapeHtml(text.intro)}</p>
-      <div style="background:${c.soft};border-radius:12px;padding:16px;text-align:center;">
-        <div style="font-size:12px;color:${c.muted};margin-bottom:6px;">${escapeHtml(text.codeLabel)}</div>
-        <div style="font-size:32px;font-weight:700;letter-spacing:8px;color:${c.brand};">${code}</div>
-      </div>
-      <p style="margin:20px 0 8px;font-size:14px;line-height:1.6;">${escapeHtml(text.expires)}</p>
-      <p style="margin:0;font-size:13px;line-height:1.6;color:${c.muted};">${escapeHtml(text.ignore)}</p>
+${middle}      <p style="margin:0;font-size:13px;line-height:1.6;color:${c.muted};">${escapeHtml(text.ignore)}</p>
     </div>
     <p style="margin:16px 0 0;font-size:12px;color:${c.muted};text-align:center;">${escapeHtml(text.footer)}</p>
   </div>
@@ -67,9 +80,31 @@ export class MailServices {
 
         return EmailHelper.mailOptions({
             from: `${APP_NAME} <${env("EMAIL_ADDRESS")}>`,
-            to: params.to,
+            to,
             subject: text.subject,
             html,
         });
+    }
+
+    /** Builds the email for a one-time auth code (device verification, sign-in, password reset or registration). */
+    public static authCodeEmail(params: AuthCodeMailParams): MailOptionsDto {
+        const minutes = Math.max(1, Math.round(params.ttlSeconds / 60));
+        const text = getAuthMailText(params.locale, params.kind, { minutes });
+        const c = MAIL_COLORS;
+        const code = escapeHtml(params.code);
+
+        const middle = `      <div style="background:${c.soft};border-radius:12px;padding:16px;text-align:center;">
+        <div style="font-size:12px;color:${c.muted};margin-bottom:6px;">${escapeHtml(text.codeLabel)}</div>
+        <div style="font-size:32px;font-weight:700;letter-spacing:8px;color:${c.brand};">${code}</div>
+      </div>
+      <p style="margin:20px 0 8px;font-size:14px;line-height:1.6;">${escapeHtml(text.expires)}</p>
+`;
+
+        return this.layout(text, params.to, middle);
+    }
+
+    /** Builds an auth notice email without a code (e.g. "you already have an account"). */
+    public static authNoticeEmail(params: AuthNoticeMailParams): MailOptionsDto {
+        return this.layout(getAuthNoticeMailText(params.locale, params.kind), params.to, "");
     }
 }

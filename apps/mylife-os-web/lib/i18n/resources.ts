@@ -6,6 +6,7 @@ import enLogin from "@/locales/en/auth/login.json"
 import enLoginOtp from "@/locales/en/auth/login-otp.json"
 import enLoginEmailCode from "@/locales/en/auth/login-email-code.json"
 import enResetPassword from "@/locales/en/auth/reset-password.json"
+import enRegister from "@/locales/en/auth/register.json"
 import enActivities from "@/locales/en/daily-life/activities.json"
 import enJournal from "@/locales/en/daily-life/journal.json"
 import enGoals from "@/locales/en/personal-growth/goals.json"
@@ -42,6 +43,7 @@ import loLogin from "@/locales/lo/auth/login.json"
 import loLoginOtp from "@/locales/lo/auth/login-otp.json"
 import loLoginEmailCode from "@/locales/lo/auth/login-email-code.json"
 import loResetPassword from "@/locales/lo/auth/reset-password.json"
+import loRegister from "@/locales/lo/auth/register.json"
 import loActivities from "@/locales/lo/daily-life/activities.json"
 import loJournal from "@/locales/lo/daily-life/journal.json"
 import loGoals from "@/locales/lo/personal-growth/goals.json"
@@ -81,6 +83,7 @@ export const i18nResources = {
     "auth/login-otp": enLoginOtp,
     "auth/login-email-code": enLoginEmailCode,
     "auth/reset-password": enResetPassword,
+    "auth/register": enRegister,
     "daily-life/activities": enActivities,
     "daily-life/journal": enJournal,
     "personal-growth/goals": enGoals,
@@ -119,6 +122,7 @@ export const i18nResources = {
     "auth/login-otp": loLoginOtp,
     "auth/login-email-code": loLoginEmailCode,
     "auth/reset-password": loResetPassword,
+    "auth/register": loRegister,
     "daily-life/activities": loActivities,
     "daily-life/journal": loJournal,
     "personal-growth/goals": loGoals,

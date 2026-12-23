@@ -23,6 +23,8 @@
         "keep": "Keep me signed in",
         "forgot": "Forgot password?",
         "emailCode": "Sign in with an email code instead",
+        "noAccount": "New to MyLife OS?",
+        "register": "Create an account",
         "submit": "Sign in",
         "error": "We couldn’t sign you in. Check your details and try again.",
         "showPassword": "Show password",

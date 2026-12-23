@@ -1,5 +1,6 @@
 import { restAuthController } from "./auth.controller";
 import {
+    getAuthRegisterValidation,
     ZodValidationRevokeDevice,
     zodValidationSendOTPToEmail,
     zodValidationServerResetPassword,
@@ -12,7 +13,7 @@ import { parseBody } from "@/server/utils/util.restValidate";
 
 // guestProcedure already includes preventReAuth, and protectedProcedure already includes requireAuth
 // so there is no need to add redundant middleware to each route
-const { router, protectedProcedure, guestProcedure } = createRouter();
+const { router, protectedProcedure, guestProcedure, publicProcedure } = createRouter();
 
 // ───────── Protected ─────────
 protectedProcedure.get("/session", (c) => restAuthController.session(c));
@@ -73,6 +74,23 @@ guestProcedure.post("/resetPassword", async (c) => {
     const parsed = await parseBody(c, zodValidationServerResetPassword);
     if (!parsed.success) return parsed.response;
     return restAuthController.resetPassword(c, parsed.data);
+});
+
+// ───────── Self-registration (role is always USER) ─────────
+publicProcedure.get("/registrationStatus", (c) => restAuthController.registrationStatus(c));
+
+guestProcedure.post("/register", async (c) => {
+    const parsed = await parseBody(c, getAuthRegisterValidation(c.get("locale")).zodValidationRegister);
+    if (!parsed.success) return parsed.response;
+    return restAuthController.register(c, parsed.data);
+});
+
+guestProcedure.post("/resendRegisterCode", (c) => restAuthController.resendRegisterCode(c));
+
+guestProcedure.post("/verifyRegister", async (c) => {
+    const parsed = await parseBody(c, getAuthRegisterValidation(c.get("locale")).zodValidationVerifyRegister);
+    if (!parsed.success) return parsed.response;
+    return restAuthController.verifyRegister(c, parsed.data);
 });
 
 export default router;

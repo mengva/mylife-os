@@ -125,6 +125,49 @@ export const getAuthOtpValidation = (locale?: Locale) => {
     };
 };
 
+// ---------------------------------------------------------------------------
+// Self-registration (email code). Same schema in the register form and on the server.
+// There is no role field: the server always creates the account with role USER.
+// ---------------------------------------------------------------------------
+
+export const getAuthRegisterValidation = (locale?: Locale) => {
+    const v = getCommonValidation(locale);
+
+    return {
+        zodValidationRegister: z
+            .object({
+                firstName: v.zodValidationFirstName,
+                lastName: v.zodValidationLastName,
+                email: v.zodValidationEmail,
+                phone: v.zodValidationPhoneNumber,
+                password: v.zodValidationPassword,
+                confirmPassword: v.zodValidationConfirmPassword,
+            })
+            .refine((data) => data.password === data.confirmPassword, {
+                message: getValidationMessage(locale, "confirmMismatch"),
+                path: ["confirmPassword"],
+            }),
+        /** Code step: the code plus this browser's device key, so the new account is signed in here. */
+        zodValidationVerifyRegister: z
+            .object({
+                code: v.zodValidationOTPCode,
+                publicKey: v.zodValidationPublicKey,
+                publicKeyAlgorithm: v.zodValidationDefaultPublicKeyAlgorithm,
+                deviceName: v.zodValidationDeviceName,
+            })
+            .strict(),
+    };
+};
+
+const registerDefaults = getAuthRegisterValidation("en");
+
+export const zodValidationRegister = registerDefaults.zodValidationRegister;
+export const zodValidationVerifyRegister = registerDefaults.zodValidationVerifyRegister;
+
+export type ZodValidationRegisterInput = z.input<typeof zodValidationRegister>;
+export type ZodValidationRegister = z.output<typeof zodValidationRegister>;
+export type ZodValidationVerifyRegister = z.output<typeof zodValidationVerifyRegister>;
+
 export type ZodValidationOTPCodeForm = z.infer<
     ReturnType<typeof getAuthOtpValidation>["zodValidationOTPCodeForm"]
 >;

@@ -1,19 +1,13 @@
 /* eslint-disable no-unused-vars */
 import type { Metadata } from "next"
 import { createPageMetadata } from "@/lib/seo/metadata"
-import React from 'react'
+import { RegisterPage } from "@/features/auth/register"
 
-function Register() {
-    return (
-        <div>
-
-        </div>
-    )
-}
-
-// Step of a flow (or a stub): no value in search results.
+// Step of a flow: no value in search results.
 export function generateMetadata(): Promise<Metadata> {
   return createPageMetadata("register", { path: "/register", index: false })
 }
 
-export default Register
+export default function Page() {
+  return <RegisterPage />
+}

@@ -2,8 +2,11 @@ import type { Locale } from '@/server/server/trpc/trpc.context';
 
 const DEFAULT_LOCALE = 'en' as Locale;
 
-/** The three auth emails that carry a one-time code. */
-export type AuthMailKind = 'deviceVerification' | 'signInCode' | 'passwordReset';
+/** The auth emails that carry a one-time code. */
+export type AuthMailKind = 'deviceVerification' | 'signInCode' | 'passwordReset' | 'registerCode';
+
+/** Auth emails without a code (notices). */
+export type AuthNoticeMailKind = 'registerExisting';
 
 type AuthMailText = {
   subject: string;
@@ -41,6 +44,13 @@ const AUTH_MAIL_TEXT: Record<Locale, Record<AuthMailKind, AuthMailText>> = {
       expires: 'This code expires in {minutes} minutes.',
       ignore: 'If you did not request a password reset, you can ignore this email. Your password will not change.',
     },
+    registerCode: {
+      subject: 'MyLife OS: confirm your email',
+      heading: 'Confirm your email',
+      intro: 'Thanks for signing up for MyLife OS. Enter this code to confirm your email and create your account:',
+      expires: 'This code expires in {minutes} minutes.',
+      ignore: 'If you did not sign up, you can ignore this email. No account will be created.',
+    },
   },
   lo: {
     deviceVerification: {
@@ -63,6 +73,39 @@ const AUTH_MAIL_TEXT: Record<Locale, Record<AuthMailKind, AuthMailText>> = {
       intro: 'ເຮົາໄດ້ຮັບຄຳຂໍຕັ້ງລະຫັດຜ່ານໃໝ່ສຳລັບບັນຊີ MyLife OS ຂອງທ່ານ. ກະລຸນາໃສ່ລະຫັດນີ້ເພື່ອຕັ້ງລະຫັດຜ່ານໃໝ່:',
       expires: 'ລະຫັດນີ້ຈະໝົດອາຍຸໃນ {minutes} ນາທີ.',
       ignore: 'ຖ້າທ່ານບໍ່ໄດ້ຂໍຕັ້ງລະຫັດຜ່ານໃໝ່, ທ່ານສາມາດລະເລີຍອີເມວນີ້ໄດ້. ລະຫັດຜ່ານຂອງທ່ານຈະບໍ່ປ່ຽນ.',
+    },
+    registerCode: {
+      subject: 'MyLife OS: ຢືນຢັນອີເມວຂອງທ່ານ',
+      heading: 'ຢືນຢັນອີເມວຂອງທ່ານ',
+      intro: 'ຂອບໃຈທີ່ລົງທະບຽນ MyLife OS. ກະລຸນາໃສ່ລະຫັດນີ້ເພື່ອຢືນຢັນອີເມວ ແລະ ສ້າງບັນຊີຂອງທ່ານ:',
+      expires: 'ລະຫັດນີ້ຈະໝົດອາຍຸໃນ {minutes} ນາທີ.',
+      ignore: 'ຖ້າທ່ານບໍ່ໄດ້ລົງທະບຽນ, ທ່ານສາມາດລະເລີຍອີເມວນີ້ໄດ້. ຈະບໍ່ມີການສ້າງບັນຊີ.',
+    },
+  },
+};
+
+type AuthNoticeMailText = {
+  subject: string;
+  heading: string;
+  intro: string;
+  ignore: string;
+};
+
+const AUTH_NOTICE_MAIL_TEXT: Record<Locale, Record<AuthNoticeMailKind, AuthNoticeMailText>> = {
+  en: {
+    registerExisting: {
+      subject: 'MyLife OS: you already have an account',
+      heading: 'You already have an account',
+      intro: 'Someone tried to create a new MyLife OS account with this email. This email already has an account, so no new account was created. You can sign in, or use "Forgot password" if you do not remember your password.',
+      ignore: 'If this was not you, you can ignore this email. Your account has not changed.',
+    },
+  },
+  lo: {
+    registerExisting: {
+      subject: 'MyLife OS: ທ່ານມີບັນຊີແລ້ວ',
+      heading: 'ທ່ານມີບັນຊີແລ້ວ',
+      intro: 'ມີຄົນພະຍາຍາມສ້າງບັນຊີ MyLife OS ໃໝ່ດ້ວຍອີເມວນີ້. ອີເມວນີ້ມີບັນຊີຢູ່ແລ້ວ ຈຶ່ງບໍ່ໄດ້ສ້າງບັນຊີໃໝ່. ທ່ານສາມາດເຂົ້າສູ່ລະບົບ ຫຼື ໃຊ້ "ລືມລະຫັດຜ່ານ" ຖ້າຈື່ລະຫັດຜ່ານບໍ່ໄດ້.',
+      ignore: 'ຖ້າບໍ່ແມ່ນທ່ານ, ທ່ານສາມາດລະເລີຍອີເມວນີ້ໄດ້. ບັນຊີຂອງທ່ານບໍ່ມີການປ່ຽນແປງ.',
     },
   },
 };
@@ -96,5 +139,15 @@ export const getAuthMailText = (
     ...AUTH_MAIL_COMMON[resolved],
     ...text,
     expires: interpolate(text.expires, params),
+  };
+};
+
+/** All text for one auth notice email (no code), already translated. */
+export const getAuthNoticeMailText = (locale: Locale | undefined, kind: AuthNoticeMailKind) => {
+  const resolved = locale && AUTH_NOTICE_MAIL_TEXT[locale] ? locale : DEFAULT_LOCALE;
+  return {
+    lang: resolved,
+    ...AUTH_MAIL_COMMON[resolved],
+    ...AUTH_NOTICE_MAIL_TEXT[resolved][kind],
   };
 };

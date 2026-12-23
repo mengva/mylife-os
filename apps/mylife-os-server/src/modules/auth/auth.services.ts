@@ -5,6 +5,7 @@ import { BcryptHelper } from "@/server/utils/util.bcrypt";
 import {
     AUTH_TOKEN_NAME,
     OTP_CHALLENGE_TOKEN_NAME,
+    REGISTER_TOKEN_NAME,
     RESET_TOKEN_NAME,
     SIGNIN_OTP_TOKEN_NAME,
 } from "@/server/utils/util.variable";
@@ -26,20 +27,26 @@ import {
     AUTH_CONSTANTS as C,
     type PasswordResetOtpRecord,
     type PasswordResetSession,
+    type RegisterOtpRecord,
+    type RegisterSession,
     type SignInOtpRecord,
     type SignInOtpSession,
     type SignInResponseDto,
 } from "./auth.type";
 import {
+    ZodValidationRegister,
     ZodValidationRevokeDeviceInput,
     ZodValidationSendOTPToEmail,
     ZodValidationServerResetPassword,
     ZodValidationSignIn,
     ZodValidationSignInOTP,
     ZodValidationVerifyOtpInput,
+    ZodValidationVerifyRegister,
 } from "@/server/packages/schema/auth";
 import { AuthContext } from "@/server/modules/auth/core/context/auth.context";
-import { MailServices, type AuthCodeMailParams } from "@/server/lib/mail";
+import { MailServices, type AuthCodeMailParams, type AuthNoticeMailParams } from "@/server/lib/mail";
+import { getAuthRegisterMessage, type AuthRegisterMessageKey } from "@/server/locales/auth/locale.auth.register";
+import { isPublicRegistrationOpen } from "@/server/config/config.env";
 import { Locale } from "@/server/packages/locale/common";
 import { UserAuthMiddlewareHelper } from "@/server/utils/util.authMiiddleware";
 import { closeDeviceSockets } from "@/server/utils/util.wsRegistry";
@@ -1331,6 +1338,308 @@ export class tRPCAuthServices {
                 ),
                 cookies,
                 clearUserInfo: true,
+            };
+        } catch (error) {
+            return this.rethrow(error);
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // Self-registration (email code)
+    //
+    // 1. register: the details wait in Redis (password already hashed) and a code is emailed.
+    //    Nothing is written to the database yet.
+    // 2. verifyRegister: the right code creates the account (role is ALWAYS USER), trusts this
+    //    device and signs the user in.
+    // An email that already has an account gets the same answers from outside (a decoy session),
+    // and its owner gets a "you already have an account" email instead of a code.
+    // -----------------------------------------------------------------------
+
+    /** Whether visitors may register themselves (PUBLIC_REGISTRATION). */
+    public static registrationStatus(): { open: boolean } {
+        return { open: isPublicRegistrationOpen() };
+    }
+
+    private static registerError(
+        authContext: AuthContext,
+        key: AuthRegisterMessageKey,
+        code: ConstructorParameters<typeof AuthError>[1]
+    ): AuthError {
+        return new AuthError(getAuthRegisterMessage(authContext.locale, key), code);
+    }
+
+    private static requireRegistrationOpen(authContext: AuthContext): void {
+        if (!isPublicRegistrationOpen()) {
+            throw this.registerError(authContext, "registrationClosed", "FORBIDDEN");
+        }
+    }
+
+    /** Reads the pending registration from the cookie and checks it belongs to this device. */
+    private static async getRegisterSessionFromCookie(
+        authContext: AuthContext,
+        deviceFingerprint: string
+    ): Promise<{ token: string; session: RegisterSession }> {
+        const token = authContext.getCookie(REGISTER_TOKEN_NAME) || "";
+        const session = token ? await repo.getRegisterSession(token) : null;
+
+        if (!token || !session) {
+            throw new AuthError(getAuthErrorMessage(authContext.locale, "sessionExpired"), "UNAUTHORIZED");
+        }
+        if (session.deviceFingerprint !== deviceFingerprint) {
+            throw new AuthError(getAuthErrorMessage(authContext.locale, "deviceMismatchDetected"), "UNAUTHORIZED");
+        }
+        return { token, session };
+    }
+
+    /** Ends a pending registration (session, code attempts and cookie). */
+    private static async endRegisterSession(
+        token: string,
+        session: RegisterSession,
+        cookies: CookieOperation[]
+    ): Promise<void> {
+        try {
+            await Promise.all([
+                repo.deleteRegisterSession(token),
+                repo.deleteRegisterOtp(session.emailHash),
+                repo.deleteRegisterAttempts(session.emailHash),
+            ]);
+        } finally {
+            this.recordClearCookie(cookies, REGISTER_TOKEN_NAME);
+        }
+    }
+
+    /**
+     * Stores the session and a fresh code (old code dies), resets the attempt counter and
+     * emails the code. A decoy gets everything stored the same way, but no code email.
+     */
+    private static async issueRegisterOtp(token: string, session: RegisterSession, locale?: Locale): Promise<void> {
+        const otpCode = OtpHelper.generateSecureOtp();
+        const otpHash = await BcryptHelper.bcryptHash(otpCode);
+        const record: RegisterOtpRecord = { otpHash, lastSentAt: Date.now() };
+
+        await Promise.all([
+            repo.setRegisterSession(token, session),
+            repo.setRegisterOtp(session.emailHash, record),
+            repo.deleteRegisterAttempts(session.emailHash),
+        ]);
+
+        if (session.isDecoy) return;
+
+        try {
+            await this.sendAuthCodeEmail({
+                kind: "registerCode",
+                to: session.email,
+                code: otpCode,
+                ttlSeconds: C.REGISTER_TTL_SECONDS,
+                locale,
+            });
+        } catch (error) {
+            // Never tell the caller: a mail failure must not look different from success.
+            console.error("[auth] failed to send registration code email", error);
+        }
+    }
+
+    private static async sendAuthNoticeEmail(params: AuthNoticeMailParams): Promise<void> {
+        try {
+            const transporter = EmailHelper.transporter();
+            await transporter.sendMail(MailServices.authNoticeEmail(params));
+        } catch (error) {
+            console.error("[auth] failed to send auth notice email", error);
+        }
+    }
+
+    public static async register(
+        authContext: AuthContext,
+        input: ZodValidationRegister
+    ): Promise<AuthServiceResult<ServerResponseDto>> {
+        const cookies: CookieOperation[] = [];
+        try {
+            const startedAt = Date.now();
+            this.requireRegistrationOpen(authContext);
+            // Same device check as reset password: the pending registration is bound to this browser.
+            const { deviceFingerprint } = this.requirePasswordResetDevice(authContext);
+
+            const email = normalizeEmail(input.email);
+            const emailHash = repo.hash(email);
+
+            await this.enforceRateLimit(
+                `register_ip:${repo.hash(authContext.ipAddress || "unknown")}`,
+                C.REGISTER_MAX_PER_IP,
+                authContext
+            );
+            await this.enforceRateLimit(`register_send:${emailHash}`, 5, authContext);
+
+            // Only the email is checked now. The phone is checked after the email is proven,
+            // so nobody can probe which phone numbers have accounts without owning an inbox.
+            const taken = await repo.findTakenUserFields(email, input.phone);
+            const isDecoy = taken.email;
+
+            // Hash in both cases, so both take the same time.
+            const passwordHash = await BcryptHelper.bcryptHash(input.password);
+
+            const session: RegisterSession = {
+                emailHash,
+                email,
+                firstName: input.firstName.trim(),
+                lastName: input.lastName.trim(),
+                phone: input.phone,
+                passwordHash: isDecoy ? "" : passwordHash,
+                deviceFingerprint,
+                isDecoy,
+            };
+
+            const token = crypto.randomBytes(32).toString("hex");
+            await this.issueRegisterOtp(token, session, authContext.locale);
+            if (isDecoy) {
+                await this.sendAuthNoticeEmail({ kind: "registerExisting", to: email, locale: authContext.locale });
+            }
+
+            this.recordSetCookie(cookies, REGISTER_TOKEN_NAME, token, C.REGISTER_TTL_SECONDS);
+            await this.padResponseTime(startedAt);
+
+            return {
+                response: HandlerSuccess.success(getAuthRegisterMessage(authContext.locale, "codeSent"), {
+                    cooldownSeconds: C.REGISTER_RESEND_COOLDOWN_SECONDS,
+                }),
+                cookies,
+            };
+        } catch (error) {
+            return this.rethrow(error);
+        }
+    }
+
+    public static async resendRegisterCode(authContext: AuthContext): Promise<AuthServiceResult<ServerResponseDto>> {
+        const cookies: CookieOperation[] = [];
+        try {
+            const startedAt = Date.now();
+            this.requireRegistrationOpen(authContext);
+            const { deviceFingerprint } = this.requirePasswordResetDevice(authContext);
+            const { token, session } = await this.getRegisterSessionFromCookie(authContext, deviceFingerprint);
+
+            // Overall cap on resends, so repeated resending cannot give unlimited guesses.
+            await this.enforceRateLimit(`register_resend:${session.emailHash}`, 6, authContext);
+
+            const existingOtp = await repo.getRegisterOtp(session.emailHash);
+            if (existingOtp?.lastSentAt) {
+                const elapsedSeconds = Math.floor((Date.now() - existingOtp.lastSentAt) / 1000);
+                if (elapsedSeconds < C.REGISTER_RESEND_COOLDOWN_SECONDS) {
+                    throw new AuthError(
+                        getAuthErrorMessage(authContext.locale, "codeResendWait", {
+                            seconds: C.REGISTER_RESEND_COOLDOWN_SECONDS - elapsedSeconds,
+                        }),
+                        "TOO_MANY_REQUESTS"
+                    );
+                }
+            }
+
+            await this.issueRegisterOtp(token, session, authContext.locale);
+            this.recordSetCookie(cookies, REGISTER_TOKEN_NAME, token, C.REGISTER_TTL_SECONDS);
+            await this.padResponseTime(startedAt);
+
+            return {
+                response: HandlerSuccess.success(getAuthRegisterMessage(authContext.locale, "codeResent"), {
+                    cooldownSeconds: C.REGISTER_RESEND_COOLDOWN_SECONDS,
+                }),
+                cookies,
+            };
+        } catch (error) {
+            return this.rethrow(error);
+        }
+    }
+
+    public static async verifyRegister(
+        authContext: AuthContext,
+        input: ZodValidationVerifyRegister
+    ): Promise<AuthServiceResult<ServerResponseDto>> {
+        const cookies: CookieOperation[] = [];
+        try {
+            this.requireRegistrationOpen(authContext);
+            const { userAgent, deviceFingerprint } = this.requirePasswordResetDevice(authContext);
+            const { token, session } = await this.getRegisterSessionFromCookie(authContext, deviceFingerprint);
+
+            // Check the device key first, so a bad key does not use up the code.
+            if (!(await DeviceCryptoHelper.isValidSpkiPublicKey(input.publicKey))) {
+                throw new AuthError(getAuthErrorMessage(authContext.locale, "deviceInfoRequired"), "BAD_REQUEST");
+            }
+
+            const invalidCode = () => this.registerError(authContext, "codeInvalid", "UNAUTHORIZED");
+
+            const storedOtp = await repo.getRegisterOtp(session.emailHash);
+            if (!storedOtp) throw invalidCode();
+
+            // Atomic attempt counter (INCR + EXPIRE NX in one pipeline).
+            const attempts = await repo.incrementRegisterAttempts(session.emailHash);
+            if (attempts > C.REGISTER_MAX_ATTEMPTS) {
+                await repo.deleteRegisterOtp(session.emailHash);
+                throw new AuthError(getAuthErrorMessage(authContext.locale, "otpMaxAttempts"), "TOO_MANY_REQUESTS");
+            }
+
+            const isMatch = await BcryptHelper.bcryptCompare(String(input.code), storedOtp.otpHash);
+            if (!isMatch || session.isDecoy) {
+                if (attempts >= C.REGISTER_MAX_ATTEMPTS) {
+                    await repo.deleteRegisterOtp(session.emailHash);
+                }
+                throw invalidCode();
+            }
+
+            // Consume the code. Only the ONE request that deleted it may continue.
+            if ((await repo.deleteRegisterOtp(session.emailHash)) !== 1) {
+                throw invalidCode();
+            }
+
+            // The email is proven now, so it is safe to say exactly what is already used.
+            const taken = await repo.findTakenUserFields(session.email, session.phone);
+            if (taken.email || taken.phone) {
+                await this.endRegisterSession(token, session, cookies);
+                throw this.registerError(authContext, taken.email ? "emailTaken" : "phoneTaken", "CONFLICT");
+            }
+
+            let user: { id: string };
+            try {
+                user = await repo.createSelfRegisteredUser(
+                    {
+                        firstName: session.firstName,
+                        lastName: session.lastName,
+                        email: session.email,
+                        phone: session.phone,
+                        passwordHash: session.passwordHash,
+                    },
+                    {
+                        description: getAuthRegisterMessage(authContext.locale, "auditRegistered"),
+                        ipAddress: authContext.ipAddress ?? null,
+                        userAgent,
+                    }
+                );
+            } catch (error) {
+                // Same email / phone saved by another request between the check and the insert
+                if ((error as { code?: string })?.code === "P2002") {
+                    await this.endRegisterSession(token, session, cookies);
+                    const target = String((error as { meta?: { target?: unknown } }).meta?.target ?? "");
+                    throw this.registerError(authContext, target.includes("phone") ? "phoneTaken" : "emailTaken", "CONFLICT");
+                }
+                throw error;
+            }
+
+            await this.endRegisterSession(token, session, cookies);
+
+            // Trust this device and sign the new user in, like the email-code sign-in.
+            const device = await repo.registerTrustedDevice({
+                userId: user.id,
+                deviceFingerprint,
+                deviceName: input.deviceName,
+                userAgent,
+                ipAddress: authContext.ipAddress,
+                publicKey: input.publicKey,
+                publicKeyAlgorithm: PUBLIC_KEY_ALGORITHM,
+                now: new Date(),
+            });
+            await this.issueAuthSession(cookies, user.id, device.id);
+
+            return {
+                response: HandlerSuccess.success(getAuthRegisterMessage(authContext.locale, "registered"), {
+                    deviceId: device.id,
+                }),
+                cookies,
             };
         } catch (error) {
             return this.rethrow(error);

@@ -13,12 +13,14 @@ import {
 import { AuthError, mapAuthError } from "@/server/modules/auth/core/error/auth.error";
 import { tRPCAuthServices } from "../auth.services";
 import type {
+    ZodValidationRegister,
     ZodValidationRevokeDeviceInput,
     ZodValidationSendOTPToEmail,
     ZodValidationServerResetPassword,
     ZodValidationSignIn,
     ZodValidationSignInOTP,
     ZodValidationVerifyOtpInput,
+    ZodValidationVerifyRegister,
 } from "@/server/packages/schema/auth";
 
 // ---------------------------------------------------------------------------
@@ -120,5 +122,23 @@ export class restAuthController {
 
     public static async resetPassword(c: HonoContext<AppEnv>, input: ZodValidationServerResetPassword) {
         return this.run(c, (authContext) => tRPCAuthServices.resetPassword(authContext, input));
+    }
+
+    // ───────── Self-registration ─────────
+
+    public static registrationStatus(c: HonoContext<AppEnv>) {
+        return c.json(tRPCAuthServices.registrationStatus(), 200);
+    }
+
+    public static async register(c: HonoContext<AppEnv>, input: ZodValidationRegister) {
+        return this.run(c, (authContext) => tRPCAuthServices.register(authContext, input));
+    }
+
+    public static async resendRegisterCode(c: HonoContext<AppEnv>) {
+        return this.run(c, (authContext) => tRPCAuthServices.resendRegisterCode(authContext));
+    }
+
+    public static async verifyRegister(c: HonoContext<AppEnv>, input: ZodValidationVerifyRegister) {
+        return this.run(c, (authContext) => tRPCAuthServices.verifyRegister(authContext, input));
     }
 }

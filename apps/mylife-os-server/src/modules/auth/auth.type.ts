@@ -40,6 +40,28 @@ export type PasswordResetOtpRecord = {
     lastSentAt: number;
 };
 
+/**
+ * Self-registration waiting for its email code. No account exists yet.
+ * isDecoy: the email already has an account; it looks the same from outside, and no account is created.
+ */
+export type RegisterSession = {
+    /** Hash of the normalized email: the key of the code (one code per email). */
+    emailHash: string;
+    email: string;
+    firstName: string;
+    lastName: string;
+    phone: string;
+    /** bcrypt hash of the chosen password ("" for a decoy). Never the plain password. */
+    passwordHash: string;
+    deviceFingerprint: string;
+    isDecoy?: boolean;
+};
+
+export type RegisterOtpRecord = {
+    otpHash: string;
+    lastSentAt: number;
+};
+
 // ---------------------------------------------------------------------------
 // Constants
 // ---------------------------------------------------------------------------
@@ -71,4 +93,13 @@ export const AUTH_CONSTANTS = {
     PASSWORD_RESET_TTL_SECONDS: 600, // 10 minutes
     PASSWORD_RESET_RESEND_COOLDOWN_SECONDS: 60, // 1 minute
     PASSWORD_RESET_MAX_ATTEMPTS: 5,
+
+    // Self-registration flow (email code)
+    REGISTER_SESSION_PREFIX: "auth:register:session:",
+    REGISTER_OTP_PREFIX: "auth:register:otp:",
+    REGISTER_TTL_SECONDS: 600, // 10 minutes
+    REGISTER_RESEND_COOLDOWN_SECONDS: 60, // 1 minute
+    REGISTER_MAX_ATTEMPTS: 5,
+    /** Register requests per IP per rate-limit window. */
+    REGISTER_MAX_PER_IP: 10,
 } as const;

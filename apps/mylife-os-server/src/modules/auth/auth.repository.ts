@@ -5,9 +5,12 @@ import {
     AUTH_CONSTANTS as C,
     type PasswordResetOtpRecord,
     type PasswordResetSession,
+    type RegisterOtpRecord,
+    type RegisterSession,
     type SignInOtpRecord,
     type SignInOtpSession,
 } from "./auth.type";
+import { ActivityHistoryRepository } from "@/server/modules/settings/activity-history/activity-history.repository";
 
 // ---------------------------------------------------------------------------
 // Constants / small helpers (data layer only)
@@ -241,8 +244,106 @@ export class tRPCAuthRepository {
     }
 
     // =======================================================================
+    // Redis: self-registration flow
+    // =======================================================================
+
+    private static registerSessionKey(token: string): string {
+        return `${C.REGISTER_SESSION_PREFIX}${this.hash(token)}`;
+    }
+
+    private static registerOtpKey(emailHash: string): string {
+        return `${C.REGISTER_OTP_PREFIX}${emailHash}`;
+    }
+
+    private static registerAttemptsKey(emailHash: string): string {
+        return `${this.registerOtpKey(emailHash)}:attempts`;
+    }
+
+    static async getRegisterSession(token: string): Promise<RegisterSession | null> {
+        return parseRedisJson<RegisterSession>(await redis.get(this.registerSessionKey(token)));
+    }
+
+    static async setRegisterSession(token: string, session: RegisterSession): Promise<void> {
+        await redis.set(this.registerSessionKey(token), JSON.stringify(session), {
+            ex: C.REGISTER_TTL_SECONDS,
+        });
+    }
+
+    static async deleteRegisterSession(token: string): Promise<void> {
+        await redis.del(this.registerSessionKey(token));
+    }
+
+    static async getRegisterOtp(emailHash: string): Promise<RegisterOtpRecord | null> {
+        return parseRedisJson<RegisterOtpRecord>(await redis.get(this.registerOtpKey(emailHash)));
+    }
+
+    /** One code per email: a new request overwrites the old code. */
+    static async setRegisterOtp(emailHash: string, record: RegisterOtpRecord): Promise<void> {
+        await redis.set(this.registerOtpKey(emailHash), JSON.stringify(record), {
+            ex: C.REGISTER_TTL_SECONDS,
+        });
+    }
+
+    /** Returns how many keys were deleted. 1 means THIS call consumed the code. */
+    static async deleteRegisterOtp(emailHash: string): Promise<number> {
+        return redis.del(this.registerOtpKey(emailHash));
+    }
+
+    static async incrementRegisterAttempts(emailHash: string): Promise<number> {
+        return this.incrementWithTtl(this.registerAttemptsKey(emailHash), C.REGISTER_TTL_SECONDS);
+    }
+
+    static async deleteRegisterAttempts(emailHash: string): Promise<void> {
+        await redis.del(this.registerAttemptsKey(emailHash));
+    }
+
+    // =======================================================================
     // Prisma: user
     // =======================================================================
+
+    /** Which of the email / phone are already used (by any account, deleted ones too: both columns are unique). */
+    static async findTakenUserFields(email: string, phone: string) {
+        const rows = await prisma.user.findMany({
+            where: { OR: [{ email: { equals: email, mode: "insensitive" } }, { phone }] },
+            select: { email: true, phone: true },
+        });
+        return {
+            email: rows.some((row) => row.email.toLowerCase() === email.toLowerCase()),
+            phone: rows.some((row) => row.phone === phone),
+        };
+    }
+
+    /**
+     * Creates a self-registered account with its password hash and an audit entry, in one transaction.
+     * The role is always USER here: self-registration can never give a higher role.
+     */
+    static async createSelfRegisteredUser(
+        data: { firstName: string; lastName: string; email: string; phone: string; passwordHash: string },
+        audit: { description: string; ipAddress: string | null; userAgent: string | null }
+    ) {
+        const { passwordHash, ...profile } = data;
+        return prisma.$transaction(async (tx) => {
+            const user = await tx.user.create({
+                data: { ...profile, role: "USER", userCredentials: { create: { password: passwordHash } } },
+                select: { id: true, email: true, role: true },
+            });
+            await ActivityHistoryRepository.create(
+                {
+                    userId: user.id,
+                    action: "CREATE",
+                    entity: "user",
+                    entityId: user.id,
+                    changedFields: Object.keys(profile),
+                    newData: { ...profile, role: "USER" },
+                    description: audit.description,
+                    ipAddress: audit.ipAddress,
+                    userAgent: audit.userAgent,
+                },
+                tx
+            );
+            return user;
+        });
+    }
 
     static async findSessionUser(userId: string) {
         return prisma.user.findUnique({

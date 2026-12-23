@@ -12,12 +12,14 @@ import {
 } from "@/server/modules/auth/core/cookie/auth.cookie";
 import { tRPCAuthServices } from "../auth.services";
 import type {
+    ZodValidationRegister,
     ZodValidationRevokeDeviceInput,
     ZodValidationSendOTPToEmail,
     ZodValidationServerResetPassword,
     ZodValidationSignIn,
     ZodValidationSignInOTP,
     ZodValidationVerifyOtpInput,
+    ZodValidationVerifyRegister,
 } from "@/server/packages/schema/auth";
 
 // ---------------------------------------------------------------------------
@@ -137,5 +139,23 @@ export class tRPCAuthController {
 
     public static async resetPassword(ctx: MyContext, input: ZodValidationServerResetPassword): Promise<ServerResponseDto> {
         return this.run(ctx, (authContext) => tRPCAuthServices.resetPassword(authContext, input));
+    }
+
+    // ───────── Self-registration ─────────
+
+    public static registrationStatus(): { open: boolean } {
+        return tRPCAuthServices.registrationStatus();
+    }
+
+    public static async register(ctx: MyContext, input: ZodValidationRegister): Promise<ServerResponseDto> {
+        return this.run(ctx, (authContext) => tRPCAuthServices.register(authContext, input));
+    }
+
+    public static async resendRegisterCode(ctx: MyContext): Promise<ServerResponseDto> {
+        return this.run(ctx, (authContext) => tRPCAuthServices.resendRegisterCode(authContext));
+    }
+
+    public static async verifyRegister(ctx: MyContext, input: ZodValidationVerifyRegister): Promise<ServerResponseDto> {
+        return this.run(ctx, (authContext) => tRPCAuthServices.verifyRegister(authContext, input));
     }
 }

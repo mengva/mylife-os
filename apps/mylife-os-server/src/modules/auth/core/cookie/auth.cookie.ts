@@ -5,6 +5,7 @@ import { CookieHelper } from "@/server/utils/util.cookie";
 import {
     AUTH_TOKEN_NAME,
     OTP_CHALLENGE_TOKEN_NAME,
+    REGISTER_TOKEN_NAME,
     RESET_TOKEN_NAME,
     SIGNIN_OTP_TOKEN_NAME,
     SIGNIN_RESET_TOKEN_NAME,
@@ -135,6 +136,9 @@ export const CookieNames = {
 
     /** Sign-in reset cookie */
     SIGNIN_RESET_TOKEN: SIGNIN_RESET_TOKEN_NAME,
+
+    /** Self-registration cookie - sets when the code is sent, clears when the account is created */
+    REGISTER_TOKEN: REGISTER_TOKEN_NAME,
 };
 
 /**

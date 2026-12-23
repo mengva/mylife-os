@@ -1,6 +1,13 @@
-import { guestProcedure, protectedProcedure, publicProcedure, router } from "@/server/server/trpc/trpc.procedures";
+import {
+    guestProcedure,
+    localizedInput,
+    protectedProcedure,
+    publicProcedure,
+    router,
+} from "@/server/server/trpc/trpc.procedures";
 import { tRPCAuthController } from "./auth.controller";
 import {
+    getAuthRegisterValidation,
     ZodValidationRevokeDevice,
     zodValidationSendOTPToEmail,
     zodValidationServerResetPassword,
@@ -8,6 +15,13 @@ import {
     zodValidationSignInOTP,
     zodValidationVerifyOtp,
 } from "@/server/packages/schema/auth";
+import type { Locale } from "@/server/packages/locale/common";
+
+// Register schemas per locale, built once: validation errors come back in the user's language.
+const registerSchemas = {
+    en: getAuthRegisterValidation("en"),
+    lo: getAuthRegisterValidation("lo"),
+} satisfies Record<Locale, ReturnType<typeof getAuthRegisterValidation>>;
 
 export const tRPCUserAuthRouter = router({
     getSession: protectedProcedure
@@ -56,4 +70,24 @@ export const tRPCUserAuthRouter = router({
     resetPassword: guestProcedure
         .input(zodValidationServerResetPassword)
         .mutation(({ ctx, input }) => tRPCAuthController.resetPassword(ctx, input)),
+
+    // Self-registration: details -> email code -> USER account, signed in on this device.
+    // The role is never read from the request; the server always creates USER.
+    // Public on purpose: the register page asks whether registration is open (PUBLIC_REGISTRATION).
+    registrationStatus: publicProcedure
+        .query(() => tRPCAuthController.registrationStatus()),
+
+    register: guestProcedure
+        .use(localizedInput((locale) => registerSchemas[locale].zodValidationRegister))
+        .input(registerSchemas.en.zodValidationRegister)
+        .mutation(({ ctx, input }) => tRPCAuthController.register(ctx, input)),
+
+    // No .input(): the pending registration is read from the cookie.
+    resendRegisterCode: guestProcedure
+        .mutation(({ ctx }) => tRPCAuthController.resendRegisterCode(ctx)),
+
+    verifyRegister: guestProcedure
+        .use(localizedInput((locale) => registerSchemas[locale].zodValidationVerifyRegister))
+        .input(registerSchemas.en.zodValidationVerifyRegister)
+        .mutation(({ ctx, input }) => tRPCAuthController.verifyRegister(ctx, input)),
 });

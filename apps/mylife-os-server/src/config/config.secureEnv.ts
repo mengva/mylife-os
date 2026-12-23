@@ -110,6 +110,14 @@ const URL_VARS = [
 
 const NODE_ENVS = ["development", "production", "test"] as const;
 
+/** Optional "true" / "false" switches. Unset means the default given to getBoolean. */
+const OPTIONAL_BOOLEAN_VARS = [
+    // Self-registration on /register. false = only admins can add accounts.
+    "PUBLIC_REGISTRATION",
+] as const;
+
+export type EnvOptionalBooleanKey = (typeof OPTIONAL_BOOLEAN_VARS)[number];
+
 /** How the client IP is read when the server sits behind a reverse proxy (TRUST_PROXY). */
 export type TrustProxySetting =
     | { mode: "none" }
@@ -236,14 +244,22 @@ export class SecureEnv {
         // 9. File signatures must be well-formed and use an allowed MIME type
         this.getFileSignatures();
 
-        // 10. TRUST_PROXY must say how many proxies to trust
+        // 10. Optional switches must be "true" or "false" when set
+        for (const key of OPTIONAL_BOOLEAN_VARS) {
+            const value = process.env[key]?.trim().toLowerCase();
+            if (value && value !== "true" && value !== "false") {
+                throw new Error(`${key} must be "true" or "false"`);
+            }
+        }
+
+        // 11. TRUST_PROXY must say how many proxies to trust
         if (!parseTrustProxy(process.env.TRUST_PROXY)) {
             throw new Error(
                 `TRUST_PROXY must be "false", "true", "cloudflare" or the number of proxies (1-${TRUST_PROXY_MAX_HOPS})`,
             );
         }
 
-        // 11. Never boot production with placeholder values
+        // 12. Never boot production with placeholder values
         if (this.isProduction()) {
             const placeholders = REQUIRED_VARS.filter((name) =>
                 process.env[name]!.includes(PLACEHOLDER_MARKER),
@@ -270,6 +286,13 @@ export class SecureEnv {
             throw new Error(`Environment variable ${key} must be a positive integer`);
         }
         return value;
+    }
+
+    /** Optional "true" / "false" switch; `defaultValue` when unset. Read at call time. */
+    public static getBoolean(key: EnvOptionalBooleanKey, defaultValue: boolean): boolean {
+        const value = process.env[key]?.trim().toLowerCase();
+        if (!value) return defaultValue;
+        return value === "true";
     }
 
     public static getList(key: EnvListKey): string[] {
