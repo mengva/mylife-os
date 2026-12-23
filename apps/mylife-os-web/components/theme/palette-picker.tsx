@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-vars */
 "use client"
 
 import { Check, ChevronDown, Palette } from "lucide-react"

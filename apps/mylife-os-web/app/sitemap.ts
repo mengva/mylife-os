@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-vars */
 import type { MetadataRoute } from "next"
 import { PUBLIC_PAGES, absoluteUrl } from "@/lib/seo/site"
 

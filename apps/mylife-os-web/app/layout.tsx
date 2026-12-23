@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-vars */
 import type { CSSProperties } from "react"
 import localFont from "next/font/local"
 import { Noto_Sans_Lao, Outfit } from "next/font/google"

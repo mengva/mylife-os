@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-vars */
 import type { Locale } from "@/server/packages/locale/common"
 import { SEO_TEXT, SITE_NAME, absoluteUrl } from "./site"
 

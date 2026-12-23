@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-vars */
 import enLanding from "@/locales/en/marketing/landing.json"
 import loLanding from "@/locales/lo/marketing/landing.json"
 import type { Locale } from "@/server/packages/locale/common"

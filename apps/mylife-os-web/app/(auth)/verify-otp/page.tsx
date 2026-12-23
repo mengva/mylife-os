@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-vars */
 import type { Metadata } from "next"
 import { createPageMetadata } from "@/lib/seo/metadata"
 import React from 'react'

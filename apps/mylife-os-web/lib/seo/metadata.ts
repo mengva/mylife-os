@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-vars */
 import type { Metadata } from "next"
 import { cookies } from "next/headers"
 import type { Locale } from "@/server/packages/locale/common"

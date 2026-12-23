@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-vars */
 import type { MetadataRoute } from "next"
 import enSeo from "@/locales/en/seo.json"
 import { BRAND_COLORS } from "@/lib/seo/brand-image"

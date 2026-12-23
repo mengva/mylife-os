@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-vars */
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { AUTH_TOKEN_NAME, PROTECTED_ROUTE_PREFIXES } from "./config/constants";

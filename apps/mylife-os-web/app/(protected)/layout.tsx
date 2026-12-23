@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-vars */
 import type { Metadata } from "next"
 import DashboardLayout from "@/components/layout/dashboard-layout"
 import { getRequestLocale } from "@/lib/seo/metadata"

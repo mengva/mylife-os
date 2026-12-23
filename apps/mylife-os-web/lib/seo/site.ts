@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-vars */
 import enSeo from "@/locales/en/seo.json"
 import loSeo from "@/locales/lo/seo.json"
 import type { Locale } from "@/server/packages/locale/common"

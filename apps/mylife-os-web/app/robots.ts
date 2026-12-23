@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-vars */
 import type { MetadataRoute } from "next"
 import { PROTECTED_ROUTE_PREFIXES } from "@/config/constants"
 import { absoluteUrl, getSiteUrl } from "@/lib/seo/site"

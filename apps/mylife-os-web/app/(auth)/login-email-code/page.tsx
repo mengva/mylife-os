@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-vars */
 import type { Metadata } from "next"
 import { createPageMetadata } from "@/lib/seo/metadata"
 import { LoginEmailCodePage } from "@/features/auth/login-email-code"
