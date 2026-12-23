@@ -36,36 +36,36 @@ const buildActivitiesValidation = (locale: Locale) => {
             z.string({ required_error: msg("required", { label }) })
                 .trim()
                 .min(1, msg("required", { label }))
-                .max(max, msg("tooLong", { label }))
+                .max(max, msg("tooLong", { label, max }))
         );
 
     /** Optional trimmed text, no HTML or links. "", null or undefined mean "no value". */
     const optionalText = (label: string, max: number) =>
-        zodSanitizeInput(label, locale)(z.string().trim().max(max, msg("tooLong", { label }))).nullish();
+        zodSanitizeInput(label, locale)(z.string().trim().max(max, msg("tooLong", { label, max }))).nullish();
 
     const zodValidationActivityName = zodSanitizeInput("activity name", locale)(
         z.string().min(1, msg("required", { label: lbl("activityName") }))
-            .max(ACTIVITY_NAME_MAX_LENGTH, msg("tooLong", { label: lbl("activityName") }))
+            .max(ACTIVITY_NAME_MAX_LENGTH, msg("tooLong", { label: lbl("activityName"), max: ACTIVITY_NAME_MAX_LENGTH }))
     );
 
     const zodValidationActivityDescription = zodSanitizeInput("activity description", locale)(
         z.string()
             .trim()
-            .max(ACTIVITY_DESCRIPTION_MAX_LENGTH, msg("activityDescriptionTooLong", { label: lbl("activityDescription") }))
+            .max(ACTIVITY_DESCRIPTION_MAX_LENGTH, msg("activityDescriptionTooLong", { label: lbl("activityDescription"), max: ACTIVITY_DESCRIPTION_MAX_LENGTH }))
     );
 
     const zodValidationActivityCategory = zodSanitizeInput("activity category", locale)(
         z.string()
             .trim()
             .min(1, msg("required", { label: lbl("activityCategory") }))
-            .max(ACTIVITY_CATEGORY_MAX_LENGTH, msg("tooLong", { label: lbl("activityCategory") }))
+            .max(ACTIVITY_CATEGORY_MAX_LENGTH, msg("tooLong", { label: lbl("activityCategory"), max: ACTIVITY_CATEGORY_MAX_LENGTH }))
     );
 
     const zodValidationTag = zodSanitizeInput("activity tag", locale)(
         z.string()
             .trim()
             .min(1, msg("required", { label: lbl("tag") }))
-            .max(ACTIVITY_TAG_MAX_LENGTH, msg("tooLong", { label: lbl("tag") }))
+            .max(ACTIVITY_TAG_MAX_LENGTH, msg("tooLong", { label: lbl("tag"), max: ACTIVITY_TAG_MAX_LENGTH }))
     );
 
     const zodValidationActivityDate = buildPastOrTodayDateSchema({
@@ -106,7 +106,7 @@ const buildActivitiesValidation = (locale: Locale) => {
     const zodValidationActivityCategoryName = requiredText(lbl("categoryName"), ACTIVITY_CATEGORY_NAME_MAX_LENGTH);
     const zodValidationActivityCategoryColor = z
         .enum(ACTIVITY_CATEGORY_COLORS, {
-            errorMap: () => ({ message: msg("invalidColor", { label: lbl("categoryColor") }) }),
+            errorMap: () => ({ message: msg("invalidColor") }),
         })
         .default(DEFAULT_ACTIVITY_CATEGORY_COLOR);
 

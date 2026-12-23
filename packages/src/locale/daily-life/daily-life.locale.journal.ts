@@ -5,12 +5,12 @@ const en = {
     // generic
     required: "{label} is required",
     minLength: "{label} must be at least {min} characters",
-    tooLong: "{label} is too long",
+    tooLong: "{label} must be at most {max} characters",
     invalidId: "Invalid ID",
     // journal
     journalRequired: "{label} is required",
     journalMoodInvalid: "{label} must be a valid mood",
-    journalEntryTooLong: "{label} is too long",
+    journalEntryTooLong: "{label} must be at most {max} characters",
     // date
     invalidDateFormat: "Enter a valid date in YYYY-MM-DD format",
     dateInFuture: "Date cannot be in the future",
@@ -21,11 +21,11 @@ export type ValidationMessageKey = keyof typeof en;
 const lo: Record<ValidationMessageKey, string> = {
     required: "ກະລຸນາລະບຸ {label}",
     minLength: "{label} ຕ້ອງມີຢ່າງໜ້ອຍ {min} ຕົວອັກສອນ",
-    tooLong: "{label} ຍາວເກີນໄປ",
+    tooLong: "{label} ຕ້ອງບໍ່ເກີນ {max} ຕົວອັກສອນ",
     invalidId: "ID ບໍ່ຖືກຕ້ອງ",
     journalRequired: "ກະລຸນາລະບຸ {label}",
     journalMoodInvalid: "ກະລຸນາເລືອກ {label} ທີ່ຖືກຕ້ອງ",
-    journalEntryTooLong: "{label} ຍາວເກີນໄປ",
+    journalEntryTooLong: "{label} ຕ້ອງບໍ່ເກີນ {max} ຕົວອັກສອນ",
     invalidDateFormat: "ກະລຸນາໃສ່ວັນທີໃຫ້ຖືກຕ້ອງ ຮູບແບບ YYYY-MM-DD",
     dateInFuture: "ວັນທີຕ້ອງບໍ່ແມ່ນວັນທີໃນອະນາຄົດ",
 };

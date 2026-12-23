@@ -21,9 +21,12 @@ export const getDailyLifeActivityValidation = (locale?: Locale) => {
         isAllDay: z.boolean().default(false),
     };
 
-    /** When an end is set it must be after the start. */
-    const endAfterStart = (value: { startAt: string; endAt?: string | null }) =>
-        !value.endAt || new Date(value.endAt).getTime() > new Date(value.startAt).getTime();
+    /**
+     * When an end is set it must be after the start. Skipped for all-day
+     * activities: the server stores no end for them, so their endAt is ignored.
+     */
+    const endAfterStart = (value: { startAt: string; endAt?: string | null; isAllDay?: boolean }) =>
+        value.isAllDay || !value.endAt || new Date(value.endAt).getTime() > new Date(value.startAt).getTime();
     const endIssue = { message: v.endBeforeStartMessage, path: ["endAt"] };
 
     return {

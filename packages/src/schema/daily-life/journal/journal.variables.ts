@@ -29,7 +29,7 @@ const buildJournalValidation = (locale: Locale) => {
         z.string()
             .trim()
             .min(1, msg("required", { label: lbl("journalEntry") }))
-            .max(JOURNAL_ENTRY_MAX_LENGTH, msg("journalEntryTooLong", { label: lbl("journalEntry") }))
+            .max(JOURNAL_ENTRY_MAX_LENGTH, msg("journalEntryTooLong", { label: lbl("journalEntry"), max: JOURNAL_ENTRY_MAX_LENGTH }))
     );
 
     // Mirrors Prisma `MoodType` via MOOD_TYPES
@@ -45,7 +45,7 @@ const buildJournalValidation = (locale: Locale) => {
         z.string()
             .trim()
             .min(1, msg("required", { label: lbl("tag") }))
-            .max(JOURNAL_TAG_MAX_LENGTH, msg("tooLong", { label: lbl("tag") }))
+            .max(JOURNAL_TAG_MAX_LENGTH, msg("tooLong", { label: lbl("tag"), max: JOURNAL_TAG_MAX_LENGTH }))
     );
 
     const zodValidationJournalDate = buildPastOrTodayDateSchema({
@@ -58,7 +58,7 @@ const buildJournalValidation = (locale: Locale) => {
 
     /** Optional trimmed text, no HTML or links. "", null or undefined mean "no value". */
     const optionalText = (label: string, max: number) =>
-        zodSanitizeInput(label, locale)(z.string().trim().max(max, msg("tooLong", { label }))).nullish();
+        zodSanitizeInput(label, locale)(z.string().trim().max(max, msg("tooLong", { label, max }))).nullish();
 
     const zodValidationJournalTitle = optionalText(lbl("journalTitle"), JOURNAL_TITLE_MAX_LENGTH);
 
@@ -66,21 +66,21 @@ const buildJournalValidation = (locale: Locale) => {
         z.string({ required_error: msg("required", { label: lbl("journalContent") }) })
             .trim()
             .min(1, msg("required", { label: lbl("journalContent") }))
-            .max(JOURNAL_CONTENT_MAX_LENGTH, msg("journalEntryTooLong", { label: lbl("journalContent") }))
+            .max(JOURNAL_CONTENT_MAX_LENGTH, msg("tooLong", { label: lbl("journalContent"), max: JOURNAL_CONTENT_MAX_LENGTH }))
     );
 
     const zodValidationJournalHighlights = optionalText(lbl("highlights"), JOURNAL_SECTION_MAX_LENGTH);
     const zodValidationJournalGratitude = optionalText(lbl("gratitude"), JOURNAL_SECTION_MAX_LENGTH);
     const zodValidationJournalLessons = optionalText(lbl("lessons"), JOURNAL_SECTION_MAX_LENGTH);
 
-    /** The day's mood (Prisma `DailyMood`); null means "no mood for this day". */
+    /** The day's mood (Prisma `DailyMood`); null or left out means "no mood for this day". */
     const zodValidationJournalOptionalMood = z
         .enum(MOOD_TYPES, {
             errorMap: () => ({
                 message: msg("journalMoodInvalid", { label: lbl("mood") }),
             }),
         })
-        .nullable();
+        .nullish();
 
     return {
         zodValidationJournalEntry,
