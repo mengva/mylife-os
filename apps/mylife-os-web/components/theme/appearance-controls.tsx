@@ -6,6 +6,7 @@ import { LanguageToggle } from "@/components/language/language-toggle"
 import { usePalette } from "@/components/theme/palette-provider"
 import { PalettePicker } from "@/components/theme/palette-picker"
 import { ThemeModeSelect } from "@/components/theme/theme-mode-select"
+import type { AppearanceLabelsFrom } from "@/components/theme/appearance-labels"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { useMounted } from "@/hooks/use-mounted"
 import { DEFAULT_PALETTE } from "@/theme/palettes"
@@ -20,10 +21,15 @@ type AppearanceControlsProps = {
   /** Show the ລາວ / EN switch. Default true. */
   language?: boolean
   /**
-   * Icons only on phones (below `sm`), labels from `sm` up, kept on one line.
+   * Icons only on small screens (below `labelsFrom`), labels from there up, kept on one line.
    * Default true; set false to always show the labels.
    */
   compact?: boolean
+  /**
+   * With `compact`: where the labels start to show. Default `sm` (640px).
+   * Use `2xl` where the row is shared with other content, e.g. the app topbar.
+   */
+  labelsFrom?: AppearanceLabelsFrom
   className?: string
 }
 
@@ -44,6 +50,7 @@ export function AppearanceControls({
   theme: showTheme = true,
   language: showLanguage = true,
   compact = true,
+  labelsFrom = "sm",
   className,
 }: AppearanceControlsProps) {
   const { t } = useT("translation")
@@ -69,11 +76,12 @@ export function AppearanceControls({
           groupLabel={t("appearance.palette")}
           onChange={setPalette}
           compact={compact}
+          labelsFrom={labelsFrom}
           className={cn(hidePaletteOnMobile && "max-sm:hidden")}
         />
       )}
-      {showTheme && <ThemeModeSelect compact={compact} />}
-      {showLanguage && <LanguageToggle compact={compact} />}
+      {showTheme && <ThemeModeSelect compact={compact} labelsFrom={labelsFrom} />}
+      {showLanguage && <LanguageToggle compact={compact} labelsFrom={labelsFrom} />}
     </div>
   )
 }

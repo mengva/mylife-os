@@ -122,17 +122,19 @@ export function AppTopbar({ userRole, onOpenSidebar }: AppTopbarProps) {
                             className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-3.5 text-sm font-semibold text-primary-foreground transition-all hover:brightness-105 sm:px-4"
                         >
                             <Plus className="size-4" aria-hidden="true" />
-                            <span className="hidden lg:inline text-nowrap">
+                            <span className="hidden xl:inline text-nowrap">
                                 {tTopbar("topbar.newTransaction")}
                             </span>
                         </Link>
 
-                        {/* Palette + light/dark/auto + ລາວ/EN (icons only on phones; the palette
-                            is hidden on phones to keep the bar on one row). The triggers get the
-                            topbar's 40px height and rounded corners. */}
+                        {/* Palette + light/dark/auto + ລາວ/EN. Icons only below 2xl: the bar shares
+                            its row with the page title (and the sidebar from md), so the labels only
+                            fit on wide screens. The palette is hidden on phones. The triggers get the
+                            topbar's 40px height and rounded corners (square while icon-only). */}
                         <AppearanceControls
                             hidePaletteOnMobile
-                            className="[&>button]:h-10 [&>button]:rounded-xl max-sm:[&>button]:min-w-10"
+                            labelsFrom="2xl"
+                            className="[&>button]:h-10 [&>button]:rounded-xl max-2xl:[&>button]:min-w-10"
                         />
                     </div>
 

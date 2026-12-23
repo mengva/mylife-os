@@ -12,6 +12,13 @@ import {
 import { cn } from "@workspace/ui/lib/utils"
 import { useTheme } from "@/components/theme/theme-provider"
 import { useMounted } from "@/hooks/use-mounted"
+import { APPEARANCE_LABEL_CLASSES, type AppearanceLabelsFrom } from "@/components/theme/appearance-labels"
+
+/** Compact trigger: a square icon button until the labels show. */
+const COMPACT_TRIGGER: Record<AppearanceLabelsFrom, string> = {
+  sm: "w-9 px-0 max-sm:justify-center sm:w-auto sm:min-w-36 sm:px-3",
+  "2xl": "w-9 px-0 max-2xl:justify-center 2xl:w-auto 2xl:min-w-36 2xl:px-3",
+}
 
 type ThemeMode = ReturnType<typeof useTheme>["theme"]
 
@@ -22,13 +29,16 @@ const THEME_OPTIONS: ReadonlyArray<{ value: ThemeMode; Icon: typeof Sun }> = [
 ]
 
 type ThemeModeSelectProps = {
-  /** Icon only below the `sm` breakpoint (phones); the label shows from `sm` up. */
+  /** Icon only below the `labelsFrom` breakpoint; the label shows from there up. */
   compact?: boolean
+  /** Breakpoint where the compact label appears. Default `sm`. */
+  labelsFrom?: AppearanceLabelsFrom
   className?: string
 }
 
 /** Light / dark / auto dropdown. Text comes from the default namespace (`appearance.*`). */
-export function ThemeModeSelect({ compact = false, className }: ThemeModeSelectProps) {
+export function ThemeModeSelect({ compact = false, labelsFrom = "sm", className }: ThemeModeSelectProps) {
+  const labelClasses = APPEARANCE_LABEL_CLASSES[labelsFrom]
   const { t } = useT("translation")
   const { theme, setTheme } = useTheme()
   const mounted = useMounted()
@@ -48,7 +58,7 @@ export function ThemeModeSelect({ compact = false, className }: ThemeModeSelectP
             aria-label={`${t("appearance.theme")}: ${currentLabel}`}
             className={cn(
               "h-9 justify-between gap-2 rounded-lg border-border bg-card px-3 text-sm font-medium text-foreground shadow-none transition-colors hover:border-primary focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
-              compact ? "w-9 px-0 sm:w-auto sm:min-w-36 sm:px-3" : "min-w-36",
+              compact ? COMPACT_TRIGGER[labelsFrom] : "min-w-36",
               className
             )}
           />
@@ -56,10 +66,10 @@ export function ThemeModeSelect({ compact = false, className }: ThemeModeSelectP
       >
         <span className="flex items-center gap-2 truncate">
           <CurrentIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-          <span className={cn("truncate", compact && "hidden sm:inline")}>{currentLabel}</span>
+          <span className={cn("truncate", compact && labelClasses.inline)}>{currentLabel}</span>
         </span>
         <ChevronDown
-          className={cn("size-3.5 shrink-0 opacity-60", compact && "hidden sm:block")}
+          className={cn("size-3.5 shrink-0 opacity-60", compact && labelClasses.block)}
           aria-hidden="true"
         />
       </DropdownMenuTrigger>
