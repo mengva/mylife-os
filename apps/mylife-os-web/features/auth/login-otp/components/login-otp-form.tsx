@@ -1,13 +1,13 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useEffectEvent, useRef, useState } from "react"
 import Link from "next/link"
 import { Loader2, ShieldCheck } from "lucide-react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { TRPCClientError } from "@trpc/client"
 import { useT } from "next-i18next/client"
 import { useRouter } from "next/navigation"
-import { useForm } from "react-hook-form"
+import { useForm, useWatch } from "react-hook-form"
 import toast from "react-hot-toast"
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -56,7 +56,7 @@ export function LoginOtpForm() {
     defaultValues: { otp: "" },
   })
 
-  const otpValue = form.watch("otp")
+  const otpValue = useWatch({ control: form.control, name: "otp" })
   const isVerifying = verifyMutation.isPending
   const isResending = resendMutation.isPending
 
@@ -118,6 +118,12 @@ export function LoginOtpForm() {
     }
   }
 
+  // An effect event reads the latest form and onSubmit without making them effect
+  // dependencies, so the auto-submit runs only when the code or the busy state changes.
+  const submitCode = useEffectEvent(() => {
+    void form.handleSubmit(onSubmit)()
+  })
+
   useEffect(() => {
     if (
       otpValue.length === OTP_LENGTH &&
@@ -125,7 +131,7 @@ export function LoginOtpForm() {
       !isResending &&
       lastSubmittedOtpRef.current !== otpValue
     ) {
-      void form.handleSubmit(onSubmit)()
+      submitCode()
     }
   }, [otpValue, isVerifying, isResending])
 
@@ -163,7 +169,7 @@ export function LoginOtpForm() {
   return (
     <Form {...form}>
       <form
-        onSubmit={form.handleSubmit(onSubmit)}
+        onSubmit={(event) => void form.handleSubmit(onSubmit)(event)}
         className="login-form"
         noValidate
       >

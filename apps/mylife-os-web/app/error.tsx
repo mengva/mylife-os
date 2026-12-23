@@ -110,6 +110,11 @@ type Lang = Locale;
 
 const LOCALE_COOKIE_MAX_AGE = 365 * 24 * 60 * 60;
 
+/** Remembers the language for the next visit (read by the server and proxy). */
+function saveLanguageCookie(lang: Lang) {
+    document.cookie = `NEXT_LOCALE=${lang};path=/;max-age=${LOCALE_COOKIE_MAX_AGE};SameSite=Lax`;
+}
+
 const COPY = {
     title: {
         lo: "ມີບາງຢ່າງຜິດພາດ",
@@ -256,7 +261,7 @@ export function MyLifeErrorPage({
 
     const changeLanguage = async (nextLanguage: Lang) => {
         await i18n.changeLanguage(nextLanguage);
-        document.cookie = `NEXT_LOCALE=${nextLanguage};path=/;max-age=${LOCALE_COOKIE_MAX_AGE};SameSite=Lax`;
+        saveLanguageCookie(nextLanguage);
     };
 
     const toggleTheme = () => {

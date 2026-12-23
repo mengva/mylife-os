@@ -45,6 +45,14 @@ export function DebtFormDialog({ open, onOpenChange, debt, onCreate, onUpdate }:
   const errors = formState.errors
   const direction = useWatch({ control, name: "direction" })
 
+  // Fill the form each time the dialog opens or gets another debt. The status is set during
+  // render (React's "adjust state when a prop changes" pattern); the form reset stays an effect.
+  const [syncedWith, setSyncedWith] = useState<{ open: boolean; debt: Debt | null } | null>(null)
+  if (!syncedWith || syncedWith.open !== open || syncedWith.debt !== debt) {
+    setSyncedWith({ open, debt })
+    if (open) setStatus(debt?.status ?? "ACTIVE")
+  }
+
   useEffect(() => {
     if (!open) return
     reset({
@@ -55,7 +63,6 @@ export function DebtFormDialog({ open, onOpenChange, debt, onCreate, onUpdate }:
       principalAmount: debt?.principalAmount ?? (undefined as unknown as number),
       dueDate: debt?.dueDate ?? "",
     })
-    setStatus(debt?.status ?? "ACTIVE")
   }, [open, debt, reset])
 
   const submit = handleSubmit(async ({ direction: dir, ...rest }) => {

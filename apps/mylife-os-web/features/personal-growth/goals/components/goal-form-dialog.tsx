@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { Check, X } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
@@ -32,15 +32,20 @@ export function GoalFormDialog({ open, onOpenChange, goal, onSave }: Props) {
     const [progress, setProgress] = useState(0)
     const [busy, setBusy] = useState(false)
 
-    useEffect(() => {
-        if (!open) return
-        setTitle(goal?.title ?? "")
-        setDescription(goal?.description ?? "")
-        setStatus(goal?.status ?? "NOT_STARTED")
-        setStartDate(goal ? toDateInput(goal.startDate) : toDateInput(new Date().toISOString()))
-        setTargetDate(toDateInput(goal?.targetDate))
-        setProgress(goal?.progress ?? 0)
-    }, [open, goal])
+    // Fill the fields each time the dialog opens or gets another goal. Set during render:
+    // React's "adjust state when a prop changes" pattern.
+    const [syncedWith, setSyncedWith] = useState<{ open: boolean; goal: Goal | null } | null>(null)
+    if (!syncedWith || syncedWith.open !== open || syncedWith.goal !== goal) {
+        setSyncedWith({ open, goal })
+        if (open) {
+            setTitle(goal?.title ?? "")
+            setDescription(goal?.description ?? "")
+            setStatus(goal?.status ?? "NOT_STARTED")
+            setStartDate(goal ? toDateInput(goal.startDate) : toDateInput(new Date().toISOString()))
+            setTargetDate(toDateInput(goal?.targetDate))
+            setProgress(goal?.progress ?? 0)
+        }
+    }
 
     const submit = async (e: React.FormEvent) => {
         e.preventDefault()

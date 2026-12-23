@@ -2,6 +2,11 @@
 
 import { useChangeLanguage, useT } from "next-i18next/client"
 
+/** Keeps `<html lang>` in sync with the chosen language. */
+function setDocumentLanguage(locale: "en" | "lo") {
+  document.documentElement.lang = locale
+}
+
 export function LanguageSwitcher() {
   const changeLanguage = useChangeLanguage("NEXT_LOCALE")
   const { i18n } = useT("translation")
@@ -9,7 +14,7 @@ export function LanguageSwitcher() {
 
   const selectLanguage = (locale: "en" | "lo") => {
     void changeLanguage(locale)
-    document.documentElement.lang = locale
+    setDocumentLanguage(locale)
   }
 
   return (

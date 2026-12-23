@@ -27,9 +27,10 @@ export default function DailyActivitiesPage() {
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editing, setEditing] = useState<Activity | null>(null)
 
-  const parseDate = parseISODate(selected)
-
-  const weekStart = useMemo(() => startOfWeek(parseDate ? parseDate : new Date(), WEEK_STARTS_ON), [selected])
+  const weekStart = useMemo(() => {
+    const parsed = parseISODate(selected)
+    return startOfWeek(parsed ? parsed : new Date(), WEEK_STARTS_ON)
+  }, [selected])
   const { activities, categories, loading, error, save, remove, toggle, createCategory } = useActivities(weekStart)
 
   const catById = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories])

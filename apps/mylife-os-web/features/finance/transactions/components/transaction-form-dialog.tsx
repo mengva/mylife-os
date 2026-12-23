@@ -54,6 +54,14 @@ export function TransactionFormDialog({ open, onOpenChange, transaction, account
     (c) => c.type === type && (c.isActive || c.id === transaction?.categoryId)
   )
 
+  // The split section opens with the transaction it shows: set during render (React's "adjust
+  // state when a prop changes" pattern); the form reset below stays an effect.
+  const [syncedWith, setSyncedWith] = useState<{ open: boolean; transaction: Transaction | null } | null>(null)
+  if (!syncedWith || syncedWith.open !== open || syncedWith.transaction !== transaction) {
+    setSyncedWith({ open, transaction })
+    if (open) setSplitOpen(Boolean(transaction?.sharedWith || transaction?.totalBillAmount))
+  }
+
   useEffect(() => {
     if (!open) return
     const defaultAccount = accounts.find((a) => a.isDefault && a.isActive) ?? accounts.find((a) => a.isActive)
@@ -82,7 +90,6 @@ export function TransactionFormDialog({ open, onOpenChange, transaction, account
             isSettled: true,
           }
     )
-    setSplitOpen(Boolean(transaction?.sharedWith || transaction?.totalBillAmount))
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reset only when the dialog opens
   }, [open, transaction])
 

@@ -53,9 +53,14 @@ export function MessageThread({ conversation, onBack }: Props) {
     return conversation.otherLastReadAt >= last.createdAt ? last.key : null
   }, [messages, conversation.otherLastReadAt])
 
-  // Reset per conversation.
-  useEffect(() => {
+  // Reset per conversation. The reply draft is cleared during render (React's "adjust state
+  // when a prop changes" pattern), so the old reply never shows in the new conversation.
+  const [replyConversationId, setReplyConversationId] = useState(conversation.id)
+  if (replyConversationId !== conversation.id) {
+    setReplyConversationId(conversation.id)
     setReplyTo(null)
+  }
+  useEffect(() => {
     nearBottom.current = true
   }, [conversation.id])
 

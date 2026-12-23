@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { Check, Pencil, Trash2 } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
@@ -29,12 +29,18 @@ export function GoalDetailDialog({ goal, onClose, onUpdateProgress, onEdit, onDe
     const [note, setNote] = useState("")
     const [busy, setBusy] = useState(false)
 
-    useEffect(() => {
+    // Start from the goal's progress with an empty note whenever another goal (or a new
+    // progress value) is shown. Set during render: React's "adjust state when a prop
+    // changes" pattern.
+    const goalKey = goal ? `${goal.id}:${goal.progress}` : null
+    const [syncedKey, setSyncedKey] = useState<string | null | undefined>(undefined)
+    if (syncedKey !== goalKey) {
+        setSyncedKey(goalKey)
         if (goal) {
             setValue(goal.progress)
             setNote("")
         }
-    }, [goal?.id, goal?.progress]) // eslint-disable-line react-hooks/exhaustive-deps
+    }
 
     const saveProgress = async () => {
         setBusy(true)
