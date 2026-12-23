@@ -3,8 +3,9 @@ import { Hono } from "hono";
 import type { Handler, MiddlewareHandler } from "hono";
 import { RESTUserAuthMiddleware } from "@/server/middleware/middleware.rest.auth";
 import type { AppEnv } from "../trpc/trpc.context";
+import type { Permission } from "@/server/packages/schema/auth";
 
-const { preventReAuth, requireAuth } = RESTUserAuthMiddleware;
+const { preventReAuth, requireAuth, requirePermission } = RESTUserAuthMiddleware;
 
 export type HttpMethod = "get" | "post" | "put" | "patch" | "delete";
 
@@ -25,15 +26,13 @@ const HTTP_METHODS: readonly HttpMethod[] = [
 
 const createProcedure = (
   router: Hono<AppEnv>,
-  middleware?: MiddlewareHandler<AppEnv>
+  middlewares: MiddlewareHandler<AppEnv>[] = []
 ): Procedure => {
   const procedure = {} as Procedure;
 
   for (const method of HTTP_METHODS) {
     procedure[method] = (path, ...handlers) => {
-      const chain = (
-        middleware ? [middleware, ...handlers] : handlers
-      ) as Handler<AppEnv>[];
+      const chain = [...middlewares, ...handlers] as Handler<AppEnv>[];
 
       // The variadic overload of .on() takes the path as string[].
       // [path] behaves exactly like path at runtime.
@@ -53,7 +52,13 @@ export const createRouter = () => {
   return {
     router,
     publicProcedure: createProcedure(router),
-    guestProcedure: createProcedure(router, preventReAuth),
-    protectedProcedure: createProcedure(router, requireAuth),
+    guestProcedure: createProcedure(router, [preventReAuth]),
+    protectedProcedure: createProcedure(router, [requireAuth]),
+    /**
+     * Must be logged in and have the permission (ROLE_PERMISSIONS), like tRPC's
+     * permissionProcedure: `permissionProcedure("user:read").get("/users", handler)`.
+     */
+    permissionProcedure: (permission: Permission) =>
+      createProcedure(router, [requireAuth, requirePermission(permission)]),
   };
 };

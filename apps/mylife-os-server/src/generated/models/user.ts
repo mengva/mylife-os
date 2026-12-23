@@ -35,7 +35,7 @@ export type UserMinAggregateOutputType = {
   nationality: string | null
   ethnicGroup: string | null
   religion: string | null
-  role: $Enums.Role | null
+  role: $Enums.UserRole | null
   isActive: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -57,7 +57,7 @@ export type UserMaxAggregateOutputType = {
   nationality: string | null
   ethnicGroup: string | null
   religion: string | null
-  role: $Enums.Role | null
+  role: $Enums.UserRole | null
   isActive: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -242,7 +242,7 @@ export type UserGroupByOutputType = {
   nationality: string | null
   ethnicGroup: string | null
   religion: string | null
-  role: $Enums.Role
+  role: $Enums.UserRole
   isActive: boolean
   createdAt: Date
   updatedAt: Date
@@ -285,7 +285,7 @@ export type userWhereInput = {
   nationality?: Prisma.StringNullableFilter<"user"> | string | null
   ethnicGroup?: Prisma.StringNullableFilter<"user"> | string | null
   religion?: Prisma.StringNullableFilter<"user"> | string | null
-  role?: Prisma.EnumRoleFilter<"user"> | $Enums.Role
+  role?: Prisma.EnumUserRoleFilter<"user"> | $Enums.UserRole
   isActive?: Prisma.BoolFilter<"user"> | boolean
   createdAt?: Prisma.DateTimeFilter<"user"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"user"> | Date | string
@@ -408,7 +408,7 @@ export type userWhereUniqueInput = Prisma.AtLeast<{
   nationality?: Prisma.StringNullableFilter<"user"> | string | null
   ethnicGroup?: Prisma.StringNullableFilter<"user"> | string | null
   religion?: Prisma.StringNullableFilter<"user"> | string | null
-  role?: Prisma.EnumRoleFilter<"user"> | $Enums.Role
+  role?: Prisma.EnumUserRoleFilter<"user"> | $Enums.UserRole
   isActive?: Prisma.BoolFilter<"user"> | boolean
   createdAt?: Prisma.DateTimeFilter<"user"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"user"> | Date | string
@@ -496,7 +496,7 @@ export type userScalarWhereWithAggregatesInput = {
   nationality?: Prisma.StringNullableWithAggregatesFilter<"user"> | string | null
   ethnicGroup?: Prisma.StringNullableWithAggregatesFilter<"user"> | string | null
   religion?: Prisma.StringNullableWithAggregatesFilter<"user"> | string | null
-  role?: Prisma.EnumRoleWithAggregatesFilter<"user"> | $Enums.Role
+  role?: Prisma.EnumUserRoleWithAggregatesFilter<"user"> | $Enums.UserRole
   isActive?: Prisma.BoolWithAggregatesFilter<"user"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"user"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"user"> | Date | string
@@ -518,7 +518,7 @@ export type userCreateInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -578,7 +578,7 @@ export type userUncheckedCreateInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -638,7 +638,7 @@ export type userUpdateInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -698,7 +698,7 @@ export type userUncheckedUpdateInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -758,7 +758,7 @@ export type userCreateManyInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -780,7 +780,7 @@ export type userUpdateManyMutationInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -802,7 +802,7 @@ export type userUncheckedUpdateManyInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -897,8 +897,8 @@ export type NullableStringFieldUpdateOperationsInput = {
   set?: string | null
 }
 
-export type EnumRoleFieldUpdateOperationsInput = {
-  set?: $Enums.Role
+export type EnumUserRoleFieldUpdateOperationsInput = {
+  set?: $Enums.UserRole
 }
 
 export type BoolFieldUpdateOperationsInput = {
@@ -1462,7 +1462,7 @@ export type userCreateWithoutUserCredentialsInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1521,7 +1521,7 @@ export type userUncheckedCreateWithoutUserCredentialsInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1596,7 +1596,7 @@ export type userUpdateWithoutUserCredentialsInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1655,7 +1655,7 @@ export type userUncheckedUpdateWithoutUserCredentialsInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1714,7 +1714,7 @@ export type userCreateWithoutDeviceVerificationsInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1773,7 +1773,7 @@ export type userUncheckedCreateWithoutDeviceVerificationsInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1848,7 +1848,7 @@ export type userUpdateWithoutDeviceVerificationsInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1907,7 +1907,7 @@ export type userUncheckedUpdateWithoutDeviceVerificationsInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1966,7 +1966,7 @@ export type userCreateWithoutUserDevicesInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2025,7 +2025,7 @@ export type userUncheckedCreateWithoutUserDevicesInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2100,7 +2100,7 @@ export type userUpdateWithoutUserDevicesInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2159,7 +2159,7 @@ export type userUncheckedUpdateWithoutUserDevicesInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2218,7 +2218,7 @@ export type userCreateWithoutUserSessionsInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2277,7 +2277,7 @@ export type userUncheckedCreateWithoutUserSessionsInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2352,7 +2352,7 @@ export type userUpdateWithoutUserSessionsInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2411,7 +2411,7 @@ export type userUncheckedUpdateWithoutUserSessionsInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2470,7 +2470,7 @@ export type userCreateWithoutProfileInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2529,7 +2529,7 @@ export type userUncheckedCreateWithoutProfileInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2604,7 +2604,7 @@ export type userUpdateWithoutProfileInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2663,7 +2663,7 @@ export type userUncheckedUpdateWithoutProfileInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2722,7 +2722,7 @@ export type userCreateWithoutSettingInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2781,7 +2781,7 @@ export type userUncheckedCreateWithoutSettingInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2856,7 +2856,7 @@ export type userUpdateWithoutSettingInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2915,7 +2915,7 @@ export type userUncheckedUpdateWithoutSettingInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2974,7 +2974,7 @@ export type userCreateWithoutAuthAccountsInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3033,7 +3033,7 @@ export type userUncheckedCreateWithoutAuthAccountsInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3108,7 +3108,7 @@ export type userUpdateWithoutAuthAccountsInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3167,7 +3167,7 @@ export type userUncheckedUpdateWithoutAuthAccountsInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3226,7 +3226,7 @@ export type userCreateWithoutAuditLogsInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3285,7 +3285,7 @@ export type userUncheckedCreateWithoutAuditLogsInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3360,7 +3360,7 @@ export type userUpdateWithoutAuditLogsInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3419,7 +3419,7 @@ export type userUncheckedUpdateWithoutAuditLogsInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3478,7 +3478,7 @@ export type userCreateWithoutActivityCategoriesInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3537,7 +3537,7 @@ export type userUncheckedCreateWithoutActivityCategoriesInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3612,7 +3612,7 @@ export type userUpdateWithoutActivityCategoriesInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3671,7 +3671,7 @@ export type userUncheckedUpdateWithoutActivityCategoriesInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3730,7 +3730,7 @@ export type userCreateWithoutActivitiesInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3789,7 +3789,7 @@ export type userUncheckedCreateWithoutActivitiesInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3864,7 +3864,7 @@ export type userUpdateWithoutActivitiesInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3923,7 +3923,7 @@ export type userUncheckedUpdateWithoutActivitiesInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3982,7 +3982,7 @@ export type userCreateWithoutJournalsInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4041,7 +4041,7 @@ export type userUncheckedCreateWithoutJournalsInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4116,7 +4116,7 @@ export type userUpdateWithoutJournalsInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4175,7 +4175,7 @@ export type userUncheckedUpdateWithoutJournalsInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4234,7 +4234,7 @@ export type userCreateWithoutMoodsInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4293,7 +4293,7 @@ export type userUncheckedCreateWithoutMoodsInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4368,7 +4368,7 @@ export type userUpdateWithoutMoodsInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4427,7 +4427,7 @@ export type userUncheckedUpdateWithoutMoodsInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4486,7 +4486,7 @@ export type userCreateWithoutGoalsInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4545,7 +4545,7 @@ export type userUncheckedCreateWithoutGoalsInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4620,7 +4620,7 @@ export type userUpdateWithoutGoalsInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4679,7 +4679,7 @@ export type userUncheckedUpdateWithoutGoalsInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4738,7 +4738,7 @@ export type userCreateWithoutHabitsInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4797,7 +4797,7 @@ export type userUncheckedCreateWithoutHabitsInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -4872,7 +4872,7 @@ export type userUpdateWithoutHabitsInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4931,7 +4931,7 @@ export type userUncheckedUpdateWithoutHabitsInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4990,7 +4990,7 @@ export type userCreateWithoutLearningRecordsInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5049,7 +5049,7 @@ export type userUncheckedCreateWithoutLearningRecordsInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5124,7 +5124,7 @@ export type userUpdateWithoutLearningRecordsInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5183,7 +5183,7 @@ export type userUncheckedUpdateWithoutLearningRecordsInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5242,7 +5242,7 @@ export type userCreateWithoutSongsInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5301,7 +5301,7 @@ export type userUncheckedCreateWithoutSongsInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5376,7 +5376,7 @@ export type userUpdateWithoutSongsInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5435,7 +5435,7 @@ export type userUncheckedUpdateWithoutSongsInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5494,7 +5494,7 @@ export type userCreateWithoutSongAudiosInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5553,7 +5553,7 @@ export type userUncheckedCreateWithoutSongAudiosInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5628,7 +5628,7 @@ export type userUpdateWithoutSongAudiosInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5687,7 +5687,7 @@ export type userUncheckedUpdateWithoutSongAudiosInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5746,7 +5746,7 @@ export type userCreateWithoutPlaylistsInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5805,7 +5805,7 @@ export type userUncheckedCreateWithoutPlaylistsInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -5880,7 +5880,7 @@ export type userUpdateWithoutPlaylistsInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5939,7 +5939,7 @@ export type userUncheckedUpdateWithoutPlaylistsInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -5998,7 +5998,7 @@ export type userCreateWithoutListeningHistoriesInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -6057,7 +6057,7 @@ export type userUncheckedCreateWithoutListeningHistoriesInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -6132,7 +6132,7 @@ export type userUpdateWithoutListeningHistoriesInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6191,7 +6191,7 @@ export type userUncheckedUpdateWithoutListeningHistoriesInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6250,7 +6250,7 @@ export type userCreateWithoutFinanceAccountsInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -6309,7 +6309,7 @@ export type userUncheckedCreateWithoutFinanceAccountsInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -6384,7 +6384,7 @@ export type userUpdateWithoutFinanceAccountsInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6443,7 +6443,7 @@ export type userUncheckedUpdateWithoutFinanceAccountsInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6502,7 +6502,7 @@ export type userCreateWithoutFinanceCategoriesInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -6561,7 +6561,7 @@ export type userUncheckedCreateWithoutFinanceCategoriesInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -6636,7 +6636,7 @@ export type userUpdateWithoutFinanceCategoriesInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6695,7 +6695,7 @@ export type userUncheckedUpdateWithoutFinanceCategoriesInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6754,7 +6754,7 @@ export type userCreateWithoutMonthlyBudgetsInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -6813,7 +6813,7 @@ export type userUncheckedCreateWithoutMonthlyBudgetsInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -6888,7 +6888,7 @@ export type userUpdateWithoutMonthlyBudgetsInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -6947,7 +6947,7 @@ export type userUncheckedUpdateWithoutMonthlyBudgetsInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7006,7 +7006,7 @@ export type userCreateWithoutTransactionsInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -7065,7 +7065,7 @@ export type userUncheckedCreateWithoutTransactionsInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -7140,7 +7140,7 @@ export type userUpdateWithoutTransactionsInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7199,7 +7199,7 @@ export type userUncheckedUpdateWithoutTransactionsInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7258,7 +7258,7 @@ export type userCreateWithoutTransfersInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -7317,7 +7317,7 @@ export type userUncheckedCreateWithoutTransfersInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -7392,7 +7392,7 @@ export type userUpdateWithoutTransfersInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7451,7 +7451,7 @@ export type userUncheckedUpdateWithoutTransfersInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7510,7 +7510,7 @@ export type userCreateWithoutRecurringExpensesInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -7569,7 +7569,7 @@ export type userUncheckedCreateWithoutRecurringExpensesInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -7644,7 +7644,7 @@ export type userUpdateWithoutRecurringExpensesInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7703,7 +7703,7 @@ export type userUncheckedUpdateWithoutRecurringExpensesInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7762,7 +7762,7 @@ export type userCreateWithoutSavingsGoalsInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -7821,7 +7821,7 @@ export type userUncheckedCreateWithoutSavingsGoalsInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -7896,7 +7896,7 @@ export type userUpdateWithoutSavingsGoalsInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -7955,7 +7955,7 @@ export type userUncheckedUpdateWithoutSavingsGoalsInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -8014,7 +8014,7 @@ export type userCreateWithoutDebtsInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -8073,7 +8073,7 @@ export type userUncheckedCreateWithoutDebtsInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -8148,7 +8148,7 @@ export type userUpdateWithoutDebtsInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -8207,7 +8207,7 @@ export type userUncheckedUpdateWithoutDebtsInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -8266,7 +8266,7 @@ export type userCreateWithoutContactsInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -8325,7 +8325,7 @@ export type userUncheckedCreateWithoutContactsInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -8400,7 +8400,7 @@ export type userUpdateWithoutContactsInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -8459,7 +8459,7 @@ export type userUncheckedUpdateWithoutContactsInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -8518,7 +8518,7 @@ export type userCreateWithoutTransactionAttachmentsInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -8577,7 +8577,7 @@ export type userUncheckedCreateWithoutTransactionAttachmentsInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -8652,7 +8652,7 @@ export type userUpdateWithoutTransactionAttachmentsInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -8711,7 +8711,7 @@ export type userUncheckedUpdateWithoutTransactionAttachmentsInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -8770,7 +8770,7 @@ export type userCreateWithoutFriendshipsAsAInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -8829,7 +8829,7 @@ export type userUncheckedCreateWithoutFriendshipsAsAInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -8893,7 +8893,7 @@ export type userCreateWithoutFriendshipsAsBInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -8952,7 +8952,7 @@ export type userUncheckedCreateWithoutFriendshipsAsBInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -9016,7 +9016,7 @@ export type userCreateWithoutFriendshipsRequestedInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -9075,7 +9075,7 @@ export type userUncheckedCreateWithoutFriendshipsRequestedInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -9150,7 +9150,7 @@ export type userUpdateWithoutFriendshipsAsAInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -9209,7 +9209,7 @@ export type userUncheckedUpdateWithoutFriendshipsAsAInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -9279,7 +9279,7 @@ export type userUpdateWithoutFriendshipsAsBInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -9338,7 +9338,7 @@ export type userUncheckedUpdateWithoutFriendshipsAsBInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -9408,7 +9408,7 @@ export type userUpdateWithoutFriendshipsRequestedInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -9467,7 +9467,7 @@ export type userUncheckedUpdateWithoutFriendshipsRequestedInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -9526,7 +9526,7 @@ export type userCreateWithoutBlocksMadeInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -9585,7 +9585,7 @@ export type userUncheckedCreateWithoutBlocksMadeInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -9649,7 +9649,7 @@ export type userCreateWithoutBlocksReceivedInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -9708,7 +9708,7 @@ export type userUncheckedCreateWithoutBlocksReceivedInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -9783,7 +9783,7 @@ export type userUpdateWithoutBlocksMadeInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -9842,7 +9842,7 @@ export type userUncheckedUpdateWithoutBlocksMadeInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -9912,7 +9912,7 @@ export type userUpdateWithoutBlocksReceivedInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -9971,7 +9971,7 @@ export type userUncheckedUpdateWithoutBlocksReceivedInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -10030,7 +10030,7 @@ export type userCreateWithoutConversationsCreatedInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -10089,7 +10089,7 @@ export type userUncheckedCreateWithoutConversationsCreatedInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -10164,7 +10164,7 @@ export type userUpdateWithoutConversationsCreatedInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -10223,7 +10223,7 @@ export type userUncheckedUpdateWithoutConversationsCreatedInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -10282,7 +10282,7 @@ export type userCreateWithoutConversationParticipantsInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -10341,7 +10341,7 @@ export type userUncheckedCreateWithoutConversationParticipantsInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -10416,7 +10416,7 @@ export type userUpdateWithoutConversationParticipantsInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -10475,7 +10475,7 @@ export type userUncheckedUpdateWithoutConversationParticipantsInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -10534,7 +10534,7 @@ export type userCreateWithoutMessagesSentInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -10593,7 +10593,7 @@ export type userUncheckedCreateWithoutMessagesSentInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -10668,7 +10668,7 @@ export type userUpdateWithoutMessagesSentInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -10727,7 +10727,7 @@ export type userUncheckedUpdateWithoutMessagesSentInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -10786,7 +10786,7 @@ export type userCreateWithoutMessageReactionsInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -10845,7 +10845,7 @@ export type userUncheckedCreateWithoutMessageReactionsInput = {
   nationality?: string | null
   ethnicGroup?: string | null
   religion?: string | null
-  role?: $Enums.Role
+  role?: $Enums.UserRole
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -10920,7 +10920,7 @@ export type userUpdateWithoutMessageReactionsInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -10979,7 +10979,7 @@ export type userUncheckedUpdateWithoutMessageReactionsInput = {
   nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -11589,7 +11589,7 @@ export type $userPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     nationality: string | null
     ethnicGroup: string | null
     religion: string | null
-    role: $Enums.Role
+    role: $Enums.UserRole
     isActive: boolean
     createdAt: Date
     updatedAt: Date
@@ -12069,7 +12069,7 @@ export interface userFieldRefs {
   readonly nationality: Prisma.FieldRef<"user", 'String'>
   readonly ethnicGroup: Prisma.FieldRef<"user", 'String'>
   readonly religion: Prisma.FieldRef<"user", 'String'>
-  readonly role: Prisma.FieldRef<"user", 'Role'>
+  readonly role: Prisma.FieldRef<"user", 'UserRole'>
   readonly isActive: Prisma.FieldRef<"user", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"user", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"user", 'DateTime'>

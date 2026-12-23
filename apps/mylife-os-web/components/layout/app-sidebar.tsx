@@ -9,9 +9,10 @@ import {
 } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { useT } from "next-i18next/client"
-import { resources } from "@/config/navigation"
+import { resources as allResources } from "@/config/navigation"
+import { useCan } from "@/lib/auth/use-can"
 import { MyLifeOsLogo } from "../common/my-life-os-logo"
 
 type AppSidebarProps = {
@@ -36,6 +37,20 @@ export function AppSidebar({
     const pathname = usePathname()
     const { t: tSidebar } = useT("layout/sidebar")
     const [openGroup, setOpenGroup] = useState<string | null>("/daily-life")
+    const can = useCan()
+
+    // Hide links the user's role has no permission for
+    const resources = useMemo(
+        () =>
+            allResources
+                .filter((item) => !item.permission || can(item.permission))
+                .map((item) =>
+                    item.sub
+                        ? { ...item, sub: item.sub.filter((child) => !child.permission || can(child.permission)) }
+                        : item
+                ),
+        [can]
+    )
 
     // Open the group that matches the current route
     useEffect(() => {
@@ -46,7 +61,7 @@ export function AppSidebar({
         if (activeGroup) {
             setOpenGroup(activeGroup.href)
         }
-    }, [pathname])
+    }, [pathname, resources])
 
     const toggleGroup = (href: string) => {
         setOpenGroup((current) => (current === href ? null : href))

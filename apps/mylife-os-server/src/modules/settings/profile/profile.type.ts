@@ -1,4 +1,4 @@
-import type { Role } from "@/server/generated/client";
+import type { UserRole } from "@/server/generated/client";
 
 // Profile DTOs. Dates are "YYYY-MM-DD", timestamps ISO strings.
 
@@ -6,7 +6,7 @@ export interface ProfileDto {
     id: string;
     email: string;
     phone: string;
-    role: Role;
+    role: UserRole;
     firstName: string;
     lastName: string;
     englishFirstName: string | null;

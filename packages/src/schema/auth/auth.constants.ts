@@ -28,3 +28,49 @@ export const normalizeLaoMobile = (val: string): string => {
 
     return cleaned;
 };
+
+// ==========================================
+// Roles & permissions (shared by frontend and backend)
+// ==========================================
+
+// Mirrors `enum UserRole` in schema.prisma.
+export const USER_ROLES = ["SUPER_ADMIN", "ADMIN", "USER"] as const;
+export type UserRoleValue = (typeof USER_ROLES)[number];
+
+/**
+ * System permissions. A role only grants system management: each user's own data
+ * (journal, finance, chat, ...) is protected by userId ownership, for every role.
+ */
+export const PERMISSIONS = [
+    "user:read",
+    "user:create",
+    "user:update-status",
+    "user:revoke-sessions",
+    "user:update-role",
+    "audit:read-all",
+] as const;
+export type Permission = (typeof PERMISSIONS)[number];
+
+export const ROLE_PERMISSIONS: Record<UserRoleValue, readonly Permission[]> = {
+    USER: [],
+    ADMIN: ["user:read", "user:create", "user:update-status", "user:revoke-sessions"],
+    SUPER_ADMIN: PERMISSIONS,
+};
+
+/** Higher rank manages lower rank only. */
+export const ROLE_RANK: Record<UserRoleValue, number> = {
+    USER: 0,
+    ADMIN: 1,
+    SUPER_ADMIN: 2,
+};
+
+const isUserRole = (role: unknown): role is UserRoleValue =>
+    typeof role === "string" && (USER_ROLES as readonly string[]).includes(role);
+
+/** Whether the role has the permission. Unknown or empty roles have none. */
+export const can = (role: string | null | undefined, permission: Permission): boolean =>
+    isUserRole(role) && ROLE_PERMISSIONS[role].includes(permission);
+
+/** Whether an actor may act on (change status, sessions or role of) a user with `targetRole`. */
+export const canManageRole = (actorRole: string | null | undefined, targetRole: string | null | undefined): boolean =>
+    isUserRole(actorRole) && isUserRole(targetRole) && ROLE_RANK[actorRole] > ROLE_RANK[targetRole];

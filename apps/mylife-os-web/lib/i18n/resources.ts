@@ -34,6 +34,7 @@ import enSettingsProfile from "@/locales/en/settings/profile.json"
 import enSettingsPreferences from "@/locales/en/settings/preferences.json"
 import enSettingsActivityHistory from "@/locales/en/settings/activity-history.json"
 import enSettingsBackup from "@/locales/en/settings/backup.json"
+import enAdminUsers from "@/locales/en/admin/users.json"
 import loTranslation from "@/locales/lo/translation.json"
 import loSidebar from "@/locales/lo/layout/sidebar.json"
 import loTopbar from "@/locales/lo/layout/topbar.json"
@@ -69,6 +70,7 @@ import loSettingsProfile from "@/locales/lo/settings/profile.json"
 import loSettingsPreferences from "@/locales/lo/settings/preferences.json"
 import loSettingsActivityHistory from "@/locales/lo/settings/activity-history.json"
 import loSettingsBackup from "@/locales/lo/settings/backup.json"
+import loAdminUsers from "@/locales/lo/admin/users.json"
 
 export const i18nResources = {
   en: {
@@ -107,6 +109,7 @@ export const i18nResources = {
     "settings/preferences": enSettingsPreferences,
     "settings/activity-history": enSettingsActivityHistory,
     "settings/backup": enSettingsBackup,
+    "admin/users": enAdminUsers,
   },
   lo: {
     translation: loTranslation,
@@ -144,5 +147,6 @@ export const i18nResources = {
     "settings/preferences": loSettingsPreferences,
     "settings/activity-history": loSettingsActivityHistory,
     "settings/backup": loSettingsBackup,
+    "admin/users": loAdminUsers,
   },
 }

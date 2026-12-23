@@ -1,0 +1,142 @@
+"use client"
+
+import { Check, X } from "lucide-react"
+import { useT } from "next-i18next/client"
+import { Button } from "@workspace/ui/components/button"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@workspace/ui/components/dialog"
+import { Input } from "@workspace/ui/components/input"
+import { NativeSelect, NativeSelectOption } from "@workspace/ui/components/native-select"
+import type { ZodValidationCreateAdminUser } from "@/server/packages/schema/admin"
+import { FormField } from "@/components/common/form-field"
+import { useAppLocale } from "@/lib/i18n/use-app-locale"
+import { useCreateUserForm } from "../hooks/use-create-user-form"
+import { NS } from "../users.constants"
+import type { AssignableRole } from "../users.types"
+
+interface Props {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  /** Roles the signed-in admin may give (lower than their own). */
+  roles: readonly AssignableRole[]
+  onSave: (values: ZodValidationCreateAdminUser) => Promise<unknown>
+}
+
+export function CreateUserDialog({ open, onOpenChange, roles, onSave }: Props) {
+  const { t } = useT(NS)
+  const locale = useAppLocale()
+  const defaultRole: AssignableRole = roles.includes("USER") ? "USER" : (roles[0] ?? "USER")
+  const { form, submit } = useCreateUserForm(open, locale, defaultRole, onSave, () => onOpenChange(false))
+  const { register, formState } = form
+  const errors = formState.errors
+
+  return (
+    <Dialog open={open} onOpenChange={(next) => !formState.isSubmitting && onOpenChange(next)}>
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{t("create.title")}</DialogTitle>
+          <DialogDescription>{t("create.description")}</DialogDescription>
+        </DialogHeader>
+
+        <form onSubmit={submit} className="space-y-4" noValidate>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <FormField id="cu-first-name" required label={t("create.firstName")} error={errors.firstName?.message}>
+              <Input
+                id="cu-first-name"
+                autoComplete="off"
+                aria-invalid={!!errors.firstName}
+                {...register("firstName")}
+              />
+            </FormField>
+            <FormField id="cu-last-name" required label={t("create.lastName")} error={errors.lastName?.message}>
+              <Input id="cu-last-name" autoComplete="off" aria-invalid={!!errors.lastName} {...register("lastName")} />
+            </FormField>
+          </div>
+
+          <FormField id="cu-email" required label={t("create.email")} error={errors.email?.message}>
+            <Input
+              id="cu-email"
+              type="email"
+              autoComplete="off"
+              placeholder={t("create.emailPlaceholder")}
+              aria-invalid={!!errors.email}
+              {...register("email")}
+            />
+          </FormField>
+
+          <FormField
+            id="cu-phone"
+            required
+            label={t("create.phone")}
+            hint={t("create.phoneHint")}
+            error={errors.phone?.message}
+          >
+            <Input
+              id="cu-phone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="off"
+              placeholder={t("create.phonePlaceholder")}
+              aria-invalid={!!errors.phone}
+              {...register("phone")}
+            />
+          </FormField>
+
+          <FormField id="cu-role" required label={t("create.role")} error={errors.role?.message}>
+            <NativeSelect id="cu-role" className="w-full" {...register("role")}>
+              {roles.map((role) => (
+                <NativeSelectOption key={role} value={role}>
+                  {t(`role.${role}`)}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+          </FormField>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <FormField id="cu-password" required label={t("create.password")} error={errors.password?.message}>
+              <Input
+                id="cu-password"
+                type="password"
+                autoComplete="new-password"
+                aria-invalid={!!errors.password}
+                {...register("password")}
+              />
+            </FormField>
+            <FormField
+              id="cu-confirm-password"
+              required
+              label={t("create.confirmPassword")}
+              error={errors.confirmPassword?.message}
+            >
+              <Input
+                id="cu-confirm-password"
+                type="password"
+                autoComplete="new-password"
+                aria-invalid={!!errors.confirmPassword}
+                {...register("confirmPassword")}
+              />
+            </FormField>
+          </div>
+          <p className="text-xs text-muted-foreground">{t("create.passwordHint")}</p>
+
+          <DialogFooter className="gap-2">
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={formState.isSubmitting}>
+              <X className="size-4" />
+              {t("confirm.cancel")}
+            </Button>
+            <Button type="submit" disabled={formState.isSubmitting}>
+              <Check className="size-4" />
+              {formState.isSubmitting ? t("create.saving") : t("create.submit")}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  )
+}

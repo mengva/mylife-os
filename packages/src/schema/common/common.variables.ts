@@ -7,6 +7,7 @@ import {
     getValidationMessage as getUuidValidationMessage,
     type ValidationLabelKey as UuidValidationLabelKey,
 } from "../../locale/common/common.locale.uuid";
+import { USER_ROLES } from "../auth/auth.constants";
 import {
     ALLOWED_FILE_SIGNATURES,
     ALLOWED_FILE_TYPES,
@@ -124,12 +125,7 @@ export const buildPastOrTodayDateSchema = (messages: {
 // ENUMS
 // ==========================================
 
-export const zodValidationUserEnum = z.enum([
-    'SUPER_ADMIN',
-    'ADMIN',
-    'EDITOR',
-    'VIEWER',
-]);
+export const zodValidationUserEnum = z.enum(USER_ROLES);
 
 // ==========================================
 // UUID

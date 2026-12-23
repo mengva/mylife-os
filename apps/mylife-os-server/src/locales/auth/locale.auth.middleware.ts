@@ -15,6 +15,7 @@ const AUTH_MIDDLEWARE_MESSAGES: Record<
         deviceNotTrusted: string;
         mustBeLoggedIn: string;
         noPermission: string;
+        internalError: string;
     }
 > = {
     lo: {
@@ -28,6 +29,7 @@ const AUTH_MIDDLEWARE_MESSAGES: Record<
         deviceNotTrusted: "ອຸປະກອນນີ້ບໍ່ຖືກເຊື່ອຖືອີກຕໍ່ໄປ ກະລຸນາເຂົ້າສູ່ລະບົບໃໝ່.",
         mustBeLoggedIn: "ທ່ານຕ້ອງເຂົ້າສູ່ລະບົບກ່ອນ.",
         noPermission: "ທ່ານບໍ່ມີສິດເຂົ້າເຖິງຊັບພະຍາກອນນີ້.",
+        internalError: "ເກີດຂໍ້ຜິດພາດຢູ່ຝັ່ງເຊີບເວີ ກະລຸນາລອງໃໝ່ອີກຄັ້ງ.",
     },
     en: {
         alreadyAuthenticated: "You are already authenticated. Please sign out before trying to sign in again.",
@@ -40,6 +42,7 @@ const AUTH_MIDDLEWARE_MESSAGES: Record<
         deviceNotTrusted: "Device is no longer trusted. Please sign in again.",
         mustBeLoggedIn: "You must be logged in.",
         noPermission: "You do not have permission to access this resource.",
+        internalError: "Something went wrong on the server. Please try again.",
     },
 };
 

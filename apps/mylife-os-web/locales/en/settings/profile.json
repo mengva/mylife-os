@@ -5,8 +5,7 @@
   "role": {
     "SUPER_ADMIN": "Super admin",
     "ADMIN": "Admin",
-    "EDITOR": "Editor",
-    "VIEWER": "Member"
+    "USER": "Member"
   },
   "account": {
     "title": "Account",

@@ -5,29 +5,38 @@ import type { AppEnv } from "@/server/server/trpc/trpc.context";
 import { buildAuthContextFromRequest } from "@/server/modules/auth/core/context/auth.context";
 import { RequireAuthParams, UserAuthMiddlewareHelper } from "@/server/utils/util.authMiiddleware";
 import { ERROR_MAP } from "@/server/utils/util.errorMapper";
+import { AppError } from "@/server/utils/util.errors";
+import type { ErrorCode } from "@/server/utils/util.variable";
+import { getAuthMiddlewareMessage } from "@/server/locales/auth/locale.auth.middleware";
+import { can, type Permission } from "@/server/packages/schema/auth";
+
+/** HTTP status for an error the auth helpers throw on purpose (AuthError / AppError / TRPCError). */
+function getKnownStatus(error: unknown): number | undefined {
+    if (error instanceof AppError || error instanceof TRPCError) {
+        return ERROR_MAP[error.code as ErrorCode]?.httpCode ?? 500;
+    }
+    return undefined;
+}
 
 /**
- * Maps a TRPCError (or unknown error) thrown by UserAuthMiddlewareHelper
- * to an HTTP status code using ERROR_MAP.
+ * Turns an error from UserAuthMiddlewareHelper into a JSON response.
+ * - 4xx (not signed in, wrong device, ...): the error's own message, already in the
+ *   request's language.
+ * - 5xx or an unexpected error (database or Redis down, a bug): logged with the method
+ *   and path, and the client gets only a generic message (en / lo). The details can
+ *   contain table names, hosts or queries, so they stay in the server log.
  */
 function handleMiddlewareError(c: HonoContext<AppEnv>, error: unknown) {
-    if (error instanceof TRPCError) {
-        const mapped = ERROR_MAP[error.code] ?? { httpCode: 500, trpcCode: "INTERNAL_SERVER_ERROR" };
-        return c.json(
-            {
-                success: false,
-                message: error.message,
-            },
-            mapped.httpCode as ContentfulStatusCode
-        );
+    const status = getKnownStatus(error) ?? 500;
+
+    if (status < 500 && error instanceof Error) {
+        return c.json({ success: false, message: error.message }, status as ContentfulStatusCode);
     }
 
+    console.error(`[restAuth] ${c.req.method} ${c.req.path} failed:`, error);
     return c.json(
-        {
-            success: false,
-            message: "Internal Server Error",
-        },
-        500
+        { success: false, message: getAuthMiddlewareMessage(c.get("locale"), "internalError") },
+        status as ContentfulStatusCode
     );
 }
 
@@ -80,5 +89,28 @@ export class RESTUserAuthMiddleware {
         } catch (error) {
             return handleMiddlewareError(c, error);
         }
+    };
+
+    /**
+     * Checks a system permission (ROLE_PERMISSIONS in the shared auth constants), the same
+     * check tRPC's permissionProcedure does. Use it after requireAuth, so the role is the
+     * one read from the database for this request. Prefer createRouter's
+     * permissionProcedure, which adds both.
+     */
+    public static requirePermission = (permission: Permission): MiddlewareHandler<AppEnv> => {
+        return async (c, next) => {
+            const role = c.get("userInfo")?.role;
+            const locale = c.get("locale");
+
+            if (!role) {
+                return c.json({ success: false, message: getAuthMiddlewareMessage(locale, "mustBeLoggedIn") }, 401);
+            }
+
+            if (!can(role, permission)) {
+                return c.json({ success: false, message: getAuthMiddlewareMessage(locale, "noPermission") }, 403);
+            }
+
+            return await next();
+        };
     };
 }

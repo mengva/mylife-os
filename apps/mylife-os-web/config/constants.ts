@@ -16,5 +16,5 @@ export const PROTECTED_ROUTE_PREFIXES = [
   "/personal-growth",
   "/reports",
   "/settings",
-  "/user",
+  "/admin",
 ] as const;

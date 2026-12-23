@@ -4,6 +4,10 @@ import type { MyContext } from "./trpc.context";
 import { AUTH_TOKEN_NAME } from "@/server/utils/util.variable";
 import { UserAuthMiddlewareHelper, type AuthResult } from "@/server/utils/util.authMiiddleware";
 import { tRPCErrorHelper } from "@/server/utils/util.handleTRPCError";
+import { getAuthMiddlewareMessage } from "@/server/locales/auth/locale.auth.middleware";
+import { can, type Permission } from "@/server/packages/schema/auth";
+import type { Locale } from "@/server/packages/locale/common";
+import type { ZodTypeAny } from "zod";
 
 export const t = initTRPC.context<MyContext>().create({
   transformer: superjson,
@@ -104,3 +108,41 @@ export const protectedProcedure = t.procedure.use(isAuthenticated);
 
 /** Must be unauthenticated only */
 export const guestProcedure = t.procedure.use(isUnauthenticatedOnly);
+
+/**
+ * Checks a system permission (see ROLE_PERMISSIONS in the shared auth constants).
+ * Runs after isAuthenticated, so the role is the one read from the database for this request.
+ */
+const requirePermission = (permission: Permission) =>
+  t.middleware(({ ctx, next }) => {
+    if (!can(ctx.userInfo?.role, permission)) {
+      throw new TRPCError({
+        code: "FORBIDDEN",
+        message: getAuthMiddlewareMessage(ctx.locale, "noPermission"),
+      });
+    }
+    return next();
+  });
+
+/** Must be logged in and have the permission */
+export const permissionProcedure = (permission: Permission) =>
+  protectedProcedure.use(requirePermission(permission));
+
+/**
+ * Validates the raw input with the schema for the request's locale, so a rejected input
+ * gets its first error in the user's language (en / lo) as a plain message.
+ * Add it with `.use(...)` before `.input(schema)`: `.input` still gives the procedure its
+ * typed, parsed input (and validates again, which now always passes).
+ */
+export const localizedInput = (getSchema: (locale: Locale) => ZodTypeAny) =>
+  t.middleware(async ({ ctx, getRawInput, next }) => {
+    const result = getSchema(ctx.locale).safeParse(await getRawInput());
+    if (!result.success) {
+      throw new TRPCError({
+        code: "BAD_REQUEST",
+        message: result.error.issues[0]?.message ?? result.error.message,
+        cause: result.error,
+      });
+    }
+    return next();
+  });

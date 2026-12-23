@@ -1,0 +1,103 @@
+{
+  "title": "Users",
+  "subtitle": "Manage accounts and access. Users' personal data is not shown here.",
+  "filters": {
+    "label": "User filters",
+    "search": "Search name, email or phone",
+    "role": "Filter by role",
+    "allRoles": "All roles",
+    "status": "Filter by status",
+    "allStatuses": "All statuses",
+    "clear": "Clear filters"
+  },
+  "role": {
+    "SUPER_ADMIN": "Super admin",
+    "ADMIN": "Admin",
+    "USER": "Member"
+  },
+  "status": {
+    "ACTIVE": "Active",
+    "INACTIVE": "Inactive"
+  },
+  "table": {
+    "user": "User",
+    "phone": "Phone",
+    "role": "Role",
+    "status": "Status",
+    "lastActive": "Last active",
+    "createdAt": "Joined",
+    "actions": "Actions",
+    "you": "(you)",
+    "never": "Never",
+    "sessions": "{{count}} active session",
+    "sessions_other": "{{count}} active sessions"
+  },
+  "actions": {
+    "none": "No actions available",
+    "label": "Actions for {{name}}",
+    "makeRole": {
+      "ADMIN": "Make admin",
+      "USER": "Make member"
+    },
+    "revokeSessions": "Sign out of all devices",
+    "deactivate": "Deactivate account",
+    "activate": "Activate account"
+  },
+  "confirm": {
+    "cancel": "Cancel",
+    "activate": {
+      "title": "Activate this account?",
+      "description": "{{name}} will be able to sign in again.",
+      "confirm": "Activate"
+    },
+    "deactivate": {
+      "title": "Deactivate this account?",
+      "description": "{{name}} will be signed out of all devices and cannot sign in until the account is activated again.",
+      "confirm": "Deactivate"
+    },
+    "role": {
+      "title": "Change role?",
+      "description": "{{name}} will become {{role}}. The new access applies right away.",
+      "confirm": "Change role"
+    },
+    "revoke": {
+      "title": "Sign out of all devices?",
+      "description": "{{name}} will be signed out everywhere and must sign in again.",
+      "confirm": "Sign out"
+    }
+  },
+  "empty": "No users match these filters.",
+  "emptyAll": "No users yet.",
+  "count": "{{count}} user",
+  "count_other": "{{count}} users",
+  "page": "Page {{page}} of {{pages}}",
+  "previous": "Previous page",
+  "next": "Next page",
+  "error": {
+    "load": "Could not load users.",
+    "save": "Could not save the change. Please try again."
+  },
+  "forbidden": {
+    "title": "No access",
+    "description": "You do not have permission to view this page.",
+    "back": "Back to dashboard"
+  },
+  "create": {
+    "open": "Create user",
+    "title": "Create user",
+    "description": "Create an account. The user signs in with this email and password, then confirms the device with a code sent to the email.",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "email": "Email",
+    "emailPlaceholder": "name@example.com",
+    "phone": "Phone number",
+    "phonePlaceholder": "020 5xxx xxxx",
+    "phoneHint": "Lao mobile number, e.g. 020 5xxx xxxx",
+    "role": "Role",
+    "password": "Password",
+    "confirmPassword": "Confirm password",
+    "passwordHint": "Share the password with the user privately. They can change it later with \"Forgot password\".",
+    "submit": "Create user",
+    "saving": "Creating..."
+  }
+}

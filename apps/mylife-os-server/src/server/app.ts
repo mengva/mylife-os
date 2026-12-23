@@ -18,7 +18,7 @@ import { WS_CLOSE, isUserOnline, registerSocket, unregisterSocket } from '@/serv
 import { broadcastPresence, handleChatSocketMessage } from '@/server/modules/chat/conversations/conversations.realtime';
 import { prisma } from '@/server/config/config.db';
 import { redis } from '@/server/lib/redis';
-import { createDemoSuperAdmin } from '@/server/script/user';
+import { createDemoAccounts } from '@/server/script/user';
 import { createRestRouter } from './rest/rest.router';
 import { isDev, isProd } from '../config/config.env';
 
@@ -271,8 +271,13 @@ app.get('/ready', async (c) => {
 // (e.g. `bun run src/script/create-demo-admin.ts`) and delete the route.
 if (isDev) {
     app.post('/generate-user', async (c) => {
-        await createDemoSuperAdmin();
-        return c.json({ message: 'Demo super admin created' });
+        const { superAdmin, admin, user } = await createDemoAccounts();
+        return c.json({
+            message: 'Demo accounts ready (SUPER_ADMIN, ADMIN, USER)',
+            accounts: [superAdmin, admin, user].map((account) =>
+                account ? { email: account.email, role: account.role } : null
+            ),
+        });
     });
 }
 

@@ -1,4 +1,8 @@
-export type UserRoleDto = "SUPER_ADMIN" | "ADMIN" | "EDITOR" | "VIEWER";
+import type { z } from "zod";
+import type { zodValidationUserEnum } from "@/server/packages/schema/common";
+
+// Inferred from the shared Zod enum (single source of truth).
+export type UserRoleDto = z.infer<typeof zodValidationUserEnum>;
 
 export interface FilterDto {
     page: number;

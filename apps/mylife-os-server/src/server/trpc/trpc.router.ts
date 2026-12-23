@@ -1,3 +1,4 @@
+import { tRPCAdminUsersRouter } from "@/server/modules/admin/users/trpc/users.router";
 import { tRPCUserAuthRouter } from "@/server/modules/auth/trpc/auth.router";
 import { tRPCChatConversationsRouter } from "@/server/modules/chat/conversations/trpc/conversations.router";
 import { tRPCChatFriendsRouter } from "@/server/modules/chat/friends/trpc/friends.router";
@@ -27,6 +28,9 @@ export const appRouter = router({
     auth: tRPCUserAuthRouter,
     dashboard: tRPCDashboardRouter,
     user: router({}),
+    admin: router({
+      users: tRPCAdminUsersRouter,
+    }),
     dailyLife: router({
       activities: tRPCDailyLifeActivitiesRouter,
       journal: tRPCDailyLifeJournalRouter,

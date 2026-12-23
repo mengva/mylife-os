@@ -1,5 +1,6 @@
 /* eslint-disable no-unused-vars */
 import type { ReactNode } from "react";
+import type { Permission } from "@/server/packages/schema/auth";
 import {
   LayoutDashboard,
   CalendarDays,
@@ -34,6 +35,8 @@ export interface NavLink {
   label?: string;
   href: string;
   icon: ReactNode;
+  /** Shown only to roles with this permission (the backend checks it again). */
+  permission?: Permission;
 }
 
 export interface IResources extends NavLink {
@@ -49,12 +52,13 @@ export const resources: IResources[] = [
     icon: <LayoutDashboard size={18} />,
   },
 
-  // 2. User
+  // 2. Admin: user management
   {
     title: "nav.users",
-    subject: "user",
-    href: "/user",
+    subject: "admin-users",
+    href: "/admin/users",
     icon: <User2 size={18} />,
+    permission: "user:read",
   },
 
   // 3. Daily Life

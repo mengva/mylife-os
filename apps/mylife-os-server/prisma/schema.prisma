@@ -17,13 +17,14 @@ datasource db {
 // ENUMS
 // ==========================================
 
-enum Role {
+// System-level access only. Each user's own data is protected by userId ownership,
+// and group chat roles use ParticipantRole.
+enum UserRole {
   SUPER_ADMIN
   ADMIN
-  EDITOR
-  VIEWER
+  USER
 
-  @@map("Role")
+  @@map("user_role")
 }
 
 enum ActionType {
@@ -509,7 +510,7 @@ model user {
   nationality      String?   @map("nationality")
   ethnicGroup      String?   @map("ethnic_group")
   religion         String?   @map("religion")
-  role             Role      @default(VIEWER)
+  role             UserRole  @default(USER)
   isActive         Boolean   @default(true) @map("is_active")
   createdAt        DateTime  @default(now()) @map("created_at")
   updatedAt        DateTime  @updatedAt @map("updated_at")

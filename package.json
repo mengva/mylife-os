@@ -21,7 +21,8 @@
     "db:reset": "cd apps/mylife-os-server && bunx --bun prisma migrate reset",
     "db:status": "cd apps/mylife-os-server && bunx --bun prisma migrate status",
     "db:migrate": "cd apps/mylife-os-server && bunx --bun prisma migrate dev",
-    "db:studio": "cd apps/mylife-os-server && bunx --bun prisma studio"
+    "db:studio": "cd apps/mylife-os-server && bunx --bun prisma studio",
+    "seed:demo": "cd apps/mylife-os-server && bun run seed:demo"
   },
   "devDependencies": {
     "@workspace/eslint-config": "*",
