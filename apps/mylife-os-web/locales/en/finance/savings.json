@@ -36,5 +36,5 @@
     "saved": "Saved"
   },
   "deleteTitle": "Delete \"{{name}}\"?",
-  "deleteDescription": "The goal and its contribution history will be deleted."
+  "deleteDescription": "The goal and its contribution history will be deleted. It moves to the trash: you can restore it within 30 days from Settings → Trash."
 }

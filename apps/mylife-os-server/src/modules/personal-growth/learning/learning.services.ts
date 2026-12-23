@@ -14,6 +14,7 @@ import {
     toDateOnly,
     type PersonalGrowthActor,
 } from "../personal-growth.utils";
+import { TrashServices } from "@/server/modules/settings/trash/trash.services";
 import { LearningRepository as Repo, type LearningRecordRow } from "./learning.repository";
 import type { LearningListDto, LearningOverviewDto, LearningRecordDto } from "./learning.type";
 
@@ -80,9 +81,10 @@ export class LearningServices {
         return toRecordDto(row);
     }
 
-    static async remove(actor: PersonalGrowthActor, id: string) {
-        const { count } = await Repo.delete(actor.userId, id);
-        if (count === 0) return personalGrowthError(actor, "learningNotFound", "NOT_FOUND");
-        return { id };
+    /** Moves the learning record to the trash (restorable for TRASH_RETENTION_DAYS); `trashItemId` lets the client offer "Undo". */
+    static async remove(actor: PersonalGrowthActor, id: string): Promise<{ id: string; trashItemId: string }> {
+        const trashItemId = await TrashServices.trash(actor.userId, "learning", id);
+        if (!trashItemId) return personalGrowthError(actor, "learningNotFound", "NOT_FOUND");
+        return { id, trashItemId };
     }
 }

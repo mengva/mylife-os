@@ -56,8 +56,4 @@ export class FinanceTransactionsRepository {
     static update(id: string, data: Prisma.TransactionUncheckedUpdateInput) {
         return prisma.transaction.update({ where: { id }, data, select: TRANSACTION_SELECT });
     }
-
-    static delete(id: string) {
-        return prisma.transaction.delete({ where: { id }, select: { id: true } });
-    }
 }

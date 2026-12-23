@@ -2,7 +2,6 @@ import { prisma } from "@/server/config/config.db";
 import type { Prisma } from "@/server/generated/client";
 import {
     getDebtsValidation,
-    type DebtStatus,
     type ZodValidationAddDebtPayment,
     type ZodValidationCreateDebt,
     type ZodValidationDeleteDebt,
@@ -22,8 +21,10 @@ import {
     toDateOnly,
     toNumberAmount,
     type FinanceActor,
+    statusAfterPayments,
 } from "../finance.utils";
 import { FinanceAccountsServices } from "../accounts/accounts.services";
+import { TrashServices } from "@/server/modules/settings/trash/trash.services";
 import { FinanceDebtsRepository as Repo, type DebtPaymentRow, type DebtRow } from "./debts.repository";
 import type { DebtDetailDto, DebtDto, DebtListDto, DebtPaymentDto } from "./debts.type";
 
@@ -58,12 +59,6 @@ const toPaymentDto = (row: DebtPaymentRow): DebtPaymentDto => ({
     paidAt: toDateOnly(row.paidAt) ?? "",
     note: row.note,
 });
-
-/** ACTIVE <-> PAID follows the remaining amount; CANCELLED is only set by the user. */
-const statusAfterPayments = (current: DebtStatus, principal: bigint, paid: bigint): DebtStatus => {
-    if (current === "CANCELLED") return current;
-    return paid >= principal ? "PAID" : "ACTIVE";
-};
 
 export class FinanceDebtsServices {
     static async list(actor: FinanceActor, input: ZodValidationListDebts): Promise<DebtListDto> {
@@ -133,14 +128,15 @@ export class FinanceDebtsServices {
     }
 
     /** Deletes the debt, its payments (cascade) and the transactions those payments created. */
-    static async remove(actor: FinanceActor, input: ZodValidationDeleteDebt): Promise<{ id: string }> {
+    /**
+     * Moves the debt to the trash with its payments and their transactions (deleted together, as before).
+     * `trashItemId` lets the client offer "Undo".
+     */
+    static async remove(actor: FinanceActor, input: ZodValidationDeleteDebt): Promise<{ id: string; trashItemId: string }> {
         const debt = await this.requireDebt(actor, input.debtId);
-        return prisma.$transaction(async (tx) => {
-            const links = await Repo.findPaymentTransactionIds(debt.id, tx);
-            const deleted = await Repo.delete(debt.id, tx);
-            if (links.length > 0) await Repo.deleteTransactions(links.map((l) => l.transactionId), tx);
-            return deleted;
-        });
+        const trashItemId = await TrashServices.trash(actor.userId, "debt", debt.id);
+        if (!trashItemId) return financeError(actor, "debtNotFound", "NOT_FOUND");
+        return { id: debt.id, trashItemId };
     }
 
     /**
@@ -184,18 +180,25 @@ export class FinanceDebtsServices {
         });
     }
 
-    static async removePayment(actor: FinanceActor, input: ZodValidationDeleteDebtPayment): Promise<{ id: string }> {
+    /**
+     * Moves the payment and its transaction to the trash (deleted together, as before), then updates
+     * the debt status. `trashItemId` lets the client offer "Undo".
+     */
+    static async removePayment(
+        actor: FinanceActor,
+        input: ZodValidationDeleteDebtPayment
+    ): Promise<{ id: string; trashItemId: string }> {
         const payment = await Repo.findPayment(actor.userId, input.debtPaymentId);
         if (!payment) return financeError(actor, "paymentNotFound", "NOT_FOUND");
 
         return prisma.$transaction(async (tx) => {
-            const deleted = await Repo.deletePayment(payment.id, tx);
-            await Repo.deleteTransactions([payment.transactionId], tx);
+            const trashItemId = await TrashServices.moveToTrash(tx, actor.userId, "debtPayment", payment.id);
+            if (!trashItemId) return financeError(actor, "paymentNotFound", "NOT_FOUND");
 
             const debt = await this.requireDebt(actor, payment.debtId, tx);
             const status = statusAfterPayments(debt.status, debt.principalAmount, await Repo.sumPaid(debt.id, tx));
             if (status !== debt.status) await Repo.update(debt.id, { status }, tx);
-            return deleted;
+            return { id: payment.id, trashItemId };
         });
     }
 }

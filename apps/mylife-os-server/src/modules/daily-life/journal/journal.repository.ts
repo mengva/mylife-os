@@ -73,10 +73,6 @@ export class JournalRepository {
         return db.dailyMood.deleteMany({ where: { userId, date } });
     }
 
-    static delete(userId: string, date: Date, db: DbClient = prisma) {
-        return db.dailyJournal.deleteMany({ where: { userId, date } });
-    }
-
     static transaction<T>(handler: (db: Prisma.TransactionClient) => Promise<T>) {
         return prisma.$transaction(handler);
     }

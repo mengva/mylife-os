@@ -7,6 +7,7 @@ import {
     toDateOnly,
     type DailyLifeActor,
 } from "../daily-life.utils";
+import { TrashServices } from "@/server/modules/settings/trash/trash.services";
 import { JournalRepository as Repo, type JournalRow } from "./journal.repository";
 import type { JournalDto } from "./journal.type";
 
@@ -66,14 +67,13 @@ export class JournalServices {
         });
     }
 
-    /** Deletes the entry of the day and the mood picked with it. */
-    static async remove(actor: DailyLifeActor, date: string): Promise<{ date: string }> {
-        const day = dateOnlyToDate(date);
-        return Repo.transaction(async (db) => {
-            const { count } = await Repo.delete(actor.userId, day, db);
-            if (count === 0) return dailyLifeError(actor, "journalNotFound", "NOT_FOUND");
-            await Repo.deleteMood(actor.userId, day, db);
-            return { date };
-        });
+    /**
+     * Moves the entry of the day and the mood picked with it to the trash (restorable for
+     * TRASH_RETENTION_DAYS). `trashItemId` lets the client offer "Undo".
+     */
+    static async remove(actor: DailyLifeActor, date: string): Promise<{ date: string; trashItemId: string }> {
+        const trashItemId = await TrashServices.trash(actor.userId, "journalDay", date);
+        if (!trashItemId) return dailyLifeError(actor, "journalNotFound", "NOT_FOUND");
+        return { date, trashItemId };
     }
 }

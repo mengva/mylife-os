@@ -8,6 +8,7 @@ import {
 import type { Prisma } from "@/server/generated/client";
 import { getTransactionsValidation } from "@/server/packages/schema/finance";
 import { AppError } from "@/server/utils/util.errors";
+import { TrashServices } from "@/server/modules/settings/trash/trash.services";
 import {
     dateOnlyToDate,
     dateOnlyToTimestamp,
@@ -162,10 +163,16 @@ export class FinanceTransactionsServices {
         return toTransactionDto(row);
     }
 
-    static async remove(actor: FinanceActor, input: ZodValidationDeleteTransaction): Promise<{ id: string }> {
+    /** Moves the transaction to the trash (restorable for TRASH_RETENTION_DAYS); `trashItemId` is for "Undo". */
+    static async remove(
+        actor: FinanceActor,
+        input: ZodValidationDeleteTransaction
+    ): Promise<{ id: string; trashItemId: string }> {
         const current = await Repo.findById(actor.userId, input.transactionId);
         if (!current) return financeError(actor, "transactionNotFound", "NOT_FOUND");
         if (current.debtPayment) return financeError(actor, "transactionLinkedToDebt", "CONFLICT");
-        return Repo.delete(current.id);
+        const trashItemId = await TrashServices.trash(actor.userId, "transaction", current.id);
+        if (!trashItemId) return financeError(actor, "transactionNotFound", "NOT_FOUND");
+        return { id: current.id, trashItemId };
     }
 }

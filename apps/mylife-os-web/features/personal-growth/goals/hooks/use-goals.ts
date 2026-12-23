@@ -3,6 +3,7 @@
 import { useT } from "next-i18next/client"
 import trpc from "@/lib/trpc/client"
 import { runWithToast } from "@/lib/finance/finance-toast"
+import { useTrashUndo } from "@/features/settings/trash"
 import { NS } from "../goals.constants"
 import type { GoalInput } from "../goals.types"
 
@@ -10,6 +11,7 @@ import type { GoalInput } from "../goals.types"
 export function useGoals() {
     const { t } = useT(NS)
     const utils = trpc.useUtils()
+    const runWithUndo = useTrashUndo()
     const query = trpc.app.personalGrowth.goals.list.useQuery({})
 
     const refresh = async () => {
@@ -36,7 +38,7 @@ export function useGoals() {
             await runWithToast(progressMutation.mutateAsync({ id, progress, note }), fallback)
         },
         remove: async (id: string) => {
-            await runWithToast(removeMutation.mutateAsync({ id }), fallback)
+            await runWithUndo(removeMutation.mutateAsync({ id }), fallback)
         },
     }
 }

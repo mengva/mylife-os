@@ -55,9 +55,6 @@ export class ActivitiesRepository {
     }
 
     /** Deletes only when the activity belongs to the user. */
-    static delete(userId: string, id: string) {
-        return prisma.activity.deleteMany({ where: { id, userId } });
-    }
 
     // ---- Categories ----
 

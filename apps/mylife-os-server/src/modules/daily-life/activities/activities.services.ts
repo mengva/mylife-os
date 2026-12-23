@@ -11,6 +11,7 @@ import {
     isUniqueViolation,
     type DailyLifeActor,
 } from "../daily-life.utils";
+import { TrashServices } from "@/server/modules/settings/trash/trash.services";
 import {
     ActivitiesRepository as Repo,
     type ActivityCategoryRow,
@@ -82,10 +83,11 @@ export class ActivitiesServices {
         return toActivityDto(row);
     }
 
-    static async remove(actor: DailyLifeActor, id: string): Promise<{ id: string }> {
-        const { count } = await Repo.delete(actor.userId, id);
-        if (count === 0) return dailyLifeError(actor, "activityNotFound", "NOT_FOUND");
-        return { id };
+    /** Moves the activity to the trash (restorable for TRASH_RETENTION_DAYS); `trashItemId` lets the client offer "Undo". */
+    static async remove(actor: DailyLifeActor, id: string): Promise<{ id: string; trashItemId: string }> {
+        const trashItemId = await TrashServices.trash(actor.userId, "activity", id);
+        if (!trashItemId) return dailyLifeError(actor, "activityNotFound", "NOT_FOUND");
+        return { id, trashItemId };
     }
 
     // ---- Categories ----

@@ -19,6 +19,7 @@ import {
     toNumberAmount,
     type FinanceActor,
 } from "../finance.utils";
+import { TrashServices } from "@/server/modules/settings/trash/trash.services";
 import { FinanceSavingsRepository as Repo, type SavingsGoalRow } from "./savings.repository";
 import type { SavingsContributionDto, SavingsGoalDetailDto, SavingsGoalDto, SavingsSummaryDto } from "./savings.type";
 
@@ -101,9 +102,15 @@ export class FinanceSavingsServices {
         return toGoalDto(row, toNumberAmount(await Repo.sumForGoal(goal.id)));
     }
 
-    static async remove(actor: FinanceActor, input: ZodValidationDeleteSavingsGoal): Promise<{ id: string }> {
+    /** Moves the goal to the trash with its contributions. `trashItemId` lets the client offer "Undo". */
+    static async remove(
+        actor: FinanceActor,
+        input: ZodValidationDeleteSavingsGoal
+    ): Promise<{ id: string; trashItemId: string }> {
         const goal = await this.requireGoal(actor, input.savingsGoalId);
-        return Repo.deleteGoal(goal.id);
+        const trashItemId = await TrashServices.trash(actor.userId, "savingsGoal", goal.id);
+        if (!trashItemId) return financeError(actor, "savingsGoalNotFound", "NOT_FOUND");
+        return { id: goal.id, trashItemId };
     }
 
     /** Marks a goal completed when the target is reached, and open again when it drops below. */
@@ -139,14 +146,19 @@ export class FinanceSavingsServices {
         });
     }
 
-    static async removeContribution(actor: FinanceActor, input: ZodValidationDeleteSavingsContribution): Promise<{ id: string }> {
+    /** Moves the contribution to the trash, then updates the goal; `trashItemId` lets the client offer "Undo". */
+    static async removeContribution(
+        actor: FinanceActor,
+        input: ZodValidationDeleteSavingsContribution
+    ): Promise<{ id: string; trashItemId: string }> {
         const contribution = await Repo.findContribution(actor.userId, input.savingsContributionId);
         if (!contribution) return financeError(actor, "contributionNotFound", "NOT_FOUND");
         return prisma.$transaction(async (tx) => {
             const goal = await this.requireGoal(actor, contribution.savingsGoalId, tx);
-            const deleted = await Repo.deleteContribution(contribution.id, tx);
+            const trashItemId = await TrashServices.moveToTrash(tx, actor.userId, "savingsContribution", contribution.id);
+            if (!trashItemId) return financeError(actor, "contributionNotFound", "NOT_FOUND");
             await this.syncCompletion(goal.id, goal.targetAmount, tx);
-            return deleted;
+            return { id: contribution.id, trashItemId };
         });
     }
 }

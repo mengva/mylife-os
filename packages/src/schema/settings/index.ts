@@ -5,3 +5,4 @@ export * from "./profile";
 export * from "./preferences";
 export * from "./activity-history";
 export * from "./backup";
+export * from "./trash";

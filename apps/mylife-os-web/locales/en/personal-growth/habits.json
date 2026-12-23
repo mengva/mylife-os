@@ -6,7 +6,7 @@
     "save": "Save",
     "cancel": "Cancel",
     "delete": "Delete habit",
-    "confirmDelete": "Delete this habit and all its check-ins?",
+    "confirmDelete": "Delete this habit and all its check-ins? It moves to the trash: you can restore it within 30 days from Settings → Trash.",
     "retry": "Try again",
     "pause": "Pause",
     "resume": "Resume",

@@ -1,0 +1,41 @@
+// Plain values for the trash (no Zod, no translated text).
+
+/**
+ * Kinds of deleted data that can be restored. One trash item = one delete action:
+ * - journalDay:  a journal entry with the mood of its day
+ * - transaction: a finance transaction
+ * - transfer:    a transfer between two accounts
+ * - account:     a finance account (only one without transactions can be deleted)
+ * - category:    a finance category, with its budget lines
+ * - debt:        a debt with its payments and their transactions
+ * - savingsGoal: a savings goal with its contributions
+ * - activity:    a planned activity
+ * - goal:        a personal goal with its progress history
+ * - habit:       a habit with its daily ticks
+ * - learning:    a learning record
+ * - categoryBudget:      one budget line of a month
+ * - debtPayment:         one payment of a debt, with its transaction
+ * - savingsContribution: one contribution to (or withdrawal from) a savings goal
+ */
+export const TRASH_ENTITIES = [
+    "journalDay",
+    "transaction",
+    "transfer",
+    "account",
+    "category",
+    "debt",
+    "savingsGoal",
+    "activity",
+    "goal",
+    "habit",
+    "learning",
+    "categoryBudget",
+    "debtPayment",
+    "savingsContribution",
+] as const;
+export type TrashEntity = (typeof TRASH_ENTITIES)[number];
+
+/** Days a deleted item stays restorable before it is removed for good. */
+export const TRASH_RETENTION_DAYS = 30;
+
+export const TRASH_PAGE_SIZE = 20;

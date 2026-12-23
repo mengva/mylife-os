@@ -88,8 +88,4 @@ export class FinanceBudgetsRepository {
             select: { id: true },
         });
     }
-
-    static deleteCategoryBudget(id: string) {
-        return prisma.categoryBudget.delete({ where: { id }, select: { id: true } });
-    }
 }

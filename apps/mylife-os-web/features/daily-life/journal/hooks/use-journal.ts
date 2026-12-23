@@ -4,6 +4,7 @@ import { useMemo } from "react"
 import { useT } from "next-i18next/client"
 import trpc from "@/lib/trpc/client"
 import { runWithToast } from "@/lib/finance/finance-toast"
+import { useTrashUndo } from "@/features/settings/trash"
 import type { ZodValidationJournalForm } from "@/server/packages/schema/daily-life"
 import { NS } from "../journal.constants"
 import type { JournalDto, JournalEntry } from "../journal.types"
@@ -22,6 +23,7 @@ const toEntry = (dto: JournalDto): JournalEntry => ({
 export function useJournal() {
     const { t } = useT(NS)
     const utils = trpc.useUtils()
+    const runWithUndo = useTrashUndo()
     const query = trpc.app.dailyLife.journal.list.useQuery()
 
     const refresh = () => utils.app.dailyLife.journal.invalidate()
@@ -43,7 +45,7 @@ export function useJournal() {
             await runWithToast(saveMutation.mutateAsync({ date, ...values }), fallback)
         },
         remove: async (date: string) => {
-            await runWithToast(removeMutation.mutateAsync({ date }), fallback)
+            await runWithUndo(removeMutation.mutateAsync({ date }), fallback)
         },
     }
 }

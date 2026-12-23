@@ -1,0 +1,101 @@
+{
+  "title": "Trash",
+  "subtitle": "Deleted items stay here for {{days}} days. Restore them, or delete them forever.",
+  "filters": {
+    "label": "Filter by type",
+    "all": "All"
+  },
+  "entity": {
+    "journalDay": "Journal entry",
+    "transaction": "Transaction",
+    "transfer": "Transfer",
+    "account": "Account",
+    "category": "Category",
+    "debt": "Debt",
+    "savingsGoal": "Savings goal",
+    "activity": "Activity",
+    "goal": "Goal",
+    "habit": "Habit",
+    "learning": "Learning",
+    "categoryBudget": "Budget line",
+    "debtPayment": "Debt payment",
+    "savingsContribution": "Savings contribution"
+  },
+  "type": {
+    "INCOME": "Income",
+    "EXPENSE": "Expense"
+  },
+  "untitled": "Untitled entry",
+  "noCategory": "No category",
+  "deletedAt": "Deleted {{date}}",
+  "expiresIn": "Removed in {{count}} day",
+  "expiresIn_other": "Removed in {{count}} days",
+  "expiresToday": "Removed today",
+  "restore": "Restore",
+  "deleteForever": "Delete forever",
+  "emptyTrash": "Empty trash",
+  "emptyList": "The trash is empty. Items you delete will stay here for {{days}} days.",
+  "emptyFiltered": "No deleted items of this type.",
+  "items": "{{count}} item",
+  "items_other": "{{count}} items",
+  "page": "Page {{page}} of {{pages}}",
+  "previous": "Previous page",
+  "next": "Next page",
+  "undo": "Undo",
+  "error": {
+    "load": "Could not load the trash.",
+    "action": "Something went wrong. Please try again."
+  },
+  "confirm": {
+    "deleteForeverTitle": "Delete forever?",
+    "deleteForeverDescription": "\"{{name}}\" will be removed for good. This cannot be undone.",
+    "emptyTitle": "Empty the trash?",
+    "emptyDescription": "Every item in the trash will be removed for good. This cannot be undone.",
+    "cancel": "Cancel"
+  },
+  "accountType": {
+    "CASH": "Cash",
+    "BANK": "Bank",
+    "E_WALLET": "E-wallet",
+    "SAVINGS": "Savings",
+    "OTHER": "Other"
+  },
+  "debtDirection": {
+    "MONEY_I_OWE": "I owe {{name}}",
+    "MONEY_OWED_TO_ME": "{{name}} owes me"
+  },
+  "openingBalance": "Opening balance {{amount}}",
+  "categoryTransactions": "{{count}} transaction",
+  "categoryTransactions_other": "{{count}} transactions",
+  "debtPaid": "Paid {{paid}} of {{total}}",
+  "debtPayments": "{{count}} payment",
+  "debtPayments_other": "{{count}} payments",
+  "savingsSaved": "Saved {{saved}} of {{target}}",
+  "savingsTargetDate": "Target {{date}}",
+  "allDay": "All day",
+  "goalStatus": {
+    "NOT_STARTED": "Not started",
+    "IN_PROGRESS": "In progress",
+    "COMPLETED": "Completed",
+    "CANCELLED": "Cancelled"
+  },
+  "goalProgress": "{{progress}}% done",
+  "goalTargetDate": "Target {{date}}",
+  "habitFrequency": {
+    "DAILY": "Daily",
+    "WEEKLY": "Weekly",
+    "CUSTOM": "Custom"
+  },
+  "habitDays": "{{count}} day ticked",
+  "habitDays_other": "{{count}} days ticked",
+  "learningMinutes": "{{count}} minute",
+  "learningMinutes_other": "{{count}} minutes",
+  "budgetLine": "{{category}} · {{amount}}",
+  "budgetMonth": "Budget for {{month}}",
+  "paymentTo": {
+    "MONEY_I_OWE": "Paid to {{name}}",
+    "MONEY_OWED_TO_ME": "Received from {{name}}"
+  },
+  "contributionDeposit": "Saved into {{goal}}",
+  "contributionWithdrawal": "Taken from {{goal}}"
+}

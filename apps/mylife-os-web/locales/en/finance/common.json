@@ -64,7 +64,7 @@
   "loadError": "Could not load data. Please try again.",
   "saveError": "Could not save. Please try again.",
   "deleteTitle": "Delete this item?",
-  "deleteDescription": "This cannot be undone.",
+  "deleteDescription": "It moves to the trash. You can restore it within 30 days from Settings → Trash.",
   "pagination": {
     "previous": "Previous",
     "next": "Next",

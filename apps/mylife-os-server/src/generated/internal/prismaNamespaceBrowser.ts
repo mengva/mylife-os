@@ -61,6 +61,7 @@ export const ModelName = {
   Account: 'Account',
   Verification: 'Verification',
   AuditLog: 'AuditLog',
+  TrashItem: 'TrashItem',
   ActivityCategory: 'ActivityCategory',
   Activity: 'Activity',
   DailyJournal: 'DailyJournal',
@@ -282,6 +283,21 @@ export const AuditLogScalarFieldEnum = {
 } as const
 
 export type AuditLogScalarFieldEnum = (typeof AuditLogScalarFieldEnum)[keyof typeof AuditLogScalarFieldEnum]
+
+
+export const TrashItemScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  entity: 'entity',
+  entityId: 'entityId',
+  summary: 'summary',
+  snapshot: 'snapshot',
+  snapshotVersion: 'snapshotVersion',
+  deletedAt: 'deletedAt',
+  expiresAt: 'expiresAt'
+} as const
+
+export type TrashItemScalarFieldEnum = (typeof TrashItemScalarFieldEnum)[keyof typeof TrashItemScalarFieldEnum]
 
 
 export const ActivityCategoryScalarFieldEnum = {
@@ -864,6 +880,13 @@ export const NullableJsonNullValueInput = {
 } as const
 
 export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {

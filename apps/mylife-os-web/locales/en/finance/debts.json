@@ -46,5 +46,5 @@
     "noAccounts": "Create an active account first."
   },
   "deleteTitle": "Delete the debt with {{name}}?",
-  "deleteDescription": "The debt, its payments and the transactions those payments created will be deleted."
+  "deleteDescription": "The debt, its payments and the transactions those payments created will be deleted together. It moves to the trash: you can restore it within 30 days from Settings → Trash."
 }

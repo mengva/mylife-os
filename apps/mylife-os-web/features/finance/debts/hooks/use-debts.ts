@@ -3,6 +3,7 @@
 import { useT } from "next-i18next/client"
 import trpc from "@/lib/trpc/client"
 import { runWithToast } from "@/lib/finance/finance-toast"
+import { useTrashUndo } from "@/features/settings/trash"
 import type {
   ZodValidationAddDebtPayment,
   ZodValidationCreateDebt,
@@ -14,6 +15,7 @@ import type { DebtDirectionFilter, DebtStatusFilter } from "../debts.types"
 export function useDebts(direction: DebtDirectionFilter, status: DebtStatusFilter) {
   const { t } = useT(COMMON_NS)
   const utils = trpc.useUtils()
+  const runWithUndo = useTrashUndo()
   // Payments create transactions, so balances and reports change too.
   const onSuccess = () => utils.app.finance.invalidate()
 
@@ -37,9 +39,9 @@ export function useDebts(direction: DebtDirectionFilter, status: DebtStatusFilte
     refetch: query.refetch,
     create: (input: ZodValidationCreateDebt) => runWithToast(createMutation.mutateAsync(input), fallback),
     update: (input: ZodValidationUpdateDebt) => runWithToast(updateMutation.mutateAsync(input), fallback),
-    remove: (debtId: string) => runWithToast(deleteMutation.mutateAsync({ debtId }), fallback),
+    remove: (debtId: string) => runWithUndo(deleteMutation.mutateAsync({ debtId }), fallback),
     addPayment: (input: ZodValidationAddDebtPayment) => runWithToast(addPaymentMutation.mutateAsync(input), fallback),
-    removePayment: (debtPaymentId: string) => runWithToast(deletePaymentMutation.mutateAsync({ debtPaymentId }), fallback),
+    removePayment: (debtPaymentId: string) => runWithUndo(deletePaymentMutation.mutateAsync({ debtPaymentId }), fallback),
   }
 }
 

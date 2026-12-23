@@ -33,7 +33,7 @@
     "add": "Add category",
     "empty": "No category budgets yet. Add one to track a spending limit.",
     "deleteTitle": "Remove the budget for \"{{name}}\"?",
-    "deleteDescription": "The category and its transactions are not changed."
+    "deleteDescription": "The category and its transactions are not changed. The budget line moves to the trash: you can restore it within 30 days from Settings → Trash."
   },
   "categoryForm": {
     "newTitle": "Add category budget",

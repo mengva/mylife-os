@@ -225,6 +225,7 @@ export const zodValidationSongVersionId = defaultUuidSchemas.zodValidationSongVe
 export const zodValidationToAccountId = defaultUuidSchemas.zodValidationToAccountId;
 export const zodValidationTransactionId = defaultUuidSchemas.zodValidationTransactionId;
 export const zodValidationTransferId = defaultUuidSchemas.zodValidationTransferId;
+export const zodValidationTrashItemId = defaultUuidSchemas.zodValidationTrashItemId;
 export const zodValidationUserId = defaultUuidSchemas.zodValidationUserId;
 export const zodValidationUserProfileId = defaultUuidSchemas.zodValidationUserProfileId;
 export const zodValidationUserSettingId = defaultUuidSchemas.zodValidationUserSettingId;

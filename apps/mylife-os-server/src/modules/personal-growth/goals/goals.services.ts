@@ -12,6 +12,7 @@ import {
     toOptionalDateOnly,
     type PersonalGrowthActor,
 } from "../personal-growth.utils";
+import { TrashServices } from "@/server/modules/settings/trash/trash.services";
 import { GoalsRepository as Repo, type GoalProgressLogRow, type GoalRow } from "./goals.repository";
 import type { GoalDetailDto, GoalDto, GoalProgressLogDto } from "./goals.type";
 
@@ -162,9 +163,10 @@ export class GoalsServices {
         });
     }
 
-    static async remove(actor: PersonalGrowthActor, id: string): Promise<{ id: string }> {
-        const { count } = await Repo.delete(actor.userId, id);
-        if (count === 0) return personalGrowthError(actor, "goalNotFound", "NOT_FOUND");
-        return { id };
+    /** Moves the goal and its progress history to the trash (restorable for TRASH_RETENTION_DAYS); `trashItemId` lets the client offer "Undo". */
+    static async remove(actor: PersonalGrowthActor, id: string): Promise<{ id: string; trashItemId: string }> {
+        const trashItemId = await TrashServices.trash(actor.userId, "goal", id);
+        if (!trashItemId) return personalGrowthError(actor, "goalNotFound", "NOT_FOUND");
+        return { id, trashItemId };
     }
 }

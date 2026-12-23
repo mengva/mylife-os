@@ -18,5 +18,5 @@
     "bucketHint": "Only expense categories have a bucket."
   },
   "deleteTitle": "Delete \"{{name}}\"?",
-  "deleteDescription": "Transactions in this category are kept but will have no category. Its budgets are removed."
+  "deleteDescription": "Transactions in this category are kept but will have no category. Its budgets are removed. It moves to the trash: you can restore it within 30 days from Settings → Trash. Restoring it gives the transactions their category back."
 }

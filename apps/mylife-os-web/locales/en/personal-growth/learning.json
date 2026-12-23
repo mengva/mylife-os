@@ -9,7 +9,7 @@
     "save": "Save",
     "cancel": "Cancel",
     "delete": "Delete",
-    "confirmDelete": "Delete this learning record?",
+    "confirmDelete": "Delete this learning record? It moves to the trash: you can restore it within 30 days from Settings → Trash.",
     "openResource": "Open resource",
     "retry": "Try again",
     "minutes_one": "{{count}} min",

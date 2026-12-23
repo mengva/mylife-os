@@ -22,6 +22,7 @@
         "del": "Delete",
         "saved": "Saved",
         "confirm": "Delete this entry?",
+        "confirmTrash": "It moves to the trash. You can restore it within 30 days from Settings → Trash.",
         "words": "words",
         "untitled": "Untitled",
         "errorLoad": "Could not load journal entries.",

@@ -51,10 +51,6 @@ export class FinanceDebtsRepository {
         });
     }
 
-    static findPaymentTransactionIds(debtId: string, db: DbClient = prisma) {
-        return db.debtPayment.findMany({ where: { debtId }, select: { transactionId: true } });
-    }
-
     /** Paid amount per debt of the user. */
     static sumPaidByDebt(userId: string) {
         return prisma.debtPayment.groupBy({
@@ -77,16 +73,8 @@ export class FinanceDebtsRepository {
         return db.debt.update({ where: { id }, data, select: DEBT_SELECT });
     }
 
-    static delete(id: string, db: DbClient = prisma) {
-        return db.debt.delete({ where: { id }, select: { id: true } });
-    }
-
     static createTransaction(data: Prisma.TransactionUncheckedCreateInput, db: DbClient) {
         return db.transaction.create({ data, select: { id: true } });
-    }
-
-    static deleteTransactions(ids: string[], db: DbClient) {
-        return db.transaction.deleteMany({ where: { id: { in: ids } } });
     }
 
     static createPayment(data: Prisma.DebtPaymentUncheckedCreateInput, db: DbClient) {
@@ -98,9 +86,5 @@ export class FinanceDebtsRepository {
             where: { id, debt: { userId } },
             select: { id: true, debtId: true, transactionId: true },
         });
-    }
-
-    static deletePayment(id: string, db: DbClient) {
-        return db.debtPayment.delete({ where: { id }, select: { id: true } });
     }
 }

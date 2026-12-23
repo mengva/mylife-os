@@ -44,7 +44,7 @@
         "save": "Save",
         "cancel": "Cancel",
         "delete": "Delete",
-        "confirmDelete": "Delete this activity?",
+        "confirmDelete": "Delete this activity? It moves to the trash: you can restore it within 30 days from Settings → Trash.",
         "titlePlaceholder": "e.g. Morning run",
         "locationPlaceholder": "e.g. Home"
     },

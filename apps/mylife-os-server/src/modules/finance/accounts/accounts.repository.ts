@@ -70,10 +70,6 @@ export class FinanceAccountsRepository {
         return db.financeAccount.update({ where: { id }, data, select: ACCOUNT_SELECT });
     }
 
-    static delete(id: string, db: DbClient = prisma) {
-        return db.financeAccount.delete({ where: { id }, select: { id: true } });
-    }
-
     /** Removes the default flag from every account of the user except `keepId`. */
     static clearDefault(userId: string, keepId: string | null, db: DbClient = prisma) {
         return db.financeAccount.updateMany({
@@ -136,9 +132,5 @@ export class FinanceAccountsRepository {
 
     static createTransfer(data: Prisma.TransferUncheckedCreateInput) {
         return prisma.transfer.create({ data, select: TRANSFER_SELECT });
-    }
-
-    static deleteTransfer(id: string) {
-        return prisma.transfer.delete({ where: { id }, select: { id: true } });
     }
 }

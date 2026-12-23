@@ -65,10 +65,6 @@ export class FinanceSavingsRepository {
         return db.savingsGoal.update({ where: { id }, data, select: GOAL_SELECT });
     }
 
-    static deleteGoal(id: string) {
-        return prisma.savingsGoal.delete({ where: { id }, select: { id: true } });
-    }
-
     static createContribution(data: Prisma.SavingsContributionUncheckedCreateInput, db: DbClient = prisma) {
         return db.savingsContribution.create({ data, select: CONTRIBUTION_SELECT });
     }
@@ -78,9 +74,5 @@ export class FinanceSavingsRepository {
             where: { id, savingsGoal: { userId } },
             select: { id: true, savingsGoalId: true },
         });
-    }
-
-    static deleteContribution(id: string, db: DbClient = prisma) {
-        return db.savingsContribution.delete({ where: { id }, select: { id: true } });
     }
 }

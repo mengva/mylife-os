@@ -17,6 +17,7 @@ import {
   Settings,
   Database,
   History,
+  Trash2,
   Music,
   Music2,
   AudioLines,
@@ -262,6 +263,12 @@ export const resources: IResources[] = [
         subject: "activity-history",
         href: "/settings/activity-history",
         icon: <History size={18} />,
+      },
+      {
+        title: "nav.trash",
+        subject: "trash",
+        href: "/settings/trash",
+        icon: <Trash2 size={18} />,
       },
       {
         title: "nav.dataBackup",

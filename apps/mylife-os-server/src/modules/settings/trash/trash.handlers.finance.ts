@@ -1,0 +1,462 @@
+import { statusAfterPayments } from "@/server/modules/finance/finance.utils";
+import { settingsError } from "../settings.utils";
+import {
+    accountsExist,
+    inChunks,
+    insertTransactions,
+    toDateOnly,
+    toTransactionSnapshot,
+    TRANSACTION_INCLUDE,
+} from "./trash.handlers.shared";
+import type {
+    AccountSnapshot,
+    CategoryBudgetSnapshot,
+    CategorySnapshot,
+    DbClient,
+    DebtPaymentSnapshot,
+    DebtSnapshot,
+    SavingsContributionSnapshot,
+    SavingsGoalSnapshot,
+    TrashHandler,
+} from "./trash.type";
+
+// Finance setup data: accounts, categories, debts, savings goals.
+// Queries run one after another: they share one database transaction.
+
+const ids = (rows: { id: string }[]) => rows.map((row) => row.id);
+const sum = (rows: { amount: bigint }[]) => rows.reduce((total, row) => total + row.amount, BigInt(0));
+
+/** Links back the rows that lost their link: `update` gets the ids in chunks. */
+const relink = async (rowIds: string[], update: (chunk: string[]) => Promise<unknown>) => {
+    for (const chunk of inChunks(rowIds)) await update(chunk);
+};
+
+/**
+ * A finance account (`ref` = its id). Only an account without transactions, transfers or
+ * debt payments can be deleted (checked before). Moving the default flag stays in the accounts module.
+ */
+export const accountHandler: TrashHandler<AccountSnapshot> = {
+    entity: "account",
+
+    async capture(db, userId, ref) {
+        const account = await db.financeAccount.findFirst({ where: { id: ref, userId } });
+        if (!account) return null;
+        const where = { accountId: account.id };
+        const recurringExpenses = await db.recurringExpense.findMany({ where, select: { id: true } });
+        const savingsGoals = await db.savingsGoal.findMany({ where, select: { id: true } });
+        const savingsContributions = await db.savingsContribution.findMany({ where, select: { id: true } });
+
+        // Same as before: those links are cleared by SetNull.
+        await db.financeAccount.delete({ where: { id: account.id } });
+
+        return {
+            entityId: account.id,
+            summary: {
+                name: account.name,
+                type: account.type,
+                currencyCode: account.currencyCode,
+                openingBalance: Number(account.openingBalance),
+            },
+            snapshot: {
+                account,
+                recurringExpenseIds: ids(recurringExpenses),
+                savingsGoalIds: ids(savingsGoals),
+                savingsContributionIds: ids(savingsContributions),
+            },
+        };
+    },
+
+    async restore(db, actor, { account, recurringExpenseIds, savingsGoalIds, savingsContributionIds }) {
+        const userId = actor.userId;
+        // Another account became the default when this one was deleted: that one stays the default.
+        const otherDefault = account.isDefault
+            ? await db.financeAccount.findFirst({ where: { userId, isDefault: true }, select: { id: true } })
+            : null;
+        await db.financeAccount.create({ data: { ...account, userId, isDefault: account.isDefault && !otherDefault } });
+
+        const data = { accountId: account.id };
+        await relink(recurringExpenseIds, (chunk) =>
+            db.recurringExpense.updateMany({ where: { id: { in: chunk }, userId, accountId: null }, data })
+        );
+        await relink(savingsGoalIds, (chunk) =>
+            db.savingsGoal.updateMany({ where: { id: { in: chunk }, userId, accountId: null }, data })
+        );
+        await relink(savingsContributionIds, (chunk) =>
+            db.savingsContribution.updateMany({
+                where: { id: { in: chunk }, accountId: null, savingsGoal: { userId } },
+                data,
+            })
+        );
+    },
+};
+
+/** A finance category (`ref` = its id): transactions keep their data, budget lines go with it. */
+export const categoryHandler: TrashHandler<CategorySnapshot> = {
+    entity: "category",
+
+    async capture(db, userId, ref) {
+        const category = await db.category.findFirst({ where: { id: ref, userId } });
+        if (!category) return null;
+        const where = { categoryId: category.id, userId };
+        const transactions = await db.transaction.findMany({ where, select: { id: true } });
+        const recurringExpenses = await db.recurringExpense.findMany({ where, select: { id: true } });
+        const budgets = await db.categoryBudget.findMany({ where: { categoryId: category.id } });
+
+        // Same as before: transactions and recurring expenses lose the category (SetNull),
+        // its budget lines are removed (cascade).
+        await db.category.delete({ where: { id: category.id } });
+
+        return {
+            entityId: category.id,
+            summary: {
+                name: category.name,
+                type: category.type,
+                icon: category.icon,
+                color: category.color,
+                transactionCount: transactions.length,
+            },
+            snapshot: {
+                category,
+                transactionIds: ids(transactions),
+                recurringExpenseIds: ids(recurringExpenses),
+                budgets,
+            },
+        };
+    },
+
+    async restore(db, actor, { category, transactionIds, recurringExpenseIds, budgets }) {
+        const userId = actor.userId;
+        // Same rule as creating a category: one name per type, whatever the letter case.
+        const taken = await db.category.findFirst({
+            where: { userId, type: category.type, name: { equals: category.name, mode: "insensitive" } },
+            select: { id: true },
+        });
+        if (taken) settingsError(actor, "trashRestoreCategoryExists", "CONFLICT");
+
+        await db.category.create({ data: { ...category, userId } });
+
+        const data = { categoryId: category.id };
+        await relink(transactionIds, (chunk) =>
+            db.transaction.updateMany({ where: { id: { in: chunk }, userId, categoryId: null }, data })
+        );
+        await relink(recurringExpenseIds, (chunk) =>
+            db.recurringExpense.updateMany({ where: { id: { in: chunk }, userId, categoryId: null }, data })
+        );
+
+        // Budget lines come back only into monthly budgets that still exist.
+        if (budgets.length > 0) {
+            const months = await db.monthlyBudget.findMany({
+                where: { id: { in: [...new Set(budgets.map((budget) => budget.monthlyBudgetId))] }, userId },
+                select: { id: true },
+            });
+            const kept = new Set(ids(months));
+            const rows = budgets.filter((budget) => kept.has(budget.monthlyBudgetId));
+            if (rows.length > 0) await db.categoryBudget.createMany({ data: rows, skipDuplicates: true });
+        }
+    },
+};
+
+/** A debt (`ref` = its id), with its payments and the transaction of each payment. */
+export const debtHandler: TrashHandler<DebtSnapshot> = {
+    entity: "debt",
+
+    async capture(db, userId, ref) {
+        const found = await db.debt.findFirst({ where: { id: ref, userId }, include: { payments: true } });
+        if (!found) return null;
+        const { payments, ...debt } = found;
+        const transactionIds = payments.map((payment) => payment.transactionId);
+        const transactions =
+            transactionIds.length > 0
+                ? await db.transaction.findMany({ where: { id: { in: transactionIds }, userId }, include: TRANSACTION_INCLUDE })
+                : [];
+
+        // Same as before: the payments go by cascade, then their transactions.
+        await db.debt.delete({ where: { id: debt.id } });
+        if (transactionIds.length > 0) await db.transaction.deleteMany({ where: { id: { in: transactionIds } } });
+
+        return {
+            entityId: debt.id,
+            summary: {
+                direction: debt.direction,
+                personName: debt.personName,
+                title: debt.title,
+                principalAmount: Number(debt.principalAmount),
+                paidAmount: Number(sum(payments)),
+                paymentCount: payments.length,
+            },
+            snapshot: { debt, payments, transactions: transactions.map(toTransactionSnapshot) },
+        };
+    },
+
+    async restore(db, actor, { debt, payments, transactions }) {
+        const userId = actor.userId;
+        const accountIds = [
+            ...payments.map((payment) => payment.accountId),
+            ...transactions.map((item) => item.transaction.accountId),
+        ];
+        if (!(await accountsExist(db, userId, accountIds))) {
+            settingsError(actor, "trashRestoreDebtAccountMissing", "CONFLICT");
+        }
+        // A contact deleted since: the debt keeps the person's name, without the link.
+        const contact = debt.contactId
+            ? await db.contact.findFirst({ where: { id: debt.contactId, userId }, select: { id: true } })
+            : null;
+
+        await db.debt.create({ data: { ...debt, userId, contactId: contact?.id ?? null } });
+        await insertTransactions(db, userId, transactions);
+        if (payments.length > 0) await db.debtPayment.createMany({ data: payments });
+    },
+};
+
+/** A savings goal (`ref` = its id), with its contributions. Linked transactions are not touched. */
+export const savingsGoalHandler: TrashHandler<SavingsGoalSnapshot> = {
+    entity: "savingsGoal",
+
+    async capture(db, userId, ref) {
+        const found = await db.savingsGoal.findFirst({ where: { id: ref, userId }, include: { contributions: true } });
+        if (!found) return null;
+        const { contributions, ...goal } = found;
+
+        // Same as before: the contributions go by cascade.
+        await db.savingsGoal.delete({ where: { id: goal.id } });
+
+        return {
+            entityId: goal.id,
+            summary: {
+                title: goal.title,
+                targetAmount: Number(goal.targetAmount),
+                savedAmount: Number(sum(contributions)),
+                targetDate: goal.targetDate ? toDateOnly(goal.targetDate) : null,
+            },
+            snapshot: { goal, contributions },
+        };
+    },
+
+    async restore(db, actor, { goal, contributions }) {
+        const userId = actor.userId;
+        const accounts = await existingAccountIds(db, userId, [
+            goal.accountId,
+            ...contributions.map((contribution) => contribution.accountId),
+        ]);
+        // A transaction keeps its link only if it still exists and no other contribution took it.
+        const transactionIds = contributions.flatMap((contribution) => contribution.transactionId ?? []);
+        const freeTransactions = new Set(
+            transactionIds.length > 0
+                ? ids(
+                      await db.transaction.findMany({
+                          where: { id: { in: transactionIds }, userId, savingsContribution: { is: null } },
+                          select: { id: true },
+                      })
+                  )
+                : []
+        );
+        const keepAccount = (id: string | null) => (id && accounts.has(id) ? id : null);
+
+        await db.savingsGoal.create({ data: { ...goal, userId, accountId: keepAccount(goal.accountId) } });
+        if (contributions.length > 0) {
+            await db.savingsContribution.createMany({
+                data: contributions.map((contribution) => ({
+                    ...contribution,
+                    accountId: keepAccount(contribution.accountId),
+                    transactionId:
+                        contribution.transactionId && freeTransactions.has(contribution.transactionId)
+                            ? contribution.transactionId
+                            : null,
+                })),
+            });
+        }
+    },
+};
+
+/** The ids, among these, that are still accounts of the user. */
+const existingAccountIds = async (db: DbClient, userId: string, accountIds: (string | null)[]) => {
+    const wanted = [...new Set(accountIds.filter((id): id is string => id !== null))];
+    if (wanted.length === 0) return new Set<string>();
+    return new Set(ids(await db.financeAccount.findMany({ where: { id: { in: wanted }, userId }, select: { id: true } })));
+};
+
+// ----- single rows inside a month budget, a debt or a savings goal -----
+// Each comes back only into its parent, and only if that is still allowed by the same rule
+// as adding the row by hand.
+
+/** One budget line of a month (`ref` = its id). */
+export const categoryBudgetHandler: TrashHandler<CategoryBudgetSnapshot> = {
+    entity: "categoryBudget",
+
+    async capture(db, userId, ref) {
+        const found = await db.categoryBudget.findFirst({
+            where: { id: ref, monthlyBudget: { userId } },
+            include: { monthlyBudget: { select: { month: true, year: true } }, category: { select: { name: true } } },
+        });
+        if (!found) return null;
+        const { monthlyBudget, category, ...budget } = found;
+
+        await db.categoryBudget.delete({ where: { id: budget.id } });
+
+        return {
+            entityId: budget.id,
+            summary: {
+                categoryName: category.name,
+                month: monthlyBudget.month,
+                year: monthlyBudget.year,
+                plannedAmount: Number(budget.plannedAmount),
+            },
+            snapshot: { budget },
+        };
+    },
+
+    async restore(db, actor, { budget }) {
+        const userId = actor.userId;
+        const month = await db.monthlyBudget.findFirst({ where: { id: budget.monthlyBudgetId, userId }, select: { id: true } });
+        if (!month) settingsError(actor, "trashRestoreBudgetMonthMissing", "CONFLICT");
+        const category = await db.category.findFirst({ where: { id: budget.categoryId, userId }, select: { id: true } });
+        if (!category) settingsError(actor, "trashRestoreBudgetCategoryMissing", "CONFLICT");
+        // One line per category and month: never overwrite the amount the user set since.
+        const taken = await db.categoryBudget.findFirst({
+            where: { monthlyBudgetId: budget.monthlyBudgetId, categoryId: budget.categoryId },
+            select: { id: true },
+        });
+        if (taken) settingsError(actor, "trashRestoreBudgetLineExists", "CONFLICT");
+
+        await db.categoryBudget.create({ data: budget });
+    },
+};
+
+/**
+ * One payment of a debt (`ref` = its id), with the transaction it created.
+ * The debt status is updated by the debts module on delete, and here on restore.
+ */
+export const debtPaymentHandler: TrashHandler<DebtPaymentSnapshot> = {
+    entity: "debtPayment",
+
+    async capture(db, userId, ref) {
+        const found = await db.debtPayment.findFirst({
+            where: { id: ref, debt: { userId } },
+            include: {
+                debt: { select: { personName: true, direction: true } },
+                account: { select: { name: true, currencyCode: true } },
+            },
+        });
+        if (!found) return null;
+        const { debt, account, ...payment } = found;
+        const transaction = await db.transaction.findFirst({
+            where: { id: payment.transactionId, userId },
+            include: TRANSACTION_INCLUDE,
+        });
+        if (!transaction) return null;
+
+        // Same as before: the payment first (it holds the link), then its transaction.
+        await db.debtPayment.delete({ where: { id: payment.id } });
+        await db.transaction.delete({ where: { id: transaction.id } });
+
+        return {
+            entityId: payment.id,
+            summary: {
+                direction: debt.direction,
+                personName: debt.personName,
+                amount: Number(payment.amount),
+                paidAt: toDateOnly(payment.paidAt),
+                accountName: account.name,
+                currencyCode: account.currencyCode,
+            },
+            snapshot: { payment, transaction: toTransactionSnapshot(transaction) },
+        };
+    },
+
+    async restore(db, actor, { payment, transaction }) {
+        const userId = actor.userId;
+        const debt = await db.debt.findFirst({
+            where: { id: payment.debtId, userId },
+            select: { id: true, status: true, principalAmount: true },
+        });
+        if (!debt) return settingsError(actor, "trashRestorePaymentDebtMissing", "CONFLICT");
+        // Same rules as adding a payment: an active debt, never paid beyond its amount.
+        if (debt.status !== "ACTIVE") settingsError(actor, "trashRestorePaymentDebtNotActive", "CONFLICT");
+        const paid = await paidOn(db, debt.id);
+        if (paid + payment.amount > debt.principalAmount) {
+            settingsError(actor, "trashRestorePaymentExceedsDebt", "CONFLICT");
+        }
+        if (!(await accountsExist(db, userId, [payment.accountId, transaction.transaction.accountId]))) {
+            settingsError(actor, "trashRestoreAccountMissing", "CONFLICT");
+        }
+
+        await insertTransactions(db, userId, [transaction]);
+        await db.debtPayment.create({ data: payment });
+
+        const status = statusAfterPayments(debt.status, debt.principalAmount, paid + payment.amount);
+        if (status !== debt.status) await db.debt.update({ where: { id: debt.id }, data: { status } });
+    },
+};
+
+/**
+ * One contribution to a savings goal (`ref` = its id); a negative amount is a withdrawal.
+ * The goal's "completed" flag is updated by the savings module on delete, and here on restore.
+ */
+export const savingsContributionHandler: TrashHandler<SavingsContributionSnapshot> = {
+    entity: "savingsContribution",
+
+    async capture(db, userId, ref) {
+        const found = await db.savingsContribution.findFirst({
+            where: { id: ref, savingsGoal: { userId } },
+            include: { savingsGoal: { select: { title: true } } },
+        });
+        if (!found) return null;
+        const { savingsGoal, ...contribution } = found;
+
+        // Same as before: a linked transaction is not touched.
+        await db.savingsContribution.delete({ where: { id: contribution.id } });
+
+        return {
+            entityId: contribution.id,
+            summary: {
+                goalTitle: savingsGoal.title,
+                amount: Number(contribution.amount),
+                contributedAt: toDateOnly(contribution.contributedAt),
+                note: contribution.note,
+            },
+            snapshot: { contribution },
+        };
+    },
+
+    async restore(db, actor, { contribution }) {
+        const userId = actor.userId;
+        const goal = await db.savingsGoal.findFirst({
+            where: { id: contribution.savingsGoalId, userId },
+            select: { id: true, targetAmount: true },
+        });
+        if (!goal) return settingsError(actor, "trashRestoreContributionGoalMissing", "CONFLICT");
+        // Same rule as adding a withdrawal: never take out more than the goal holds.
+        const saved = await savedIn(db, goal.id);
+        if (saved + contribution.amount < BigInt(0)) {
+            settingsError(actor, "trashRestoreContributionExceedsSaved", "CONFLICT");
+        }
+
+        const accounts = await existingAccountIds(db, userId, [contribution.accountId]);
+        const transactionFree = contribution.transactionId
+            ? (await db.transaction.findFirst({
+                  where: { id: contribution.transactionId, userId, savingsContribution: { is: null } },
+                  select: { id: true },
+              })) !== null
+            : false;
+
+        await db.savingsContribution.create({
+            data: {
+                ...contribution,
+                accountId: contribution.accountId && accounts.has(contribution.accountId) ? contribution.accountId : null,
+                transactionId: transactionFree ? contribution.transactionId : null,
+            },
+        });
+        // Same rule as the savings module: completed once the target is reached.
+        await db.savingsGoal.update({
+            where: { id: goal.id },
+            data: { isCompleted: saved + contribution.amount >= goal.targetAmount },
+        });
+    },
+};
+
+const paidOn = async (db: DbClient, debtId: string) =>
+    (await db.debtPayment.aggregate({ where: { debtId }, _sum: { amount: true } }))._sum.amount ?? BigInt(0);
+
+const savedIn = async (db: DbClient, savingsGoalId: string) =>
+    (await db.savingsContribution.aggregate({ where: { savingsGoalId }, _sum: { amount: true } }))._sum.amount ??
+    BigInt(0);

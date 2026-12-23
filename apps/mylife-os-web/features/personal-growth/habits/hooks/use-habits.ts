@@ -5,12 +5,14 @@ import toast from "react-hot-toast"
 import trpc from "@/lib/trpc/client"
 import { getApiErrorMessage, todayDateOnly } from "@/lib/finance/finance-format"
 import { runWithToast } from "@/lib/finance/finance-toast"
+import { useTrashUndo } from "@/features/settings/trash"
 import type { ZodValidationCreateHabitInput } from "@/server/packages/schema/personal-growth"
 import { NS } from "../habits.constants"
 
 export function useHabits() {
   const { t } = useT(NS)
   const utils = trpc.useUtils()
+  const runWithUndo = useTrashUndo()
   // "Today" comes from the browser so days and streaks follow the user's own calendar.
   const today = todayDateOnly()
   const query = trpc.app.personalGrowth.habits.overview.useQuery({ today }, { placeholderData: (previous) => previous })
@@ -37,7 +39,7 @@ export function useHabits() {
       await runWithToast(activeMutation.mutateAsync({ id, isActive }), fallback)
     },
     remove: async (id: string) => {
-      await runWithToast(removeMutation.mutateAsync({ id }), fallback)
+      await runWithUndo(removeMutation.mutateAsync({ id }), fallback)
     },
     /** Ticking is frequent, so only errors get a toast. */
     toggle: (habitId: string, date: string, done: boolean) => {

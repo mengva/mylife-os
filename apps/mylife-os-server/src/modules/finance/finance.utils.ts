@@ -5,7 +5,7 @@ import { tRPCErrorHelper } from "@/server/utils/util.handleTRPCError";
 import type { ErrorCode } from "@/server/utils/util.variable";
 import { getFinanceMessage, type FinanceMessageKey } from "@/server/locales/finance/locale.finance";
 import type { Locale } from "@/server/packages/locale/common";
-import { CATEGORY_COLOR_TOKENS, type CategoryColorToken } from "@/server/packages/schema/finance";
+import { CATEGORY_COLOR_TOKENS, type CategoryColorToken, type DebtStatus } from "@/server/packages/schema/finance";
 
 // Helpers shared by every finance feature (services and controllers).
 
@@ -107,3 +107,9 @@ export const monthRange = (year: number, month: number) => ({
 
 export const toCategoryColorToken = (value: string | null | undefined): CategoryColorToken | null =>
     value && (CATEGORY_COLOR_TOKENS as readonly string[]).includes(value) ? (value as CategoryColorToken) : null;
+
+/** Debt status after its payments change. ACTIVE <-> PAID follows the remaining amount; CANCELLED is only set by the user. */
+export const statusAfterPayments = (current: DebtStatus, principal: bigint, paid: bigint): DebtStatus => {
+    if (current === "CANCELLED") return current;
+    return paid >= principal ? "PAID" : "ACTIVE";
+};
