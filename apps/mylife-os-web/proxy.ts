@@ -94,7 +94,7 @@ export async function proxy(request: NextRequest) {
     return response;
   }
 
-  // 2. ຍັງບໍ່ໄດ້ login ແຕ່ເຂົ້າໜ້າ protected -> redirect ໄປ /login
+  // 2. Protected route without a session token: not signed in, so redirect to /login.
   if (!token && isProtectedRoute) {
     const response = NextResponse.redirect(new URL("/login", request.url));
     response.cookies.set(LOCALE_COOKIE, activeLocale, { path: "/" });
