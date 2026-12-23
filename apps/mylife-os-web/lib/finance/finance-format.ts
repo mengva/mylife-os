@@ -1,4 +1,3 @@
-import { TRPCClientError } from "@trpc/client"
 import type { Locale } from "@/server/packages/locale/common"
 
 // Formatting helpers shared by the finance features.
@@ -58,8 +57,5 @@ export function todayDateOnly(): string {
   return new Date(now.getTime() - offset).toISOString().slice(0, 10)
 }
 
-/** Server error text (already localized by the API), or the fallback. */
-export function getApiErrorMessage(error: unknown, fallback: string): string {
-  if (error instanceof TRPCClientError || error instanceof Error) return error.message || fallback
-  return fallback
-}
+// Moved to lib/toast; kept so existing imports keep working.
+export { getApiErrorMessage } from "@/lib/toast/run-with-toast"
