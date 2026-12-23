@@ -16,8 +16,15 @@ import {
   type PaletteId,
 } from "@/theme/palettes"
 import type { Locale } from "@/server/packages/locale/common"
+import { APPEARANCE_LABEL_CLASSES, type AppearanceLabelsFrom } from "@/components/theme/appearance-labels"
 
 type PaletteLanguage = Locale
+
+/** Compact trigger padding: tighter until the name shows. */
+const COMPACT_TRIGGER: Record<AppearanceLabelsFrom, string> = {
+  sm: "px-2.5 sm:px-3",
+  "2xl": "px-2.5 2xl:px-3",
+}
 
 type PalettePickerProps = {
   palette: PaletteId
@@ -26,8 +33,10 @@ type PalettePickerProps = {
   groupLabel: string
   onChange: (palette: PaletteId) => void
   onCookieSet?: (value: string) => void
-  /** Icon and colour dots only below the `sm` breakpoint (phones); the name shows from `sm` up. */
+  /** Icon and colour dots only below the `labelsFrom` breakpoint; the name shows from there up. */
   compact?: boolean
+  /** Breakpoint where the compact name appears. Default `sm`. */
+  labelsFrom?: AppearanceLabelsFrom
   /** Extra classes for the trigger button. */
   className?: string
 }
@@ -58,8 +67,10 @@ export function PalettePicker({
   onChange,
   onCookieSet,
   compact = false,
+  labelsFrom = "sm",
   className,
 }: PalettePickerProps) {
+  const labelClasses = APPEARANCE_LABEL_CLASSES[labelsFrom]
   const currentPalette: PaletteId = isPaletteId(palette)
     ? palette
     : DEFAULT_PALETTE
@@ -81,7 +92,7 @@ export function PalettePicker({
             aria-label={`${groupLabel}: ${PALETTES[currentPalette].names[language]}`}
             className={cn(
               "w-fit h-9 justify-between gap-2 whitespace-nowrap border-border bg-card text-sm font-medium text-foreground shadow-none transition-colors hover:border-primary focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
-              compact && "px-2.5 sm:px-3",
+              compact && COMPACT_TRIGGER[labelsFrom],
               className
             )}
           />
@@ -93,10 +104,10 @@ export function PalettePicker({
             aria-hidden="true"
           />
           <PaletteDots id={currentPalette} />
-          <span className={cn(compact && "hidden sm:inline")}>{PALETTES[currentPalette].names[language]}</span>
+          <span className={cn(compact && labelClasses.inline)}>{PALETTES[currentPalette].names[language]}</span>
         </span>
         <ChevronDown
-          className={cn("size-4 shrink-0 opacity-60", compact && "hidden sm:block")}
+          className={cn("size-4 shrink-0 opacity-60", compact && labelClasses.block)}
           aria-hidden="true"
         />
       </DropdownMenuTrigger>
