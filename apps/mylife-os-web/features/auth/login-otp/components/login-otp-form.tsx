@@ -29,6 +29,7 @@ import {
 } from "@/lib/device/device-crypto"
 import { zodValidationVerifyOtp } from "@/server/packages/schema/auth"
 import { LOGIN_OTP_NS } from "../login-otp.constants"
+import { clearPendingRememberMe, readPendingRememberMe } from "@/lib/auth/remember-me"
 
 const errorMessage = (error: unknown, fallback: string) => {
   if (error instanceof TRPCClientError || error instanceof Error) {
@@ -88,6 +89,8 @@ export function LoginOtpForm() {
         publicKey: deviceRecord.publicKeySpki,
         publicKeyAlgorithm: PUBLIC_KEY_ALGORITHM,
         deviceName: getBrowserDeviceName(),
+        // "Remember me" chosen on /login
+        rememberMe: readPendingRememberMe(),
       })
       if (!result.success) {
         form.setError("root", {
@@ -97,6 +100,7 @@ export function LoginOtpForm() {
         return
       }
 
+      clearPendingRememberMe()
       const responseData = result.data as { deviceId?: string } | undefined
       if (responseData?.deviceId) {
         await setStoredDeviceId(responseData.deviceId)

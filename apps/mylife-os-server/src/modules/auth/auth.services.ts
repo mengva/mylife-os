@@ -83,11 +83,12 @@ export class tRPCAuthServices {
     }
 
     /** Records a set-cookie operation for the transport adapter to execute. */
+    /** maxAge in seconds; undefined = a browser-session cookie. */
     private static recordSetCookie(
         cookies: CookieOperation[],
         name: string,
         value: string,
-        maxAge: number
+        maxAge: number | undefined
     ): void {
         cookies.push({ action: "set", name, value, maxAge });
     }
@@ -195,21 +196,26 @@ export class tRPCAuthServices {
      * Creates a new session for this user on THIS device and sets the cookie.
      * Only older sessions of the same device are revoked, so signing in on a phone
      * does not log the laptop out.
+     *
+     * rememberMe (default true): a remembered session lasts 30 days idle / 90 days max
+     * and its cookie survives a browser restart. Otherwise it lasts 12 hours idle and
+     * the cookie has no max-age, so the browser deletes it when it closes.
      */
     private static async issueAuthSession(
         cookies: CookieOperation[],
         userId: string,
-        deviceId: string
+        deviceId: string,
+        rememberMe: boolean = true
     ): Promise<void> {
         await repo.revokeActiveSessionsOfDevice(userId, deviceId);
 
         const { rawToken } = await SessionHelper.createSession({
             userId,
             deviceId,
-            ttlSeconds: SESSION_TTL_SECONDS,
+            isPersistent: rememberMe,
         });
 
-        this.recordSetCookie(cookies, AUTH_TOKEN_NAME, rawToken, SESSION_TTL_SECONDS);
+        this.recordSetCookie(cookies, AUTH_TOKEN_NAME, rawToken, rememberMe ? SESSION_TTL_SECONDS : undefined);
     }
 
     private static async getOtpChallengeSession(authContext: AuthContext) {
@@ -360,7 +366,7 @@ export class tRPCAuthServices {
                             deviceName: info.deviceName,
                         });
 
-                        await this.issueAuthSession(cookies, userInfo.id, device.id);
+                        await this.issueAuthSession(cookies, userInfo.id, device.id, info.rememberMe);
 
                         return {
                             response: HandlerSuccess.success(
@@ -572,7 +578,7 @@ export class tRPCAuthServices {
             this.recordClearCookie(cookies, OTP_CHALLENGE_TOKEN_NAME);
             await repo.deleteOtpChallenge(token);
 
-            await this.issueAuthSession(cookies, result.user.id, result.device.id);
+            await this.issueAuthSession(cookies, result.user.id, result.device.id, input.rememberMe);
 
             return {
                 response: HandlerSuccess.success(getAuthSuccessMessage(authContext.locale, "deviceVerifiedSignIn"), {
@@ -1078,7 +1084,7 @@ export class tRPCAuthServices {
             this.recordClearCookie(cookies, SIGNIN_OTP_TOKEN_NAME);
 
             // 7. Create the UserSession and set the opaque HttpOnly auth cookie
-            await this.issueAuthSession(cookies, userInfo.id, device.id);
+            await this.issueAuthSession(cookies, userInfo.id, device.id, info.rememberMe);
 
             return {
                 response: HandlerSuccess.success(getAuthSuccessMessage(authContext.locale, "signIn"), {

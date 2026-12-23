@@ -1,7 +1,7 @@
 import type { Locale } from "../server/trpc/trpc.context.js";
 import { UserRoleDto } from "../interfaces/interface.constants.js";
 import { getAuthMiddlewareMessage } from "../locales/auth/locale.auth.middleware.js";
-import { SessionHelper } from "./util.session.js";
+import { SessionHelper, getSlidingExpiry } from "./util.session.js";
 import { DeviceCryptoHelper } from "./util.deviceCrypto.js";
 import { AuthError } from "../modules/auth/core/error/auth.error.js";
 
@@ -26,6 +26,14 @@ export interface AuthResult {
     deviceId: string;
     sessionId: string;
     deviceFingerprint: string;
+    /**
+     * Set when this request extended a remembered session (sliding session): the new
+     * max-age, in seconds, of the auth cookie. The transport (tRPC / REST) must send the
+     * auth cookie again with this max-age, otherwise the browser drops it at the old
+     * expiry. Never set for a session without "Remember me": its cookie has no expiry
+     * (it ends with the browser), so only the server-side expiry moves.
+     */
+    renewedCookieMaxAge?: number;
 }
 
 export class UserAuthMiddlewareHelper {
@@ -164,10 +172,15 @@ export class UserAuthMiddlewareHelper {
             this.unauthorized(locale, "deviceMismatchSession");
         }
 
-        // 9. Update lastUsedAt (non-blocking)
-        void SessionHelper.touchSessionAndDevice(session.id, device.id, userAgent).catch(() => {
-            // Non-critical telemetry update
-        });
+        // 9. Update lastUsedAt and, about once a day, slide the expiry forward (non-blocking).
+        //    If the write fails the expiry is unchanged, so the next request renews again.
+        const now = new Date();
+        const renewedExpiresAt = getSlidingExpiry(session, now);
+        void SessionHelper.touchSessionAndDevice(session.id, device.id, userAgent, renewedExpiresAt ?? undefined).catch(
+            (error) => {
+                if (renewedExpiresAt) console.warn("[session] could not extend session", session.id, error);
+            }
+        );
 
         return {
             userId: session.user.id,
@@ -175,6 +188,9 @@ export class UserAuthMiddlewareHelper {
             deviceId: device.id,
             sessionId: session.id,
             deviceFingerprint: device.deviceFingerprint,
+            ...(renewedExpiresAt && session.isPersistent && {
+                renewedCookieMaxAge: Math.floor((renewedExpiresAt.getTime() - now.getTime()) / 1000),
+            }),
         };
     }
 }

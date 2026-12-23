@@ -204,12 +204,22 @@ export type CookieOperation =
         action: 'set';
         name: string;
         value: string;
-        maxAge: number;
+        /** Seconds. Left out = a browser-session cookie, deleted when the browser closes. */
+        maxAge?: number;
     }
     | {
         action: 'clear';
         name: string;
     };
+
+/**
+ * The auth cookie to send again after requireAuth extended the session (sliding
+ * session): same token, new max-age. Empty when nothing was extended.
+ */
+export function getSessionRenewalCookies(token: string, renewedCookieMaxAge: number | undefined): CookieOperation[] {
+    if (!token || !renewedCookieMaxAge || renewedCookieMaxAge <= 0) return [];
+    return [{ action: 'set', name: AUTH_TOKEN_NAME, value: token, maxAge: renewedCookieMaxAge }];
+}
 
 /**
  * Explicit typed result returned by shared auth services so adapters can

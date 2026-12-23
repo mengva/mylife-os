@@ -132,6 +132,8 @@ export const buildCommonValidation = (locale: Locale) => {
     const zodValidationClientTimestamp = z.number().int().positive().optional();
     const zodValidationClientNonce = z.string().min(8).max(128).optional();
     const zodValidationDeviceSignature = z.string().min(16).max(512).optional();
+    // "Remember me" on the sign-in forms. Left out = remembered (the long session).
+    const zodValidationRememberMe = z.boolean().optional();
     const zodValidationPublicKey = z.string().min(32).max(2048);
     const zodValidationOptionalPublicKey = zodValidationPublicKey.optional();
     const zodValidationPublicKeyAlgorithm = z.literal("ECDSA_P256_SHA256");
@@ -163,6 +165,7 @@ export const buildCommonValidation = (locale: Locale) => {
         zodValidationClientTimestamp,
         zodValidationClientNonce,
         zodValidationDeviceSignature,
+        zodValidationRememberMe,
         zodValidationPublicKey,
         zodValidationOptionalPublicKey,
         zodValidationDefaultPublicKeyAlgorithm,
@@ -211,6 +214,7 @@ export const zodValidationDeviceName = defaultSchemas.zodValidationDeviceName;
 export const zodValidationClientTimestamp = defaultSchemas.zodValidationClientTimestamp;
 export const zodValidationClientNonce = defaultSchemas.zodValidationClientNonce;
 export const zodValidationDeviceSignature = defaultSchemas.zodValidationDeviceSignature;
+export const zodValidationRememberMe = defaultSchemas.zodValidationRememberMe;
 export const zodValidationPublicKey = defaultSchemas.zodValidationPublicKey;
 export const zodValidationOptionalPublicKey = defaultSchemas.zodValidationOptionalPublicKey;
 export const zodValidationDefaultPublicKeyAlgorithm = defaultSchemas.zodValidationDefaultPublicKeyAlgorithm;

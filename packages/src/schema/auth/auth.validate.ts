@@ -19,6 +19,7 @@ import {
     zodValidationOptionalPublicKey,
     zodValidationOptionalPublicKeyAlgorithm,
     zodValidationPublicKey,
+    zodValidationRememberMe,
     zodValidationWhatsAppPhoneNumber,
 } from "./auth.variables";
 
@@ -39,6 +40,7 @@ export const zodValidationSignIn = z.object({
     clientTimestamp: zodValidationClientTimestamp,
     clientNonce: zodValidationClientNonce,
     deviceSignature: zodValidationDeviceSignature,
+    rememberMe: zodValidationRememberMe,
 });
 
 export const zodValidationVerifyOtp = z.object({
@@ -46,6 +48,7 @@ export const zodValidationVerifyOtp = z.object({
     publicKey: zodValidationPublicKey,
     publicKeyAlgorithm: zodValidationDefaultPublicKeyAlgorithm,
     deviceName: zodValidationDeviceName,
+    rememberMe: zodValidationRememberMe,
 }).strict();
 
 export const ZodValidationResendOtp = z.object({}).strict();
@@ -59,6 +62,7 @@ export const zodValidationSignInOTP = z.object({
     publicKey: zodValidationOptionalPublicKey,
     publicKeyAlgorithm: zodValidationOptionalPublicKeyAlgorithm,
     deviceName: zodValidationDeviceName,
+    rememberMe: zodValidationRememberMe,
 });
 
 export const zodValidationSignUp = withMatchingPasswords(

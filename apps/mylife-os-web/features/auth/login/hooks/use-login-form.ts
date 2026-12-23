@@ -14,6 +14,7 @@ import {
   setStoredDeviceId,
   signLoginProof,
 } from "@/lib/device/device-crypto";
+import { clearPendingRememberMe, savePendingRememberMe } from "@/lib/auth/remember-me";
 import {
   zodValidationSignIn,
   ZodValidationSignIn
@@ -43,6 +44,7 @@ export const useLoginForm = () => {
     defaultValues: {
       email: "",
       password: "",
+      rememberMe: true,
     },
   });
 
@@ -84,9 +86,13 @@ export const useLoginForm = () => {
       }
 
       if ("requiresOtp" in result.data && result.data.requiresOtp) {
+        // The session is created after the code on /login-otp: keep the choice until then.
+        savePendingRememberMe(values.rememberMe ?? true);
         router.push("/login-otp");
         return;
       }
+
+      clearPendingRememberMe();
 
       if ("deviceId" in result.data && typeof result.data.deviceId === "string") {
         await setStoredDeviceId(result.data.deviceId);

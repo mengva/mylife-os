@@ -657,6 +657,10 @@ model UserSession {
   revokedAt  DateTime? @map("revoked_at")
   lastUsedAt DateTime? @map("last_used_at")
 
+  // "Remember me". true = 30 days idle / 90 days max and a cookie that survives a
+  // browser restart; false = 12 hours idle and a cookie deleted when the browser closes.
+  isPersistent Boolean @default(true) @map("is_persistent")
+
   createdAt DateTime @default(now()) @map("created_at")
 
   user   user       @relation(fields: [userId], references: [id], onDelete: Cascade)

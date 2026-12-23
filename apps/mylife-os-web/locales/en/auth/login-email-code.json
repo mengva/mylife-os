@@ -10,6 +10,7 @@
         "subtitle": "Enter your email and we’ll send you a 6-digit code.",
         "label": "Email",
         "placeholder": "you@example.com",
+        "keep": "Keep me signed in",
         "submit": "Send code",
         "usePassword": "Sign in with password instead"
     },

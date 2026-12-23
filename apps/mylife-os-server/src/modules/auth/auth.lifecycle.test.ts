@@ -115,10 +115,13 @@ describe("password sign-in device trust lifecycle", () => {
         replace(repo, "revokeActiveSessionsOfDevice", async () => undefined);
         replace(repo, "findTrustedDevice", async () => trustedDevice);
         replace(repo, "touchTrustedDevice", async () => trustedDevice);
-        replace(SessionHelper, "createSession", async () => ({
-            session: {},
-            rawToken: `session-${++sessionCount}`,
-        }));
+        const sessionsCreated: Array<{ isPersistent?: boolean }> = [];
+        replace(SessionHelper, "createSession", async (params: { isPersistent?: boolean }) => {
+            sessionsCreated.push(params);
+            return { session: {}, rawToken: `session-${++sessionCount}` };
+        });
+        const authCookie = (result: { cookies: Array<{ action: string; name: string; maxAge?: number }> }) =>
+            result.cookies.find((cookie) => cookie.action === "set" && cookie.name === AUTH_TOKEN_NAME);
         replace(SessionHelper, "revokeSessionByToken", async (token: string) => {
             revokedSessionToken = token;
         });
@@ -151,6 +154,9 @@ describe("password sign-in device trust lifecycle", () => {
             );
             expect(verifiedSignIn.response.success).toBe(true);
             expect(verifiedSignIn.response.data).toMatchObject({ deviceId: DEVICE_ID });
+            // No rememberMe sent (older client): remembered, cookie kept for 30 days.
+            expect(sessionsCreated[0]).toMatchObject({ isPersistent: true });
+            expect(authCookie(verifiedSignIn)?.maxAge).toBe(30 * 24 * 60 * 60);
 
             cookieValues[AUTH_TOKEN_NAME] = "session-1";
             // The browser proves it owns the session (token + device signature)
@@ -172,9 +178,14 @@ describe("password sign-in device trust lifecycle", () => {
                 clientNonce: "770e8400-e29b-41d4-a716-446655440002",
                 deviceSignature: "valid-test-signature",
                 deviceName: "Browser",
+                rememberMe: false,
             });
 
             expect(trustedSignIn.response.data).toMatchObject({ deviceId: DEVICE_ID });
+            // "Remember me" not ticked: short session and a cookie that ends with the browser.
+            expect(sessionsCreated[1]).toMatchObject({ isPersistent: false });
+            expect(authCookie(trustedSignIn)).toBeDefined();
+            expect(authCookie(trustedSignIn)?.maxAge).toBeUndefined();
             expect(trustedSignIn.response.data).not.toHaveProperty("requiresOtp");
             expect(sessionCount).toBe(2);
         } finally {

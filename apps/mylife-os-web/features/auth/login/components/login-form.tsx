@@ -109,10 +109,26 @@ export function UserLoginForm() {
           )}
 
           <div className="login-form-row">
-            <label className="login-remember" htmlFor="remember-me">
-              <input id="remember-me" type="checkbox" defaultChecked />
-              <span>{t("form.keep")}</span>
-            </label>
+            {/* Not ticked: signed out when the browser closes or after 12 hours without use. */}
+            <FormField
+              control={form.control}
+              name="rememberMe"
+              render={({ field }) => (
+                // Controlled, so the server-rendered HTML is already ticked.
+                <label className="login-remember" htmlFor="remember-me">
+                  <input
+                    id="remember-me"
+                    type="checkbox"
+                    name={field.name}
+                    ref={field.ref}
+                    checked={field.value ?? true}
+                    onChange={(event) => field.onChange(event.target.checked)}
+                    onBlur={field.onBlur}
+                  />
+                  <span>{t("form.keep")}</span>
+                </label>
+              )}
+            />
 
             <Link href="/reset-password" className="login-forgot">
               {t("form.forgot")}

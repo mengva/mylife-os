@@ -3,6 +3,7 @@ import type { Context as HonoContext, MiddlewareHandler } from "hono";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import type { AppEnv } from "@/server/server/trpc/trpc.context";
 import { buildAuthContextFromRequest } from "@/server/modules/auth/core/context/auth.context";
+import { executeCookieOperationsOnHono, getSessionRenewalCookies } from "@/server/modules/auth/core/cookie/auth.cookie";
 import { RequireAuthParams, UserAuthMiddlewareHelper } from "@/server/utils/util.authMiiddleware";
 import { ERROR_MAP } from "@/server/utils/util.errorMapper";
 import { AppError } from "@/server/utils/util.errors";
@@ -84,6 +85,8 @@ export class RESTUserAuthMiddleware {
                 sessionId: authData.sessionId,
             });
             c.set("deviceFingerprint", authData.deviceFingerprint);
+            // Sliding session: the expiry moved, so the browser needs the cookie again.
+            executeCookieOperationsOnHono(c, getSessionRenewalCookies(params.token, authData.renewedCookieMaxAge));
 
             return await next();
         } catch (error) {

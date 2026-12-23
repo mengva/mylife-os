@@ -4,6 +4,7 @@ import type { MyContext } from "./trpc.context";
 import { AUTH_TOKEN_NAME } from "@/server/utils/util.variable";
 import { UserAuthMiddlewareHelper, type AuthResult } from "@/server/utils/util.authMiiddleware";
 import { tRPCErrorHelper } from "@/server/utils/util.handleTRPCError";
+import { executeCookieOperationsOnTRPC, getSessionRenewalCookies } from "@/server/modules/auth/core/cookie/auth.cookie";
 import { getAuthMiddlewareMessage } from "@/server/locales/auth/locale.auth.middleware";
 import { can, type Permission } from "@/server/packages/schema/auth";
 import type { Locale } from "@/server/packages/locale/common";
@@ -45,13 +46,19 @@ export function getAuthContextKeys(ctx: MyContext) {
  * regains focus and several queries refetch together).
  * The signature covers the whole batch URL, so one successful check is valid for all of it.
  * Keyed by the raw Request, so the entry is dropped with the request.
+ * Running once also means a renewed session cookie is sent once, not once per procedure.
  */
 const authByRequest = new WeakMap<Request, Promise<AuthResult>>();
 
 const requireAuthOnce = (ctx: MyContext): Promise<AuthResult> => {
   let authPromise = authByRequest.get(ctx.req);
   if (!authPromise) {
-    authPromise = UserAuthMiddlewareHelper.requireAuth(getAuthContextKeys(ctx));
+    const params = getAuthContextKeys(ctx);
+    authPromise = UserAuthMiddlewareHelper.requireAuth(params).then((authData) => {
+      // Sliding session: the expiry moved, so the browser needs the cookie again.
+      executeCookieOperationsOnTRPC(ctx, getSessionRenewalCookies(params.token, authData.renewedCookieMaxAge));
+      return authData;
+    });
     authByRequest.set(ctx.req, authPromise);
   }
   return authPromise;

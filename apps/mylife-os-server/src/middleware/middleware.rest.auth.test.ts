@@ -134,6 +134,33 @@ describe("REST auth errors", () => {
     });
 });
 
+describe("REST sliding session", () => {
+    const withRenewal = (renewedCookieMaxAge?: number) => {
+        UserAuthMiddlewareHelper.requireAuth = (async () => ({
+            userId: "user-1",
+            role: "USER",
+            deviceId: "device-1",
+            sessionId: "session-1",
+            deviceFingerprint: "fp",
+            ...(renewedCookieMaxAge && { renewedCookieMaxAge }),
+        })) as typeof UserAuthMiddlewareHelper.requireAuth;
+    };
+    const request = () => buildApp("en").request("/api/me", { headers: { cookie: "tok_auth=raw-token" } });
+
+    it("sends the same session cookie again with the new max-age", async () => {
+        withRenewal(2_592_000);
+        const setCookie = (await request()).headers.get("set-cookie") ?? "";
+        expect(setCookie).toContain("raw-token");
+        expect(setCookie).toContain("Max-Age=2592000");
+        expect(setCookie).toContain("HttpOnly");
+    });
+
+    it("sends no cookie when the session was not renewed", async () => {
+        withRenewal();
+        expect((await request()).headers.get("set-cookie")).toBeNull();
+    });
+});
+
 describe("REST permissionProcedure", () => {
     it("rejects a role without the permission with 403 in the request's language", async () => {
         signedInAs("USER");

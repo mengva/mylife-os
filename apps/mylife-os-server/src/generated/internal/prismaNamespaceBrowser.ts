@@ -198,6 +198,7 @@ export const UserSessionScalarFieldEnum = {
   expiresAt: 'expiresAt',
   revokedAt: 'revokedAt',
   lastUsedAt: 'lastUsedAt',
+  isPersistent: 'isPersistent',
   createdAt: 'createdAt'
 } as const
 

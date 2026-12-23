@@ -42,6 +42,8 @@ export const useLoginEmailCode = () => {
   const [step, setStep] = useState<LoginEmailCodeStep>("email")
   const [email, setEmail] = useState("")
   const [statusMessage, setStatusMessage] = useState("")
+  // "Remember me": chosen on the email step, sent with the code.
+  const [rememberMe, setRememberMe] = useState(true)
 
   const sendMutation = trpc.app.auth.sendCodeSignInOTP.useMutation()
   const resendMutation = trpc.app.auth.resendCodeSignInOTP.useMutation()
@@ -109,6 +111,7 @@ export const useLoginEmailCode = () => {
         publicKey: deviceRecord.publicKeySpki,
         publicKeyAlgorithm: PUBLIC_KEY_ALGORITHM,
         deviceName: getBrowserDeviceName(),
+        rememberMe,
       })
       if (!result.success) {
         codeForm.setError("root", { type: "server", message: result.message || t("error.requestFailed") })
@@ -142,6 +145,8 @@ export const useLoginEmailCode = () => {
     emailForm,
     codeForm,
     statusMessage,
+    rememberMe,
+    setRememberMe,
     cooldownSeconds: cooldown.seconds,
     isSending: sendMutation.isPending,
     isResending: resendMutation.isPending,

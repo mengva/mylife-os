@@ -32,6 +32,7 @@ export type UserSessionMinAggregateOutputType = {
   expiresAt: Date | null
   revokedAt: Date | null
   lastUsedAt: Date | null
+  isPersistent: boolean | null
   createdAt: Date | null
 }
 
@@ -43,6 +44,7 @@ export type UserSessionMaxAggregateOutputType = {
   expiresAt: Date | null
   revokedAt: Date | null
   lastUsedAt: Date | null
+  isPersistent: boolean | null
   createdAt: Date | null
 }
 
@@ -54,6 +56,7 @@ export type UserSessionCountAggregateOutputType = {
   expiresAt: number
   revokedAt: number
   lastUsedAt: number
+  isPersistent: number
   createdAt: number
   _all: number
 }
@@ -67,6 +70,7 @@ export type UserSessionMinAggregateInputType = {
   expiresAt?: true
   revokedAt?: true
   lastUsedAt?: true
+  isPersistent?: true
   createdAt?: true
 }
 
@@ -78,6 +82,7 @@ export type UserSessionMaxAggregateInputType = {
   expiresAt?: true
   revokedAt?: true
   lastUsedAt?: true
+  isPersistent?: true
   createdAt?: true
 }
 
@@ -89,6 +94,7 @@ export type UserSessionCountAggregateInputType = {
   expiresAt?: true
   revokedAt?: true
   lastUsedAt?: true
+  isPersistent?: true
   createdAt?: true
   _all?: true
 }
@@ -173,6 +179,7 @@ export type UserSessionGroupByOutputType = {
   expiresAt: Date
   revokedAt: Date | null
   lastUsedAt: Date | null
+  isPersistent: boolean
   createdAt: Date
   _count: UserSessionCountAggregateOutputType | null
   _min: UserSessionMinAggregateOutputType | null
@@ -205,6 +212,7 @@ export type UserSessionWhereInput = {
   expiresAt?: Prisma.DateTimeFilter<"UserSession"> | Date | string
   revokedAt?: Prisma.DateTimeNullableFilter<"UserSession"> | Date | string | null
   lastUsedAt?: Prisma.DateTimeNullableFilter<"UserSession"> | Date | string | null
+  isPersistent?: Prisma.BoolFilter<"UserSession"> | boolean
   createdAt?: Prisma.DateTimeFilter<"UserSession"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.userWhereInput>
   device?: Prisma.XOR<Prisma.UserDeviceScalarRelationFilter, Prisma.UserDeviceWhereInput>
@@ -218,6 +226,7 @@ export type UserSessionOrderByWithRelationInput = {
   expiresAt?: Prisma.SortOrder
   revokedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   lastUsedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  isPersistent?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   user?: Prisma.userOrderByWithRelationInput
   device?: Prisma.UserDeviceOrderByWithRelationInput
@@ -234,6 +243,7 @@ export type UserSessionWhereUniqueInput = Prisma.AtLeast<{
   expiresAt?: Prisma.DateTimeFilter<"UserSession"> | Date | string
   revokedAt?: Prisma.DateTimeNullableFilter<"UserSession"> | Date | string | null
   lastUsedAt?: Prisma.DateTimeNullableFilter<"UserSession"> | Date | string | null
+  isPersistent?: Prisma.BoolFilter<"UserSession"> | boolean
   createdAt?: Prisma.DateTimeFilter<"UserSession"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.userWhereInput>
   device?: Prisma.XOR<Prisma.UserDeviceScalarRelationFilter, Prisma.UserDeviceWhereInput>
@@ -247,6 +257,7 @@ export type UserSessionOrderByWithAggregationInput = {
   expiresAt?: Prisma.SortOrder
   revokedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   lastUsedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  isPersistent?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.UserSessionCountOrderByAggregateInput
   _max?: Prisma.UserSessionMaxOrderByAggregateInput
@@ -264,6 +275,7 @@ export type UserSessionScalarWhereWithAggregatesInput = {
   expiresAt?: Prisma.DateTimeWithAggregatesFilter<"UserSession"> | Date | string
   revokedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"UserSession"> | Date | string | null
   lastUsedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"UserSession"> | Date | string | null
+  isPersistent?: Prisma.BoolWithAggregatesFilter<"UserSession"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"UserSession"> | Date | string
 }
 
@@ -273,6 +285,7 @@ export type UserSessionCreateInput = {
   expiresAt: Date | string
   revokedAt?: Date | string | null
   lastUsedAt?: Date | string | null
+  isPersistent?: boolean
   createdAt?: Date | string
   user: Prisma.userCreateNestedOneWithoutUserSessionsInput
   device: Prisma.UserDeviceCreateNestedOneWithoutSessionsInput
@@ -286,6 +299,7 @@ export type UserSessionUncheckedCreateInput = {
   expiresAt: Date | string
   revokedAt?: Date | string | null
   lastUsedAt?: Date | string | null
+  isPersistent?: boolean
   createdAt?: Date | string
 }
 
@@ -295,6 +309,7 @@ export type UserSessionUpdateInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isPersistent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.userUpdateOneRequiredWithoutUserSessionsNestedInput
   device?: Prisma.UserDeviceUpdateOneRequiredWithoutSessionsNestedInput
@@ -308,6 +323,7 @@ export type UserSessionUncheckedUpdateInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isPersistent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -319,6 +335,7 @@ export type UserSessionCreateManyInput = {
   expiresAt: Date | string
   revokedAt?: Date | string | null
   lastUsedAt?: Date | string | null
+  isPersistent?: boolean
   createdAt?: Date | string
 }
 
@@ -328,6 +345,7 @@ export type UserSessionUpdateManyMutationInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isPersistent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -339,6 +357,7 @@ export type UserSessionUncheckedUpdateManyInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isPersistent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -360,6 +379,7 @@ export type UserSessionCountOrderByAggregateInput = {
   expiresAt?: Prisma.SortOrder
   revokedAt?: Prisma.SortOrder
   lastUsedAt?: Prisma.SortOrder
+  isPersistent?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -371,6 +391,7 @@ export type UserSessionMaxOrderByAggregateInput = {
   expiresAt?: Prisma.SortOrder
   revokedAt?: Prisma.SortOrder
   lastUsedAt?: Prisma.SortOrder
+  isPersistent?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -382,6 +403,7 @@ export type UserSessionMinOrderByAggregateInput = {
   expiresAt?: Prisma.SortOrder
   revokedAt?: Prisma.SortOrder
   lastUsedAt?: Prisma.SortOrder
+  isPersistent?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -475,6 +497,7 @@ export type UserSessionCreateWithoutUserInput = {
   expiresAt: Date | string
   revokedAt?: Date | string | null
   lastUsedAt?: Date | string | null
+  isPersistent?: boolean
   createdAt?: Date | string
   device: Prisma.UserDeviceCreateNestedOneWithoutSessionsInput
 }
@@ -486,6 +509,7 @@ export type UserSessionUncheckedCreateWithoutUserInput = {
   expiresAt: Date | string
   revokedAt?: Date | string | null
   lastUsedAt?: Date | string | null
+  isPersistent?: boolean
   createdAt?: Date | string
 }
 
@@ -526,6 +550,7 @@ export type UserSessionScalarWhereInput = {
   expiresAt?: Prisma.DateTimeFilter<"UserSession"> | Date | string
   revokedAt?: Prisma.DateTimeNullableFilter<"UserSession"> | Date | string | null
   lastUsedAt?: Prisma.DateTimeNullableFilter<"UserSession"> | Date | string | null
+  isPersistent?: Prisma.BoolFilter<"UserSession"> | boolean
   createdAt?: Prisma.DateTimeFilter<"UserSession"> | Date | string
 }
 
@@ -535,6 +560,7 @@ export type UserSessionCreateWithoutDeviceInput = {
   expiresAt: Date | string
   revokedAt?: Date | string | null
   lastUsedAt?: Date | string | null
+  isPersistent?: boolean
   createdAt?: Date | string
   user: Prisma.userCreateNestedOneWithoutUserSessionsInput
 }
@@ -546,6 +572,7 @@ export type UserSessionUncheckedCreateWithoutDeviceInput = {
   expiresAt: Date | string
   revokedAt?: Date | string | null
   lastUsedAt?: Date | string | null
+  isPersistent?: boolean
   createdAt?: Date | string
 }
 
@@ -582,6 +609,7 @@ export type UserSessionCreateManyUserInput = {
   expiresAt: Date | string
   revokedAt?: Date | string | null
   lastUsedAt?: Date | string | null
+  isPersistent?: boolean
   createdAt?: Date | string
 }
 
@@ -591,6 +619,7 @@ export type UserSessionUpdateWithoutUserInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isPersistent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   device?: Prisma.UserDeviceUpdateOneRequiredWithoutSessionsNestedInput
 }
@@ -602,6 +631,7 @@ export type UserSessionUncheckedUpdateWithoutUserInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isPersistent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -612,6 +642,7 @@ export type UserSessionUncheckedUpdateManyWithoutUserInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isPersistent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -622,6 +653,7 @@ export type UserSessionCreateManyDeviceInput = {
   expiresAt: Date | string
   revokedAt?: Date | string | null
   lastUsedAt?: Date | string | null
+  isPersistent?: boolean
   createdAt?: Date | string
 }
 
@@ -631,6 +663,7 @@ export type UserSessionUpdateWithoutDeviceInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isPersistent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.userUpdateOneRequiredWithoutUserSessionsNestedInput
 }
@@ -642,6 +675,7 @@ export type UserSessionUncheckedUpdateWithoutDeviceInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isPersistent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -652,6 +686,7 @@ export type UserSessionUncheckedUpdateManyWithoutDeviceInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isPersistent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -665,6 +700,7 @@ export type UserSessionSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   expiresAt?: boolean
   revokedAt?: boolean
   lastUsedAt?: boolean
+  isPersistent?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
   device?: boolean | Prisma.UserDeviceDefaultArgs<ExtArgs>
@@ -678,6 +714,7 @@ export type UserSessionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   expiresAt?: boolean
   revokedAt?: boolean
   lastUsedAt?: boolean
+  isPersistent?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
   device?: boolean | Prisma.UserDeviceDefaultArgs<ExtArgs>
@@ -691,6 +728,7 @@ export type UserSessionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   expiresAt?: boolean
   revokedAt?: boolean
   lastUsedAt?: boolean
+  isPersistent?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
   device?: boolean | Prisma.UserDeviceDefaultArgs<ExtArgs>
@@ -704,10 +742,11 @@ export type UserSessionSelectScalar = {
   expiresAt?: boolean
   revokedAt?: boolean
   lastUsedAt?: boolean
+  isPersistent?: boolean
   createdAt?: boolean
 }
 
-export type UserSessionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "deviceId" | "tokenHash" | "expiresAt" | "revokedAt" | "lastUsedAt" | "createdAt", ExtArgs["result"]["userSession"]>
+export type UserSessionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "deviceId" | "tokenHash" | "expiresAt" | "revokedAt" | "lastUsedAt" | "isPersistent" | "createdAt", ExtArgs["result"]["userSession"]>
 export type UserSessionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
   device?: boolean | Prisma.UserDeviceDefaultArgs<ExtArgs>
@@ -735,6 +774,7 @@ export type $UserSessionPayload<ExtArgs extends runtime.Types.Extensions.Interna
     expiresAt: Date
     revokedAt: Date | null
     lastUsedAt: Date | null
+    isPersistent: boolean
     createdAt: Date
   }, ExtArgs["result"]["userSession"]>
   composites: {}
@@ -1168,6 +1208,7 @@ export interface UserSessionFieldRefs {
   readonly expiresAt: Prisma.FieldRef<"UserSession", 'DateTime'>
   readonly revokedAt: Prisma.FieldRef<"UserSession", 'DateTime'>
   readonly lastUsedAt: Prisma.FieldRef<"UserSession", 'DateTime'>
+  readonly isPersistent: Prisma.FieldRef<"UserSession", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"UserSession", 'DateTime'>
 }
     

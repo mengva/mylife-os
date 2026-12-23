@@ -26,6 +26,8 @@ export function LoginEmailCodeForm() {
     emailForm,
     codeForm,
     statusMessage,
+    rememberMe,
+    setRememberMe,
     cooldownSeconds,
     isSending,
     isResending,
@@ -89,6 +91,19 @@ export function LoginEmailCodeForm() {
                 {emailForm.formState.errors.root.message}
               </p>
             )}
+
+            {/* Not ticked: signed out when the browser closes or after 12 hours without use. */}
+            <div className="login-form-row">
+              <label className="login-remember" htmlFor="email-code-remember-me">
+                <input
+                  id="email-code-remember-me"
+                  type="checkbox"
+                  checked={rememberMe}
+                  onChange={(event) => setRememberMe(event.target.checked)}
+                />
+                <span>{t("email.keep")}</span>
+              </label>
+            </div>
 
             <Button type="submit" disabled={isSending} className="login-submit">
               {isSending && <Loader2 className="mr-2 size-4 animate-spin" aria-hidden="true" />}
