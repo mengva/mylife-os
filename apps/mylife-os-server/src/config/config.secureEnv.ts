@@ -110,6 +110,35 @@ const URL_VARS = [
 
 const NODE_ENVS = ["development", "production", "test"] as const;
 
+/** How the client IP is read when the server sits behind a reverse proxy (TRUST_PROXY). */
+export type TrustProxySetting =
+    | { mode: "none" }
+    | { mode: "cloudflare" }
+    | { mode: "hops"; hops: number };
+
+const TRUST_PROXY_MAX_HOPS = 10;
+
+/**
+ * TRUST_PROXY values:
+ * - `false` or `0`: no proxy. The TCP peer address is the client.
+ * - `1`..`10`: that many proxies append to X-Forwarded-For (nginx, Render, Railway,
+ *   a load balancer). `true` means `1`.
+ * - `cloudflare`: use CF-Connecting-IP. Only safe when the server accepts traffic from
+ *   Cloudflare alone, otherwise anyone can send that header.
+ * Returns null for any other value.
+ */
+export const parseTrustProxy = (raw: string | undefined): TrustProxySetting | null => {
+    const value = (raw ?? "").trim().toLowerCase();
+    if (value === "false" || value === "0") return { mode: "none" };
+    if (value === "true") return { mode: "hops", hops: 1 };
+    if (value === "cloudflare") return { mode: "cloudflare" };
+    if (/^\d+$/.test(value)) {
+        const hops = Number(value);
+        if (hops >= 1 && hops <= TRUST_PROXY_MAX_HOPS) return { mode: "hops", hops };
+    }
+    return null;
+};
+
 // e.g. "30d", "15m", "3600" (jsonwebtoken / ms style)
 const EXPIRES_IN_REGEX = /^\d+\s*(ms|s|m|h|d|w|y)?$/i;
 
@@ -207,7 +236,14 @@ export class SecureEnv {
         // 9. File signatures must be well-formed and use an allowed MIME type
         this.getFileSignatures();
 
-        // 10. Never boot production with placeholder values
+        // 10. TRUST_PROXY must say how many proxies to trust
+        if (!parseTrustProxy(process.env.TRUST_PROXY)) {
+            throw new Error(
+                `TRUST_PROXY must be "false", "true", "cloudflare" or the number of proxies (1-${TRUST_PROXY_MAX_HOPS})`,
+            );
+        }
+
+        // 11. Never boot production with placeholder values
         if (this.isProduction()) {
             const placeholders = REQUIRED_VARS.filter((name) =>
                 process.env[name]!.includes(PLACEHOLDER_MARKER),

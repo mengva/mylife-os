@@ -4,6 +4,7 @@ import { getConnInfo } from '@hono/node-server/conninfo';
 import type { Locale } from '../server/trpc/trpc.context';
 import { getSecurityMessage } from '../locales/auth/locale.auth.security';
 import { redis } from '../lib/redis';
+import { parseTrustProxy } from '../config/config.secureEnv';
 
 /**
  * Auth procedures that get the strict limiter. The same names are used by
@@ -19,6 +20,9 @@ const AUTH_LIMITED_PROCEDURES: ReadonlySet<string> = new Set([
     'sendResetPasswordOTP',
     'resendResetPasswordOTP',
     'resetPassword',
+    'register',
+    'resendRegisterCode',
+    'verifyRegister',
 ]);
 
 /** Paths that are never rate limited (platform health checks hit them constantly). */
@@ -48,11 +52,16 @@ export const decodePath = (path: string): string => {
 };
 
 /**
- * Forwarded headers (x-forwarded-for, cf-connecting-ip, x-real-ip) are set by the client
- * unless a proxy overwrites them. Trust them only when TRUST_PROXY=true, i.e. when the
- * server is reachable only through a proxy (Cloudflare, nginx, Render, Railway, ...).
+ * The client IP inside X-Forwarded-For when `hops` proxies sit in front.
+ * Each proxy appends the address it received the request from, so the client is the
+ * `hops`-th entry from the RIGHT. Entries further left were sent by the client itself
+ * and can be anything, so they are never used. Returns undefined when the header has
+ * fewer entries than expected (the request did not pass through every proxy).
  */
-const isProxyTrusted = (): boolean => process.env.TRUST_PROXY === 'true';
+export const clientIpFromForwardedFor = (header: string | null | undefined, hops: number): string | undefined => {
+    const entries = (header ?? '').split(',').map((entry) => entry.trim()).filter(Boolean);
+    return entries.length >= hops ? entries[entries.length - hops] : undefined;
+};
 
 const withTimeout = <T>(promise: Promise<T>, ms: number): Promise<T> =>
     new Promise<T>((resolve, reject) => {
@@ -101,23 +110,24 @@ export class RateLimiterMiddleware {
         duration: API_DURATION_SECONDS,
     });
 
+    /**
+     * The client IP used as the rate-limit key. Forwarded headers are read only as far as
+     * TRUST_PROXY allows (see parseTrustProxy); otherwise a client could send a new fake
+     * IP with every request and never hit the limit.
+     */
     public static getIpAddress(c: HonoContext): string {
-        if (isProxyTrusted()) {
-            const reqHeader = c.req.raw.headers;
+        const trust = parseTrustProxy(process.env.TRUST_PROXY) ?? { mode: 'none' };
+        const headers = c.req.raw.headers;
 
-            const cfConnectingIP = reqHeader.get('cf-connecting-ip')?.trim();
+        if (trust.mode === 'cloudflare') {
+            const cfConnectingIP = headers.get('cf-connecting-ip')?.trim();
             if (cfConnectingIP) {
                 return cfConnectingIP;
             }
-
-            const firstForwarded = reqHeader.get('x-forwarded-for')?.split(',')[0]?.trim();
-            if (firstForwarded) {
-                return firstForwarded;
-            }
-
-            const realIP = reqHeader.get('x-real-ip')?.trim();
-            if (realIP) {
-                return realIP;
+        } else if (trust.mode === 'hops') {
+            const forwarded = clientIpFromForwardedFor(headers.get('x-forwarded-for'), trust.hops);
+            if (forwarded) {
+                return forwarded;
             }
         }
 

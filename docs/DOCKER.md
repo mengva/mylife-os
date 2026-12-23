@@ -26,7 +26,15 @@ Check `apps/mylife-os-server/.env` for production:
 - `DATABASE_URL`: your existing database. It must be reachable from inside a
   container, so use the real host and not `localhost`.
 - `CORS_ORIGIN` and `API_ORIGIN`: the public web and API origins.
-- `TRUST_PROXY`: set it when a reverse proxy or load balancer sits in front.
+- `TRUST_PROXY`: how the client IP is found, used by the rate limiter.
+  - `false`: nothing sits in front; the connection address is the client.
+  - `1`, `2`, ...: the number of proxies in front that add to `X-Forwarded-For`
+    (nginx, a load balancer, Render, Railway). `true` means `1`. Count every hop:
+    Cloudflare in front of Render is `2`. The client IP is read from the right of
+    the header, because the left part is written by the client and can be faked.
+  - `cloudflare`: use `CF-Connecting-IP`. Only when the server accepts traffic from
+    Cloudflare alone.
+  - Any other value stops the server at startup.
 
 ## 2. Build-time values for the web app
 
