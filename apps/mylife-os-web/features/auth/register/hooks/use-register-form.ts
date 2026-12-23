@@ -54,6 +54,8 @@ export const useRegisterForm = () => {
   const [step, setStep] = useState<RegisterStep>("details")
   const [email, setEmail] = useState("")
   const [statusMessage, setStatusMessage] = useState("")
+  // "Remember me": chosen on the details step, sent with the code.
+  const [rememberMe, setRememberMe] = useState(true)
 
   const registerMutation = trpc.app.auth.register.useMutation()
   const resendMutation = trpc.app.auth.resendRegisterCode.useMutation()
@@ -129,6 +131,7 @@ export const useRegisterForm = () => {
         publicKey: deviceRecord.publicKeySpki,
         publicKeyAlgorithm: PUBLIC_KEY_ALGORITHM,
         deviceName: getBrowserDeviceName(),
+        rememberMe,
       })
       if (!result.success) {
         codeForm.setError("root", { type: "server", message: result.message || fallback })
@@ -169,6 +172,8 @@ export const useRegisterForm = () => {
     detailsForm,
     codeForm,
     statusMessage,
+    rememberMe,
+    setRememberMe,
     cooldownSeconds: cooldown.seconds,
     isSending: registerMutation.isPending,
     isResending: resendMutation.isPending,

@@ -74,6 +74,8 @@ export function RegisterForm() {
     detailsForm,
     codeForm,
     statusMessage,
+    rememberMe,
+    setRememberMe,
     cooldownSeconds,
     isSending,
     isResending,
@@ -168,6 +170,20 @@ export function RegisterForm() {
                 {detailsForm.formState.errors.root.message}
               </p>
             )}
+
+            {/* Not ticked: signed out when the browser closes or after 12 hours without use. */}
+            <div className="login-form-row">
+              <label className="login-remember" htmlFor="register-remember-me">
+                <input
+                  id="register-remember-me"
+                  type="checkbox"
+                  checked={rememberMe}
+                  disabled={isSending}
+                  onChange={(event) => setRememberMe(event.target.checked)}
+                />
+                <span>{t("details.keep")}</span>
+              </label>
+            </div>
 
             <Button type="submit" disabled={isSending} className="login-submit">
               {isSending ? (

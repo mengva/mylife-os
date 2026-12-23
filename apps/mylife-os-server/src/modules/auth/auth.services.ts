@@ -1356,7 +1356,7 @@ export class tRPCAuthServices {
     // 1. register: the details wait in Redis (password already hashed) and a code is emailed.
     //    Nothing is written to the database yet.
     // 2. verifyRegister: the right code creates the account (role is ALWAYS USER), trusts this
-    //    device and signs the user in.
+    //    device and signs the user in ("Remember me" from the details step decides the session).
     // An email that already has an account gets the same answers from outside (a decoy session),
     // and its owner gets a "you already have an account" email instead of a code.
     // -----------------------------------------------------------------------
@@ -1639,7 +1639,7 @@ export class tRPCAuthServices {
                 publicKeyAlgorithm: PUBLIC_KEY_ALGORITHM,
                 now: new Date(),
             });
-            await this.issueAuthSession(cookies, user.id, device.id);
+            await this.issueAuthSession(cookies, user.id, device.id, input.rememberMe);
 
             return {
                 response: HandlerSuccess.success(getAuthRegisterMessage(authContext.locale, "registered"), {

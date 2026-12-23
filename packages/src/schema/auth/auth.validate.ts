@@ -151,13 +151,17 @@ export const getAuthRegisterValidation = (locale?: Locale) => {
                 message: getValidationMessage(locale, "confirmMismatch"),
                 path: ["confirmPassword"],
             }),
-        /** Code step: the code plus this browser's device key, so the new account is signed in here. */
+        /**
+         * Code step: the code plus this browser's device key, so the new account is signed in here.
+         * rememberMe is chosen on the details step; left out = remembered (the long session).
+         */
         zodValidationVerifyRegister: z
             .object({
                 code: v.zodValidationOTPCode,
                 publicKey: v.zodValidationPublicKey,
                 publicKeyAlgorithm: v.zodValidationDefaultPublicKeyAlgorithm,
                 deviceName: v.zodValidationDeviceName,
+                rememberMe: v.zodValidationRememberMe,
             })
             .strict(),
     };

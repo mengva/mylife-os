@@ -193,6 +193,29 @@ describe("self-registration", () => {
         expect((await errorOf(tRPCAuthServices.verifyRegister(authContext(), DEVICE)))?.code).toBe("UNAUTHORIZED");
     });
 
+    it("follows \"Remember me\": remembered by default, a browser-session cookie when not ticked", async () => {
+        const persistent: Array<boolean | undefined> = [];
+        replace(SessionHelper, "createSession", async (params: { isPersistent?: boolean }) => {
+            persistent.push(params.isPersistent);
+            return { session: {}, rawToken: "new-session-token" };
+        });
+        const authCookieOf = (result: { cookies: Array<{ action: string; name: string; maxAge?: number }> }) =>
+            result.cookies.find((op) => op.action === "set" && op.name === AUTH_TOKEN_NAME);
+
+        // Not sent (older client): the long session, cookie kept for 30 days.
+        applyCookies(await tRPCAuthServices.register(authContext(), zodValidationRegister.parse(INPUT)));
+        const remembered = await tRPCAuthServices.verifyRegister(authContext(), DEVICE);
+        expect(persistent[0]).toBe(true);
+        expect(authCookieOf(remembered)?.maxAge).toBe(30 * 24 * 60 * 60);
+
+        // Not ticked: short session, cookie ends with the browser.
+        applyCookies(await tRPCAuthServices.register(authContext(), zodValidationRegister.parse(INPUT)));
+        const notRemembered = await tRPCAuthServices.verifyRegister(authContext(), { ...DEVICE, rememberMe: false });
+        expect(persistent[1]).toBe(false);
+        expect(authCookieOf(notRemembered)).toBeDefined();
+        expect(authCookieOf(notRemembered)?.maxAge).toBeUndefined();
+    });
+
     it("answers the same for an email that already has an account, but never creates one", async () => {
         taken = { email: true, phone: false };
 

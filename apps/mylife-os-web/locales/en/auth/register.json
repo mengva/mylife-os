@@ -22,6 +22,7 @@
         "passwordHint": "At least 6 characters.",
         "showPassword": "Show password",
         "hidePassword": "Hide password",
+        "keep": "Keep me signed in",
         "submit": "Send code"
     },
     "code": {
