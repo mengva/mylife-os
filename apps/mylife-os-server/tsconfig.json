@@ -1,7 +1,16 @@
 {
   "compilerOptions": {
     "strict": true,
+    // Bun runs TypeScript directly with bundler-style resolution. "moduleResolution": "bundler"
+    // requires "module" to be "Preserve" (or ES2015+); ES2022 matches packages/typescript-config.
+    "target": "ES2022",
+    "module": "Preserve",
     "moduleResolution": "bundler",
+    // Skip type-checking third-party .d.ts files only (same as packages/typescript-config/base.json
+    // and Bun's recommended tsconfig). Every .ts file in ./src and ../../packages/src is still checked.
+    // Needed because bun-types expects newer Node types than the @types/node ^20 used by web/ui,
+    // and @hono/node-ws's types import "ws" (no @types/ws installed).
+    "skipLibCheck": true,
     "allowImportingTsExtensions": true,
     "noEmit": true,
     "types": [
