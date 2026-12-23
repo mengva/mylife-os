@@ -16,7 +16,7 @@
     "newTitle": "ກິດຈະກຳໃໝ່", "editTitle": "ແກ້ໄຂກິດຈະກຳ", "title": "ຫົວຂໍ້",
     "category": "ໝວດ", "noCategory": "ບໍ່ມີໝວດ", "date": "ວັນທີ", "allDay": "ກິດຈະກຳທັງວັນ",
     "start": "ເລີ່ມ", "end": "ສິ້ນສຸດ", "location": "ສະຖານທີ່", "description": "ລາຍລະອຽດ",
-    "save": "ບັນທຶກ", "cancel": "ຍົກເລີກ", "delete": "ລຶບ", "confirmDelete": "ລຶບກິດຈະກຳນີ້ບໍ?",
+    "save": "ບັນທຶກ", "cancel": "ຍົກເລີກ", "delete": "ລຶບ", "confirmDelete": "ລຶບກິດຈະກຳນີ້ບໍ? ລາຍການຈະຖືກຍ້າຍໄປຖັງຂີ້ເຫຍື້ອ: ສາມາດກູ້ຄືນໄດ້ພາຍໃນ 30 ມື້ ທີ່ ຕັ້ງຄ່າ → ຖັງຂີ້ເຫຍື້ອ.",
     "titlePlaceholder": "ເຊັ່ນ: ແລ່ນຕອນເຊົ້າ", "locationPlaceholder": "ເຊັ່ນ: ເຮືອນ"
   },
   "category": {

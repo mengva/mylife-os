@@ -1,0 +1,464 @@
+import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+
+Reflect.set(process.env, "NODE_ENV", "test");
+process.env.DATABASE_URL ??= "postgresql://test:test@localhost:5432/test";
+process.env.UPSTASH_REDIS_REST_URL ??= "https://redis.test";
+process.env.UPSTASH_REDIS_REST_TOKEN ??= "test-token";
+
+await import("@/server/config/config.env");
+
+const [{ TrashServices }, { TrashRepository: Repo }, { TRASH_RETENTION_DAYS }] = await Promise.all([
+    import("./trash.services"),
+    import("./trash.repository"),
+    import("@/server/packages/schema/settings"),
+]);
+
+// ---------------------------------------------------------------------------
+// In-memory stand-in for the tables the trash touches. It mimics what matters here:
+// cascades / SetNull on delete, unique (userId, date) and foreign keys on insert,
+// JSON storage of the trash row, and rollback of a failed transaction.
+// ---------------------------------------------------------------------------
+
+type Row = Record<string, unknown>;
+const USER = "11111111-1111-4111-8111-111111111111";
+const OTHER = "22222222-2222-4222-8222-222222222222";
+
+const dbError = (code: string) => Object.assign(new Error(code), { code });
+
+let tables: Record<string, Row[]>;
+let patches: Array<() => void> = [];
+const replace = (target: object, key: string, value: unknown) => {
+    const mutable = target as Record<string, unknown>;
+    const original = mutable[key];
+    mutable[key] = value;
+    patches.push(() => {
+        mutable[key] = original;
+    });
+};
+
+const t = (name: string) => tables[name]!;
+const same = (a: unknown, b: unknown) => (a instanceof Date && b instanceof Date ? a.getTime() === b.getTime() : a === b);
+const byUserDate = (rows: Row[], where: { userId_date: { userId: string; date: Date } }) =>
+    rows.find((row) => row.userId === where.userId_date.userId && same(row.date, where.userId_date.date)) ?? null;
+const remove = (name: string, keep: (row: Row) => boolean) => {
+    tables[name] = t(name).filter(keep);
+};
+
+const fakeDb = {
+    dailyJournal: {
+        findUnique: async ({ where, include }: { where: never; include?: { journalSongs?: unknown } }) => {
+            const row = byUserDate(t("journals"), where);
+            if (!row) return null;
+            if (!include?.journalSongs) return { ...row };
+            const songs = t("journalSongs")
+                .filter((link) => link.journalId === row.id)
+                .map((link) => ({ songId: link.songId, createdAt: link.createdAt }));
+            return { ...row, journalSongs: songs };
+        },
+        delete: async ({ where }: { where: { id: string } }) => {
+            remove("journals", (row) => row.id !== where.id);
+            remove("journalSongs", (link) => link.journalId !== where.id); // cascade
+        },
+        create: async ({ data }: { data: Row }) => {
+            if (byUserDate(t("journals"), { userId_date: { userId: data.userId as string, date: data.date as Date } })) {
+                throw dbError("P2002");
+            }
+            t("journals").push({ ...data });
+        },
+    },
+    dailyMood: {
+        findUnique: async ({ where }: { where: never }) => {
+            const row = byUserDate(t("moods"), where);
+            return row ? { ...row } : null;
+        },
+        delete: async ({ where }: { where: { id: string } }) => remove("moods", (row) => row.id !== where.id),
+        create: async ({ data }: { data: Row }) => void t("moods").push({ ...data }),
+    },
+    song: {
+        findMany: async ({ where }: { where: { id: { in: string[] }; userId: string } }) =>
+            t("songs").filter((song) => where.id.in.includes(song.id as string) && song.userId === where.userId),
+    },
+    journalSong: {
+        createMany: async ({ data }: { data: Row[] }) => void t("journalSongs").push(...data.map((row) => ({ ...row }))),
+    },
+    transaction: {
+        findFirst: async ({ where }: { where: { id: string; userId: string } }) => {
+            const row = t("transactions").find((tx) => tx.id === where.id && tx.userId === where.userId);
+            if (!row) return null;
+            const account = t("accounts").find((a) => a.id === row.accountId)!;
+            const category = t("categories").find((c) => c.id === row.categoryId);
+            const contribution = t("contributions").find((c) => c.transactionId === row.id);
+            const log = t("recurringLogs").find((l) => l.transactionId === row.id);
+            return {
+                ...row,
+                account: { name: account.name, currencyCode: account.currencyCode },
+                category: category ? { name: category.name } : null,
+                attachments: t("attachments").filter((a) => a.transactionId === row.id).map((a) => ({ ...a })),
+                savingsContribution: contribution ? { id: contribution.id } : null,
+                recurringLog: log ? { id: log.id } : null,
+            };
+        },
+        delete: async ({ where }: { where: { id: string } }) => {
+            remove("transactions", (row) => row.id !== where.id);
+            remove("attachments", (row) => row.transactionId !== where.id); // cascade
+            for (const row of [...t("contributions"), ...t("recurringLogs")]) {
+                if (row.transactionId === where.id) row.transactionId = null; // SetNull
+            }
+        },
+        create: async ({ data }: { data: Row }) => {
+            if (!t("accounts").some((a) => a.id === data.accountId)) throw dbError("P2003");
+            t("transactions").push({ ...data });
+        },
+    },
+    transactionAttachment: {
+        createMany: async ({ data }: { data: Row[] }) => void t("attachments").push(...data.map((row) => ({ ...row }))),
+    },
+    savingsContribution: {
+        updateMany: async ({ where, data }: { where: Row; data: Row }) => {
+            for (const row of t("contributions")) {
+                if (row.id === where.id && row.transactionId === null) row.transactionId = data.transactionId;
+            }
+        },
+    },
+    recurringExpenseLog: {
+        updateMany: async ({ where, data }: { where: Row; data: Row }) => {
+            for (const row of t("recurringLogs")) {
+                if (row.id === where.id && row.transactionId === null) row.transactionId = data.transactionId;
+            }
+        },
+    },
+    financeAccount: {
+        findFirst: async ({ where }: { where: { id: string; userId: string } }) =>
+            t("accounts").find((a) => a.id === where.id && a.userId === where.userId) ?? null,
+        count: async ({ where }: { where: { id: { in: string[] }; userId: string } }) =>
+            t("accounts").filter((a) => where.id.in.includes(a.id as string) && a.userId === where.userId).length,
+    },
+    category: {
+        findFirst: async ({ where }: { where: { id: string; userId: string } }) =>
+            t("categories").find((c) => c.id === where.id && c.userId === where.userId) ?? null,
+    },
+    transfer: {
+        findFirst: async ({ where }: { where: { id: string; userId: string } }) => {
+            const row = t("transfers").find((tr) => tr.id === where.id && tr.userId === where.userId);
+            if (!row) return null;
+            const account = (id: unknown) => t("accounts").find((a) => a.id === id)!;
+            return {
+                ...row,
+                fromAccount: { name: account(row.fromAccountId).name, currencyCode: account(row.fromAccountId).currencyCode },
+                toAccount: { name: account(row.toAccountId).name, currencyCode: account(row.toAccountId).currencyCode },
+            };
+        },
+        delete: async ({ where }: { where: { id: string } }) => remove("transfers", (row) => row.id !== where.id),
+        create: async ({ data }: { data: Row }) => void t("transfers").push({ ...data }),
+    },
+};
+
+// A Decimal-like value, as Prisma returns for exchangeRate
+const decimal = (value: string) => ({ toString: () => value });
+
+beforeEach(() => {
+    patches = [];
+    const day = new Date("2026-12-20T00:00:00.000Z");
+    tables = {
+        journals: [
+            {
+                id: "j1", userId: USER, date: day, title: "A good day", content: "Walked by the Mekong.",
+                highlights: null, gratitude: "Family", lessons: null,
+                createdAt: new Date("2026-12-20T10:00:00.000Z"), updatedAt: new Date("2026-12-20T11:00:00.000Z"),
+            },
+        ],
+        moods: [{ id: "m1", userId: USER, date: day, mood: "HAPPY", note: null, createdAt: day, updatedAt: day }],
+        songs: [
+            { id: "s1", userId: USER },
+            { id: "s2", userId: USER },
+        ],
+        journalSongs: [
+            { journalId: "j1", songId: "s1", createdAt: day },
+            { journalId: "j1", songId: "s2", createdAt: day },
+        ],
+        accounts: [
+            { id: "a1", userId: USER, name: "Cash", currencyCode: "LAK" },
+            { id: "a2", userId: USER, name: "Bank", currencyCode: "THB" },
+        ],
+        categories: [{ id: "c1", userId: USER, name: "Food" }],
+        transactions: [
+            {
+                id: "t1", userId: USER, accountId: "a1", categoryId: "c1", type: "EXPENSE", bucket: "NEEDS",
+                amount: 9_007_199_254_740_993n, note: "Noodles", totalBillAmount: null, sharedWith: null,
+                isSettled: true, transactionAt: new Date("2026-12-21T12:00:00.000Z"),
+                createdAt: new Date("2026-12-21T12:00:00.000Z"), updatedAt: new Date("2026-12-21T12:00:00.000Z"),
+            },
+        ],
+        attachments: [
+            {
+                id: "f1", userId: USER, transactionId: "t1", fileName: "receipt.jpg", storageKey: "k/1",
+                mimeType: "image/jpeg", sizeBytes: 2048n, createdAt: new Date("2026-12-21T12:00:00.000Z"),
+            },
+        ],
+        contributions: [{ id: "sc1", transactionId: "t1" }],
+        recurringLogs: [],
+        transfers: [
+            {
+                id: "tr1", userId: USER, fromAccountId: "a1", toAccountId: "a2", amount: 1_000_000n, note: null,
+                toAmount: 1_650n, exchangeRate: decimal("0.00165000"),
+                transferredAt: new Date("2026-12-22T12:00:00.000Z"),
+                createdAt: new Date("2026-12-22T12:00:00.000Z"), updatedAt: new Date("2026-12-22T12:00:00.000Z"),
+            },
+        ],
+        trash: [],
+    };
+
+    // Transactions run on the fake and roll back on error, like Postgres.
+    // Rows are only changed by assigning fields, so a copy of each row is enough to roll back.
+    replace(Repo, "transaction", async (handler: (db: unknown) => Promise<unknown>) => {
+        const before = Object.fromEntries(Object.entries(tables).map(([name, rows]) => [name, rows.map((row) => ({ ...row }))]));
+        try {
+            return await handler(fakeDb);
+        } catch (error) {
+            tables = before;
+            throw error;
+        }
+    });
+    // The trash row is stored as JSON, as in a jsonb column.
+    replace(Repo, "create", async (_db: unknown, data: Row) => {
+        const id = `trash-${t("trash").length + 1}`;
+        t("trash").push({ ...JSON.parse(JSON.stringify(data)), id, deletedAt: data.deletedAt, expiresAt: data.expiresAt });
+        return { id };
+    });
+    replace(Repo, "findLive", async (_db: unknown, userId: string, id: string, now: Date) => {
+        const row = t("trash").find((item) => item.id === id && item.userId === userId && (item.expiresAt as Date) > now);
+        return row ? { ...row } : null;
+    });
+    replace(Repo, "deleteOwned", async (userId: string, id: string) => {
+        const before = t("trash").length;
+        remove("trash", (item) => !(item.id === id && item.userId === userId));
+        return before - t("trash").length;
+    });
+    replace(Repo, "deleteExpired", async (now: Date, userId?: string) => {
+        const before = t("trash").length;
+        remove("trash", (item) => !((item.expiresAt as Date) <= now && (!userId || item.userId === userId)));
+        return before - t("trash").length;
+    });
+    replace(Repo, "findPage", async (userId: string, now: Date) => {
+        const rows = t("trash").filter((item) => item.userId === userId && (item.expiresAt as Date) > now);
+        return [rows, rows.length];
+    });
+});
+
+afterEach(() => {
+    for (const restore of patches.reverse()) restore();
+});
+
+const actor = (userId = USER, locale: "en" | "lo" = "en") => ({ userId, locale, ipAddress: null, userAgent: null });
+
+const errorOf = async (promise: Promise<unknown>) => {
+    try {
+        await promise;
+        return null;
+    } catch (error) {
+        return error as { code?: string; message?: string };
+    }
+};
+
+const clone = <T>(rows: T) => structuredClone(rows);
+
+// ---------------------------------------------------------------------------
+
+describe("trash: journal day", () => {
+    it("moves the entry, its mood and its song links to the trash, then restores them exactly", async () => {
+        const before = clone({ journals: t("journals"), moods: t("moods"), links: t("journalSongs") });
+
+        const itemId = await TrashServices.trash(USER, "journalDay", "2026-12-20");
+
+        expect(itemId).toBeTruthy();
+        expect(t("journals")).toHaveLength(0);
+        expect(t("moods")).toHaveLength(0);
+        expect(t("journalSongs")).toHaveLength(0);
+        const item = t("trash")[0]!;
+        expect(item.entity).toBe("journalDay");
+        expect(item.summary).toEqual({ date: "2026-12-20", title: "A good day", excerpt: "Walked by the Mekong.", mood: "HAPPY" });
+        const days = ((item.expiresAt as Date).getTime() - (item.deletedAt as Date).getTime()) / 86_400_000;
+        expect(days).toBe(TRASH_RETENTION_DAYS);
+
+        expect(await TrashServices.restore(actor(), itemId!)).toEqual({ id: itemId!, entity: "journalDay" });
+
+        expect(t("journals")).toEqual(before.journals);
+        expect(t("moods")).toEqual(before.moods);
+        expect(t("journalSongs")).toEqual(before.links);
+        expect(t("trash")).toHaveLength(0);
+    });
+
+    it("leaves out songs deleted meanwhile", async () => {
+        const itemId = await TrashServices.trash(USER, "journalDay", "2026-12-20");
+        remove("songs", (song) => song.id !== "s2");
+
+        await TrashServices.restore(actor(), itemId!);
+        expect(t("journalSongs").map((link) => link.songId)).toEqual(["s1"]);
+    });
+
+    it("stops with a message when the day has a new entry, and keeps the item in the trash", async () => {
+        const itemId = await TrashServices.trash(USER, "journalDay", "2026-12-20");
+        t("journals").push({ id: "j2", userId: USER, date: new Date("2026-12-20T00:00:00.000Z"), content: "New" });
+
+        const error = await errorOf(TrashServices.restore(actor(), itemId!));
+        expect(error?.code).toBe("CONFLICT");
+        expect(error?.message).toContain("already has a journal entry");
+        // Nothing changed: the new entry stays, the old one is still restorable
+        expect(t("journals").map((row) => row.id)).toEqual(["j2"]);
+        expect(t("trash")).toHaveLength(1);
+    });
+
+    it("gives the conflict message in Lao for a Lao request", async () => {
+        const itemId = await TrashServices.trash(USER, "journalDay", "2026-12-20");
+        t("moods").push({ id: "m2", userId: USER, date: new Date("2026-12-20T00:00:00.000Z"), mood: "SAD" });
+        const error = await errorOf(TrashServices.restore(actor(USER, "lo"), itemId!));
+        expect(error?.message).toContain("ມື້ນີ້ມີບັນທຶກປະຈຳວັນແລ້ວ");
+    });
+
+    it("returns null when there is no entry for that day", async () => {
+        expect(await TrashServices.trash(USER, "journalDay", "2026-12-01")).toBeNull();
+        expect(await TrashServices.trash(OTHER, "journalDay", "2026-12-20")).toBeNull();
+        expect(t("trash")).toHaveLength(0);
+    });
+});
+
+describe("trash: transaction", () => {
+    it("restores the transaction (BigInt amount, dates), its attachments and its savings link", async () => {
+        const before = clone({ tx: t("transactions"), files: t("attachments") });
+
+        const itemId = await TrashServices.trash(USER, "transaction", "t1");
+        expect(t("transactions")).toHaveLength(0);
+        expect(t("attachments")).toHaveLength(0);
+        expect(t("contributions")[0]!.transactionId).toBeNull();
+        expect(t("trash")[0]!.summary).toEqual({
+            type: "EXPENSE", amount: 9_007_199_254_740_992, currencyCode: "LAK", accountName: "Cash",
+            categoryName: "Food", note: "Noodles", date: "2026-12-21",
+        });
+
+        await TrashServices.restore(actor(), itemId!);
+
+        expect(t("transactions")).toEqual(before.tx);
+        expect(t("transactions")[0]!.amount).toBe(9_007_199_254_740_993n); // exact, not rounded
+        expect(t("attachments")).toEqual(before.files);
+        expect(t("contributions")[0]!.transactionId).toBe("t1");
+    });
+
+    it("comes back without a category when the category was deleted meanwhile", async () => {
+        const itemId = await TrashServices.trash(USER, "transaction", "t1");
+        remove("categories", () => false);
+
+        await TrashServices.restore(actor(), itemId!);
+        expect(t("transactions")[0]!.categoryId).toBeNull();
+    });
+
+    it("does not take the savings link back when it was given to another transaction", async () => {
+        const itemId = await TrashServices.trash(USER, "transaction", "t1");
+        t("contributions")[0]!.transactionId = "t9";
+
+        await TrashServices.restore(actor(), itemId!);
+        expect(t("contributions")[0]!.transactionId).toBe("t9");
+    });
+
+    it("stops with a message when the account no longer exists", async () => {
+        const itemId = await TrashServices.trash(USER, "transaction", "t1");
+        remove("accounts", (account) => account.id !== "a1");
+
+        const error = await errorOf(TrashServices.restore(actor(), itemId!));
+        expect(error?.code).toBe("CONFLICT");
+        expect(error?.message).toContain("account of this transaction no longer exists");
+        expect(t("transactions")).toHaveLength(0);
+        expect(t("trash")).toHaveLength(1);
+    });
+
+    it("turns a database constraint error during restore into a clear CONFLICT", async () => {
+        const itemId = await TrashServices.trash(USER, "transaction", "t1");
+        replace(fakeDb.transaction, "create", async () => {
+            throw dbError("P2002");
+        });
+
+        const error = await errorOf(TrashServices.restore(actor(), itemId!));
+        expect(error?.code).toBe("CONFLICT");
+        expect(t("trash")).toHaveLength(1); // rolled back
+    });
+});
+
+describe("trash: transfer", () => {
+    it("keeps the exchange rate exactly and restores the transfer", async () => {
+        const itemId = await TrashServices.trash(USER, "transfer", "tr1");
+        expect(t("transfers")).toHaveLength(0);
+        expect(t("trash")[0]!.summary).toMatchObject({ amount: 1_000_000, toAmount: 1_650, fromAccountName: "Cash", toAccountName: "Bank" });
+
+        await TrashServices.restore(actor(), itemId!);
+
+        const restored = t("transfers")[0]!;
+        expect(restored.exchangeRate).toBe("0.00165000");
+        expect(restored.amount).toBe(1_000_000n);
+        expect(restored.transferredAt).toEqual(new Date("2026-12-22T12:00:00.000Z"));
+    });
+
+    it("stops with a message when one of the accounts no longer exists", async () => {
+        const itemId = await TrashServices.trash(USER, "transfer", "tr1");
+        remove("accounts", (account) => account.id !== "a2");
+
+        const error = await errorOf(TrashServices.restore(actor(), itemId!));
+        expect(error?.code).toBe("CONFLICT");
+        expect(error?.message).toContain("accounts of this transfer no longer exists");
+        expect(t("transfers")).toHaveLength(0);
+    });
+});
+
+describe("trash: access, expiry and clean-up", () => {
+    it("never lets another user restore or delete an item", async () => {
+        const itemId = await TrashServices.trash(USER, "transaction", "t1");
+
+        expect((await errorOf(TrashServices.restore(actor(OTHER), itemId!)))?.code).toBe("NOT_FOUND");
+        expect((await errorOf(TrashServices.deleteForever(actor(OTHER), itemId!)))?.code).toBe("NOT_FOUND");
+        expect((await TrashServices.list(actor(OTHER), { page: 1, limit: 20 })).total).toBe(0);
+        expect(t("trash")).toHaveLength(1);
+    });
+
+    it("restores an item only once", async () => {
+        const itemId = await TrashServices.trash(USER, "transfer", "tr1");
+        await TrashServices.restore(actor(), itemId!);
+
+        expect((await errorOf(TrashServices.restore(actor(), itemId!)))?.code).toBe("NOT_FOUND");
+        expect(t("transfers")).toHaveLength(1);
+    });
+
+    it("cannot restore an expired item, and the list removes expired items", async () => {
+        const itemId = await TrashServices.trash(USER, "transfer", "tr1");
+        t("trash")[0]!.expiresAt = new Date(Date.now() - 1000);
+
+        expect((await errorOf(TrashServices.restore(actor(), itemId!)))?.code).toBe("NOT_FOUND");
+        const list = await TrashServices.list(actor(), { page: 1, limit: 20 });
+        expect(list.total).toBe(0);
+        expect(t("trash")).toHaveLength(0);
+    });
+
+    it("lists items with their summary, and deletes forever or empties on request", async () => {
+        await TrashServices.trash(USER, "transfer", "tr1");
+        const second = await TrashServices.trash(USER, "journalDay", "2026-12-20");
+
+        const list = await TrashServices.list(actor(), { page: 1, limit: 20 });
+        expect(list.items.map((item) => item.entity).sort()).toEqual(["journalDay", "transfer"]);
+
+        await TrashServices.deleteForever(actor(), second!);
+        expect(t("trash")).toHaveLength(1);
+        replace(Repo, "deleteAllOwned", async (userId: string) => {
+            const before = t("trash").length;
+            remove("trash", (item) => item.userId !== userId);
+            return before - t("trash").length;
+        });
+        expect(await TrashServices.empty(actor())).toEqual({ count: 1 });
+        expect(t("trash")).toHaveLength(0);
+    });
+
+    it("the daily clean-up removes only expired items", async () => {
+        await TrashServices.trash(USER, "transfer", "tr1");
+        await TrashServices.trash(USER, "transaction", "t1");
+        t("trash")[0]!.expiresAt = new Date(Date.now() - 1000);
+
+        expect(await TrashServices.purgeExpired()).toBe(1);
+        expect(t("trash").map((item) => item.entity)).toEqual(["transaction"]);
+    });
+});

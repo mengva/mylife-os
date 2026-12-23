@@ -407,6 +407,7 @@ export const ModelName = {
   Account: 'Account',
   Verification: 'Verification',
   AuditLog: 'AuditLog',
+  TrashItem: 'TrashItem',
   ActivityCategory: 'ActivityCategory',
   Activity: 'Activity',
   DailyJournal: 'DailyJournal',
@@ -459,7 +460,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "userCredentials" | "deviceVerification" | "userDevice" | "userSession" | "userProfile" | "userSetting" | "account" | "verification" | "auditLog" | "activityCategory" | "activity" | "dailyJournal" | "dailyMood" | "goal" | "goalProgressLog" | "habit" | "habitLog" | "learningRecord" | "song" | "songVersion" | "songAudio" | "playlist" | "playlistItem" | "journalSong" | "listeningHistory" | "financeAccount" | "category" | "monthlyBudget" | "categoryBudget" | "transaction" | "transfer" | "recurringExpense" | "recurringExpenseLog" | "savingsGoal" | "savingsContribution" | "debt" | "debtPayment" | "contact" | "transactionAttachment" | "friendship" | "userBlock" | "conversation" | "conversationParticipant" | "message" | "messageAttachment" | "messageReaction"
+    modelProps: "user" | "userCredentials" | "deviceVerification" | "userDevice" | "userSession" | "userProfile" | "userSetting" | "account" | "verification" | "auditLog" | "trashItem" | "activityCategory" | "activity" | "dailyJournal" | "dailyMood" | "goal" | "goalProgressLog" | "habit" | "habitLog" | "learningRecord" | "song" | "songVersion" | "songAudio" | "playlist" | "playlistItem" | "journalSong" | "listeningHistory" | "financeAccount" | "category" | "monthlyBudget" | "categoryBudget" | "transaction" | "transfer" | "recurringExpense" | "recurringExpenseLog" | "savingsGoal" | "savingsContribution" | "debt" | "debtPayment" | "contact" | "transactionAttachment" | "friendship" | "userBlock" | "conversation" | "conversationParticipant" | "message" | "messageAttachment" | "messageReaction"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1200,6 +1201,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.AuditLogCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.AuditLogCountAggregateOutputType> | number
+        }
+      }
+    }
+    TrashItem: {
+      payload: Prisma.$TrashItemPayload<ExtArgs>
+      fields: Prisma.TrashItemFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TrashItemFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrashItemPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TrashItemFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrashItemPayload>
+        }
+        findFirst: {
+          args: Prisma.TrashItemFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrashItemPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TrashItemFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrashItemPayload>
+        }
+        findMany: {
+          args: Prisma.TrashItemFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrashItemPayload>[]
+        }
+        create: {
+          args: Prisma.TrashItemCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrashItemPayload>
+        }
+        createMany: {
+          args: Prisma.TrashItemCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TrashItemCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrashItemPayload>[]
+        }
+        delete: {
+          args: Prisma.TrashItemDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrashItemPayload>
+        }
+        update: {
+          args: Prisma.TrashItemUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrashItemPayload>
+        }
+        deleteMany: {
+          args: Prisma.TrashItemDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TrashItemUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TrashItemUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrashItemPayload>[]
+        }
+        upsert: {
+          args: Prisma.TrashItemUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrashItemPayload>
+        }
+        aggregate: {
+          args: Prisma.TrashItemAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTrashItem>
+        }
+        groupBy: {
+          args: Prisma.TrashItemGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TrashItemGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TrashItemCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TrashItemCountAggregateOutputType> | number
         }
       }
     }
@@ -4148,6 +4223,21 @@ export const AuditLogScalarFieldEnum = {
 export type AuditLogScalarFieldEnum = (typeof AuditLogScalarFieldEnum)[keyof typeof AuditLogScalarFieldEnum]
 
 
+export const TrashItemScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  entity: 'entity',
+  entityId: 'entityId',
+  summary: 'summary',
+  snapshot: 'snapshot',
+  snapshotVersion: 'snapshotVersion',
+  deletedAt: 'deletedAt',
+  expiresAt: 'expiresAt'
+} as const
+
+export type TrashItemScalarFieldEnum = (typeof TrashItemScalarFieldEnum)[keyof typeof TrashItemScalarFieldEnum]
+
+
 export const ActivityCategoryScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -4730,6 +4820,13 @@ export const NullableJsonNullValueInput = {
 export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
 
 
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
+
+
 export const QueryMode = {
   default: 'default',
   insensitive: 'insensitive'
@@ -5306,6 +5403,7 @@ export type GlobalOmitConfig = {
   account?: Prisma.AccountOmit
   verification?: Prisma.VerificationOmit
   auditLog?: Prisma.AuditLogOmit
+  trashItem?: Prisma.TrashItemOmit
   activityCategory?: Prisma.ActivityCategoryOmit
   activity?: Prisma.ActivityOmit
   dailyJournal?: Prisma.DailyJournalOmit

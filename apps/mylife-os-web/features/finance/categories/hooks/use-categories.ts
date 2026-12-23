@@ -3,6 +3,7 @@
 import { useT } from "next-i18next/client"
 import trpc from "@/lib/trpc/client"
 import { runWithToast } from "@/lib/finance/finance-toast"
+import { useTrashUndo } from "@/features/settings/trash"
 import type {
   CategoryType,
   ZodValidationCreateCategory,
@@ -14,6 +15,7 @@ import { COMMON_NS } from "../categories.constants"
 export function useCategories(filter: { type?: CategoryType; includeInactive?: boolean } = {}) {
   const { t } = useT(COMMON_NS)
   const utils = trpc.useUtils()
+  const runWithUndo = useTrashUndo()
   const onSuccess = () => utils.app.finance.invalidate()
 
   const query = trpc.app.finance.categories.list.useQuery(filter)
@@ -30,6 +32,6 @@ export function useCategories(filter: { type?: CategoryType; includeInactive?: b
     refetch: query.refetch,
     create: (input: ZodValidationCreateCategory) => runWithToast(createMutation.mutateAsync(input), fallback),
     update: (input: ZodValidationUpdateCategory) => runWithToast(updateMutation.mutateAsync(input), fallback),
-    remove: (categoryId: string) => runWithToast(deleteMutation.mutateAsync({ categoryId }), fallback),
+    remove: (categoryId: string) => runWithUndo(deleteMutation.mutateAsync({ categoryId }), fallback),
   }
 }

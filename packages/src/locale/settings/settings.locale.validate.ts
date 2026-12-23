@@ -56,6 +56,8 @@ const enLabels = {
     toDate: "To date",
     // backup
     backupSection: "data section",
+    // trash
+    trashEntity: "item type",
 };
 
 export type ValidationLabelKey = keyof typeof enLabels;
@@ -85,6 +87,7 @@ const loLabels: Record<ValidationLabelKey, string> = {
     fromDate: "ວັນທີເລີ່ມ",
     toDate: "ວັນທີສິ້ນສຸດ",
     backupSection: "ໝວດຂໍ້ມູນ",
+    trashEntity: "ປະເພດລາຍການ",
 };
 
 export const { getValidationMessage, getValidationLabel } =

@@ -574,6 +574,7 @@ model user {
   conversationParticipants ConversationParticipant[] @relation("UserToConversationParticipant")
   messagesSent             Message[]                 @relation("UserToMessage")
   messageReactions         MessageReaction[]         @relation("UserToMessageReaction")
+  trashItems               TrashItem[]               @relation("UserToTrashItem")
 
   @@index([role])
   @@map("users")
@@ -771,6 +772,34 @@ model AuditLog {
   @@index([userId, entity, createdAt])
   @@index([entity, entityId])
   @@map("audit_logs")
+}
+
+// Deleted data that can still be restored (Settings > Trash). The original rows are deleted as
+// before; this keeps a copy of them (and of the rows deleted with them) for TRASH_RETENTION_DAYS.
+// Restore puts the rows back with their original ids. Reads elsewhere never look at this table.
+model TrashItem {
+  id     String @id @default(uuid()) @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  user   user   @relation("UserToTrashItem", fields: [userId], references: [id], onDelete: Cascade)
+
+  // TRASH_ENTITIES in packages/src/schema/settings/trash: journalDay, transaction, transfer
+  entity   String
+  // Id of the main deleted row
+  entityId String @map("entity_id")
+
+  // What the trash list shows (title, amount, date, ...), plain JSON
+  summary         Json
+  // The deleted rows (superjson: keeps BigInt and Date)
+  snapshot        Json
+  snapshotVersion Int  @default(1) @map("snapshot_version")
+
+  deletedAt DateTime @default(now()) @map("deleted_at")
+  expiresAt DateTime @map("expires_at")
+
+  @@index([userId, deletedAt])
+  @@index([userId, entity, deletedAt])
+  @@index([expiresAt])
+  @@map("trash_items")
 }
 
 // ==========================================

@@ -7,6 +7,7 @@ import {
 } from "@/server/packages/schema/finance";
 import { financeError, monthRange, toBigIntAmount, toNumberAmount, type FinanceActor, toCategoryColorToken } from "../finance.utils";
 import { FinanceCategoriesServices } from "../categories/categories.services";
+import { TrashServices } from "@/server/modules/settings/trash/trash.services";
 import { FinanceBudgetsRepository as Repo } from "./budgets.repository";
 import type { BudgetBucketActualDto, BudgetMonthDto } from "./budgets.type";
 
@@ -84,9 +85,15 @@ export class FinanceBudgetsServices {
         return Repo.upsertCategoryBudget(budget.id, category.id, toBigIntAmount(input.plannedAmount));
     }
 
-    static async deleteCategoryBudget(actor: FinanceActor, input: ZodValidationDeleteCategoryBudget): Promise<{ id: string }> {
+    /** Moves the budget line to the trash; `trashItemId` lets the client offer "Undo". */
+    static async deleteCategoryBudget(
+        actor: FinanceActor,
+        input: ZodValidationDeleteCategoryBudget
+    ): Promise<{ id: string; trashItemId: string }> {
         const row = await Repo.findCategoryBudget(actor.userId, input.categoryBudgetId);
         if (!row) return financeError(actor, "categoryBudgetNotFound", "NOT_FOUND");
-        return Repo.deleteCategoryBudget(row.id);
+        const trashItemId = await TrashServices.trash(actor.userId, "categoryBudget", row.id);
+        if (!trashItemId) return financeError(actor, "categoryBudgetNotFound", "NOT_FOUND");
+        return { id: row.id, trashItemId };
     }
 }

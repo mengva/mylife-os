@@ -5,6 +5,7 @@ import toast from "react-hot-toast"
 import { useT } from "next-i18next/client"
 import trpc from "@/lib/trpc/client"
 import { runWithToast } from "@/lib/finance/finance-toast"
+import { useTrashUndo } from "@/features/settings/trash"
 import { getApiErrorMessage } from "@/lib/finance/finance-format"
 import type { ZodValidationCreateActivityCategoryInput } from "@/server/packages/schema/daily-life"
 import { NS } from "../activities.constants"
@@ -15,6 +16,7 @@ import type { Activity, ActivityInput } from "../activities.types"
 export function useActivities(weekStart: Date) {
   const { t } = useT(NS)
   const utils = trpc.useUtils()
+  const runWithUndo = useTrashUndo()
 
   const range = useMemo(
     () => ({
@@ -87,7 +89,7 @@ export function useActivities(weekStart: Date) {
       else await runWithToast(createMutation.mutateAsync(input), fallback)
     },
     remove: async (id: string) => {
-      await runWithToast(removeMutation.mutateAsync({ id }), fallback)
+      await runWithUndo(removeMutation.mutateAsync({ id }), fallback)
     },
     toggle,
     /** Creates a category and returns it, so the dialog can select it. */

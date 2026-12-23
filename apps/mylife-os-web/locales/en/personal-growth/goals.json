@@ -8,7 +8,7 @@
     "cancel": "Cancel",
     "edit": "Edit",
     "delete": "Delete",
-    "confirmDelete": "Delete this goal?",
+    "confirmDelete": "Delete this goal? It moves to the trash: you can restore it within 30 days from Settings → Trash.",
     "filter": {
         "all": "All"
     },

@@ -1,0 +1,101 @@
+{
+  "title": "ຖັງຂີ້ເຫຍື້ອ",
+  "subtitle": "ລາຍການທີ່ລຶບຈະຢູ່ທີ່ນີ້ {{days}} ມື້. ສາມາດກູ້ຄືນ ຫຼື ລຶບຖາວອນໄດ້.",
+  "filters": {
+    "label": "ກັ່ນຕອງຕາມປະເພດ",
+    "all": "ທັງໝົດ"
+  },
+  "entity": {
+    "journalDay": "ບັນທຶກປະຈຳວັນ",
+    "transaction": "ລາຍການເງິນ",
+    "transfer": "ການໂອນເງິນ",
+    "account": "ບັນຊີ",
+    "category": "ໝວດໝູ່",
+    "debt": "ໜີ້",
+    "savingsGoal": "ເປົ້າໝາຍເງິນອອມ",
+    "activity": "ກິດຈະກຳ",
+    "goal": "ເປົ້າໝາຍ",
+    "habit": "ນິໄສ",
+    "learning": "ການຮຽນຮູ້",
+    "categoryBudget": "ງົບປະມານໝວດໝູ່",
+    "debtPayment": "ການຊຳລະໜີ້",
+    "savingsContribution": "ລາຍການເງິນອອມ"
+  },
+  "type": {
+    "INCOME": "ລາຍຮັບ",
+    "EXPENSE": "ລາຍຈ່າຍ"
+  },
+  "untitled": "ບໍ່ມີຫົວຂໍ້",
+  "noCategory": "ບໍ່ມີໝວດໝູ່",
+  "deletedAt": "ລຶບເມື່ອ {{date}}",
+  "expiresIn": "ຈະຖືກລຶບໃນອີກ {{count}} ມື້",
+  "expiresIn_other": "ຈະຖືກລຶບໃນອີກ {{count}} ມື້",
+  "expiresToday": "ຈະຖືກລຶບມື້ນີ້",
+  "restore": "ກູ້ຄືນ",
+  "deleteForever": "ລຶບຖາວອນ",
+  "emptyTrash": "ລ້າງຖັງຂີ້ເຫຍື້ອ",
+  "emptyList": "ຖັງຂີ້ເຫຍື້ອວ່າງ. ລາຍການທີ່ທ່ານລຶບຈະຢູ່ທີ່ນີ້ {{days}} ມື້.",
+  "emptyFiltered": "ບໍ່ມີລາຍການທີ່ລຶບໃນປະເພດນີ້.",
+  "items": "{{count}} ລາຍການ",
+  "items_other": "{{count}} ລາຍການ",
+  "page": "ໜ້າ {{page}} ຈາກ {{pages}}",
+  "previous": "ໜ້າກ່ອນ",
+  "next": "ໜ້າຕໍ່ໄປ",
+  "undo": "ຍົກເລີກ",
+  "error": {
+    "load": "ໂຫຼດຖັງຂີ້ເຫຍື້ອບໍ່ສຳເລັດ.",
+    "action": "ເກີດຂໍ້ຜິດພາດ. ກະລຸນາລອງໃໝ່."
+  },
+  "confirm": {
+    "deleteForeverTitle": "ລຶບຖາວອນບໍ?",
+    "deleteForeverDescription": "\"{{name}}\" ຈະຖືກລຶບຖາວອນ ແລະ ກູ້ຄືນບໍ່ໄດ້ອີກ.",
+    "emptyTitle": "ລ້າງຖັງຂີ້ເຫຍື້ອບໍ?",
+    "emptyDescription": "ທຸກລາຍການໃນຖັງຂີ້ເຫຍື້ອຈະຖືກລຶບຖາວອນ ແລະ ກູ້ຄືນບໍ່ໄດ້ອີກ.",
+    "cancel": "ຍົກເລີກ"
+  },
+  "accountType": {
+    "CASH": "ເງິນສົດ",
+    "BANK": "ທະນາຄານ",
+    "E_WALLET": "ກະເປົາເງິນອອນລາຍ",
+    "SAVINGS": "ເງິນຝາກປະຢັດ",
+    "OTHER": "ອື່ນໆ"
+  },
+  "debtDirection": {
+    "MONEY_I_OWE": "ຂ້ອຍຕິດໜີ້ {{name}}",
+    "MONEY_OWED_TO_ME": "{{name}} ຕິດໜີ້ຂ້ອຍ"
+  },
+  "openingBalance": "ຍອດເລີ່ມຕົ້ນ {{amount}}",
+  "categoryTransactions": "{{count}} ລາຍການ",
+  "categoryTransactions_other": "{{count}} ລາຍການ",
+  "debtPaid": "ຊຳລະແລ້ວ {{paid}} ຈາກ {{total}}",
+  "debtPayments": "ຊຳລະ {{count}} ຄັ້ງ",
+  "debtPayments_other": "ຊຳລະ {{count}} ຄັ້ງ",
+  "savingsSaved": "ອອມແລ້ວ {{saved}} ຈາກ {{target}}",
+  "savingsTargetDate": "ເປົ້າໝາຍ {{date}}",
+  "allDay": "ທັງວັນ",
+  "goalStatus": {
+    "NOT_STARTED": "ຍັງບໍ່ເລີ່ມ",
+    "IN_PROGRESS": "ກຳລັງເຮັດ",
+    "COMPLETED": "ສຳເລັດ",
+    "CANCELLED": "ຍົກເລີກ"
+  },
+  "goalProgress": "ສຳເລັດ {{progress}}%",
+  "goalTargetDate": "ເປົ້າໝາຍ {{date}}",
+  "habitFrequency": {
+    "DAILY": "ທຸກມື້",
+    "WEEKLY": "ທຸກອາທິດ",
+    "CUSTOM": "ກຳນົດເອງ"
+  },
+  "habitDays": "ໝາຍແລ້ວ {{count}} ມື້",
+  "habitDays_other": "ໝາຍແລ້ວ {{count}} ມື້",
+  "learningMinutes": "{{count}} ນາທີ",
+  "learningMinutes_other": "{{count}} ນາທີ",
+  "budgetLine": "{{category}} · {{amount}}",
+  "budgetMonth": "ງົບປະມານ {{month}}",
+  "paymentTo": {
+    "MONEY_I_OWE": "ຈ່າຍໃຫ້ {{name}}",
+    "MONEY_OWED_TO_ME": "ຮັບຈາກ {{name}}"
+  },
+  "contributionDeposit": "ອອມເຂົ້າ {{goal}}",
+  "contributionWithdrawal": "ຖອນຈາກ {{goal}}"
+}

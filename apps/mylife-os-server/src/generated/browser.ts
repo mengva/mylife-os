@@ -68,6 +68,11 @@ export type Verification = Prisma.VerificationModel
  */
 export type AuditLog = Prisma.AuditLogModel
 /**
+ * Model TrashItem
+ * 
+ */
+export type TrashItem = Prisma.TrashItemModel
+/**
  * Model ActivityCategory
  * 
  */

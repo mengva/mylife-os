@@ -53,8 +53,4 @@ export class FinanceCategoriesRepository {
     static deleteCategoryBudgets(categoryId: string, db: DbClient = prisma) {
         return db.categoryBudget.deleteMany({ where: { categoryId } });
     }
-
-    static delete(id: string) {
-        return prisma.category.delete({ where: { id }, select: { id: true } });
-    }
 }

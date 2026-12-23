@@ -41,9 +41,6 @@ export class HabitsRepository {
     }
 
     /** Logs are removed by the cascade. */
-    static delete(userId: string, id: string) {
-        return prisma.habit.deleteMany({ where: { id, userId } });
-    }
 
     static upsertLog(habitId: string, date: Date) {
         return prisma.habitLog.upsert({

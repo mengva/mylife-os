@@ -135,7 +135,12 @@ export default function DailyJournalPage() {
                 open={confirmOpen}
                 onOpenChange={setConfirmOpen}
                 title={t("journal.confirm")}
-                description={entry?.title || t("journal.untitled")}
+                description={
+                    <>
+                        <span className="block font-medium text-foreground">{entry?.title || t("journal.untitled")}</span>
+                        <span className="mt-1 block">{t("journal.confirmTrash")}</span>
+                    </>
+                }
                 confirmLabel={t("journal.del")}
                 cancelLabel={t("journal.cancel")}
                 variant="destructive"

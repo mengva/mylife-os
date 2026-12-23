@@ -4,12 +4,14 @@ import { useT } from "next-i18next/client"
 import trpc from "@/lib/trpc/client"
 import { todayDateOnly } from "@/lib/finance/finance-format"
 import { runWithToast } from "@/lib/finance/finance-toast"
+import { useTrashUndo } from "@/features/settings/trash"
 import type { ZodValidationCreateLearningInput } from "@/server/packages/schema/personal-growth"
 import { ALL_TOPICS, NO_TOPIC, NS } from "../learning.constants"
 
 export function useLearning(topicFilter: string, search: string) {
   const { t } = useT(NS)
   const utils = trpc.useUtils()
+  const runWithUndo = useTrashUndo()
   const today = todayDateOnly()
 
   const topic = topicFilter === ALL_TOPICS ? undefined : topicFilter === NO_TOPIC ? "" : topicFilter
@@ -44,7 +46,7 @@ export function useLearning(topicFilter: string, search: string) {
       await runWithToast(createMutation.mutateAsync(input), fallback)
     },
     remove: async (id: string) => {
-      await runWithToast(removeMutation.mutateAsync({ id }), fallback)
+      await runWithUndo(removeMutation.mutateAsync({ id }), fallback)
     },
   }
 }

@@ -3,6 +3,7 @@
 import { useT } from "next-i18next/client"
 import trpc from "@/lib/trpc/client"
 import { runWithToast } from "@/lib/finance/finance-toast"
+import { useTrashUndo } from "@/features/settings/trash"
 import type {
   ZodValidationAddSavingsContribution,
   ZodValidationCreateSavingsGoal,
@@ -13,6 +14,7 @@ import { COMMON_NS } from "../savings.constants"
 export function useSavings() {
   const { t } = useT(COMMON_NS)
   const utils = trpc.useUtils()
+  const runWithUndo = useTrashUndo()
   const onSuccess = () => utils.app.finance.invalidate()
 
   const query = trpc.app.finance.savings.list.useQuery({ includeCompleted: true })
@@ -32,11 +34,11 @@ export function useSavings() {
     refetch: query.refetch,
     create: (input: ZodValidationCreateSavingsGoal) => runWithToast(createMutation.mutateAsync(input), fallback),
     update: (input: ZodValidationUpdateSavingsGoal) => runWithToast(updateMutation.mutateAsync(input), fallback),
-    remove: (savingsGoalId: string) => runWithToast(deleteMutation.mutateAsync({ savingsGoalId }), fallback),
+    remove: (savingsGoalId: string) => runWithUndo(deleteMutation.mutateAsync({ savingsGoalId }), fallback),
     addContribution: (input: ZodValidationAddSavingsContribution) =>
       runWithToast(addContributionMutation.mutateAsync(input), fallback),
     removeContribution: (savingsContributionId: string) =>
-      runWithToast(deleteContributionMutation.mutateAsync({ savingsContributionId }), fallback),
+      runWithUndo(deleteContributionMutation.mutateAsync({ savingsContributionId }), fallback),
   }
 }
 

@@ -74,7 +74,4 @@ export class LearningRepository {
         return prisma.learningRecord.create({ data, select: RECORD_SELECT });
     }
 
-    static delete(userId: string, id: string) {
-        return prisma.learningRecord.deleteMany({ where: { id, userId } });
-    }
 }

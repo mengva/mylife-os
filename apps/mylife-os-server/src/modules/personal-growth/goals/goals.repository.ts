@@ -81,9 +81,6 @@ export class GoalsRepository {
     }
 
     /** Deletes only when the goal belongs to the user. Logs are removed by the cascade. */
-    static delete(userId: string, id: string) {
-        return prisma.goal.deleteMany({ where: { id, userId } });
-    }
 
     static transaction<T>(handler: (db: Prisma.TransactionClient) => Promise<T>) {
         return prisma.$transaction(handler);

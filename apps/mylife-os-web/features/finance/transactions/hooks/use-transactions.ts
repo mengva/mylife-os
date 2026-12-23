@@ -3,6 +3,7 @@
 import { useT } from "next-i18next/client"
 import trpc from "@/lib/trpc/client"
 import { runWithToast } from "@/lib/finance/finance-toast"
+import { useTrashUndo } from "@/features/settings/trash"
 import type {
   ZodValidationCreateTransaction,
   ZodValidationUpdateTransaction,
@@ -13,6 +14,7 @@ import type { TransactionFilters } from "../transactions.types"
 export function useTransactions(filters: TransactionFilters, page: number) {
   const { t } = useT(COMMON_NS)
   const utils = trpc.useUtils()
+  const runWithUndo = useTrashUndo()
   const onSuccess = () => utils.app.finance.invalidate()
 
   // Empty filter values are left out, so the server receives only real filters.
@@ -44,6 +46,6 @@ export function useTransactions(filters: TransactionFilters, page: number) {
     refetch: query.refetch,
     create: (input: ZodValidationCreateTransaction) => runWithToast(createMutation.mutateAsync(input), fallback),
     update: (input: ZodValidationUpdateTransaction) => runWithToast(updateMutation.mutateAsync(input), fallback),
-    remove: (transactionId: string) => runWithToast(deleteMutation.mutateAsync({ transactionId }), fallback),
+    remove: (transactionId: string) => runWithUndo(deleteMutation.mutateAsync({ transactionId }), fallback),
   }
 }

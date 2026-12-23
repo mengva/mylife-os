@@ -39,5 +39,5 @@
     "empty": "No transfers yet."
   },
   "deleteAccountTitle": "Delete \"{{name}}\"?",
-  "deleteAccountDescription": "Only accounts without transactions, transfers or debt payments can be deleted. Archive it instead to keep its history."
+  "deleteAccountDescription": "Only accounts without transactions, transfers or debt payments can be deleted. Archive it instead to keep its history. It moves to the trash: you can restore it within 30 days from Settings → Trash."
 }

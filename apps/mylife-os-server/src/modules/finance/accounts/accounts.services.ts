@@ -18,6 +18,7 @@ import {
     toNumberAmount,
     type FinanceActor,
 } from "../finance.utils";
+import { TrashServices } from "@/server/modules/settings/trash/trash.services";
 import { FinanceAccountsRepository as Repo, type AccountRow, type TransferRow } from "./accounts.repository";
 import type { FinanceAccountDto, FinanceAccountsSummaryDto, TransferDto, TransferListDto } from "./accounts.type";
 
@@ -146,18 +147,20 @@ export class FinanceAccountsServices {
         return toAccountDto(row, toNumberAmount(row.openingBalance) + (movement.get(row.id) ?? 0));
     }
 
-    static async remove(actor: FinanceActor, input: ZodValidationDeleteAccount): Promise<{ id: string }> {
+    /** Moves the account to the trash (restorable for TRASH_RETENTION_DAYS); `trashItemId` lets the client offer "Undo". */
+    static async remove(actor: FinanceActor, input: ZodValidationDeleteAccount): Promise<{ id: string; trashItemId: string }> {
         const current = await this.requireAccount(actor, input.accountId);
         if ((await Repo.countReferences(current.id)) > 0) {
             return financeError(actor, "accountInUse", "CONFLICT");
         }
         return prisma.$transaction(async (tx) => {
-            const deleted = await Repo.delete(current.id, tx);
+            const trashItemId = await TrashServices.moveToTrash(tx, actor.userId, "account", current.id);
+            if (!trashItemId) return financeError(actor, "accountNotFound", "NOT_FOUND");
             if (current.isDefault) {
                 const next = await Repo.findOldestActive(actor.userId, current.id, tx);
                 if (next) await Repo.update(next.id, { isDefault: true }, tx);
             }
-            return deleted;
+            return { id: current.id, trashItemId };
         });
     }
 
@@ -190,9 +193,15 @@ export class FinanceAccountsServices {
         return toTransferDto(row);
     }
 
-    static async removeTransfer(actor: FinanceActor, input: ZodValidationDeleteTransfer): Promise<{ id: string }> {
+    /** Moves the transfer to the trash (restorable for TRASH_RETENTION_DAYS); `trashItemId` is for "Undo". */
+    static async removeTransfer(
+        actor: FinanceActor,
+        input: ZodValidationDeleteTransfer
+    ): Promise<{ id: string; trashItemId: string }> {
         const transfer = await Repo.findTransferById(actor.userId, input.transferId);
         if (!transfer) return financeError(actor, "transferNotFound", "NOT_FOUND");
-        return Repo.deleteTransfer(transfer.id);
+        const trashItemId = await TrashServices.trash(actor.userId, "transfer", transfer.id);
+        if (!trashItemId) return financeError(actor, "transferNotFound", "NOT_FOUND");
+        return { id: transfer.id, trashItemId };
     }
 }

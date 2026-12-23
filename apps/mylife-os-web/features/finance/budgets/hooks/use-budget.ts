@@ -3,6 +3,7 @@
 import { useT } from "next-i18next/client"
 import trpc from "@/lib/trpc/client"
 import { runWithToast } from "@/lib/finance/finance-toast"
+import { useTrashUndo } from "@/features/settings/trash"
 import type {
   ZodValidationSetCategoryBudget,
   ZodValidationUpsertBudget,
@@ -13,6 +14,7 @@ import type { BudgetPeriod } from "../budgets.types"
 export function useBudget(period: BudgetPeriod) {
   const { t } = useT(COMMON_NS)
   const utils = trpc.useUtils()
+  const runWithUndo = useTrashUndo()
   const onSuccess = () => utils.app.finance.invalidate()
 
   const query = trpc.app.finance.budgets.get.useQuery(period, { placeholderData: (previous) => previous })
@@ -31,6 +33,6 @@ export function useBudget(period: BudgetPeriod) {
     setCategoryBudget: (input: ZodValidationSetCategoryBudget) =>
       runWithToast(setCategoryMutation.mutateAsync(input), fallback),
     deleteCategoryBudget: (categoryBudgetId: string) =>
-      runWithToast(deleteCategoryMutation.mutateAsync({ categoryBudgetId }), fallback),
+      runWithUndo(deleteCategoryMutation.mutateAsync({ categoryBudgetId }), fallback),
   }
 }

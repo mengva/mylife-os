@@ -20,6 +20,7 @@ import {
     toDateOnly,
     type PersonalGrowthActor,
 } from "../personal-growth.utils";
+import { TrashServices } from "@/server/modules/settings/trash/trash.services";
 import { HabitsRepository as Repo, type HabitRow } from "./habits.repository";
 import type { HabitDto, HabitHeatmapDayDto, HabitLogToggleDto, HabitsOverviewDto } from "./habits.type";
 
@@ -149,10 +150,11 @@ export class HabitsServices {
         return { id: input.id, isActive: input.isActive };
     }
 
-    static async remove(actor: PersonalGrowthActor, id: string) {
-        const { count } = await Repo.delete(actor.userId, id);
-        if (count === 0) return personalGrowthError(actor, "habitNotFound", "NOT_FOUND");
-        return { id };
+    /** Moves the habit and its ticked days to the trash (restorable for TRASH_RETENTION_DAYS); `trashItemId` lets the client offer "Undo". */
+    static async remove(actor: PersonalGrowthActor, id: string): Promise<{ id: string; trashItemId: string }> {
+        const trashItemId = await TrashServices.trash(actor.userId, "habit", id);
+        if (!trashItemId) return personalGrowthError(actor, "habitNotFound", "NOT_FOUND");
+        return { id, trashItemId };
     }
 
     /** Ticks or unticks one day. Paused habits and days before the start date are refused. */

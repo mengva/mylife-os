@@ -21,6 +21,7 @@ import { tRPCSettingsActivityHistoryRouter } from "@/server/modules/settings/act
 import { tRPCSettingsBackupRouter } from "@/server/modules/settings/backup/trpc/backup.router";
 import { tRPCSettingsPreferencesRouter } from "@/server/modules/settings/preferences/trpc/preferences.router";
 import { tRPCSettingsProfileRouter } from "@/server/modules/settings/profile/trpc/profile.routes";
+import { tRPCSettingsTrashRouter } from "@/server/modules/settings/trash/trpc/trash.router";
 import { router } from "./trpc.procedures";
 
 export const appRouter = router({
@@ -61,6 +62,7 @@ export const appRouter = router({
       backup: tRPCSettingsBackupRouter,
       preferences: tRPCSettingsPreferencesRouter,
       profile: tRPCSettingsProfileRouter,
+      trash: tRPCSettingsTrashRouter,
     }),
   }),
 });

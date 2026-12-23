@@ -6,6 +6,7 @@ import {
     type ZodValidationUpdateCategory,
 } from "@/server/packages/schema/finance";
 import { emptyToNull, financeError, type FinanceActor, toCategoryColorToken } from "../finance.utils";
+import { TrashServices } from "@/server/modules/settings/trash/trash.services";
 import { FinanceCategoriesRepository as Repo, type CategoryRow } from "./categories.repository";
 import type { FinanceCategoryDto } from "./categories.type";
 
@@ -87,9 +88,14 @@ export class FinanceCategoriesServices {
         return toCategoryDto(row);
     }
 
-    static async remove(actor: FinanceActor, input: ZodValidationDeleteCategory): Promise<{ id: string }> {
+    /**
+     * Moves the category to the trash: transactions keep their data (categoryId becomes null) and its
+     * budget lines go with it, as before. Restoring links them back. `trashItemId` lets the client offer "Undo".
+     */
+    static async remove(actor: FinanceActor, input: ZodValidationDeleteCategory): Promise<{ id: string; trashItemId: string }> {
         const current = await this.requireCategory(actor, input.categoryId);
-        // Transactions keep their data (categoryId becomes null); category budgets are removed by cascade.
-        return Repo.delete(current.id);
+        const trashItemId = await TrashServices.trash(actor.userId, "category", current.id);
+        if (!trashItemId) return financeError(actor, "categoryNotFound", "NOT_FOUND");
+        return { id: current.id, trashItemId };
     }
 }
