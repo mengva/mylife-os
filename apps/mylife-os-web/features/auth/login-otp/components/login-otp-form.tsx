@@ -186,29 +186,31 @@ export function LoginOtpForm() {
                   {t("form.codeLabel")}
                   <RequiredMark />
                 </FormLabel>
-                <FormControl>
-                  <Input
-                    {...field}
-                    type="text"
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    pattern="[0-9]{6}"
-                    maxLength={OTP_LENGTH}
-                    aria-label={t("form.codeLabel")}
-                    placeholder="------"
-                    disabled={isVerifying}
-                    className="login-input otp-code-input"
-                    onChange={(event) => {
-                      const nextOtp = event.target.value
-                        .replace(/\D/g, "")
-                        .slice(0, OTP_LENGTH)
-                      if (nextOtp !== lastSubmittedOtpRef.current) {
-                        lastSubmittedOtpRef.current = null
-                      }
-                      field.onChange(nextOtp)
-                    }}
-                  />
-                </FormControl>
+                <div className="login-form-control">
+                  <FormControl>
+                    <Input
+                      {...field}
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      pattern="[0-9]{6}"
+                      maxLength={OTP_LENGTH}
+                      aria-label={t("form.codeLabel")}
+                      placeholder="------"
+                      disabled={isVerifying}
+                      className="login-input otp-code-input"
+                      onChange={(event) => {
+                        const nextOtp = event.target.value
+                          .replace(/\D/g, "")
+                          .slice(0, OTP_LENGTH)
+                        if (nextOtp !== lastSubmittedOtpRef.current) {
+                          lastSubmittedOtpRef.current = null
+                        }
+                        field.onChange(nextOtp)
+                      }}
+                    />
+                  </FormControl>
+                </div>
                 <FormMessage />
               </FormItem>
             )}

@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/immutability */
 /* eslint-disable no-unused-vars */
 "use client"
 
@@ -9,10 +8,8 @@ import {
     Loader2,
     LogOut,
     Menu,
-    Moon,
     Plus,
     Settings,
-    Sun,
 } from "lucide-react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
@@ -21,9 +18,7 @@ import toast from "react-hot-toast"
 import { useT } from "next-i18next/client"
 import trpc from "@/lib/trpc/client"
 import { UserRoleDto } from "@/types/common.types"
-import { usePalette } from "@/components/theme/palette-provider"
-import { PalettePicker } from "@/components/theme/palette-picker"
-import { useTheme } from "@/components/theme/theme-provider"
+import { AppearanceControls } from "@/components/theme/appearance-controls"
 import { Button } from "@workspace/ui/components/button"
 import {
     DropdownMenu,
@@ -67,23 +62,13 @@ export function AppTopbar({ userRole, onOpenSidebar }: AppTopbarProps) {
     const fullName = userData ? `${userData.firstName} ${userData.lastName}` : ""
     const pathname = usePathname()
     const router = useRouter()
-    const { t, i18n } = useT("translation")
+    const { t } = useT("translation")
     const { t: tSidebar } = useT("layout/sidebar")
     const { t: tTopbar } = useT("layout/topbar")
-    const language = i18n.language?.startsWith("lo") ? "lo" : "en"
-    const { theme, setTheme } = useTheme()
-    const { palette, setPalette } = usePalette()
     const [signOutDialogOpen, setSignOutDialogOpen] = useState(false)
     const signOutMutation = trpc.app.auth.signOut.useMutation()
-    const isDark = theme === "dark"
     const titleKey = pageTitleKeys[pathname]
     const pageTitle = titleKey ? tSidebar(titleKey) : "MyLife OS"
-
-    const changeLanguage = async (nextLanguage: "lo" | "en") => {
-        await i18n.changeLanguage(nextLanguage)
-        document.documentElement.lang = nextLanguage
-        document.cookie = `NEXT_LOCALE=${nextLanguage};path=/;max-age=${365 * 24 * 60 * 60};SameSite=Lax`
-    }
 
     const signOut = async () => {
         try {
@@ -143,61 +128,16 @@ export function AppTopbar({ userRole, onOpenSidebar }: AppTopbarProps) {
                             </span>
                         </Link>
 
-                        <div
-                            className="relative grid h-10 w-[92px] grid-cols-2 rounded-xl border border-border bg-surface p-[3px]"
-                            role="group"
-                            aria-label={tTopbar("topbar.language")}
-                        >
-                            <span
-                                aria-hidden="true"
-                                className={`pointer-events-none absolute bottom-[3px] left-[3px] top-[3px] w-[calc(50%-3px)] rounded-[9px] bg-primary transition-transform duration-200 ${language === "en" ? "translate-x-full" : "translate-x-0"
-                                    }`}
-                            />
-                            {(["lo", "en"] as const).map((nextLanguage) => (
-                                <button
-                                    key={nextLanguage}
-                                    type="button"
-                                    lang={nextLanguage}
-                                    aria-pressed={language === nextLanguage}
-                                    onClick={() => void changeLanguage(nextLanguage)}
-                                    className={`relative z-10 h-[34px] min-w-[46px] rounded-[9px] px-2.5 text-xs font-semibold transition-colors ${language === nextLanguage
-                                        ? "text-primary-foreground"
-                                        : "text-muted-foreground hover:text-foreground"
-                                        }`}
-                                >
-                                    {nextLanguage === "en" ? "EN" : "ລາວ"}
-                                </button>
-                            ))}
-                        </div>
-
-                        {/* <PalettePicker
-                            palette={palette}
-                            language={language}
-                            title={tTopbar("topbar.palette")}
-                            groupLabel={tTopbar("topbar.palette")}
-                            onChange={setPalette}
-                            onCookieSet={(nextPalette) => {
-                                document.cookie = `palette=${nextPalette};path=/;max-age=${365 * 24 * 60 * 60};SameSite=Lax`
-                            }}
-                        /> */}
+                        {/* Palette + light/dark/auto + ລາວ/EN (icons only on phones; the palette
+                            is hidden on phones to keep the bar on one row). The triggers get the
+                            topbar's 40px height and rounded corners. */}
+                        <AppearanceControls
+                            hidePaletteOnMobile
+                            className="[&>button]:h-10 [&>button]:rounded-xl max-sm:[&>button]:min-w-10"
+                        />
                     </div>
 
                     <div className="flex items-center gap-2.5">
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="icon"
-                            className="size-10 rounded-xl border-border bg-surface hover:bg-brand-soft"
-                            aria-label={tTopbar("topbar.toggleTheme")}
-                            onClick={() => setTheme(isDark ? "light" : "dark")}
-                        >
-                            {isDark ? (
-                                <Sun className="size-[18px]" aria-hidden="true" />
-                            ) : (
-                                <Moon className="size-[18px]" aria-hidden="true" />
-                            )}
-                        </Button>
-
                         <Button
                             type="button"
                             variant="outline"

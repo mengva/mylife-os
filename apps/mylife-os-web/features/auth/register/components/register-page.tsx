@@ -25,7 +25,6 @@ export default function RegisterPage() {
       documentTitle={t("page.documentTitle")}
       tagline={t("page.tagline")}
       intro={t("page.intro")}
-      languageLabel={t("page.language")}
     >
       {content}
     </AuthShell>

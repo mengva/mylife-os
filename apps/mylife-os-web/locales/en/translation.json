@@ -13,5 +13,13 @@
   "sure_signout": "Are you sure you want to sign out?",
   "buttonCancelDialogLogOut": "Cancel",
   "buttonConfirmDialogLogOut": "Confirm",
-  "required": "required"
+  "required": "required",
+  "appearance": {
+    "palette": "Palette",
+    "theme": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "Auto",
+    "language": "Language"
+  }
 }

@@ -2,43 +2,26 @@
 
 import { useEffect, type ReactNode } from "react"
 import Link from "next/link"
-import { Globe2 } from "lucide-react"
-import { useT } from "next-i18next/client"
 import { MyLifeOsLogo } from "@/components/common/my-life-os-logo"
-import type { Locale } from "@/server/packages/locale/common"
+import { AppearanceControls } from "@/components/theme/appearance-controls"
 
 type AuthShellProps = {
   /** Already translated by the feature that renders the shell. */
   documentTitle: string
   tagline: string
   intro: string
-  languageLabel: string
   children: ReactNode
 }
 
 /**
- * Two-panel layout used by the guest auth pages (brand panel with palette waves +
- * form panel with the language switch). Uses the existing `.login-shell` styles.
+ * Two-panel layout used by every guest auth page: brand panel with palette waves +
+ * form panel with the palette / theme / language controls. Stacks on phones.
+ * Uses the `.login-shell` styles.
  */
-export function AuthShell({
-  documentTitle,
-  tagline,
-  intro,
-  languageLabel,
-  children,
-}: AuthShellProps) {
-  const { i18n } = useT()
-  const language: Locale = i18n.language?.startsWith("lo") ? "lo" : "en"
-
-  const changeLanguage = async (nextLanguage: Locale) => {
-    await i18n.changeLanguage(nextLanguage)
-    document.cookie = `NEXT_LOCALE=${nextLanguage};path=/;max-age=${365 * 24 * 60 * 60};SameSite=Lax`
-  }
-
+export function AuthShell({ documentTitle, tagline, intro, children }: AuthShellProps) {
   useEffect(() => {
-    document.documentElement.lang = language
     document.title = documentTitle
-  }, [language, documentTitle])
+  }, [documentTitle])
 
   return (
     <main className="login-shell">
@@ -76,33 +59,7 @@ export function AuthShell({
 
       <section className="form-panel">
         <div className="login-topbar">
-          <div className="login-language-control">
-            <Globe2 size={18} aria-hidden="true" />
-            <span className="sr-only">{languageLabel}</span>
-            <div
-              className="login-language"
-              data-lang={language}
-              role="group"
-              aria-label={languageLabel}
-            >
-              <button
-                type="button"
-                lang="lo"
-                aria-pressed={language === "lo"}
-                onClick={() => void changeLanguage("lo")}
-              >
-                ລາວ
-              </button>
-              <button
-                type="button"
-                lang="en"
-                aria-pressed={language === "en"}
-                onClick={() => void changeLanguage("en")}
-              >
-                EN
-              </button>
-            </div>
-          </div>
+          <AppearanceControls />
         </div>
 
         <div className="form-center">

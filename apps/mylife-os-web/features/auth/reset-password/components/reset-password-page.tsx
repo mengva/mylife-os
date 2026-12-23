@@ -13,7 +13,6 @@ export default function ResetPasswordPage() {
       documentTitle={t("page.documentTitle")}
       tagline={t("page.tagline")}
       intro={t("page.intro")}
-      languageLabel={t("page.language")}
     >
       <ResetPasswordForm />
     </AuthShell>

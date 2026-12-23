@@ -3,6 +3,7 @@
 
 import { Check, ChevronDown, Palette } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
+import { cn } from "@workspace/ui/lib/utils"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -26,6 +27,10 @@ type PalettePickerProps = {
   groupLabel: string
   onChange: (palette: PaletteId) => void
   onCookieSet?: (value: string) => void
+  /** Icon and colour dots only below the `sm` breakpoint (phones); the name shows from `sm` up. */
+  compact?: boolean
+  /** Extra classes for the trigger button. */
+  className?: string
 }
 
 const PALETTE_IDS = Object.keys(PALETTES) as PaletteId[]
@@ -53,6 +58,8 @@ export function PalettePicker({
   groupLabel,
   onChange,
   onCookieSet,
+  compact = false,
+  className,
 }: PalettePickerProps) {
   const currentPalette: PaletteId = isPaletteId(palette)
     ? palette
@@ -73,7 +80,11 @@ export function PalettePicker({
             variant="outline"
             title={title}
             aria-label={`${groupLabel}: ${PALETTES[currentPalette].names[language]}`}
-            className="w-fit h-9 justify-between gap-2 whitespace-nowrap border-border bg-card text-sm font-medium text-foreground shadow-none transition-colors hover:border-primary focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className={cn(
+              "w-fit h-9 justify-between gap-2 whitespace-nowrap border-border bg-card text-sm font-medium text-foreground shadow-none transition-colors hover:border-primary focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+              compact && "px-2.5 sm:px-3",
+              className
+            )}
           />
         }
       >
@@ -83,10 +94,10 @@ export function PalettePicker({
             aria-hidden="true"
           />
           <PaletteDots id={currentPalette} />
-          <span>{PALETTES[currentPalette].names[language]}</span>
+          <span className={cn(compact && "hidden sm:inline")}>{PALETTES[currentPalette].names[language]}</span>
         </span>
         <ChevronDown
-          className="size-4 shrink-0 opacity-60"
+          className={cn("size-4 shrink-0 opacity-60", compact && "hidden sm:block")}
           aria-hidden="true"
         />
       </DropdownMenuTrigger>

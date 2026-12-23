@@ -75,16 +75,18 @@ export function LoginEmailCodeForm() {
                     {t("email.label")}
                     <RequiredMark />
                   </FormLabel>
-                  <FormControl>
-                    <Input
-                      {...field}
-                      type="email"
-                      autoComplete="email"
-                      placeholder={t("email.placeholder")}
-                      disabled={isSending}
-                      className="login-input"
-                    />
-                  </FormControl>
+                  <div className="login-form-control">
+                    <FormControl>
+                      <Input
+                        {...field}
+                        type="email"
+                        autoComplete="email"
+                        placeholder={t("email.placeholder")}
+                        disabled={isSending}
+                        className="login-input"
+                      />
+                    </FormControl>
+                  </div>
                   <FormMessage />
                 </FormItem>
               )}
