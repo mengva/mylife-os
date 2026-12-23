@@ -41,7 +41,7 @@ src/
 ### Authentication
 
 - **REST endpoints** (`src/modules/auth/rest/`) for traditional form-based auth
-- **tRPC procedures** (`src/modules/auth/tRPC/`) for type-safe API calls
+- **tRPC procedures** (`src/modules/auth/trpc/`) for type-safe API calls
 - JWT-based authentication with refresh token flow
 - Password hashing and token management
 
