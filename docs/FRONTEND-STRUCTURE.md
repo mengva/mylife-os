@@ -218,7 +218,6 @@ variables, light/dark mode, palette switching, Lao/English fonts. Do not change
 - Activities / journal / goals forms do not use the shared daily-life schemas yet.
 - `features/auth/register`, `reset-password`, `verify-otp` only contain empty hook
   placeholders; their pages are stubs.
-- `middleware.ts.backup` and `test-fingerprint.ts` are leftover files in the app root.
 
 ---
 
