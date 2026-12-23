@@ -34,8 +34,8 @@ mylife-os/
 
 | Item | Actual setup |
 |---|---|
-| Workspaces | npm workspaces (`apps/*`, `packages/*`) — root `packageManager` is `npm@10.9.9` |
-| Runtime / scripts | Bun is used to run the server and most root scripts (`bun.lock` exists) |
+| Workspaces | Bun workspaces (`apps/*`, `packages/*`) — root `packageManager` is `bun@1.4.4`, lockfile `bun.lock` |
+| Runtime / scripts | Bun runs the server and the root scripts |
 | Task runner | Turborepo (`build`, `dev`, `lint`, `format`, `typecheck`) |
 | Validation | Zod `3.25.x` (installed at the repo root) |
 | TypeScript | `^5`, shared configs in `packages/typescript-config` |

@@ -44,21 +44,19 @@ next.config.js               # Next.js configuration
 ### Prerequisites
 
 - [Node.js](https://nodejs.org/) (v20 or higher) installed
-- [Bun](https://bun.sh/) (optional, for faster installs)
+- [Bun](https://bun.sh/) 1.4 or higher (the package manager; the lockfile is `bun.lock`)
 
 ### Installation
 
 ```bash
 # Install dependencies
 bun install
-# or: npm install
 
 # Set up environment variables
 cp .env.example .env  # if available
 
 # Run development server
 bun run dev
-# or: npm run dev
 ```
 
 ### Development
