@@ -110,7 +110,7 @@ describeProcedures(
         },
 
         // ----- debts
-        { path: "finance.debts.list", service: Debts, method: "list", input: { status: "ACTIVE" }, invalid: { status: "DONE" } },
+        { path: "finance.debts.list", service: Debts, method: "list", input: { status: "ACTIVE", contactId: ID }, invalid: { contactId: "noy" } },
         { path: "finance.debts.get", service: Debts, method: "get", input: { debtId: ID }, invalid: { debtId: "x" } },
         {
             path: "finance.debts.create", service: Debts, method: "create", message: "debtCreated",

@@ -35,5 +35,6 @@
     "photoUpload": "The photo could not be uploaded. The contact was saved; try the photo again."
   },
   "deleteTitle": "Delete {{name}}?",
-  "deleteDescription": "The contact and its photo are deleted for good; this cannot be undone. Debts with this person stay, with their name. To only hide the contact, archive it instead."
+  "deleteDescription": "The contact and its photo are deleted for good; this cannot be undone. Debts with this person stay, with their name. To only hide the contact, archive it instead.",
+  "viewDebts": "View debts"
 }

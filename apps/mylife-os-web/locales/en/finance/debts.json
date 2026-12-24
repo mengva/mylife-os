@@ -22,7 +22,10 @@
   "filters": {
     "all": "All",
     "status": "Status",
-    "allStatuses": "All statuses"
+    "allStatuses": "All statuses",
+    "withContact": "Debts with {{name}}",
+    "withUnknownContact": "Debts with one contact",
+    "showAll": "Show all debts"
   },
   "form": {
     "newTitle": "New debt",

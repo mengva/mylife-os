@@ -176,6 +176,18 @@ describe("debts: update and list", () => {
         expect(result.items.find((d) => d.id === "d1")).toMatchObject({ paidAmount: 250, remainingAmount: 750 });
     });
 
+    it("lists only the debts with one contact when asked, still among the caller's own", async () => {
+        const findMany = mock<(userId: string, where: Record<string, unknown>) => Promise<unknown[]>>(async () => [debt()]);
+        patch(Repo, "findMany", findMany);
+        patch(Repo, "sumPaidByDebt", async () => []);
+
+        await Debts.list(actor(), { contactId: "22222222-2222-4222-8222-222222222222" });
+        await Debts.list(actor(), { status: "ACTIVE" });
+
+        expect(findMany.mock.calls[0]).toEqual([USER, { contactId: "22222222-2222-4222-8222-222222222222" }] as never);
+        expect(findMany.mock.calls[1]).toEqual([USER, { status: "ACTIVE" }] as never);
+    });
+
     it("flags an ACTIVE debt past its due date as overdue", async () => {
         patch(Repo, "findMany", async () => [
             debt({ id: "late", dueDate: new Date("2000-01-01T00:00:00.000Z") }),

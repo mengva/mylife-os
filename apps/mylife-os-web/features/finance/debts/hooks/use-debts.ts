@@ -12,7 +12,8 @@ import type {
 import { COMMON_NS } from "../debts.constants"
 import type { DebtDirectionFilter, DebtStatusFilter } from "../debts.types"
 
-export function useDebts(direction: DebtDirectionFilter, status: DebtStatusFilter) {
+/** `contactId`: only the debts with this contact (null = all). */
+export function useDebts(direction: DebtDirectionFilter, status: DebtStatusFilter, contactId: string | null = null) {
   const { t } = useT(COMMON_NS)
   const utils = trpc.useUtils()
   const runWithUndo = useTrashUndo()
@@ -22,6 +23,7 @@ export function useDebts(direction: DebtDirectionFilter, status: DebtStatusFilte
   const query = trpc.app.finance.debts.list.useQuery({
     direction: direction === "ALL" ? undefined : direction,
     status: status === "ALL" ? undefined : status,
+    contactId: contactId ?? undefined,
   })
   const createMutation = trpc.app.finance.debts.create.useMutation({ onSuccess })
   const updateMutation = trpc.app.finance.debts.update.useMutation({ onSuccess })

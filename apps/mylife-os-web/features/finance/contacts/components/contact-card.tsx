@@ -1,9 +1,11 @@
 "use client"
 
 import { Archive, ArchiveRestore, HandCoins, Mail, Pencil, Phone, Trash2 } from "lucide-react"
+import Link from "next/link"
 import { useT } from "next-i18next/client"
-import { Button } from "@workspace/ui/components/button"
+import { Button, buttonVariants } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
+import { debtsWithContactHref } from "@/lib/finance/finance-links"
 import { COMMON_NS, NS } from "../contacts.constants"
 import type { Contact } from "../contacts.types"
 import { ContactAvatar } from "./contact-avatar"
@@ -79,6 +81,12 @@ export function ContactCard({ contact, onEdit, onToggleActive, onDelete }: Props
           {contact.isActive ? <Archive className="size-3.5" /> : <ArchiveRestore className="size-3.5" />}
           {contact.isActive ? tc("actions.archive") : tc("actions.restore")}
         </Button>
+        {contact.debtCount > 0 && (
+          <Link href={debtsWithContactHref(contact.id)} className={buttonVariants({ size: "sm", variant: "ghost" })}>
+            <HandCoins className="size-3.5" />
+            {t("viewDebts")}
+          </Link>
+        )}
         <Button size="sm" variant="ghost" className="ml-auto text-destructive hover:text-destructive" onClick={onDelete}>
           <Trash2 className="size-3.5" />
           <span className="sr-only">{tc("actions.delete")}</span>

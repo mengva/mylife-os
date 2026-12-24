@@ -26,6 +26,8 @@ export const getFinanceDebtsValidation = (locale?: Locale) => {
         zodValidationListDebts: z.object({
             direction: zodValidationDebtDirection.optional(),
             status: zodValidationDebtStatus.optional(),
+            /** Only the debts with this contact (the totals follow). */
+            contactId: zodValidationContactId.optional(),
         }),
         zodValidationGetDebt: z.object({
             debtId: zodValidationDebtId,

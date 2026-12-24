@@ -71,6 +71,7 @@ export class FinanceDebtsServices {
             Repo.findMany(actor.userId, {
                 ...(input.direction ? { direction: input.direction } : {}),
                 ...(input.status ? { status: input.status } : {}),
+                ...(input.contactId ? { contactId: input.contactId } : {}),
             }),
             Repo.sumPaidByDebt(actor.userId),
         ]);

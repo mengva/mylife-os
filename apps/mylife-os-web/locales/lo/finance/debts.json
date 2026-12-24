@@ -22,7 +22,10 @@
   "filters": {
     "all": "ທັງໝົດ",
     "status": "ສະຖານະ",
-    "allStatuses": "ທຸກສະຖານະ"
+    "allStatuses": "ທຸກສະຖານະ",
+    "withContact": "ໜີ້ກັບ {{name}}",
+    "withUnknownContact": "ໜີ້ກັບຜູ້ຕິດຕໍ່ໜຶ່ງຄົນ",
+    "showAll": "ສະແດງໜີ້ທັງໝົດ"
   },
   "form": {
     "newTitle": "ເພີ່ມໜີ້",

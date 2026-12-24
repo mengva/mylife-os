@@ -1,6 +1,7 @@
 import { cn } from "@workspace/ui/lib/utils"
 
 const SIZE_CLASS = {
+  sm: "size-6 rounded-full text-xs",
   md: "size-12 rounded-xl text-lg",
   lg: "size-20 rounded-2xl text-2xl",
 } as const
