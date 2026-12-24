@@ -5,13 +5,28 @@ import { createDateFormat, createNumberFormat } from "@/lib/i18n/intl-format"
 
 const NUMBER_LOCALE: Record<Locale, string> = { en: "en-US", lo: "lo-LA" }
 
+/**
+ * Currencies whose narrow symbol is the same as another one's: SGD, AUD... are "$" like USD, and JPY
+ * is "¥" like CNY. They are written as "A$100", "SGD 100" or "JPY 100" instead.
+ */
+const CURRENCY_DISPLAY: Record<string, "symbol" | "code"> = {
+  SGD: "symbol",
+  BND: "symbol",
+  HKD: "symbol",
+  TWD: "symbol",
+  AUD: "symbol",
+  NZD: "symbol",
+  CAD: "symbol",
+  JPY: "code",
+}
+
 /** Whole-number money, e.g. "₭1,250,000". Falls back to "1,250,000 XYZ" for unknown currencies. */
 export function formatMoney(amount: number, locale: Locale, currencyCode = "LAK"): string {
   try {
     return createNumberFormat(NUMBER_LOCALE[locale], {
       style: "currency",
       currency: currencyCode,
-      currencyDisplay: "narrowSymbol",
+      currencyDisplay: CURRENCY_DISPLAY[currencyCode] ?? "narrowSymbol",
       maximumFractionDigits: 0,
       minimumFractionDigits: 0,
     }).format(amount)

@@ -1,7 +1,9 @@
+import { CURRENCY_CODES } from "../../finance/accounts/accounts.constants";
+
 // Plain values for preference validation (no Zod, no translated text).
 // Stored in `UserSetting` (string / int columns); defaults mirror schema.prisma.
 
-export const PREFERENCE_CURRENCIES = ["LAK", "THB", "USD", "CNY", "VND", "EUR"] as const;
+export const PREFERENCE_CURRENCIES = CURRENCY_CODES;
 export type PreferenceCurrencyValue = (typeof PREFERENCE_CURRENCIES)[number];
 
 export const PREFERENCE_LOCALES = ["lo", "en"] as const;

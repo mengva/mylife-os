@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect } from "react"
+import { useEffect, useEffectEvent } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Check, X } from "lucide-react"
@@ -12,14 +12,15 @@ import { NativeSelect, NativeSelectOption } from "@workspace/ui/components/nativ
 import { Textarea } from "@workspace/ui/components/textarea"
 import {
   ACCOUNT_TYPES,
-  DEFAULT_CURRENCY_CODE,
+  CURRENCY_CODES,
   getFinanceAccountsValidation,
   type ZodValidationCreateAccount,
 } from "@workspace/shared/schema/finance"
 import { FormField } from "@/components/finance/form-field"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
-import { COMMON_NS, NS } from "../accounts.constants"
+import { COMMON_NS, CURRENCY_NS, NS } from "../accounts.constants"
 import type { FinanceAccount } from "../accounts.types"
+import { useDefaultCurrency } from "../hooks/use-default-currency"
 
 interface Props {
   open: boolean
@@ -28,10 +29,10 @@ interface Props {
   onSave: (values: ZodValidationCreateAccount) => Promise<unknown>
 }
 
-const emptyValues = (): ZodValidationCreateAccount => ({
+const emptyValues = (currencyCode: string): ZodValidationCreateAccount => ({
   name: "",
   type: "CASH",
-  currencyCode: DEFAULT_CURRENCY_CODE,
+  currencyCode,
   openingBalance: 0,
   note: "",
   isDefault: false,
@@ -40,17 +41,21 @@ const emptyValues = (): ZodValidationCreateAccount => ({
 export function AccountFormDialog({ open, onOpenChange, account, onSave }: Props) {
   const { t } = useT(NS)
   const { t: tc } = useT(COMMON_NS)
+  const { t: tCurrency } = useT(CURRENCY_NS)
   const locale = useAppLocale()
+  const defaultCurrency = useDefaultCurrency()
 
   const form = useForm<ZodValidationCreateAccount>({
     resolver: zodResolver(getFinanceAccountsValidation(locale).zodValidationCreateAccount),
-    defaultValues: emptyValues(),
+    defaultValues: emptyValues(defaultCurrency),
   })
-  const { register, handleSubmit, reset, formState } = form
+  const { register, handleSubmit, reset, resetField, formState } = form
   const errors = formState.errors
 
-  useEffect(() => {
-    if (!open) return
+  // An account saved with a code outside the list keeps it.
+  const isListed = !account || (CURRENCY_CODES as readonly string[]).includes(account.currencyCode)
+
+  const fillForm = useEffectEvent(() => {
     reset(
       account
         ? {
@@ -61,9 +66,22 @@ export function AccountFormDialog({ open, onOpenChange, account, onSave }: Props
             note: account.note ?? "",
             isDefault: account.isDefault,
           }
-        : emptyValues()
+        : emptyValues(defaultCurrency)
     )
-  }, [open, account, reset])
+  })
+  useEffect(() => {
+    if (open) fillForm()
+  }, [open, account])
+
+  // The preferences arrived after the dialog opened: change only the currency, and only if untouched.
+  const applyDefaultCurrency = useEffectEvent(() => {
+    if (open && !account && !formState.dirtyFields.currencyCode) {
+      resetField("currencyCode", { defaultValue: defaultCurrency })
+    }
+  })
+  useEffect(() => {
+    applyDefaultCurrency()
+  }, [defaultCurrency])
 
   const submit = handleSubmit(async (values) => {
     try {
@@ -97,7 +115,14 @@ export function AccountFormDialog({ open, onOpenChange, account, onSave }: Props
               </NativeSelect>
             </FormField>
             <FormField id="acc-currency" required label={t("form.currency")} error={errors.currencyCode?.message}>
-              <Input id="acc-currency" maxLength={3} className="uppercase" aria-invalid={!!errors.currencyCode} {...register("currencyCode")} />
+              <NativeSelect id="acc-currency" className="w-full" aria-invalid={!!errors.currencyCode} {...register("currencyCode")}>
+                {!isListed && <NativeSelectOption value={account.currencyCode}>{account.currencyCode}</NativeSelectOption>}
+                {CURRENCY_CODES.map((code) => (
+                  <NativeSelectOption key={code} value={code}>
+                    {tCurrency(`currency.${code}`)}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
             </FormField>
           </div>
 
