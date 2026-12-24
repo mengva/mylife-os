@@ -1,11 +1,13 @@
 "use client"
 
+import { useMemo } from "react"
 import { AlertCircle, Reply, RotateCw, Trash2 } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { NS } from "../conversations.constants"
+import { splitLinks } from "../conversations.linkify"
 import type { ThreadMessage } from "../conversations.types"
 import { formatMessageTime } from "../conversations.utils"
 
@@ -53,7 +55,9 @@ export function MessageBubble({ message, replyAuthor, showSeen, onReply, onDelet
               </p>
             </div>
           )}
-          <p className="break-words whitespace-pre-wrap">{isDeleted ? t("deletedMessage") : message.content}</p>
+          <p className="wrap-anywhere whitespace-pre-wrap">
+            {isDeleted ? t("deletedMessage") : <MessageText content={message.content ?? ""} />}
+          </p>
         </div>
 
         {canAct && (
@@ -103,5 +107,25 @@ export function MessageBubble({ message, replyAuthor, showSeen, onReply, onDelet
         )}
       </div>
     </div>
+  )
+}
+
+/** Message text with its links clickable. The text color is kept, so links are readable in every palette. */
+function MessageText({ content }: { content: string }) {
+  const parts = useMemo(() => splitLinks(content), [content])
+  return parts.map((part, i) =>
+    part.href ? (
+      <a
+        key={i}
+        href={part.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="rounded-sm underline underline-offset-2 hover:no-underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      >
+        {part.text}
+      </a>
+    ) : (
+      part.text
+    )
   )
 }

@@ -6,7 +6,7 @@ import {
     type ConversationsValidationMessageKey,
 } from "../../../locale/chat";
 import type { Locale } from "../../../locale/common/common.locale.type";
-import { zodSanitizeInput } from "../../common/common.variables";
+import { zodForbidHtml } from "../../common/common.variables";
 import {
     CLIENT_MESSAGE_ID_MAX_LENGTH,
     CLIENT_MESSAGE_ID_REGEX,
@@ -25,7 +25,8 @@ const buildConversationsValidation = (locale: Locale) => {
         getConversationsValidationMessage(locale, key, params);
     const lbl = (key: ConversationsValidationLabelKey) => getConversationsValidationLabel(locale, key);
 
-    const zodValidationMessageContent = zodSanitizeInput(lbl("messageContent"), locale)(
+    // Friends may share links; the web app only opens http(s) ones (conversations.linkify.ts).
+    const zodValidationMessageContent = zodForbidHtml(lbl("messageContent"), locale)(
         z.string({ required_error: msg("required", { label: lbl("messageContent") }) })
             .trim()
             .min(1, msg("required", { label: lbl("messageContent") }))

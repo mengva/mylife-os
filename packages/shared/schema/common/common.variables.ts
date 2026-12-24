@@ -20,13 +20,19 @@ import {
 // HELPERS
 // ==========================================
 
+/** Refuses "<" and ">" but allows links, for text where people share them (chat messages). */
+export const zodForbidHtml =
+    (inputName: string, locale?: Locale) =>
+        <T extends z.ZodType<string>>(schema: T) =>
+            schema.refine((val) => !FORBIDDEN_HTML_REGEX.test(val), {
+                message: getValidationMessage(locale, "noHtmlTags", { label: inputName }),
+            });
+
+/** Refuses "<", ">" and links. The default for text inputs. */
 export const zodSanitizeInput =
     (inputName: string, locale?: Locale) =>
         <T extends z.ZodType<string>>(schema: T) =>
-            schema
-                .refine((val) => !FORBIDDEN_HTML_REGEX.test(val), {
-                    message: getValidationMessage(locale, "noHtmlTags", { label: inputName }),
-                })
+            zodForbidHtml(inputName, locale)(schema)
                 .refine((val) => !FORBIDDEN_LINK_REGEX.test(val), {
                     message: getValidationMessage(locale, "noHtmlTags", { label: inputName }),
                 });

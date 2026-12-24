@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from "bun:test";
+import { z } from "zod";
 import { createPatcher, errorOf } from "@/server/utils/util.testHelpers";
 
 Reflect.set(process.env, "NODE_ENV", "test");
@@ -15,12 +16,16 @@ const [
     { ChatFriendsServices: Friends },
     { ChatConversationsServices: Conversations },
     { consumeWsTicket },
+    { zodValidationMessageContent },
+    { zodSanitizeInput },
 ] = await Promise.all([
     import("@/server/server/trpc/trpc.test.utils"),
     import("@/server/locales/chat/locale.chat"),
     import("./friends/friends.services"),
     import("./conversations/conversations.services"),
     import("@/server/utils/util.wsTicket"),
+    import("@workspace/shared/schema/chat"),
+    import("@workspace/shared/schema/common"),
 ]);
 
 const USER = "22222222-2222-4222-8222-222222222222";
@@ -105,6 +110,29 @@ const fakeUpstash = (patch: ReturnType<typeof createPatcher>["patch"]) => {
     });
     return { store, commands };
 };
+
+describe("message text", () => {
+    const send = (content: string) => zodValidationMessageContent.safeParse(content);
+
+    it("may contain links", () => {
+        for (const text of ["https://example.com/a?b=1&c=2", "ເບິ່ງ http://example.com", "www.example.com"]) {
+            expect(send(text).success).toBe(true);
+        }
+    });
+
+    it("may not contain HTML", () => {
+        expect(send("<b>hi</b>").success).toBe(false);
+        expect(send('<a href="https://example.com">x</a>').success).toBe(false);
+    });
+
+    it("is the exception: other text inputs still refuse links and HTML", () => {
+        const text = zodSanitizeInput("Note")(z.string());
+        expect(text.safeParse("plain").success).toBe(true);
+        for (const refused of ["https://example.com", "www.example.com", "<b>"]) {
+            expect(text.safeParse(refused).success).toBe(false);
+        }
+    });
+});
 
 describe("chat.conversations.wsTicket", () => {
     const { patch, restore } = createPatcher();
