@@ -16,7 +16,7 @@ interface Props {
   onPlay: (track: LibraryTrack) => void
 }
 
-const ROW_GRID = "grid grid-cols-[36px_44px_1fr_28px] items-center gap-3 md:grid-cols-[36px_44px_1fr_120px_64px_72px_28px]"
+const ROW_GRID = "grid grid-cols-[36px_44px_1fr_28px] items-center gap-3 lg:grid-cols-[36px_44px_1fr_120px_64px_72px_28px]"
 
 export function TrackList({ tracks, currentId, isPlaying, onPlay }: Props) {
   const { t } = useT(NS)
@@ -24,7 +24,7 @@ export function TrackList({ tracks, currentId, isPlaying, onPlay }: Props) {
   return (
     <div role="table" aria-label={t("tracks.title")}>
       {/* sr-only goes on the text, not the cell: a cell out of the flow would shift the other headers. */}
-      <div role="row" className={cn(ROW_GRID, "hidden px-2.5 pb-1.5 text-xs font-semibold text-muted-foreground md:grid")}>
+      <div role="row" className={cn(ROW_GRID, "hidden px-2.5 pb-1.5 text-xs font-semibold text-muted-foreground lg:grid")}>
         <span role="columnheader"><span className="sr-only">{t("tracks.play")}</span></span>
         <span role="columnheader"><span className="sr-only">{t("tracks.cover")}</span></span>
         <span role="columnheader" className="min-w-0 truncate">{t("tracks.track")}</span>
@@ -67,13 +67,13 @@ export function TrackList({ tracks, currentId, isPlaying, onPlay }: Props) {
                 {track.versionNumber != null && ` · v${track.versionNumber}`}
               </small>
             </span>
-            <span role="cell" className="hidden md:block">
+            <span role="cell" className="hidden lg:block">
               <AudioKindBadge kind={track.kind} />
             </span>
-            <span role="cell" className="hidden text-sm tabular-nums text-muted-foreground md:block">
+            <span role="cell" className="hidden text-sm tabular-nums text-muted-foreground lg:block">
               {formatDuration(track.durationSeconds)}
             </span>
-            <span role="cell" className="hidden text-sm tabular-nums text-muted-foreground md:block">
+            <span role="cell" className="hidden text-sm tabular-nums text-muted-foreground lg:block">
               {formatFileSize(track.sizeBytes)}
             </span>
             <span role="cell" className="text-health" title={track.isPrimary ? t("tracks.primary") : undefined}>
