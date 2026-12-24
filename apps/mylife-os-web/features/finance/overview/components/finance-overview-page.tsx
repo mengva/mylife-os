@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { ArrowLeftRight, CreditCard, HandCoins, PiggyBank, Plus, Tags, Target, Wallet } from "lucide-react"
+import { ArrowLeftRight, BookUser, CreditCard, HandCoins, PiggyBank, Plus, Tags, Target, Wallet } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Button, buttonVariants } from "@workspace/ui/components/button"
 import { BUDGET_BUCKETS } from "@workspace/shared/schema/finance"
@@ -21,6 +21,7 @@ const QUICK_LINKS = [
   { href: "/finance/budgets", key: "budgets", icon: Target },
   { href: "/finance/savings", key: "savings", icon: PiggyBank },
   { href: "/finance/debts", key: "debts", icon: CreditCard },
+  { href: "/finance/contacts", key: "contacts", icon: BookUser },
 ] as const
 
 export default function FinanceOverviewPage() {
