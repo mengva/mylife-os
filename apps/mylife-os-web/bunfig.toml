@@ -1,0 +1,4 @@
+# `bun test` only: replace every value of the real .env files (AUTH_SECRET, API URLs, ...)
+# before any test runs. Next.js does not read this file, so `next dev` / `next build` are unchanged.
+[test]
+preload = ["./lib/test-env/test-env-preload.ts"]

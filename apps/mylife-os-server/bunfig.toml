@@ -1,0 +1,5 @@
+# `bun test` only: replace every value of the real .env files with test values before
+# any test runs, so tests never reach the real database, Redis, mail or storage.
+# (Not `env = false`: that would also stop `bun run` / `bun --hot` here from loading .env.)
+[test]
+preload = ["./src/config/config.testEnv.ts"]

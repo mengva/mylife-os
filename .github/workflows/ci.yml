@@ -33,10 +33,10 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      # The .env files are not in git. The server reads these at import time.
-      # Placeholders only: the tests mock the database, Redis and email, so no real
-      # secret is needed or used here.
-      - name: Write placeholder env files
+      # packages/.env is not in git: shared, non-secret settings read by the shared
+      # schemas (tests) and inlined by the web build. Service settings for tests come
+      # from each app's test preload (bunfig.toml), so no app .env is written here.
+      - name: Write the shared env file
         run: |
           cat > packages/.env <<'EOF'
           PROJECT_NAME=mylife-OS
@@ -54,10 +54,6 @@ jobs:
           CLOUDINARY_FOLDER=mylife-OS
           CLOUDINARY_IMAGE_RESOURCE_TYPE=image
           CLOUDINARY_DOCUMENT_RESOURCE_TYPE=raw
-          EOF
-          cat > apps/mylife-os-server/.env <<'EOF'
-          EMAIL_ADDRESS=ci@example.test
-          EMAIL_PASSWORD=ci-placeholder
           EOF
 
       - name: Typecheck
