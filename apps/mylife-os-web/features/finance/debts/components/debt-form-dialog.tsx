@@ -20,6 +20,7 @@ import {
 } from "@workspace/shared/schema/finance"
 import { FormField } from "@/components/finance/form-field"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
+import { useContactOptions } from "@/features/finance/contacts"
 import { COMMON_NS, NS } from "../debts.constants"
 import type { Debt } from "../debts.types"
 
@@ -28,7 +29,7 @@ interface Props {
   onOpenChange: (open: boolean) => void
   debt: Debt | null
   onCreate: (values: ZodValidationCreateDebt) => Promise<unknown>
-  /** Direction cannot change after creation; status can only be set when editing. */
+  /** Direction cannot change after creation; status can only be set when editing. `values` carries the contact link. */
   onUpdate: (debt: Debt, values: Omit<ZodValidationCreateDebt, "direction">, status: DebtStatus) => Promise<unknown>
 }
 
@@ -37,11 +38,19 @@ export function DebtFormDialog({ open, onOpenChange, debt, onCreate, onUpdate }:
   const { t: tc } = useT(COMMON_NS)
   const locale = useAppLocale()
   const [status, setStatus] = useState<DebtStatus>("ACTIVE")
+  const [contactId, setContactId] = useState<string | null>(null)
+  const { contacts } = useContactOptions(open)
+  // A debt linked to a contact archived since keeps it in the list, so the link is not lost on save.
+  const linked = debt?.contact
+  const contactOptions = contacts.map((c) => ({ id: c.id, name: c.name, archived: false }))
+  if (linked && !contactOptions.some((c) => c.id === linked.id)) {
+    contactOptions.push({ id: linked.id, name: linked.name, archived: true })
+  }
 
   const form = useForm<ZodValidationCreateDebt>({
     resolver: zodResolver(getFinanceDebtsValidation(locale).zodValidationCreateDebt),
   })
-  const { register, handleSubmit, reset, formState, control } = form
+  const { register, handleSubmit, reset, formState, control, setValue } = form
   const errors = formState.errors
   const direction = useWatch({ control, name: "direction" })
 
@@ -50,7 +59,10 @@ export function DebtFormDialog({ open, onOpenChange, debt, onCreate, onUpdate }:
   const [syncedWith, setSyncedWith] = useState<{ open: boolean; debt: Debt | null } | null>(null)
   if (!syncedWith || syncedWith.open !== open || syncedWith.debt !== debt) {
     setSyncedWith({ open, debt })
-    if (open) setStatus(debt?.status ?? "ACTIVE")
+    if (open) {
+      setStatus(debt?.status ?? "ACTIVE")
+      setContactId(debt?.contact?.id ?? null)
+    }
   }
 
   useEffect(() => {
@@ -65,10 +77,16 @@ export function DebtFormDialog({ open, onOpenChange, debt, onCreate, onUpdate }:
     })
   }, [open, debt, reset])
 
+  const chooseContact = (id: string) => {
+    const chosen = contactOptions.find((c) => c.id === id)
+    setContactId(chosen?.id ?? null)
+    if (chosen) setValue("personName", chosen.name, { shouldValidate: formState.isSubmitted, shouldDirty: true })
+  }
+
   const submit = handleSubmit(async ({ direction: dir, ...rest }) => {
     try {
-      if (debt) await onUpdate(debt, rest, status)
-      else await onCreate({ direction: dir, ...rest })
+      if (debt) await onUpdate(debt, { ...rest, contactId }, status)
+      else await onCreate({ direction: dir, ...rest, contactId })
       onOpenChange(false)
     } catch {
       // Error toast already shown.
@@ -106,6 +124,17 @@ export function DebtFormDialog({ open, onOpenChange, debt, onCreate, onUpdate }:
               </label>
             ))}
           </div>
+
+          <FormField id="db-contact" label={t("form.contact")} hint={t("form.contactHint")}>
+            <NativeSelect id="db-contact" className="w-full" value={contactId ?? ""} onChange={(e) => chooseContact(e.target.value)}>
+              <NativeSelectOption value="">{t("form.noContact")}</NativeSelectOption>
+              {contactOptions.map((c) => (
+                <NativeSelectOption key={c.id} value={c.id}>
+                  {c.archived ? t("form.archivedContact", { name: c.name }) : c.name}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+          </FormField>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField id="db-person" required label={t("form.personName")} error={errors.personName?.message}>

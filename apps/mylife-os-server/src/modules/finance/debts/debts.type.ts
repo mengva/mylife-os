@@ -1,9 +1,17 @@
 import type { DebtDirection, DebtStatus } from "@workspace/shared/schema/finance";
 
+/** The contact a debt is linked to: its current name and photo. */
+export interface DebtContactDto {
+    id: string;
+    name: string;
+    avatarUrl: string | null;
+}
+
 export interface DebtDto {
     id: string;
     direction: DebtDirection;
     personName: string;
+    contact: DebtContactDto | null;
     title: string | null;
     description: string | null;
     principalAmount: number;

@@ -24,6 +24,8 @@ import {
     statusAfterPayments,
 } from "../finance.utils";
 import { FinanceAccountsServices } from "../accounts/accounts.services";
+import { FinanceContactsRepository } from "../contacts/contacts.repository";
+import { toAvatarUrl, CONTACT_AVATAR_SIZE } from "@/server/modules/media/media.avatar";
 import { TrashServices } from "@/server/modules/settings/trash/trash.services";
 import { FinanceDebtsRepository as Repo, type DebtPaymentRow, type DebtRow } from "./debts.repository";
 import type { DebtDetailDto, DebtDto, DebtListDto, DebtPaymentDto } from "./debts.type";
@@ -37,6 +39,9 @@ const toDebtDto = (row: DebtRow, paid: number): DebtDto => {
         id: row.id,
         direction: row.direction,
         personName: row.personName,
+        contact: row.contact
+            ? { id: row.contact.id, name: row.contact.name, avatarUrl: toAvatarUrl(row.contact, CONTACT_AVATAR_SIZE) }
+            : null,
         title: row.title,
         description: row.description,
         principalAmount: principal,
@@ -81,6 +86,13 @@ export class FinanceDebtsServices {
         };
     }
 
+    /** A contact the debt may link to: one of the caller's own. */
+    private static async requireContact(actor: FinanceActor, contactId: string) {
+        if (!(await FinanceContactsRepository.findById(actor.userId, contactId))) {
+            return financeError(actor, "contactNotFound", "NOT_FOUND");
+        }
+    }
+
     private static async requireDebt(actor: FinanceActor, debtId: string, db?: Prisma.TransactionClient) {
         const debt = await Repo.findById(actor.userId, debtId, db);
         if (!debt) return financeError(actor, "debtNotFound", "NOT_FOUND");
@@ -95,9 +107,11 @@ export class FinanceDebtsServices {
     }
 
     static async create(actor: FinanceActor, input: ZodValidationCreateDebt): Promise<DebtDto> {
+        if (input.contactId) await this.requireContact(actor, input.contactId);
         const row = await Repo.create({
             userId: actor.userId,
             direction: input.direction,
+            contactId: input.contactId ?? null,
             personName: input.personName,
             title: emptyToNull(input.title) ?? null,
             description: emptyToNull(input.description) ?? null,
@@ -109,6 +123,8 @@ export class FinanceDebtsServices {
 
     static async update(actor: FinanceActor, input: ZodValidationUpdateDebt): Promise<DebtDto> {
         const debt = await this.requireDebt(actor, input.debtId);
+        // A link kept as it is is not checked again (the contact may be archived since).
+        if (input.contactId && input.contactId !== debt.contact?.id) await this.requireContact(actor, input.contactId);
         const paid = await Repo.sumPaid(debt.id);
         const principal = input.principalAmount === undefined ? debt.principalAmount : toBigIntAmount(input.principalAmount);
         if (principal < paid) return financeError(actor, "principalBelowPaid", "BAD_REQUEST");
@@ -117,6 +133,7 @@ export class FinanceDebtsServices {
         const status = input.status ?? statusAfterPayments(debt.status, principal, paid);
 
         const row = await Repo.update(debt.id, {
+            contactId: input.contactId,
             personName: input.personName,
             title: emptyToNull(input.title),
             description: emptyToNull(input.description),

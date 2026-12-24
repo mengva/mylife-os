@@ -114,9 +114,10 @@ describeProcedures(
         { path: "finance.debts.get", service: Debts, method: "get", input: { debtId: ID }, invalid: { debtId: "x" } },
         {
             path: "finance.debts.create", service: Debts, method: "create", message: "debtCreated",
-            input: { direction: "MONEY_I_OWE", personName: "Noy", principalAmount: 1000 }, invalid: { direction: "SOMETIMES", personName: "Noy", principalAmount: 1000 },
+            input: { direction: "MONEY_I_OWE", personName: "Noy", principalAmount: 1000, contactId: ID },
+            invalid: { direction: "MONEY_I_OWE", personName: "Noy", principalAmount: 1000, contactId: "noy" },
         },
-        { path: "finance.debts.update", service: Debts, method: "update", message: "debtUpdated", input: { debtId: ID, personName: "Noy V." }, invalid: { debtId: ID, userId: ID } },
+        { path: "finance.debts.update", service: Debts, method: "update", message: "debtUpdated", input: { debtId: ID, personName: "Noy V.", contactId: null }, invalid: { debtId: ID, userId: ID } },
         { path: "finance.debts.delete", service: Debts, method: "remove", message: "debtDeleted", input: { debtId: ID }, invalid: {} },
         {
             path: "finance.debts.addPayment", service: Debts, method: "addPayment", message: "paymentAdded",

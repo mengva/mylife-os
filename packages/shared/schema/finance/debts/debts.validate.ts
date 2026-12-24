@@ -19,7 +19,7 @@ export const getFinanceDebtsValidation = (locale?: Locale) => {
         zodValidationFinanceNote,
         zodValidationFinancePastDate,
     } = getFinanceFieldValidation(locale);
-    const { zodValidationDebtId, zodValidationDebtPaymentId, zodValidationFinanceAccountId } =
+    const { zodValidationContactId, zodValidationDebtId, zodValidationDebtPaymentId, zodValidationFinanceAccountId } =
         getUuidValidation(locale);
 
     return {
@@ -32,6 +32,8 @@ export const getFinanceDebtsValidation = (locale?: Locale) => {
         }),
         zodValidationCreateDebt: z.object({
             direction: zodValidationDebtDirection,
+            /** The contact this debt is with (optional). The debt keeps its own personName. */
+            contactId: zodValidationContactId.nullish(),
             personName: zodValidationDebtPersonName,
             title: zodValidationDebtTitle.optional(),
             description: zodValidationFinanceDescription.optional(),
@@ -40,6 +42,8 @@ export const getFinanceDebtsValidation = (locale?: Locale) => {
         }),
         zodValidationUpdateDebt: z.object({
             debtId: zodValidationDebtId,
+            /** Left out = unchanged; null = no contact. */
+            contactId: zodValidationContactId.nullable().optional(),
             personName: zodValidationDebtPersonName.optional(),
             title: zodValidationDebtTitle.optional(),
             description: zodValidationFinanceDescription.optional(),

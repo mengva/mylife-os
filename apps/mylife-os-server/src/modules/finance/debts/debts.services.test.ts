@@ -9,13 +9,23 @@ process.env.UPSTASH_REDIS_REST_TOKEN ??= "test-token";
 // Loads .env before any shared schema reads process.env (same as server.ts)
 await import("@/server/config/config.env");
 
-const [{ FinanceDebtsServices: Debts }, { FinanceDebtsRepository: Repo }, { FinanceAccountsRepository: AccountsRepo }, { TrashServices }, { prisma }] =
+const [
+    { FinanceDebtsServices: Debts },
+    { FinanceDebtsRepository: Repo },
+    { FinanceAccountsRepository: AccountsRepo },
+    { TrashServices },
+    { prisma },
+    { FinanceContactsRepository: ContactsRepo },
+    { MediaStorage },
+] =
     await Promise.all([
         import("./debts.services"),
         import("./debts.repository"),
         import("../accounts/accounts.repository"),
         import("@/server/modules/settings/trash/trash.services"),
         import("@/server/config/config.db"),
+        import("../contacts/contacts.repository"),
+        import("@/server/modules/media/media.storage"),
     ]);
 
 const USER = "11111111-1111-4111-8111-111111111111";
@@ -176,5 +186,67 @@ describe("debts: update and list", () => {
         const { items } = await Debts.list(actor(), {} as never);
 
         expect(items.map((d) => [d.id, d.isOverdue])).toEqual([["late", true], ["paid-late", false]]);
+    });
+});
+
+describe("debts: contact link", () => {
+    const CONTACT = "22222222-2222-4222-8222-222222222222";
+    const OTHER_CONTACT = "33333333-3333-4333-8333-333333333333";
+    const createInput = { direction: "MONEY_I_OWE", personName: "Noy", principalAmount: 1000 } as const;
+
+    /** findById of contacts finds only `owned`; returns the mock to count the checks. */
+    const contacts = (...owned: string[]) => {
+        const findById = mock(async (_userId: string, id: string) => (owned.includes(id) ? { id } : null));
+        patch(ContactsRepo, "findById", findById);
+        return findById;
+    };
+
+    it("links a new debt to one of the caller's contacts and sends the contact's name and photo", async () => {
+        const findById = contacts(CONTACT);
+        patch(MediaStorage, "imageUrl", (key: string, size: number) => `img:${key}:${size}`);
+        const create = mock(async (data: Record<string, unknown>) =>
+            debt({ ...data, contact: { id: CONTACT, name: "Noy P.", avatarAsset: { storageKey: "k" } } }));
+        patch(Repo, "create", create);
+
+        const dto = await Debts.create(actor(), { ...createInput, contactId: CONTACT });
+
+        expect(findById.mock.calls[0]).toEqual([USER, CONTACT] as never);
+        expect(create.mock.calls[0]?.[0]).toMatchObject({ contactId: CONTACT, personName: "Noy" });
+        expect(dto.contact).toEqual({ id: CONTACT, name: "Noy P.", avatarUrl: "img:k:192" });
+    });
+
+    it("saves no link without a contact, and refuses another user's contact", async () => {
+        const findById = contacts();
+        const create = mock(async (data: Record<string, unknown>) => debt(data));
+        patch(Repo, "create", create);
+
+        expect((await Debts.create(actor(), createInput)).contact).toBeNull();
+        expect(create.mock.calls[0]?.[0]).toMatchObject({ contactId: null });
+        expect(findById).not.toHaveBeenCalled();
+
+        const error = await errorOf(Debts.create(actor(), { ...createInput, contactId: OTHER_CONTACT }));
+        expect(error).toMatchObject({ code: "NOT_FOUND", message: "Contact was not found." });
+        expect(create).toHaveBeenCalledTimes(1);
+    });
+
+    it("on update checks only a new contact; the same one or null is saved without a check", async () => {
+        const findById = contacts(OTHER_CONTACT);
+        patch(Repo, "findById", async () => debt({ contact: { id: CONTACT, name: "Noy", avatarAsset: null } }));
+        patch(Repo, "sumPaid", async () => 0n);
+        const update = mock(async (_id: string, data: Record<string, unknown>) => debt(data));
+        patch(Repo, "update", update);
+
+        await Debts.update(actor(), { debtId: "d1", contactId: CONTACT });
+        await Debts.update(actor(), { debtId: "d1", contactId: null });
+        await Debts.update(actor(), { debtId: "d1", title: "Lunch" });
+        expect(findById).not.toHaveBeenCalled();
+        expect(update.mock.calls.map((call) => call[1].contactId)).toEqual([CONTACT, null, undefined]);
+
+        await Debts.update(actor(), { debtId: "d1", contactId: OTHER_CONTACT });
+        expect(findById).toHaveBeenCalledTimes(1);
+
+        findById.mockImplementation(async () => null);
+        expect((await errorOf(Debts.update(actor(), { debtId: "d1", contactId: "44444444-4444-4444-8444-444444444444" })))?.code).toBe("NOT_FOUND");
+        expect(update).toHaveBeenCalledTimes(4);
     });
 });

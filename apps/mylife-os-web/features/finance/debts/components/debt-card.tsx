@@ -28,14 +28,20 @@ export function DebtCard({ debt, onPay, onHistory, onEdit, onDelete }: Props) {
   return (
     <article className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 text-card-foreground">
       <div className="flex items-start gap-3">
-        <div
-          className={cn(
-            "grid size-11 shrink-0 place-items-center rounded-xl text-base font-bold",
-            iOwe ? "bg-expense/15 text-expense" : "bg-income/15 text-income"
-          )}
-        >
-          {debt.personName.slice(0, 1).toUpperCase()}
-        </div>
+        {debt.contact?.avatarUrl ? (
+          // The contact's photo, already sized by storage.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={debt.contact.avatarUrl} alt="" className="size-11 shrink-0 rounded-xl bg-muted object-cover" />
+        ) : (
+          <div
+            className={cn(
+              "grid size-11 shrink-0 place-items-center rounded-xl text-base font-bold",
+              iOwe ? "bg-expense/15 text-expense" : "bg-income/15 text-income"
+            )}
+          >
+            {debt.personName.slice(0, 1).toUpperCase()}
+          </div>
+        )}
         <div className="min-w-0 flex-1">
           <h3 className="truncate font-semibold">{debt.personName}</h3>
           <p className="truncate text-sm text-muted-foreground">{debt.title || tc(`debtDirection.${debt.direction}`)}</p>
