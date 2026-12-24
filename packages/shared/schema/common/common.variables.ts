@@ -222,6 +222,7 @@ export const zodValidationSessionId = defaultUuidSchemas.zodValidationSessionId;
 export const zodValidationSongAudioId = defaultUuidSchemas.zodValidationSongAudioId;
 export const zodValidationSongId = defaultUuidSchemas.zodValidationSongId;
 export const zodValidationSongVersionId = defaultUuidSchemas.zodValidationSongVersionId;
+export const zodValidationMediaAssetId = defaultUuidSchemas.zodValidationMediaAssetId;
 export const zodValidationToAccountId = defaultUuidSchemas.zodValidationToAccountId;
 export const zodValidationTransactionId = defaultUuidSchemas.zodValidationTransactionId;
 export const zodValidationTransferId = defaultUuidSchemas.zodValidationTransferId;

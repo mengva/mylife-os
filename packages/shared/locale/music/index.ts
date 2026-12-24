@@ -5,3 +5,9 @@ export {
     type ValidationMessageKey as LibraryValidationMessageKey,
     type ValidationLabelKey as LibraryValidationLabelKey,
 } from "./music.locale.library";
+export {
+    getValidationMessage as getSongsValidationMessage,
+    getValidationLabel as getSongsValidationLabel,
+    type ValidationMessageKey as SongsValidationMessageKey,
+    type ValidationLabelKey as SongsValidationLabelKey,
+} from "./music.locale.songs";

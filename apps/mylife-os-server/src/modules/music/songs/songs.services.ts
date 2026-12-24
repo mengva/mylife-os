@@ -1,0 +1,163 @@
+import type {
+    ZodValidationCreateSong,
+    ZodValidationImportSongs,
+    ZodValidationListSongs,
+    ZodValidationSetSongCover,
+    ZodValidationUpdateSong,
+} from "@workspace/shared/schema/music";
+import { MediaServices } from "@/server/modules/media/media.services";
+import { MediaStorage } from "@/server/modules/media/media.storage";
+import { musicError, type MusicActor } from "../music.utils";
+import { MusicSongsRepository as Repo, type SongRow, type SongWriteData } from "./songs.repository";
+import type { SongCoverDto, SongDetailDto, SongImportDto, SongListDto, SongSummaryDto } from "./songs.type";
+
+/** Cover sizes in px (squares, cropped by storage). */
+export const COVER_THUMBNAIL_SIZE = 160;
+export const COVER_SIZE = 640;
+
+/** Characters of the latest lyrics shown in the song list. */
+export const LYRICS_PREVIEW_LENGTH = 160;
+
+/** An import of many songs may take longer than one write. */
+const IMPORT_TIMEOUT_MS = 30_000;
+
+/** Windows and old Mac line breaks become "\n", so versions compare and display the same everywhere. */
+export const normalizeLyrics = (lyrics: string): string => lyrics.replace(/\r\n?/g, "\n").trim();
+
+
+const latestOf = (row: SongRow) => row.versions[0];
+
+const toCoverDto = (row: SongRow): SongCoverDto | null =>
+    row.coverAsset
+        ? {
+            assetId: row.coverAsset.id,
+            thumbnailUrl: MediaStorage.imageUrl(row.coverAsset.storageKey, COVER_THUMBNAIL_SIZE),
+            url: MediaStorage.imageUrl(row.coverAsset.storageKey, COVER_SIZE),
+        }
+        : null;
+
+export const toLyricsPreview = (lyrics: string): string => {
+    const flat = lyrics.replace(/\s*\n\s*/g, " / ").trim();
+    return flat.length > LYRICS_PREVIEW_LENGTH ? `${flat.slice(0, LYRICS_PREVIEW_LENGTH).trimEnd()}…` : flat;
+};
+
+const toSummaryDto = (row: SongRow): SongSummaryDto => ({
+    id: row.id,
+    title: row.title,
+    styles: row.styles,
+    lyricsPreview: toLyricsPreview(latestOf(row)?.lyrics ?? ""),
+    cover: toCoverDto(row),
+    versionCount: row._count.versions,
+    updatedAt: row.updatedAt.toISOString(),
+});
+
+const toDetailDto = (row: SongRow): SongDetailDto => ({
+    id: row.id,
+    title: row.title,
+    styles: row.styles,
+    lyrics: latestOf(row)?.lyrics ?? "",
+    cover: toCoverDto(row),
+    versionNumber: latestOf(row)?.versionNumber ?? 0,
+    versionCount: row._count.versions,
+    audioCount: row._count.audios,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+});
+
+const toWriteData = (input: ZodValidationCreateSong): SongWriteData => ({
+    title: input.title.trim(),
+    // The schema already trimmed the styles and dropped empty and repeated ones.
+    styles: input.styles,
+    lyrics: normalizeLyrics(input.lyrics),
+});
+
+export class MusicSongsServices {
+    static async list(actor: MusicActor, input: ZodValidationListSongs): Promise<SongListDto> {
+        const [rows, total] = await Repo.findSongs(actor.userId, input.search, (input.page - 1) * input.limit, input.limit);
+        return { items: rows.map(toSummaryDto), total, page: input.page, limit: input.limit };
+    }
+
+    static async get(actor: MusicActor, id: string): Promise<SongDetailDto> {
+        const row = await Repo.findById(actor.userId, id);
+        if (!row) return musicError(actor, "songNotFound", "NOT_FOUND");
+        return toDetailDto(row);
+    }
+
+    static async create(actor: MusicActor, input: ZodValidationCreateSong): Promise<SongDetailDto> {
+        return toDetailDto(await Repo.create(actor.userId, toWriteData(input)));
+    }
+
+    /** Name and styles are changed in place; lyrics that differ from the latest version become a new version. */
+    static update(actor: MusicActor, input: ZodValidationUpdateSong): Promise<SongDetailDto> {
+        return Repo.transaction(async (db) => {
+            const current = await Repo.findById(actor.userId, input.id, db);
+            if (!current) return musicError(actor, "songNotFound", "NOT_FOUND");
+
+            const latest = latestOf(current);
+            const lyrics = input.lyrics === undefined ? undefined : normalizeLyrics(input.lyrics);
+            if (lyrics !== undefined && lyrics !== latest?.lyrics) {
+                await Repo.createVersion(current.id, (latest?.versionNumber ?? 0) + 1, lyrics, db);
+            }
+
+            const row = await Repo.update(
+                current.id,
+                { title: input.title?.trim(), styles: input.styles },
+                db
+            );
+            return toDetailDto(row);
+        });
+    }
+
+    /**
+     * Deletes the song with all its lyrics versions. A song that has audio files is
+     * refused, so uploaded recordings are never removed by accident.
+     */
+    static async remove(actor: MusicActor, id: string): Promise<{ id: string }> {
+        return Repo.transaction(async (db) => {
+            const current = await Repo.findById(actor.userId, id, db);
+            if (!current) return musicError(actor, "songNotFound", "NOT_FOUND");
+            if (current._count.audios > 0) return musicError(actor, "songHasAudio", "CONFLICT");
+            // The cover file leaves storage later (media clean-up), not with the row.
+            if (current.coverAsset) await MediaServices.release([current.coverAsset.id], db);
+            await Repo.delete(current.id, db);
+            return { id: current.id };
+        });
+    }
+
+    /**
+     * Sets the cover to an image uploaded for SONG_COVER (checked with storage first), or
+     * removes it with null. The previous cover is released for the media clean-up.
+     */
+    static async setCover(actor: MusicActor, input: ZodValidationSetSongCover): Promise<SongDetailDto> {
+        const song = await Repo.findById(actor.userId, input.id);
+        if (!song) return musicError(actor, "songNotFound", "NOT_FOUND");
+        if ((song.coverAsset?.id ?? null) === input.assetId) return toDetailDto(song);
+
+        // Network call to storage: done before the transaction, so no row stays locked meanwhile.
+        const ready = input.assetId
+            ? await MediaServices.verifyUpload(actor, input.assetId, "SONG_COVER", { songId: song.id })
+            : null;
+
+        return Repo.transaction(async (db) => {
+            const current = await Repo.findById(actor.userId, input.id, db);
+            if (!current) return musicError(actor, "songNotFound", "NOT_FOUND");
+            if (input.assetId) await MediaServices.markReady(input.assetId, ready, db);
+            if (current.coverAsset && current.coverAsset.id !== input.assetId) {
+                await MediaServices.release([current.coverAsset.id], db);
+            }
+            return toDetailDto(await Repo.setCover(current.id, input.assetId, db));
+        });
+    }
+
+    /** Saves every song of an import, or none of them when one fails. */
+    static importMany(actor: MusicActor, input: ZodValidationImportSongs): Promise<SongImportDto> {
+        return Repo.transaction(async (db) => {
+            const items: SongImportDto["items"] = [];
+            for (const song of input.songs) {
+                const row = await Repo.create(actor.userId, toWriteData(song), db);
+                items.push({ id: row.id, title: row.title });
+            }
+            return { count: items.length, items };
+        }, IMPORT_TIMEOUT_MS);
+    }
+}

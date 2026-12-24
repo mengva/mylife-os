@@ -19,6 +19,7 @@ async function startServer() {
   const { default: app, injectWebSocket, appLifecycle } = await import('./app');
   const { closeAllSockets } = await import('../utils/util.wsRegistry');
   const { TrashServices } = await import('../modules/settings/trash/trash.services');
+  const { MediaServices } = await import('../modules/media/media.services');
 
   await connectPostgreSqlDB();
 
@@ -47,6 +48,8 @@ async function startServer() {
 
   // Removes trash items older than TRASH_RETENTION_DAYS once a day (and a minute after start).
   const stopTrashPurge = TrashServices.startDailyPurge();
+  // Removes unconfirmed uploads (after a day) and released files (after 30 days) from storage.
+  const stopMediaPurge = MediaServices.startDailyPurge();
 
   server.on('error', (err: NodeJS.ErrnoException) => {
     if (err.code === 'EADDRINUSE') {
@@ -70,6 +73,7 @@ async function startServer() {
     // /health and /ready answer 503 from now on, so the load balancer stops routing here.
     appLifecycle.shuttingDown = true;
     stopTrashPurge();
+    stopMediaPurge();
 
     // The HTTP server does not track upgraded sockets: close them with 1001 (Going Away)
     // so clients reconnect to another instance instead of waiting for the forced exit.

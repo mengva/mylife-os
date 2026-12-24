@@ -1,0 +1,88 @@
+"use client"
+
+import { Copy, Pencil, Trash2 } from "lucide-react"
+import { useT } from "next-i18next/client"
+import toast from "react-hot-toast"
+import { Button } from "@workspace/ui/components/button"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@workspace/ui/components/dialog"
+import { Loading } from "@/components/common/loading"
+import { MusicCover } from "@/components/music/music-cover"
+import { NS } from "../songs.constants"
+import type { SongDetail } from "../songs.types"
+import { SongStyleChips } from "./song-style-chips"
+
+interface Props {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  song: SongDetail | undefined
+  isLoading: boolean
+  isError: boolean
+  dateFormat: Intl.DateTimeFormat
+  onEdit: () => void
+  onDelete: () => void
+}
+
+/** A song's full lyrics, with edit, delete and copy. */
+export function SongDetailDialog({ open, onOpenChange, song, isLoading, isError, dateFormat, onEdit, onDelete }: Props) {
+  const { t } = useT(NS)
+
+  const copy = async () => {
+    if (!song) return
+    try {
+      await navigator.clipboard.writeText(`${song.title}\n\n${song.lyrics}`)
+      toast.success(t("detail.copied"))
+    } catch {
+      toast.error(t("error.copy"))
+    }
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-2xl">
+        {!song ? (
+          <>
+            <DialogHeader>
+              <DialogTitle className="sr-only">{t("detail.loading")}</DialogTitle>
+            </DialogHeader>
+            {isError ? <p className="py-8 text-center text-sm text-destructive">{t("detail.loadError")}</p> : isLoading && <Loading />}
+          </>
+        ) : (
+          <>
+            <DialogHeader>
+              <div className="flex items-start gap-3 pr-8">
+                {/* An uploaded cover is shown larger; without one the gradient keeps its usual size. */}
+                <MusicCover seed={song.id} title={song.title} size={song.cover ? "xl" : "lg"} imageUrl={song.cover?.url} />
+                <div className="min-w-0">
+                  <DialogTitle className="text-xl [font-family:var(--ui-display)]">{song.title}</DialogTitle>
+                  <DialogDescription className="sr-only">{song.styles.join(", ")}</DialogDescription>
+                  <SongStyleChips styles={song.styles} className="mt-1.5" />
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {t("detail.version", { version: song.versionNumber })} ·{" "}
+                    {t("updated", { date: dateFormat.format(new Date(song.updatedAt)) })}
+                  </p>
+                </div>
+              </div>
+            </DialogHeader>
+
+            <div className="whitespace-pre-wrap rounded-xl bg-muted p-4 leading-relaxed text-foreground">{song.lyrics}</div>
+
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button variant="outline" onClick={copy}>
+                <Copy className="size-4" />
+                {t("detail.copy")}
+              </Button>
+              <Button variant="outline" onClick={onDelete} className="text-destructive hover:text-destructive">
+                <Trash2 className="size-4" />
+                {t("detail.delete")}
+              </Button>
+              <Button onClick={onEdit}>
+                <Pencil className="size-4" />
+                {t("detail.edit")}
+              </Button>
+            </div>
+          </>
+        )}
+      </DialogContent>
+    </Dialog>
+  )
+}

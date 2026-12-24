@@ -71,6 +71,7 @@ export const ModelName = {
   Habit: 'Habit',
   HabitLog: 'HabitLog',
   LearningRecord: 'LearningRecord',
+  MediaAsset: 'MediaAsset',
   Song: 'Song',
   SongVersion: 'SongVersion',
   SongAudio: 'SongAudio',
@@ -440,6 +441,30 @@ export const LearningRecordScalarFieldEnum = {
 export type LearningRecordScalarFieldEnum = (typeof LearningRecordScalarFieldEnum)[keyof typeof LearningRecordScalarFieldEnum]
 
 
+export const MediaAssetScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  kind: 'kind',
+  status: 'status',
+  storageKey: 'storageKey',
+  resourceType: 'resourceType',
+  isPrivate: 'isPrivate',
+  fileName: 'fileName',
+  mimeType: 'mimeType',
+  format: 'format',
+  sizeBytes: 'sizeBytes',
+  width: 'width',
+  height: 'height',
+  durationSeconds: 'durationSeconds',
+  altText: 'altText',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  deletedAt: 'deletedAt'
+} as const
+
+export type MediaAssetScalarFieldEnum = (typeof MediaAssetScalarFieldEnum)[keyof typeof MediaAssetScalarFieldEnum]
+
+
 export const SongScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -447,11 +472,13 @@ export const SongScalarFieldEnum = {
   language: 'language',
   status: 'status',
   genre: 'genre',
+  styles: 'styles',
   mood: 'mood',
   bpm: 'bpm',
   musicKey: 'musicKey',
   description: 'description',
   coverUrl: 'coverUrl',
+  coverAssetId: 'coverAssetId',
   isFavorite: 'isFavorite',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'

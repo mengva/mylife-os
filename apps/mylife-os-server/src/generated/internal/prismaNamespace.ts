@@ -417,6 +417,7 @@ export const ModelName = {
   Habit: 'Habit',
   HabitLog: 'HabitLog',
   LearningRecord: 'LearningRecord',
+  MediaAsset: 'MediaAsset',
   Song: 'Song',
   SongVersion: 'SongVersion',
   SongAudio: 'SongAudio',
@@ -460,7 +461,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "userCredentials" | "deviceVerification" | "userDevice" | "userSession" | "userProfile" | "userSetting" | "account" | "verification" | "auditLog" | "trashItem" | "activityCategory" | "activity" | "dailyJournal" | "dailyMood" | "goal" | "goalProgressLog" | "habit" | "habitLog" | "learningRecord" | "song" | "songVersion" | "songAudio" | "playlist" | "playlistItem" | "journalSong" | "listeningHistory" | "financeAccount" | "category" | "monthlyBudget" | "categoryBudget" | "transaction" | "transfer" | "recurringExpense" | "recurringExpenseLog" | "savingsGoal" | "savingsContribution" | "debt" | "debtPayment" | "contact" | "transactionAttachment" | "friendship" | "userBlock" | "conversation" | "conversationParticipant" | "message" | "messageAttachment" | "messageReaction"
+    modelProps: "user" | "userCredentials" | "deviceVerification" | "userDevice" | "userSession" | "userProfile" | "userSetting" | "account" | "verification" | "auditLog" | "trashItem" | "activityCategory" | "activity" | "dailyJournal" | "dailyMood" | "goal" | "goalProgressLog" | "habit" | "habitLog" | "learningRecord" | "mediaAsset" | "song" | "songVersion" | "songAudio" | "playlist" | "playlistItem" | "journalSong" | "listeningHistory" | "financeAccount" | "category" | "monthlyBudget" | "categoryBudget" | "transaction" | "transfer" | "recurringExpense" | "recurringExpenseLog" | "savingsGoal" | "savingsContribution" | "debt" | "debtPayment" | "contact" | "transactionAttachment" | "friendship" | "userBlock" | "conversation" | "conversationParticipant" | "message" | "messageAttachment" | "messageReaction"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1941,6 +1942,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.LearningRecordCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.LearningRecordCountAggregateOutputType> | number
+        }
+      }
+    }
+    MediaAsset: {
+      payload: Prisma.$MediaAssetPayload<ExtArgs>
+      fields: Prisma.MediaAssetFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MediaAssetFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaAssetPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MediaAssetFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaAssetPayload>
+        }
+        findFirst: {
+          args: Prisma.MediaAssetFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaAssetPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MediaAssetFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaAssetPayload>
+        }
+        findMany: {
+          args: Prisma.MediaAssetFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaAssetPayload>[]
+        }
+        create: {
+          args: Prisma.MediaAssetCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaAssetPayload>
+        }
+        createMany: {
+          args: Prisma.MediaAssetCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MediaAssetCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaAssetPayload>[]
+        }
+        delete: {
+          args: Prisma.MediaAssetDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaAssetPayload>
+        }
+        update: {
+          args: Prisma.MediaAssetUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaAssetPayload>
+        }
+        deleteMany: {
+          args: Prisma.MediaAssetDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MediaAssetUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MediaAssetUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaAssetPayload>[]
+        }
+        upsert: {
+          args: Prisma.MediaAssetUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaAssetPayload>
+        }
+        aggregate: {
+          args: Prisma.MediaAssetAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMediaAsset>
+        }
+        groupBy: {
+          args: Prisma.MediaAssetGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MediaAssetGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MediaAssetCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MediaAssetCountAggregateOutputType> | number
         }
       }
     }
@@ -4378,6 +4453,30 @@ export const LearningRecordScalarFieldEnum = {
 export type LearningRecordScalarFieldEnum = (typeof LearningRecordScalarFieldEnum)[keyof typeof LearningRecordScalarFieldEnum]
 
 
+export const MediaAssetScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  kind: 'kind',
+  status: 'status',
+  storageKey: 'storageKey',
+  resourceType: 'resourceType',
+  isPrivate: 'isPrivate',
+  fileName: 'fileName',
+  mimeType: 'mimeType',
+  format: 'format',
+  sizeBytes: 'sizeBytes',
+  width: 'width',
+  height: 'height',
+  durationSeconds: 'durationSeconds',
+  altText: 'altText',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  deletedAt: 'deletedAt'
+} as const
+
+export type MediaAssetScalarFieldEnum = (typeof MediaAssetScalarFieldEnum)[keyof typeof MediaAssetScalarFieldEnum]
+
+
 export const SongScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -4385,11 +4484,13 @@ export const SongScalarFieldEnum = {
   language: 'language',
   status: 'status',
   genre: 'genre',
+  styles: 'styles',
   mood: 'mood',
   bpm: 'bpm',
   musicKey: 'musicKey',
   description: 'description',
   coverUrl: 'coverUrl',
+  coverAssetId: 'coverAssetId',
   isFavorite: 'isFavorite',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -4992,6 +5093,48 @@ export type ListEnumHabitFrequencyFieldRefInput<$PrismaModel> = FieldRefInputTyp
 
 
 /**
+ * Reference to a field of type 'MediaKind'
+ */
+export type EnumMediaKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MediaKind'>
+    
+
+
+/**
+ * Reference to a field of type 'MediaKind[]'
+ */
+export type ListEnumMediaKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MediaKind[]'>
+    
+
+
+/**
+ * Reference to a field of type 'MediaStatus'
+ */
+export type EnumMediaStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MediaStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'MediaStatus[]'
+ */
+export type ListEnumMediaStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MediaStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'BigInt'
+ */
+export type BigIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BigInt'>
+    
+
+
+/**
+ * Reference to a field of type 'BigInt[]'
+ */
+export type ListBigIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BigInt[]'>
+    
+
+
+/**
  * Reference to a field of type 'SongLanguage'
  */
 export type EnumSongLanguageFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SongLanguage'>
@@ -5030,20 +5173,6 @@ export type EnumAudioKindFieldRefInput<$PrismaModel> = FieldRefInputType<$Prisma
  * Reference to a field of type 'AudioKind[]'
  */
 export type ListEnumAudioKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AudioKind[]'>
-    
-
-
-/**
- * Reference to a field of type 'BigInt'
- */
-export type BigIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BigInt'>
-    
-
-
-/**
- * Reference to a field of type 'BigInt[]'
- */
-export type ListBigIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BigInt[]'>
     
 
 
@@ -5413,6 +5542,7 @@ export type GlobalOmitConfig = {
   habit?: Prisma.HabitOmit
   habitLog?: Prisma.HabitLogOmit
   learningRecord?: Prisma.LearningRecordOmit
+  mediaAsset?: Prisma.MediaAssetOmit
   song?: Prisma.SongOmit
   songVersion?: Prisma.SongVersionOmit
   songAudio?: Prisma.SongAudioOmit

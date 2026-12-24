@@ -1,0 +1,148 @@
+import { randomUUID } from "node:crypto";
+import type { Prisma } from "@/server/generated/client";
+import type { MediaPurpose, ZodValidationCreateImageUpload } from "@workspace/shared/schema/media";
+import { MediaRepository as Repo, type MediaAssetRow } from "./media.repository";
+import { MediaStorage } from "./media.storage";
+import type { MediaReadyData, MediaUploadDto } from "./media.type";
+import {
+    DELETED_MEDIA_RETENTION_MS,
+    MAX_PENDING_UPLOADS_PER_HOUR,
+    MEDIA_PURPOSE_RULES,
+    mediaError,
+    PENDING_UPLOAD_TTL_MS,
+    purposePrefix,
+    type MediaActor,
+} from "./media.utils";
+
+const HOUR_MS = 60 * 60 * 1000;
+const DAY_MS = 24 * HOUR_MS;
+const PURGE_BATCH = 100;
+
+/** Where a confirmed asset may already be used: the feature row that is asking (e.g. the song). */
+export interface MediaUseCheck {
+    /** The song whose cover this is; an asset already on another song is refused. */
+    songId?: string;
+}
+
+/** True when the asset is linked to something other than `use`. */
+const usedElsewhere = (asset: MediaAssetRow, use: MediaUseCheck) =>
+    asset.songCover !== null && asset.songCover.id !== use.songId;
+
+export class MediaServices {
+    /**
+     * Step 1 of an upload: records a PENDING asset and signs an upload to its storage key.
+     * The browser then sends the file straight to storage (it never passes through this server).
+     */
+    static async createImageUpload(actor: MediaActor, input: ZodValidationCreateImageUpload): Promise<MediaUploadDto> {
+        const rule = MEDIA_PURPOSE_RULES[input.purpose];
+        if (rule.kind !== "IMAGE") return mediaError(actor, "uploadInvalid", "BAD_REQUEST");
+
+        const recent = await Repo.countPendingSince(actor.userId, new Date(Date.now() - HOUR_MS));
+        if (recent >= MAX_PENDING_UPLOADS_PER_HOUR) return mediaError(actor, "tooManyUploads", "TOO_MANY_REQUESTS");
+
+        const id = randomUUID();
+        const storageKey = `${purposePrefix(MediaStorage.baseFolder(), rule, actor.userId)}${id}`;
+        const upload = MediaStorage.signUpload(storageKey, rule.resourceType, rule.formats);
+
+        await Repo.create({
+            id,
+            userId: actor.userId,
+            kind: rule.kind,
+            status: "PENDING",
+            storageKey,
+            resourceType: rule.resourceType,
+            isPrivate: rule.isPrivate,
+            fileName: input.fileName,
+            mimeType: input.mimeType,
+            // What the client declared; replaced by the real size when the upload is confirmed.
+            sizeBytes: BigInt(input.sizeBytes),
+        });
+        return { assetId: id, upload };
+    }
+
+    /**
+     * Step 2, called by the feature that uses the file (outside its transaction, because it
+     * asks storage over the network): checks that the asset is the caller's, made for this
+     * purpose, not used elsewhere, and that the stored file really is an accepted file
+     * within the size limit. Returns the facts to save with `markReady`.
+     * A stored file that breaks the rules is deleted at once.
+     */
+    static async verifyUpload(actor: MediaActor, assetId: string, purpose: MediaPurpose, use: MediaUseCheck = {}): Promise<MediaReadyData | null> {
+        const rule = MEDIA_PURPOSE_RULES[purpose];
+        const asset = await Repo.findOwned(actor.userId, assetId);
+        if (!asset || asset.status === "DELETED") return mediaError(actor, "assetNotFound", "NOT_FOUND");
+        if (asset.kind !== rule.kind || !asset.storageKey.startsWith(purposePrefix(MediaStorage.baseFolder(), rule, actor.userId))) {
+            return mediaError(actor, "uploadInvalid", "BAD_REQUEST");
+        }
+        if (usedElsewhere(asset, use)) return mediaError(actor, "assetInUse", "CONFLICT");
+        // Already confirmed (e.g. set again on the same song): nothing to check or save.
+        if (asset.status === "READY") return null;
+        if (Date.now() - asset.createdAt.getTime() > PENDING_UPLOAD_TTL_MS) return mediaError(actor, "uploadMissing", "BAD_REQUEST");
+
+        const stored = await MediaStorage.findResource(asset.storageKey, rule.resourceType);
+        if (!stored) return mediaError(actor, "uploadMissing", "BAD_REQUEST");
+
+        if (!rule.formats.includes(stored.format) || stored.bytes <= 0 || stored.bytes > rule.maxBytes) {
+            await MediaStorage.destroy(asset.storageKey, rule.resourceType);
+            await Repo.markDeleted([asset.id]);
+            return mediaError(actor, "uploadInvalid", "BAD_REQUEST");
+        }
+        return { format: stored.format, sizeBytes: stored.bytes, width: stored.width, height: stored.height };
+    }
+
+    /** Saves what `verifyUpload` returned (null = already READY). */
+    static async markReady(assetId: string, data: MediaReadyData | null, db?: Prisma.TransactionClient): Promise<void> {
+        if (data) await Repo.markReady(assetId, data, db);
+    }
+
+    /** The files are no longer used; storage keeps them for DELETED_MEDIA_RETENTION_MS. */
+    static async release(assetIds: string[], db?: Prisma.TransactionClient): Promise<void> {
+        await Repo.markDeleted(assetIds, db);
+    }
+
+    /**
+     * Removes from storage and from the table: uploads never confirmed within a day, and
+     * files released more than DELETED_MEDIA_RETENTION_MS ago. A file storage cannot delete
+     * now stays for the next run. Returns how many were removed.
+     */
+    static async purge(now: Date = new Date()): Promise<number> {
+        const pendingBefore = new Date(now.getTime() - PENDING_UPLOAD_TTL_MS);
+        const deletedBefore = new Date(now.getTime() - DELETED_MEDIA_RETENTION_MS);
+        let removed = 0;
+        for (;;) {
+            const rows = await Repo.findPurgeable(pendingBefore, deletedBefore, PURGE_BATCH);
+            let failed = 0;
+            for (const row of rows) {
+                try {
+                    await MediaStorage.destroy(row.storageKey, row.resourceType as Parameters<typeof MediaStorage.destroy>[1]);
+                    await Repo.deleteById(row.id);
+                    removed++;
+                } catch (error) {
+                    failed++;
+                    console.error("[media] could not remove", row.storageKey, error);
+                }
+            }
+            // Stop when this was the last batch, or when nothing could be removed (storage down).
+            if (rows.length < PURGE_BATCH || failed === rows.length) return removed;
+        }
+    }
+
+    /** Daily clean-up in this server process (same pattern as the trash). Returns a stop function. */
+    static startDailyPurge(): () => void {
+        const run = () => {
+            this.purge()
+                .then((count) => {
+                    if (count > 0) console.log(`[media] removed ${count} unused file(s)`);
+                })
+                .catch((error: unknown) => console.error("[media] daily clean-up failed", error));
+        };
+        const first = setTimeout(run, 90_000);
+        const daily = setInterval(run, DAY_MS);
+        first.unref?.();
+        daily.unref?.();
+        return () => {
+            clearTimeout(first);
+            clearInterval(daily);
+        };
+    }
+}

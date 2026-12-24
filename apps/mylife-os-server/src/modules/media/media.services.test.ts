@@ -1,0 +1,171 @@
+import { afterEach, describe, expect, it, mock } from "bun:test";
+import { createPatcher, errorOf } from "@/server/utils/util.testHelpers";
+
+// Test env comes from the bunfig preload; this loads the shared settings like server.ts does.
+await import("@/server/config/config.env");
+
+const [{ MediaServices: Media }, { MediaRepository: Repo }, { MediaStorage }, { MEDIA_IMAGE_MAX_BYTES }, utils] = await Promise.all([
+    import("./media.services"),
+    import("./media.repository"),
+    import("./media.storage"),
+    import("@workspace/shared/schema/media"),
+    import("./media.utils"),
+]);
+
+const USER = "11111111-1111-4111-8111-111111111111";
+const OTHER_SONG = "88888888-8888-4888-8888-888888888888";
+const SONG = "55555555-5555-4555-8555-555555555555";
+const ASSET = "66666666-6666-4666-8666-666666666666";
+const actor = { userId: USER, locale: "en" as const };
+const BASE = process.env.CLOUDINARY_FOLDER!;
+const KEY = `${BASE}/song-covers/${USER}/${ASSET}`;
+
+const { patch, restore } = createPatcher();
+afterEach(restore);
+
+type Asset = {
+    id: string; userId: string; kind: string; status: string; storageKey: string; resourceType: string;
+    createdAt: Date; songCover: { id: string } | null;
+};
+const asset = (extra: Partial<Asset> = {}): Asset => ({
+    id: ASSET, userId: USER, kind: "IMAGE", status: "PENDING", storageKey: KEY, resourceType: "image",
+    createdAt: new Date(), songCover: null, ...extra,
+});
+
+describe("createImageUpload", () => {
+    it("records a PENDING asset under the purpose folder of the caller and signs that exact key", async () => {
+        patch(Repo, "countPendingSince", async () => 0);
+        const create = mock<(data: Record<string, unknown>) => Promise<unknown>>(async () => ({}));
+        patch(Repo, "create", create);
+        const sign = mock((key: string, type: string, formats: readonly string[]) => ({ url: "u", fields: { key, type, formats: formats.join() } }));
+        patch(MediaStorage, "signUpload", sign);
+
+        const result = await Media.createImageUpload(actor, { purpose: "SONG_COVER", fileName: "cover.png", mimeType: "image/png", sizeBytes: 2048 });
+
+        const data = create.mock.calls[0]![0];
+        expect(data).toMatchObject({
+            userId: USER, kind: "IMAGE", status: "PENDING", resourceType: "image", isPrivate: false,
+            fileName: "cover.png", mimeType: "image/png", sizeBytes: 2048n,
+        });
+        expect(data.storageKey).toBe(`${BASE}/song-covers/${USER}/${result.assetId}`);
+        expect(data.id).toBe(result.assetId);
+        expect(sign.mock.calls[0]).toEqual([data.storageKey, "image", ["jpg", "jpeg", "png", "webp"]] as never);
+    });
+
+    it("refuses when the caller started too many uploads in the last hour", async () => {
+        patch(Repo, "countPendingSince", async () => utils.MAX_PENDING_UPLOADS_PER_HOUR);
+        const create = mock(async () => ({}));
+        patch(Repo, "create", create);
+        expect((await errorOf(Media.createImageUpload(actor, { purpose: "SONG_COVER", fileName: "a.png", mimeType: "image/png", sizeBytes: 1 })))?.code)
+            .toBe("TOO_MANY_REQUESTS");
+        expect(create).not.toHaveBeenCalled();
+    });
+});
+
+describe("verifyUpload", () => {
+    const stored = (resource: unknown) => {
+        const find = mock(async () => resource);
+        const destroy = mock(async () => undefined);
+        const markDeleted = mock(async () => ({ count: 1 }));
+        patch(MediaStorage, "findResource", find);
+        patch(MediaStorage, "destroy", destroy);
+        patch(Repo, "markDeleted", markDeleted);
+        return { find, destroy, markDeleted };
+    };
+
+    it("returns the real file facts of a valid upload", async () => {
+        patch(Repo, "findOwned", async () => asset());
+        const { find } = stored({ format: "png", bytes: 5000, width: 600, height: 600 });
+        expect(await Media.verifyUpload(actor, ASSET, "SONG_COVER", { songId: SONG })).toEqual({ format: "png", sizeBytes: 5000, width: 600, height: 600 });
+        expect(find.mock.calls[0]).toEqual([KEY, "image"] as never);
+    });
+
+    it("answers NOT_FOUND for someone else's asset or a released one", async () => {
+        patch(Repo, "findOwned", async () => null);
+        expect((await errorOf(Media.verifyUpload(actor, ASSET, "SONG_COVER")))?.code).toBe("NOT_FOUND");
+        patch(Repo, "findOwned", async () => asset({ status: "DELETED" }));
+        expect((await errorOf(Media.verifyUpload(actor, ASSET, "SONG_COVER")))?.code).toBe("NOT_FOUND");
+    });
+
+    it("refuses an asset made for another purpose or another user's folder", async () => {
+        const { find } = stored(null);
+        patch(Repo, "findOwned", async () => asset({ storageKey: `${BASE}/avatars/${USER}/${ASSET}` }));
+        expect((await errorOf(Media.verifyUpload(actor, ASSET, "SONG_COVER")))?.code).toBe("BAD_REQUEST");
+        patch(Repo, "findOwned", async () => asset({ kind: "AUDIO" }));
+        expect((await errorOf(Media.verifyUpload(actor, ASSET, "SONG_COVER")))?.code).toBe("BAD_REQUEST");
+        expect(find).not.toHaveBeenCalled();
+    });
+
+    it("refuses an image already used as another song's cover", async () => {
+        patch(Repo, "findOwned", async () => asset({ status: "READY", songCover: { id: OTHER_SONG } }));
+        expect((await errorOf(Media.verifyUpload(actor, ASSET, "SONG_COVER", { songId: SONG })))?.code).toBe("CONFLICT");
+    });
+
+    it("needs no storage call for an image already confirmed", async () => {
+        patch(Repo, "findOwned", async () => asset({ status: "READY", songCover: { id: SONG } }));
+        const { find } = stored(null);
+        expect(await Media.verifyUpload(actor, ASSET, "SONG_COVER", { songId: SONG })).toBeNull();
+        expect(find).not.toHaveBeenCalled();
+    });
+
+    it("refuses an upload that never reached storage, or is older than a day", async () => {
+        patch(Repo, "findOwned", async () => asset());
+        stored(null);
+        expect(await errorOf(Media.verifyUpload(actor, ASSET, "SONG_COVER"))).toMatchObject({
+            code: "BAD_REQUEST", message: "The upload did not finish. Please choose the file again.",
+        });
+        patch(Repo, "findOwned", async () => asset({ createdAt: new Date(Date.now() - utils.PENDING_UPLOAD_TTL_MS - 1000) }));
+        const { find } = stored({ format: "png", bytes: 10, width: 1, height: 1 });
+        expect((await errorOf(Media.verifyUpload(actor, ASSET, "SONG_COVER")))?.code).toBe("BAD_REQUEST");
+        expect(find).not.toHaveBeenCalled();
+    });
+
+    it("deletes a stored file of the wrong format or over the size limit at once", async () => {
+        for (const resource of [
+            { format: "gif", bytes: 10, width: 1, height: 1 },
+            { format: "png", bytes: MEDIA_IMAGE_MAX_BYTES + 1, width: 1, height: 1 },
+        ]) {
+            patch(Repo, "findOwned", async () => asset());
+            const { destroy, markDeleted } = stored(resource);
+            expect((await errorOf(Media.verifyUpload(actor, ASSET, "SONG_COVER")))?.code).toBe("BAD_REQUEST");
+            expect(destroy.mock.calls[0]).toEqual([KEY, "image"] as never);
+            expect(markDeleted.mock.calls[0]).toEqual([[ASSET]] as never);
+        }
+    });
+});
+
+describe("purge", () => {
+    const rows = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `a${i}`, storageKey: `k${i}`, resourceType: "image" }));
+
+    it("removes unconfirmed uploads after a day and released files after 30 days", async () => {
+        const now = new Date("2026-12-24T00:00:00.000Z");
+        const find = mock<(pendingBefore: Date, deletedBefore: Date, take: number) => Promise<unknown[]>>(async () => rows(2));
+        const destroy = mock(async () => undefined);
+        const remove = mock(async () => ({}));
+        patch(Repo, "findPurgeable", find);
+        patch(MediaStorage, "destroy", destroy);
+        patch(Repo, "deleteById", remove);
+
+        expect(await Media.purge(now)).toBe(2);
+        const [pendingBefore, deletedBefore] = find.mock.calls[0]!;
+        expect(now.getTime() - pendingBefore.getTime()).toBe(utils.PENDING_UPLOAD_TTL_MS);
+        expect(now.getTime() - deletedBefore.getTime()).toBe(utils.DELETED_MEDIA_RETENTION_MS);
+        expect(destroy.mock.calls).toEqual([["k0", "image"], ["k1", "image"]] as never);
+        expect(remove.mock.calls).toEqual([["a0"], ["a1"]] as never);
+    });
+
+    it("keeps the row when storage cannot delete the file, and stops when storage is down", async () => {
+        const find = mock(async () => rows(100));
+        const remove = mock(async () => ({}));
+        patch(Repo, "findPurgeable", find);
+        patch(MediaStorage, "destroy", async () => {
+            throw new Error("storage down");
+        });
+        patch(Repo, "deleteById", remove);
+        patch(console, "error", () => undefined);
+
+        expect(await Media.purge()).toBe(0);
+        expect(remove).not.toHaveBeenCalled();
+        expect(find).toHaveBeenCalledTimes(1);
+    });
+});

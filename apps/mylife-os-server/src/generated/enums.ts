@@ -464,6 +464,24 @@ export const MessageType = {
 export type MessageType = (typeof MessageType)[keyof typeof MessageType]
 
 
+export const MediaKind = {
+  IMAGE: 'IMAGE',
+  AUDIO: 'AUDIO',
+  DOCUMENT: 'DOCUMENT'
+} as const
+
+export type MediaKind = (typeof MediaKind)[keyof typeof MediaKind]
+
+
+export const MediaStatus = {
+  PENDING: 'PENDING',
+  READY: 'READY',
+  DELETED: 'DELETED'
+} as const
+
+export type MediaStatus = (typeof MediaStatus)[keyof typeof MediaStatus]
+
+
 export const FriendshipStatus = {
   PENDING: 'PENDING',
   ACCEPTED: 'ACCEPTED',

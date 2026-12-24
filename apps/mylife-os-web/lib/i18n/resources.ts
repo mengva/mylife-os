@@ -25,6 +25,7 @@ import enMusicLibrary from "@/locales/en/music/library.json"
 import enMusicPlaylists from "@/locales/en/music/playlists.json"
 import enMusicVersions from "@/locales/en/music/versions.json"
 import enMusicUpload from "@/locales/en/music/upload.json"
+import enMusicSongs from "@/locales/en/music/songs.json"
 import enReportsOverview from "@/locales/en/reports/overview.json"
 import enDashboardOverview from "@/locales/en/dashboard/overview.json"
 import enChatConversations from "@/locales/en/chat/conversations.json"
@@ -63,6 +64,7 @@ import loMusicLibrary from "@/locales/lo/music/library.json"
 import loMusicPlaylists from "@/locales/lo/music/playlists.json"
 import loMusicVersions from "@/locales/lo/music/versions.json"
 import loMusicUpload from "@/locales/lo/music/upload.json"
+import loMusicSongs from "@/locales/lo/music/songs.json"
 import loReportsOverview from "@/locales/lo/reports/overview.json"
 import loDashboardOverview from "@/locales/lo/dashboard/overview.json"
 import loChatConversations from "@/locales/lo/chat/conversations.json"
@@ -104,6 +106,7 @@ export const i18nResources = {
     "music/playlists": enMusicPlaylists,
     "music/versions": enMusicVersions,
     "music/upload": enMusicUpload,
+    "music/songs": enMusicSongs,
     "reports/overview": enReportsOverview,
     "dashboard/overview": enDashboardOverview,
     "chat/conversations": enChatConversations,
@@ -144,6 +147,7 @@ export const i18nResources = {
     "music/playlists": loMusicPlaylists,
     "music/versions": loMusicVersions,
     "music/upload": loMusicUpload,
+    "music/songs": loMusicSongs,
     "reports/overview": loReportsOverview,
     "dashboard/overview": loDashboardOverview,
     "chat/conversations": loChatConversations,

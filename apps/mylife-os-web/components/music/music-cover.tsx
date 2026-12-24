@@ -36,10 +36,12 @@ interface Props {
   size?: keyof typeof SIZE_CLASS
   /** Replaces the initial letter (for example an icon). */
   children?: ReactNode
+  /** An uploaded cover image; the gradient stays behind it while it loads. */
+  imageUrl?: string | null
   className?: string
 }
 
-export function MusicCover({ seed, title, size = "md", children, className }: Props) {
+export function MusicCover({ seed, title, size = "md", children, imageUrl, className }: Props) {
   const style: CSSProperties = { background: musicCoverBackground(seed) }
   return (
     <div
@@ -48,10 +50,17 @@ export function MusicCover({ seed, title, size = "md", children, className }: Pr
       className={cn(
         "grid shrink-0 place-items-center font-bold text-primary-foreground shadow-sm [font-family:var(--ui-display)]",
         SIZE_CLASS[size],
+        imageUrl && "overflow-hidden",
         className,
       )}
     >
-      {children ?? titleInitial(title)}
+      {imageUrl ? (
+        // Already sized and compressed by the image storage; next/image would add nothing here.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={imageUrl} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
+      ) : (
+        (children ?? titleInitial(title))
+      )}
     </div>
   )
 }

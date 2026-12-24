@@ -118,6 +118,12 @@ export type HabitLog = Prisma.HabitLogModel
  */
 export type LearningRecord = Prisma.LearningRecordModel
 /**
+ * Model MediaAsset
+ * One file in storage (Cloudinary). Only file facts live here; each feature links to it
+ * with its own column or link table (e.g. Song.coverAssetId) and keeps its own rules there.
+ */
+export type MediaAsset = Prisma.MediaAssetModel
+/**
  * Model Song
  * 
  */

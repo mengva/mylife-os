@@ -689,14 +689,6 @@ export type EnumAudioKindFieldUpdateOperationsInput = {
   set?: $Enums.AudioKind
 }
 
-export type BigIntFieldUpdateOperationsInput = {
-  set?: bigint | number
-  increment?: bigint | number
-  decrement?: bigint | number
-  multiply?: bigint | number
-  divide?: bigint | number
-}
-
 export type SongAudioCreateNestedOneWithoutPlaylistItemsInput = {
   create?: Prisma.XOR<Prisma.SongAudioCreateWithoutPlaylistItemsInput, Prisma.SongAudioUncheckedCreateWithoutPlaylistItemsInput>
   connectOrCreate?: Prisma.SongAudioCreateOrConnectWithoutPlaylistItemsInput

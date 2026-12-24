@@ -487,6 +487,25 @@ enum MessageType {
   @@map("message_type")
 }
 
+/// What a stored file is.
+enum MediaKind {
+  IMAGE
+  AUDIO
+  DOCUMENT
+
+  @@map("media_kind")
+}
+
+/// PENDING: created, upload not confirmed yet. READY: confirmed and in use.
+/// DELETED: no longer used; its file is removed from storage after a grace period.
+enum MediaStatus {
+  PENDING
+  READY
+  DELETED
+
+  @@map("media_status")
+}
+
 enum FriendshipStatus {
   PENDING
   ACCEPTED
@@ -544,6 +563,7 @@ model user {
 
   // Music / songwriting
   songs              Song[]             @relation("UserToSong")
+  mediaAssets        MediaAsset[]       @relation("UserToMediaAsset")
   songAudios         SongAudio[]        @relation("UserToSongAudio")
   playlists          Playlist[]         @relation("UserToPlaylist")
   listeningHistories ListeningHistory[] @relation("UserToListeningHistory")
@@ -996,6 +1016,50 @@ model LearningRecord {
 }
 
 // ==========================================
+// MEDIA (files in storage, shared by every module)
+// ==========================================
+
+/// One file in storage (Cloudinary). Only file facts live here; each feature links to it
+/// with its own column or link table (e.g. Song.coverAssetId) and keeps its own rules there.
+model MediaAsset {
+  id     String @id @default(uuid()) @db.Uuid
+  /// Who uploaded it (the owner).
+  userId String @map("user_id") @db.Uuid
+  user   user   @relation("UserToMediaAsset", fields: [userId], references: [id], onDelete: Cascade)
+
+  kind         MediaKind
+  status       MediaStatus @default(PENDING)
+  /// Cloudinary public_id (folder included).
+  storageKey   String      @unique @map("storage_key")
+  /// Cloudinary resource type: image | video | raw.
+  resourceType String      @map("resource_type")
+  /// Private files (receipts, chat) are served with signed URLs only.
+  isPrivate    Boolean     @default(false) @map("is_private")
+
+  fileName        String  @map("file_name")
+  mimeType        String  @map("mime_type")
+  /// Format reported by storage after the upload (jpg, png, webp, ...).
+  format          String?
+  sizeBytes       BigInt  @map("size_bytes")
+  width           Int?
+  height          Int?
+  durationSeconds Int?    @map("duration_seconds")
+  altText         String? @map("alt_text")
+
+  songCover Song? @relation("SongCoverAsset")
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  @@index([userId, createdAt])
+  @@index([userId, kind])
+  @@index([status, createdAt])
+  @@index([status, deletedAt])
+  @@map("media_assets")
+}
+
+// ==========================================
 // 04. MUSIC / SONGWRITING
 // ==========================================
 
@@ -1004,16 +1068,22 @@ model Song {
   userId String @map("user_id") @db.Uuid
   user   user   @relation("UserToSong", fields: [userId], references: [id], onDelete: Cascade)
 
-  title       String
-  language    SongLanguage @default(LO)
-  status      SongStatus   @default(IDEA)
-  genre       String?
-  mood        MoodType?
-  bpm         Int?
-  musicKey    String?      @map("music_key")
-  description String?      @db.Text
-  coverUrl    String?      @map("cover_url")
-  isFavorite  Boolean      @default(false) @map("is_favorite")
+  title        String
+  language     SongLanguage @default(LO)
+  status       SongStatus   @default(IDEA)
+  /// One line summary of `styles` (", "-joined), kept for the library and search.
+  genre        String?
+  /// Song styles written by the user, e.g. "Slow pop ballad, female vocal".
+  styles       String[]     @default([])
+  mood         MoodType?
+  bpm          Int?
+  musicKey     String?      @map("music_key")
+  description  String?      @db.Text
+  /// Legacy free URL, not used by the app. The cover is coverAsset.
+  coverUrl     String?      @map("cover_url")
+  coverAssetId String?      @unique @map("cover_asset_id") @db.Uuid
+  coverAsset   MediaAsset?  @relation("SongCoverAsset", fields: [coverAssetId], references: [id], onDelete: SetNull)
+  isFavorite   Boolean      @default(false) @map("is_favorite")
 
   versions           SongVersion[]      @relation("SongToSongVersion")
   audios             SongAudio[]        @relation("SongToSongAudio")
