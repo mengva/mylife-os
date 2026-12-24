@@ -4,7 +4,7 @@ import { getUuidValidation } from "../../common/common.variables";
 import { getFriendsValidation } from "./friends.variables";
 
 export const getChatFriendsValidation = (locale?: Locale) => {
-    const { zodValidationFriendSearchQuery, zodValidationFriendRequestAction } = getFriendsValidation(locale);
+    const { zodValidationFriendSearchQuery, zodValidationFriendRequestAction, zodValidationFriendshipIds } = getFriendsValidation(locale);
     const { zodValidationUserId, zodValidationFriendshipId } = getUuidValidation(locale);
 
     return {
@@ -20,6 +20,9 @@ export const getChatFriendsValidation = (locale?: Locale) => {
         }),
         zodValidationCancelFriendRequest: z.object({
             friendshipId: zodValidationFriendshipId,
+        }),
+        zodValidationMarkAcceptancesSeen: z.object({
+            friendshipIds: zodValidationFriendshipIds,
         }),
         zodValidationRemoveFriend: z.object({
             userId: zodValidationUserId,
@@ -39,6 +42,7 @@ export const zodValidationSearchFriends = defaults.zodValidationSearchFriends;
 export const zodValidationSendFriendRequest = defaults.zodValidationSendFriendRequest;
 export const zodValidationRespondFriendRequest = defaults.zodValidationRespondFriendRequest;
 export const zodValidationCancelFriendRequest = defaults.zodValidationCancelFriendRequest;
+export const zodValidationMarkAcceptancesSeen = defaults.zodValidationMarkAcceptancesSeen;
 export const zodValidationRemoveFriend = defaults.zodValidationRemoveFriend;
 export const zodValidationBlockUser = defaults.zodValidationBlockUser;
 export const zodValidationUnblockUser = defaults.zodValidationUnblockUser;
@@ -47,6 +51,7 @@ export type ZodValidationSearchFriends = z.infer<typeof zodValidationSearchFrien
 export type ZodValidationSendFriendRequest = z.infer<typeof zodValidationSendFriendRequest>;
 export type ZodValidationRespondFriendRequest = z.infer<typeof zodValidationRespondFriendRequest>;
 export type ZodValidationCancelFriendRequest = z.infer<typeof zodValidationCancelFriendRequest>;
+export type ZodValidationMarkAcceptancesSeen = z.infer<typeof zodValidationMarkAcceptancesSeen>;
 export type ZodValidationRemoveFriend = z.infer<typeof zodValidationRemoveFriend>;
 export type ZodValidationBlockUser = z.infer<typeof zodValidationBlockUser>;
 export type ZodValidationUnblockUser = z.infer<typeof zodValidationUnblockUser>;

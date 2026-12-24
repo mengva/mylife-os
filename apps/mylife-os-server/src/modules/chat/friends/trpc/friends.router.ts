@@ -7,6 +7,7 @@ const {
     zodValidationSendFriendRequest,
     zodValidationRespondFriendRequest,
     zodValidationCancelFriendRequest,
+    zodValidationMarkAcceptancesSeen,
     zodValidationRemoveFriend,
     zodValidationBlockUser,
     zodValidationUnblockUser,
@@ -24,6 +25,9 @@ export const tRPCChatFriendsRouter = router({
     cancel: protectedProcedure
         .input(zodValidationCancelFriendRequest)
         .mutation(({ ctx, input }) => Controller.cancel(ctx, input)),
+    markAcceptancesSeen: protectedProcedure
+        .input(zodValidationMarkAcceptancesSeen)
+        .mutation(({ ctx, input }) => Controller.markAcceptancesSeen(ctx, input)),
     remove: protectedProcedure.input(zodValidationRemoveFriend).mutation(({ ctx, input }) => Controller.remove(ctx, input)),
     block: protectedProcedure.input(zodValidationBlockUser).mutation(({ ctx, input }) => Controller.block(ctx, input)),
     unblock: protectedProcedure.input(zodValidationUnblockUser).mutation(({ ctx, input }) => Controller.unblock(ctx, input)),

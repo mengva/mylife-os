@@ -4808,6 +4808,7 @@ export const FriendshipScalarFieldEnum = {
   requestedById: 'requestedById',
   status: 'status',
   respondedAt: 'respondedAt',
+  acceptanceSeenAt: 'acceptanceSeenAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

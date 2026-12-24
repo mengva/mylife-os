@@ -31,6 +31,7 @@ export type FriendshipMinAggregateOutputType = {
   requestedById: string | null
   status: $Enums.FriendshipStatus | null
   respondedAt: Date | null
+  acceptanceSeenAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -42,6 +43,7 @@ export type FriendshipMaxAggregateOutputType = {
   requestedById: string | null
   status: $Enums.FriendshipStatus | null
   respondedAt: Date | null
+  acceptanceSeenAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -53,6 +55,7 @@ export type FriendshipCountAggregateOutputType = {
   requestedById: number
   status: number
   respondedAt: number
+  acceptanceSeenAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -66,6 +69,7 @@ export type FriendshipMinAggregateInputType = {
   requestedById?: true
   status?: true
   respondedAt?: true
+  acceptanceSeenAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -77,6 +81,7 @@ export type FriendshipMaxAggregateInputType = {
   requestedById?: true
   status?: true
   respondedAt?: true
+  acceptanceSeenAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -88,6 +93,7 @@ export type FriendshipCountAggregateInputType = {
   requestedById?: true
   status?: true
   respondedAt?: true
+  acceptanceSeenAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -172,6 +178,7 @@ export type FriendshipGroupByOutputType = {
   requestedById: string
   status: $Enums.FriendshipStatus
   respondedAt: Date | null
+  acceptanceSeenAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: FriendshipCountAggregateOutputType | null
@@ -204,6 +211,7 @@ export type FriendshipWhereInput = {
   requestedById?: Prisma.UuidFilter<"Friendship"> | string
   status?: Prisma.EnumFriendshipStatusFilter<"Friendship"> | $Enums.FriendshipStatus
   respondedAt?: Prisma.DateTimeNullableFilter<"Friendship"> | Date | string | null
+  acceptanceSeenAt?: Prisma.DateTimeNullableFilter<"Friendship"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Friendship"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Friendship"> | Date | string
   userA?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.userWhereInput>
@@ -218,6 +226,7 @@ export type FriendshipOrderByWithRelationInput = {
   requestedById?: Prisma.SortOrder
   status?: Prisma.SortOrder
   respondedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  acceptanceSeenAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   userA?: Prisma.userOrderByWithRelationInput
@@ -236,6 +245,7 @@ export type FriendshipWhereUniqueInput = Prisma.AtLeast<{
   requestedById?: Prisma.UuidFilter<"Friendship"> | string
   status?: Prisma.EnumFriendshipStatusFilter<"Friendship"> | $Enums.FriendshipStatus
   respondedAt?: Prisma.DateTimeNullableFilter<"Friendship"> | Date | string | null
+  acceptanceSeenAt?: Prisma.DateTimeNullableFilter<"Friendship"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Friendship"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Friendship"> | Date | string
   userA?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.userWhereInput>
@@ -250,6 +260,7 @@ export type FriendshipOrderByWithAggregationInput = {
   requestedById?: Prisma.SortOrder
   status?: Prisma.SortOrder
   respondedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  acceptanceSeenAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.FriendshipCountOrderByAggregateInput
@@ -267,6 +278,7 @@ export type FriendshipScalarWhereWithAggregatesInput = {
   requestedById?: Prisma.UuidWithAggregatesFilter<"Friendship"> | string
   status?: Prisma.EnumFriendshipStatusWithAggregatesFilter<"Friendship"> | $Enums.FriendshipStatus
   respondedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Friendship"> | Date | string | null
+  acceptanceSeenAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Friendship"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Friendship"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Friendship"> | Date | string
 }
@@ -275,6 +287,7 @@ export type FriendshipCreateInput = {
   id?: string
   status?: $Enums.FriendshipStatus
   respondedAt?: Date | string | null
+  acceptanceSeenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   userA: Prisma.userCreateNestedOneWithoutFriendshipsAsAInput
@@ -289,6 +302,7 @@ export type FriendshipUncheckedCreateInput = {
   requestedById: string
   status?: $Enums.FriendshipStatus
   respondedAt?: Date | string | null
+  acceptanceSeenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -297,6 +311,7 @@ export type FriendshipUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumFriendshipStatusFieldUpdateOperationsInput | $Enums.FriendshipStatus
   respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptanceSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userA?: Prisma.userUpdateOneRequiredWithoutFriendshipsAsANestedInput
@@ -311,6 +326,7 @@ export type FriendshipUncheckedUpdateInput = {
   requestedById?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumFriendshipStatusFieldUpdateOperationsInput | $Enums.FriendshipStatus
   respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptanceSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -322,6 +338,7 @@ export type FriendshipCreateManyInput = {
   requestedById: string
   status?: $Enums.FriendshipStatus
   respondedAt?: Date | string | null
+  acceptanceSeenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -330,6 +347,7 @@ export type FriendshipUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumFriendshipStatusFieldUpdateOperationsInput | $Enums.FriendshipStatus
   respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptanceSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -341,6 +359,7 @@ export type FriendshipUncheckedUpdateManyInput = {
   requestedById?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumFriendshipStatusFieldUpdateOperationsInput | $Enums.FriendshipStatus
   respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptanceSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -367,6 +386,7 @@ export type FriendshipCountOrderByAggregateInput = {
   requestedById?: Prisma.SortOrder
   status?: Prisma.SortOrder
   respondedAt?: Prisma.SortOrder
+  acceptanceSeenAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -378,6 +398,7 @@ export type FriendshipMaxOrderByAggregateInput = {
   requestedById?: Prisma.SortOrder
   status?: Prisma.SortOrder
   respondedAt?: Prisma.SortOrder
+  acceptanceSeenAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -389,6 +410,7 @@ export type FriendshipMinOrderByAggregateInput = {
   requestedById?: Prisma.SortOrder
   status?: Prisma.SortOrder
   respondedAt?: Prisma.SortOrder
+  acceptanceSeenAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -527,6 +549,7 @@ export type FriendshipCreateWithoutUserAInput = {
   id?: string
   status?: $Enums.FriendshipStatus
   respondedAt?: Date | string | null
+  acceptanceSeenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   userB: Prisma.userCreateNestedOneWithoutFriendshipsAsBInput
@@ -539,6 +562,7 @@ export type FriendshipUncheckedCreateWithoutUserAInput = {
   requestedById: string
   status?: $Enums.FriendshipStatus
   respondedAt?: Date | string | null
+  acceptanceSeenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -557,6 +581,7 @@ export type FriendshipCreateWithoutUserBInput = {
   id?: string
   status?: $Enums.FriendshipStatus
   respondedAt?: Date | string | null
+  acceptanceSeenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   userA: Prisma.userCreateNestedOneWithoutFriendshipsAsAInput
@@ -569,6 +594,7 @@ export type FriendshipUncheckedCreateWithoutUserBInput = {
   requestedById: string
   status?: $Enums.FriendshipStatus
   respondedAt?: Date | string | null
+  acceptanceSeenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -587,6 +613,7 @@ export type FriendshipCreateWithoutRequestedByInput = {
   id?: string
   status?: $Enums.FriendshipStatus
   respondedAt?: Date | string | null
+  acceptanceSeenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   userA: Prisma.userCreateNestedOneWithoutFriendshipsAsAInput
@@ -599,6 +626,7 @@ export type FriendshipUncheckedCreateWithoutRequestedByInput = {
   userBId: string
   status?: $Enums.FriendshipStatus
   respondedAt?: Date | string | null
+  acceptanceSeenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -639,6 +667,7 @@ export type FriendshipScalarWhereInput = {
   requestedById?: Prisma.UuidFilter<"Friendship"> | string
   status?: Prisma.EnumFriendshipStatusFilter<"Friendship"> | $Enums.FriendshipStatus
   respondedAt?: Prisma.DateTimeNullableFilter<"Friendship"> | Date | string | null
+  acceptanceSeenAt?: Prisma.DateTimeNullableFilter<"Friendship"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Friendship"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Friendship"> | Date | string
 }
@@ -681,6 +710,7 @@ export type FriendshipCreateManyUserAInput = {
   requestedById: string
   status?: $Enums.FriendshipStatus
   respondedAt?: Date | string | null
+  acceptanceSeenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -691,6 +721,7 @@ export type FriendshipCreateManyUserBInput = {
   requestedById: string
   status?: $Enums.FriendshipStatus
   respondedAt?: Date | string | null
+  acceptanceSeenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -701,6 +732,7 @@ export type FriendshipCreateManyRequestedByInput = {
   userBId: string
   status?: $Enums.FriendshipStatus
   respondedAt?: Date | string | null
+  acceptanceSeenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -709,6 +741,7 @@ export type FriendshipUpdateWithoutUserAInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumFriendshipStatusFieldUpdateOperationsInput | $Enums.FriendshipStatus
   respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptanceSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userB?: Prisma.userUpdateOneRequiredWithoutFriendshipsAsBNestedInput
@@ -721,6 +754,7 @@ export type FriendshipUncheckedUpdateWithoutUserAInput = {
   requestedById?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumFriendshipStatusFieldUpdateOperationsInput | $Enums.FriendshipStatus
   respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptanceSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -731,6 +765,7 @@ export type FriendshipUncheckedUpdateManyWithoutUserAInput = {
   requestedById?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumFriendshipStatusFieldUpdateOperationsInput | $Enums.FriendshipStatus
   respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptanceSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -739,6 +774,7 @@ export type FriendshipUpdateWithoutUserBInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumFriendshipStatusFieldUpdateOperationsInput | $Enums.FriendshipStatus
   respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptanceSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userA?: Prisma.userUpdateOneRequiredWithoutFriendshipsAsANestedInput
@@ -751,6 +787,7 @@ export type FriendshipUncheckedUpdateWithoutUserBInput = {
   requestedById?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumFriendshipStatusFieldUpdateOperationsInput | $Enums.FriendshipStatus
   respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptanceSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -761,6 +798,7 @@ export type FriendshipUncheckedUpdateManyWithoutUserBInput = {
   requestedById?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumFriendshipStatusFieldUpdateOperationsInput | $Enums.FriendshipStatus
   respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptanceSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -769,6 +807,7 @@ export type FriendshipUpdateWithoutRequestedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumFriendshipStatusFieldUpdateOperationsInput | $Enums.FriendshipStatus
   respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptanceSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   userA?: Prisma.userUpdateOneRequiredWithoutFriendshipsAsANestedInput
@@ -781,6 +820,7 @@ export type FriendshipUncheckedUpdateWithoutRequestedByInput = {
   userBId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumFriendshipStatusFieldUpdateOperationsInput | $Enums.FriendshipStatus
   respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptanceSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -791,6 +831,7 @@ export type FriendshipUncheckedUpdateManyWithoutRequestedByInput = {
   userBId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumFriendshipStatusFieldUpdateOperationsInput | $Enums.FriendshipStatus
   respondedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  acceptanceSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -804,6 +845,7 @@ export type FriendshipSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   requestedById?: boolean
   status?: boolean
   respondedAt?: boolean
+  acceptanceSeenAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   userA?: boolean | Prisma.userDefaultArgs<ExtArgs>
@@ -818,6 +860,7 @@ export type FriendshipSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   requestedById?: boolean
   status?: boolean
   respondedAt?: boolean
+  acceptanceSeenAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   userA?: boolean | Prisma.userDefaultArgs<ExtArgs>
@@ -832,6 +875,7 @@ export type FriendshipSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   requestedById?: boolean
   status?: boolean
   respondedAt?: boolean
+  acceptanceSeenAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   userA?: boolean | Prisma.userDefaultArgs<ExtArgs>
@@ -846,11 +890,12 @@ export type FriendshipSelectScalar = {
   requestedById?: boolean
   status?: boolean
   respondedAt?: boolean
+  acceptanceSeenAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type FriendshipOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userAId" | "userBId" | "requestedById" | "status" | "respondedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["friendship"]>
+export type FriendshipOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userAId" | "userBId" | "requestedById" | "status" | "respondedAt" | "acceptanceSeenAt" | "createdAt" | "updatedAt", ExtArgs["result"]["friendship"]>
 export type FriendshipInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   userA?: boolean | Prisma.userDefaultArgs<ExtArgs>
   userB?: boolean | Prisma.userDefaultArgs<ExtArgs>
@@ -881,6 +926,7 @@ export type $FriendshipPayload<ExtArgs extends runtime.Types.Extensions.Internal
     requestedById: string
     status: $Enums.FriendshipStatus
     respondedAt: Date | null
+    acceptanceSeenAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["friendship"]>
@@ -1315,6 +1361,7 @@ export interface FriendshipFieldRefs {
   readonly requestedById: Prisma.FieldRef<"Friendship", 'String'>
   readonly status: Prisma.FieldRef<"Friendship", 'FriendshipStatus'>
   readonly respondedAt: Prisma.FieldRef<"Friendship", 'DateTime'>
+  readonly acceptanceSeenAt: Prisma.FieldRef<"Friendship", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Friendship", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Friendship", 'DateTime'>
 }

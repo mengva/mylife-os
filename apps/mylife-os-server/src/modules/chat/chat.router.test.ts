@@ -53,6 +53,10 @@ describeProcedures(
         },
         { path: "chat.friends.respond", service: Friends, method: "respond", input: { friendshipId: ID, action: "DECLINE" }, message: "requestDeclined" },
         { path: "chat.friends.cancel", service: Friends, method: "cancel", input: { friendshipId: ID }, invalid: {}, message: "requestCancelled" },
+        {
+            path: "chat.friends.markAcceptancesSeen", service: Friends, method: "markAcceptancesSeen",
+            input: { friendshipIds: [ID] }, invalid: { friendshipIds: [] },
+        },
         { path: "chat.friends.remove", service: Friends, method: "remove", input: { userId: USER }, invalid: { userId: "" }, message: "friendRemoved" },
         { path: "chat.friends.block", service: Friends, method: "block", input: { userId: USER }, invalid: {}, message: "userBlocked" },
         { path: "chat.friends.unblock", service: Friends, method: "unblock", input: { userId: USER }, invalid: {}, message: "userUnblocked" },

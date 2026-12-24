@@ -17,6 +17,8 @@ export interface FriendsOverviewDto {
     friends: FriendDto[];
     incoming: FriendRequestDto[];
     outgoing: FriendRequestDto[];
+    /** Requests the caller sent that were accepted, until the caller has seen the notification. */
+    acceptedRequests: FriendDto[];
     blocked: ChatUserDto[];
 }
 

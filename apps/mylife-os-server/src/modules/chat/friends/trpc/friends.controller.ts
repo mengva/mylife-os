@@ -2,6 +2,7 @@ import type { MyContext } from "@/server/server/trpc/trpc.context";
 import type {
     ZodValidationBlockUser,
     ZodValidationCancelFriendRequest,
+    ZodValidationMarkAcceptancesSeen,
     ZodValidationRemoveFriend,
     ZodValidationRespondFriendRequest,
     ZodValidationSearchFriends,
@@ -40,6 +41,11 @@ export class tRPCChatFriendsController {
     static cancel(ctx: MyContext, input: ZodValidationCancelFriendRequest) {
         const actor = toChatActor(ctx);
         return runChat(actor, async () => chatSuccess(actor, "requestCancelled", await Services.cancel(actor, input)));
+    }
+
+    static markAcceptancesSeen(ctx: MyContext, input: ZodValidationMarkAcceptancesSeen) {
+        const actor = toChatActor(ctx);
+        return runChat(actor, () => Services.markAcceptancesSeen(actor, input));
     }
 
     static remove(ctx: MyContext, input: ZodValidationRemoveFriend) {

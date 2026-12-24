@@ -7,6 +7,9 @@ export const FRIEND_SEARCH_MAX_LENGTH = 120;
 export const FRIEND_REQUEST_ACTIONS = ["ACCEPT", "DECLINE"] as const;
 export type FriendRequestAction = (typeof FRIEND_REQUEST_ACTIONS)[number];
 
+/** Most accepted requests that one call can mark as seen. */
+export const MARK_ACCEPTANCES_MAX = 100;
+
 /** Same values as the Prisma `FriendshipStatus` enum. */
 export const FRIENDSHIP_STATUSES = ["PENDING", "ACCEPTED", "DECLINED"] as const;
 export type FriendshipStatus = (typeof FRIENDSHIP_STATUSES)[number];

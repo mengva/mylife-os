@@ -6,11 +6,12 @@ import {
     type FriendsValidationMessageKey,
 } from "../../../locale/chat";
 import type { Locale } from "../../../locale/common/common.locale.type";
-import { zodSanitizeInput } from "../../common/common.variables";
+import { getUuidValidation, zodSanitizeInput } from "../../common/common.variables";
 import {
     FRIEND_REQUEST_ACTIONS,
     FRIEND_SEARCH_MAX_LENGTH,
     FRIEND_SEARCH_MIN_LENGTH,
+    MARK_ACCEPTANCES_MAX,
 } from "./friends.constants";
 
 // ==========================================
@@ -34,7 +35,12 @@ const buildFriendsValidation = (locale: Locale) => {
         errorMap: () => ({ message: msg("invalidOption", { label: lbl("requestAction") }) }),
     });
 
-    return { zodValidationFriendSearchQuery, zodValidationFriendRequestAction };
+    const zodValidationFriendshipIds = z
+        .array(getUuidValidation(locale).zodValidationFriendshipId)
+        .min(1, msg("required", { label: lbl("friendships") }))
+        .max(MARK_ACCEPTANCES_MAX, msg("tooMany", { label: lbl("friendships"), max: MARK_ACCEPTANCES_MAX }));
+
+    return { zodValidationFriendSearchQuery, zodValidationFriendRequestAction, zodValidationFriendshipIds };
 };
 
 export type FriendsValidation = ReturnType<typeof buildFriendsValidation>;
@@ -59,3 +65,4 @@ const defaultSchemas = getFriendsValidation("en");
 
 export const zodValidationFriendSearchQuery = defaultSchemas.zodValidationFriendSearchQuery;
 export const zodValidationFriendRequestAction = defaultSchemas.zodValidationFriendRequestAction;
+export const zodValidationFriendshipIds = defaultSchemas.zodValidationFriendshipIds;

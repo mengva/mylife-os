@@ -4,7 +4,7 @@ import { useState } from "react"
 import { useT } from "next-i18next/client"
 import trpc from "@/lib/trpc/client"
 import { runWithToast } from "@/lib/finance/finance-toast"
-import type { FriendRequestAction } from "@workspace/shared/schema/chat"
+import { MARK_ACCEPTANCES_MAX, type FriendRequestAction } from "@workspace/shared/schema/chat"
 import { NS } from "../friends.constants"
 
 export function useFriends() {
@@ -21,10 +21,19 @@ export function useFriends() {
   const block = trpc.app.chat.friends.block.useMutation({ onSuccess })
   const unblock = trpc.app.chat.friends.unblock.useMutation({ onSuccess })
 
+  const markAcceptancesSeen = trpc.app.chat.friends.markAcceptancesSeen.useMutation({
+    // Leaves the notifications right away.
+    onMutate: ({ friendshipIds }) =>
+      utils.app.chat.friends.overview.setData(undefined, (data) =>
+        data && { ...data, acceptedRequests: data.acceptedRequests.filter((r) => !friendshipIds.includes(r.friendshipId)) }
+      ),
+    onSettled: () => utils.app.chat.friends.overview.invalidate(),
+  })
+
   const fallback = t("saveError")
 
   return {
-    overview: query.data ?? { friends: [], incoming: [], outgoing: [], blocked: [] },
+    overview: query.data ?? { friends: [], incoming: [], outgoing: [], acceptedRequests: [], blocked: [] },
     isLoading: query.isLoading,
     isError: query.isError,
     refetch: query.refetch,
@@ -32,6 +41,10 @@ export function useFriends() {
     respond: (friendshipId: string, action: FriendRequestAction) =>
       runWithToast(respond.mutateAsync({ friendshipId, action }), fallback),
     cancel: (friendshipId: string) => runWithToast(cancel.mutateAsync({ friendshipId }), fallback),
+    /** Runs in the background: if it fails, the notification stays and is marked next time. */
+    markAcceptancesSeen: (friendshipIds: string[]) => {
+      if (friendshipIds.length > 0) markAcceptancesSeen.mutate({ friendshipIds: friendshipIds.slice(0, MARK_ACCEPTANCES_MAX) })
+    },
     remove: (userId: string) => runWithToast(remove.mutateAsync({ userId }), fallback),
     block: (userId: string) => runWithToast(block.mutateAsync({ userId }), fallback),
     unblock: (userId: string) => runWithToast(unblock.mutateAsync({ userId }), fallback),

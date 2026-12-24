@@ -3,6 +3,7 @@ import {
     type FriendRelation,
     type ZodValidationBlockUser,
     type ZodValidationCancelFriendRequest,
+    type ZodValidationMarkAcceptancesSeen,
     type ZodValidationRemoveFriend,
     type ZodValidationRespondFriendRequest,
     type ZodValidationSearchFriends,
@@ -39,14 +40,17 @@ export class ChatFriendsServices {
         const friends: FriendDto[] = [];
         const incoming: FriendRequestDto[] = [];
         const outgoing: FriendRequestDto[] = [];
+        const acceptedRequests: FriendDto[] = [];
 
         for (const row of rows) {
             if (row.status === "ACCEPTED") {
-                friends.push({
+                const friend: FriendDto = {
                     friendshipId: row.id,
                     user: toChatUserDto(otherUserOf(row, actor.userId)),
                     since: (row.respondedAt ?? row.updatedAt).toISOString(),
-                });
+                };
+                friends.push(friend);
+                if (row.requestedById === actor.userId && !row.acceptanceSeenAt) acceptedRequests.push(friend);
             } else if (row.status === "PENDING") {
                 (row.requestedById === actor.userId ? outgoing : incoming).push(toRequestDto(row, actor.userId));
             }
@@ -54,7 +58,7 @@ export class ChatFriendsServices {
 
         friends.sort((a, b) => a.user.displayName.localeCompare(b.user.displayName));
 
-        return { friends, incoming, outgoing, blocked: blocks.map((b) => toChatUserDto(b.blocked)) };
+        return { friends, incoming, outgoing, acceptedRequests, blocked: blocks.map((b) => toChatUserDto(b.blocked)) };
     }
 
     /** Exact match on email or phone. Never lists users, and hides users who blocked the caller. */
@@ -149,6 +153,14 @@ export class ChatFriendsServices {
         await Repo.delete(row.id);
         notifyFriendsChanged([row.userAId, row.userBId]);
         return { friendshipId: row.id };
+    }
+
+    /** The caller has seen that these requests were accepted. Ids that are not theirs are ignored. */
+    static async markAcceptancesSeen(actor: ChatActor, input: ZodValidationMarkAcceptancesSeen): Promise<{ count: number }> {
+        const { count } = await Repo.markAcceptancesSeen(actor.userId, input.friendshipIds);
+        // Clears the notification on the caller's other devices. The friend is not told.
+        if (count > 0) notifyFriendsChanged([actor.userId]);
+        return { count };
     }
 
     static async remove(actor: ChatActor, input: ZodValidationRemoveFriend): Promise<{ userId: string }> {

@@ -157,6 +157,53 @@ describe("friends: respond and cancel", () => {
     });
 });
 
+describe("friends: accepted requests the sender has not seen", () => {
+    const overviewOf = async (row: Record<string, unknown>) => {
+        patch(Repo, "findAllForUser", async () => [pair(row)]);
+        patch(Repo, "findBlockedUsers", async () => []);
+        return Friends.overview(actor);
+    };
+
+    it("lists my accepted request until I have seen it", async () => {
+        const unseen = await overviewOf({ status: "ACCEPTED", requestedById: ME, acceptanceSeenAt: null });
+        expect(unseen.acceptedRequests).toMatchObject([{ friendshipId: "f1", user: { id: THEM } }]);
+
+        const seen = await overviewOf({ status: "ACCEPTED", requestedById: ME, acceptanceSeenAt: new Date() });
+        expect(seen.acceptedRequests).toEqual([]);
+        expect(seen.friends).toHaveLength(1);
+    });
+
+    it("says nothing about a request I accepted, a pending one or a declined one", async () => {
+        for (const row of [
+            { status: "ACCEPTED", requestedById: THEM },
+            { status: "PENDING", requestedById: ME },
+            { status: "DECLINED", requestedById: ME },
+        ]) {
+            expect((await overviewOf({ ...row, acceptanceSeenAt: null })).acceptedRequests).toEqual([]);
+        }
+    });
+
+    it("marks them as seen for me only, and tells only my own devices", async () => {
+        const mark = mock(async () => ({ count: 1 }));
+        patch(Repo, "markAcceptancesSeen", mark);
+        sockets.connect(ME);
+        sockets.connect(THEM);
+
+        expect(await Friends.markAcceptancesSeen(actor, { friendshipIds: ["f1"] })).toEqual({ count: 1 });
+        expect(mark).toHaveBeenCalledWith(ME, ["f1"]);
+        expect(sockets.recipientsOf(CHAT_SERVER_EVENTS.FRIENDS_CHANGED)).toEqual([ME]);
+    });
+
+    it("tells nobody when nothing changed", async () => {
+        patch(Repo, "markAcceptancesSeen", async () => ({ count: 0 }));
+        sockets.connect(ME);
+
+        await Friends.markAcceptancesSeen(actor, { friendshipIds: ["f1"] });
+
+        expect(sockets.received).toEqual([]);
+    });
+});
+
 describe("friends: search and chat rules", () => {
     const searchSetup = (blocks: { theyBlockedMe?: boolean; iBlockedThem?: boolean }, found: Record<string, unknown> | null) => {
         patch(Repo, "findActiveUserByEmail", async () => user(THEM));

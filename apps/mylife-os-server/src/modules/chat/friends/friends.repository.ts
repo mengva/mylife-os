@@ -11,6 +11,7 @@ const FRIENDSHIP_SELECT = {
     requestedById: true,
     status: true,
     respondedAt: true,
+    acceptanceSeenAt: true,
     createdAt: true,
     updatedAt: true,
     userA: { select: CHAT_USER_SELECT },
@@ -75,6 +76,14 @@ export class ChatFriendsRepository {
 
     static update(id: string, data: Prisma.FriendshipUpdateInput, db: DbClient = prisma) {
         return db.friendship.update({ where: { id }, data, select: FRIENDSHIP_SELECT });
+    }
+
+    /** Marks accepted requests as seen. Only rows the requester sent and has not seen yet. */
+    static markAcceptancesSeen(requesterId: string, ids: string[]) {
+        return prisma.friendship.updateMany({
+            where: { id: { in: ids }, requestedById: requesterId, status: "ACCEPTED", acceptanceSeenAt: null },
+            data: { acceptanceSeenAt: new Date() },
+        });
     }
 
     static delete(id: string, db: DbClient = prisma) {

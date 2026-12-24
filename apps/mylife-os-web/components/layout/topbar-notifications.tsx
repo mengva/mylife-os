@@ -2,7 +2,8 @@
 
 import { useState, type ReactNode } from "react"
 import Link from "next/link"
-import { Bell, Check, MessageCircle, X } from "lucide-react"
+import { useRouter } from "next/navigation"
+import { Bell, Check, MessageCircle, UserCheck, X } from "lucide-react"
 import toast from "react-hot-toast"
 import { useT } from "next-i18next/client"
 import { Button, buttonVariants } from "@workspace/ui/components/button"
@@ -13,9 +14,11 @@ import { ChatAvatar } from "@/features/chat/conversations/components/chat-avatar
 import { NS as CHAT_NS } from "@/features/chat/conversations/conversations.constants"
 import { conversationHref, CONVERSATIONS_PATH } from "@/features/chat/conversations/conversations.links"
 import { formatListTime, getMessagePreview } from "@/features/chat/conversations/conversations.utils"
+import { useOpenDirectConversation } from "@/features/chat/conversations/hooks/use-conversations"
 import { useMessageNotifications } from "@/features/chat/conversations/hooks/use-message-notifications"
 import { NS as FRIENDS_NS } from "@/features/chat/friends/friends.constants"
 import { friendsTabHref } from "@/features/chat/friends/friends.utils"
+import { useAcceptedRequestNotifications } from "@/features/chat/friends/hooks/use-accepted-request-notifications"
 import { useFriendRequestNotifications } from "@/features/chat/friends/hooks/use-friend-request-notifications"
 import { createDateFormat } from "@/lib/i18n/intl-format"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
@@ -23,16 +26,15 @@ import { useAppLocale } from "@/lib/i18n/use-app-locale"
 const MAX_BADGE_COUNT = 9
 const MAX_UNREAD_COUNT = 99
 
-/** The bell in the top bar: received friend requests, answered in place, and unread chats. */
+/** The bell in the top bar: received friend requests, answered in place, accepted ones, and unread chats. */
 export function TopbarNotifications() {
   const { t } = useT("layout/topbar")
   const { t: tFriends } = useT(FRIENDS_NS)
   const { t: tChat } = useT(CHAT_NS)
   const locale = useAppLocale()
+  const router = useRouter()
   const [open, setOpen] = useState(false)
   const [answeringId, setAnsweringId] = useState<string | null>(null)
-  const close = () => setOpen(false)
-
   const friends = useFriendRequestNotifications((request) =>
     // The id keeps one toast per request.
     toast(t("topbar.friendRequestToast", { name: request.user.displayName }), {
@@ -40,6 +42,13 @@ export function TopbarNotifications() {
       icon: <Bell className="size-4 text-primary" aria-hidden="true" />,
     })
   )
+  const { accepted, markSeen } = useAcceptedRequestNotifications((friend) =>
+    toast(t("topbar.requestAcceptedToast", { name: friend.user.displayName }), {
+      id: `friend-accepted-${friend.friendshipId}`,
+      icon: <UserCheck className="size-4 shrink-0 text-primary" aria-hidden="true" />,
+    })
+  )
+  const { open: openDirect, isOpening } = useOpenDirectConversation(tFriends("saveError"))
   const chats = useMessageNotifications((message, conversation) => {
     // One toast per conversation: a newer message replaces the text.
     const id = `chat-message-${conversation.id}`
@@ -52,8 +61,15 @@ export function TopbarNotifications() {
     )
   })
 
+  // Accepted requests need no answer: seeing them once in the open list is enough.
+  const changeOpen = (next: boolean) => {
+    if (open && !next) markSeen()
+    setOpen(next)
+  }
+  const close = () => changeOpen(false)
+
   // Chats, not messages: twenty messages from one person count as one.
-  const count = friends.requests.length + chats.unread.length
+  const count = friends.requests.length + accepted.length + chats.unread.length
   const dateFormat = createDateFormat(locale, { dateStyle: "medium", timeStyle: "short" })
   const previewLabels = { deleted: tChat("deletedMessage"), you: tChat("you") }
 
@@ -64,13 +80,20 @@ export function TopbarNotifications() {
     setAnsweringId(null)
   }
 
+  const message = async (userId: string) => {
+    const conversationId = await openDirect(userId)
+    if (!conversationId) return
+    close()
+    router.push(conversationHref(conversationId))
+  }
+
   const retry = () => {
     if (friends.isError) void friends.refetch()
     if (chats.isError) void chats.refetch()
   }
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={changeOpen}>
       <PopoverTrigger
         render={
           <Button
@@ -134,6 +157,29 @@ export function TopbarNotifications() {
                       >
                         <X className="size-4" />
                         {tFriends("actions.decline")}
+                      </Button>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </Section>
+          )}
+
+          {accepted.length > 0 && (
+            <Section title={t("topbar.acceptedRequests")}>
+              {accepted.map(({ friendshipId, user, since }) => (
+                <li key={friendshipId} className="flex gap-3 px-4 py-2.5">
+                  <ChatAvatar name={user.displayName} src={user.avatar} />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-semibold">{user.displayName}</p>
+                    <p className="text-muted-foreground">{t("topbar.requestAccepted")}</p>
+                    <time dateTime={since} className="text-xs text-muted-foreground">
+                      {dateFormat.format(new Date(since))}
+                    </time>
+                    <div className="mt-2">
+                      <Button size="sm" variant="outline" disabled={isOpening} onClick={() => void message(user.id)}>
+                        <MessageCircle className="size-4" />
+                        {tFriends("actions.message")}
                       </Button>
                     </div>
                   </div>
