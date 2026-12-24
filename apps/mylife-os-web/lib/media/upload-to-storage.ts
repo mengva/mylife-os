@@ -30,6 +30,46 @@ export async function uploadToStorage(upload: SignedUpload, file: Blob, signal?:
   if (!response.ok) throw new StorageUploadError(`Upload refused (${response.status})`)
 }
 
+/**
+ * Like uploadToStorage, and reports the progress (0–100). fetch cannot report how much was
+ * sent, so this uses XMLHttpRequest; use it for large files (audio).
+ */
+export function uploadToStorageWithProgress(
+  upload: SignedUpload,
+  file: Blob,
+  onProgress: (percent: number) => void,
+  signal?: AbortSignal,
+): Promise<void> {
+  const body = new FormData()
+  for (const [name, value] of Object.entries(upload.fields)) body.append(name, value)
+  body.append("file", file)
+
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(new StorageUploadError("Upload cancelled"))
+      return
+    }
+    const request = new XMLHttpRequest()
+    const abort = () => request.abort()
+    const fail = (message: string) => () => reject(new StorageUploadError(message))
+
+    request.upload.onprogress = (event) => {
+      if (event.lengthComputable) onProgress(Math.min(100, (event.loaded / event.total) * 100))
+    }
+    request.onload = () => {
+      if (request.status >= 200 && request.status < 300) resolve()
+      else reject(new StorageUploadError(`Upload refused (${request.status})`))
+    }
+    request.onerror = fail("Upload failed (network)")
+    request.onabort = fail("Upload cancelled")
+    request.onloadend = () => signal?.removeEventListener("abort", abort)
+    signal?.addEventListener("abort", abort)
+
+    request.open("POST", upload.url)
+    request.send(body)
+  })
+}
+
 /** A file name the API accepts: no folders, "..", control characters or angle brackets. */
 export function safeUploadFileName(name: string, maxLength = 255): string {
   const cleaned = [...name]

@@ -54,6 +54,10 @@ export const musicSuccess = <T>(actor: MusicActor, key: MusicMessageKey, data: T
     data,
 });
 
+/** Prisma unique constraint violation (P2002): the same value was saved meanwhile. */
+export const isUniqueViolation = (error: unknown): boolean =>
+    typeof error === "object" && error !== null && (error as { code?: string }).code === "P2002";
+
 /** BigInt byte sizes are sent as numbers (audio files are far below Number.MAX_SAFE_INTEGER). */
 export const toNumberBytes = (value: bigint | number | null | undefined): number =>
     value == null ? 0 : Number(value);

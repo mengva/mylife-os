@@ -11,6 +11,7 @@ const en = {
     fileEmpty: "The file is empty",
     fileTooLarge: "The file must be at most {max} MB",
     imageTypeInvalid: "Only {types} images can be uploaded",
+    audioTypeInvalid: "Only {types} audio files can be uploaded",
 };
 
 export type ValidationMessageKey = keyof typeof en;
@@ -23,6 +24,7 @@ const lo: Record<ValidationMessageKey, string> = {
     fileEmpty: "ໄຟລ໌ບໍ່ມີຂໍ້ມູນ",
     fileTooLarge: "ໄຟລ໌ຕ້ອງບໍ່ເກີນ {max} MB",
     imageTypeInvalid: "ອັບໂຫຼດໄດ້ສະເພາະຮູບ {types}",
+    audioTypeInvalid: "ອັບໂຫຼດໄດ້ສະເພາະໄຟລ໌ສຽງ {types}",
 };
 
 const enLabels = {

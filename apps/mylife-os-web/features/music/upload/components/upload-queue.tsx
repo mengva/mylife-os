@@ -1,31 +1,30 @@
 "use client"
 
-import { Check, FileAudio, ListChecks, Upload, X } from "lucide-react"
+import { Check, FileAudio, ListChecks, RotateCw, Upload, X } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { cn } from "@workspace/ui/lib/utils"
 import { Button } from "@workspace/ui/components/button"
 import { formatFileSize } from "@/lib/music/music-format"
-import { MAX_UPLOAD_MB, NS } from "../upload.constants"
+import { NS } from "../upload.constants"
 import type { UploadQueueItem } from "../upload.types"
 
 interface Props {
   queue: UploadQueueItem[]
   running: boolean
   waitingCount: number
+  /** A song is chosen, so the files have somewhere to go. */
+  canStart: boolean
   hasFinished: boolean
   onRemove: (id: number) => void
+  onRetry: (id: number) => void
   onClearFinished: () => void
   onStart: () => void
 }
 
-export function UploadQueue({ queue, running, waitingCount, hasFinished, onRemove, onClearFinished, onStart }: Props) {
+export function UploadQueue({ queue, running, waitingCount, canStart, hasFinished, onRemove, onRetry, onClearFinished, onStart }: Props) {
   const { t } = useT(NS)
 
-  const statusText = (item: UploadQueueItem) => {
-    if (item.error === "tooLarge") return t("queue.tooLarge", { max: MAX_UPLOAD_MB })
-    if (item.error === "notAudio") return t("queue.notAudio")
-    return t(`queue.${item.state}`)
-  }
+  const statusText = (item: UploadQueueItem) => item.error ?? t(`queue.${item.state === "rejected" ? "failed" : item.state}`)
 
   return (
     <section className="rounded-2xl bg-card p-5 text-card-foreground">
@@ -45,9 +44,9 @@ export function UploadQueue({ queue, running, waitingCount, hasFinished, onRemov
                 {item.state === "done" ? <Check className="size-5" /> : <FileAudio className="size-5" />}
               </span>
               <div className="min-w-0">
-                <b className="block truncate font-semibold">{item.name}</b>
+                <b className="block truncate font-semibold">{item.file.name}</b>
                 <small className="text-muted-foreground">
-                  {formatFileSize(item.size)} ·{" "}
+                  {formatFileSize(item.file.size)} ·{" "}
                   <span
                     className={cn(
                       item.error && "font-semibold text-destructive",
@@ -61,7 +60,7 @@ export function UploadQueue({ queue, running, waitingCount, hasFinished, onRemov
                   <div
                     className="mt-1.5 h-2 overflow-hidden rounded-full bg-border"
                     role="progressbar"
-                    aria-label={item.name}
+                    aria-label={item.file.name}
                     aria-valuemin={0}
                     aria-valuemax={100}
                     aria-valuenow={Math.round(item.progress)}
@@ -70,15 +69,27 @@ export function UploadQueue({ queue, running, waitingCount, hasFinished, onRemov
                   </div>
                 )}
               </div>
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => onRemove(item.id)}
-                disabled={item.state === "uploading"}
-                aria-label={t("queue.remove", { name: item.name })}
-              >
-                <X className="size-4" />
-              </Button>
+              <span className="flex items-center gap-1.5">
+                {item.state === "failed" && (
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={() => onRetry(item.id)}
+                    aria-label={t("queue.retry", { name: item.file.name })}
+                  >
+                    <RotateCw className="size-4" />
+                  </Button>
+                )}
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={() => onRemove(item.id)}
+                  disabled={item.state === "uploading"}
+                  aria-label={t("queue.remove", { name: item.file.name })}
+                >
+                  <X className="size-4" />
+                </Button>
+              </span>
             </li>
           ))}
         </ul>
@@ -88,7 +99,7 @@ export function UploadQueue({ queue, running, waitingCount, hasFinished, onRemov
         <Button variant="outline" onClick={onClearFinished} disabled={!hasFinished}>
           {t("queue.clear")}
         </Button>
-        <Button onClick={onStart} disabled={running || waitingCount === 0}>
+        <Button onClick={onStart} disabled={running || !canStart || waitingCount === 0}>
           <Upload className="size-4" />
           {t("queue.start")}
         </Button>

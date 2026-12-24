@@ -15,7 +15,10 @@ import { tRPCFinanceSavingsRouter } from "@/server/modules/finance/savings/trpc/
 import { tRPCFinanceTransactionsRouter } from "@/server/modules/finance/transactions/trpc/transactions.router";
 import { tRPCMusicHistoryRouter } from "@/server/modules/music/history/trpc/history.router";
 import { tRPCMusicLibraryRouter } from "@/server/modules/music/library/trpc/library.router";
+import { tRPCMusicPlaylistsRouter } from "@/server/modules/music/playlists/trpc/playlists.router";
 import { tRPCMusicSongsRouter } from "@/server/modules/music/songs/trpc/songs.router";
+import { tRPCMusicUploadRouter } from "@/server/modules/music/upload/trpc/upload.router";
+import { tRPCMusicVersionsRouter } from "@/server/modules/music/versions/trpc/versions.router";
 import { tRPCMediaRouter } from "@/server/modules/media/trpc/media.router";
 import { tRPCGoalsRouter } from "@/server/modules/personal-growth/goals/trpc/goals.router";
 import { tRPCHabitsRouter } from "@/server/modules/personal-growth/habits/trpc/habits.router";
@@ -53,7 +56,10 @@ export const appRouter = router({
     music: router({
       history: tRPCMusicHistoryRouter,
       library: tRPCMusicLibraryRouter,
+      playlists: tRPCMusicPlaylistsRouter,
       songs: tRPCMusicSongsRouter,
+      upload: tRPCMusicUploadRouter,
+      versions: tRPCMusicVersionsRouter,
     }),
     personalGrowth: router({
       goals: tRPCGoalsRouter,

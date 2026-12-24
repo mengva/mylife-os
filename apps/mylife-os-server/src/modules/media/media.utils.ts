@@ -7,6 +7,8 @@ import { getMediaMessage, type MediaMessageKey } from "@/server/locales/media/lo
 import type { Locale } from "@workspace/shared/locale/common";
 import { TRASH_RETENTION_DAYS } from "@workspace/shared/schema/settings";
 import {
+    MEDIA_AUDIO_FORMATS,
+    MEDIA_AUDIO_MAX_BYTES,
     MEDIA_IMAGE_FORMATS,
     MEDIA_IMAGE_MAX_BYTES,
     type MediaKind,
@@ -76,6 +78,15 @@ export const MEDIA_PURPOSE_RULES: Record<MediaPurpose, MediaPurposeRule> = {
         folder: "contacts",
         formats: MEDIA_IMAGE_FORMATS,
         maxBytes: MEDIA_IMAGE_MAX_BYTES,
+        isPrivate: false,
+    },
+    // Cloudinary keeps audio under "video". Played from its plain URL (toAudioStreamUrl), so not private.
+    SONG_AUDIO: {
+        kind: "AUDIO",
+        resourceType: "video",
+        folder: "song-audios",
+        formats: MEDIA_AUDIO_FORMATS,
+        maxBytes: MEDIA_AUDIO_MAX_BYTES,
         isPrivate: false,
     },
 };

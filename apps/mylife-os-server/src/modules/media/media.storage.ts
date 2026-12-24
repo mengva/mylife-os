@@ -25,6 +25,8 @@ export interface StoredResource {
     bytes: number;
     width: number | null;
     height: number | null;
+    /** Only for the "video" type, where audio is stored: length in seconds, or null when unknown. */
+    durationSeconds?: number | null;
 }
 
 export class MediaStorage {
@@ -56,12 +58,20 @@ export class MediaStorage {
     /** The stored file, or null when nothing was uploaded to `publicId`. */
     static async findResource(publicId: string, resourceType: StorageResourceType): Promise<StoredResource | null> {
         try {
-            const resource = await cloudinary.api.resource(publicId, { resource_type: resourceType, ...credentials() });
+            const isTimed = resourceType === "video";
+            const resource = await cloudinary.api.resource(publicId, {
+                resource_type: resourceType,
+                // Cloudinary only reports the duration together with the media metadata.
+                ...(isTimed ? { media_metadata: true } : {}),
+                ...credentials(),
+            });
+            const duration = Number(resource.duration);
             return {
                 format: String(resource.format ?? "").toLowerCase(),
                 bytes: Number(resource.bytes ?? 0),
                 width: typeof resource.width === "number" ? resource.width : null,
                 height: typeof resource.height === "number" ? resource.height : null,
+                ...(isTimed ? { durationSeconds: duration > 0 ? duration : null } : {}),
             };
         } catch (error) {
             const status = (error as { error?: { http_code?: number }; http_code?: number })?.error?.http_code

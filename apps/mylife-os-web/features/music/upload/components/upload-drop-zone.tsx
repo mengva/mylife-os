@@ -4,7 +4,10 @@ import { useRef, useState } from "react"
 import { CloudUpload } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { cn } from "@workspace/ui/lib/utils"
-import { MAX_UPLOAD_MB, NS } from "../upload.constants"
+import { MEDIA_AUDIO_FORMATS, MEDIA_AUDIO_MAX_MB, MEDIA_AUDIO_TYPES_LABEL } from "@workspace/shared/schema/media"
+import { NS } from "../upload.constants"
+
+const ACCEPT = MEDIA_AUDIO_FORMATS.map((format) => `.${format}`).join(",")
 
 export function UploadDropZone({ onFiles }: { onFiles: (files: FileList) => void }) {
   const { t } = useT(NS)
@@ -40,12 +43,12 @@ export function UploadDropZone({ onFiles }: { onFiles: (files: FileList) => void
           <CloudUpload className="size-7" />
         </span>
         <b className="block text-[17px] text-foreground [font-family:var(--ui-display)]">{t("drop.title")}</b>
-        <span>{t("drop.hint", { max: MAX_UPLOAD_MB })}</span>
+        <span>{t("drop.hint", { types: MEDIA_AUDIO_TYPES_LABEL, max: MEDIA_AUDIO_MAX_MB })}</span>
       </button>
       <input
         ref={inputRef}
         type="file"
-        accept="audio/*"
+        accept={ACCEPT}
         multiple
         hidden
         onChange={(e) => {

@@ -1,10 +1,18 @@
-import { ACCEPTED_AUDIO_EXTENSIONS, MAX_UPLOAD_BYTES } from "./upload.constants"
-import type { UploadFileError } from "./upload.types"
+import { safeUploadFileName } from "@/lib/media/upload-to-storage"
+import type { Locale } from "@workspace/shared/locale/common"
+import { getMediaFieldValidation, MEDIA_FILE_NAME_MAX_LENGTH } from "@workspace/shared/schema/media"
 
-/** Client-side check before a file enters the queue (the server must check again). */
-export function validateAudioFile(file: Pick<File, "name" | "type" | "size">): UploadFileError | null {
-  const isAudio = file.type.startsWith("audio/") || ACCEPTED_AUDIO_EXTENSIONS.test(file.name)
-  if (!isAudio) return "notAudio"
-  if (file.size > MAX_UPLOAD_BYTES) return "tooLarge"
-  return null
+/** What the API is asked for: a cleaned file name and the size. */
+export const audioUploadRequest = (file: Pick<File, "name" | "size">) => ({
+  fileName: safeUploadFileName(file.name, MEDIA_FILE_NAME_MAX_LENGTH),
+  sizeBytes: file.size,
+})
+
+/** First message of the shared upload rules (type, size) for a chosen file, or null. The server checks again. */
+export function audioFileError(file: Pick<File, "name" | "size">, locale: Locale): string | null {
+  const { zodValidationMediaAudioFileName, zodValidationMediaAudioSize } = getMediaFieldValidation(locale)
+  const { fileName, sizeBytes } = audioUploadRequest(file)
+  const error =
+    zodValidationMediaAudioFileName.safeParse(fileName).error ?? zodValidationMediaAudioSize.safeParse(sizeBytes).error
+  return error?.issues[0]?.message ?? null
 }

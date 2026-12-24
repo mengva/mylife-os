@@ -69,7 +69,14 @@ export class MediaRepository {
     static markReady(id: string, data: MediaReadyData, db: DbClient = prisma) {
         return db.mediaAsset.update({
             where: { id },
-            data: { status: "READY", format: data.format, sizeBytes: BigInt(data.sizeBytes), width: data.width, height: data.height },
+            data: {
+                status: "READY",
+                format: data.format,
+                sizeBytes: BigInt(data.sizeBytes),
+                width: data.width,
+                height: data.height,
+                ...(data.durationSeconds !== undefined ? { durationSeconds: data.durationSeconds } : {}),
+            },
         });
     }
 

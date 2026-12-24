@@ -27,6 +27,10 @@ export const normalizeLyrics = (lyrics: string): string => lyrics.replace(/\r\n?
 
 const latestOf = (row: SongRow) => row.versions[0];
 
+/** Small cover of a song, for lists; null when it has none. */
+export const toCoverThumbnailUrl = (coverAsset: { storageKey: string } | null): string | null =>
+    coverAsset ? MediaStorage.imageUrl(coverAsset.storageKey, COVER_THUMBNAIL_SIZE) : null;
+
 const toCoverDto = (row: SongRow): SongCoverDto | null =>
     row.coverAsset
         ? {

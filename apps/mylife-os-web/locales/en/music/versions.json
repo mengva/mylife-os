@@ -28,7 +28,14 @@
     "note": "What changed? (note)",
     "save": "Save version",
     "cancel": "Cancel",
-    "saved": "Version saved",
-    "empty": "Lyrics can't be empty"
+    "first": "First version"
+  },
+  "searchSongs": "Search songs…",
+  "noSongs": "No songs yet. Write your first song to start tracking versions.",
+  "noMatch": "No songs match your search.",
+  "openSongs": "Go to my songs",
+  "noVersions": "This song has no lyrics yet. Save the first version.",
+  "error": {
+    "save": "Could not save this version. Please try again."
   }
 }

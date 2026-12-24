@@ -28,6 +28,13 @@ describe("MediaStorage.findResource", () => {
         expect(await MediaStorage.findResource("k", "image")).toEqual({ format: "jpg", bytes: 1234, width: 800, height: 600 });
     });
 
+    it("asks for the length of audio, which storage keeps as video", async () => {
+        const resource = mock(async () => ({ format: "mp3", bytes: 9, duration: 61.6 }));
+        patch(cloudinary.api, "resource", resource);
+        expect(await MediaStorage.findResource("k", "video")).toEqual({ format: "mp3", bytes: 9, width: null, height: null, durationSeconds: 61.6 });
+        expect(resource.mock.calls[0]).toMatchObject(["k", { resource_type: "video", media_metadata: true }] as never);
+    });
+
     it("returns null when nothing was uploaded (404)", async () => {
         patch(cloudinary.api, "resource", async () => {
             throw { error: { http_code: 404, message: "Resource not found" } };

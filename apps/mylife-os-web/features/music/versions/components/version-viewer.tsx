@@ -7,19 +7,19 @@ import { NativeSelect, NativeSelectOption } from "@workspace/ui/components/nativ
 import { AudioKindBadge } from "@/components/music/audio-kind-badge"
 import { MusicChip } from "@/components/music/music-chip"
 import { MusicCover } from "@/components/music/music-cover"
-import type { DemoAudio } from "@/lib/music/music-demo-data"
+import type { DateFormatter } from "@/lib/i18n/intl-format"
 import { formatDuration, formatFileSize } from "@/lib/music/music-format"
 import { NS } from "../versions.constants"
-import type { DemoSongVersion, VersionViewMode } from "../versions.types"
+import type { SongVersion, VersionViewMode } from "../versions.types"
 import { diffLyrics } from "../versions.utils"
 
 interface Props {
   songId: string
-  versions: DemoSongVersion[]
-  current: DemoSongVersion
+  versions: SongVersion[]
+  current: SongVersion
   mode: VersionViewMode
   compareWith: number | null
-  linkedAudio: DemoAudio[]
+  dateFormat: DateFormatter
   onModeChange: (mode: VersionViewMode) => void
   onCompareChange: (versionNumber: number | null) => void
 }
@@ -30,7 +30,7 @@ const DIFF_STYLE = {
   removed: { line: "bg-destructive/15", sign: "−", signClass: "text-destructive" },
 } as const
 
-export function VersionViewer({ songId, versions, current, mode, compareWith, linkedAudio, onModeChange, onCompareChange }: Props) {
+export function VersionViewer({ songId, versions, current, mode, compareWith, dateFormat, onModeChange, onCompareChange }: Props) {
   const { t } = useT(NS)
   const other = versions.find((v) => v.versionNumber === compareWith)
   const diff = mode === "compare" && other ? diffLyrics(other.lyrics, current.lyrics) : null
@@ -68,7 +68,7 @@ export function VersionViewer({ songId, versions, current, mode, compareWith, li
       <div className="mb-3.5 flex items-start gap-2.5 rounded-xl bg-brand-soft px-3.5 py-2.5">
         <StickyNote className="mt-0.5 size-4.5 shrink-0" />
         <div>
-          <b>v{current.versionNumber}</b> · {current.createdAt}
+          <b>v{current.versionNumber}</b> · {dateFormat.format(new Date(current.createdAt))}
           <br />
           {current.note || t("noNote")}
         </div>
@@ -112,10 +112,10 @@ export function VersionViewer({ songId, versions, current, mode, compareWith, li
 
       <div className="mt-4.5">
         <h3 className="mb-1.5 text-[15px] font-semibold [font-family:var(--ui-display)]">{t("linked")}</h3>
-        {linkedAudio.length === 0 ? (
+        {current.audios.length === 0 ? (
           <small className="text-muted-foreground">{t("noLinked")}</small>
         ) : (
-          linkedAudio.map((audio) => (
+          current.audios.map((audio) => (
             <div key={audio.id} className="flex items-center gap-3 rounded-xl p-2.5">
               <MusicCover seed={songId} title="" size="md">
                 <AudioWaveform className="size-5" />

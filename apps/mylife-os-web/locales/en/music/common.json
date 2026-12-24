@@ -15,6 +15,5 @@
   "retry": "Try again",
   "pageOf": "Page {{page}} of {{pages}}",
   "previousPage": "Previous page",
-  "nextPage": "Next page",
-  "demoNotice": "Preview with demo data. Changes on this page are not saved yet."
+  "nextPage": "Next page"
 }

@@ -12,8 +12,8 @@ export const getMediaValidation = (locale?: Locale) => {
 
     return {
         /**
-         * Asks for a signed upload. Only images exist so far; other kinds get their own
-         * request schema (their size and type rules differ).
+         * Asks for a signed image upload. Song audio has its own request schema
+         * (schema/music/upload), because its size and type rules differ.
          */
         zodValidationCreateImageUpload: z.object({
             purpose: zodValidationMediaPurpose,

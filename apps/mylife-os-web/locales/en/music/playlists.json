@@ -17,11 +17,20 @@
   "moveDown": "Move down",
   "addPlaceholder": "Add audio…",
   "add": "Add",
-  "toast": {
-    "created": "Playlist created",
-    "deleted": "Playlist deleted",
-    "duplicate": "A playlist with this name already exists",
-    "added": "Added to playlist",
-    "alreadyIn": "Already in this playlist"
+  "none": "No playlists yet. Create one to group your audio.",
+  "descriptionPlaceholder": "Description (optional)",
+  "cancel": "Cancel",
+  "searchAudio": "Search audio to add…",
+  "noAudio": "No audio to add. Upload audio first, or try another search.",
+  "confirmDelete": {
+    "title": "Delete this playlist?",
+    "description": "“{{name}}” will be deleted. Your audio files are kept.",
+    "confirm": "Delete",
+    "cancel": "Cancel"
+  },
+  "error": {
+    "create": "Could not create the playlist. Please try again.",
+    "delete": "Could not delete the playlist. Please try again.",
+    "change": "Could not change the playlist. Please try again."
   }
 }

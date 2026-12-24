@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { Prisma } from "@/server/generated/client";
-import type { MediaPurpose, ZodValidationCreateImageUpload } from "@workspace/shared/schema/media";
+import { audioMimeTypeOf, type MediaPurpose, type ZodValidationCreateImageUpload } from "@workspace/shared/schema/media";
 import { MediaRepository as Repo, type MediaAssetRow } from "./media.repository";
 import { MediaStorage } from "./media.storage";
 import type { MediaReadyData, MediaUploadDto } from "./media.type";
@@ -13,6 +13,7 @@ import {
     PENDING_UPLOAD_TTL_MS,
     purposePrefix,
     type MediaActor,
+    type MediaPurposeRule,
 } from "./media.utils";
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -39,15 +40,33 @@ const usedElsewhere = (asset: MediaAssetRow, use: MediaUseCheck) =>
     (asset.contactAvatar !== null && asset.contactAvatar.id !== use.contactId) ||
     asset.conversationAvatar !== null;
 
+/** "Not an accepted file" in words that fit the kind of upload. */
+const invalidKey = (rule: MediaPurposeRule) => (rule.kind === "AUDIO" ? "audioInvalid" : "uploadInvalid");
+
 export class MediaServices {
-    /**
-     * Step 1 of an upload: records a PENDING asset and signs an upload to its storage key.
-     * The browser then sends the file straight to storage (it never passes through this server).
-     */
+    /** Step 1 of an image upload (see createUpload). */
     static async createImageUpload(actor: MediaActor, input: ZodValidationCreateImageUpload): Promise<MediaUploadDto> {
         const rule = MEDIA_PURPOSE_RULES[input.purpose];
         if (rule.kind !== "IMAGE") return mediaError(actor, "uploadInvalid", "BAD_REQUEST");
+        return this.createUpload(actor, rule, input);
+    }
 
+    /** Step 1 of a song audio upload. The type comes from the file name; storage checks the real format. */
+    static async createAudioUpload(actor: MediaActor, input: { fileName: string; sizeBytes: number }): Promise<MediaUploadDto> {
+        const mimeType = audioMimeTypeOf(input.fileName);
+        if (!mimeType) return mediaError(actor, "audioInvalid", "BAD_REQUEST");
+        return this.createUpload(actor, MEDIA_PURPOSE_RULES.SONG_AUDIO, { ...input, mimeType });
+    }
+
+    /**
+     * Records a PENDING asset and signs an upload to its storage key. The browser then sends
+     * the file straight to storage (it never passes through this server).
+     */
+    private static async createUpload(
+        actor: MediaActor,
+        rule: MediaPurposeRule,
+        input: { fileName: string; mimeType: string; sizeBytes: number }
+    ): Promise<MediaUploadDto> {
         const recent = await Repo.countPendingSince(actor.userId, new Date(Date.now() - HOUR_MS));
         if (recent >= MAX_PENDING_UPLOADS_PER_HOUR) return mediaError(actor, "tooManyUploads", "TOO_MANY_REQUESTS");
 
@@ -83,7 +102,7 @@ export class MediaServices {
         const asset = await Repo.findOwned(actor.userId, assetId);
         if (!asset || asset.status === "DELETED") return mediaError(actor, "assetNotFound", "NOT_FOUND");
         if (asset.kind !== rule.kind || !asset.storageKey.startsWith(purposePrefix(MediaStorage.baseFolder(), rule, actor.userId))) {
-            return mediaError(actor, "uploadInvalid", "BAD_REQUEST");
+            return mediaError(actor, invalidKey(rule), "BAD_REQUEST");
         }
         if (usedElsewhere(asset, use)) return mediaError(actor, "assetInUse", "CONFLICT");
         // Already confirmed (e.g. set again on the same song): nothing to check or save.
@@ -96,9 +115,17 @@ export class MediaServices {
         if (!rule.formats.includes(stored.format) || stored.bytes <= 0 || stored.bytes > rule.maxBytes) {
             await MediaStorage.destroy(asset.storageKey, rule.resourceType);
             await Repo.markDeleted([asset.id]);
-            return mediaError(actor, "uploadInvalid", "BAD_REQUEST");
+            return mediaError(actor, invalidKey(rule), "BAD_REQUEST");
         }
-        return { format: stored.format, sizeBytes: stored.bytes, width: stored.width, height: stored.height };
+        return {
+            format: stored.format,
+            sizeBytes: stored.bytes,
+            width: stored.width,
+            height: stored.height,
+            ...(rule.kind === "AUDIO"
+                ? { durationSeconds: stored.durationSeconds ? Math.max(1, Math.round(stored.durationSeconds)) : null }
+                : {}),
+        };
     }
 
     /** Saves what `verifyUpload` returned (null = already READY). */

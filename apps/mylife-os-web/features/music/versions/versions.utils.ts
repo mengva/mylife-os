@@ -31,5 +31,3 @@ export function diffLyrics(before: string, after: string): DiffLine[] {
   while (j < m) out.push({ type: "added", text: b[j++]! })
   return out
 }
-
-export const todayDateOnly = () => new Date().toISOString().slice(0, 10)

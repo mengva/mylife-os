@@ -74,6 +74,45 @@ describe("createImageUpload", () => {
     });
 });
 
+describe("song audio uploads", () => {
+    const AUDIO_KEY = `${BASE}/song-audios/${USER}/${ASSET}`;
+    const audioAsset = () => asset({ kind: "AUDIO", resourceType: "video", storageKey: AUDIO_KEY });
+
+    it("signs an audio upload in its own folder, with the type taken from the file name", async () => {
+        patch(Repo, "countPendingSince", async () => 0);
+        const create = mock<(data: Record<string, unknown>) => Promise<unknown>>(async () => ({}));
+        patch(Repo, "create", create);
+        const sign = mock(() => ({ url: "u", fields: {} }));
+        patch(MediaStorage, "signUpload", sign);
+
+        const result = await Media.createAudioUpload(actor, { fileName: "Take 1.M4A", sizeBytes: 2048 });
+
+        const key = `${BASE}/song-audios/${USER}/${result.assetId}`;
+        expect(create.mock.calls[0]![0]).toMatchObject({ kind: "AUDIO", resourceType: "video", mimeType: "audio/mp4", storageKey: key });
+        expect(sign.mock.calls[0]).toEqual([key, "video", ["mp3", "wav", "m4a", "flac", "ogg"]] as never);
+        expect((await errorOf(Media.createAudioUpload(actor, { fileName: "clip.mp4", sizeBytes: 1 })))?.code).toBe("BAD_REQUEST");
+    });
+
+    it("returns the length in whole seconds, or null when storage does not know it", async () => {
+        patch(Repo, "findOwned", async () => audioAsset());
+        patch(MediaStorage, "findResource", async () => ({ format: "mp3", bytes: 10, width: null, height: null, durationSeconds: 61.6 }));
+        expect(await Media.verifyUpload(actor, ASSET, "SONG_AUDIO")).toMatchObject({ format: "mp3", durationSeconds: 62 });
+        patch(MediaStorage, "findResource", async () => ({ format: "mp3", bytes: 10, width: null, height: null, durationSeconds: null }));
+        expect(await Media.verifyUpload(actor, ASSET, "SONG_AUDIO")).toMatchObject({ durationSeconds: null });
+    });
+
+    it("deletes a stored file that is not audio and says so", async () => {
+        const destroy = mock(async () => undefined);
+        patch(Repo, "findOwned", async () => audioAsset());
+        patch(Repo, "markDeleted", async () => ({ count: 1 }));
+        patch(MediaStorage, "destroy", destroy);
+        patch(MediaStorage, "findResource", async () => ({ format: "mp4", bytes: 10, width: 640, height: 480, durationSeconds: 5 }));
+        const error = await errorOf(Media.verifyUpload(actor, ASSET, "SONG_AUDIO"));
+        expect(error).toMatchObject({ code: "BAD_REQUEST", message: "The uploaded file is not an accepted audio file or is too large." });
+        expect(destroy.mock.calls[0]).toEqual([AUDIO_KEY, "video"] as never);
+    });
+});
+
 describe("verifyUpload", () => {
     const stored = (resource: unknown) => {
         const find = mock(async () => resource);

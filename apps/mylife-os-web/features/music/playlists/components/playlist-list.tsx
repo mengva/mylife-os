@@ -1,40 +1,24 @@
 "use client"
 
-import { useState } from "react"
+import type { ReactNode } from "react"
 import { ListMusic } from "lucide-react"
 import { useT } from "next-i18next/client"
-import toast from "react-hot-toast"
 import { cn } from "@workspace/ui/lib/utils"
-import { Button } from "@workspace/ui/components/button"
-import { Input } from "@workspace/ui/components/input"
 import { formatDuration } from "@/lib/music/music-format"
-import { NS, PLAYLIST_NAME_MAX_LENGTH } from "../playlists.constants"
-import type { CreatePlaylistResult, DemoPlaylist } from "../playlists.types"
-import { playlistDuration } from "../playlists.utils"
+import { NS } from "../playlists.constants"
+import type { PlaylistSummary } from "../playlists.types"
 import { PlaylistCover } from "./playlist-cover"
 
 interface Props {
-  playlists: DemoPlaylist[]
+  playlists: PlaylistSummary[]
   selectedId: string | null
-  adding: boolean
   onSelect: (id: string) => void
-  onCreate: (name: string) => CreatePlaylistResult
-  onAddingChange: (adding: boolean) => void
+  /** The "new playlist" form, while it is open. */
+  form: ReactNode
 }
 
-export function PlaylistList({ playlists, selectedId, adding, onSelect, onCreate, onAddingChange }: Props) {
+export function PlaylistList({ playlists, selectedId, onSelect, form }: Props) {
   const { t } = useT(NS)
-  const [name, setName] = useState("")
-
-  const submit = () => {
-    const result = onCreate(name)
-    if (result === "duplicate") toast.error(t("toast.duplicate"))
-    if (result === "created") {
-      toast.success(t("toast.created"))
-      setName("")
-      onAddingChange(false)
-    }
-  }
 
   return (
     <section className="rounded-2xl bg-card p-5 text-card-foreground">
@@ -44,29 +28,9 @@ export function PlaylistList({ playlists, selectedId, adding, onSelect, onCreate
         <small className="ml-auto font-normal text-muted-foreground [font-family:var(--ui-font)]">{playlists.length}</small>
       </h2>
 
-      {adding && (
-        <form
-          className="mb-3 flex gap-2"
-          onSubmit={(e) => {
-            e.preventDefault()
-            submit()
-          }}
-        >
-          <Input
-            autoFocus
-            value={name}
-            maxLength={PLAYLIST_NAME_MAX_LENGTH}
-            onChange={(e) => setName(e.target.value)}
-            placeholder={t("namePlaceholder")}
-            aria-label={t("namePlaceholder")}
-            className="h-10 rounded-xl"
-          />
-          <Button type="submit" disabled={!name.trim()} className="h-10">
-            {t("create")}
-          </Button>
-        </form>
-      )}
+      {form}
 
+      {playlists.length === 0 && <p className="py-6 text-center text-muted-foreground">{t("none")}</p>}
       <div className="space-y-0.5">
         {playlists.map((p) => (
           <button
@@ -79,11 +43,11 @@ export function PlaylistList({ playlists, selectedId, adding, onSelect, onCreate
               p.id === selectedId && "bg-brand-soft",
             )}
           >
-            <PlaylistCover audioIds={p.audioIds} />
+            <PlaylistCover songs={p.coverSongs} />
             <div className="min-w-0 flex-1">
               <b className="block truncate font-semibold">{p.name}</b>
               <small className="block truncate text-muted-foreground">
-                {t("trackCount", { count: p.audioIds.length })} · {formatDuration(playlistDuration(p))}
+                {t("trackCount", { count: p.trackCount })} · {formatDuration(p.totalDurationSeconds)}
               </small>
             </div>
           </button>

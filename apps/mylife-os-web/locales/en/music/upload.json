@@ -9,11 +9,15 @@
     "kind": "Audio type",
     "titleLabel": "Title (optional)",
     "titlePlaceholder": "Leave empty to use the file name",
-    "primary": "Set as primary audio for this song"
+    "primary": "Set as primary audio for this song",
+    "searchSong": "Search songs…",
+    "noSong": "No songs found.",
+    "needSong": "Audio belongs to a song. Create a song first.",
+    "openSongs": "Go to my songs"
   },
   "drop": {
     "title": "Drag audio files here",
-    "hint": "or click to browse · MP3, WAV, M4A, FLAC · up to {{max}} MB each"
+    "hint": "or click to browse · {{types}} · up to {{max}} MB each"
   },
   "queue": {
     "title": "Upload queue",
@@ -23,12 +27,28 @@
     "waiting": "Waiting",
     "uploading": "Uploading…",
     "done": "Uploaded",
-    "tooLarge": "Too large (max {{max}} MB)",
-    "notAudio": "Not an audio file",
-    "remove": "Remove {{name}}"
+    "remove": "Remove {{name}}",
+    "failed": "Failed",
+    "retry": "Try {{name}} again"
   },
   "recent": "Recent uploads",
   "toast": {
-    "done": "Upload complete"
+    "done_one": "{{count}} file uploaded",
+    "done_other": "{{count}} files uploaded",
+    "failed_one": "{{count}} file could not be uploaded",
+    "failed_other": "{{count}} files could not be uploaded"
+  },
+  "noRecent": "Nothing uploaded yet.",
+  "primary": "Primary",
+  "deleteAudio": "Delete {{title}}",
+  "confirmDelete": {
+    "title": "Delete this audio file?",
+    "description": "“{{title}}” will be deleted and removed from every playlist. This cannot be undone.",
+    "confirm": "Delete",
+    "cancel": "Cancel"
+  },
+  "error": {
+    "upload": "The upload failed. Check your connection and try again.",
+    "delete": "Could not delete this audio file. Please try again."
   }
 }
