@@ -6,9 +6,10 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useT } from "next-i18next/client"
 import { cn } from "@workspace/ui/lib/utils"
 import { Loading } from "@/components/common/loading"
-import { useChatRealtime } from "../hooks/use-chat-realtime"
+import { useRealtimeStatus } from "@/lib/realtime"
 import { useConversation, useConversations } from "../hooks/use-conversations"
-import { CONVERSATION_QUERY_PARAM, NS } from "../conversations.constants"
+import { NS } from "../conversations.constants"
+import { CONVERSATION_QUERY_PARAM } from "../conversations.links"
 import { ConversationList } from "./conversation-list"
 import { MessageThread } from "./message-thread"
 import { NewChatDialog } from "./new-chat-dialog"
@@ -30,7 +31,7 @@ function ConversationsView() {
   const selectedId = searchParams.get(CONVERSATION_QUERY_PARAM)
   const [newChatOpen, setNewChatOpen] = useState(false)
 
-  const status = useChatRealtime(selectedId)
+  const status = useRealtimeStatus()
   const { conversations, isLoading, isError, refetch } = useConversations()
   // A new direct chat has no messages yet, so it is not in the list: load it on its own.
   const fromList = conversations.find((c) => c.id === selectedId) ?? null

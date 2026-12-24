@@ -1,14 +1,13 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useSyncExternalStore } from "react"
 import { realtimeClient, type RealtimeStatus } from "./realtime-client"
 
 /**
  * Keeps the shared WebSocket open while the component is mounted.
  * `onReconnect` runs after the socket comes back, so callers can reload what they missed.
  */
-export function useRealtimeConnection(getTicket: () => Promise<string>, onReconnect?: () => void): RealtimeStatus {
-  const [status, setStatus] = useState<RealtimeStatus>(() => realtimeClient.getStatus())
+export function useRealtimeConnection(getTicket: () => Promise<string>, onReconnect?: () => void): void {
   const ticketRef = useRef(getTicket)
   const reconnectRef = useRef(onReconnect)
 
@@ -19,7 +18,6 @@ export function useRealtimeConnection(getTicket: () => Promise<string>, onReconn
 
   useEffect(() => {
     const offStatus = realtimeClient.onStatus((next, { reconnected }) => {
-      setStatus(next)
       if (next === "open" && reconnected) reconnectRef.current?.()
     })
     const release = realtimeClient.acquire(() => ticketRef.current())
@@ -28,8 +26,15 @@ export function useRealtimeConnection(getTicket: () => Promise<string>, onReconn
       release()
     }
   }, [])
+}
 
-  return status
+/** The state of the shared WebSocket. Does not open it. */
+export function useRealtimeStatus(): RealtimeStatus {
+  return useSyncExternalStore(
+    (onChange) => realtimeClient.onStatus(onChange),
+    () => realtimeClient.getStatus(),
+    () => "idle"
+  )
 }
 
 /** Calls `handler` for every server event with this name. */

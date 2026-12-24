@@ -10,7 +10,7 @@ import { Loading } from "@/components/common/loading"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { NS } from "../conversations.constants"
 import type { Conversation } from "../conversations.types"
-import { formatListTime } from "../conversations.utils"
+import { formatListTime, getMessagePreview } from "../conversations.utils"
 import { ChatAvatar } from "./chat-avatar"
 
 interface Props {
@@ -33,12 +33,7 @@ export function ConversationList({ conversations, selectedId, isLoading, isError
     return term ? conversations.filter((c) => c.title.toLowerCase().includes(term)) : conversations
   }, [conversations, search])
 
-  const preview = (c: Conversation): string => {
-    const last = c.lastMessage
-    if (!last) return ""
-    const text = last.isDeleted ? t("deletedMessage") : last.content ?? ""
-    return last.isMine ? `${t("you")}: ${text}` : text
-  }
+  const previewLabels = { deleted: t("deletedMessage"), you: t("you") }
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -113,7 +108,7 @@ export function ConversationList({ conversations, selectedId, isLoading, isError
                       </span>
                       <span className="flex items-center justify-between gap-2">
                         <span className={cn("truncate text-sm", unread ? "text-foreground" : "text-muted-foreground")}>
-                          {preview(c)}
+                          {getMessagePreview(c.lastMessage, previewLabels)}
                         </span>
                         {unread && (
                           <span

@@ -12,7 +12,7 @@ import { FinanceEmptyState } from "@/components/finance/finance-empty-state"
 import { FinancePageHeader } from "@/components/finance/finance-page-header"
 import { formatDateOnly } from "@/lib/finance/finance-format"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
-import { CONVERSATION_QUERY_PARAM, useChatRealtime, useOpenDirectConversation } from "@/features/chat/conversations"
+import { CONVERSATION_QUERY_PARAM, useOpenDirectConversation } from "@/features/chat/conversations"
 import { useFriends } from "../hooks/use-friends"
 import { FRIEND_TAB_QUERY_PARAM, FRIEND_TABS, NS, type FriendTab } from "../friends.constants"
 import type { FriendUser } from "../friends.types"
@@ -40,7 +40,6 @@ function FriendsView() {
   const tab = toFriendTab(useSearchParams().get(FRIEND_TAB_QUERY_PARAM))
   const setTab = (value: FriendTab) =>
     router.replace(`${pathname}?${FRIEND_TAB_QUERY_PARAM}=${value}`, { scroll: false })
-  useChatRealtime()
 
   const [confirm, setConfirm] = useState<PendingConfirm>(null)
   const { overview, isLoading, isError, refetch, sendRequest, respond, cancel, remove, block, unblock } = useFriends()

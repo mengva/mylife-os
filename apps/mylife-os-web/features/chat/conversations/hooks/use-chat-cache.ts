@@ -107,15 +107,16 @@ export function useChatCache() {
           otherUser: c.otherUser?.id === userId ? { ...c.otherUser, isOnline } : c.otherUser,
           participants: c.participants.map((p) => (p.id === userId ? { ...p, isOnline } : p)),
         }))
+        utils.app.chat.friends.overview.setData(undefined, (overview) =>
+          overview && {
+            ...overview,
+            friends: overview.friends.map((f) => (f.user.id === userId ? { ...f, user: { ...f.user, isOnline } } : f)),
+          }
+        )
       },
 
       invalidateAll() {
         return utils.app.chat.invalidate()
-      },
-
-      /** Online state changed: only the friends list needs fresh data. */
-      refreshFriendsList() {
-        void utils.app.chat.friends.overview.invalidate()
       },
 
       invalidateFriends() {

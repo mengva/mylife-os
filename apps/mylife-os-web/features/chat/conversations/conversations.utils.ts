@@ -42,6 +42,13 @@ export function formatListTime(iso: string | null, locale: Locale): string {
   return createDateFormat(CHAT_DATE_LOCALE[locale], { day: "numeric", month: "short" }).format(date)
 }
 
+/** One line for the last message of a conversation. */
+export function getMessagePreview(message: ChatMessage | null, labels: { deleted: string; you: string }): string {
+  if (!message) return ""
+  const text = message.isDeleted ? labels.deleted : message.content ?? ""
+  return message.isMine ? `${labels.you}: ${text}` : text
+}
+
 /** Most recent activity first. */
 export function sortConversations(list: Conversation[]): Conversation[] {
   return [...list].sort((a, b) => (b.lastMessageAt ?? "").localeCompare(a.lastMessageAt ?? ""))

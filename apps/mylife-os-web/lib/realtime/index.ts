@@ -1,2 +1,2 @@
 export { realtimeClient, type RealtimeStatus } from "./realtime-client"
-export { useRealtimeConnection, useRealtimeEvent } from "./use-realtime"
+export { useRealtimeConnection, useRealtimeEvent, useRealtimeStatus } from "./use-realtime"
