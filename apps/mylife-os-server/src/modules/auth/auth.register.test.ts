@@ -26,6 +26,7 @@ const [
     { restAuthController },
     { fetchRequestHandler },
     { Hono },
+    { prisma },
 ] = await Promise.all([
     import("./auth.services"),
     import("./auth.repository"),
@@ -42,6 +43,7 @@ const [
     import("./rest/auth.controller"),
     import("@trpc/server/adapters/fetch"),
     import("hono"),
+    import("@/server/config/config.db"),
 ]);
 
 const CODE = "123456";
@@ -401,6 +403,134 @@ describe("self-registration", () => {
     it("is open by default", () => {
         delete process.env.PUBLIC_REGISTRATION;
         expect(tRPCAuthServices.registrationStatus()).toEqual({ open: true });
+    });
+});
+
+describe("signing in again in the browser that registered", () => {
+    type Device = { id: string; userId: string; publicKey: string; isTrusted: boolean; revokedAt: Date | null };
+    type Browser = { keys: CryptoKeyPair; publicKey: string; deviceId: string };
+
+    const EMAIL_A = "a@example.test";
+    const EMAIL_B = "b@example.test";
+    let devices: Device[];
+    let challenges: number;
+
+    /** Like lib/device/device-crypto.ts in the web app: one key per browser, one remembered device id. */
+    const openBrowser = async (): Promise<Browser> => {
+        const keys = (await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, false, ["sign", "verify"])) as CryptoKeyPair;
+        const publicKey = Buffer.from(await crypto.subtle.exportKey("spki", keys.publicKey)).toString("base64");
+        return { keys, publicKey, deviceId: "" };
+    };
+
+    const registerIn = async (browser: Browser, email: string, phone: string) => {
+        applyCookies(await tRPCAuthServices.register(authContext(), zodValidationRegister.parse({ ...INPUT, email, phone })));
+        const verified = await tRPCAuthServices.verifyRegister(authContext(), { ...DEVICE, publicKey: browser.publicKey });
+        applyCookies(verified);
+        browser.deviceId = (verified.response.data as { deviceId: string }).deviceId;
+    };
+
+    const logout = async () => applyCookies(await tRPCAuthServices.signOut(authContext()));
+
+    const login = async (browser: Browser, email: string, signedEmail = email) => {
+        const clientTimestamp = Date.now();
+        const clientNonce = crypto.randomUUID();
+        const payload = DeviceCryptoHelper.buildLoginProofPayload({
+            origin: "https://app.mylifeos.test", email: signedEmail, deviceId: browser.deviceId, timestamp: clientTimestamp, nonce: clientNonce,
+        });
+        const signature = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, browser.keys.privateKey, new TextEncoder().encode(payload));
+        const result = await tRPCAuthServices.signIn(authContext(), {
+            email, password: INPUT.password, deviceName: "Browser", deviceId: browser.deviceId, clientTimestamp, clientNonce,
+            deviceSignature: Buffer.from(signature).toString("base64"),
+        });
+        applyCookies(result);
+        const data = result.response.data as { deviceId?: string; requiresOtp?: boolean };
+        if (data.deviceId) browser.deviceId = data.deviceId;
+        return data;
+    };
+
+    beforeEach(() => {
+        devices = [];
+        challenges = 0;
+        const matches = (device: Device, where: Record<string, unknown>) =>
+            Object.entries(where).every(([key, value]) =>
+                value !== null && typeof value === "object" ? true : device[key as keyof Device] === value
+            );
+        replace(prisma.userDevice, "findUnique", async ({ where }: { where: { id: string } }) => devices.find((d) => d.id === where.id) ?? null);
+        replace(prisma.userDevice, "findFirst", async ({ where }: { where: Record<string, unknown> }) => devices.find((d) => matches(d, where)) ?? null);
+        replace(repo, "createSelfRegisteredUser", async (data: Record<string, unknown>) => {
+            createdUsers.push(data);
+            return { id: `user:${data.email}`, email: data.email, role: "USER" };
+        });
+        replace(repo, "registerTrustedDevice", async (p: { userId: string; publicKey: string }) => {
+            const device = { id: crypto.randomUUID(), userId: p.userId, publicKey: p.publicKey, isTrusted: true, revokedAt: null };
+            devices.push(device);
+            return device;
+        });
+        replace(repo, "findActiveUserWithCredentialsByEmail", async (email: string) => {
+            const user = createdUsers.find((u) => u.email === email);
+            return user ? { id: `user:${email}`, email, userCredentials: { password: user.passwordHash } } : null;
+        });
+        replace(repo, "deleteKey", async () => undefined);
+        replace(repo, "touchTrustedDevice", async () => undefined);
+        replace(repo, "createOtpChallenge", async () => void challenges++);
+        replace(repo, "setOtpChallenge", async () => undefined);
+        replace(tRPCAuthServices, "ownsActiveSession", async () => true);
+        replace(SessionHelper, "revokeSessionByToken", async () => undefined);
+        replace(DeviceCryptoHelper, "checkAndRecordLoginNonce", async () => true);
+    });
+
+    it("does not ask for a code after logout", async () => {
+        const browser = await openBrowser();
+        await registerIn(browser, EMAIL_A, "02055550001");
+        await logout();
+        expect(cookies[AUTH_TOKEN_NAME]).toBeUndefined();
+
+        expect(await login(browser, EMAIL_A)).toEqual({ deviceId: devices[0]!.id });
+        expect(cookies[AUTH_TOKEN_NAME]).toBe("new-session-token");
+        expect(challenges).toBe(0);
+    });
+
+    it("remembers every account that verified in the browser, not only the last one", async () => {
+        const browser = await openBrowser();
+        await registerIn(browser, EMAIL_A, "02055550001");
+        await logout();
+        await registerIn(browser, EMAIL_B, "02055550002");
+        await logout();
+
+        // The browser now sends B's device id
+        expect(await login(browser, EMAIL_A)).toEqual({ deviceId: devices[0]!.id });
+        await logout();
+        expect(await login(browser, EMAIL_B)).toEqual({ deviceId: devices[1]!.id });
+        expect(challenges).toBe(0);
+    });
+
+    it("asks for a code when the account never verified in this browser", async () => {
+        const [first, second] = [await openBrowser(), await openBrowser()];
+        await registerIn(first, EMAIL_A, "02055550001");
+        await registerIn(second, EMAIL_B, "02055550002");
+
+        expect(await login(second, EMAIL_A)).toMatchObject({ requiresOtp: true });
+    });
+
+    it("asks for a code when the account's device was revoked", async () => {
+        const browser = await openBrowser();
+        await registerIn(browser, EMAIL_A, "02055550001");
+        await registerIn(browser, EMAIL_B, "02055550002");
+        Object.assign(devices[0]!, { isTrusted: false, revokedAt: new Date() });
+
+        expect(await login(browser, EMAIL_A)).toMatchObject({ requiresOtp: true });
+    });
+
+    it("asks for a code when the signature is by another key or for another account", async () => {
+        const browser = await openBrowser();
+        await registerIn(browser, EMAIL_A, "02055550001");
+        await registerIn(browser, EMAIL_B, "02055550002");
+
+        // Knows B's device id but not the key
+        const thief = { ...(await openBrowser()), deviceId: browser.deviceId };
+        expect(await login(thief, EMAIL_A)).toMatchObject({ requiresOtp: true });
+        // A proof signed for B does not sign A in
+        expect(await login(browser, EMAIL_A, EMAIL_B)).toMatchObject({ requiresOtp: true });
     });
 });
 

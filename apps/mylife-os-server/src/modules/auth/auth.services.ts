@@ -331,17 +331,22 @@ export class tRPCAuthServices {
                 info.deviceSignature &&
                 loginOrigin
             ) {
-                const device = await repo.findTrustedDevice(info.deviceId, userInfo.id);
+                // The id may belong to another account of this browser (same key): then use this
+                // user's own device with that key. Without one, this user never verified here.
+                const device =
+                    (await repo.findTrustedDevice(info.deviceId, userInfo.id)) ??
+                    (await repo.findTrustedDeviceWithSameKey(info.deviceId, userInfo.id));
 
                 if (
                     device?.publicKey &&
                     DeviceCryptoHelper.isValidTimestamp(info.clientTimestamp)
                 ) {
-                    // Must be byte-identical to the frontend signLoginProof() payload.
+                    // Must be byte-identical to the frontend signLoginProof() payload,
+                    // which signs the device id the browser sent.
                     const loginPayload = DeviceCryptoHelper.buildLoginProofPayload({
                         origin: loginOrigin,
                         email: userInfo.email,
-                        deviceId: device.id,
+                        deviceId: info.deviceId,
                         timestamp: info.clientTimestamp,
                         nonce: info.clientNonce,
                     });

@@ -396,6 +396,24 @@ export class tRPCAuthRepository {
         });
     }
 
+    /**
+     * The user's own trusted device that has the same key as `deviceId`, a device of any user.
+     * A browser has one key but remembers only the device id of the account that signed in last,
+     * so another account of the same browser sends an id that is not its own.
+     * The caller must still verify a signature made with this key.
+     */
+    static async findTrustedDeviceWithSameKey(deviceId: string, userId: string) {
+        const known = await prisma.userDevice.findUnique({
+            where: { id: deviceId },
+            select: { publicKey: true },
+        });
+        if (!known?.publicKey) return null;
+
+        return prisma.userDevice.findFirst({
+            where: { userId, publicKey: known.publicKey, isTrusted: true, revokedAt: null },
+        });
+    }
+
     static async findOwnedDevice(deviceId: string, userId: string) {
         return prisma.userDevice.findFirst({
             where: { id: deviceId, userId },
