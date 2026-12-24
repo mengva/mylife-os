@@ -7,8 +7,8 @@ import {
   getAdminUsersValidation,
   type ZodValidationCreateAdminUser,
   type ZodValidationCreateAdminUserInput,
-} from "@/server/packages/schema/admin"
-import type { Locale } from "@/server/packages/locale/common"
+} from "@workspace/shared/schema/admin"
+import type { Locale } from "@workspace/shared/locale/common"
 import type { AssignableRole } from "../users.types"
 import { generatePassword } from "../users.utils"
 

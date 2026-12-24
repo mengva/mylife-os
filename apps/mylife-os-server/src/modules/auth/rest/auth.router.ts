@@ -7,7 +7,7 @@ import {
     zodValidationSignIn,
     zodValidationSignInOTP,
     zodValidationVerifyOtp,
-} from "@/server/packages/schema/auth";
+} from "@workspace/shared/schema/auth";
 import { createRouter } from "@/server/server/rest/rest.procedures";
 import { parseBody } from "@/server/utils/util.restValidate";
 

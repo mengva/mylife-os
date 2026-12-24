@@ -3,7 +3,7 @@
 import { useRef } from "react"
 import { CalendarDays } from "lucide-react"
 import { Input } from "@workspace/ui/components/input"
-import { isValidDashboardDate, normalizeDashboardDate } from "@/server/packages/schema/dashboard"
+import { isValidDashboardDate, normalizeDashboardDate } from "@workspace/shared/schema/dashboard"
 import { toInputDate } from "../overview.utils"
 
 interface Props {

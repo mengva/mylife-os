@@ -6,8 +6,8 @@ The whole project supports two languages: **English (`en`)** and **Lao (`lo`)**.
 Zod validation messages support both languages.
 
 > Before changing anything, read `AGENTS.md`. For UI work also read
-> `docs/DYNAMIC-PALETTE-THEME.md`. For any work in `packages/src/schema` or
-> `packages/src/locale`, follow **`docs/SHARED-SCHEMA-LOCALE.md`** (the only
+> `docs/DYNAMIC-PALETTE-THEME.md`. For any work in `packages/shared/schema` or
+> `packages/shared/locale`, follow **`docs/SHARED-SCHEMA-LOCALE.md`** (the only
 > guide for shared Zod validation and en/lo validation text).
 
 ---
@@ -20,7 +20,7 @@ mylife-os/
 │   ├── mylife-os-web/            # Next.js 16 frontend (App Router)
 │   └── mylife-os-server/         # Bun + Hono + tRPC + Prisma backend
 ├── packages/
-│   ├── src/                      # Shared code (schema, locale, utils, env, ...)
+│   ├── shared/                   # @workspace/shared: schema, locale, utils, env, ...
 │   ├── ui/                       # @workspace/ui — shadcn/ui components
 │   ├── eslint-config/            # @workspace/eslint-config
 │   └── typescript-config/        # @workspace/typescript-config
@@ -59,28 +59,35 @@ bun run db:studio      # prisma studio
 
 ---
 
-## 2. Shared package: `packages/src/`
+## 2. Shared package: `packages/shared/`
 
-`packages/src` has **no `package.json`**. Both apps import it through a
-TypeScript path alias, and both apps' `tsconfig.json` include `../../packages/src`.
+`packages/shared` is the workspace package **`@workspace/shared`**. It owns its
+dependencies (`zod`, `moment`, `@trpc/client`, `react-hot-toast`) and has its own
+`typecheck` and `lint` tasks. Both apps list `"@workspace/shared": "*"` in their
+`package.json`.
 
-| Alias | Resolves to | Defined in |
+| Import | Resolves to | Defined in |
 |---|---|---|
-| `@/server/packages/*` | `packages/src/*` | web + server `tsconfig.json` |
-| `@/packages/*` | `packages/src/*` | web `tsconfig.json` only |
+| `@workspace/shared/schema/<module>` | `packages/shared/schema/<module>/index.ts` | `exports` in `packages/shared/package.json`; path alias in web + server `tsconfig.json` |
+| `@workspace/shared/locale/<module>` | `packages/shared/locale/<module>/index.ts` | same |
+| `@workspace/shared/utils/<file>`, `emoji/<file>`, `env`, `fonts/<file>` | the matching file | same |
 | `@/server/*` | `apps/mylife-os-server/src/*` | web + server `tsconfig.json` |
+
+The `tsconfig.json` path alias works the same way as `@workspace/ui/*`: Next.js and
+Bun compile the package from source. `bun build` bundles it into `dist/server.js`.
+Code in `packages/shared` never imports from `apps/`.
 
 **Convention:** apps import shared validation through the module folder:
 
 ```ts
-import { zodValidationSignIn } from "@/server/packages/schema/auth";
-import type { Locale } from "@/server/packages/locale/common";
+import { zodValidationSignIn } from "@workspace/shared/schema/auth";
+import type { Locale } from "@workspace/shared/locale/common";
 ```
 
 ### Contents
 
 ```text
-packages/src/
+packages/shared/
 ├── locale/                 # ONLY en + lo validation text (no Zod)
 │   ├── common/             # Locale type, getter helpers, uuid / sanitize / file text
 │   ├── auth/               # auth.locale.validate.ts, index.ts
@@ -153,7 +160,7 @@ apps/mylife-os-web/
 ├── hooks/                 # shadcn alias
 ├── proxy.ts               # Locale cookie (NEXT_LOCALE) + auth route protection
 ├── i18n.json
-└── tsconfig.json          # aliases: @/*, @workspace/ui/*, @/server/*, @/server/packages/*, @/packages/*
+└── tsconfig.json          # aliases: @/*, @workspace/ui/*, @/server/*, @workspace/shared/*
 ```
 
 Full rules (structure, naming, imports, translations, checklist):
@@ -162,7 +169,7 @@ Full rules (structure, naming, imports, translations, checklist):
 - **tRPC client** (`lib/trpc/`): typed by the server `AppRouter`; the provider
   adds device fingerprint, locale, canonical request signing, and SuperJSON.
 - **UI translations** live in `apps/mylife-os-web/locales/{en,lo}/` (JSON).
-  **Validation messages** live in `packages/src/locale/`. Do not mix them.
+  **Validation messages** live in `packages/shared/locale/`. Do not mix them.
 - **UI theme:** follow `docs/DYNAMIC-PALETTE-THEME.md` (palette tokens
   `--p-*`, semantic Tailwind classes, light/dark mode).
 
@@ -214,7 +221,7 @@ modules/<module>/[<sub-module>/]
 ├── <name>.services.ts     # business logic
 ├── <name>.repository.ts   # Prisma / Redis access
 ├── <name>.type.ts         # module types / constants
-├── <name>.schema.ts       # currently empty — use packages/src/schema/<module>/ instead
+├── <name>.schema.ts       # currently empty — use packages/shared/schema/<module>/ instead
 ├── trpc/                  # <name>.router.ts, <name>.controller.ts
 └── rest/                  # <name>.router.ts, <name>.controller.ts
 ```
@@ -234,7 +241,7 @@ REST and tRPC expose the same operations. Do not convert one transport into the 
 
 - `apps/mylife-os-server/src/locales/` — server response/status messages
   (e.g. "Activity created successfully."). Server-specific.
-- `packages/src/locale/` — Zod validation messages and labels shared with the frontend.
+- `packages/shared/locale/` — Zod validation messages and labels shared with the frontend.
 
 ---
 
@@ -251,8 +258,8 @@ REST and tRPC expose the same operations. Do not convert one transport into the 
 ## 7. Environment variables
 
 - Backend: `apps/mylife-os-server/.env`; frontend: `apps/mylife-os-web/.env`.
-- Shared constants in `packages/src/schema/common/common.constants.ts` read env values
-  through `packages/src/env/env.ts` (file limits, allowed types, Cloudinary
+- Shared constants in `packages/shared/schema/common/common.constants.ts` read env values
+  through `packages/shared/env/env.ts` (file limits, allowed types, Cloudinary
   folder, project name).
 - **Never copy secret values into documentation or commits.** Only document
   variable names.
@@ -261,10 +268,10 @@ REST and tRPC expose the same operations. Do not convert one transport into the 
 
 ## 8. Conventions summary
 
-- Validation: one shared Zod contract in `packages/src/schema/<module>/`,
-  messages in `packages/src/locale/<module>/`, both `en` and `lo`.
+- Validation: one shared Zod contract in `packages/shared/schema/<module>/`,
+  messages in `packages/shared/locale/<module>/`, both `en` and `lo`.
 - Types: derived from Zod (`z.infer`); Prisma types stay for database models.
-- Imports from shared code: `@/server/packages/...`.
+- Imports from shared code: `@workspace/shared/...`.
 - Backend always re-validates; authorization and business rules stay in services.
 - UI: dynamic palette + light/dark compliance per `docs/DYNAMIC-PALETTE-THEME.md`.
 - Preserve existing behavior, exports, API routes, and procedure names unless

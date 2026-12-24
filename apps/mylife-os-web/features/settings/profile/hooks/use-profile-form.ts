@@ -3,8 +3,8 @@
 import { useEffect, useMemo } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
-import { getSettingsProfileValidation, type ZodValidationUpdateProfile } from "@/server/packages/schema/settings"
-import type { Locale } from "@/server/packages/locale/common"
+import { getSettingsProfileValidation, type ZodValidationUpdateProfile } from "@workspace/shared/schema/settings"
+import type { Locale } from "@workspace/shared/locale/common"
 import type { Profile, ProfileFormValues } from "../profile.types"
 import { EMPTY_FORM, toFormValues } from "../profile.utils"
 

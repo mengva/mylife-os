@@ -1,6 +1,6 @@
 import { prisma } from "@/server/config/config.db";
 import type { Prisma } from "@/server/generated/client";
-import type { TrashEntity } from "@/server/packages/schema/settings";
+import type { TrashEntity } from "@workspace/shared/schema/settings";
 import type { DbClient } from "./trash.type";
 
 const TRASH_SELECT = {

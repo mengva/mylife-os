@@ -5,7 +5,7 @@ import type {
     ZodValidationHabitsOverview,
     ZodValidationSetHabitActive,
     ZodValidationToggleHabitLog,
-} from "@/server/packages/schema/personal-growth";
+} from "@workspace/shared/schema/personal-growth";
 import { personalGrowthSuccess, runPersonalGrowth, toPersonalGrowthActor } from "../../personal-growth.utils";
 import { HabitsServices as Services } from "../habits.services";
 

@@ -1,5 +1,5 @@
-import type { Locale } from "@/server/packages/locale/common"
-import { MESSAGES_PAGE_SIZE_DEFAULT } from "@/server/packages/schema/chat"
+import type { Locale } from "@workspace/shared/locale/common"
+import { MESSAGES_PAGE_SIZE_DEFAULT } from "@workspace/shared/schema/chat"
 
 // Translation namespace (file path under locales/<locale>/)
 export const NS = "chat/conversations"

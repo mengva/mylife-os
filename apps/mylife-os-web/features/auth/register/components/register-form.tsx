@@ -16,7 +16,7 @@ import {
   FormMessage,
 } from "@workspace/ui/components/form"
 import { Input } from "@workspace/ui/components/input"
-import type { ZodValidationRegisterInput } from "@/server/packages/schema/auth"
+import type { ZodValidationRegisterInput } from "@workspace/shared/schema/auth"
 import { OtpCodeInput } from "@/components/common/otp-code-input"
 import { useRegisterForm } from "../hooks/use-register-form"
 import { OTP_LENGTH, REGISTER_NS } from "../register.constants"

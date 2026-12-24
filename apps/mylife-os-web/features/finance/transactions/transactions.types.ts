@@ -1,6 +1,6 @@
 import type { inferRouterOutputs } from "@trpc/server"
 import type { AppRouter } from "@/server/server/trpc/trpc.router"
-import type { TransactionType } from "@/server/packages/schema/finance"
+import type { TransactionType } from "@workspace/shared/schema/finance"
 
 type TransactionsOutputs = inferRouterOutputs<AppRouter>["app"]["finance"]["transactions"]
 

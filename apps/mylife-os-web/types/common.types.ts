@@ -3,7 +3,7 @@ import type {
     ZodValidationFile,
     ZodValidationFilter,
     zodValidationUserEnum,
-} from "@/server/packages/schema/common";
+} from "@workspace/shared/schema/common";
 
 // Types inferred from the shared Zod schemas (single source of truth).
 export type UserRoleDto = z.infer<typeof zodValidationUserEnum>;

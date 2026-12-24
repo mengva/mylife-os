@@ -6,7 +6,7 @@ import { Input } from "@workspace/ui/components/input"
 import { NativeSelect, NativeSelectOption } from "@workspace/ui/components/native-select"
 import { MusicChip } from "@/components/music/music-chip"
 import { DEMO_SONGS, buildDemoVersions } from "@/lib/music/music-demo-data"
-import { AUDIO_KINDS } from "@/server/packages/schema/music"
+import { AUDIO_KINDS } from "@workspace/shared/schema/music"
 import { COMMON_NS, NS, UPLOAD_TITLE_MAX_LENGTH } from "../upload.constants"
 import type { UploadSettings } from "../upload.types"
 

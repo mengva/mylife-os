@@ -1,4 +1,4 @@
-import type { BudgetBucket, CategoryColorToken } from "@/server/packages/schema/finance";
+import type { BudgetBucket, CategoryColorToken } from "@workspace/shared/schema/finance";
 
 export interface MonthlyBudgetDto {
     id: string;

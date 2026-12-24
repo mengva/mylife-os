@@ -1,5 +1,5 @@
 import { protectedProcedure, router } from "@/server/server/trpc/trpc.procedures";
-import { getFinanceAccountsValidation } from "@/server/packages/schema/finance";
+import { getFinanceAccountsValidation } from "@workspace/shared/schema/finance";
 import { tRPCFinanceAccountsController as Controller } from "./accounts.controller";
 
 // Input schemas: English messages by default; the client shows its own localized form errors.

@@ -1,5 +1,5 @@
 import { protectedProcedure, router } from "@/server/server/trpc/trpc.procedures";
-import { getSettingsActivityHistoryValidation } from "@/server/packages/schema/settings";
+import { getSettingsActivityHistoryValidation } from "@workspace/shared/schema/settings";
 import { tRPCActivityHistoryController as Controller } from "./activity-history.controller";
 
 // Input schemas: English messages by default; the client shows its own localized form errors.

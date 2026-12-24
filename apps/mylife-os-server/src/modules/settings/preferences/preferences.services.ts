@@ -1,4 +1,4 @@
-import { DEFAULT_PREFERENCES, type ZodValidationUpdatePreferences } from "@/server/packages/schema/settings";
+import { DEFAULT_PREFERENCES, type ZodValidationUpdatePreferences } from "@workspace/shared/schema/settings";
 import { getSettingsMessage } from "@/server/locales/settings/locale.settings";
 import { ActivityHistoryRepository } from "../activity-history/activity-history.repository";
 import { diffRecords, type SettingsActor } from "../settings.utils";

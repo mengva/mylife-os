@@ -1,4 +1,4 @@
-import { PROFILE_GENDERS } from "@/server/packages/schema/settings"
+import { PROFILE_GENDERS } from "@workspace/shared/schema/settings"
 
 // Namespace for this page's translations
 export const NS = "settings/profile"

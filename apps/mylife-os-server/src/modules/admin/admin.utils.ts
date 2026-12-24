@@ -5,7 +5,7 @@ import { tRPCErrorHelper } from "@/server/utils/util.handleTRPCError";
 import type { ErrorCode } from "@/server/utils/util.variable";
 import type { UserRoleDto } from "@/server/interfaces/interface.constants";
 import { getAdminMessage, type AdminMessageKey } from "@/server/locales/admin/locale.admin";
-import type { Locale } from "@/server/packages/locale/common";
+import type { Locale } from "@workspace/shared/locale/common";
 
 // Helpers shared by admin services and controllers.
 

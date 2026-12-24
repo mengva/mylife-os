@@ -14,7 +14,7 @@ import {
   TRANSACTION_TYPES,
   getFinanceTransactionsValidation,
   type ZodValidationCreateTransaction,
-} from "@/server/packages/schema/finance"
+} from "@workspace/shared/schema/finance"
 import { FormField } from "@/components/finance/form-field"
 import { todayDateOnly } from "@/lib/finance/finance-format"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"

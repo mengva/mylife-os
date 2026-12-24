@@ -8,7 +8,7 @@ import type {
   ZodValidationCreateAccount,
   ZodValidationCreateTransfer,
   ZodValidationUpdateAccount,
-} from "@/server/packages/schema/finance"
+} from "@workspace/shared/schema/finance"
 import { COMMON_NS, TRANSFERS_PAGE_SIZE } from "../accounts.constants"
 
 export function useAccounts(includeInactive: boolean) {

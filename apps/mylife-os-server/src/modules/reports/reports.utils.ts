@@ -3,7 +3,7 @@ import type { MyContext } from "@/server/server/trpc/trpc.context";
 import { AppError } from "@/server/utils/util.errors";
 import { tRPCErrorHelper } from "@/server/utils/util.handleTRPCError";
 import { getReportsMessage } from "@/server/locales/reports/locale.reports";
-import type { Locale } from "@/server/packages/locale/common";
+import type { Locale } from "@workspace/shared/locale/common";
 
 // Helpers for the reports module.
 

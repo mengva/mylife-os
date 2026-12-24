@@ -1,4 +1,4 @@
-import type { Locale } from "@/server/packages/locale/common"
+import type { Locale } from "@workspace/shared/locale/common"
 import type { Profile, ProfileFormValues } from "./profile.types"
 
 const intlLocale = (locale: Locale) => (locale === "lo" ? "lo-LA" : "en-US")

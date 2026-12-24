@@ -11,7 +11,7 @@ import { Input } from "@workspace/ui/components/input"
 import {
   getFinanceSavingsValidation,
   type ZodValidationAddSavingsContribution,
-} from "@/server/packages/schema/finance"
+} from "@workspace/shared/schema/finance"
 import { FormField } from "@/components/finance/form-field"
 import { MoneyText } from "@/components/finance/money-text"
 import { todayDateOnly } from "@/lib/finance/finance-format"

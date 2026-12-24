@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import { realtimeClient, useRealtimeEvent } from "@/lib/realtime"
-import { CHAT_CLIENT_EVENTS, CHAT_SERVER_EVENTS, CHAT_TYPING_TIMEOUT_MS } from "@/server/packages/schema/chat"
+import { CHAT_CLIENT_EVENTS, CHAT_SERVER_EVENTS, CHAT_TYPING_TIMEOUT_MS } from "@workspace/shared/schema/chat"
 import { TYPING_SEND_INTERVAL_MS } from "../conversations.constants"
 import type { ChatMessage, TypingEventDto } from "../conversations.types"
 

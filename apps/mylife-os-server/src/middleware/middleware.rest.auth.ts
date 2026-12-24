@@ -9,7 +9,7 @@ import { ERROR_MAP } from "@/server/utils/util.errorMapper";
 import { AppError } from "@/server/utils/util.errors";
 import type { ErrorCode } from "@/server/utils/util.variable";
 import { getAuthMiddlewareMessage } from "@/server/locales/auth/locale.auth.middleware";
-import { can, type Permission } from "@/server/packages/schema/auth";
+import { can, type Permission } from "@workspace/shared/schema/auth";
 
 /** HTTP status for an error the auth helpers throw on purpose (AuthError / AppError / TRPCError). */
 function getKnownStatus(error: unknown): number | undefined {

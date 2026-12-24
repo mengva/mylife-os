@@ -2,7 +2,7 @@
 
 import { Check } from "lucide-react"
 import { DEFAULT_PALETTE, PALETTES, isPaletteId, type PaletteId } from "@/theme/palettes"
-import type { Locale } from "@/server/packages/locale/common"
+import type { Locale } from "@workspace/shared/locale/common"
 
 const PALETTE_IDS = Object.keys(PALETTES) as PaletteId[]
 

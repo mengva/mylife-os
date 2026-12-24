@@ -1,4 +1,4 @@
-import type { Locale } from "@/server/packages/locale/common"
+import type { Locale } from "@workspace/shared/locale/common"
 import { SEO_TEXT, SITE_NAME, absoluteUrl } from "./site"
 
 type JsonLdValue = Record<string, unknown>

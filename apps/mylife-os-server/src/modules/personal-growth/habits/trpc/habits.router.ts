@@ -1,5 +1,5 @@
 import { protectedProcedure, router } from "@/server/server/trpc/trpc.procedures";
-import { getHabitsValidation } from "@/server/packages/schema/personal-growth";
+import { getHabitsValidation } from "@workspace/shared/schema/personal-growth";
 import { tRPCHabitsController as Controller } from "./habits.controller";
 
 // Input schemas: English messages by default; the client shows its own localized form errors.

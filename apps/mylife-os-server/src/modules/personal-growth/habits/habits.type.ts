@@ -1,5 +1,5 @@
 import type { HabitFrequency } from "@/server/generated/client";
-import type { HabitIcon } from "@/server/packages/schema/personal-growth";
+import type { HabitIcon } from "@workspace/shared/schema/personal-growth";
 
 // Habit DTOs. Dates are "YYYY-MM-DD" in the user's calendar (the client sends "today").
 

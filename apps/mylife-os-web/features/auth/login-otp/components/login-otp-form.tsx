@@ -26,7 +26,7 @@ import {
   PUBLIC_KEY_ALGORITHM,
   setStoredDeviceId,
 } from "@/lib/device/device-crypto"
-import { zodValidationVerifyOtp } from "@/server/packages/schema/auth"
+import { zodValidationVerifyOtp } from "@workspace/shared/schema/auth"
 import { LOGIN_OTP_NS } from "../login-otp.constants"
 import { clearPendingRememberMe, readPendingRememberMe } from "@/lib/auth/remember-me"
 import { RequiredMark } from "@/components/common/required-mark"

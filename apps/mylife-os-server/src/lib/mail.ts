@@ -1,6 +1,6 @@
 import { env } from "../config/config.env";
 import { EmailHelper, type MailOptionsDto } from "../utils/util.email";
-import type { Locale } from "@/server/packages/locale/common";
+import type { Locale } from "@workspace/shared/locale/common";
 import {
     getAuthMailText,
     getAuthNoticeMailText,

@@ -24,7 +24,7 @@ Wait for my approval before proceeding with any implementation.
 
 ## Shared Validation (Zod) and Locale Rule
 
-Any change in `packages/src/schema/` or `packages/src/locale/` MUST follow `docs/SHARED-SCHEMA-LOCALE.md` exactly (folder structure, file names, en + lo text, import paths). Read it before writing any validation code.
+Any change in `packages/shared/schema/` or `packages/shared/locale/` MUST follow `docs/SHARED-SCHEMA-LOCALE.md` exactly (folder structure, file names, en + lo text, import paths). Read it before writing any validation code.
 
 ## Frontend Structure Rule
 

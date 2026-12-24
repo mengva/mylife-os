@@ -23,7 +23,7 @@ import {
   type ZodValidationOTPCodeForm,
   type ZodValidationRegister,
   type ZodValidationRegisterInput,
-} from "@/server/packages/schema/auth"
+} from "@workspace/shared/schema/auth"
 import { OTP_LENGTH, REGISTER_NS, RESEND_COOLDOWN_SECONDS } from "../register.constants"
 
 export type RegisterStep = "details" | "code"

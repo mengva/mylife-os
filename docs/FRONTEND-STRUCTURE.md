@@ -15,13 +15,13 @@ Follow it exactly. For UI colors and theme also follow
 
 - `app/` contains **routes only**.
 - Feature code lives in `features/<module>/<feature>/`, using the **same module
-  and feature names** as `packages/src/schema/<module>/<feature>` and the
+  and feature names** as `packages/shared/schema/<module>/<feature>` and the
   backend `apps/mylife-os-server/src/modules/<module>/<feature>`.
 - Shared, non-feature code lives in `components/`, `lib/`, `config/`, `types/`.
 
 One name = one feature everywhere: `daily-life/activities` is the route
 `/daily-life/activities`, the folder `features/daily-life/activities`, the
-schema `packages/src/schema/daily-life/activities`, the server module
+schema `packages/shared/schema/daily-life/activities`, the server module
 `modules/daily-life/activities`, and the translation file
 `locales/<locale>/daily-life/activities.json`.
 
@@ -35,7 +35,7 @@ apps/mylife-os-web/
 │   ├── layout.tsx, page.tsx, error.tsx, not-found.tsx
 │   ├── (auth)/<route>/               # page.tsx, loading.tsx
 │   └── (protected)/<module>/<feature>/   # page.tsx, loading.tsx (+ layout.tsx)
-├── features/                         # feature code (same names as packages/src/schema)
+├── features/                         # feature code (same names as packages/shared/schema)
 │   ├── auth/
 │   │   ├── login/                    # components/, hooks/, index.ts
 │   │   ├── login-otp/
@@ -151,7 +151,7 @@ names, or double extensions (`.ts.ts`).
 | Inside the same feature | relative: `../goals.types`, `./goal-card` |
 | Another feature / shared code | alias `@/`: `@/components/common/loading`, `@/lib/trpc/client` |
 | A feature from a route | the feature barrel: `@/features/<module>/<feature>` |
-| Shared validation / locale | `@/server/packages/schema/<module>`, `@/server/packages/locale/common` |
+| Shared validation / locale | `@workspace/shared/schema/<module>`, `@workspace/shared/locale/common` |
 | Root config files (`next.config.js`, `proxy.ts`) | relative paths (Node does not know `@/`) |
 
 ---
@@ -179,8 +179,8 @@ names, or double extensions (`.ts.ts`).
   ternaries in components; put the text in `locales/` and use `t()`.
   Interpolate values with `{{name}}`, e.g. `"resendWait": "Resend in {{seconds}}s"`.
 - UI text goes in `locales/`. **Validation messages** go in
-  `packages/src/locale/` (see `docs/SHARED-SCHEMA-LOCALE.md`). Do not mix them.
-- For a locale type use `Locale` from `@/server/packages/locale/common`; do not
+  `packages/shared/locale/` (see `docs/SHARED-SCHEMA-LOCALE.md`). Do not mix them.
+- For a locale type use `Locale` from `@workspace/shared/locale/common`; do not
   write `"lo" | "en"` again.
 
 ---
@@ -191,7 +191,7 @@ names, or double extensions (`.ts.ts`).
   (`types/common.types.ts`: `UserRoleDto`, `FilterDto`, `FileDto`).
 - Forms validate with the shared schema:
   `zodResolver(get<Feature>Validation(locale).zodValidation<Action>)` from
-  `@/server/packages/schema/<module>`.
+  `@workspace/shared/schema/<module>`.
 - API calls go through tRPC (`@/lib/trpc/client`), which adds the device
   signature, locale and SuperJSON. Do not call `fetch` directly in new code.
 
@@ -224,7 +224,7 @@ variables, light/dark mode, palette switching, Lao/English fonts. Do not change
 ## 11. Checklist
 
 - [ ] New route: only `page.tsx` / `loading.tsx` in `app/`, page renders a feature component.
-- [ ] Feature code in `features/<module>/<feature>/` with the same names as `packages/src/schema`.
+- [ ] Feature code in `features/<module>/<feature>/` with the same names as `packages/shared/schema`.
 - [ ] kebab-case files, `hooks/` plural, `<feature>.<role>.ts` names.
 - [ ] Imports: relative inside the feature, `@/` across folders, barrel from routes.
 - [ ] Translations in both `en` and `lo`, namespace = file path, registered in `lib/i18n/resources.ts`.

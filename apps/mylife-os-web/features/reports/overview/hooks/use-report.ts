@@ -1,7 +1,7 @@
 "use client"
 
 import trpc from "@/lib/trpc/client"
-import type { ReportPeriod } from "@/server/packages/schema/reports"
+import type { ReportPeriod } from "@workspace/shared/schema/reports"
 
 export function useReport(period: ReportPeriod) {
   const query = trpc.app.reports.summary.useQuery({ period }, { placeholderData: (previous) => previous })

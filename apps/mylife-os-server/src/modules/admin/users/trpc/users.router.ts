@@ -1,6 +1,6 @@
 import { localizedInput, permissionProcedure, router } from "@/server/server/trpc/trpc.procedures";
-import { getAdminUsersValidation } from "@/server/packages/schema/admin";
-import type { Locale } from "@/server/packages/locale/common";
+import { getAdminUsersValidation } from "@workspace/shared/schema/admin";
+import type { Locale } from "@workspace/shared/locale/common";
 import { tRPCAdminUsersController as Controller } from "./users.controller";
 
 // Request schemas per locale, built once. `localizedInput` returns validation errors in the

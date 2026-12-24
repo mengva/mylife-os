@@ -7,7 +7,7 @@ import { useTrashUndo } from "@/features/settings/trash"
 import type {
   ZodValidationSetCategoryBudget,
   ZodValidationUpsertBudget,
-} from "@/server/packages/schema/finance"
+} from "@workspace/shared/schema/finance"
 import { COMMON_NS } from "../budgets.constants"
 import type { BudgetPeriod } from "../budgets.types"
 

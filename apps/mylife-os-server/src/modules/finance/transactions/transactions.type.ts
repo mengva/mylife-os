@@ -1,4 +1,4 @@
-import type { BudgetBucket, CategoryColorToken, TransactionType } from "@/server/packages/schema/finance";
+import type { BudgetBucket, CategoryColorToken, TransactionType } from "@workspace/shared/schema/finance";
 
 /** Transaction as returned by the API. */
 export interface TransactionDto {

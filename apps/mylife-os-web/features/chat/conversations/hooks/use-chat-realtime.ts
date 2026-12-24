@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react"
 import trpc from "@/lib/trpc/client"
 import { useRealtimeConnection, useRealtimeEvent, type RealtimeStatus } from "@/lib/realtime"
-import { CHAT_SERVER_EVENTS } from "@/server/packages/schema/chat"
+import { CHAT_SERVER_EVENTS } from "@workspace/shared/schema/chat"
 import type {
   ChatMessage,
   MessageDeletedEventDto,

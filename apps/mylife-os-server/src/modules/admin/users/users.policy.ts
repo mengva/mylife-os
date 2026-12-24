@@ -1,4 +1,4 @@
-import { canManageRole, ROLE_RANK, type UserRoleValue } from "@/server/packages/schema/auth";
+import { canManageRole, ROLE_RANK, type UserRoleValue } from "@workspace/shared/schema/auth";
 import type { AdminMessageKey } from "@/server/locales/admin/locale.admin";
 import type { ErrorCode } from "@/server/utils/util.variable";
 

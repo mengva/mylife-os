@@ -1,7 +1,7 @@
 import type { inferRouterOutputs } from "@trpc/server"
 import type { AppRouter } from "@/server/server/trpc/trpc.router"
-import type { UserRoleValue } from "@/server/packages/schema/auth"
-import type { AdminUserStatusValue, AssignableUserRoleValue } from "@/server/packages/schema/admin"
+import type { UserRoleValue } from "@workspace/shared/schema/auth"
+import type { AdminUserStatusValue, AssignableUserRoleValue } from "@workspace/shared/schema/admin"
 
 type AdminUsersOutputs = inferRouterOutputs<AppRouter>["app"]["admin"]["users"]
 

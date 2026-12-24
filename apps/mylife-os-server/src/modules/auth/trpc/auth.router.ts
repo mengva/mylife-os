@@ -14,8 +14,8 @@ import {
     zodValidationSignIn,
     zodValidationSignInOTP,
     zodValidationVerifyOtp,
-} from "@/server/packages/schema/auth";
-import type { Locale } from "@/server/packages/locale/common";
+} from "@workspace/shared/schema/auth";
+import type { Locale } from "@workspace/shared/locale/common";
 
 // Register schemas per locale, built once: validation errors come back in the user's language.
 const registerSchemas = {

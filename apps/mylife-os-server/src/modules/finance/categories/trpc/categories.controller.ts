@@ -4,7 +4,7 @@ import type {
     ZodValidationDeleteCategory,
     ZodValidationListCategories,
     ZodValidationUpdateCategory,
-} from "@/server/packages/schema/finance";
+} from "@workspace/shared/schema/finance";
 import { financeSuccess, runFinance, toFinanceActor } from "../../finance.utils";
 import { FinanceCategoriesServices as Services } from "../categories.services";
 

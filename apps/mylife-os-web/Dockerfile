@@ -29,6 +29,7 @@ FROM base AS deps
 COPY package.json bun.lock ./
 COPY apps/mylife-os-server/package.json apps/mylife-os-server/
 COPY apps/mylife-os-web/package.json apps/mylife-os-web/
+COPY packages/shared/package.json packages/shared/
 COPY packages/ui/package.json packages/ui/
 COPY packages/eslint-config/package.json packages/eslint-config/
 COPY packages/typescript-config/package.json packages/typescript-config/
@@ -37,7 +38,7 @@ RUN bun install --frozen-lockfile --ignore-scripts
 
 # ---------------------------------------------------------------------------
 # builder: the web app imports types and shared code from the server and
-# packages/src (@/server/*, @/server/packages/*), so the whole repo is needed.
+# packages/shared (@/server/*, @workspace/shared/*), so the whole repo is needed.
 # ---------------------------------------------------------------------------
 FROM deps AS builder
 
@@ -67,6 +68,7 @@ FROM base AS prod-deps
 COPY package.json bun.lock ./
 COPY apps/mylife-os-server/package.json apps/mylife-os-server/
 COPY apps/mylife-os-web/package.json apps/mylife-os-web/
+COPY packages/shared/package.json packages/shared/
 COPY packages/ui/package.json packages/ui/
 COPY packages/eslint-config/package.json packages/eslint-config/
 COPY packages/typescript-config/package.json packages/typescript-config/

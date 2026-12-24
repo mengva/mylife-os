@@ -4,7 +4,7 @@ import type {
     ZodValidationLearningById,
     ZodValidationLearningOverview,
     ZodValidationListLearning,
-} from "@/server/packages/schema/personal-growth";
+} from "@workspace/shared/schema/personal-growth";
 import { personalGrowthSuccess, runPersonalGrowth, toPersonalGrowthActor } from "../../personal-growth.utils";
 import { LearningServices as Services } from "../learning.services";
 

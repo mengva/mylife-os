@@ -4,7 +4,7 @@ export const PASSWORD_MIN_LENGTH = 6;
 export const PASSWORD_MAX_LENGTH = 128;
 
 export const normalizeLaoMobile = (val: string): string => {
-    const cleaned = val.replace(/[\s\-\(\)]/g, "");
+    const cleaned = val.replace(/[\s\-()]/g, "");
 
     if (/^\+85620\d{8}$/.test(cleaned)) {
         return cleaned;

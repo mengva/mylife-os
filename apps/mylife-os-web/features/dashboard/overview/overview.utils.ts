@@ -1,4 +1,4 @@
-import type { Locale } from "@/server/packages/locale/common"
+import type { Locale } from "@workspace/shared/locale/common"
 import { todayDateOnly } from "@/lib/finance/finance-format"
 import type { DashboardPeriod } from "./overview.types"
 

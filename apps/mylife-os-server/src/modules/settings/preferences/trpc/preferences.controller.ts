@@ -1,5 +1,5 @@
 import type { MyContext } from "@/server/server/trpc/trpc.context";
-import type { ZodValidationUpdatePreferences } from "@/server/packages/schema/settings";
+import type { ZodValidationUpdatePreferences } from "@workspace/shared/schema/settings";
 import { runSettings, settingsSuccess, toSettingsActor } from "../../settings.utils";
 import { PreferencesServices as Services } from "../preferences.services";
 

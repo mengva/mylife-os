@@ -2,7 +2,7 @@ import type { MyContext } from "@/server/server/trpc/trpc.context";
 import type {
     ZodValidationActivityHistoryById,
     ZodValidationListActivityHistory,
-} from "@/server/packages/schema/settings";
+} from "@workspace/shared/schema/settings";
 import { runSettings, toSettingsActor } from "../../settings.utils";
 import { ActivityHistoryServices as Services } from "../activity-history.services";
 

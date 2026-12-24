@@ -1,6 +1,6 @@
 import { prisma } from "@/server/config/config.db";
 import type { Prisma, UserRole } from "@/server/generated/client";
-import type { ZodValidationListAdminUsers } from "@/server/packages/schema/admin";
+import type { ZodValidationListAdminUsers } from "@workspace/shared/schema/admin";
 
 type DbClient = Prisma.TransactionClient | typeof prisma;
 

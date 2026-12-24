@@ -4,7 +4,7 @@ import { AppError } from "@/server/utils/util.errors";
 import { tRPCErrorHelper } from "@/server/utils/util.handleTRPCError";
 import type { ErrorCode } from "@/server/utils/util.variable";
 import { getChatMessage, type ChatMessageKey } from "@/server/locales/chat/locale.chat";
-import type { Locale } from "@/server/packages/locale/common";
+import type { Locale } from "@workspace/shared/locale/common";
 import { isUserOnline } from "@/server/utils/util.wsRegistry";
 
 // Helpers shared by every chat feature (services and controllers).

@@ -1,6 +1,6 @@
 import type { inferRouterOutputs } from "@trpc/server"
 import type { AppRouter } from "@/server/server/trpc/trpc.router"
-import type { TrashEntity } from "@/server/packages/schema/settings"
+import type { TrashEntity } from "@workspace/shared/schema/settings"
 import type { useT } from "next-i18next/client"
 import type { ALL, NS } from "./trash.constants"
 

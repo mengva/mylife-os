@@ -22,7 +22,7 @@ import {
 } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
-import type { Locale } from "@/server/packages/locale/common"
+import type { Locale } from "@workspace/shared/locale/common"
 import { NS } from "../trash.constants"
 import type { TrashEntity, TrashItem } from "../trash.types"
 import { daysLeft, formatDateTime, itemDetails, itemTitle } from "../trash.utils"

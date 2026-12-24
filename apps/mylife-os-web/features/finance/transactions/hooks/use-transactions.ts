@@ -7,7 +7,7 @@ import { useTrashUndo } from "@/features/settings/trash"
 import type {
   ZodValidationCreateTransaction,
   ZodValidationUpdateTransaction,
-} from "@/server/packages/schema/finance"
+} from "@workspace/shared/schema/finance"
 import { COMMON_NS, TRANSACTIONS_PAGE_SIZE } from "../transactions.constants"
 import type { TransactionFilters } from "../transactions.types"
 

@@ -2,7 +2,7 @@ import {
     CHAT_CLIENT_EVENTS,
     CHAT_SERVER_EVENTS,
     zodValidationChatTyping,
-} from "@/server/packages/schema/chat";
+} from "@workspace/shared/schema/chat";
 import type { WsIdentity } from "@/server/utils/util.wsTicket";
 import { isUserOnline, sendToUsers } from "@/server/utils/util.wsRegistry";
 import { ChatFriendsServices } from "../friends/friends.services";

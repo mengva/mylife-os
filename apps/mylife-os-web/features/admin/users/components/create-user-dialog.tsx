@@ -19,7 +19,7 @@ import { NativeSelect, NativeSelectOption } from "@workspace/ui/components/nativ
 import type {
   ZodValidationCreateAdminUser,
   ZodValidationCreateAdminUserInput,
-} from "@/server/packages/schema/admin"
+} from "@workspace/shared/schema/admin"
 import { FormField } from "@/components/common/form-field"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { useCreateUserForm } from "../hooks/use-create-user-form"

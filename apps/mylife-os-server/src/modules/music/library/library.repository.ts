@@ -1,6 +1,6 @@
 import { prisma } from "@/server/config/config.db";
 import type { Prisma } from "@/server/generated/client";
-import type { AudioKind, LibrarySort } from "@/server/packages/schema/music";
+import type { AudioKind, LibrarySort } from "@workspace/shared/schema/music";
 
 const AUDIO_SELECT = {
     id: true,

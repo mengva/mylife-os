@@ -6,7 +6,7 @@ import { AppError } from "@/server/utils/util.errors";
 import { tRPCErrorHelper } from "@/server/utils/util.handleTRPCError";
 import type { ErrorCode } from "@/server/utils/util.variable";
 import { getMusicMessage, type MusicMessageKey } from "@/server/locales/music/locale.music";
-import type { Locale } from "@/server/packages/locale/common";
+import type { Locale } from "@workspace/shared/locale/common";
 
 // Helpers shared by every music feature (services and controllers).
 

@@ -1,5 +1,5 @@
 import type { BudgetBucket, DebtDirection, RecurrenceInterval, TransactionType } from "@/server/generated/client";
-import type { CategoryColorToken } from "@/server/packages/schema/finance";
+import type { CategoryColorToken } from "@workspace/shared/schema/finance";
 
 // Dashboard DTOs. Dates are "YYYY-MM-DD" (inclusive), instants ISO strings, money whole LAK numbers.
 

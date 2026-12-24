@@ -782,7 +782,7 @@ model TrashItem {
   userId String @map("user_id") @db.Uuid
   user   user   @relation("UserToTrashItem", fields: [userId], references: [id], onDelete: Cascade)
 
-  // TRASH_ENTITIES in packages/src/schema/settings/trash: journalDay, transaction, transfer
+  // TRASH_ENTITIES in packages/shared/schema/settings/trash: journalDay, transaction, transfer
   entity   String
   // Id of the main deleted row
   entityId String @map("entity_id")

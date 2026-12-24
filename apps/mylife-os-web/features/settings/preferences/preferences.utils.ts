@@ -1,5 +1,5 @@
-import { DEFAULT_PREFERENCES } from "@/server/packages/schema/settings"
-import type { Locale } from "@/server/packages/locale/common"
+import { DEFAULT_PREFERENCES } from "@workspace/shared/schema/settings"
+import type { Locale } from "@workspace/shared/locale/common"
 import { CURRENCIES, DATE_FORMATS, LOCALES, THEMES, TIMEZONES, WEEK_STARTS } from "./preferences.constants"
 import type { Preferences, PreferencesFormValues } from "./preferences.types"
 

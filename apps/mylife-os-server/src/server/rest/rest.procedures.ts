@@ -3,7 +3,7 @@ import { Hono } from "hono";
 import type { Handler, MiddlewareHandler } from "hono";
 import { RESTUserAuthMiddleware } from "@/server/middleware/middleware.rest.auth";
 import type { AppEnv } from "../trpc/trpc.context";
-import type { Permission } from "@/server/packages/schema/auth";
+import type { Permission } from "@workspace/shared/schema/auth";
 
 const { preventReAuth, requireAuth, requirePermission } = RESTUserAuthMiddleware;
 

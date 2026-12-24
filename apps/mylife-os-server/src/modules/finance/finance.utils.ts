@@ -4,8 +4,8 @@ import { AppError } from "@/server/utils/util.errors";
 import { tRPCErrorHelper } from "@/server/utils/util.handleTRPCError";
 import type { ErrorCode } from "@/server/utils/util.variable";
 import { getFinanceMessage, type FinanceMessageKey } from "@/server/locales/finance/locale.finance";
-import type { Locale } from "@/server/packages/locale/common";
-import { CATEGORY_COLOR_TOKENS, type CategoryColorToken, type DebtStatus } from "@/server/packages/schema/finance";
+import type { Locale } from "@workspace/shared/locale/common";
+import { CATEGORY_COLOR_TOKENS, type CategoryColorToken, type DebtStatus } from "@workspace/shared/schema/finance";
 
 // Helpers shared by every finance feature (services and controllers).
 

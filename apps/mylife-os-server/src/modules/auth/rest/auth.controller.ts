@@ -21,7 +21,7 @@ import type {
     ZodValidationSignInOTP,
     ZodValidationVerifyOtpInput,
     ZodValidationVerifyRegister,
-} from "@/server/packages/schema/auth";
+} from "@workspace/shared/schema/auth";
 
 // ---------------------------------------------------------------------------
 // REST Auth Controller

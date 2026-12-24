@@ -8,7 +8,7 @@ import type {
   ZodValidationAddSavingsContribution,
   ZodValidationCreateSavingsGoal,
   ZodValidationUpdateSavingsGoal,
-} from "@/server/packages/schema/finance"
+} from "@workspace/shared/schema/finance"
 import { COMMON_NS } from "../savings.constants"
 
 export function useSavings() {

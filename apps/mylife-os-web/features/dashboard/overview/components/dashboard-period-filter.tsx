@@ -11,7 +11,7 @@ import {
   getDashboardValidation,
   type ZodValidationDashboardSummary,
   type ZodValidationDashboardSummaryInput,
-} from "@/server/packages/schema/dashboard"
+} from "@workspace/shared/schema/dashboard"
 import { NS } from "../overview.constants"
 import type { DashboardPeriod } from "../overview.types"
 import { last30DaysPeriod, thisMonthPeriod, toInputDate } from "../overview.utils"

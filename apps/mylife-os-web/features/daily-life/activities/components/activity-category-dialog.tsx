@@ -28,7 +28,7 @@ import {
   DEFAULT_ACTIVITY_CATEGORY_COLOR,
   getDailyLifeActivityValidation,
   type ZodValidationCreateActivityCategoryInput,
-} from "@/server/packages/schema/daily-life"
+} from "@workspace/shared/schema/daily-life"
 import { CATEGORY_COLOR_CLASS } from "@/components/finance/category-color"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { NS } from "../activities.constants"

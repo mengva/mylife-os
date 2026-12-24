@@ -14,7 +14,7 @@ import {
   LEARNING_MIN_MINUTES,
   getLearningValidation,
   type ZodValidationCreateLearningInput,
-} from "@/server/packages/schema/personal-growth"
+} from "@workspace/shared/schema/personal-growth"
 import { DEFAULT_MINUTES, NS } from "../learning.constants"
 
 type Field = "title" | "topic" | "durationMinutes" | "learnedAt" | "resourceUrl" | "description"

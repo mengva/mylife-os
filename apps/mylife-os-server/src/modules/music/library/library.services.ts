@@ -4,7 +4,7 @@ import {
     type ZodValidationListLibrary,
     type ZodValidationListListeningHistory,
     type ZodValidationRecordListen,
-} from "@/server/packages/schema/music";
+} from "@workspace/shared/schema/music";
 import { musicError, toAudioStreamUrl, toNumberBytes, type MusicActor } from "../music.utils";
 import {
     MusicLibraryRepository as Repo,

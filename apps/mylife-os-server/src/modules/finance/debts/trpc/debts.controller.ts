@@ -7,7 +7,7 @@ import type {
     ZodValidationGetDebt,
     ZodValidationListDebts,
     ZodValidationUpdateDebt,
-} from "@/server/packages/schema/finance";
+} from "@workspace/shared/schema/finance";
 import { financeSuccess, runFinance, toFinanceActor } from "../../finance.utils";
 import { FinanceDebtsServices as Services } from "../debts.services";
 

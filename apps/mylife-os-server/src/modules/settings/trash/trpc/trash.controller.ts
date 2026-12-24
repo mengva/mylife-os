@@ -1,5 +1,5 @@
 import type { MyContext } from "@/server/server/trpc/trpc.context";
-import type { ZodValidationListTrash, ZodValidationTrashItemById } from "@/server/packages/schema/settings";
+import type { ZodValidationListTrash, ZodValidationTrashItemById } from "@workspace/shared/schema/settings";
 import { runSettings, settingsSuccess, toSettingsActor } from "../../settings.utils";
 import { TrashServices as Services } from "../trash.services";
 

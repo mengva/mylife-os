@@ -1,5 +1,5 @@
 import type { MyContext } from "@/server/server/trpc/trpc.context";
-import type { ZodValidationExportBackup } from "@/server/packages/schema/settings";
+import type { ZodValidationExportBackup } from "@workspace/shared/schema/settings";
 import { runSettings, settingsSuccess, toSettingsActor } from "../../settings.utils";
 import { BackupServices as Services } from "../backup.services";
 

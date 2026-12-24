@@ -6,7 +6,7 @@ import trpc from "@/lib/trpc/client"
 import { getApiErrorMessage, todayDateOnly } from "@/lib/finance/finance-format"
 import { runWithToast } from "@/lib/finance/finance-toast"
 import { useTrashUndo } from "@/features/settings/trash"
-import type { ZodValidationCreateHabitInput } from "@/server/packages/schema/personal-growth"
+import type { ZodValidationCreateHabitInput } from "@workspace/shared/schema/personal-growth"
 import { NS } from "../habits.constants"
 
 export function useHabits() {

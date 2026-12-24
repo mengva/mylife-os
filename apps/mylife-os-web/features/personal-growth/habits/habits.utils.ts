@@ -1,4 +1,4 @@
-import type { Locale } from "@/server/packages/locale/common"
+import type { Locale } from "@workspace/shared/locale/common"
 
 const INTL_LOCALE: Record<Locale, string> = { en: "en-GB", lo: "lo-LA" }
 

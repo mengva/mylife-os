@@ -7,7 +7,7 @@ import {
     getPersonalGrowthMessage,
     type PersonalGrowthMessageKey,
 } from "@/server/locales/personal-growth/locale.personal-growth";
-import type { Locale } from "@/server/packages/locale/common";
+import type { Locale } from "@workspace/shared/locale/common";
 
 // Helpers shared by goals, habits and learning (services and controllers).
 

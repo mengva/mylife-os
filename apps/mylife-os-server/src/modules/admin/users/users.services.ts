@@ -6,7 +6,7 @@ import type {
     ZodValidationListAdminUsers,
     ZodValidationSetAdminUserRole,
     ZodValidationSetAdminUserStatus,
-} from "@/server/packages/schema/admin";
+} from "@workspace/shared/schema/admin";
 import { getAdminMessage, type AdminMessageKey } from "@/server/locales/admin/locale.admin";
 import { ActivityHistoryRepository } from "@/server/modules/settings/activity-history/activity-history.repository";
 import { adminError, type AdminActor } from "../admin.utils";

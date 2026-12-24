@@ -15,7 +15,7 @@ import {
   isPaletteId,
   type PaletteId,
 } from "@/theme/palettes"
-import type { Locale } from "@/server/packages/locale/common"
+import type { Locale } from "@workspace/shared/locale/common"
 import { APPEARANCE_LABEL_CLASSES, type AppearanceLabelsFrom } from "@/components/theme/appearance-labels"
 
 type PaletteLanguage = Locale

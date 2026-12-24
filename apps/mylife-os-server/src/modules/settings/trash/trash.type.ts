@@ -19,7 +19,7 @@ import type {
     TransactionAttachment,
     Transfer,
 } from "@/server/generated/client";
-import type { TrashEntity } from "@/server/packages/schema/settings";
+import type { TrashEntity } from "@workspace/shared/schema/settings";
 import type { SettingsActor } from "../settings.utils";
 
 export type DbClient = Prisma.TransactionClient;

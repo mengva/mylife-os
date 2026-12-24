@@ -1,5 +1,5 @@
 import { protectedProcedure, router } from "@/server/server/trpc/trpc.procedures";
-import { getMusicLibraryValidation } from "@/server/packages/schema/music";
+import { getMusicLibraryValidation } from "@workspace/shared/schema/music";
 import { tRPCMusicLibraryController as Controller } from "./library.controller";
 
 // Input schemas: English messages by default; the client shows its own localized form errors.

@@ -1,4 +1,4 @@
-import { GOAL_STATUSES } from "@/server/packages/schema/personal-growth"
+import { GOAL_STATUSES } from "@workspace/shared/schema/personal-growth"
 import type { GoalStatus } from "./goals.types"
 
 // Namespace for this page's translations (same pattern as the sidebar namespace)

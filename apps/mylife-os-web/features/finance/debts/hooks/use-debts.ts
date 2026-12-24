@@ -8,7 +8,7 @@ import type {
   ZodValidationAddDebtPayment,
   ZodValidationCreateDebt,
   ZodValidationUpdateDebt,
-} from "@/server/packages/schema/finance"
+} from "@workspace/shared/schema/finance"
 import { COMMON_NS } from "../debts.constants"
 import type { DebtDirectionFilter, DebtStatusFilter } from "../debts.types"
 

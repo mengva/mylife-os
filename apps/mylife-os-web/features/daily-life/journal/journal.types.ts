@@ -1,7 +1,7 @@
 import type { inferRouterOutputs } from "@trpc/server"
 import type { AppRouter } from "@/server/server/trpc/trpc.router"
-import type { Locale } from "@/server/packages/locale/common"
-import type { MoodTypeValue } from "@/server/packages/emoji/mood.constants"
+import type { Locale } from "@workspace/shared/locale/common"
+import type { MoodTypeValue } from "@workspace/shared/emoji/mood.constants"
 
 /** Mood values, the same list as Prisma `MoodType` (shared `MOOD_TYPES`). */
 export type MoodType = MoodTypeValue

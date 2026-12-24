@@ -1,4 +1,4 @@
-import type { DebtStatus } from "@/server/packages/schema/finance"
+import type { DebtStatus } from "@workspace/shared/schema/finance"
 
 // Translation namespaces (file paths under locales/<locale>/)
 export const NS = "finance/debts"

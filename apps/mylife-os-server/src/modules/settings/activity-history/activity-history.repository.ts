@@ -1,6 +1,6 @@
 import { prisma } from "@/server/config/config.db";
 import type { Prisma } from "@/server/generated/client";
-import type { ZodValidationListActivityHistory } from "@/server/packages/schema/settings";
+import type { ZodValidationListActivityHistory } from "@workspace/shared/schema/settings";
 
 type DbClient = Prisma.TransactionClient | typeof prisma;
 

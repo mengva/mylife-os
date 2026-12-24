@@ -17,7 +17,7 @@ import {
   getFinanceDebtsValidation,
   type DebtStatus,
   type ZodValidationCreateDebt,
-} from "@/server/packages/schema/finance"
+} from "@workspace/shared/schema/finance"
 import { FormField } from "@/components/finance/form-field"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { COMMON_NS, NS } from "../debts.constants"

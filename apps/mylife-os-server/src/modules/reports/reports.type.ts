@@ -1,6 +1,6 @@
 import type { BudgetBucket, GoalStatus, MoodType, SongStatus } from "@/server/generated/client";
-import type { CategoryColorToken } from "@/server/packages/schema/finance";
-import type { ReportPeriod } from "@/server/packages/schema/reports";
+import type { CategoryColorToken } from "@workspace/shared/schema/finance";
+import type { ReportPeriod } from "@workspace/shared/schema/reports";
 
 // Report DTOs. Dates are "YYYY-MM-DD" strings, months "YYYY-MM", money whole LAK numbers.
 

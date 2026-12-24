@@ -15,7 +15,7 @@ import {
   DEFAULT_CURRENCY_CODE,
   getFinanceAccountsValidation,
   type ZodValidationCreateAccount,
-} from "@/server/packages/schema/finance"
+} from "@workspace/shared/schema/finance"
 import { FormField } from "@/components/finance/form-field"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { COMMON_NS, NS } from "../accounts.constants"

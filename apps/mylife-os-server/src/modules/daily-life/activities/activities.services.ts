@@ -4,7 +4,7 @@ import type {
     ZodValidationListActivities,
     ZodValidationToggleActivity,
     ZodValidationUpdateActivity,
-} from "@/server/packages/schema/daily-life";
+} from "@workspace/shared/schema/daily-life";
 import {
     dailyLifeError,
     emptyToNull,

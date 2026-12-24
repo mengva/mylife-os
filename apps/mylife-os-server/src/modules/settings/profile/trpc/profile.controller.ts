@@ -1,5 +1,5 @@
 import type { MyContext } from "@/server/server/trpc/trpc.context";
-import type { ZodValidationUpdateProfile } from "@/server/packages/schema/settings";
+import type { ZodValidationUpdateProfile } from "@workspace/shared/schema/settings";
 import { runSettings, settingsSuccess, toSettingsActor } from "../../settings.utils";
 import { ProfileServices as Services } from "../profile.services";
 

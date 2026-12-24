@@ -1,4 +1,4 @@
-import type { DebtDirection, DebtStatus } from "@/server/packages/schema/finance";
+import type { DebtDirection, DebtStatus } from "@workspace/shared/schema/finance";
 
 export interface DebtDto {
     id: string;

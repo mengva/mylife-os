@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import type { ListenEndStatus, ZodValidationRecordListenInput } from "@/server/packages/schema/music"
+import type { ListenEndStatus, ZodValidationRecordListenInput } from "@workspace/shared/schema/music"
 import { MIN_LISTEN_SECONDS } from "../library.constants"
 import type { LibraryTrack } from "../library.types"
 

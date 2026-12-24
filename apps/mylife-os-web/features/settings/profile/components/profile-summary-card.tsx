@@ -3,7 +3,7 @@
 import { Mail, Phone, ShieldCheck } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Badge } from "@workspace/ui/components/badge"
-import type { Locale } from "@/server/packages/locale/common"
+import type { Locale } from "@workspace/shared/locale/common"
 import { NS } from "../profile.constants"
 import type { Profile } from "../profile.types"
 import { formatLongDate, initialsOf } from "../profile.utils"

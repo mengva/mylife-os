@@ -1,5 +1,5 @@
 import { prisma } from "@/server/config/config.db";
-import { DEFAULT_CURRENCY_CODE } from "@/server/packages/schema/finance";
+import { DEFAULT_CURRENCY_CODE } from "@workspace/shared/schema/finance";
 import type {
     ZodValidationCreateAccount,
     ZodValidationCreateTransfer,
@@ -8,7 +8,7 @@ import type {
     ZodValidationListAccounts,
     ZodValidationListTransfers,
     ZodValidationUpdateAccount,
-} from "@/server/packages/schema/finance";
+} from "@workspace/shared/schema/finance";
 import {
     dateOnlyToTimestamp,
     emptyToNull,

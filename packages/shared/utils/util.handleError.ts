@@ -4,7 +4,7 @@ import { ZodError } from 'zod';
 
 export class ErrorHandler {
   public static handleError(error: unknown) {
-    let message = '';
+    let message: string;
 
     if (error instanceof TRPCClientError) {
       // TRPC errors can have nested data with additional context

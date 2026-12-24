@@ -2,7 +2,7 @@
 
 **Status:** Mandatory
 **Applies to:** every AI agent and developer who creates or changes anything in
-`packages/src/schema/` or `packages/src/locale/`.
+`packages/shared/schema/` or `packages/shared/locale/`.
 
 This is the **only** guide for shared validation. Follow it exactly. Do not
 invent a different structure, file name, or localization mechanism.
@@ -11,14 +11,14 @@ invent a different structure, file name, or localization mechanism.
 
 ## 1. Goal
 
-Write each validation contract **once** in `packages/src/schema/<module>/` and
+Write each validation contract **once** in `packages/shared/schema/<module>/` and
 use the **same** schema in:
 
 - **Frontend** (`apps/mylife-os-web`): form validation with `zodResolver`, for user experience.
 - **Backend** (`apps/mylife-os-server`): tRPC `.input(...)` / REST parsing, the real security boundary.
 
 All user-facing validation text exists in **English (`en`) and Lao (`lo`)** in
-`packages/src/locale/<module>/`.
+`packages/shared/locale/<module>/`.
 
 The backend always validates again. Authorization, ownership and business rules
 stay in backend services; Zod does not replace them.
@@ -29,8 +29,8 @@ stay in backend services; Zod does not replace them.
 
 | Folder | Contains ONLY | Must NEVER contain |
 |---|---|---|
-| `packages/src/locale/` | en + lo messages and labels, typed getters | Zod, validation logic, business logic |
-| `packages/src/schema/` | Zod schemas, plain validation constants, inferred types | en/lo text tables, React, Next.js, Hono, Prisma, DB access, auth logic |
+| `packages/shared/locale/` | en + lo messages and labels, typed getters | Zod, validation logic, business logic |
+| `packages/shared/schema/` | Zod schemas, plain validation constants, inferred types | en/lo text tables, React, Next.js, Hono, Prisma, DB access, auth logic |
 
 Every module folder in `schema/` has a folder **with the same name** in `locale/`.
 
@@ -39,7 +39,7 @@ Every module folder in `schema/` has a folder **with the same name** in `locale/
 ## 3. Current structure
 
 ```text
-packages/src/
+packages/shared/
 ├── locale/
 │   ├── common/
 │   │   ├── common.locale.type.ts        # Locale = "lo" | "en"  (the only locale type)
@@ -121,19 +121,22 @@ When a module has several features (like `daily-life` → `activities`, `journal
 ## 5. How to import
 
 Apps import shared code **only through the module folder** (its `index.ts`),
-using the existing alias `@/server/packages/*`:
+through the workspace package `@workspace/shared`:
 
 ```ts
-import { zodValidationSignIn } from "@/server/packages/schema/auth";
-import { getDailyLifeJournalValidation } from "@/server/packages/schema/daily-life";
-import { zodValidationFilter, zodValidationUuid } from "@/server/packages/schema/common";
-import type { Locale } from "@/server/packages/locale/common";
+import { zodValidationSignIn } from "@workspace/shared/schema/auth";
+import { getDailyLifeJournalValidation } from "@workspace/shared/schema/daily-life";
+import { zodValidationFilter, zodValidationUuid } from "@workspace/shared/schema/common";
+import type { Locale } from "@workspace/shared/locale/common";
 ```
 
 - Do not import inner files (`.../auth/auth.validate`) from the apps.
 - Do not create a new alias or package name.
-- Inside `packages/src`, use relative imports to the exact file (e.g.
+- Inside `packages/shared`, use relative imports to the exact file (e.g.
   `../common/common.variables`) to avoid circular imports through `index.ts`.
+- Code in `packages/shared` never imports from `apps/`: the apps depend on the
+  package, not the other way round.
+- A new dependency of shared code goes in `packages/shared/package.json`.
 
 ---
 
@@ -145,7 +148,7 @@ module has more than one feature; otherwise put the four files directly in
 
 ### Step 0 — Search first
 
-Search `packages/src/schema` and `packages/src/locale` for the field name,
+Search `packages/shared/schema` and `packages/shared/locale` for the field name,
 label key and message key. Reuse what exists:
 
 - IDs → UUID schemas in `schema/common/common.variables.ts`. If the ID key is
@@ -326,7 +329,7 @@ export * from "./accounts";
 
 ```ts
 // Backend: apps/mylife-os-server/src/modules/finance/accounts/trpc/accounts.router.ts
-import { zodValidationCreateAccount } from "@/server/packages/schema/finance";
+import { zodValidationCreateAccount } from "@workspace/shared/schema/finance";
 
 create: protectedProcedure
     .input(zodValidationCreateAccount)
@@ -336,7 +339,7 @@ create: protectedProcedure
 ```ts
 // Frontend: apps/mylife-os-web/features/finance/accounts/hooks/use-account-form.ts
 import { zodResolver } from "@hookform/resolvers/zod";
-import { getFinanceAccountsValidation } from "@/server/packages/schema/finance";
+import { getFinanceAccountsValidation } from "@workspace/shared/schema/finance";
 
 const { zodValidationCreateAccount } = getFinanceAccountsValidation(locale); // "en" | "lo"
 useForm({ resolver: zodResolver(zodValidationCreateAccount) });
@@ -385,7 +388,7 @@ When refactoring shared validation, keep exactly:
 - [ ] Field schemas built per locale, cached, with English exports.
 - [ ] Request schemas combine imported field schemas (no copied chains).
 - [ ] Types come from `z.infer` / `z.input` / `z.output`.
-- [ ] Apps import through `@/server/packages/schema/<module>` and `@/server/packages/locale/<module>`.
+- [ ] Apps import through `@workspace/shared/schema/<module>` and `@workspace/shared/locale/<module>`.
 - [ ] Frontend and backend use the **same** schema.
 - [ ] No React, Next.js, Hono, Prisma or server-only code in shared schema files.
 - [ ] Typecheck run for `apps/mylife-os-web` and `apps/mylife-os-server`.

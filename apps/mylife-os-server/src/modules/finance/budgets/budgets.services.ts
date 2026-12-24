@@ -4,7 +4,7 @@ import {
     type ZodValidationGetBudget,
     type ZodValidationSetCategoryBudget,
     type ZodValidationUpsertBudget,
-} from "@/server/packages/schema/finance";
+} from "@workspace/shared/schema/finance";
 import { financeError, monthRange, toBigIntAmount, toNumberAmount, type FinanceActor, toCategoryColorToken } from "../finance.utils";
 import { FinanceCategoriesServices } from "../categories/categories.services";
 import { TrashServices } from "@/server/modules/settings/trash/trash.services";

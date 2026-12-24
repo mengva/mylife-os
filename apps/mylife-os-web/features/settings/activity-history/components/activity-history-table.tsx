@@ -3,7 +3,7 @@
 import { useT } from "next-i18next/client"
 import { Badge } from "@workspace/ui/components/badge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@workspace/ui/components/table"
-import type { Locale } from "@/server/packages/locale/common"
+import type { Locale } from "@workspace/shared/locale/common"
 import { NS } from "../activity-history.constants"
 import type { AuditEvent } from "../activity-history.types"
 import { actionVariant, formatDateTime } from "../activity-history.utils"

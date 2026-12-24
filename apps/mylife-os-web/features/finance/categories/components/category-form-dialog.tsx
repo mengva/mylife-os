@@ -17,7 +17,7 @@ import {
   getFinanceCategoriesValidation,
   type CategoryType,
   type ZodValidationCreateCategory,
-} from "@/server/packages/schema/finance"
+} from "@workspace/shared/schema/finance"
 import { CATEGORY_COLOR_CLASS } from "@/components/finance/category-color"
 import { FormField } from "@/components/finance/form-field"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"

@@ -42,12 +42,12 @@ import {
     ZodValidationSignInOTP,
     ZodValidationVerifyOtpInput,
     ZodValidationVerifyRegister,
-} from "@/server/packages/schema/auth";
+} from "@workspace/shared/schema/auth";
 import { AuthContext } from "@/server/modules/auth/core/context/auth.context";
 import { MailServices, type AuthCodeMailParams, type AuthNoticeMailParams } from "@/server/lib/mail";
 import { getAuthRegisterMessage, type AuthRegisterMessageKey } from "@/server/locales/auth/locale.auth.register";
 import { isPublicRegistrationOpen } from "@/server/config/config.env";
-import { Locale } from "@/server/packages/locale/common";
+import { Locale } from "@workspace/shared/locale/common";
 import { UserAuthMiddlewareHelper } from "@/server/utils/util.authMiiddleware";
 import { closeDeviceSockets } from "@/server/utils/util.wsRegistry";
 

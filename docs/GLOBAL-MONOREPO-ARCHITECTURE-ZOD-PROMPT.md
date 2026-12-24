@@ -2,10 +2,10 @@ Prompt: Global Monorepo Architecture & Shared Zod Validation
 Objective
 Understand and document the existing myLifeOS monorepo architecture, then design a consistent shared validation and type strategy for both frontend and backend.
 
-The goal is to make packages/src/schema/ the single shared source of truth for reusable Zod schemas used by:
+The goal is to make packages/shared/schema/ the single shared source of truth for reusable Zod schemas used by:
 - Frontend: apps/mylife-os-web
 - Backend: apps/mylife-os-server
-- Shared packages: packages/src
+- Shared packages: packages/shared
 The project must avoid duplicated validation rules and duplicated TypeScript types between frontend and backend.
 Important: This Is a Planning-First Task
 Before changing anything:
@@ -28,7 +28,7 @@ myLifeOS/
 │   ├── mylife-os-web/          # Next.js frontend
 │   └── mylife-os-server/       # Hono + tRPC backend
 ├── packages/
-│   ├── src/                    # No package.json; imported via @/server/packages/*
+│   ├── shared/                 # Workspace package @workspace/shared; imported as @workspace/shared/*
 │   │   ├── schema/             # Shared Zod validation only
 │   │   │   ├── common/         # common.constants.ts, common.variables.ts, common.validate.ts, index.ts
 │   │   │   ├── auth/           # auth.constants.ts, auth.variables.ts, auth.validate.ts, index.ts
@@ -44,10 +44,10 @@ This is a starting reference, not permission to assume every path or file exists
 
 The frontend currently uses Next.js, TypeScript, shadcn/ui, Tailwind CSS, and tRPC. The backend currently uses Bun, Hono, tRPC, Prisma, and PostgreSQL. Verify the actual package versions and configuration rather than relying only on this description.
 1. Shared Zod Schema Architecture
-Use packages/src/schema/ for reusable, cross-application Zod schemas.
+Use packages/shared/schema/ for reusable, cross-application Zod schemas.
 
 Organize schemas by domain or feature. Follow the existing repository conventions where possible. For example:
-packages/src/schema/
+packages/shared/schema/
 ├── common/
 │   ├── common.constants.ts
 │   ├── common.variables.ts
@@ -71,11 +71,11 @@ packages/src/schema/
     │   └── index.ts
     ├── transactions/            # same four files
     └── index.ts
-Each schema module has a matching packages/src/locale/<module>/ folder with en + lo text (<module>.locale.validate.ts, or <module>.locale.<feature>.ts per feature). Follow docs/SHARED-SCHEMA-LOCALE.md exactly — it is the only guide for shared validation.
+Each schema module has a matching packages/shared/locale/<module>/ folder with en + lo text (<module>.locale.validate.ts, or <module>.locale.<feature>.ts per feature). Follow docs/SHARED-SCHEMA-LOCALE.md exactly — it is the only guide for shared validation.
 The structure above is illustrative. Do not create empty folders or files just to match the example. Create domain folders only when there are real schemas for those domains.
 Rules
 - Reuse existing shared schemas before creating new ones.
-- Put a schema in packages/src/schema/ when both frontend and backend need the same validation contract.
+- Put a schema in packages/shared/schema/ when both frontend and backend need the same validation contract.
 - Keep application-specific schemas inside the application when they are genuinely specific to that application.
 - Do not put React, Next.js, Hono, Prisma runtime dependencies, database clients, or server-only code in shared schema modules.
 - Shared schema modules must be safe to import from both browser and server environments.
@@ -90,7 +90,7 @@ User input
    ↓
 Frontend form
    ↓
-Shared Zod schema from packages/src/schema/
+Shared Zod schema from packages/shared/schema/
    ↓
 Form-level validation and localized error display
    ↓
@@ -101,7 +101,7 @@ Incoming request
    ↓
 Hono / tRPC procedure boundary
    ↓
-Shared Zod input schema from packages/src/schema/
+Shared Zod input schema from packages/shared/schema/
    ↓
 Authenticated and authorized business logic
    ↓
@@ -141,7 +141,7 @@ Rules:
 4. Schema Responsibilities and Boundaries
 Keep these responsibilities separate:
 Concern	Expected location
-Reusable Zod schemas shared by frontend and backend	packages/src/schema/
+Reusable Zod schemas shared by frontend and backend	packages/shared/schema/
 Shared inferred DTO/input/output types	Near the relevant shared schema, or the established shared type location
 Frontend form state and UI-only validation behavior	apps/mylife-os-web
 Hono routes and tRPC procedures	apps/mylife-os-server
@@ -170,7 +170,7 @@ Inspect the current tRPC setup before proposing changes.
 - Confirm how shared package exports are consumed by both apps.
 7. Package Exports and Monorepo Configuration
 Before changing shared schemas, inspect:
-- packages/src/package.json or the actual package manifest
+- packages/shared/package.json (name and exports)
 - Root package.json
 - Workspace configuration
 - TypeScript tsconfig files and path aliases

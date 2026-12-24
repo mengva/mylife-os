@@ -1,7 +1,7 @@
 "use client"
 
 import trpc from "@/lib/trpc/client"
-import type { AudioKind, LibrarySort, ZodValidationRecordListenInput } from "@/server/packages/schema/music"
+import type { AudioKind, LibrarySort, ZodValidationRecordListenInput } from "@workspace/shared/schema/music"
 import { HISTORY_PAGE_SIZE, LIBRARY_PAGE_SIZE } from "../library.constants"
 
 interface LibraryFilter {

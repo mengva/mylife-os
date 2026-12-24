@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import type { zodValidationUserEnum } from "@/server/packages/schema/common";
+import type { zodValidationUserEnum } from "@workspace/shared/schema/common";
 
 // Inferred from the shared Zod enum (single source of truth).
 export type UserRoleDto = z.infer<typeof zodValidationUserEnum>;
@@ -22,9 +22,5 @@ export interface ServerResponseDto {
     data: Object;
 }
 
-export interface FileDto {
-    fileData: string; // base64 string
-    fileName: string;
-    fileType: string;
-    size: number; // in bytes
-}
+// Lives in the shared package: shared code must never import from an app.
+export type { FileDto } from "@workspace/shared/utils/util.secureFile";

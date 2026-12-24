@@ -1,5 +1,5 @@
 import type { Prisma } from "@/server/generated/client";
-import type { ZodValidationListActivityHistory } from "@/server/packages/schema/settings";
+import type { ZodValidationListActivityHistory } from "@workspace/shared/schema/settings";
 import { settingsError, type SettingsActor } from "../settings.utils";
 import {
     ActivityHistoryRepository as Repo,

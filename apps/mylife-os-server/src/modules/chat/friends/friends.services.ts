@@ -8,8 +8,8 @@ import {
     type ZodValidationSearchFriends,
     type ZodValidationSendFriendRequest,
     type ZodValidationUnblockUser,
-} from "@/server/packages/schema/chat";
-import { normalizeLaoMobile } from "@/server/packages/schema/auth";
+} from "@workspace/shared/schema/chat";
+import { normalizeLaoMobile } from "@workspace/shared/schema/auth";
 import { sendToUsers } from "@/server/utils/util.wsRegistry";
 import { chatError, toChatUserDto, type ChatActor, type ChatUserRow } from "../chat.utils";
 import { ChatFriendsRepository as Repo, type FriendshipRow } from "./friends.repository";

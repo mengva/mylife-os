@@ -1,4 +1,4 @@
-import type { Locale } from "@/server/packages/locale/common"
+import type { Locale } from "@workspace/shared/locale/common"
 export type MoodCategoryKey =
     | "ALL"
     | "FACES_HEARTS_FUNNY"

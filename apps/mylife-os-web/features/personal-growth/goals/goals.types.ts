@@ -1,6 +1,6 @@
 import type { inferRouterOutputs } from "@trpc/server"
 import type { AppRouter } from "@/server/server/trpc/trpc.router"
-import type { GoalStatusValue, ZodValidationCreateGoalInput } from "@/server/packages/schema/personal-growth"
+import type { GoalStatusValue, ZodValidationCreateGoalInput } from "@workspace/shared/schema/personal-growth"
 
 // Types inferred from the tRPC router outputs (single source of truth: the backend).
 type GoalsOutputs = inferRouterOutputs<AppRouter>["app"]["personalGrowth"]["goals"]

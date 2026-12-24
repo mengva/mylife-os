@@ -1,4 +1,4 @@
-import type { AccountType } from "@/server/packages/schema/finance";
+import type { AccountType } from "@workspace/shared/schema/finance";
 
 /** Finance account as returned by the API. Amounts are whole numbers (LAK has no decimals). */
 export interface FinanceAccountDto {

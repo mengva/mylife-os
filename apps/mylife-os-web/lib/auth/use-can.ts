@@ -2,7 +2,7 @@
 
 import { useCallback, useContext } from "react"
 import { UserAuthContext } from "@/lib/auth/user-auth-context"
-import { can, type Permission } from "@/server/packages/schema/auth"
+import { can, type Permission } from "@workspace/shared/schema/auth"
 
 /**
  * Permission check for the signed-in user (shared ROLE_PERMISSIONS).

@@ -18,7 +18,7 @@ import { clearPendingRememberMe, savePendingRememberMe } from "@/lib/auth/rememb
 import {
   zodValidationSignIn,
   ZodValidationSignIn
-} from "@/server/packages/schema/auth";
+} from "@workspace/shared/schema/auth";
 import { LOGIN_NS } from "../login.constants";
 
 const extractBackendErrorMessage = (

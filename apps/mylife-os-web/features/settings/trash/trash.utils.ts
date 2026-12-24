@@ -1,4 +1,4 @@
-import type { Locale } from "@/server/packages/locale/common"
+import type { Locale } from "@workspace/shared/locale/common"
 import { formatDateOnly, formatMoney } from "@/lib/finance/finance-format"
 import type { TrashItem, TrashTranslate } from "./trash.types"
 

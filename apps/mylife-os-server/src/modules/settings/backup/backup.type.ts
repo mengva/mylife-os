@@ -1,4 +1,4 @@
-import type { BackupSectionValue } from "@/server/packages/schema/settings";
+import type { BackupSectionValue } from "@workspace/shared/schema/settings";
 
 // Backup DTOs.
 

@@ -1,5 +1,5 @@
 import { protectedProcedure, router } from "@/server/server/trpc/trpc.procedures";
-import { getFinanceCategoriesValidation } from "@/server/packages/schema/finance";
+import { getFinanceCategoriesValidation } from "@workspace/shared/schema/finance";
 import { tRPCFinanceCategoriesController as Controller } from "./categories.controller";
 
 const {

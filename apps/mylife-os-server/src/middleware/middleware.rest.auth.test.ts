@@ -22,8 +22,8 @@ const [{ Hono }, { createRouter }, { UserAuthMiddlewareHelper }, { AuthError }, 
     ]);
 
 import type { AppEnv } from "@/server/server/trpc/trpc.context";
-import type { Locale } from "@/server/packages/locale/common";
-import type { Permission } from "@/server/packages/schema/auth";
+import type { Locale } from "@workspace/shared/locale/common";
+import type { Permission } from "@workspace/shared/schema/auth";
 
 type Role = "USER" | "ADMIN" | "SUPER_ADMIN";
 

@@ -1,7 +1,7 @@
 // Loads .env before the shared schema reads process.env (same as server.ts)
 import "@/server/config/config.env";
 import { describe, expect, it } from "bun:test";
-import { can, canManageRole, PERMISSIONS, type Permission, type UserRoleValue } from "@/server/packages/schema/auth";
+import { can, canManageRole, PERMISSIONS, type Permission, type UserRoleValue } from "@workspace/shared/schema/auth";
 import { checkCanAssignRole, checkCanCreateWithRole, checkCanManage } from "./users.policy";
 
 const ROLE_MATRIX: Record<UserRoleValue, Permission[]> = {

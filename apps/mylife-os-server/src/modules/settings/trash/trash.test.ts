@@ -10,7 +10,7 @@ await import("@/server/config/config.env");
 const [{ TrashServices }, { TrashRepository: Repo }, { TRASH_RETENTION_DAYS }] = await Promise.all([
     import("./trash.services"),
     import("./trash.repository"),
-    import("@/server/packages/schema/settings"),
+    import("@workspace/shared/schema/settings"),
 ]);
 
 // ---------------------------------------------------------------------------

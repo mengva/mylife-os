@@ -7,7 +7,7 @@ import type {
     ZodValidationMarkConversationRead,
     ZodValidationOpenDirectConversation,
     ZodValidationSendMessage,
-} from "@/server/packages/schema/chat";
+} from "@workspace/shared/schema/chat";
 import { issueWsTicket } from "@/server/utils/util.wsTicket";
 import { chatSuccess, runChat, toChatActor } from "../../chat.utils";
 import { ChatConversationsServices as Services } from "../conversations.services";

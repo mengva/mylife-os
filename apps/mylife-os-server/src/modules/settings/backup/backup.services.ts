@@ -1,9 +1,9 @@
-import { PROJECT_NAME } from "@/server/packages/schema/common";
+import { PROJECT_NAME } from "@workspace/shared/schema/common";
 import {
     BACKUP_FORMAT_VERSION,
     type BackupSectionValue,
     type ZodValidationExportBackup,
-} from "@/server/packages/schema/settings";
+} from "@workspace/shared/schema/settings";
 import type { SettingsActor } from "../settings.utils";
 import { BackupRepository as Repo } from "./backup.repository";
 import type { BackupExportDto, BackupSummaryDto } from "./backup.type";

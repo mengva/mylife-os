@@ -3,7 +3,7 @@
 import { Clock, KeyRound, MonitorSmartphone } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 import { useT } from "next-i18next/client"
-import type { Locale } from "@/server/packages/locale/common"
+import type { Locale } from "@workspace/shared/locale/common"
 import { NS } from "../profile.constants"
 import type { ProfileSecurity } from "../profile.types"
 import { formatDateTime } from "../profile.utils"

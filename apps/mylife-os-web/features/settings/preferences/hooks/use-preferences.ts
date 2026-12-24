@@ -3,7 +3,7 @@
 import { useT } from "next-i18next/client"
 import trpc from "@/lib/trpc/client"
 import { runWithToast } from "@/lib/finance/finance-toast"
-import type { ZodValidationUpdatePreferences } from "@/server/packages/schema/settings"
+import type { ZodValidationUpdatePreferences } from "@workspace/shared/schema/settings"
 import { NS } from "../preferences.constants"
 
 /** The user's saved preferences (schema defaults until the first save). */

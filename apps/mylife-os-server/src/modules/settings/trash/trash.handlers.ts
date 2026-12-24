@@ -1,4 +1,4 @@
-import type { TrashEntity } from "@/server/packages/schema/settings";
+import type { TrashEntity } from "@workspace/shared/schema/settings";
 import { settingsError } from "../settings.utils";
 import {
     accountHandler,

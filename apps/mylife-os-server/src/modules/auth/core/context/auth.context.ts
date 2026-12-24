@@ -1,6 +1,6 @@
 import type { Context as HonoContext } from 'hono';
 import { getCookie } from 'hono/cookie';
-import { Locale } from "@/server/packages/locale/common";
+import { Locale } from "@workspace/shared/locale/common";
 import {
     AUTH_TOKEN_NAME,
     OTP_CHALLENGE_TOKEN_NAME,

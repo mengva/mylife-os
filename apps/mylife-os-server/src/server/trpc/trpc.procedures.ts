@@ -7,8 +7,8 @@ import { tRPCErrorHelper } from "@/server/utils/util.handleTRPCError";
 import { executeCookieOperationsOnTRPC, getSessionRenewalCookies } from "@/server/modules/auth/core/cookie/auth.cookie";
 import { getAuthMiddlewareMessage } from "@/server/locales/auth/locale.auth.middleware";
 import { AuthError } from "@/server/modules/auth/core/error/auth.error";
-import { can, type Permission } from "@/server/packages/schema/auth";
-import type { Locale } from "@/server/packages/locale/common";
+import { can, type Permission } from "@workspace/shared/schema/auth";
+import type { Locale } from "@workspace/shared/locale/common";
 import type { ZodTypeAny } from "zod";
 
 export const t = initTRPC.context<MyContext>().create({

@@ -1,5 +1,5 @@
 import { protectedProcedure, router } from "@/server/server/trpc/trpc.procedures";
-import { getGoalsValidation } from "@/server/packages/schema/personal-growth";
+import { getGoalsValidation } from "@workspace/shared/schema/personal-growth";
 import { tRPCGoalsController as Controller } from "./goals.controller";
 
 // Input schemas: English messages by default; the client shows its own localized form errors.

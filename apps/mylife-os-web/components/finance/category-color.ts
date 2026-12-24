@@ -1,4 +1,4 @@
-import type { CategoryColorToken } from "@/server/packages/schema/finance"
+import type { CategoryColorToken } from "@workspace/shared/schema/finance"
 
 /**
  * Theme-token classes for category colors. Written out in full so Tailwind

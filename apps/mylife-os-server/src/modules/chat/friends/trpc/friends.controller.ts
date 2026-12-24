@@ -7,7 +7,7 @@ import type {
     ZodValidationSearchFriends,
     ZodValidationSendFriendRequest,
     ZodValidationUnblockUser,
-} from "@/server/packages/schema/chat";
+} from "@workspace/shared/schema/chat";
 import { chatSuccess, runChat, toChatActor } from "../../chat.utils";
 import { ChatFriendsServices as Services } from "../friends.services";
 

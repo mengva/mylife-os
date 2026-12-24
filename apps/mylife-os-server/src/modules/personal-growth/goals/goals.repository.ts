@@ -1,6 +1,6 @@
 import { prisma } from "@/server/config/config.db";
 import type { Prisma } from "@/server/generated/client";
-import type { GoalStatusValue } from "@/server/packages/schema/personal-growth";
+import type { GoalStatusValue } from "@workspace/shared/schema/personal-growth";
 
 type DbClient = Prisma.TransactionClient | typeof prisma;
 

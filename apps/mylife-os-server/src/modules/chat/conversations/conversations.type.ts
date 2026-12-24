@@ -1,4 +1,4 @@
-import type { ConversationType, MessageType } from "@/server/packages/schema/chat";
+import type { ConversationType, MessageType } from "@workspace/shared/schema/chat";
 import type { ChatUserDto } from "../chat.utils";
 
 export interface MessageReplyDto {

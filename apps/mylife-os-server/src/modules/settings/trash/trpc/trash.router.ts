@@ -1,5 +1,5 @@
 import { protectedProcedure, router } from "@/server/server/trpc/trpc.procedures";
-import { getSettingsTrashValidation } from "@/server/packages/schema/settings";
+import { getSettingsTrashValidation } from "@workspace/shared/schema/settings";
 import { tRPCTrashController as Controller } from "./trash.controller";
 
 // Input schemas: English messages by default; the client shows its own localized form errors.

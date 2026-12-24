@@ -7,7 +7,7 @@
     "module": "Preserve",
     "moduleResolution": "bundler",
     // Skip type-checking third-party .d.ts files only (same as packages/typescript-config/base.json
-    // and Bun's recommended tsconfig). Every .ts file in ./src and ../../packages/src is still checked.
+    // and Bun's recommended tsconfig). Every .ts file in ./src and ../../packages/shared is still checked.
     // Needed because bun-types expects newer Node types than the @types/node ^20 used by web/ui,
     // and @hono/node-ws's types import "ws" (no @types/ws installed).
     "skipLibCheck": true,
@@ -22,13 +22,13 @@
       "@/server/*": [
         "./src/*"
       ],
-      "@/server/packages/*": [
-        "../../packages/src/*"
+      "@workspace/shared/*": [
+        "../../packages/shared/*"
       ],
     },
   },
   "include": [
     "./src",
-    "../../packages/src",
+    "../../packages/shared",
   ]
 }

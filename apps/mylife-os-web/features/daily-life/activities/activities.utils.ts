@@ -1,4 +1,4 @@
-import { ACTIVITY_CATEGORY_COLORS } from "@/server/packages/schema/daily-life"
+import { ACTIVITY_CATEGORY_COLORS } from "@workspace/shared/schema/daily-life"
 
 export const pad = (n: number) => String(n).padStart(2, "0")
 

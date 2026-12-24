@@ -1,6 +1,6 @@
 import enSeo from "@/locales/en/seo.json"
 import loSeo from "@/locales/lo/seo.json"
-import type { Locale } from "@/server/packages/locale/common"
+import type { Locale } from "@workspace/shared/locale/common"
 
 export type SeoText = typeof enSeo
 export type SeoPageKey = keyof SeoText["pages"]

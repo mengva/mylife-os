@@ -1,4 +1,4 @@
-import type { FriendRelation } from "@/server/packages/schema/chat";
+import type { FriendRelation } from "@workspace/shared/schema/chat";
 import type { ChatUserDto } from "../chat.utils";
 
 export interface FriendDto {

@@ -4,7 +4,7 @@ import { AppError } from "@/server/utils/util.errors";
 import { tRPCErrorHelper } from "@/server/utils/util.handleTRPCError";
 import type { ErrorCode } from "@/server/utils/util.variable";
 import { getDailyLifeMessage, type DailyLifeMessageKey } from "@/server/locales/daily-life/locale.dailyLife";
-import type { Locale } from "@/server/packages/locale/common";
+import type { Locale } from "@workspace/shared/locale/common";
 
 // Helpers shared by daily-life activities and journal (services and controllers).
 

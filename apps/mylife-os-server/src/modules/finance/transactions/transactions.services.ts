@@ -4,9 +4,9 @@ import {
     type ZodValidationDeleteTransaction,
     type ZodValidationListTransactions,
     type ZodValidationUpdateTransaction,
-} from "@/server/packages/schema/finance";
+} from "@workspace/shared/schema/finance";
 import type { Prisma } from "@/server/generated/client";
-import { getTransactionsValidation } from "@/server/packages/schema/finance";
+import { getTransactionsValidation } from "@workspace/shared/schema/finance";
 import { AppError } from "@/server/utils/util.errors";
 import { TrashServices } from "@/server/modules/settings/trash/trash.services";
 import {

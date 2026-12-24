@@ -1,5 +1,5 @@
 import { protectedProcedure, router } from "@/server/server/trpc/trpc.procedures";
-import { getChatFriendsValidation } from "@/server/packages/schema/chat";
+import { getChatFriendsValidation } from "@workspace/shared/schema/chat";
 import { tRPCChatFriendsController as Controller } from "./friends.controller";
 
 const {

@@ -35,7 +35,7 @@ const [
     import("@/server/utils/util.otp"),
     import("@/server/utils/util.email"),
     import("@/server/utils/util.variable"),
-    import("@/server/packages/schema/auth"),
+    import("@workspace/shared/schema/auth"),
     import("./core/error/auth.error"),
     import("@/server/server/trpc/trpc.procedures"),
     import("./trpc/auth.controller"),

@@ -5,7 +5,7 @@ import {
     TRASH_RETENTION_DAYS,
     type TrashEntity,
     type ZodValidationListTrash,
-} from "@/server/packages/schema/settings";
+} from "@workspace/shared/schema/settings";
 import { settingsError, type SettingsActor } from "../settings.utils";
 import { TRASH_HANDLERS } from "./trash.handlers";
 import { TrashRepository as Repo, type TrashListRow } from "./trash.repository";

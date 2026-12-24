@@ -1,5 +1,5 @@
 import { protectedProcedure, router } from "@/server/server/trpc/trpc.procedures";
-import { getSettingsProfileValidation } from "@/server/packages/schema/settings";
+import { getSettingsProfileValidation } from "@workspace/shared/schema/settings";
 import { tRPCProfileController as Controller } from "./profile.controller";
 
 // Input schemas: English messages by default; the client shows its own localized form errors.

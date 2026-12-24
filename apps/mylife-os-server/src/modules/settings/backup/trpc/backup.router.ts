@@ -1,5 +1,5 @@
 import { protectedProcedure, router } from "@/server/server/trpc/trpc.procedures";
-import { getSettingsBackupValidation } from "@/server/packages/schema/settings";
+import { getSettingsBackupValidation } from "@workspace/shared/schema/settings";
 import { tRPCBackupController as Controller } from "./backup.controller";
 
 // Input schemas: English messages by default; the client shows its own localized form errors.

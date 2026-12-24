@@ -15,7 +15,7 @@ import {
   FormMessage,
 } from "@workspace/ui/components/form"
 import { Input } from "@workspace/ui/components/input"
-import type { ZodValidationClientResetPassword } from "@/server/packages/schema/auth"
+import type { ZodValidationClientResetPassword } from "@workspace/shared/schema/auth"
 import { OtpCodeInput } from "@/components/common/otp-code-input"
 import { useResetPasswordForm } from "../hooks/use-reset-password-form"
 import { OTP_LENGTH, RESET_PASSWORD_NS } from "../reset-password.constants"

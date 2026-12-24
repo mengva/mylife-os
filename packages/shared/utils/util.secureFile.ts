@@ -1,5 +1,12 @@
-import { FileDto } from "../../../apps/mylife-os-server/src/interfaces/interface.constants";
 import { ALLOWED_FILE_SIGNATURES, VALIDATE_MAX_FILE_SIZE_NUMBER } from "../schema/common/common.constants";
+
+/** A file sent to the API as a base64 data URI (checked by zodValidationFile). */
+export interface FileDto {
+    fileData: string; // base64 string
+    fileName: string;
+    fileType: string;
+    size: number; // in bytes
+}
 
 export interface FileValidationResult {
     valid: boolean;

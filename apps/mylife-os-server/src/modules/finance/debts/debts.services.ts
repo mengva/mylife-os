@@ -9,7 +9,7 @@ import {
     type ZodValidationGetDebt,
     type ZodValidationListDebts,
     type ZodValidationUpdateDebt,
-} from "@/server/packages/schema/finance";
+} from "@workspace/shared/schema/finance";
 import { AppError } from "@/server/utils/util.errors";
 import { getFinanceMessage } from "@/server/locales/finance/locale.finance";
 import {

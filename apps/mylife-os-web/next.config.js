@@ -3,7 +3,7 @@ import { resolveApiBaseUrl } from './lib/api-url/api-url.js';
 import { config as loadEnv } from 'dotenv';
 import { resolve } from 'node:path';
 
-// Shared, non-secret validation settings are used by packages/src in both
+// Shared, non-secret validation settings are used by packages/shared in both
 // server and client modules. Load the shared file before Next compiles them.
 loadEnv({ path: resolve(process.cwd(), '../../packages/.env') });
 

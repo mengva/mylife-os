@@ -41,11 +41,5 @@
   "workspaces": [
     "apps/*",
     "packages/*"
-  ],
-  "dependencies": {
-    "@trpc/client": "^11.28.5",
-    "moment": "^2.31.0",
-    "react-hot-toast": "^2.6.1",
-    "zod": "^3.25.76"
-  }
+  ]
 }

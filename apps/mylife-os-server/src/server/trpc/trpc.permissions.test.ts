@@ -13,7 +13,7 @@ const [{ localizedInput, permissionProcedure, router, t }, { UserAuthMiddlewareH
     await Promise.all([
         import("./trpc.procedures"),
         import("@/server/utils/util.authMiiddleware"),
-        import("@/server/packages/schema/admin"),
+        import("@workspace/shared/schema/admin"),
     ]);
 
 const byIdSchema = (locale: "en" | "lo") => getAdminUsersValidation(locale).zodValidationAdminUserById;

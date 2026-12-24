@@ -33,7 +33,7 @@ const outfit = Outfit({
 })
 
 const phetsarath = localFont({
-  src: "../../../packages/src/fonts/Phetsarath_OT.ttf",
+  src: "../../../packages/shared/fonts/Phetsarath_OT.ttf",
   variable: "--font-phetsarath",
 })
 

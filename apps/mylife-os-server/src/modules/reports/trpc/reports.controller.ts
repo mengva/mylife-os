@@ -1,5 +1,5 @@
 import type { MyContext } from "@/server/server/trpc/trpc.context";
-import type { ZodValidationReportSummary } from "@/server/packages/schema/reports";
+import type { ZodValidationReportSummary } from "@workspace/shared/schema/reports";
 import { ReportsServices as Services } from "../reports.services";
 import { runReports, toReportsActor } from "../reports.utils";
 

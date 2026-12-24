@@ -12,7 +12,7 @@ import { JournalCalendarCard } from "./journal-calendar-card"
 import { JournalRecentList } from "./journal-recent-list"
 import { JournalEditorCard } from "./journal-editor-card"
 import { Loading } from "@/components/common/loading"
-import type { ZodValidationJournalForm } from "@/server/packages/schema/daily-life"
+import type { ZodValidationJournalForm } from "@workspace/shared/schema/daily-life"
 import { useJournal } from "../hooks/use-journal"
 import { iso, parseDate } from "../data/mood-catalog"
 

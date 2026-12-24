@@ -11,8 +11,8 @@ import {
   getAuthOtpValidation,
   type ZodValidationClientResetPassword,
   type ZodValidationSendOTPToEmail,
-} from "@/server/packages/schema/auth"
-import type { Locale } from "@/server/packages/locale/common"
+} from "@workspace/shared/schema/auth"
+import type { Locale } from "@workspace/shared/locale/common"
 import { RESET_PASSWORD_NS, RESEND_COOLDOWN_SECONDS } from "../reset-password.constants"
 
 export type ResetPasswordStep = "email" | "reset" | "done"

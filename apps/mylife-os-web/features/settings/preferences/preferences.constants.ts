@@ -6,7 +6,7 @@ import {
   PREFERENCE_TIMEZONES,
   PREFERENCE_WEEK_STARTS,
   type PreferenceThemeValue,
-} from "@/server/packages/schema/settings"
+} from "@workspace/shared/schema/settings"
 
 // Namespace for this page's translations
 export const NS = "settings/preferences"

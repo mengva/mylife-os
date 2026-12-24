@@ -2,7 +2,7 @@ import { env } from '@/server/config/config.env';
 import { v2 as cloudinary, type UploadApiResponse } from 'cloudinary';
 import { tRPCErrorHelper } from './util.handleTRPCError';
 import { FileDto } from '../interfaces/interface.constants';
-import { SecureFileUploadHelper } from '@/server/packages/utils/util.secureFile';
+import { SecureFileUploadHelper } from '@workspace/shared/utils/util.secureFile';
 
 cloudinary.config({
     cloud_name: env('CLOUDINARY_NAME'),

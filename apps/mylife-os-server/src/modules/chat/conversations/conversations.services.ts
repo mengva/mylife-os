@@ -6,7 +6,7 @@ import {
     type ZodValidationMarkConversationRead,
     type ZodValidationOpenDirectConversation,
     type ZodValidationSendMessage,
-} from "@/server/packages/schema/chat";
+} from "@workspace/shared/schema/chat";
 import { sendToUser, sendToUsers } from "@/server/utils/util.wsRegistry";
 import { chatError, toChatUserDto, toDirectKey, type ChatActor } from "../chat.utils";
 import { ChatFriendsServices } from "../friends/friends.services";

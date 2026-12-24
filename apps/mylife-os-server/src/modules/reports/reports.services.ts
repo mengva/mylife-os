@@ -6,7 +6,7 @@ import {
     REPORT_TOP_MOODS,
     REPORT_TREND_MONTHS,
     type ZodValidationReportSummary,
-} from "@/server/packages/schema/reports";
+} from "@workspace/shared/schema/reports";
 import { toCategoryColorToken, toNumberAmount } from "../finance/finance.utils";
 import { FinanceOverviewRepository } from "../finance/overview/overview.repository";
 import { ReportsRepository as Repo } from "./reports.repository";

@@ -9,7 +9,7 @@ import {
     type ZodValidationHabitsOverview,
     type ZodValidationSetHabitActive,
     type ZodValidationToggleHabitLog,
-} from "@/server/packages/schema/personal-growth";
+} from "@workspace/shared/schema/personal-growth";
 import {
     daysBetweenDateOnly,
     dateOnlyToDate,

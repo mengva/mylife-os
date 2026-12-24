@@ -1,4 +1,4 @@
-import type { BudgetBucket } from "@/server/packages/schema/finance";
+import type { BudgetBucket } from "@workspace/shared/schema/finance";
 import type { TransactionDto } from "../transactions/transactions.type";
 
 export interface FinanceOverviewDto {

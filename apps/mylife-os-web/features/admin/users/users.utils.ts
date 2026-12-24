@@ -1,4 +1,4 @@
-import type { Locale } from "@/server/packages/locale/common"
+import type { Locale } from "@workspace/shared/locale/common"
 import { GENERATED_PASSWORD_LENGTH } from "./users.constants"
 import type { AdminUser, AdminUsersFilters, UserRole } from "./users.types"
 

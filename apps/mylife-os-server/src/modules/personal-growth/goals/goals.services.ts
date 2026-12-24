@@ -4,7 +4,7 @@ import type {
     ZodValidationListGoals,
     ZodValidationUpdateGoal,
     ZodValidationUpdateGoalProgress,
-} from "@/server/packages/schema/personal-growth";
+} from "@workspace/shared/schema/personal-growth";
 import {
     emptyToNull,
     optionalDateOnly,

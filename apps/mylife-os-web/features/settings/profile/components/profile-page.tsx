@@ -2,7 +2,7 @@
 
 import { useT } from "next-i18next/client"
 import { Loading } from "@/components/common/loading"
-import type { Locale } from "@/server/packages/locale/common"
+import type { Locale } from "@workspace/shared/locale/common"
 import { useProfile } from "../hooks/use-profile"
 import { NS } from "../profile.constants"
 import { ProfileForm } from "./profile-form"

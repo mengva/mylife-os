@@ -32,7 +32,7 @@ import {
   getDailyLifeActivityValidation,
   type ZodValidationActivityForm,
   type ZodValidationCreateActivityCategoryInput,
-} from "@/server/packages/schema/daily-life"
+} from "@workspace/shared/schema/daily-life"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { NS } from "../activities.constants"
 import { combine, dateOf, timeOf } from "../activities.utils"

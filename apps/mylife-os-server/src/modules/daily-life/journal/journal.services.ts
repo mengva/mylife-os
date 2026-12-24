@@ -1,5 +1,5 @@
 import type { MoodType } from "@/server/generated/client";
-import { JOURNAL_LIST_LIMIT, type ZodValidationSaveJournal } from "@/server/packages/schema/daily-life";
+import { JOURNAL_LIST_LIMIT, type ZodValidationSaveJournal } from "@workspace/shared/schema/daily-life";
 import {
     dailyLifeError,
     dateOnlyToDate,

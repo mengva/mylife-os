@@ -5,7 +5,7 @@ import type {
     ZodValidationListAdminUsers,
     ZodValidationSetAdminUserRole,
     ZodValidationSetAdminUserStatus,
-} from "@/server/packages/schema/admin";
+} from "@workspace/shared/schema/admin";
 import { adminSuccess, runAdmin, toAdminActor } from "../../admin.utils";
 import { AdminUsersServices as Services } from "../users.services";
 

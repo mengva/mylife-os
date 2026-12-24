@@ -1,5 +1,5 @@
 import { protectedProcedure, router } from "@/server/server/trpc/trpc.procedures";
-import { getDailyLifeActivityValidation } from "@/server/packages/schema/daily-life";
+import { getDailyLifeActivityValidation } from "@workspace/shared/schema/daily-life";
 import { tRPCActivitiesController as Controller } from "./activities.controller";
 
 // Input schemas: English messages by default; the client shows its own localized form errors.

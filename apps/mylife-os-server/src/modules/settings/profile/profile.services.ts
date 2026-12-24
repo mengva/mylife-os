@@ -1,4 +1,4 @@
-import type { ZodValidationUpdateProfile } from "@/server/packages/schema/settings";
+import type { ZodValidationUpdateProfile } from "@workspace/shared/schema/settings";
 import { getSettingsMessage } from "@/server/locales/settings/locale.settings";
 import { ActivityHistoryRepository } from "../activity-history/activity-history.repository";
 import {

@@ -4,7 +4,7 @@ import type {
     ZodValidationDeleteTransaction,
     ZodValidationListTransactions,
     ZodValidationUpdateTransaction,
-} from "@/server/packages/schema/finance";
+} from "@workspace/shared/schema/finance";
 import { financeSuccess, runFinance, toFinanceActor } from "../../finance.utils";
 import { FinanceTransactionsServices as Services } from "../transactions.services";
 

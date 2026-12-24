@@ -4,7 +4,7 @@ import {
     type ZodValidationDeleteCategory,
     type ZodValidationListCategories,
     type ZodValidationUpdateCategory,
-} from "@/server/packages/schema/finance";
+} from "@workspace/shared/schema/finance";
 import { emptyToNull, financeError, type FinanceActor, toCategoryColorToken } from "../finance.utils";
 import { TrashServices } from "@/server/modules/settings/trash/trash.services";
 import { FinanceCategoriesRepository as Repo, type CategoryRow } from "./categories.repository";

@@ -2,7 +2,7 @@
 
 import { useT } from "next-i18next/client"
 import { cn } from "@workspace/ui/lib/utils"
-import type { AudioKind } from "@/server/packages/schema/music"
+import type { AudioKind } from "@workspace/shared/schema/music"
 
 // Badge colors use palette tokens only (they follow palette switching and light/dark mode).
 const KIND_CLASS: Record<AudioKind, string> = {

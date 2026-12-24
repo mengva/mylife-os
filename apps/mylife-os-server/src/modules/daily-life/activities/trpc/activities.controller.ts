@@ -6,7 +6,7 @@ import type {
     ZodValidationListActivities,
     ZodValidationToggleActivity,
     ZodValidationUpdateActivity,
-} from "@/server/packages/schema/daily-life";
+} from "@workspace/shared/schema/daily-life";
 import { dailyLifeSuccess, runDailyLife, toDailyLifeActor } from "../../daily-life.utils";
 import { ActivitiesServices as Services } from "../activities.services";
 

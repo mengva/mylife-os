@@ -1,4 +1,4 @@
-import { ACTIVITY_HISTORY_PAGE_SIZE, AUDIT_ACTIONS } from "@/server/packages/schema/settings"
+import { ACTIVITY_HISTORY_PAGE_SIZE, AUDIT_ACTIONS } from "@workspace/shared/schema/settings"
 
 // Namespace for this page's translations
 export const NS = "settings/activity-history"

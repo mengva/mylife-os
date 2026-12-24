@@ -1,4 +1,4 @@
-import { TRASH_ENTITIES, TRASH_PAGE_SIZE, TRASH_RETENTION_DAYS } from "@/server/packages/schema/settings"
+import { TRASH_ENTITIES, TRASH_PAGE_SIZE, TRASH_RETENTION_DAYS } from "@workspace/shared/schema/settings"
 
 // Namespace for this page's translations
 export const NS = "settings/trash"

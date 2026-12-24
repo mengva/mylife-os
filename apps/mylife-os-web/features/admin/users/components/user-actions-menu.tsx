@@ -10,7 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@workspace/ui/components/dropdown-menu"
-import { canManageRole, type Permission } from "@/server/packages/schema/auth"
+import { canManageRole, type Permission } from "@workspace/shared/schema/auth"
 import { ASSIGNABLE_ROLES, NS } from "../users.constants"
 import type { AdminUser, PendingUserAction } from "../users.types"
 import { fullName } from "../users.utils"

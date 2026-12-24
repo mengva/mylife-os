@@ -1,6 +1,6 @@
 import type { inferRouterOutputs } from "@trpc/server"
 import type { AppRouter } from "@/server/server/trpc/trpc.router"
-import type { ZodValidationUpdateProfileInput } from "@/server/packages/schema/settings"
+import type { ZodValidationUpdateProfileInput } from "@workspace/shared/schema/settings"
 
 type ProfileOutputs = inferRouterOutputs<AppRouter>["app"]["settings"]["profile"]
 

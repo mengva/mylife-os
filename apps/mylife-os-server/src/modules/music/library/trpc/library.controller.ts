@@ -3,7 +3,7 @@ import type {
     ZodValidationListLibrary,
     ZodValidationListListeningHistory,
     ZodValidationRecordListen,
-} from "@/server/packages/schema/music";
+} from "@workspace/shared/schema/music";
 import { musicSuccess, runMusic, toMusicActor } from "../../music.utils";
 import { MusicLibraryServices as Services } from "../library.services";
 

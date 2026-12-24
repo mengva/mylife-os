@@ -5,7 +5,7 @@ import { useT } from "next-i18next/client"
 import trpc from "@/lib/trpc/client"
 import { runWithToast } from "@/lib/finance/finance-toast"
 import { useTrashUndo } from "@/features/settings/trash"
-import type { ZodValidationJournalForm } from "@/server/packages/schema/daily-life"
+import type { ZodValidationJournalForm } from "@workspace/shared/schema/daily-life"
 import { NS } from "../journal.constants"
 import type { JournalDto, JournalEntry } from "../journal.types"
 

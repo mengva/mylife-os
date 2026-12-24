@@ -10,8 +10,8 @@ import {
   getSettingsPreferencesValidation,
   type PreferenceThemeValue,
   type ZodValidationUpdatePreferences,
-} from "@/server/packages/schema/settings"
-import type { Locale } from "@/server/packages/locale/common"
+} from "@workspace/shared/schema/settings"
+import type { Locale } from "@workspace/shared/locale/common"
 import { THEME_TO_LOCAL } from "../preferences.constants"
 import type { Preferences, PreferencesFormValues } from "../preferences.types"
 import { toFormValues } from "../preferences.utils"

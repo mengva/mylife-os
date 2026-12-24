@@ -5,7 +5,7 @@ import trpc from "@/lib/trpc/client"
 import { todayDateOnly } from "@/lib/finance/finance-format"
 import { runWithToast } from "@/lib/finance/finance-toast"
 import { useTrashUndo } from "@/features/settings/trash"
-import type { ZodValidationCreateLearningInput } from "@/server/packages/schema/personal-growth"
+import type { ZodValidationCreateLearningInput } from "@workspace/shared/schema/personal-growth"
 import { ALL_TOPICS, NO_TOPIC, NS } from "../learning.constants"
 
 export function useLearning(topicFilter: string, search: string) {

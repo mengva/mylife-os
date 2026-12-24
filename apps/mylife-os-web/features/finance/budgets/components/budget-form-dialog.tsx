@@ -13,7 +13,7 @@ import {
   DEFAULT_BUDGET_RATIOS,
   getFinanceBudgetsValidation,
   type ZodValidationUpsertBudget,
-} from "@/server/packages/schema/finance"
+} from "@workspace/shared/schema/finance"
 import { BUCKET_COLOR_CLASS } from "@/components/finance/category-color"
 import { FormField } from "@/components/finance/form-field"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"

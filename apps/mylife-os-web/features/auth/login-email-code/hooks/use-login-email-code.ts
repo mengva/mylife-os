@@ -19,8 +19,8 @@ import {
   getAuthOtpValidation,
   type ZodValidationOTPCodeForm,
   type ZodValidationSendOTPToEmail,
-} from "@/server/packages/schema/auth"
-import type { Locale } from "@/server/packages/locale/common"
+} from "@workspace/shared/schema/auth"
+import type { Locale } from "@workspace/shared/locale/common"
 import { LOGIN_EMAIL_CODE_NS, RESEND_COOLDOWN_SECONDS } from "../login-email-code.constants"
 
 export type LoginEmailCodeStep = "email" | "code"

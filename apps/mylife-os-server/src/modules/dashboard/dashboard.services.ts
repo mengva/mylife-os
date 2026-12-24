@@ -7,7 +7,7 @@ import {
     DASHBOARD_UPCOMING_DAYS,
     DASHBOARD_UPCOMING_ITEMS,
     type ZodValidationDashboardSummary,
-} from "@/server/packages/schema/dashboard";
+} from "@workspace/shared/schema/dashboard";
 import { FinanceAccountsServices } from "../finance/accounts/accounts.services";
 import { dateOnlyToDate, toCategoryColorToken, toNumberAmount } from "../finance/finance.utils";
 import { FinanceOverviewRepository } from "../finance/overview/overview.repository";

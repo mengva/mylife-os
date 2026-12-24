@@ -4,7 +4,7 @@ import { useEffect } from "react"
 import { Globe2 } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { cn } from "@workspace/ui/lib/utils"
-import type { Locale } from "@/server/packages/locale/common"
+import type { Locale } from "@workspace/shared/locale/common"
 import { APPEARANCE_LABEL_CLASSES, type AppearanceLabelsFrom } from "@/components/theme/appearance-labels"
 
 const LOCALES: ReadonlyArray<{ value: Locale; label: string }> = [

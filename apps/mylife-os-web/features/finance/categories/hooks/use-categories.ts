@@ -8,7 +8,7 @@ import type {
   CategoryType,
   ZodValidationCreateCategory,
   ZodValidationUpdateCategory,
-} from "@/server/packages/schema/finance"
+} from "@workspace/shared/schema/finance"
 import { COMMON_NS } from "../categories.constants"
 
 /** Categories of the signed-in user. Also used by transactions and budgets for their pickers. */

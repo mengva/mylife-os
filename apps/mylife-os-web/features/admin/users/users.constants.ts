@@ -1,5 +1,5 @@
-import { USER_ROLES } from "@/server/packages/schema/auth"
-import { ADMIN_USER_STATUSES, ADMIN_USERS_PAGE_SIZE, ASSIGNABLE_USER_ROLES } from "@/server/packages/schema/admin"
+import { USER_ROLES } from "@workspace/shared/schema/auth"
+import { ADMIN_USER_STATUSES, ADMIN_USERS_PAGE_SIZE, ASSIGNABLE_USER_ROLES } from "@workspace/shared/schema/admin"
 
 // Namespace for this page's translations
 export const NS = "admin/users"

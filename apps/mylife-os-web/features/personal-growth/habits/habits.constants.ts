@@ -10,7 +10,7 @@ import {
   Repeat,
   type LucideIcon,
 } from "lucide-react"
-import type { HabitIcon } from "@/server/packages/schema/personal-growth"
+import type { HabitIcon } from "@workspace/shared/schema/personal-growth"
 
 // Translation namespace (file path under locales/<locale>/)
 export const NS = "personal-growth/habits"

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { Permission } from "@/server/packages/schema/auth";
+import type { Permission } from "@workspace/shared/schema/auth";
 import {
   LayoutDashboard,
   CalendarDays,

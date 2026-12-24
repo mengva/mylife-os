@@ -3,7 +3,7 @@ import type {
     ZodValidationDeleteJournal,
     ZodValidationJournalByDate,
     ZodValidationSaveJournal,
-} from "@/server/packages/schema/daily-life";
+} from "@workspace/shared/schema/daily-life";
 import { dailyLifeSuccess, runDailyLife, toDailyLifeActor } from "../../daily-life.utils";
 import { JournalServices as Services } from "../journal.services";
 

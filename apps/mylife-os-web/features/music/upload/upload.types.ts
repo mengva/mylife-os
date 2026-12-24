@@ -1,4 +1,4 @@
-import type { AudioKind } from "@/server/packages/schema/music"
+import type { AudioKind } from "@workspace/shared/schema/music"
 
 export type UploadFileError = "tooLarge" | "notAudio"
 export type UploadState = "waiting" | "uploading" | "done"

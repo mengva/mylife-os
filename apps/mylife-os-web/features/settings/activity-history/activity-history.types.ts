@@ -1,6 +1,6 @@
 import type { inferRouterOutputs } from "@trpc/server"
 import type { AppRouter } from "@/server/server/trpc/trpc.router"
-import type { AuditActionValue } from "@/server/packages/schema/settings"
+import type { AuditActionValue } from "@workspace/shared/schema/settings"
 
 type ActivityHistoryOutputs = inferRouterOutputs<AppRouter>["app"]["settings"]["activityHistory"]
 

@@ -1,5 +1,5 @@
 import { protectedProcedure, router } from "@/server/server/trpc/trpc.procedures";
-import { getLearningValidation } from "@/server/packages/schema/personal-growth";
+import { getLearningValidation } from "@workspace/shared/schema/personal-growth";
 import { tRPCLearningController as Controller } from "./learning.controller";
 
 // Input schemas: English messages by default; the client shows its own localized form errors.

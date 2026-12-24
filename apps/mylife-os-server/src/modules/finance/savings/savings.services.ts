@@ -8,7 +8,7 @@ import type {
     ZodValidationGetSavingsGoal,
     ZodValidationListSavingsGoals,
     ZodValidationUpdateSavingsGoal,
-} from "@/server/packages/schema/finance";
+} from "@workspace/shared/schema/finance";
 import {
     dateOnlyToTimestamp,
     emptyToNull,

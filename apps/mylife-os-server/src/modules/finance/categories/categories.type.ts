@@ -1,4 +1,4 @@
-import type { BudgetBucket, CategoryColorToken, CategoryType } from "@/server/packages/schema/finance";
+import type { BudgetBucket, CategoryColorToken, CategoryType } from "@workspace/shared/schema/finance";
 
 /** Finance category as returned by the API. `color` is a theme token name, never a hex value. */
 export interface FinanceCategoryDto {

@@ -14,7 +14,7 @@ import {
 import { useT } from "next-i18next/client";
 import { useTheme } from "@/components/theme/theme-provider";
 import { MyLifeOsLogo } from "@/components/common/my-life-os-logo";
-import type { Locale } from "@/server/packages/locale/common"
+import type { Locale } from "@workspace/shared/locale/common"
 
 /* --------------------------------------------------------------------------
  * shadcn/ui-compatible primitives (Button, Badge, Card)

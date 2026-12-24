@@ -1,7 +1,7 @@
 "use client"
 
 import { useT } from "next-i18next/client"
-import type { Locale } from "@/server/packages/locale/common"
+import type { Locale } from "@workspace/shared/locale/common"
 
 /** Current UI language as the shared `Locale` ("en" | "lo"). */
 export function useAppLocale(): Locale {

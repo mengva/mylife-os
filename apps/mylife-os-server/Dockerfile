@@ -19,6 +19,7 @@ WORKDIR /app
 COPY package.json bun.lock ./
 COPY apps/mylife-os-server/package.json apps/mylife-os-server/
 COPY apps/mylife-os-web/package.json apps/mylife-os-web/
+COPY packages/shared/package.json packages/shared/
 COPY packages/ui/package.json packages/ui/
 COPY packages/eslint-config/package.json packages/eslint-config/
 COPY packages/typescript-config/package.json packages/typescript-config/
@@ -48,6 +49,7 @@ WORKDIR /app
 COPY package.json bun.lock ./
 COPY apps/mylife-os-server/package.json apps/mylife-os-server/
 COPY apps/mylife-os-web/package.json apps/mylife-os-web/
+COPY packages/shared/package.json packages/shared/
 COPY packages/ui/package.json packages/ui/
 COPY packages/eslint-config/package.json packages/eslint-config/
 COPY packages/typescript-config/package.json packages/typescript-config/

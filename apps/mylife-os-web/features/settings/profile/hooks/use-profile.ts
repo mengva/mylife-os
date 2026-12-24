@@ -3,7 +3,7 @@
 import { useT } from "next-i18next/client"
 import trpc from "@/lib/trpc/client"
 import { runWithToast } from "@/lib/finance/finance-toast"
-import type { ZodValidationUpdateProfile } from "@/server/packages/schema/settings"
+import type { ZodValidationUpdateProfile } from "@workspace/shared/schema/settings"
 import { NS } from "../profile.constants"
 
 /** The signed-in user's profile and sign-in overview. */

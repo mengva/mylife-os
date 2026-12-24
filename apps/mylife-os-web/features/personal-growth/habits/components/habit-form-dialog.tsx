@@ -19,7 +19,7 @@ import {
   type HabitFrequencyValue,
   type HabitIcon,
   type ZodValidationCreateHabitInput,
-} from "@/server/packages/schema/personal-growth"
+} from "@workspace/shared/schema/personal-growth"
 import { HABIT_ICON_COMPONENT, NS } from "../habits.constants"
 
 interface Props {

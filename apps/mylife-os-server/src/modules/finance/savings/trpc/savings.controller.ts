@@ -7,7 +7,7 @@ import type {
     ZodValidationGetSavingsGoal,
     ZodValidationListSavingsGoals,
     ZodValidationUpdateSavingsGoal,
-} from "@/server/packages/schema/finance";
+} from "@workspace/shared/schema/finance";
 import { financeSuccess, runFinance, toFinanceActor } from "../../finance.utils";
 import { FinanceSavingsServices as Services } from "../savings.services";
 
