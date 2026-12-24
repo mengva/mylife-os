@@ -32,18 +32,18 @@ export default function LandingContent() {
           </Link>
 
           <nav aria-label={t("nav.label")} className="flex items-center gap-2 sm:gap-4">
-            <a
+            <Link
               href={`#${LANDING_SECTION_IDS.features}`}
               className="hidden text-sm text-muted-foreground hover:text-foreground sm:inline"
             >
               {t("nav.features")}
-            </a>
-            <a
+            </Link>
+            <Link
               href={`#${LANDING_SECTION_IDS.faq}`}
               className="hidden text-sm text-muted-foreground hover:text-foreground sm:inline"
             >
               {t("nav.faq")}
-            </a>
+            </Link>
             <LanguageSwitcher />
             <Link href={SIGN_IN_PATH} className={buttonVariants({ size: "sm" })}>{t("nav.signIn")}</Link>
           </nav>
@@ -65,9 +65,9 @@ export default function LandingContent() {
             <p className="mt-6 max-w-2xl text-lg text-muted-foreground">{t("hero.subtitle")}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href={SIGN_IN_PATH} className={buttonVariants({ size: "lg" })}>
-                  {t("hero.primaryCta")}
-                  <ArrowRight aria-hidden="true" />
-                </Link>
+                {t("hero.primaryCta")}
+                <ArrowRight aria-hidden="true" />
+              </Link>
               <a href={`#${LANDING_SECTION_IDS.features}`} className={buttonVariants({ variant: "outline", size: "lg" })}>{t("hero.secondaryCta")}</a>
             </div>
           </div>
