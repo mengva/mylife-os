@@ -8,6 +8,7 @@ const {
     zodValidationListMessages,
     zodValidationSendMessage,
     zodValidationMarkConversationRead,
+    zodValidationReactToMessage,
     zodValidationDeleteMessage,
 } = getChatConversationsValidation();
 
@@ -26,6 +27,9 @@ export const tRPCChatConversationsRouter = router({
     markRead: protectedProcedure
         .input(zodValidationMarkConversationRead)
         .mutation(({ ctx, input }) => Controller.markRead(ctx, input)),
+    reactToMessage: protectedProcedure
+        .input(zodValidationReactToMessage)
+        .mutation(({ ctx, input }) => Controller.reactToMessage(ctx, input)),
     deleteMessage: protectedProcedure
         .input(zodValidationDeleteMessage)
         .mutation(({ ctx, input }) => Controller.deleteMessage(ctx, input)),

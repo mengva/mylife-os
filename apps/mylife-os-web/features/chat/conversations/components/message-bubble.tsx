@@ -5,25 +5,40 @@ import { AlertCircle, Reply, RotateCw, Trash2 } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
+import type { MessageReactionEmoji } from "@workspace/shared/schema/chat"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { NS } from "../conversations.constants"
 import { isLargeEmojiMessage } from "../conversations.emoji"
 import { splitLinks } from "../conversations.linkify"
 import type { ThreadMessage } from "../conversations.types"
 import { formatMessageTime } from "../conversations.utils"
+import { MessageReactions, ReactionPicker } from "./message-reactions"
 
 interface Props {
   message: ThreadMessage
   /** Name shown on a reply preview. */
   replyAuthor: string | null
   showSeen: boolean
+  /** False when the user can no longer write in the conversation. */
+  canReact: boolean
+  onReact: (emoji: MessageReactionEmoji | null) => void
   onReply: () => void
   onDelete: () => void
   onRetry: () => void
   onDiscard: () => void
 }
 
-export function MessageBubble({ message, replyAuthor, showSeen, onReply, onDelete, onRetry, onDiscard }: Props) {
+export function MessageBubble({
+  message,
+  replyAuthor,
+  showSeen,
+  canReact,
+  onReact,
+  onReply,
+  onDelete,
+  onRetry,
+  onDiscard,
+}: Props) {
   const { t } = useT(NS)
   const locale = useAppLocale()
   const { isMine, isDeleted, status } = message
@@ -63,7 +78,8 @@ export function MessageBubble({ message, replyAuthor, showSeen, onReply, onDelet
         </div>
 
         {canAct && (
-          <div className="flex shrink-0 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
+          <div className="flex shrink-0 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 has-aria-expanded:opacity-100">
+            {canReact && <ReactionPicker reactions={message.reactions} onReact={onReact} />}
             <Button size="icon-sm" variant="ghost" onClick={onReply} title={t("reply")}>
               <Reply className="size-3.5" />
               <span className="sr-only">{t("reply")}</span>
@@ -83,6 +99,8 @@ export function MessageBubble({ message, replyAuthor, showSeen, onReply, onDelet
           </div>
         )}
       </div>
+
+      <MessageReactions reactions={message.reactions} disabled={!canReact} onReact={onReact} />
 
       <div className="flex items-center gap-2 px-1 text-[11px] text-muted-foreground">
         {status === "failed" ? (

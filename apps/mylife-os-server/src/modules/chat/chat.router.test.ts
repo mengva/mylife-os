@@ -76,6 +76,10 @@ describeProcedures(
         },
         { path: "chat.conversations.markRead", service: Conversations, method: "markRead", input: { conversationId: ID, messageId: ID }, invalid: { conversationId: ID } },
         {
+            path: "chat.conversations.reactToMessage", service: Conversations, method: "reactToMessage",
+            input: { messageId: ID, emoji: "👍" }, invalid: { messageId: ID, emoji: "🍕" }, // not one of the offered emoji
+        },
+        {
             path: "chat.conversations.deleteMessage", service: Conversations, method: "deleteMessage",
             input: { messageId: ID }, invalid: {}, message: "messageDeleted",
         },

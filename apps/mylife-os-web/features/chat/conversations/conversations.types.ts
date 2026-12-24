@@ -3,6 +3,7 @@ import type { AppRouter } from "@/server/server/trpc/trpc.router"
 
 export type {
   MessageDeletedEventDto,
+  MessageReactionEventDto,
   MessageReadEventDto,
   PresenceEventDto,
   TypingEventDto,
@@ -14,6 +15,7 @@ export type Conversation = ConversationsOutputs["get"]
 export type ChatMessage = ConversationsOutputs["sendMessage"]
 export type MessagePage = ConversationsOutputs["listMessages"]
 export type ChatUser = Conversation["participants"][number]
+export type MessageReaction = ChatMessage["reactions"][number]
 export type MessageReply = NonNullable<ChatMessage["replyTo"]>
 
 /** A message the user sent that the server has not confirmed yet. */
@@ -35,6 +37,7 @@ export interface ThreadMessage {
   isDeleted: boolean
   createdAt: string
   replyTo: MessageReply | null
+  reactions: MessageReaction[]
   status: "sent" | "sending" | "failed"
   pending: PendingMessage | null
 }

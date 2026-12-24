@@ -41,6 +41,8 @@
   "today": "ມື້ນີ້",
   "yesterday": "ມື້ວານ",
   "unread": "ຍັງບໍ່ໄດ້ອ່ານ {{count}}",
+  "react": "ສະແດງຄວາມຮູ້ສຶກ",
+  "reactError": "ບໍ່ສາມາດບັນທຶກການສະແດງຄວາມຮູ້ສຶກໄດ້.",
   "emoji": "ເພີ່ມ emoji",
   "emojiSmileys": "ໜ້າຍິ້ມ",
   "emojiGestures": "ທ່າມື ແລະ ຄົນ",

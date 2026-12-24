@@ -41,6 +41,8 @@
   "today": "Today",
   "yesterday": "Yesterday",
   "unread": "{{count}} unread",
+  "react": "React",
+  "reactError": "Your reaction could not be saved.",
   "emoji": "Add emoji",
   "emojiSmileys": "Smileys",
   "emojiGestures": "Gestures & people",

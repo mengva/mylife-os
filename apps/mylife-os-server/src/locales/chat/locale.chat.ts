@@ -28,6 +28,7 @@ const messages = {
     cannotSendMessage: 'You can only send messages to friends.',
     messageDeleted: 'Message deleted.',
     cannotDeleteMessage: 'You can only delete your own messages.',
+    cannotReact: 'You can only react to messages from friends.',
   },
   lo: {
     serverError: 'ເກີດຂໍ້ຜິດພາດ. ກະລຸນາລອງໃໝ່ອີກຄັ້ງ.',
@@ -55,6 +56,7 @@ const messages = {
     cannotSendMessage: 'ທ່ານສົ່ງຂໍ້ຄວາມໄດ້ສະເພາະຫາໝູ່ເທົ່ານັ້ນ.',
     messageDeleted: 'ລຶບຂໍ້ຄວາມແລ້ວ.',
     cannotDeleteMessage: 'ທ່ານລຶບໄດ້ສະເພາະຂໍ້ຄວາມຂອງຕົນເອງ.',
+    cannotReact: 'ທ່ານສະແດງຄວາມຮູ້ສຶກໄດ້ສະເພາະໃນແຊັດກັບໝູ່ເທົ່ານັ້ນ.',
   },
 } satisfies Record<Locale, Record<string, string>>;
 

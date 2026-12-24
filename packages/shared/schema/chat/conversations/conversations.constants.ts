@@ -17,11 +17,16 @@ export type ConversationType = (typeof CONVERSATION_TYPES)[number];
 export const MESSAGE_TYPES = ["TEXT", "IMAGE", "FILE", "AUDIO", "SYSTEM"] as const;
 export type MessageType = (typeof MESSAGE_TYPES)[number];
 
+/** Emoji a user can react to a message with (one per user and message). */
+export const MESSAGE_REACTIONS = ["👍", "❤️", "😂", "😮", "😢", "🙏"] as const;
+export type MessageReactionEmoji = (typeof MESSAGE_REACTIONS)[number];
+
 /** WebSocket events sent by the server. */
 export const CHAT_SERVER_EVENTS = {
     MESSAGE_NEW: "chat.message.new",
     MESSAGE_DELETED: "chat.message.deleted",
     MESSAGE_READ: "chat.message.read",
+    MESSAGE_REACTION: "chat.message.reaction",
     TYPING: "chat.typing",
     PRESENCE: "chat.presence",
     FRIENDS_CHANGED: "chat.friends.changed",

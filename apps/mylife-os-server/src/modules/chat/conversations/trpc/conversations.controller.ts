@@ -6,6 +6,7 @@ import type {
     ZodValidationListMessages,
     ZodValidationMarkConversationRead,
     ZodValidationOpenDirectConversation,
+    ZodValidationReactToMessage,
     ZodValidationSendMessage,
 } from "@workspace/shared/schema/chat";
 import { issueWsTicket } from "@/server/utils/util.wsTicket";
@@ -41,6 +42,11 @@ export class tRPCChatConversationsController {
     static markRead(ctx: MyContext, input: ZodValidationMarkConversationRead) {
         const actor = toChatActor(ctx);
         return runChat(actor, () => Services.markRead(actor, input));
+    }
+
+    static reactToMessage(ctx: MyContext, input: ZodValidationReactToMessage) {
+        const actor = toChatActor(ctx);
+        return runChat(actor, () => Services.reactToMessage(actor, input));
     }
 
     static deleteMessage(ctx: MyContext, input: ZodValidationDeleteMessage) {

@@ -24,8 +24,8 @@ interface Props {
 export function MessageThread({ conversation, onBack }: Props) {
   const { t } = useT(NS)
   const locale = useAppLocale()
-  const { messages, isLoading, isError, refetch, hasOlder, isLoadingOlder, loadOlder, send, retry, discard, remove } =
-    useMessages(conversation.id, { send: t("sendError"), delete: t("deleteError") })
+  const { messages, isLoading, isError, refetch, hasOlder, isLoadingOlder, loadOlder, send, retry, discard, remove, react } =
+    useMessages(conversation.id, { send: t("sendError"), delete: t("deleteError"), react: t("reactError") })
   const { typingUserIds, notifyTyping } = useTyping(conversation.id)
 
   const [replyTo, setReplyTo] = useState<MessageReply | null>(null)
@@ -79,6 +79,13 @@ export function MessageThread({ conversation, onBack }: Props) {
     if (nearBottom.current || last?.isMine) el.scrollTop = el.scrollHeight
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lastKey, firstKey, typingNames.length])
+
+  // A reaction makes a message taller: stay at the bottom, but never pull the user down.
+  const reactionRows = messages.filter((m) => m.reactions.length > 0).length
+  useLayoutEffect(() => {
+    const el = scrollRef.current
+    if (el && nearBottom.current) el.scrollTop = el.scrollHeight
+  }, [reactionRows])
 
   const onScroll = () => {
     const el = scrollRef.current
@@ -160,6 +167,8 @@ export function MessageThread({ conversation, onBack }: Props) {
                         isDeleted: message.isDeleted,
                       })
                     }
+                    canReact={conversation.canSend}
+                    onReact={(emoji) => message.id && void react(message.id, emoji)}
                     onDelete={() => message.id && setPendingDelete(message.id)}
                     onRetry={() => message.pending && retry(message.pending)}
                     onDiscard={() => message.pending && discard(message.pending.clientMessageId)}

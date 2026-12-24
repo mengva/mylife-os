@@ -8,6 +8,14 @@ export interface MessageReplyDto {
     isDeleted: boolean;
 }
 
+/** One emoji under a message, as seen by one viewer. */
+export interface MessageReactionDto {
+    emoji: string;
+    count: number;
+    /** The viewer reacted with this emoji. */
+    isMine: boolean;
+}
+
 export interface MessageDto {
     id: string;
     conversationId: string;
@@ -18,6 +26,8 @@ export interface MessageDto {
     isDeleted: boolean;
     isMine: boolean;
     replyTo: MessageReplyDto | null;
+    /** Oldest reaction first; empty when the message was deleted. */
+    reactions: MessageReactionDto[];
     clientMessageId: string;
     createdAt: string;
     editedAt: string | null;
@@ -54,6 +64,13 @@ export interface MessagePageDto {
 export interface MessageDeletedEventDto {
     conversationId: string;
     messageId: string;
+}
+
+/** All reactions of the message after a change (each participant gets their own `isMine`). */
+export interface MessageReactionEventDto {
+    conversationId: string;
+    messageId: string;
+    reactions: MessageReactionDto[];
 }
 
 export interface MessageReadEventDto {

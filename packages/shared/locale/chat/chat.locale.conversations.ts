@@ -24,6 +24,7 @@ const enLabels = {
     clientMessageId: "Client message ID",
     pageSize: "Page size",
     isTyping: "Typing state",
+    reaction: "Reaction",
 };
 
 export type ValidationLabelKey = keyof typeof enLabels;
@@ -33,6 +34,7 @@ const loLabels: Record<ValidationLabelKey, string> = {
     clientMessageId: "ID ຂໍ້ຄວາມຂອງເຄື່ອງ",
     pageSize: "ຈຳນວນຕໍ່ໜ້າ",
     isTyping: "ສະຖານະກຳລັງພິມ",
+    reaction: "ການສະແດງຄວາມຮູ້ສຶກ",
 };
 
 export const { getValidationMessage, getValidationLabel } =

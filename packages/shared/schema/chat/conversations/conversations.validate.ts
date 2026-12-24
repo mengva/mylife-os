@@ -9,6 +9,7 @@ export const getChatConversationsValidation = (locale?: Locale) => {
         zodValidationClientMessageId,
         zodValidationMessagesPageSize,
         zodValidationIsTyping,
+        zodValidationMessageReaction,
     } = getConversationsValidation(locale);
     const { zodValidationUserId, zodValidationConversationId, zodValidationMessageId } = getUuidValidation(locale);
 
@@ -39,6 +40,11 @@ export const getChatConversationsValidation = (locale?: Locale) => {
         zodValidationDeleteMessage: z.object({
             messageId: zodValidationMessageId,
         }),
+        /** Sets (or replaces) my reaction to a message; `emoji: null` removes it. */
+        zodValidationReactToMessage: z.object({
+            messageId: zodValidationMessageId,
+            emoji: zodValidationMessageReaction,
+        }),
         /** WebSocket payload of the client "chat.typing" event. */
         zodValidationChatTyping: z.object({
             conversationId: zodValidationConversationId,
@@ -55,6 +61,7 @@ export const zodValidationListMessages = defaults.zodValidationListMessages;
 export const zodValidationSendMessage = defaults.zodValidationSendMessage;
 export const zodValidationMarkConversationRead = defaults.zodValidationMarkConversationRead;
 export const zodValidationDeleteMessage = defaults.zodValidationDeleteMessage;
+export const zodValidationReactToMessage = defaults.zodValidationReactToMessage;
 export const zodValidationChatTyping = defaults.zodValidationChatTyping;
 
 export type ZodValidationOpenDirectConversation = z.infer<typeof zodValidationOpenDirectConversation>;
@@ -64,4 +71,5 @@ export type ZodValidationListMessagesInput = z.input<typeof zodValidationListMes
 export type ZodValidationSendMessage = z.infer<typeof zodValidationSendMessage>;
 export type ZodValidationMarkConversationRead = z.infer<typeof zodValidationMarkConversationRead>;
 export type ZodValidationDeleteMessage = z.infer<typeof zodValidationDeleteMessage>;
+export type ZodValidationReactToMessage = z.infer<typeof zodValidationReactToMessage>;
 export type ZodValidationChatTyping = z.infer<typeof zodValidationChatTyping>;

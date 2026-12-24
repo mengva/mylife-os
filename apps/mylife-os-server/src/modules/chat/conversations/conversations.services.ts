@@ -5,23 +5,38 @@ import {
     type ZodValidationListMessages,
     type ZodValidationMarkConversationRead,
     type ZodValidationOpenDirectConversation,
+    type ZodValidationReactToMessage,
     type ZodValidationSendMessage,
 } from "@workspace/shared/schema/chat";
 import { sendToUser, sendToUsers } from "@/server/utils/util.wsRegistry";
 import { CHAT_AVATAR_SIZE, toAvatarUrl } from "@/server/modules/media/media.avatar";
 import { chatError, toChatUserDto, toDirectKey, type ChatActor } from "../chat.utils";
 import { ChatFriendsServices } from "../friends/friends.services";
-import { ChatConversationsRepository as Repo, type ConversationRow, type MessageRow } from "./conversations.repository";
+import { ChatConversationsRepository as Repo, type ConversationRow, type MessageRow, type ReactionRow } from "./conversations.repository";
 import type {
     ConversationDto,
     MessageDeletedEventDto,
     MessageDto,
     MessagePageDto,
+    MessageReactionDto,
+    MessageReactionEventDto,
     MessageReadEventDto,
 } from "./conversations.type";
 
 const isUniqueViolation = (error: unknown): boolean =>
     typeof error === "object" && error !== null && (error as { code?: string }).code === "P2002";
+
+/** Groups the reactions by emoji, in the order each emoji was first used. */
+export const toReactionDtos = (rows: ReactionRow[], viewerId: string): MessageReactionDto[] => {
+    const byEmoji = new Map<string, MessageReactionDto>();
+    for (const { emoji, userId } of rows) {
+        const reaction = byEmoji.get(emoji) ?? { emoji, count: 0, isMine: false };
+        reaction.count += 1;
+        reaction.isMine ||= userId === viewerId;
+        byEmoji.set(emoji, reaction);
+    }
+    return [...byEmoji.values()];
+};
 
 export const toMessageDto = (row: MessageRow, viewerId: string): MessageDto => ({
     id: row.id,
@@ -39,6 +54,7 @@ export const toMessageDto = (row: MessageRow, viewerId: string): MessageDto => (
             isDeleted: row.replyTo.deletedAt !== null,
         }
         : null,
+    reactions: row.deletedAt ? [] : toReactionDtos(row.reactions, viewerId),
     clientMessageId: row.clientMessageId,
     createdAt: row.createdAt.toISOString(),
     editedAt: row.editedAt?.toISOString() ?? null,
@@ -200,6 +216,38 @@ export class ChatConversationsServices {
             sendToUsers(participantIds, CHAT_SERVER_EVENTS.MESSAGE_READ, event);
         }
         return { conversationId: input.conversationId };
+    }
+
+    /** Sets, replaces or removes (null) my reaction. Same access rule as sending a message. */
+    static async reactToMessage(actor: ChatActor, input: ZodValidationReactToMessage): Promise<MessageReactionEventDto> {
+        const message = await Repo.findMessage(input.messageId);
+        if (!message || message.deletedAt) return chatError(actor, "messageNotFound", "NOT_FOUND");
+
+        const { conversationId } = message;
+        const participant = await Repo.findParticipant(conversationId, actor.userId);
+        // Not a participant: do not reveal that the message exists.
+        if (!participant) return chatError(actor, "messageNotFound", "NOT_FOUND");
+
+        const participantIds = await Repo.findActiveParticipantIds(conversationId);
+        if (participant.conversation.type === "DIRECT") {
+            const otherId = participantIds.find((id) => id !== actor.userId);
+            if (!otherId || !(await ChatFriendsServices.canChat(actor.userId, otherId))) {
+                chatError(actor, "cannotReact", "FORBIDDEN");
+            }
+        }
+
+        const rows = await Repo.setReaction(message.id, actor.userId, input.emoji);
+        if (!rows) return chatError(actor, "messageNotFound", "NOT_FOUND");
+
+        const eventFor = (userId: string): MessageReactionEventDto => ({
+            conversationId,
+            messageId: message.id,
+            reactions: toReactionDtos(rows, userId),
+        });
+        for (const userId of new Set(participantIds)) {
+            sendToUser(userId, CHAT_SERVER_EVENTS.MESSAGE_REACTION, eventFor(userId));
+        }
+        return eventFor(actor.userId);
     }
 
     static async deleteMessage(actor: ChatActor, input: ZodValidationDeleteMessage): Promise<MessageDeletedEventDto> {

@@ -6,6 +6,7 @@ import { CHAT_SERVER_EVENTS } from "@workspace/shared/schema/chat"
 import type {
   ChatMessage,
   MessageDeletedEventDto,
+  MessageReactionEventDto,
   MessageReadEventDto,
   PresenceEventDto,
 } from "../conversations.types"
@@ -36,6 +37,7 @@ export function useChatRealtime(onNewMessage: (message: ChatMessage) => void): v
     if (!message.isMine && !isOpen) onNewMessage(message)
   })
   useRealtimeEvent<MessageDeletedEventDto>(CHAT_SERVER_EVENTS.MESSAGE_DELETED, cache.deleteMessage)
+  useRealtimeEvent<MessageReactionEventDto>(CHAT_SERVER_EVENTS.MESSAGE_REACTION, cache.setReactions)
   useRealtimeEvent<MessageReadEventDto>(CHAT_SERVER_EVENTS.MESSAGE_READ, cache.markRead)
   useRealtimeEvent<PresenceEventDto>(CHAT_SERVER_EVENTS.PRESENCE, cache.setPresence)
   useRealtimeEvent(CHAT_SERVER_EVENTS.FRIENDS_CHANGED, () => cache.invalidateFriends())

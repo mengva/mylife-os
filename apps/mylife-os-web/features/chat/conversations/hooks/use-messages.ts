@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react"
 import toast from "react-hot-toast"
+import type { MessageReactionEmoji } from "@workspace/shared/schema/chat"
 import trpc from "@/lib/trpc/client"
 import { getApiErrorMessage } from "@/lib/finance/finance-format"
 import { MESSAGES_PAGE_SIZE } from "../conversations.constants"
@@ -13,7 +14,7 @@ import { useChatCache } from "./use-chat-cache"
  * Messages of one conversation: loaded pages (oldest first), messages still being
  * sent, sending with retry, deleting, and marking the conversation read.
  */
-export function useMessages(conversationId: string, errors: { send: string; delete: string }) {
+export function useMessages(conversationId: string, errors: { send: string; delete: string; react: string }) {
   const cache = useChatCache()
   const [pending, setPending] = useState<PendingMessage[]>([])
 
@@ -23,6 +24,7 @@ export function useMessages(conversationId: string, errors: { send: string; dele
   )
   const sendMutation = trpc.app.chat.conversations.sendMessage.useMutation()
   const deleteMutation = trpc.app.chat.conversations.deleteMessage.useMutation()
+  const reactMutation = trpc.app.chat.conversations.reactToMessage.useMutation()
   const markReadMutation = trpc.app.chat.conversations.markRead.useMutation()
 
   const saved = useMemo(
@@ -81,6 +83,15 @@ export function useMessages(conversationId: string, errors: { send: string; dele
     }
   }
 
+  /** Sets my reaction, or removes it with null. */
+  const react = async (messageId: string, emoji: MessageReactionEmoji | null) => {
+    try {
+      cache.setReactions(await reactMutation.mutateAsync({ messageId, emoji }))
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, errors.react))
+    }
+  }
+
   // Mark read when the newest message is from someone else and the tab is visible.
   const newestFromOthers = [...saved].reverse().find((m) => !m.isMine)?.id ?? null
   const { mutate: markRead } = markReadMutation
@@ -108,5 +119,6 @@ export function useMessages(conversationId: string, errors: { send: string; dele
     retry: (item: PendingMessage) => void deliver(item),
     discard,
     remove,
+    react,
   }
 }

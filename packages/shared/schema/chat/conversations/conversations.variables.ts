@@ -11,6 +11,7 @@ import {
     CLIENT_MESSAGE_ID_MAX_LENGTH,
     CLIENT_MESSAGE_ID_REGEX,
     MESSAGE_CONTENT_MAX_LENGTH,
+    MESSAGE_REACTIONS,
     MESSAGES_PAGE_SIZE_DEFAULT,
     MESSAGES_PAGE_SIZE_MAX,
     MESSAGES_PAGE_SIZE_MIN,
@@ -57,11 +58,17 @@ const buildConversationsValidation = (locale: Locale) => {
         invalid_type_error: msg("invalidFormat", { label: lbl("isTyping") }),
     });
 
+    /** null removes the reaction. */
+    const zodValidationMessageReaction = z
+        .enum(MESSAGE_REACTIONS, { errorMap: () => ({ message: msg("invalidFormat", { label: lbl("reaction") }) }) })
+        .nullable();
+
     return {
         zodValidationMessageContent,
         zodValidationClientMessageId,
         zodValidationMessagesPageSize,
         zodValidationIsTyping,
+        zodValidationMessageReaction,
     };
 };
 
@@ -89,3 +96,4 @@ export const zodValidationMessageContent = defaultSchemas.zodValidationMessageCo
 export const zodValidationClientMessageId = defaultSchemas.zodValidationClientMessageId;
 export const zodValidationMessagesPageSize = defaultSchemas.zodValidationMessagesPageSize;
 export const zodValidationIsTyping = defaultSchemas.zodValidationIsTyping;
+export const zodValidationMessageReaction = defaultSchemas.zodValidationMessageReaction;

@@ -3,6 +3,11 @@ import type { Prisma } from "@/server/generated/client";
 import { CHAT_USER_SELECT } from "../chat.utils";
 
 
+const REACTION_SELECT = { userId: true, emoji: true } satisfies Prisma.MessageReactionSelect;
+const REACTION_ORDER = [{ createdAt: "asc" }, { userId: "asc" }] satisfies Prisma.MessageReactionOrderByWithRelationInput[];
+
+export type ReactionRow = Prisma.MessageReactionGetPayload<{ select: typeof REACTION_SELECT }>;
+
 export const MESSAGE_SELECT = {
     id: true,
     conversationId: true,
@@ -14,6 +19,7 @@ export const MESSAGE_SELECT = {
     editedAt: true,
     deletedAt: true,
     replyTo: { select: { id: true, senderId: true, content: true, deletedAt: true } },
+    reactions: { select: REACTION_SELECT, orderBy: REACTION_ORDER },
 } satisfies Prisma.MessageSelect;
 
 export type MessageRow = Prisma.MessageGetPayload<{ select: typeof MESSAGE_SELECT }>;
@@ -158,6 +164,34 @@ export class ChatConversationsRepository {
             where: { id: messageId },
             data: { deletedAt: new Date(), content: null },
             select: { id: true, conversationId: true },
+        });
+    }
+
+    /**
+     * Replaces the user's reaction (null removes it) and returns all reactions of the message,
+     * or null when the message was deleted meanwhile.
+     */
+    static setReaction(messageId: string, userId: string, emoji: string | null): Promise<ReactionRow[] | null> {
+        return prisma.$transaction(async (tx) => {
+            // Changes nothing, but locks the message row: two reactions sent at once (e.g. from two
+            // devices) run one after the other, so a user never ends up with two.
+            const { count } = await tx.message.updateMany({
+                where: { id: messageId, deletedAt: null },
+                data: { deletedAt: null },
+            });
+            if (count === 0) return null;
+
+            await tx.messageReaction.deleteMany({
+                where: { messageId, userId, ...(emoji ? { emoji: { not: emoji } } : {}) },
+            });
+            if (emoji) {
+                await tx.messageReaction.upsert({
+                    where: { messageId_userId_emoji: { messageId, userId, emoji } },
+                    create: { messageId, userId, emoji },
+                    update: {},
+                });
+            }
+            return tx.messageReaction.findMany({ where: { messageId }, select: REACTION_SELECT, orderBy: REACTION_ORDER });
         });
     }
 

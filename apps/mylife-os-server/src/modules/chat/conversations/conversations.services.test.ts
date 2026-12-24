@@ -23,7 +23,7 @@ const actor = { userId: ME, locale: "en" as const };
 const at = new Date("2026-12-01T10:00:00.000Z");
 
 const message = (id: string, extra: Record<string, unknown> = {}) => ({
-    id, conversationId: "c1", senderId: ME, type: "TEXT", content: `text ${id}`, deletedAt: null, replyTo: null,
+    id, conversationId: "c1", senderId: ME, type: "TEXT", content: `text ${id}`, deletedAt: null, replyTo: null, reactions: [],
     clientMessageId: `client-${id}`, createdAt: at, editedAt: null, ...extra,
 });
 const user = (id: string) => ({ id, firstName: id.slice(0, 4), lastName: "Test", profile: null });
@@ -162,6 +162,80 @@ describe("conversations: delete and read", () => {
         expect(sockets.received.find((r) => r.event === CHAT_SERVER_EVENTS.MESSAGE_READ)?.data).toEqual({
             conversationId: "c1", userId: ME, messageId: "m1", readAt: at.toISOString(),
         });
+    });
+});
+
+describe("conversations: reactions", () => {
+    const reacting = ({ type = "DIRECT", friends = true } = {}) => {
+        patch(Repo, "findMessage", async () => message("m1", { senderId: THEM }));
+        patch(Repo, "findParticipant", async () => ({ userId: ME, conversation: { type } }));
+        patch(Repo, "findActiveParticipantIds", async () => [ME, THEM]);
+        patch(ChatFriendsServices, "canChat", async () => friends);
+        const setReaction = mock(async (): Promise<unknown> => [{ userId: THEM, emoji: "❤️" }, { userId: ME, emoji: "👍" }]);
+        patch(Repo, "setReaction", setReaction);
+        sockets.connect(ME);
+        sockets.connect(THEM);
+        return { setReaction };
+    };
+
+    it("saves it and sends each participant their own copy", async () => {
+        const { setReaction } = reacting();
+
+        const result = await Conversations.reactToMessage(actor, { messageId: "m1", emoji: "👍" });
+
+        expect(setReaction).toHaveBeenCalledWith("m1", ME, "👍");
+        const seenBy = (mine: string) => ({
+            conversationId: "c1", messageId: "m1",
+            reactions: ["❤️", "👍"].map((emoji) => ({ emoji, count: 1, isMine: emoji === mine })),
+        });
+        expect(result).toEqual(seenBy("👍"));
+        const copies = sockets.received.filter((r) => r.event === CHAT_SERVER_EVENTS.MESSAGE_REACTION);
+        expect(copies).toHaveLength(2);
+        expect(copies.find((c) => c.userId === ME)?.data).toEqual(seenBy("👍"));
+        expect(copies.find((c) => c.userId === THEM)?.data).toEqual(seenBy("❤️"));
+    });
+
+    it("removes my reaction with null", async () => {
+        const { setReaction } = reacting();
+        setReaction.mockImplementation(async () => []);
+
+        expect((await Conversations.reactToMessage(actor, { messageId: "m1", emoji: null })).reactions).toEqual([]);
+        expect(setReaction).toHaveBeenCalledWith("m1", ME, null);
+    });
+
+    it("is refused for non-friends, outsiders and deleted messages, without saving", async () => {
+        const { setReaction } = reacting({ friends: false });
+        const react = () => errorOf(Conversations.reactToMessage(actor, { messageId: "m1", emoji: "👍" }));
+        expect((await react())?.code).toBe("FORBIDDEN");
+
+        patch(Repo, "findParticipant", async () => null);
+        expect((await react())?.code).toBe("NOT_FOUND");
+
+        patch(Repo, "findMessage", async () => message("m1", { deletedAt: at }));
+        expect((await react())?.code).toBe("NOT_FOUND");
+        expect(setReaction).not.toHaveBeenCalled();
+        expect(sockets.received).toEqual([]);
+    });
+
+    it("is NOT_FOUND when the message is deleted while reacting", async () => {
+        const { setReaction } = reacting();
+        setReaction.mockImplementation(async () => null);
+
+        expect((await errorOf(Conversations.reactToMessage(actor, { messageId: "m1", emoji: "👍" })))?.code).toBe("NOT_FOUND");
+        expect(sockets.received).toEqual([]);
+    });
+
+    it("counts equal emoji in loaded messages and hides them on deleted ones", async () => {
+        const reactions = [{ userId: THEM, emoji: "😂" }, { userId: ME, emoji: "😂" }, { userId: "u3", emoji: "🙏" }];
+        patch(Repo, "findParticipant", async () => ({ userId: ME }));
+        patch(Repo, "findMessages", async () => [message("m2", { reactions, deletedAt: at }), message("m1", { reactions })]);
+
+        const { items } = await Conversations.listMessages(actor, { conversationId: "c1", limit: 20 } as never);
+
+        expect(items.map((m) => m.reactions)).toEqual([
+            [{ emoji: "😂", count: 2, isMine: true }, { emoji: "🙏", count: 1, isMine: false }],
+            [],
+        ]);
     });
 });
 

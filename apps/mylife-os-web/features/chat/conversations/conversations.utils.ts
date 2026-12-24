@@ -63,6 +63,7 @@ export function toThreadMessage(message: ChatMessage): ThreadMessage {
     isDeleted: message.isDeleted,
     createdAt: message.createdAt,
     replyTo: message.replyTo,
+    reactions: message.reactions,
     status: "sent",
     pending: null,
   }
@@ -77,6 +78,7 @@ export function pendingToThreadMessage(pending: PendingMessage): ThreadMessage {
     isDeleted: false,
     createdAt: pending.createdAt,
     replyTo: pending.replyTo,
+    reactions: [],
     status: pending.status,
     pending,
   }
