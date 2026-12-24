@@ -1,0 +1,45 @@
+"use client"
+
+import { useT } from "next-i18next/client"
+import trpc from "@/lib/trpc/client"
+import { runWithToast } from "@/lib/toast/run-with-toast"
+import type { ZodValidationCreateContact, ZodValidationUpdateContact } from "@workspace/shared/schema/finance"
+import { COMMON_NS, CONTACTS_PAGE_SIZE } from "../contacts.constants"
+
+export interface ContactFilters {
+  search: string
+  includeInactive: boolean
+}
+
+export function useContacts(filters: ContactFilters, page: number) {
+  const { t } = useT(COMMON_NS)
+  const utils = trpc.useUtils()
+  // Debts show the contact's name, and deleting a contact clears their link.
+  const onSuccess = () => utils.app.finance.invalidate()
+
+  const query = trpc.app.finance.contacts.list.useQuery(
+    {
+      search: filters.search.trim() || undefined,
+      includeInactive: filters.includeInactive,
+      page,
+      limit: CONTACTS_PAGE_SIZE,
+    },
+    { placeholderData: (previous) => previous }
+  )
+  const createMutation = trpc.app.finance.contacts.create.useMutation({ onSuccess })
+  const updateMutation = trpc.app.finance.contacts.update.useMutation({ onSuccess })
+  const deleteMutation = trpc.app.finance.contacts.delete.useMutation({ onSuccess })
+
+  const fallback = t("saveError")
+
+  return {
+    contacts: query.data?.items ?? [],
+    total: query.data?.total ?? 0,
+    isLoading: query.isLoading,
+    isError: query.isError,
+    refetch: query.refetch,
+    create: (input: ZodValidationCreateContact) => runWithToast(createMutation.mutateAsync(input), fallback),
+    update: (input: ZodValidationUpdateContact) => runWithToast(updateMutation.mutateAsync(input), fallback),
+    remove: (contactId: string) => runWithToast(deleteMutation.mutateAsync({ contactId }), fallback),
+  }
+}

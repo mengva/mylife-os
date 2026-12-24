@@ -19,6 +19,7 @@ import enFinanceTransactions from "@/locales/en/finance/transactions.json"
 import enFinanceBudgets from "@/locales/en/finance/budgets.json"
 import enFinanceSavings from "@/locales/en/finance/savings.json"
 import enFinanceDebts from "@/locales/en/finance/debts.json"
+import enFinanceContacts from "@/locales/en/finance/contacts.json"
 import enFinanceOverview from "@/locales/en/finance/overview.json"
 import enMusicCommon from "@/locales/en/music/common.json"
 import enMusicLibrary from "@/locales/en/music/library.json"
@@ -58,6 +59,7 @@ import loFinanceTransactions from "@/locales/lo/finance/transactions.json"
 import loFinanceBudgets from "@/locales/lo/finance/budgets.json"
 import loFinanceSavings from "@/locales/lo/finance/savings.json"
 import loFinanceDebts from "@/locales/lo/finance/debts.json"
+import loFinanceContacts from "@/locales/lo/finance/contacts.json"
 import loFinanceOverview from "@/locales/lo/finance/overview.json"
 import loMusicCommon from "@/locales/lo/music/common.json"
 import loMusicLibrary from "@/locales/lo/music/library.json"
@@ -100,6 +102,7 @@ export const i18nResources = {
     "finance/budgets": enFinanceBudgets,
     "finance/savings": enFinanceSavings,
     "finance/debts": enFinanceDebts,
+    "finance/contacts": enFinanceContacts,
     "finance/overview": enFinanceOverview,
     "music/common": enMusicCommon,
     "music/library": enMusicLibrary,
@@ -141,6 +144,7 @@ export const i18nResources = {
     "finance/budgets": loFinanceBudgets,
     "finance/savings": loFinanceSavings,
     "finance/debts": loFinanceDebts,
+    "finance/contacts": loFinanceContacts,
     "finance/overview": loFinanceOverview,
     "music/common": loMusicCommon,
     "music/library": loMusicLibrary,

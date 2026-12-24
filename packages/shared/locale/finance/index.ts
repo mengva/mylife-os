@@ -41,3 +41,9 @@ export {
     type ValidationMessageKey as DebtsValidationMessageKey,
     type ValidationLabelKey as DebtsValidationLabelKey,
 } from "./finance.locale.debts";
+export {
+    getValidationMessage as getContactsValidationMessage,
+    getValidationLabel as getContactsValidationLabel,
+    type ValidationMessageKey as ContactsValidationMessageKey,
+    type ValidationLabelKey as ContactsValidationLabelKey,
+} from "./finance.locale.contacts";

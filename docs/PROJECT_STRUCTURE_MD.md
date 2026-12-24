@@ -230,7 +230,7 @@ modules/<module>/[<sub-module>/]
 |---|---|
 | `auth` | `core/`, `rest/`, `trpc/`, `auth.lifecycle.test.ts` |
 | `daily-life` | `activities`, `journal` |
-| `finance` | `accounts`, `budgets`, `categories`, `debts`, `overview`, `savings`, `transactions` |
+| `finance` | `accounts`, `budgets`, `categories`, `contacts`, `debts`, `overview`, `savings`, `transactions` |
 | `personal-growth` | `goals`, `habits`, `learning` |
 | `settings` | `activity-history`, `backup`, `preferences`, `profile` |
 | `dashboard`, `reports`, `user` | single module |

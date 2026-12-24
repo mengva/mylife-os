@@ -196,6 +196,7 @@ export const zodValidationAudioId = defaultUuidSchemas.zodValidationAudioId;
 export const zodValidationAuditLogId = defaultUuidSchemas.zodValidationAuditLogId;
 export const zodValidationCategoryBudgetId = defaultUuidSchemas.zodValidationCategoryBudgetId;
 export const zodValidationCategoryId = defaultUuidSchemas.zodValidationCategoryId;
+export const zodValidationContactId = defaultUuidSchemas.zodValidationContactId;
 export const zodValidationDailyJournalId = defaultUuidSchemas.zodValidationDailyJournalId;
 export const zodValidationDailyMoodId = defaultUuidSchemas.zodValidationDailyMoodId;
 export const zodValidationDebtId = defaultUuidSchemas.zodValidationDebtId;

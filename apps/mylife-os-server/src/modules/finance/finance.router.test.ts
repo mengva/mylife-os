@@ -15,6 +15,7 @@ const [
     { FinanceAccountsServices: Accounts },
     { FinanceBudgetsServices: Budgets },
     { FinanceCategoriesServices: Categories },
+    { FinanceContactsServices: Contacts },
     { FinanceDebtsServices: Debts },
     { FinanceOverviewServices: Overview },
     { FinanceSavingsServices: Savings },
@@ -25,6 +26,7 @@ const [
     import("./accounts/accounts.services"),
     import("./budgets/budgets.services"),
     import("./categories/categories.services"),
+    import("./contacts/contacts.services"),
     import("./debts/debts.services"),
     import("./overview/overview.services"),
     import("./savings/savings.services"),
@@ -86,6 +88,26 @@ describeProcedures(
             input: { categoryId: CATEGORY, name: "Groceries" }, invalid: { categoryId: CATEGORY, userId: ID },
         },
         { path: "finance.categories.delete", service: Categories, method: "remove", message: "categoryDeleted", input: { categoryId: CATEGORY }, invalid: { categoryId: "" } },
+
+        // ----- contacts
+        {
+            path: "finance.contacts.list", service: Contacts, method: "list",
+            input: { search: "noy", includeInactive: true, page: 1, limit: 20 }, invalid: { page: 1, limit: 500 }, // over the page size
+        },
+        { path: "finance.contacts.get", service: Contacts, method: "get", input: { contactId: ID }, invalid: { contactId: "x" } },
+        {
+            path: "finance.contacts.create", service: Contacts, method: "create", message: "contactCreated",
+            input: { name: "Noy", phone: "+8562012345678", email: "noy@example.com" }, invalid: { name: "Noy", phone: "12345" },
+        },
+        {
+            path: "finance.contacts.update", service: Contacts, method: "update", message: "contactUpdated",
+            input: { contactId: ID, isActive: false }, invalid: { contactId: ID, userId: ID }, // strict: no extra keys
+        },
+        { path: "finance.contacts.delete", service: Contacts, method: "remove", message: "contactDeleted", input: { contactId: ID }, invalid: {} },
+        {
+            path: "finance.contacts.setAvatar", service: Contacts, method: "setAvatar", message: "contactPhotoUpdated",
+            input: { contactId: ID, assetId: ACCOUNT }, invalid: { contactId: ID, assetId: "not-a-uuid" },
+        },
 
         // ----- debts
         { path: "finance.debts.list", service: Debts, method: "list", input: { status: "ACTIVE" }, invalid: { status: "DONE" } },

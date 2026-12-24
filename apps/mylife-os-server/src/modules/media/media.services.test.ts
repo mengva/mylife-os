@@ -131,6 +131,16 @@ describe("verifyUpload", () => {
         }
     });
 
+    it("accepts a contact's own photo again, and refuses another contact's photo", async () => {
+        const key = `${BASE}/contacts/${USER}/${ASSET}`;
+        patch(Repo, "findOwned", async () => asset({ status: "READY", storageKey: key, contactAvatar: { id: "c1" } }));
+        expect(await Media.verifyUpload(actor, ASSET, "CONTACT_AVATAR", { contactId: "c1" })).toBeNull();
+        expect((await errorOf(Media.verifyUpload(actor, ASSET, "CONTACT_AVATAR", { contactId: "c2" })))?.code).toBe("CONFLICT");
+        // A profile photo lives in the avatars folder, so it is not a contact photo upload.
+        patch(Repo, "findOwned", async () => asset({ status: "READY", storageKey: `${BASE}/avatars/${USER}/${ASSET}` }));
+        expect((await errorOf(Media.verifyUpload(actor, ASSET, "CONTACT_AVATAR", { contactId: "c1" })))?.code).toBe("BAD_REQUEST");
+    });
+
     it("accepts the caller's current avatar again without a storage call", async () => {
         patch(Repo, "findOwned", async () =>
             asset({ status: "READY", storageKey: `${BASE}/avatars/${USER}/${ASSET}`, profileAvatar: { userId: USER } }));

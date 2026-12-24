@@ -11,7 +11,7 @@ export type MediaStatus = (typeof MEDIA_STATUSES)[number];
  * What an upload is for. Each purpose has its own rules (kind, formats, size, folder)
  * on the server, and the feature that uses the file checks the purpose again.
  */
-export const MEDIA_PURPOSES = ["SONG_COVER", "PROFILE_AVATAR"] as const;
+export const MEDIA_PURPOSES = ["SONG_COVER", "PROFILE_AVATAR", "CONTACT_AVATAR"] as const;
 export type MediaPurpose = (typeof MEDIA_PURPOSES)[number];
 
 /** Image types an image upload accepts (checked again on the stored file). */

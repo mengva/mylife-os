@@ -1,0 +1,39 @@
+{
+  "title": "Contacts",
+  "subtitle": "The people you lend to, borrow from or pay, with a photo so they are easy to spot.",
+  "newContact": "New contact",
+  "empty": "No contacts yet.",
+  "emptySearch": "No contacts match your search.",
+  "search": "Search name, nickname, phone or email…",
+  "showArchived": "Show archived contacts",
+  "badge": {
+    "archived": "Archived"
+  },
+  "debts_one": "{{count}} debt",
+  "debts_other": "{{count}} debts",
+  "call": "Call {{name}}",
+  "email": "Email {{name}}",
+  "form": {
+    "newTitle": "New contact",
+    "editTitle": "Edit contact",
+    "name": "Name",
+    "namePlaceholder": "e.g. Noy",
+    "nickname": "Nickname (optional)",
+    "phone": "Phone (optional)",
+    "phoneHint": "A Lao mobile number, e.g. 020 1234 5678.",
+    "email": "Email (optional)",
+    "note": "Note (optional)",
+    "photo": "Photo",
+    "photoChoose": "Choose photo",
+    "photoReplace": "Change photo",
+    "photoRemove": "Remove",
+    "photoUndo": "Undo",
+    "photoHint": "{{types}}, up to {{max}} MB. Saved with the contact."
+  },
+  "error": {
+    "photo": "The photo could not be saved. The contact was saved.",
+    "photoUpload": "The photo could not be uploaded. The contact was saved; try the photo again."
+  },
+  "deleteTitle": "Delete {{name}}?",
+  "deleteDescription": "The contact and its photo are deleted for good; this cannot be undone. Debts with this person stay, with their name. To only hide the contact, archive it instead."
+}

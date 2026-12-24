@@ -27,6 +27,7 @@ import {
   MessagesSquare,
   MessageCircle,
   Users,
+  BookUser,
 } from "lucide-react";
 
 export interface NavLink {
@@ -205,6 +206,12 @@ export const resources: IResources[] = [
         subject: "debts",
         href: "/finance/debts",
         icon: <CreditCard size={18} />,
+      },
+      {
+        title: "nav.contacts",
+        subject: "contacts",
+        href: "/finance/contacts",
+        icon: <BookUser size={18} />,
       },
     ],
   },

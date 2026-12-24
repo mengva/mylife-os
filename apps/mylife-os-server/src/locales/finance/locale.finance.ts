@@ -57,6 +57,14 @@ const messages = {
     paymentDeleted: 'Payment moved to the trash.',
     paymentNotFound: 'Payment was not found.',
     debtPaymentNote: 'Debt payment: {person}',
+    // contacts
+    contactCreated: 'Contact saved successfully.',
+    contactUpdated: 'Contact updated successfully.',
+    contactDeleted: 'Contact deleted.',
+    contactNotFound: 'Contact was not found.',
+    contactNameTaken: 'You already have a contact with this name.',
+    contactPhotoUpdated: 'Contact photo updated.',
+    contactPhotoRemoved: 'Contact photo removed.',
   },
   lo: {
     serverError: 'ເກີດຂໍ້ຜິດພາດ. ກະລຸນາລອງໃໝ່.',
@@ -106,6 +114,13 @@ const messages = {
     paymentDeleted: 'ຍ້າຍການຊຳລະໄປຖັງຂີ້ເຫຍື້ອແລ້ວ.',
     paymentNotFound: 'ບໍ່ພົບການຊຳລະ.',
     debtPaymentNote: 'ຊຳລະໜີ້: {person}',
+    contactCreated: 'ບັນທຶກຜູ້ຕິດຕໍ່ສຳເລັດ.',
+    contactUpdated: 'ແກ້ໄຂຜູ້ຕິດຕໍ່ສຳເລັດ.',
+    contactDeleted: 'ລຶບຜູ້ຕິດຕໍ່ແລ້ວ.',
+    contactNotFound: 'ບໍ່ພົບຜູ້ຕິດຕໍ່.',
+    contactNameTaken: 'ທ່ານມີຜູ້ຕິດຕໍ່ຊື່ນີ້ແລ້ວ.',
+    contactPhotoUpdated: 'ປ່ຽນຮູບຜູ້ຕິດຕໍ່ແລ້ວ.',
+    contactPhotoRemoved: 'ລຶບຮູບຜູ້ຕິດຕໍ່ແລ້ວ.',
   },
 } satisfies Record<Locale, Record<string, string>>;
 

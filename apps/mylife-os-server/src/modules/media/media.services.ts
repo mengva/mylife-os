@@ -25,16 +25,18 @@ export interface MediaUseCheck {
     songId?: string;
     /** The user whose avatar this is. */
     avatarOfUserId?: string;
+    /** The contact whose photo this is; an asset already on another contact is refused. */
+    contactId?: string;
 }
 
-/** True when the asset is linked to something other than `use` (file rows, contact and group photos are never a `use` yet). */
+/** True when the asset is linked to something other than `use` (file rows and group photos are never a `use` yet). */
 const usedElsewhere = (asset: MediaAssetRow, use: MediaUseCheck) =>
     (asset.songCover !== null && asset.songCover.id !== use.songId) ||
     (asset.profileAvatar !== null && asset.profileAvatar.userId !== use.avatarOfUserId) ||
     asset.transactionAttachment !== null ||
     asset.messageAttachment !== null ||
     asset.songAudio !== null ||
-    asset.contactAvatar !== null ||
+    (asset.contactAvatar !== null && asset.contactAvatar.id !== use.contactId) ||
     asset.conversationAvatar !== null;
 
 export class MediaServices {
