@@ -365,11 +365,11 @@ When refactoring shared validation, keep exactly:
 
 ## 8. Known gaps (not fixed yet — do not copy these patterns)
 
-- `schema/auth/auth.validate.ts` only exports English request schemas (no
-  `get...Validation(locale)` factory), and its password-match message is a
-  hardcoded English string instead of the `confirmMismatch` locale key.
-- `schema/auth/auth.variables.ts` calls `zodSanitizeInput(label)` without
-  `locale`, so auth sanitize messages are always English.
+- In `schema/auth/auth.validate.ts`, only sign-in (`getAuthSignInValidation`),
+  the email-code forms (`getAuthOtpValidation`) and register
+  (`getAuthRegisterValidation`) have a `locale` factory. The other request
+  schemas are English only, and `withMatchingPasswords` uses a hardcoded English
+  message instead of the `confirmMismatch` locale key.
 - `locale/auth/auth.locale.validate.ts` uses hand-written getters instead of
   `createValidationLocale`.
 - daily-life sanitize labels are hardcoded English strings (`"activity name"`).

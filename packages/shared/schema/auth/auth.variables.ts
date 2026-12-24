@@ -16,7 +16,7 @@ export const buildCommonValidation = (locale: Locale) => {
     const lbl = (key: ValidationLabelKey) => getValidationLabel(locale, key);
 
     const createRequiredStringSchema = (label: string, minLength = 1) =>
-        zodSanitizeInput(label)(
+        zodSanitizeInput(label, locale)(
             z
                 .string()
                 .trim()
@@ -63,7 +63,7 @@ export const buildCommonValidation = (locale: Locale) => {
 
     const zodValidationStr = createRequiredStringSchema(lbl("input"), 2);
 
-    const zodValidationEmail = zodSanitizeInput(lbl("email"))(
+    const zodValidationEmail = zodSanitizeInput(lbl("email"), locale)(
         z
             .string()
             .trim()
@@ -110,7 +110,7 @@ export const buildCommonValidation = (locale: Locale) => {
             return date >= minDate;
         }, msg("birthdayTooOld"));
 
-    const zodValidationOTPCode = zodSanitizeInput(lbl("otp"))(
+    const zodValidationOTPCode = zodSanitizeInput(lbl("otp"), locale)(
         z
             .string()
             .trim()
@@ -125,8 +125,8 @@ export const buildCommonValidation = (locale: Locale) => {
         lbl("whatsAppPhoneNumber")
     );
 
-    const zodValidationSearchQuery = zodSanitizeInput(lbl("searchQuery"))(z.string());
-    const zodValidationDeviceName = zodSanitizeInput(lbl("deviceName"))(
+    const zodValidationSearchQuery = zodSanitizeInput(lbl("searchQuery"), locale)(z.string());
+    const zodValidationDeviceName = zodSanitizeInput(lbl("deviceName"), locale)(
         z.string().trim().min(1).max(120)
     ).optional();
     const zodValidationClientTimestamp = z.number().int().positive().optional();

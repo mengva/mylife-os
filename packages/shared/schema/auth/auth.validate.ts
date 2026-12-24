@@ -1,14 +1,11 @@
 import { z } from "zod";
-import { zodValidationDeviceId } from "../common/common.variables";
+import { getUuidValidation, zodValidationDeviceId } from "../common/common.variables";
 import type { Locale } from "../../locale/common/common.locale.type";
 import { getValidationMessage } from "../../locale/auth/auth.locale.validate";
 import {
     getCommonValidation,
     zodValidationConfirmPassword,
-    zodValidationClientNonce,
-    zodValidationClientTimestamp,
     zodValidationDeviceName,
-    zodValidationDeviceSignature,
     zodValidationDefaultPublicKeyAlgorithm,
     zodValidationEmail,
     zodValidationFullName,
@@ -32,16 +29,25 @@ const withMatchingPasswords = <T extends z.ZodRawShape>(schema: z.ZodObject<T>) 
         }
     );
 
-export const zodValidationSignIn = z.object({
-    email: zodValidationEmail,
-    password: zodValidationPassword,
-    deviceId: zodValidationDeviceId.optional(),
-    deviceName: zodValidationDeviceName,
-    clientTimestamp: zodValidationClientTimestamp,
-    clientNonce: zodValidationClientNonce,
-    deviceSignature: zodValidationDeviceSignature,
-    rememberMe: zodValidationRememberMe,
-});
+// Sign-in form and the signIn procedure. The English export below is what the server uses.
+export const getAuthSignInValidation = (locale?: Locale) => {
+    const v = getCommonValidation(locale);
+
+    return {
+        zodValidationSignIn: z.object({
+            email: v.zodValidationEmail,
+            password: v.zodValidationPassword,
+            deviceId: getUuidValidation(locale).zodValidationDeviceId.optional(),
+            deviceName: v.zodValidationDeviceName,
+            clientTimestamp: v.zodValidationClientTimestamp,
+            clientNonce: v.zodValidationClientNonce,
+            deviceSignature: v.zodValidationDeviceSignature,
+            rememberMe: v.zodValidationRememberMe,
+        }),
+    };
+};
+
+export const zodValidationSignIn = getAuthSignInValidation("en").zodValidationSignIn;
 
 export const zodValidationVerifyOtp = z.object({
     otp: zodValidationOTPCode,

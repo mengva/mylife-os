@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { TRPCClientError } from "@trpc/client";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useT } from "next-i18next/client";
 import {
@@ -15,9 +15,10 @@ import {
   signLoginProof,
 } from "@/lib/device/device-crypto";
 import { clearPendingRememberMe, savePendingRememberMe } from "@/lib/auth/remember-me";
+import { useAppLocale } from "@/lib/i18n/use-app-locale";
 import {
-  zodValidationSignIn,
-  ZodValidationSignIn
+  getAuthSignInValidation,
+  type ZodValidationSignIn,
 } from "@workspace/shared/schema/auth";
 import { LOGIN_NS } from "../login.constants";
 
@@ -37,10 +38,13 @@ export const useLoginForm = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const router = useRouter();
   const utils = trpc.useUtils();
+  const locale = useAppLocale();
+  // Same rules the server checks; only the messages follow the page language.
+  const schema = useMemo(() => getAuthSignInValidation(locale).zodValidationSignIn, [locale]);
 
   const signInMutation = trpc.app.auth.signIn.useMutation();
   const form = useForm<ZodValidationSignIn>({
-    resolver: zodResolver(zodValidationSignIn),
+    resolver: zodResolver(schema),
     defaultValues: {
       email: "",
       password: "",
