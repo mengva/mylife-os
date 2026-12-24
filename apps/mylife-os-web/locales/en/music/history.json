@@ -1,0 +1,52 @@
+{
+  "title": "Listening history",
+  "subtitle": "What you listened to, when, and for how long.",
+  "search": "Search song name…",
+  "empty": "Nothing played yet. Songs you listen to will show up here.",
+  "noMatch": "No listens match your search or filter.",
+  "openLibrary": "Open music library",
+  "clearAll": "Clear all",
+  "today": "Today",
+  "yesterday": "Yesterday",
+  "progress": "{{percent}}% of the track",
+  "remove": "Remove {{title}} from history",
+  "range": {
+    "label": "Period",
+    "ALL": "All time",
+    "TODAY": "Today",
+    "WEEK": "7 days",
+    "MONTH": "30 days"
+  },
+  "status": {
+    "label": "Status",
+    "ALL": "All statuses",
+    "PLAYING": "Playing",
+    "COMPLETED": "Finished",
+    "SKIPPED": "Skipped",
+    "STOPPED": "Stopped",
+    "PAUSED": "Paused"
+  },
+  "stats": {
+    "listens": "Plays",
+    "time": "Time listened",
+    "timeValue": "{{hours}}h {{minutes}}m",
+    "songs": "Songs played",
+    "completed": "Played to the end"
+  },
+  "confirmRemove": {
+    "title": "Remove this listen?",
+    "description": "“{{name}}” will be removed from your listening history. The song itself is kept.",
+    "confirm": "Remove",
+    "cancel": "Cancel"
+  },
+  "confirmClear": {
+    "title": "Clear all listening history?",
+    "description": "Every listen will be deleted, including those hidden by the current filter. This cannot be undone. Your songs are kept.",
+    "confirm": "Clear all",
+    "cancel": "Cancel"
+  },
+  "error": {
+    "remove": "Could not remove this listen. Please try again.",
+    "clear": "Could not clear your history. Please try again."
+  }
+}

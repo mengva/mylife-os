@@ -46,6 +46,7 @@ export function useRecordListen() {
     onSuccess: () => {
       void utils.app.music.library.history.invalidate()
       void utils.app.music.library.stats.invalidate()
+      void utils.app.music.history.invalidate()
     },
   })
   return (input: ZodValidationRecordListenInput) => {

@@ -13,6 +13,7 @@ import { tRPCFinanceDebtsRouter } from "@/server/modules/finance/debts/trpc/debt
 import { tRPCFinanceOverviewRouter } from "@/server/modules/finance/overview/trpc/overview.router";
 import { tRPCFinanceSavingsRouter } from "@/server/modules/finance/savings/trpc/savings.router";
 import { tRPCFinanceTransactionsRouter } from "@/server/modules/finance/transactions/trpc/transactions.router";
+import { tRPCMusicHistoryRouter } from "@/server/modules/music/history/trpc/history.router";
 import { tRPCMusicLibraryRouter } from "@/server/modules/music/library/trpc/library.router";
 import { tRPCMusicSongsRouter } from "@/server/modules/music/songs/trpc/songs.router";
 import { tRPCMediaRouter } from "@/server/modules/media/trpc/media.router";
@@ -50,6 +51,7 @@ export const appRouter = router({
     }),
     media: tRPCMediaRouter,
     music: router({
+      history: tRPCMusicHistoryRouter,
       library: tRPCMusicLibraryRouter,
       songs: tRPCMusicSongsRouter,
     }),
