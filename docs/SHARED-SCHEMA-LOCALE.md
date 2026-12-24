@@ -59,7 +59,7 @@ packages/shared/
 └── schema/
     ├── common/
     │   ├── common.constants.ts          # regex, file limits/types, Cloudinary, PROJECT_NAME, MAX_TZ_OFFSET_MS
-    │   ├── common.variables.ts          # zodSanitizeInput, isValidMagicBytes,
+    │   ├── common.variables.ts          # zodSanitizeInput, zodForbidHtml, isValidMagicBytes,
     │   │                                # buildPastOrTodayDateSchema, zodValidationUserEnum, UUID schemas
     │   ├── common.validate.ts           # file, files, filter (page/limit), orderBy
     │   └── index.ts
@@ -155,7 +155,10 @@ label key and message key. Reuse what exists:
   missing, add it to `UUID_LABEL_KEYS` in `locale/common/common.locale.uuid.ts`
   (plus its Lao name) and its English export in `common.variables.ts`.
 - Files, pagination, sort order → `schema/common/common.validate.ts`.
-- HTML/link sanitizing → `zodSanitizeInput` from `schema/common/common.variables.ts`.
+- HTML/link sanitizing → `zodSanitizeInput` from `schema/common/common.variables.ts`. It refuses
+  `<`, `>` and links, and is the default for every text input.
+- Text where links are allowed → `zodForbidHtml` from the same file. It refuses only `<` and `>`.
+  Use it only when users are meant to share links (today: chat messages).
 - Date "not in the future" → `buildPastOrTodayDateSchema` from `schema/common/common.variables.ts`.
 - Email, password, phone, OTP, names → `schema/auth/auth.variables.ts`.
 
@@ -270,7 +273,7 @@ export const zodValidationAccountName = defaultSchemas.zodValidationAccountName;
 
 Rules:
 - One base rule per field. Derive variants (`.optional()`, `.default()`) from it; never copy the chain.
-- Always pass `locale` to `zodSanitizeInput` so its message is translated.
+- Always pass `locale` to `zodSanitizeInput` / `zodForbidHtml` so the message is translated.
 
 ### Step 4 — Request schemas: `schema/finance/accounts/accounts.validate.ts`
 
