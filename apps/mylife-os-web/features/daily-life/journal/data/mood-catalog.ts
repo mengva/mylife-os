@@ -1,4 +1,5 @@
 import type { Locale } from "@workspace/shared/locale/common"
+import { createDateFormat } from "@/lib/i18n/intl-format"
 export type MoodCategoryKey =
     | "ALL"
     | "FACES_HEARTS_FUNNY"
@@ -370,4 +371,4 @@ export const formatDate = (
     locale: string,
     d: Date,
     opts: Intl.DateTimeFormatOptions
-) => new Intl.DateTimeFormat(locale, opts).format(d);
+) => createDateFormat(locale, opts).format(d);

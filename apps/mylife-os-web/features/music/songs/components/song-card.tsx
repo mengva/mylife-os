@@ -5,10 +5,11 @@ import { MusicCover } from "@/components/music/music-cover"
 import { NS } from "../songs.constants"
 import type { SongSummary } from "../songs.types"
 import { SongStyleChips } from "./song-style-chips"
+import { type DateFormatter } from "@/lib/i18n/intl-format"
 
 interface Props {
   song: SongSummary
-  dateFormat: Intl.DateTimeFormat
+  dateFormat: DateFormatter
   onOpen: () => void
 }
 

@@ -10,6 +10,7 @@ import { FinanceEmptyState } from "@/components/finance/finance-empty-state"
 import { FinancePageHeader } from "@/components/finance/finance-page-header"
 import { formatDateOnly } from "@/lib/finance/finance-format"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
+import { createDateFormat } from "@/lib/i18n/intl-format"
 import { REPORT_PERIODS, type ReportPeriod } from "@workspace/shared/schema/reports"
 import { useReport } from "../hooks/use-report"
 import { NS } from "../overview.constants"
@@ -25,6 +26,16 @@ import { ReportStatCards } from "./report-stat-cards"
 import { SongsReport } from "./songs-report"
 
 const PERIOD_KEY: Record<ReportPeriod, string> = { month: "period.month", "six-months": "period.sixMonths" }
+
+/** The fields of Date.toLocaleString(), which this label used before. */
+const GENERATED_AT_FORMAT: Intl.DateTimeFormatOptions = {
+  year: "numeric",
+  month: "numeric",
+  day: "numeric",
+  hour: "numeric",
+  minute: "numeric",
+  second: "numeric",
+}
 
 export default function ReportsPage() {
   const { t } = useT(NS)
@@ -100,7 +111,7 @@ export default function ReportsPage() {
           </div>
 
           <p className="hidden text-xs text-muted-foreground print:block">
-            {t("generatedAt", { date: new Date(report.generatedAt).toLocaleString(locale === "lo" ? "lo-LA" : "en-US") })}
+            {t("generatedAt", { date: createDateFormat(locale === "lo" ? "lo-LA" : "en-US", GENERATED_AT_FORMAT).format(new Date(report.generatedAt)) })}
           </p>
         </div>
       )}

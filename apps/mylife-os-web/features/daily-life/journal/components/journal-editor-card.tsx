@@ -11,6 +11,7 @@ import { Input } from "@workspace/ui/components/input"
 import { Textarea } from "@workspace/ui/components/textarea"
 import { getDailyLifeJournalValidation, type ZodValidationJournalForm } from "@workspace/shared/schema/daily-life"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
+import { createDateFormat } from "@/lib/i18n/intl-format"
 import { NS } from "../journal.constants"
 import type { JournalEntry } from "../journal.types"
 import { EmojiPickerBox } from "./emoji-picker-box"
@@ -91,12 +92,12 @@ export function JournalEditorCard({
     const edDateLabel = useMemo(() => {
         const d = selectedDate ? parseDate(selectedDate) : new Date();
         if (!d) return;
-        return d.toLocaleDateString(locale, {
+        return createDateFormat(locale, {
             weekday: "long",
             day: "numeric",
             month: "long",
             year: "numeric",
-        })
+        }).format(d)
     }, [selectedDate, locale])
 
     return (

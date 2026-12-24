@@ -1,6 +1,7 @@
 import type { Locale } from "@workspace/shared/locale/common"
 import { GENERATED_PASSWORD_LENGTH } from "./users.constants"
 import type { AdminUser, AdminUsersFilters, UserRole } from "./users.types"
+import { createDateFormat } from "@/lib/i18n/intl-format"
 
 // Look-alike characters (0/O, 1/l/I) are left out so the password is easy to read out and type.
 const PASSWORD_LOWER = "abcdefghijkmnpqrstuvwxyz"
@@ -58,6 +59,6 @@ export const fullName = (user: Pick<AdminUser, "firstName" | "lastName">) =>
   `${user.firstName} ${user.lastName}`.trim()
 
 export const formatDateTime = (iso: string, locale: Locale) =>
-  new Intl.DateTimeFormat(locale === "lo" ? "lo-LA" : "en-US", { dateStyle: "medium", timeStyle: "short" }).format(
+  createDateFormat(locale === "lo" ? "lo-LA" : "en-US", { dateStyle: "medium", timeStyle: "short" }).format(
     new Date(iso)
   )

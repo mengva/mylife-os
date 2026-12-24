@@ -1,6 +1,7 @@
 import type { Locale } from "@workspace/shared/locale/common"
 import { formatDateOnly, formatMoney } from "@/lib/finance/finance-format"
 import type { TrashItem, TrashTranslate } from "./trash.types"
+import { createDateFormat } from "@/lib/i18n/intl-format"
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -11,17 +12,17 @@ export const daysLeft = (expiresAt: string, now = Date.now()) => {
 }
 
 export const formatDateTime = (iso: string, locale: Locale) =>
-  new Intl.DateTimeFormat(locale === "lo" ? "lo-LA" : "en-US", { dateStyle: "medium", timeStyle: "short" }).format(
+  createDateFormat(locale === "lo" ? "lo-LA" : "en-US", { dateStyle: "medium", timeStyle: "short" }).format(
     new Date(iso)
   )
 
 /** A timestamp shown as the local day, e.g. "Dec 24, 2026". */
 export const formatLocalDate = (iso: string, locale: Locale) =>
-  new Intl.DateTimeFormat(locale === "lo" ? "lo-LA" : "en-US", { dateStyle: "medium" }).format(new Date(iso))
+  createDateFormat(locale === "lo" ? "lo-LA" : "en-US", { dateStyle: "medium" }).format(new Date(iso))
 
 /** A budget month, e.g. "December 2026". */
 export const formatMonth = (year: number, month: number, locale: Locale) =>
-  new Intl.DateTimeFormat(locale === "lo" ? "lo-LA" : "en-US", { month: "long", year: "numeric", timeZone: "UTC" }).format(
+  createDateFormat(locale === "lo" ? "lo-LA" : "en-US", { month: "long", year: "numeric", timeZone: "UTC" }).format(
     new Date(Date.UTC(year, month - 1, 1))
   )
 

@@ -10,6 +10,7 @@ import { MusicCover } from "@/components/music/music-cover"
 import { NS } from "../songs.constants"
 import type { SongDetail } from "../songs.types"
 import { SongStyleChips } from "./song-style-chips"
+import { type DateFormatter } from "@/lib/i18n/intl-format"
 
 interface Props {
   open: boolean
@@ -17,7 +18,7 @@ interface Props {
   song: SongDetail | undefined
   isLoading: boolean
   isError: boolean
-  dateFormat: Intl.DateTimeFormat
+  dateFormat: DateFormatter
   onEdit: () => void
   onDelete: () => void
 }

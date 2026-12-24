@@ -1,4 +1,5 @@
 import { Goal } from "./goals.types"
+import { createDateFormat } from "@/lib/i18n/intl-format"
 
 export const dateLocale = (lng?: string) => (lng?.startsWith("lo") ? "lo-LA" : "en-GB")
 
@@ -25,7 +26,7 @@ export const isOverdue = (g: Goal) => {
 
 export function formatDate(v: string | null | undefined, locale: string) {
     if (!v) return "—"
-    return new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(
+    return createDateFormat(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(
         new Date(`${v.slice(0, 10)}T00:00:00Z`)
     )
 }

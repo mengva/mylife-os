@@ -1,6 +1,7 @@
 import type { Locale } from "@workspace/shared/locale/common"
 import { CHAT_DATE_LOCALE } from "./conversations.constants"
 import type { ChatMessage, Conversation, PendingMessage, ThreadMessage } from "./conversations.types"
+import { createDateFormat } from "@/lib/i18n/intl-format"
 
 /** Id that makes a retried send idempotent on the server. */
 export function createClientMessageId(): string {
@@ -19,7 +20,7 @@ export function isSameDay(a: string, b: string): boolean {
 }
 
 export function formatMessageTime(iso: string, locale: Locale): string {
-  return new Intl.DateTimeFormat(CHAT_DATE_LOCALE[locale], { hour: "2-digit", minute: "2-digit" }).format(new Date(iso))
+  return createDateFormat(CHAT_DATE_LOCALE[locale], { hour: "2-digit", minute: "2-digit" }).format(new Date(iso))
 }
 
 /** "Today", "Yesterday" or a full date, for the separators between days. */
@@ -30,7 +31,7 @@ export function formatDayLabel(iso: string, locale: Locale, labels: { today: str
   yesterday.setDate(today.getDate() - 1)
   if (date.toDateString() === today.toDateString()) return labels.today
   if (date.toDateString() === yesterday.toDateString()) return labels.yesterday
-  return new Intl.DateTimeFormat(CHAT_DATE_LOCALE[locale], { day: "numeric", month: "long", year: "numeric" }).format(date)
+  return createDateFormat(CHAT_DATE_LOCALE[locale], { day: "numeric", month: "long", year: "numeric" }).format(date)
 }
 
 /** Time for today's messages, a short date otherwise (conversation list). */
@@ -38,7 +39,7 @@ export function formatListTime(iso: string | null, locale: Locale): string {
   if (!iso) return ""
   const date = new Date(iso)
   if (date.toDateString() === new Date().toDateString()) return formatMessageTime(iso, locale)
-  return new Intl.DateTimeFormat(CHAT_DATE_LOCALE[locale], { day: "numeric", month: "short" }).format(date)
+  return createDateFormat(CHAT_DATE_LOCALE[locale], { day: "numeric", month: "short" }).format(date)
 }
 
 /** Most recent activity first. */

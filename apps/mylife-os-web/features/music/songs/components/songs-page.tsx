@@ -19,6 +19,7 @@ import { SongCard } from "./song-card"
 import { SongDetailDialog } from "./song-detail-dialog"
 import { SongFormDialog } from "./song-form-dialog"
 import { SongImportDialog } from "./song-import-dialog"
+import { createDateFormat } from "@/lib/i18n/intl-format"
 
 export default function SongsPage() {
   const { t } = useT(NS)
@@ -48,7 +49,7 @@ export default function SongsPage() {
   const { create, update, remove } = useSongMutations()
 
   const dateFormat = useMemo(
-    () => new Intl.DateTimeFormat(locale === "lo" ? "lo-LA" : "en-GB", { day: "numeric", month: "short", year: "numeric" }),
+    () => createDateFormat(locale === "lo" ? "lo-LA" : "en-GB", { day: "numeric", month: "short", year: "numeric" }),
     [locale],
   )
 

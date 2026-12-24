@@ -7,6 +7,7 @@ import { NS } from "../activities.constants"
 import { addDays, dateLocale } from "../activities.utils"
 import { toISODate } from "../activities.utils"
 import { cn } from "@workspace/ui/lib/utils"
+import { createDateFormat } from "@/lib/i18n/intl-format"
 
 interface Props {
   weekStart: Date
@@ -23,8 +24,8 @@ export function WeekStrip({ weekStart, selected, today, counts, onSelect, onPrev
   const { t, i18n } = useT(NS)
   const locale = dateLocale(i18n.language)
   const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i))
-  const weekday = new Intl.DateTimeFormat(locale, { weekday: "short" })
-  const dm = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" })
+  const weekday = createDateFormat(locale, { weekday: "short" })
+  const dm = createDateFormat(locale, { day: "numeric", month: "short" })
 
   return (
     <section className="rounded-2xl bg-card p-4 md:p-5">

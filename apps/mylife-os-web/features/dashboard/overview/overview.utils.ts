@@ -1,6 +1,7 @@
 import type { Locale } from "@workspace/shared/locale/common"
 import { todayDateOnly } from "@/lib/finance/finance-format"
 import type { DashboardPeriod } from "./overview.types"
+import { createDateFormat, createNumberFormat } from "@/lib/i18n/intl-format"
 
 const INTL_LOCALE: Record<Locale, string> = { en: "en-US", lo: "lo-LA" }
 
@@ -31,7 +32,7 @@ export function last30DaysPeriod(): DashboardPeriod {
 /** "YYYY-MM-DD" -> "Dec 12"; "YYYY-MM" -> "Dec 2026". */
 export function formatChartKey(key: string, locale: Locale): string {
   const monthly = key.length === 7
-  return new Intl.DateTimeFormat(INTL_LOCALE[locale], {
+  return createDateFormat(INTL_LOCALE[locale], {
     month: "short",
     ...(monthly ? { year: "numeric" } : { day: "numeric" }),
     timeZone: "UTC",
@@ -42,21 +43,21 @@ export function formatChartKey(key: string, locale: Locale): string {
 export function dayAndMonth(dateOnly: string, locale: Locale) {
   return {
     day: dateOnly.slice(8, 10),
-    month: new Intl.DateTimeFormat(INTL_LOCALE[locale], { month: "short", timeZone: "UTC" }).format(utcDate(dateOnly)),
+    month: createDateFormat(INTL_LOCALE[locale], { month: "short", timeZone: "UTC" }).format(utcDate(dateOnly)),
   }
 }
 
 /** Narrow weekday of a "YYYY-MM-DD" date, e.g. "M". */
 export const formatWeekdayNarrow = (dateOnly: string, locale: Locale) =>
-  new Intl.DateTimeFormat(INTL_LOCALE[locale], { weekday: "narrow", timeZone: "UTC" }).format(utcDate(dateOnly))
+  createDateFormat(INTL_LOCALE[locale], { weekday: "narrow", timeZone: "UTC" }).format(utcDate(dateOnly))
 
 /** ISO instant -> local "08:00". */
 export const formatTime = (iso: string, locale: Locale) =>
-  new Intl.DateTimeFormat(INTL_LOCALE[locale], { hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(iso))
+  createDateFormat(INTL_LOCALE[locale], { hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(iso))
 
 /** Signed percentage, e.g. "+8.2%" / "−3%". */
 export function formatSignedPercent(value: number, locale: Locale): string {
-  const text = new Intl.NumberFormat(INTL_LOCALE[locale], { maximumFractionDigits: 1 }).format(Math.abs(value))
+  const text = createNumberFormat(INTL_LOCALE[locale], { maximumFractionDigits: 1 }).format(Math.abs(value))
   return `${value > 0 ? "+" : value < 0 ? "−" : ""}${text}%`
 }
 

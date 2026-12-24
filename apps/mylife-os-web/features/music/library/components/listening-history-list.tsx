@@ -11,6 +11,7 @@ import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { COMMON_NS, HISTORY_PAGE_SIZE, NS } from "../library.constants"
 import { useListeningHistory } from "../hooks/use-library"
 import { LibraryPager } from "./library-pager"
+import { createDateFormat } from "@/lib/i18n/intl-format"
 
 const KNOWN_SOURCES = ["LIBRARY", "PLAYLIST", "JOURNAL"]
 
@@ -21,7 +22,7 @@ export function ListeningHistoryList() {
   const [page, setPage] = useState(1)
   const { entries, total, isLoading, isError, refetch } = useListeningHistory(page, true)
 
-  const dateFormat = new Intl.DateTimeFormat(locale === "lo" ? "lo-LA" : "en-GB", {
+  const dateFormat = createDateFormat(locale === "lo" ? "lo-LA" : "en-GB", {
     dateStyle: "medium",
     timeStyle: "short",
   })
