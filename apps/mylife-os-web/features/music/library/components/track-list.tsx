@@ -23,14 +23,15 @@ export function TrackList({ tracks, currentId, isPlaying, onPlay }: Props) {
 
   return (
     <div role="table" aria-label={t("tracks.title")}>
+      {/* sr-only goes on the text, not the cell: a cell out of the flow would shift the other headers. */}
       <div role="row" className={cn(ROW_GRID, "hidden px-2.5 pb-1.5 text-xs font-semibold text-muted-foreground md:grid")}>
-        <span role="columnheader" className="sr-only">{t("tracks.play")}</span>
-        <span role="columnheader" className="sr-only">{t("tracks.cover")}</span>
-        <span role="columnheader">{t("tracks.track")}</span>
+        <span role="columnheader"><span className="sr-only">{t("tracks.play")}</span></span>
+        <span role="columnheader"><span className="sr-only">{t("tracks.cover")}</span></span>
+        <span role="columnheader" className="min-w-0 truncate">{t("tracks.track")}</span>
         <span role="columnheader">{t("tracks.type")}</span>
         <span role="columnheader">{t("tracks.length")}</span>
         <span role="columnheader">{t("tracks.size")}</span>
-        <span role="columnheader" className="sr-only">{t("tracks.primary")}</span>
+        <span role="columnheader"><span className="sr-only">{t("tracks.primary")}</span></span>
       </div>
 
       {tracks.map((track) => {
