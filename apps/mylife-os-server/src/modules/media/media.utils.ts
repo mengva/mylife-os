@@ -5,6 +5,7 @@ import { tRPCErrorHelper } from "@/server/utils/util.handleTRPCError";
 import type { ErrorCode } from "@/server/utils/util.variable";
 import { getMediaMessage, type MediaMessageKey } from "@/server/locales/media/locale.media";
 import type { Locale } from "@workspace/shared/locale/common";
+import { TRASH_RETENTION_DAYS } from "@workspace/shared/schema/settings";
 import {
     MEDIA_IMAGE_FORMATS,
     MEDIA_IMAGE_MAX_BYTES,
@@ -76,7 +77,29 @@ export const purposePrefix = (baseFolder: string, rule: MediaPurposeRule, userId
 
 /** An upload not confirmed within this time is removed. */
 export const PENDING_UPLOAD_TTL_MS = 24 * 60 * 60 * 1000;
-/** A file no longer used stays in storage this long (the same as the trash), then is removed. */
-export const DELETED_MEDIA_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * A file no longer used stays in storage this long, then is removed. Longer than the trash
+ * keeps items, so a file of anything in the trash is still there when it is restored.
+ */
+export const DELETED_MEDIA_RETENTION_MS = (TRASH_RETENTION_DAYS + 7) * DAY_MS;
+
+/**
+ * A READY file no row uses (its row went by cascade, e.g. a deleted conversation) is marked
+ * DELETED once it has been unchanged this long. Linking happens in the same transaction as
+ * marking READY, so this is only a margin.
+ */
+export const ORPHAN_GRACE_MS = 2 * DAY_MS;
+
+/**
+ * Kind and storage resource type of a file known only by its MIME type (file rows made before
+ * media_assets). Same rules as the phase 3 migration: audio is stored under "video".
+ */
+export const legacyFileFacts = (mimeType: string): { kind: "IMAGE" | "AUDIO" | "DOCUMENT"; resourceType: StorageResourceType } => {
+    if (mimeType.startsWith("image/")) return { kind: "IMAGE", resourceType: "image" };
+    if (mimeType.startsWith("audio/") || mimeType.startsWith("video/")) return { kind: "AUDIO", resourceType: "video" };
+    return { kind: "DOCUMENT", resourceType: "raw" };
+};
 /** Uploads one user may start per hour. */
 export const MAX_PENDING_UPLOADS_PER_HOUR = 30;

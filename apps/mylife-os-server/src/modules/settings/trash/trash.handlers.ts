@@ -14,6 +14,7 @@ import {
     accountsExist,
     dateOnlyToDate,
     insertTransactions,
+    releaseAttachmentFiles,
     toDateOnly,
     toTransactionSnapshot,
     TRANSACTION_INCLUDE,
@@ -94,6 +95,8 @@ export const transactionHandler: TrashHandler<TransactionSnapshot> = {
 
         // Same as before: attachments go by cascade; the savings / recurring links are cleared.
         await db.transaction.delete({ where: { id: found.id } });
+        const snapshot = toTransactionSnapshot(found);
+        await releaseAttachmentFiles(db, [snapshot]);
 
         return {
             entityId: found.id,
@@ -106,7 +109,7 @@ export const transactionHandler: TrashHandler<TransactionSnapshot> = {
                 note: found.note,
                 date: toDateOnly(found.transactionAt),
             },
-            snapshot: toTransactionSnapshot(found),
+            snapshot,
         };
     },
 

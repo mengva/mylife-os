@@ -1,5 +1,6 @@
 import type { Prisma } from "@/server/generated/client";
-import type { DbClient, TransactionSnapshot } from "./trash.type";
+import { MediaRepository } from "@/server/modules/media/media.repository";
+import type { DbClient, TransactionAttachmentSnapshot, TransactionSnapshot } from "./trash.type";
 
 // Helpers shared by the trash handlers.
 
@@ -47,6 +48,28 @@ export const toTransactionSnapshot = ({
     recurringLogId: recurringLog?.id ?? null,
 });
 
+/** The files of trashed transactions: released, so the media clean-up removes them once the item can no longer be restored. */
+export const releaseAttachmentFiles = async (db: DbClient, snapshots: TransactionSnapshot[]) => {
+    const ids = snapshots.flatMap((snapshot) => snapshot.attachments.flatMap((attachment) => (attachment.assetId ? [attachment.assetId] : [])));
+    await MediaRepository.markDeleted(ids, db);
+};
+
+/**
+ * Attachment rows to insert again, with their files back to READY. A file already removed
+ * from storage is left out (its row would point to nothing); an item trashed before media
+ * phase 3 gets its asset made from the row's file columns.
+ */
+const restoreAttachmentRows = async (db: DbClient, userId: string, attachments: TransactionAttachmentSnapshot[]) => {
+    const withAsset: (TransactionAttachmentSnapshot & { assetId: string })[] = [];
+    for (const attachment of attachments) {
+        const assetId =
+            attachment.assetId ?? (await MediaRepository.adoptLegacyFile(userId, { ...attachment, isPrivate: true }, db));
+        withAsset.push({ ...attachment, assetId });
+    }
+    const live = new Set(await MediaRepository.reclaim(userId, withAsset.map((attachment) => attachment.assetId), db));
+    return withAsset.filter((attachment) => live.has(attachment.assetId)).map((attachment) => ({ ...attachment, userId }));
+};
+
 /**
  * Inserts transactions again with their attachments and links. The caller has checked their accounts.
  * A category deleted since is left empty, as deleting it would have done.
@@ -65,10 +88,8 @@ export const insertTransactions = async (db: DbClient, userId: string, snapshots
         await db.transaction.create({ data: { ...transaction, userId, categoryId } });
 
         if (attachments.length > 0) {
-            await db.transactionAttachment.createMany({
-                data: attachments.map((attachment) => ({ ...attachment, userId })),
-                skipDuplicates: true,
-            });
+            const rows = await restoreAttachmentRows(db, userId, attachments);
+            if (rows.length > 0) await db.transactionAttachment.createMany({ data: rows, skipDuplicates: true });
         }
         // Linked again only if the row still exists and nothing else took its place.
         if (savingsContributionId) {

@@ -1051,8 +1051,13 @@ model MediaAsset {
   durationSeconds Int?    @map("duration_seconds")
   altText         String? @map("alt_text")
 
-  songCover     Song?        @relation("SongCoverAsset")
-  profileAvatar UserProfile? @relation("ProfileAvatarAsset")
+  songCover             Song?                  @relation("SongCoverAsset")
+  profileAvatar         UserProfile?           @relation("ProfileAvatarAsset")
+  // File rows of features. Each link is 1:1 (asset_id is unique there) and RESTRICT: an asset in use
+  // cannot be deleted. A new link must also be added to the orphan check in MediaRepository.
+  transactionAttachment TransactionAttachment? @relation("TransactionAttachmentAsset")
+  messageAttachment     MessageAttachment?     @relation("MessageAttachmentAsset")
+  songAudio             SongAudio?             @relation("SongAudioAsset")
 
   createdAt DateTime  @default(now()) @map("created_at")
   updatedAt DateTime  @updatedAt @map("updated_at")
@@ -1131,6 +1136,10 @@ model SongAudio {
 
   versionId String?      @map("version_id") @db.Uuid
   version   SongVersion? @relation("SongVersionToSongAudio", fields: [versionId], references: [id], onDelete: SetNull)
+
+  /// The file (media_assets). fileName, storageKey, mimeType, sizeBytes and durationSeconds are legacy copies.
+  assetId String     @unique @map("asset_id") @db.Uuid
+  asset   MediaAsset @relation("SongAudioAsset", fields: [assetId], references: [id], onDelete: Restrict)
 
   kind  AudioKind @default(DEMO)
   title String?
@@ -1583,6 +1592,10 @@ model TransactionAttachment {
   transactionId String      @map("transaction_id") @db.Uuid
   transaction   Transaction @relation("TransactionToTransactionAttachment", fields: [transactionId], references: [id], onDelete: Cascade)
 
+  /// The file (media_assets). fileName, storageKey, mimeType and sizeBytes below are legacy copies.
+  assetId String     @unique @map("asset_id") @db.Uuid
+  asset   MediaAsset @relation("TransactionAttachmentAsset", fields: [assetId], references: [id], onDelete: Restrict)
+
   fileName   String @map("file_name")
   storageKey String @unique @map("storage_key")
   mimeType   String @map("mime_type")
@@ -1727,6 +1740,10 @@ model MessageAttachment {
 
   messageId String  @map("message_id") @db.Uuid
   message   Message @relation("MessageToMessageAttachment", fields: [messageId], references: [id], onDelete: Cascade)
+
+  /// The file (media_assets). The file columns below are legacy copies.
+  assetId String     @unique @map("asset_id") @db.Uuid
+  asset   MediaAsset @relation("MessageAttachmentAsset", fields: [assetId], references: [id], onDelete: Restrict)
 
   fileName        String @map("file_name")
   storageKey      String @unique @map("storage_key")

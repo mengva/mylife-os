@@ -4,6 +4,7 @@ import {
     accountsExist,
     inChunks,
     insertTransactions,
+    releaseAttachmentFiles,
     toDateOnly,
     toTransactionSnapshot,
     TRANSACTION_INCLUDE,
@@ -173,6 +174,8 @@ export const debtHandler: TrashHandler<DebtSnapshot> = {
         // Same as before: the payments go by cascade, then their transactions.
         await db.debt.delete({ where: { id: debt.id } });
         if (transactionIds.length > 0) await db.transaction.deleteMany({ where: { id: { in: transactionIds } } });
+        const snapshots = transactions.map(toTransactionSnapshot);
+        await releaseAttachmentFiles(db, snapshots);
 
         return {
             entityId: debt.id,
@@ -184,7 +187,7 @@ export const debtHandler: TrashHandler<DebtSnapshot> = {
                 paidAmount: Number(sum(payments)),
                 paymentCount: payments.length,
             },
-            snapshot: { debt, payments, transactions: transactions.map(toTransactionSnapshot) },
+            snapshot: { debt, payments, transactions: snapshots },
         };
     },
 
@@ -348,6 +351,8 @@ export const debtPaymentHandler: TrashHandler<DebtPaymentSnapshot> = {
         // Same as before: the payment first (it holds the link), then its transaction.
         await db.debtPayment.delete({ where: { id: payment.id } });
         await db.transaction.delete({ where: { id: transaction.id } });
+        const snapshot = toTransactionSnapshot(transaction);
+        await releaseAttachmentFiles(db, [snapshot]);
 
         return {
             entityId: payment.id,
@@ -359,7 +364,7 @@ export const debtPaymentHandler: TrashHandler<DebtPaymentSnapshot> = {
                 accountName: account.name,
                 currencyCode: account.currencyCode,
             },
-            snapshot: { payment, transaction: toTransactionSnapshot(transaction) },
+            snapshot: { payment, transaction: snapshot },
         };
     },
 

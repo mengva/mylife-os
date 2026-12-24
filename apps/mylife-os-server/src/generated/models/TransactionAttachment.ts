@@ -38,6 +38,7 @@ export type TransactionAttachmentMinAggregateOutputType = {
   id: string | null
   userId: string | null
   transactionId: string | null
+  assetId: string | null
   fileName: string | null
   storageKey: string | null
   mimeType: string | null
@@ -49,6 +50,7 @@ export type TransactionAttachmentMaxAggregateOutputType = {
   id: string | null
   userId: string | null
   transactionId: string | null
+  assetId: string | null
   fileName: string | null
   storageKey: string | null
   mimeType: string | null
@@ -60,6 +62,7 @@ export type TransactionAttachmentCountAggregateOutputType = {
   id: number
   userId: number
   transactionId: number
+  assetId: number
   fileName: number
   storageKey: number
   mimeType: number
@@ -81,6 +84,7 @@ export type TransactionAttachmentMinAggregateInputType = {
   id?: true
   userId?: true
   transactionId?: true
+  assetId?: true
   fileName?: true
   storageKey?: true
   mimeType?: true
@@ -92,6 +96,7 @@ export type TransactionAttachmentMaxAggregateInputType = {
   id?: true
   userId?: true
   transactionId?: true
+  assetId?: true
   fileName?: true
   storageKey?: true
   mimeType?: true
@@ -103,6 +108,7 @@ export type TransactionAttachmentCountAggregateInputType = {
   id?: true
   userId?: true
   transactionId?: true
+  assetId?: true
   fileName?: true
   storageKey?: true
   mimeType?: true
@@ -201,6 +207,7 @@ export type TransactionAttachmentGroupByOutputType = {
   id: string
   userId: string
   transactionId: string
+  assetId: string
   fileName: string
   storageKey: string
   mimeType: string
@@ -235,6 +242,7 @@ export type TransactionAttachmentWhereInput = {
   id?: Prisma.UuidFilter<"TransactionAttachment"> | string
   userId?: Prisma.UuidFilter<"TransactionAttachment"> | string
   transactionId?: Prisma.UuidFilter<"TransactionAttachment"> | string
+  assetId?: Prisma.UuidFilter<"TransactionAttachment"> | string
   fileName?: Prisma.StringFilter<"TransactionAttachment"> | string
   storageKey?: Prisma.StringFilter<"TransactionAttachment"> | string
   mimeType?: Prisma.StringFilter<"TransactionAttachment"> | string
@@ -242,12 +250,14 @@ export type TransactionAttachmentWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"TransactionAttachment"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.userWhereInput>
   transaction?: Prisma.XOR<Prisma.TransactionScalarRelationFilter, Prisma.TransactionWhereInput>
+  asset?: Prisma.XOR<Prisma.MediaAssetScalarRelationFilter, Prisma.MediaAssetWhereInput>
 }
 
 export type TransactionAttachmentOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   transactionId?: Prisma.SortOrder
+  assetId?: Prisma.SortOrder
   fileName?: Prisma.SortOrder
   storageKey?: Prisma.SortOrder
   mimeType?: Prisma.SortOrder
@@ -255,10 +265,12 @@ export type TransactionAttachmentOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   user?: Prisma.userOrderByWithRelationInput
   transaction?: Prisma.TransactionOrderByWithRelationInput
+  asset?: Prisma.MediaAssetOrderByWithRelationInput
 }
 
 export type TransactionAttachmentWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  assetId?: string
   storageKey?: string
   AND?: Prisma.TransactionAttachmentWhereInput | Prisma.TransactionAttachmentWhereInput[]
   OR?: Prisma.TransactionAttachmentWhereInput[]
@@ -271,12 +283,14 @@ export type TransactionAttachmentWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"TransactionAttachment"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.userWhereInput>
   transaction?: Prisma.XOR<Prisma.TransactionScalarRelationFilter, Prisma.TransactionWhereInput>
-}, "id" | "storageKey">
+  asset?: Prisma.XOR<Prisma.MediaAssetScalarRelationFilter, Prisma.MediaAssetWhereInput>
+}, "id" | "assetId" | "storageKey">
 
 export type TransactionAttachmentOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   transactionId?: Prisma.SortOrder
+  assetId?: Prisma.SortOrder
   fileName?: Prisma.SortOrder
   storageKey?: Prisma.SortOrder
   mimeType?: Prisma.SortOrder
@@ -296,6 +310,7 @@ export type TransactionAttachmentScalarWhereWithAggregatesInput = {
   id?: Prisma.UuidWithAggregatesFilter<"TransactionAttachment"> | string
   userId?: Prisma.UuidWithAggregatesFilter<"TransactionAttachment"> | string
   transactionId?: Prisma.UuidWithAggregatesFilter<"TransactionAttachment"> | string
+  assetId?: Prisma.UuidWithAggregatesFilter<"TransactionAttachment"> | string
   fileName?: Prisma.StringWithAggregatesFilter<"TransactionAttachment"> | string
   storageKey?: Prisma.StringWithAggregatesFilter<"TransactionAttachment"> | string
   mimeType?: Prisma.StringWithAggregatesFilter<"TransactionAttachment"> | string
@@ -312,12 +327,14 @@ export type TransactionAttachmentCreateInput = {
   createdAt?: Date | string
   user: Prisma.userCreateNestedOneWithoutTransactionAttachmentsInput
   transaction: Prisma.TransactionCreateNestedOneWithoutAttachmentsInput
+  asset: Prisma.MediaAssetCreateNestedOneWithoutTransactionAttachmentInput
 }
 
 export type TransactionAttachmentUncheckedCreateInput = {
   id?: string
   userId: string
   transactionId: string
+  assetId: string
   fileName: string
   storageKey: string
   mimeType: string
@@ -334,12 +351,14 @@ export type TransactionAttachmentUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.userUpdateOneRequiredWithoutTransactionAttachmentsNestedInput
   transaction?: Prisma.TransactionUpdateOneRequiredWithoutAttachmentsNestedInput
+  asset?: Prisma.MediaAssetUpdateOneRequiredWithoutTransactionAttachmentNestedInput
 }
 
 export type TransactionAttachmentUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   transactionId?: Prisma.StringFieldUpdateOperationsInput | string
+  assetId?: Prisma.StringFieldUpdateOperationsInput | string
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -351,6 +370,7 @@ export type TransactionAttachmentCreateManyInput = {
   id?: string
   userId: string
   transactionId: string
+  assetId: string
   fileName: string
   storageKey: string
   mimeType: string
@@ -371,6 +391,7 @@ export type TransactionAttachmentUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   transactionId?: Prisma.StringFieldUpdateOperationsInput | string
+  assetId?: Prisma.StringFieldUpdateOperationsInput | string
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -388,10 +409,16 @@ export type TransactionAttachmentOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type TransactionAttachmentNullableScalarRelationFilter = {
+  is?: Prisma.TransactionAttachmentWhereInput | null
+  isNot?: Prisma.TransactionAttachmentWhereInput | null
+}
+
 export type TransactionAttachmentCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   transactionId?: Prisma.SortOrder
+  assetId?: Prisma.SortOrder
   fileName?: Prisma.SortOrder
   storageKey?: Prisma.SortOrder
   mimeType?: Prisma.SortOrder
@@ -407,6 +434,7 @@ export type TransactionAttachmentMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   transactionId?: Prisma.SortOrder
+  assetId?: Prisma.SortOrder
   fileName?: Prisma.SortOrder
   storageKey?: Prisma.SortOrder
   mimeType?: Prisma.SortOrder
@@ -418,6 +446,7 @@ export type TransactionAttachmentMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   transactionId?: Prisma.SortOrder
+  assetId?: Prisma.SortOrder
   fileName?: Prisma.SortOrder
   storageKey?: Prisma.SortOrder
   mimeType?: Prisma.SortOrder
@@ -471,6 +500,38 @@ export type TransactionAttachmentUncheckedUpdateManyWithoutUserNestedInput = {
   deleteMany?: Prisma.TransactionAttachmentScalarWhereInput | Prisma.TransactionAttachmentScalarWhereInput[]
 }
 
+export type TransactionAttachmentCreateNestedOneWithoutAssetInput = {
+  create?: Prisma.XOR<Prisma.TransactionAttachmentCreateWithoutAssetInput, Prisma.TransactionAttachmentUncheckedCreateWithoutAssetInput>
+  connectOrCreate?: Prisma.TransactionAttachmentCreateOrConnectWithoutAssetInput
+  connect?: Prisma.TransactionAttachmentWhereUniqueInput
+}
+
+export type TransactionAttachmentUncheckedCreateNestedOneWithoutAssetInput = {
+  create?: Prisma.XOR<Prisma.TransactionAttachmentCreateWithoutAssetInput, Prisma.TransactionAttachmentUncheckedCreateWithoutAssetInput>
+  connectOrCreate?: Prisma.TransactionAttachmentCreateOrConnectWithoutAssetInput
+  connect?: Prisma.TransactionAttachmentWhereUniqueInput
+}
+
+export type TransactionAttachmentUpdateOneWithoutAssetNestedInput = {
+  create?: Prisma.XOR<Prisma.TransactionAttachmentCreateWithoutAssetInput, Prisma.TransactionAttachmentUncheckedCreateWithoutAssetInput>
+  connectOrCreate?: Prisma.TransactionAttachmentCreateOrConnectWithoutAssetInput
+  upsert?: Prisma.TransactionAttachmentUpsertWithoutAssetInput
+  disconnect?: Prisma.TransactionAttachmentWhereInput | boolean
+  delete?: Prisma.TransactionAttachmentWhereInput | boolean
+  connect?: Prisma.TransactionAttachmentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TransactionAttachmentUpdateToOneWithWhereWithoutAssetInput, Prisma.TransactionAttachmentUpdateWithoutAssetInput>, Prisma.TransactionAttachmentUncheckedUpdateWithoutAssetInput>
+}
+
+export type TransactionAttachmentUncheckedUpdateOneWithoutAssetNestedInput = {
+  create?: Prisma.XOR<Prisma.TransactionAttachmentCreateWithoutAssetInput, Prisma.TransactionAttachmentUncheckedCreateWithoutAssetInput>
+  connectOrCreate?: Prisma.TransactionAttachmentCreateOrConnectWithoutAssetInput
+  upsert?: Prisma.TransactionAttachmentUpsertWithoutAssetInput
+  disconnect?: Prisma.TransactionAttachmentWhereInput | boolean
+  delete?: Prisma.TransactionAttachmentWhereInput | boolean
+  connect?: Prisma.TransactionAttachmentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TransactionAttachmentUpdateToOneWithWhereWithoutAssetInput, Prisma.TransactionAttachmentUpdateWithoutAssetInput>, Prisma.TransactionAttachmentUncheckedUpdateWithoutAssetInput>
+}
+
 export type TransactionAttachmentCreateNestedManyWithoutTransactionInput = {
   create?: Prisma.XOR<Prisma.TransactionAttachmentCreateWithoutTransactionInput, Prisma.TransactionAttachmentUncheckedCreateWithoutTransactionInput> | Prisma.TransactionAttachmentCreateWithoutTransactionInput[] | Prisma.TransactionAttachmentUncheckedCreateWithoutTransactionInput[]
   connectOrCreate?: Prisma.TransactionAttachmentCreateOrConnectWithoutTransactionInput | Prisma.TransactionAttachmentCreateOrConnectWithoutTransactionInput[]
@@ -521,11 +582,13 @@ export type TransactionAttachmentCreateWithoutUserInput = {
   sizeBytes: bigint | number
   createdAt?: Date | string
   transaction: Prisma.TransactionCreateNestedOneWithoutAttachmentsInput
+  asset: Prisma.MediaAssetCreateNestedOneWithoutTransactionAttachmentInput
 }
 
 export type TransactionAttachmentUncheckedCreateWithoutUserInput = {
   id?: string
   transactionId: string
+  assetId: string
   fileName: string
   storageKey: string
   mimeType: string
@@ -566,11 +629,72 @@ export type TransactionAttachmentScalarWhereInput = {
   id?: Prisma.UuidFilter<"TransactionAttachment"> | string
   userId?: Prisma.UuidFilter<"TransactionAttachment"> | string
   transactionId?: Prisma.UuidFilter<"TransactionAttachment"> | string
+  assetId?: Prisma.UuidFilter<"TransactionAttachment"> | string
   fileName?: Prisma.StringFilter<"TransactionAttachment"> | string
   storageKey?: Prisma.StringFilter<"TransactionAttachment"> | string
   mimeType?: Prisma.StringFilter<"TransactionAttachment"> | string
   sizeBytes?: Prisma.BigIntFilter<"TransactionAttachment"> | bigint | number
   createdAt?: Prisma.DateTimeFilter<"TransactionAttachment"> | Date | string
+}
+
+export type TransactionAttachmentCreateWithoutAssetInput = {
+  id?: string
+  fileName: string
+  storageKey: string
+  mimeType: string
+  sizeBytes: bigint | number
+  createdAt?: Date | string
+  user: Prisma.userCreateNestedOneWithoutTransactionAttachmentsInput
+  transaction: Prisma.TransactionCreateNestedOneWithoutAttachmentsInput
+}
+
+export type TransactionAttachmentUncheckedCreateWithoutAssetInput = {
+  id?: string
+  userId: string
+  transactionId: string
+  fileName: string
+  storageKey: string
+  mimeType: string
+  sizeBytes: bigint | number
+  createdAt?: Date | string
+}
+
+export type TransactionAttachmentCreateOrConnectWithoutAssetInput = {
+  where: Prisma.TransactionAttachmentWhereUniqueInput
+  create: Prisma.XOR<Prisma.TransactionAttachmentCreateWithoutAssetInput, Prisma.TransactionAttachmentUncheckedCreateWithoutAssetInput>
+}
+
+export type TransactionAttachmentUpsertWithoutAssetInput = {
+  update: Prisma.XOR<Prisma.TransactionAttachmentUpdateWithoutAssetInput, Prisma.TransactionAttachmentUncheckedUpdateWithoutAssetInput>
+  create: Prisma.XOR<Prisma.TransactionAttachmentCreateWithoutAssetInput, Prisma.TransactionAttachmentUncheckedCreateWithoutAssetInput>
+  where?: Prisma.TransactionAttachmentWhereInput
+}
+
+export type TransactionAttachmentUpdateToOneWithWhereWithoutAssetInput = {
+  where?: Prisma.TransactionAttachmentWhereInput
+  data: Prisma.XOR<Prisma.TransactionAttachmentUpdateWithoutAssetInput, Prisma.TransactionAttachmentUncheckedUpdateWithoutAssetInput>
+}
+
+export type TransactionAttachmentUpdateWithoutAssetInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  sizeBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.userUpdateOneRequiredWithoutTransactionAttachmentsNestedInput
+  transaction?: Prisma.TransactionUpdateOneRequiredWithoutAttachmentsNestedInput
+}
+
+export type TransactionAttachmentUncheckedUpdateWithoutAssetInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  transactionId?: Prisma.StringFieldUpdateOperationsInput | string
+  fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  sizeBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type TransactionAttachmentCreateWithoutTransactionInput = {
@@ -581,11 +705,13 @@ export type TransactionAttachmentCreateWithoutTransactionInput = {
   sizeBytes: bigint | number
   createdAt?: Date | string
   user: Prisma.userCreateNestedOneWithoutTransactionAttachmentsInput
+  asset: Prisma.MediaAssetCreateNestedOneWithoutTransactionAttachmentInput
 }
 
 export type TransactionAttachmentUncheckedCreateWithoutTransactionInput = {
   id?: string
   userId: string
+  assetId: string
   fileName: string
   storageKey: string
   mimeType: string
@@ -622,6 +748,7 @@ export type TransactionAttachmentUpdateManyWithWhereWithoutTransactionInput = {
 export type TransactionAttachmentCreateManyUserInput = {
   id?: string
   transactionId: string
+  assetId: string
   fileName: string
   storageKey: string
   mimeType: string
@@ -637,11 +764,13 @@ export type TransactionAttachmentUpdateWithoutUserInput = {
   sizeBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   transaction?: Prisma.TransactionUpdateOneRequiredWithoutAttachmentsNestedInput
+  asset?: Prisma.MediaAssetUpdateOneRequiredWithoutTransactionAttachmentNestedInput
 }
 
 export type TransactionAttachmentUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   transactionId?: Prisma.StringFieldUpdateOperationsInput | string
+  assetId?: Prisma.StringFieldUpdateOperationsInput | string
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -652,6 +781,7 @@ export type TransactionAttachmentUncheckedUpdateWithoutUserInput = {
 export type TransactionAttachmentUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   transactionId?: Prisma.StringFieldUpdateOperationsInput | string
+  assetId?: Prisma.StringFieldUpdateOperationsInput | string
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -662,6 +792,7 @@ export type TransactionAttachmentUncheckedUpdateManyWithoutUserInput = {
 export type TransactionAttachmentCreateManyTransactionInput = {
   id?: string
   userId: string
+  assetId: string
   fileName: string
   storageKey: string
   mimeType: string
@@ -677,11 +808,13 @@ export type TransactionAttachmentUpdateWithoutTransactionInput = {
   sizeBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.userUpdateOneRequiredWithoutTransactionAttachmentsNestedInput
+  asset?: Prisma.MediaAssetUpdateOneRequiredWithoutTransactionAttachmentNestedInput
 }
 
 export type TransactionAttachmentUncheckedUpdateWithoutTransactionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  assetId?: Prisma.StringFieldUpdateOperationsInput | string
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -692,6 +825,7 @@ export type TransactionAttachmentUncheckedUpdateWithoutTransactionInput = {
 export type TransactionAttachmentUncheckedUpdateManyWithoutTransactionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  assetId?: Prisma.StringFieldUpdateOperationsInput | string
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -705,6 +839,7 @@ export type TransactionAttachmentSelect<ExtArgs extends runtime.Types.Extensions
   id?: boolean
   userId?: boolean
   transactionId?: boolean
+  assetId?: boolean
   fileName?: boolean
   storageKey?: boolean
   mimeType?: boolean
@@ -712,12 +847,14 @@ export type TransactionAttachmentSelect<ExtArgs extends runtime.Types.Extensions
   createdAt?: boolean
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
   transaction?: boolean | Prisma.TransactionDefaultArgs<ExtArgs>
+  asset?: boolean | Prisma.MediaAssetDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["transactionAttachment"]>
 
 export type TransactionAttachmentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
   transactionId?: boolean
+  assetId?: boolean
   fileName?: boolean
   storageKey?: boolean
   mimeType?: boolean
@@ -725,12 +862,14 @@ export type TransactionAttachmentSelectCreateManyAndReturn<ExtArgs extends runti
   createdAt?: boolean
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
   transaction?: boolean | Prisma.TransactionDefaultArgs<ExtArgs>
+  asset?: boolean | Prisma.MediaAssetDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["transactionAttachment"]>
 
 export type TransactionAttachmentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
   transactionId?: boolean
+  assetId?: boolean
   fileName?: boolean
   storageKey?: boolean
   mimeType?: boolean
@@ -738,12 +877,14 @@ export type TransactionAttachmentSelectUpdateManyAndReturn<ExtArgs extends runti
   createdAt?: boolean
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
   transaction?: boolean | Prisma.TransactionDefaultArgs<ExtArgs>
+  asset?: boolean | Prisma.MediaAssetDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["transactionAttachment"]>
 
 export type TransactionAttachmentSelectScalar = {
   id?: boolean
   userId?: boolean
   transactionId?: boolean
+  assetId?: boolean
   fileName?: boolean
   storageKey?: boolean
   mimeType?: boolean
@@ -751,18 +892,21 @@ export type TransactionAttachmentSelectScalar = {
   createdAt?: boolean
 }
 
-export type TransactionAttachmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "transactionId" | "fileName" | "storageKey" | "mimeType" | "sizeBytes" | "createdAt", ExtArgs["result"]["transactionAttachment"]>
+export type TransactionAttachmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "transactionId" | "assetId" | "fileName" | "storageKey" | "mimeType" | "sizeBytes" | "createdAt", ExtArgs["result"]["transactionAttachment"]>
 export type TransactionAttachmentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
   transaction?: boolean | Prisma.TransactionDefaultArgs<ExtArgs>
+  asset?: boolean | Prisma.MediaAssetDefaultArgs<ExtArgs>
 }
 export type TransactionAttachmentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
   transaction?: boolean | Prisma.TransactionDefaultArgs<ExtArgs>
+  asset?: boolean | Prisma.MediaAssetDefaultArgs<ExtArgs>
 }
 export type TransactionAttachmentIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
   transaction?: boolean | Prisma.TransactionDefaultArgs<ExtArgs>
+  asset?: boolean | Prisma.MediaAssetDefaultArgs<ExtArgs>
 }
 
 export type $TransactionAttachmentPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -770,11 +914,16 @@ export type $TransactionAttachmentPayload<ExtArgs extends runtime.Types.Extensio
   objects: {
     user: Prisma.$userPayload<ExtArgs>
     transaction: Prisma.$TransactionPayload<ExtArgs>
+    asset: Prisma.$MediaAssetPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     userId: string
     transactionId: string
+    /**
+     * The file (media_assets). fileName, storageKey, mimeType and sizeBytes below are legacy copies.
+     */
+    assetId: string
     fileName: string
     storageKey: string
     mimeType: string
@@ -1176,6 +1325,7 @@ export interface Prisma__TransactionAttachmentClient<T, Null = never, ExtArgs ex
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.userDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.userDefaultArgs<ExtArgs>>): Prisma.Prisma__userClient<runtime.Types.Result.GetResult<Prisma.$userPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   transaction<T extends Prisma.TransactionDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TransactionDefaultArgs<ExtArgs>>): Prisma.Prisma__TransactionClient<runtime.Types.Result.GetResult<Prisma.$TransactionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  asset<T extends Prisma.MediaAssetDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MediaAssetDefaultArgs<ExtArgs>>): Prisma.Prisma__MediaAssetClient<runtime.Types.Result.GetResult<Prisma.$MediaAssetPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1208,6 +1358,7 @@ export interface TransactionAttachmentFieldRefs {
   readonly id: Prisma.FieldRef<"TransactionAttachment", 'String'>
   readonly userId: Prisma.FieldRef<"TransactionAttachment", 'String'>
   readonly transactionId: Prisma.FieldRef<"TransactionAttachment", 'String'>
+  readonly assetId: Prisma.FieldRef<"TransactionAttachment", 'String'>
   readonly fileName: Prisma.FieldRef<"TransactionAttachment", 'String'>
   readonly storageKey: Prisma.FieldRef<"TransactionAttachment", 'String'>
   readonly mimeType: Prisma.FieldRef<"TransactionAttachment", 'String'>

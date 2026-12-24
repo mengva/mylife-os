@@ -41,6 +41,7 @@ export type SongAudioMinAggregateOutputType = {
   userId: string | null
   songId: string | null
   versionId: string | null
+  assetId: string | null
   kind: $Enums.AudioKind | null
   title: string | null
   fileName: string | null
@@ -57,6 +58,7 @@ export type SongAudioMaxAggregateOutputType = {
   userId: string | null
   songId: string | null
   versionId: string | null
+  assetId: string | null
   kind: $Enums.AudioKind | null
   title: string | null
   fileName: string | null
@@ -73,6 +75,7 @@ export type SongAudioCountAggregateOutputType = {
   userId: number
   songId: number
   versionId: number
+  assetId: number
   kind: number
   title: number
   fileName: number
@@ -101,6 +104,7 @@ export type SongAudioMinAggregateInputType = {
   userId?: true
   songId?: true
   versionId?: true
+  assetId?: true
   kind?: true
   title?: true
   fileName?: true
@@ -117,6 +121,7 @@ export type SongAudioMaxAggregateInputType = {
   userId?: true
   songId?: true
   versionId?: true
+  assetId?: true
   kind?: true
   title?: true
   fileName?: true
@@ -133,6 +138,7 @@ export type SongAudioCountAggregateInputType = {
   userId?: true
   songId?: true
   versionId?: true
+  assetId?: true
   kind?: true
   title?: true
   fileName?: true
@@ -236,6 +242,7 @@ export type SongAudioGroupByOutputType = {
   userId: string
   songId: string
   versionId: string | null
+  assetId: string
   kind: $Enums.AudioKind
   title: string | null
   fileName: string
@@ -275,6 +282,7 @@ export type SongAudioWhereInput = {
   userId?: Prisma.UuidFilter<"SongAudio"> | string
   songId?: Prisma.UuidFilter<"SongAudio"> | string
   versionId?: Prisma.UuidNullableFilter<"SongAudio"> | string | null
+  assetId?: Prisma.UuidFilter<"SongAudio"> | string
   kind?: Prisma.EnumAudioKindFilter<"SongAudio"> | $Enums.AudioKind
   title?: Prisma.StringNullableFilter<"SongAudio"> | string | null
   fileName?: Prisma.StringFilter<"SongAudio"> | string
@@ -287,6 +295,7 @@ export type SongAudioWhereInput = {
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.userWhereInput>
   song?: Prisma.XOR<Prisma.SongScalarRelationFilter, Prisma.SongWhereInput>
   version?: Prisma.XOR<Prisma.SongVersionNullableScalarRelationFilter, Prisma.SongVersionWhereInput> | null
+  asset?: Prisma.XOR<Prisma.MediaAssetScalarRelationFilter, Prisma.MediaAssetWhereInput>
   playlistItems?: Prisma.PlaylistItemListRelationFilter
 }
 
@@ -295,6 +304,7 @@ export type SongAudioOrderByWithRelationInput = {
   userId?: Prisma.SortOrder
   songId?: Prisma.SortOrder
   versionId?: Prisma.SortOrderInput | Prisma.SortOrder
+  assetId?: Prisma.SortOrder
   kind?: Prisma.SortOrder
   title?: Prisma.SortOrderInput | Prisma.SortOrder
   fileName?: Prisma.SortOrder
@@ -307,11 +317,13 @@ export type SongAudioOrderByWithRelationInput = {
   user?: Prisma.userOrderByWithRelationInput
   song?: Prisma.SongOrderByWithRelationInput
   version?: Prisma.SongVersionOrderByWithRelationInput
+  asset?: Prisma.MediaAssetOrderByWithRelationInput
   playlistItems?: Prisma.PlaylistItemOrderByRelationAggregateInput
 }
 
 export type SongAudioWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  assetId?: string
   storageKey?: string
   AND?: Prisma.SongAudioWhereInput | Prisma.SongAudioWhereInput[]
   OR?: Prisma.SongAudioWhereInput[]
@@ -330,14 +342,16 @@ export type SongAudioWhereUniqueInput = Prisma.AtLeast<{
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.userWhereInput>
   song?: Prisma.XOR<Prisma.SongScalarRelationFilter, Prisma.SongWhereInput>
   version?: Prisma.XOR<Prisma.SongVersionNullableScalarRelationFilter, Prisma.SongVersionWhereInput> | null
+  asset?: Prisma.XOR<Prisma.MediaAssetScalarRelationFilter, Prisma.MediaAssetWhereInput>
   playlistItems?: Prisma.PlaylistItemListRelationFilter
-}, "id" | "storageKey">
+}, "id" | "assetId" | "storageKey">
 
 export type SongAudioOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   songId?: Prisma.SortOrder
   versionId?: Prisma.SortOrderInput | Prisma.SortOrder
+  assetId?: Prisma.SortOrder
   kind?: Prisma.SortOrder
   title?: Prisma.SortOrderInput | Prisma.SortOrder
   fileName?: Prisma.SortOrder
@@ -362,6 +376,7 @@ export type SongAudioScalarWhereWithAggregatesInput = {
   userId?: Prisma.UuidWithAggregatesFilter<"SongAudio"> | string
   songId?: Prisma.UuidWithAggregatesFilter<"SongAudio"> | string
   versionId?: Prisma.UuidNullableWithAggregatesFilter<"SongAudio"> | string | null
+  assetId?: Prisma.UuidWithAggregatesFilter<"SongAudio"> | string
   kind?: Prisma.EnumAudioKindWithAggregatesFilter<"SongAudio"> | $Enums.AudioKind
   title?: Prisma.StringNullableWithAggregatesFilter<"SongAudio"> | string | null
   fileName?: Prisma.StringWithAggregatesFilter<"SongAudio"> | string
@@ -387,6 +402,7 @@ export type SongAudioCreateInput = {
   user: Prisma.userCreateNestedOneWithoutSongAudiosInput
   song: Prisma.SongCreateNestedOneWithoutAudiosInput
   version?: Prisma.SongVersionCreateNestedOneWithoutAudiosInput
+  asset: Prisma.MediaAssetCreateNestedOneWithoutSongAudioInput
   playlistItems?: Prisma.PlaylistItemCreateNestedManyWithoutAudioInput
 }
 
@@ -395,6 +411,7 @@ export type SongAudioUncheckedCreateInput = {
   userId: string
   songId: string
   versionId?: string | null
+  assetId: string
   kind?: $Enums.AudioKind
   title?: string | null
   fileName: string
@@ -421,6 +438,7 @@ export type SongAudioUpdateInput = {
   user?: Prisma.userUpdateOneRequiredWithoutSongAudiosNestedInput
   song?: Prisma.SongUpdateOneRequiredWithoutAudiosNestedInput
   version?: Prisma.SongVersionUpdateOneWithoutAudiosNestedInput
+  asset?: Prisma.MediaAssetUpdateOneRequiredWithoutSongAudioNestedInput
   playlistItems?: Prisma.PlaylistItemUpdateManyWithoutAudioNestedInput
 }
 
@@ -429,6 +447,7 @@ export type SongAudioUncheckedUpdateInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   songId?: Prisma.StringFieldUpdateOperationsInput | string
   versionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assetId?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.EnumAudioKindFieldUpdateOperationsInput | $Enums.AudioKind
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -446,6 +465,7 @@ export type SongAudioCreateManyInput = {
   userId: string
   songId: string
   versionId?: string | null
+  assetId: string
   kind?: $Enums.AudioKind
   title?: string | null
   fileName: string
@@ -475,6 +495,7 @@ export type SongAudioUncheckedUpdateManyInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   songId?: Prisma.StringFieldUpdateOperationsInput | string
   versionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assetId?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.EnumAudioKindFieldUpdateOperationsInput | $Enums.AudioKind
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -496,11 +517,17 @@ export type SongAudioOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type SongAudioNullableScalarRelationFilter = {
+  is?: Prisma.SongAudioWhereInput | null
+  isNot?: Prisma.SongAudioWhereInput | null
+}
+
 export type SongAudioCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   songId?: Prisma.SortOrder
   versionId?: Prisma.SortOrder
+  assetId?: Prisma.SortOrder
   kind?: Prisma.SortOrder
   title?: Prisma.SortOrder
   fileName?: Prisma.SortOrder
@@ -522,6 +549,7 @@ export type SongAudioMaxOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   songId?: Prisma.SortOrder
   versionId?: Prisma.SortOrder
+  assetId?: Prisma.SortOrder
   kind?: Prisma.SortOrder
   title?: Prisma.SortOrder
   fileName?: Prisma.SortOrder
@@ -538,6 +566,7 @@ export type SongAudioMinOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   songId?: Prisma.SortOrder
   versionId?: Prisma.SortOrder
+  assetId?: Prisma.SortOrder
   kind?: Prisma.SortOrder
   title?: Prisma.SortOrder
   fileName?: Prisma.SortOrder
@@ -599,6 +628,38 @@ export type SongAudioUncheckedUpdateManyWithoutUserNestedInput = {
   update?: Prisma.SongAudioUpdateWithWhereUniqueWithoutUserInput | Prisma.SongAudioUpdateWithWhereUniqueWithoutUserInput[]
   updateMany?: Prisma.SongAudioUpdateManyWithWhereWithoutUserInput | Prisma.SongAudioUpdateManyWithWhereWithoutUserInput[]
   deleteMany?: Prisma.SongAudioScalarWhereInput | Prisma.SongAudioScalarWhereInput[]
+}
+
+export type SongAudioCreateNestedOneWithoutAssetInput = {
+  create?: Prisma.XOR<Prisma.SongAudioCreateWithoutAssetInput, Prisma.SongAudioUncheckedCreateWithoutAssetInput>
+  connectOrCreate?: Prisma.SongAudioCreateOrConnectWithoutAssetInput
+  connect?: Prisma.SongAudioWhereUniqueInput
+}
+
+export type SongAudioUncheckedCreateNestedOneWithoutAssetInput = {
+  create?: Prisma.XOR<Prisma.SongAudioCreateWithoutAssetInput, Prisma.SongAudioUncheckedCreateWithoutAssetInput>
+  connectOrCreate?: Prisma.SongAudioCreateOrConnectWithoutAssetInput
+  connect?: Prisma.SongAudioWhereUniqueInput
+}
+
+export type SongAudioUpdateOneWithoutAssetNestedInput = {
+  create?: Prisma.XOR<Prisma.SongAudioCreateWithoutAssetInput, Prisma.SongAudioUncheckedCreateWithoutAssetInput>
+  connectOrCreate?: Prisma.SongAudioCreateOrConnectWithoutAssetInput
+  upsert?: Prisma.SongAudioUpsertWithoutAssetInput
+  disconnect?: Prisma.SongAudioWhereInput | boolean
+  delete?: Prisma.SongAudioWhereInput | boolean
+  connect?: Prisma.SongAudioWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SongAudioUpdateToOneWithWhereWithoutAssetInput, Prisma.SongAudioUpdateWithoutAssetInput>, Prisma.SongAudioUncheckedUpdateWithoutAssetInput>
+}
+
+export type SongAudioUncheckedUpdateOneWithoutAssetNestedInput = {
+  create?: Prisma.XOR<Prisma.SongAudioCreateWithoutAssetInput, Prisma.SongAudioUncheckedCreateWithoutAssetInput>
+  connectOrCreate?: Prisma.SongAudioCreateOrConnectWithoutAssetInput
+  upsert?: Prisma.SongAudioUpsertWithoutAssetInput
+  disconnect?: Prisma.SongAudioWhereInput | boolean
+  delete?: Prisma.SongAudioWhereInput | boolean
+  connect?: Prisma.SongAudioWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SongAudioUpdateToOneWithWhereWithoutAssetInput, Prisma.SongAudioUpdateWithoutAssetInput>, Prisma.SongAudioUncheckedUpdateWithoutAssetInput>
 }
 
 export type SongAudioCreateNestedManyWithoutSongInput = {
@@ -716,6 +777,7 @@ export type SongAudioCreateWithoutUserInput = {
   createdAt?: Date | string
   song: Prisma.SongCreateNestedOneWithoutAudiosInput
   version?: Prisma.SongVersionCreateNestedOneWithoutAudiosInput
+  asset: Prisma.MediaAssetCreateNestedOneWithoutSongAudioInput
   playlistItems?: Prisma.PlaylistItemCreateNestedManyWithoutAudioInput
 }
 
@@ -723,6 +785,7 @@ export type SongAudioUncheckedCreateWithoutUserInput = {
   id?: string
   songId: string
   versionId?: string | null
+  assetId: string
   kind?: $Enums.AudioKind
   title?: string | null
   fileName: string
@@ -769,6 +832,7 @@ export type SongAudioScalarWhereInput = {
   userId?: Prisma.UuidFilter<"SongAudio"> | string
   songId?: Prisma.UuidFilter<"SongAudio"> | string
   versionId?: Prisma.UuidNullableFilter<"SongAudio"> | string | null
+  assetId?: Prisma.UuidFilter<"SongAudio"> | string
   kind?: Prisma.EnumAudioKindFilter<"SongAudio"> | $Enums.AudioKind
   title?: Prisma.StringNullableFilter<"SongAudio"> | string | null
   fileName?: Prisma.StringFilter<"SongAudio"> | string
@@ -778,6 +842,90 @@ export type SongAudioScalarWhereInput = {
   durationSeconds?: Prisma.IntNullableFilter<"SongAudio"> | number | null
   isPrimary?: Prisma.BoolFilter<"SongAudio"> | boolean
   createdAt?: Prisma.DateTimeFilter<"SongAudio"> | Date | string
+}
+
+export type SongAudioCreateWithoutAssetInput = {
+  id?: string
+  kind?: $Enums.AudioKind
+  title?: string | null
+  fileName: string
+  storageKey: string
+  mimeType: string
+  sizeBytes: bigint | number
+  durationSeconds?: number | null
+  isPrimary?: boolean
+  createdAt?: Date | string
+  user: Prisma.userCreateNestedOneWithoutSongAudiosInput
+  song: Prisma.SongCreateNestedOneWithoutAudiosInput
+  version?: Prisma.SongVersionCreateNestedOneWithoutAudiosInput
+  playlistItems?: Prisma.PlaylistItemCreateNestedManyWithoutAudioInput
+}
+
+export type SongAudioUncheckedCreateWithoutAssetInput = {
+  id?: string
+  userId: string
+  songId: string
+  versionId?: string | null
+  kind?: $Enums.AudioKind
+  title?: string | null
+  fileName: string
+  storageKey: string
+  mimeType: string
+  sizeBytes: bigint | number
+  durationSeconds?: number | null
+  isPrimary?: boolean
+  createdAt?: Date | string
+  playlistItems?: Prisma.PlaylistItemUncheckedCreateNestedManyWithoutAudioInput
+}
+
+export type SongAudioCreateOrConnectWithoutAssetInput = {
+  where: Prisma.SongAudioWhereUniqueInput
+  create: Prisma.XOR<Prisma.SongAudioCreateWithoutAssetInput, Prisma.SongAudioUncheckedCreateWithoutAssetInput>
+}
+
+export type SongAudioUpsertWithoutAssetInput = {
+  update: Prisma.XOR<Prisma.SongAudioUpdateWithoutAssetInput, Prisma.SongAudioUncheckedUpdateWithoutAssetInput>
+  create: Prisma.XOR<Prisma.SongAudioCreateWithoutAssetInput, Prisma.SongAudioUncheckedCreateWithoutAssetInput>
+  where?: Prisma.SongAudioWhereInput
+}
+
+export type SongAudioUpdateToOneWithWhereWithoutAssetInput = {
+  where?: Prisma.SongAudioWhereInput
+  data: Prisma.XOR<Prisma.SongAudioUpdateWithoutAssetInput, Prisma.SongAudioUncheckedUpdateWithoutAssetInput>
+}
+
+export type SongAudioUpdateWithoutAssetInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumAudioKindFieldUpdateOperationsInput | $Enums.AudioKind
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  sizeBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.userUpdateOneRequiredWithoutSongAudiosNestedInput
+  song?: Prisma.SongUpdateOneRequiredWithoutAudiosNestedInput
+  version?: Prisma.SongVersionUpdateOneWithoutAudiosNestedInput
+  playlistItems?: Prisma.PlaylistItemUpdateManyWithoutAudioNestedInput
+}
+
+export type SongAudioUncheckedUpdateWithoutAssetInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  songId?: Prisma.StringFieldUpdateOperationsInput | string
+  versionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.EnumAudioKindFieldUpdateOperationsInput | $Enums.AudioKind
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  sizeBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  isPrimary?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  playlistItems?: Prisma.PlaylistItemUncheckedUpdateManyWithoutAudioNestedInput
 }
 
 export type SongAudioCreateWithoutSongInput = {
@@ -793,6 +941,7 @@ export type SongAudioCreateWithoutSongInput = {
   createdAt?: Date | string
   user: Prisma.userCreateNestedOneWithoutSongAudiosInput
   version?: Prisma.SongVersionCreateNestedOneWithoutAudiosInput
+  asset: Prisma.MediaAssetCreateNestedOneWithoutSongAudioInput
   playlistItems?: Prisma.PlaylistItemCreateNestedManyWithoutAudioInput
 }
 
@@ -800,6 +949,7 @@ export type SongAudioUncheckedCreateWithoutSongInput = {
   id?: string
   userId: string
   versionId?: string | null
+  assetId: string
   kind?: $Enums.AudioKind
   title?: string | null
   fileName: string
@@ -851,6 +1001,7 @@ export type SongAudioCreateWithoutVersionInput = {
   createdAt?: Date | string
   user: Prisma.userCreateNestedOneWithoutSongAudiosInput
   song: Prisma.SongCreateNestedOneWithoutAudiosInput
+  asset: Prisma.MediaAssetCreateNestedOneWithoutSongAudioInput
   playlistItems?: Prisma.PlaylistItemCreateNestedManyWithoutAudioInput
 }
 
@@ -858,6 +1009,7 @@ export type SongAudioUncheckedCreateWithoutVersionInput = {
   id?: string
   userId: string
   songId: string
+  assetId: string
   kind?: $Enums.AudioKind
   title?: string | null
   fileName: string
@@ -910,6 +1062,7 @@ export type SongAudioCreateWithoutPlaylistItemsInput = {
   user: Prisma.userCreateNestedOneWithoutSongAudiosInput
   song: Prisma.SongCreateNestedOneWithoutAudiosInput
   version?: Prisma.SongVersionCreateNestedOneWithoutAudiosInput
+  asset: Prisma.MediaAssetCreateNestedOneWithoutSongAudioInput
 }
 
 export type SongAudioUncheckedCreateWithoutPlaylistItemsInput = {
@@ -917,6 +1070,7 @@ export type SongAudioUncheckedCreateWithoutPlaylistItemsInput = {
   userId: string
   songId: string
   versionId?: string | null
+  assetId: string
   kind?: $Enums.AudioKind
   title?: string | null
   fileName: string
@@ -958,6 +1112,7 @@ export type SongAudioUpdateWithoutPlaylistItemsInput = {
   user?: Prisma.userUpdateOneRequiredWithoutSongAudiosNestedInput
   song?: Prisma.SongUpdateOneRequiredWithoutAudiosNestedInput
   version?: Prisma.SongVersionUpdateOneWithoutAudiosNestedInput
+  asset?: Prisma.MediaAssetUpdateOneRequiredWithoutSongAudioNestedInput
 }
 
 export type SongAudioUncheckedUpdateWithoutPlaylistItemsInput = {
@@ -965,6 +1120,7 @@ export type SongAudioUncheckedUpdateWithoutPlaylistItemsInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   songId?: Prisma.StringFieldUpdateOperationsInput | string
   versionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assetId?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.EnumAudioKindFieldUpdateOperationsInput | $Enums.AudioKind
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -980,6 +1136,7 @@ export type SongAudioCreateManyUserInput = {
   id?: string
   songId: string
   versionId?: string | null
+  assetId: string
   kind?: $Enums.AudioKind
   title?: string | null
   fileName: string
@@ -1004,6 +1161,7 @@ export type SongAudioUpdateWithoutUserInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   song?: Prisma.SongUpdateOneRequiredWithoutAudiosNestedInput
   version?: Prisma.SongVersionUpdateOneWithoutAudiosNestedInput
+  asset?: Prisma.MediaAssetUpdateOneRequiredWithoutSongAudioNestedInput
   playlistItems?: Prisma.PlaylistItemUpdateManyWithoutAudioNestedInput
 }
 
@@ -1011,6 +1169,7 @@ export type SongAudioUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   songId?: Prisma.StringFieldUpdateOperationsInput | string
   versionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assetId?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.EnumAudioKindFieldUpdateOperationsInput | $Enums.AudioKind
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1027,6 +1186,7 @@ export type SongAudioUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   songId?: Prisma.StringFieldUpdateOperationsInput | string
   versionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assetId?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.EnumAudioKindFieldUpdateOperationsInput | $Enums.AudioKind
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1042,6 +1202,7 @@ export type SongAudioCreateManySongInput = {
   id?: string
   userId: string
   versionId?: string | null
+  assetId: string
   kind?: $Enums.AudioKind
   title?: string | null
   fileName: string
@@ -1066,6 +1227,7 @@ export type SongAudioUpdateWithoutSongInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.userUpdateOneRequiredWithoutSongAudiosNestedInput
   version?: Prisma.SongVersionUpdateOneWithoutAudiosNestedInput
+  asset?: Prisma.MediaAssetUpdateOneRequiredWithoutSongAudioNestedInput
   playlistItems?: Prisma.PlaylistItemUpdateManyWithoutAudioNestedInput
 }
 
@@ -1073,6 +1235,7 @@ export type SongAudioUncheckedUpdateWithoutSongInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   versionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assetId?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.EnumAudioKindFieldUpdateOperationsInput | $Enums.AudioKind
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1089,6 +1252,7 @@ export type SongAudioUncheckedUpdateManyWithoutSongInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   versionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  assetId?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.EnumAudioKindFieldUpdateOperationsInput | $Enums.AudioKind
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1104,6 +1268,7 @@ export type SongAudioCreateManyVersionInput = {
   id?: string
   userId: string
   songId: string
+  assetId: string
   kind?: $Enums.AudioKind
   title?: string | null
   fileName: string
@@ -1128,6 +1293,7 @@ export type SongAudioUpdateWithoutVersionInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.userUpdateOneRequiredWithoutSongAudiosNestedInput
   song?: Prisma.SongUpdateOneRequiredWithoutAudiosNestedInput
+  asset?: Prisma.MediaAssetUpdateOneRequiredWithoutSongAudioNestedInput
   playlistItems?: Prisma.PlaylistItemUpdateManyWithoutAudioNestedInput
 }
 
@@ -1135,6 +1301,7 @@ export type SongAudioUncheckedUpdateWithoutVersionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   songId?: Prisma.StringFieldUpdateOperationsInput | string
+  assetId?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.EnumAudioKindFieldUpdateOperationsInput | $Enums.AudioKind
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1151,6 +1318,7 @@ export type SongAudioUncheckedUpdateManyWithoutVersionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   songId?: Prisma.StringFieldUpdateOperationsInput | string
+  assetId?: Prisma.StringFieldUpdateOperationsInput | string
   kind?: Prisma.EnumAudioKindFieldUpdateOperationsInput | $Enums.AudioKind
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1198,6 +1366,7 @@ export type SongAudioSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   userId?: boolean
   songId?: boolean
   versionId?: boolean
+  assetId?: boolean
   kind?: boolean
   title?: boolean
   fileName?: boolean
@@ -1210,6 +1379,7 @@ export type SongAudioSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
   song?: boolean | Prisma.SongDefaultArgs<ExtArgs>
   version?: boolean | Prisma.SongAudio$versionArgs<ExtArgs>
+  asset?: boolean | Prisma.MediaAssetDefaultArgs<ExtArgs>
   playlistItems?: boolean | Prisma.SongAudio$playlistItemsArgs<ExtArgs>
   _count?: boolean | Prisma.SongAudioCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["songAudio"]>
@@ -1219,6 +1389,7 @@ export type SongAudioSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   userId?: boolean
   songId?: boolean
   versionId?: boolean
+  assetId?: boolean
   kind?: boolean
   title?: boolean
   fileName?: boolean
@@ -1231,6 +1402,7 @@ export type SongAudioSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
   song?: boolean | Prisma.SongDefaultArgs<ExtArgs>
   version?: boolean | Prisma.SongAudio$versionArgs<ExtArgs>
+  asset?: boolean | Prisma.MediaAssetDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["songAudio"]>
 
 export type SongAudioSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1238,6 +1410,7 @@ export type SongAudioSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   userId?: boolean
   songId?: boolean
   versionId?: boolean
+  assetId?: boolean
   kind?: boolean
   title?: boolean
   fileName?: boolean
@@ -1250,6 +1423,7 @@ export type SongAudioSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
   song?: boolean | Prisma.SongDefaultArgs<ExtArgs>
   version?: boolean | Prisma.SongAudio$versionArgs<ExtArgs>
+  asset?: boolean | Prisma.MediaAssetDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["songAudio"]>
 
 export type SongAudioSelectScalar = {
@@ -1257,6 +1431,7 @@ export type SongAudioSelectScalar = {
   userId?: boolean
   songId?: boolean
   versionId?: boolean
+  assetId?: boolean
   kind?: boolean
   title?: boolean
   fileName?: boolean
@@ -1268,11 +1443,12 @@ export type SongAudioSelectScalar = {
   createdAt?: boolean
 }
 
-export type SongAudioOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "songId" | "versionId" | "kind" | "title" | "fileName" | "storageKey" | "mimeType" | "sizeBytes" | "durationSeconds" | "isPrimary" | "createdAt", ExtArgs["result"]["songAudio"]>
+export type SongAudioOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "songId" | "versionId" | "assetId" | "kind" | "title" | "fileName" | "storageKey" | "mimeType" | "sizeBytes" | "durationSeconds" | "isPrimary" | "createdAt", ExtArgs["result"]["songAudio"]>
 export type SongAudioInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
   song?: boolean | Prisma.SongDefaultArgs<ExtArgs>
   version?: boolean | Prisma.SongAudio$versionArgs<ExtArgs>
+  asset?: boolean | Prisma.MediaAssetDefaultArgs<ExtArgs>
   playlistItems?: boolean | Prisma.SongAudio$playlistItemsArgs<ExtArgs>
   _count?: boolean | Prisma.SongAudioCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -1280,11 +1456,13 @@ export type SongAudioIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
   song?: boolean | Prisma.SongDefaultArgs<ExtArgs>
   version?: boolean | Prisma.SongAudio$versionArgs<ExtArgs>
+  asset?: boolean | Prisma.MediaAssetDefaultArgs<ExtArgs>
 }
 export type SongAudioIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
   song?: boolean | Prisma.SongDefaultArgs<ExtArgs>
   version?: boolean | Prisma.SongAudio$versionArgs<ExtArgs>
+  asset?: boolean | Prisma.MediaAssetDefaultArgs<ExtArgs>
 }
 
 export type $SongAudioPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1293,6 +1471,7 @@ export type $SongAudioPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     user: Prisma.$userPayload<ExtArgs>
     song: Prisma.$SongPayload<ExtArgs>
     version: Prisma.$SongVersionPayload<ExtArgs> | null
+    asset: Prisma.$MediaAssetPayload<ExtArgs>
     playlistItems: Prisma.$PlaylistItemPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1300,6 +1479,10 @@ export type $SongAudioPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     userId: string
     songId: string
     versionId: string | null
+    /**
+     * The file (media_assets). fileName, storageKey, mimeType, sizeBytes and durationSeconds are legacy copies.
+     */
+    assetId: string
     kind: $Enums.AudioKind
     title: string | null
     fileName: string
@@ -1706,6 +1889,7 @@ export interface Prisma__SongAudioClient<T, Null = never, ExtArgs extends runtim
   user<T extends Prisma.userDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.userDefaultArgs<ExtArgs>>): Prisma.Prisma__userClient<runtime.Types.Result.GetResult<Prisma.$userPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   song<T extends Prisma.SongDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SongDefaultArgs<ExtArgs>>): Prisma.Prisma__SongClient<runtime.Types.Result.GetResult<Prisma.$SongPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   version<T extends Prisma.SongAudio$versionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SongAudio$versionArgs<ExtArgs>>): Prisma.Prisma__SongVersionClient<runtime.Types.Result.GetResult<Prisma.$SongVersionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  asset<T extends Prisma.MediaAssetDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MediaAssetDefaultArgs<ExtArgs>>): Prisma.Prisma__MediaAssetClient<runtime.Types.Result.GetResult<Prisma.$MediaAssetPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   playlistItems<T extends Prisma.SongAudio$playlistItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SongAudio$playlistItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PlaylistItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1740,6 +1924,7 @@ export interface SongAudioFieldRefs {
   readonly userId: Prisma.FieldRef<"SongAudio", 'String'>
   readonly songId: Prisma.FieldRef<"SongAudio", 'String'>
   readonly versionId: Prisma.FieldRef<"SongAudio", 'String'>
+  readonly assetId: Prisma.FieldRef<"SongAudio", 'String'>
   readonly kind: Prisma.FieldRef<"SongAudio", 'AudioKind'>
   readonly title: Prisma.FieldRef<"SongAudio", 'String'>
   readonly fileName: Prisma.FieldRef<"SongAudio", 'String'>

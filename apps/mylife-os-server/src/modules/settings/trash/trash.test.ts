@@ -113,6 +113,32 @@ const fakeDb = {
     transactionAttachment: {
         createMany: async ({ data }: { data: Row[] }) => void t("attachments").push(...data.map((row) => ({ ...row }))),
     },
+    // Only the filters MediaRepository uses (markDeleted, reclaim, adoptLegacyFile).
+    mediaAsset: {
+        updateMany: async ({ where, data }: { where: { id: { in: string[] }; status?: { not: string } }; data: Row }) => {
+            let count = 0;
+            for (const row of t("assets")) {
+                if (where.id.in.includes(row.id as string) && (!where.status || row.status !== where.status.not)) {
+                    Object.assign(row, data);
+                    count++;
+                }
+            }
+            return { count };
+        },
+        findMany: async ({ where }: { where: { id: { in: string[] }; userId: string; status: { not: string } } }) =>
+            t("assets")
+                .filter((row) => where.id.in.includes(row.id as string) && row.userId === where.userId && row.status !== where.status.not)
+                .map((row) => ({ id: row.id })),
+        findFirst: async ({ where }: { where: { storageKey: string; userId: string } }) => {
+            const row = t("assets").find((asset) => asset.storageKey === where.storageKey && asset.userId === where.userId);
+            return row ? { id: row.id } : null;
+        },
+        create: async ({ data }: { data: Row }) => {
+            const id = `adopted-${t("assets").length + 1}`;
+            t("assets").push({ ...data, id });
+            return { id };
+        },
+    },
     savingsContribution: {
         updateMany: async ({ where, data }: { where: Row; data: Row }) => {
             for (const row of t("contributions")) {
@@ -191,10 +217,11 @@ beforeEach(() => {
         ],
         attachments: [
             {
-                id: "f1", userId: USER, transactionId: "t1", fileName: "receipt.jpg", storageKey: "k/1",
+                id: "f1", userId: USER, transactionId: "t1", assetId: "m1", fileName: "receipt.jpg", storageKey: "k/1",
                 mimeType: "image/jpeg", sizeBytes: 2048n, createdAt: new Date("2026-12-21T12:00:00.000Z"),
             },
         ],
+        assets: [{ id: "m1", userId: USER, status: "READY", storageKey: "k/1", deletedAt: null }],
         contributions: [{ id: "sc1", transactionId: "t1" }],
         recurringLogs: [],
         transfers: [
@@ -341,6 +368,42 @@ describe("trash: transaction", () => {
         expect(t("transactions")[0]!.amount).toBe(9_007_199_254_740_993n); // exact, not rounded
         expect(t("attachments")).toEqual(before.files);
         expect(t("contributions")[0]!.transactionId).toBe("t1");
+    });
+
+    it("releases the attachment files on trash and puts them back to READY on restore", async () => {
+        const itemId = await TrashServices.trash(USER, "transaction", "t1");
+        expect(t("assets")[0]).toMatchObject({ status: "DELETED" });
+        expect(t("assets")[0]!.deletedAt).toBeInstanceOf(Date);
+
+        await TrashServices.restore(actor(), itemId!);
+        expect(t("assets")[0]).toMatchObject({ status: "READY", deletedAt: null });
+    });
+
+    it("leaves out an attachment whose file was removed from storage meanwhile", async () => {
+        const itemId = await TrashServices.trash(USER, "transaction", "t1");
+        remove("assets", () => false);
+
+        await TrashServices.restore(actor(), itemId!);
+        expect(t("transactions")).toHaveLength(1);
+        expect(t("attachments")).toHaveLength(0);
+    });
+
+    it("makes the asset of an attachment trashed before media assets existed", async () => {
+        const itemId = await TrashServices.trash(USER, "transaction", "t1");
+        // An item stored by the old code: attachment rows without assetId, and no asset row.
+        const item = t("trash")[0]!;
+        const json = item.snapshot as { json: { attachments: Row[] } };
+        for (const attachment of json.json.attachments) delete attachment.assetId;
+        remove("assets", () => false);
+
+        await TrashServices.restore(actor(), itemId!);
+        expect(t("assets")).toEqual([
+            expect.objectContaining({
+                id: "adopted-1", userId: USER, kind: "IMAGE", status: "READY", storageKey: "k/1", resourceType: "image",
+                isPrivate: true, fileName: "receipt.jpg", mimeType: "image/jpeg", sizeBytes: 2048n,
+            }),
+        ]);
+        expect(t("attachments")).toEqual([expect.objectContaining({ id: "f1", assetId: "adopted-1", userId: USER })]);
     });
 
     it("comes back without a category when the category was deleted meanwhile", async () => {

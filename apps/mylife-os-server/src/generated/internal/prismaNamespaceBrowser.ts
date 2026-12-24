@@ -505,6 +505,7 @@ export const SongAudioScalarFieldEnum = {
   userId: 'userId',
   songId: 'songId',
   versionId: 'versionId',
+  assetId: 'assetId',
   kind: 'kind',
   title: 'title',
   fileName: 'fileName',
@@ -788,6 +789,7 @@ export const TransactionAttachmentScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
   transactionId: 'transactionId',
+  assetId: 'assetId',
   fileName: 'fileName',
   storageKey: 'storageKey',
   mimeType: 'mimeType',
@@ -871,6 +873,7 @@ export type MessageScalarFieldEnum = (typeof MessageScalarFieldEnum)[keyof typeo
 export const MessageAttachmentScalarFieldEnum = {
   id: 'id',
   messageId: 'messageId',
+  assetId: 'assetId',
   fileName: 'fileName',
   storageKey: 'storageKey',
   mimeType: 'mimeType',

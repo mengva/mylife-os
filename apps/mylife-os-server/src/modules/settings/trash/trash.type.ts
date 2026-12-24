@@ -171,10 +171,16 @@ export interface JournalDaySnapshot {
     mood: DailyMood | null;
 }
 
+export type TransactionAttachmentSnapshot = Omit<TransactionAttachment, "assetId"> & { assetId?: string };
+
 export interface TransactionSnapshot {
     transaction: Transaction;
-    /** Attachment rows (deleted with it by cascade). Files in storage are not touched. */
-    attachments: TransactionAttachment[];
+    /**
+     * Attachment rows (deleted with it by cascade). Their files are released (DELETED) and kept
+     * longer than the trash keeps items; restore puts them back to READY. Items trashed before
+     * media phase 3 have no assetId: restore makes the asset from the row's file columns.
+     */
+    attachments: TransactionAttachmentSnapshot[];
     /** Rows whose link to the transaction was cleared (SetNull); linked again on restore. */
     savingsContributionId: string | null;
     recurringLogId: string | null;

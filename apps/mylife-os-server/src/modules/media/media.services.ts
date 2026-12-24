@@ -7,6 +7,7 @@ import type { MediaReadyData, MediaUploadDto } from "./media.type";
 import {
     DELETED_MEDIA_RETENTION_MS,
     MAX_PENDING_UPLOADS_PER_HOUR,
+    ORPHAN_GRACE_MS,
     MEDIA_PURPOSE_RULES,
     mediaError,
     PENDING_UPLOAD_TTL_MS,
@@ -26,10 +27,13 @@ export interface MediaUseCheck {
     avatarOfUserId?: string;
 }
 
-/** True when the asset is linked to something other than `use`. */
+/** True when the asset is linked to something other than `use` (file rows are never a `use` yet). */
 const usedElsewhere = (asset: MediaAssetRow, use: MediaUseCheck) =>
     (asset.songCover !== null && asset.songCover.id !== use.songId) ||
-    (asset.profileAvatar !== null && asset.profileAvatar.userId !== use.avatarOfUserId);
+    (asset.profileAvatar !== null && asset.profileAvatar.userId !== use.avatarOfUserId) ||
+    asset.transactionAttachment !== null ||
+    asset.messageAttachment !== null ||
+    asset.songAudio !== null;
 
 export class MediaServices {
     /**
@@ -104,11 +108,15 @@ export class MediaServices {
     }
 
     /**
-     * Removes from storage and from the table: uploads never confirmed within a day, and
-     * files released more than DELETED_MEDIA_RETENTION_MS ago. A file storage cannot delete
-     * now stays for the next run. Returns how many were removed.
+     * Daily clean-up. First releases READY files no row uses any more (ORPHAN_GRACE_MS),
+     * then removes from storage and from the table: uploads never confirmed within a day,
+     * and files released more than DELETED_MEDIA_RETENTION_MS ago. A file storage cannot
+     * delete now stays for the next run. Returns how many were removed.
      */
     static async purge(now: Date = new Date()): Promise<number> {
+        const orphans = await Repo.markOrphansDeleted(new Date(now.getTime() - ORPHAN_GRACE_MS), now);
+        if (orphans > 0) console.log(`[media] released ${orphans} file(s) no longer used`);
+
         const pendingBefore = new Date(now.getTime() - PENDING_UPLOAD_TTL_MS);
         const deletedBefore = new Date(now.getTime() - DELETED_MEDIA_RETENTION_MS);
         let removed = 0;

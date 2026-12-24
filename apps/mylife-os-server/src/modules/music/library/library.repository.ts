@@ -8,6 +8,7 @@ const AUDIO_SELECT = {
     title: true,
     fileName: true,
     storageKey: true,
+    asset: { select: { storageKey: true } },
     mimeType: true,
     sizeBytes: true,
     durationSeconds: true,

@@ -26,10 +26,12 @@ afterEach(restore);
 type Asset = {
     id: string; userId: string; kind: string; status: string; storageKey: string; resourceType: string;
     createdAt: Date; songCover: { id: string } | null; profileAvatar: { userId: string } | null;
+    transactionAttachment: { id: string } | null; messageAttachment: { id: string } | null; songAudio: { id: string } | null;
 };
 const asset = (extra: Partial<Asset> = {}): Asset => ({
     id: ASSET, userId: USER, kind: "IMAGE", status: "PENDING", storageKey: KEY, resourceType: "image",
-    createdAt: new Date(), songCover: null, profileAvatar: null, ...extra,
+    createdAt: new Date(), songCover: null, profileAvatar: null,
+    transactionAttachment: null, messageAttachment: null, songAudio: null, ...extra,
 });
 
 describe("createImageUpload", () => {
@@ -118,6 +120,13 @@ describe("verifyUpload", () => {
         expect((await errorOf(Media.verifyUpload(actor, ASSET, "PROFILE_AVATAR", { avatarOfUserId: USER })))?.code).toBe("BAD_REQUEST");
     });
 
+    it("refuses a file already attached to a transaction, a message or a song audio", async () => {
+        for (const link of [{ transactionAttachment: { id: "f" } }, { messageAttachment: { id: "f" } }, { songAudio: { id: "f" } }]) {
+            patch(Repo, "findOwned", async () => asset({ status: "READY", ...link }));
+            expect((await errorOf(Media.verifyUpload(actor, ASSET, "SONG_COVER", { songId: SONG })))?.code).toBe("CONFLICT");
+        }
+    });
+
     it("accepts the caller's current avatar again without a storage call", async () => {
         patch(Repo, "findOwned", async () =>
             asset({ status: "READY", storageKey: `${BASE}/avatars/${USER}/${ASSET}`, profileAvatar: { userId: USER } }));
@@ -162,8 +171,21 @@ describe("verifyUpload", () => {
 describe("purge", () => {
     const rows = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `a${i}`, storageKey: `k${i}`, resourceType: "image" }));
 
-    it("removes unconfirmed uploads after a day and released files after 30 days", async () => {
+    it("first releases READY files nothing uses, unchanged for the grace period", async () => {
         const now = new Date("2026-12-24T00:00:00.000Z");
+        const orphans = mock<(before: Date, at: Date) => Promise<number>>(async () => 3);
+        patch(Repo, "markOrphansDeleted", orphans);
+        patch(Repo, "findPurgeable", async () => []);
+        patch(console, "log", () => undefined);
+        await Media.purge(now);
+        const [before, at] = orphans.mock.calls[0]!;
+        expect(now.getTime() - before.getTime()).toBe(utils.ORPHAN_GRACE_MS);
+        expect(at).toBe(now);
+    });
+
+    it("removes unconfirmed uploads after a day and released files after the retention", async () => {
+        const now = new Date("2026-12-24T00:00:00.000Z");
+        patch(Repo, "markOrphansDeleted", async () => 0);
         const find = mock<(pendingBefore: Date, deletedBefore: Date, take: number) => Promise<unknown[]>>(async () => rows(2));
         const destroy = mock(async () => undefined);
         const remove = mock(async () => ({}));
@@ -180,6 +202,7 @@ describe("purge", () => {
     });
 
     it("keeps the row when storage cannot delete the file, and stops when storage is down", async () => {
+        patch(Repo, "markOrphansDeleted", async () => 0);
         const find = mock(async () => rows(100));
         const remove = mock(async () => ({}));
         patch(Repo, "findPurgeable", find);

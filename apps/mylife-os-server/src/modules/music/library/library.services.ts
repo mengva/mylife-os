@@ -30,7 +30,8 @@ const toAudioDto = (row: LibraryAudioRow): LibraryAudioDto => ({
     isPrimary: row.isPrimary,
     versionNumber: row.version?.versionNumber ?? null,
     createdAt: row.createdAt.toISOString(),
-    streamUrl: toAudioStreamUrl(row.storageKey),
+    // The file comes from media_assets; row.storageKey is a legacy copy.
+    streamUrl: toAudioStreamUrl(row.asset.storageKey),
     song: row.song,
 });
 
