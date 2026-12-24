@@ -40,5 +40,13 @@
   "reconnecting": "Reconnecting… New messages will appear when you are back online.",
   "today": "Today",
   "yesterday": "Yesterday",
-  "unread": "{{count}} unread"
+  "unread": "{{count}} unread",
+  "emoji": "Add emoji",
+  "emojiSmileys": "Smileys",
+  "emojiGestures": "Gestures & people",
+  "emojiHearts": "Hearts & symbols",
+  "emojiAnimals": "Animals & nature",
+  "emojiFood": "Food & drink",
+  "emojiActivities": "Activities & travel",
+  "emojiObjects": "Objects"
 }

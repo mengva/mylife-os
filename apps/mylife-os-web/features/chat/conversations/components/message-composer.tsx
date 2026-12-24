@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState, type KeyboardEvent } from "react"
+import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react"
 import { SendHorizontal, X } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
@@ -8,7 +8,9 @@ import { Textarea } from "@workspace/ui/components/textarea"
 import { getConversationsValidation, MESSAGE_CONTENT_MAX_LENGTH } from "@workspace/shared/schema/chat"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { NS } from "../conversations.constants"
+import { insertEmoji } from "../conversations.emoji"
 import type { MessageReply } from "../conversations.types"
+import { EmojiPicker } from "./emoji-picker"
 
 interface Props {
   replyTo: MessageReply | null
@@ -24,6 +26,25 @@ export function MessageComposer({ replyTo, replyAuthor, onCancelReply, onSend, o
   const [value, setValue] = useState("")
   const [error, setError] = useState<string | null>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
+  const nextCaret = useRef<number | null>(null)
+
+  // React moves the caret to the end when the value changes; put it back after the inserted emoji.
+  useLayoutEffect(() => {
+    if (nextCaret.current === null) return
+    inputRef.current?.setSelectionRange(nextCaret.current, nextCaret.current)
+    nextCaret.current = null
+  }, [value])
+
+  const addEmoji = (emoji: string) => {
+    const input = inputRef.current
+    const selection = { start: input?.selectionStart ?? value.length, end: input?.selectionEnd ?? value.length }
+    const next = insertEmoji(value, emoji, selection, MESSAGE_CONTENT_MAX_LENGTH)
+    if (!next) return
+    nextCaret.current = next.caret
+    setValue(next.value)
+    setError(null)
+    onTyping(true)
+  }
 
   const submit = () => {
     if (!value.trim()) return
@@ -68,6 +89,7 @@ export function MessageComposer({ replyTo, replyAuthor, onCancelReply, onSend, o
           submit()
         }}
       >
+        <EmojiPicker onSelect={addEmoji} returnFocusRef={inputRef} />
         <Textarea
           ref={inputRef}
           value={value}

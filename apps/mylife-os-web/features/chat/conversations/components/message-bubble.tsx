@@ -7,6 +7,7 @@ import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { NS } from "../conversations.constants"
+import { isLargeEmojiMessage } from "../conversations.emoji"
 import { splitLinks } from "../conversations.linkify"
 import type { ThreadMessage } from "../conversations.types"
 import { formatMessageTime } from "../conversations.utils"
@@ -26,6 +27,7 @@ export function MessageBubble({ message, replyAuthor, showSeen, onReply, onDelet
   const { t } = useT(NS)
   const locale = useAppLocale()
   const { isMine, isDeleted, status } = message
+  const isLargeEmoji = !isDeleted && isLargeEmojiMessage(message.content ?? "")
   const canAct = status === "sent" && !isDeleted
 
   return (
@@ -55,7 +57,7 @@ export function MessageBubble({ message, replyAuthor, showSeen, onReply, onDelet
               </p>
             </div>
           )}
-          <p className="wrap-anywhere whitespace-pre-wrap">
+          <p className={cn("wrap-anywhere whitespace-pre-wrap", isLargeEmoji && "text-4xl leading-tight")}>
             {isDeleted ? t("deletedMessage") : <MessageText content={message.content ?? ""} />}
           </p>
         </div>

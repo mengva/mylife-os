@@ -40,5 +40,13 @@
   "reconnecting": "ກຳລັງເຊື່ອມຕໍ່ຄືນ… ຂໍ້ຄວາມໃໝ່ຈະສະແດງເມື່ອກັບມາອອນລາຍ.",
   "today": "ມື້ນີ້",
   "yesterday": "ມື້ວານ",
-  "unread": "ຍັງບໍ່ໄດ້ອ່ານ {{count}}"
+  "unread": "ຍັງບໍ່ໄດ້ອ່ານ {{count}}",
+  "emoji": "ເພີ່ມ emoji",
+  "emojiSmileys": "ໜ້າຍິ້ມ",
+  "emojiGestures": "ທ່າມື ແລະ ຄົນ",
+  "emojiHearts": "ຫົວໃຈ ແລະ ສັນຍາລັກ",
+  "emojiAnimals": "ສັດ ແລະ ທຳມະຊາດ",
+  "emojiFood": "ອາຫານ ແລະ ເຄື່ອງດື່ມ",
+  "emojiActivities": "ກິດຈະກຳ ແລະ ການເດີນທາງ",
+  "emojiObjects": "ສິ່ງຂອງ"
 }
