@@ -1,5 +1,5 @@
 import type { MyContext } from "@/server/server/trpc/trpc.context";
-import type { ZodValidationUpdateProfile } from "@workspace/shared/schema/settings";
+import type { ZodValidationSetAvatar, ZodValidationUpdateProfile } from "@workspace/shared/schema/settings";
 import { runSettings, settingsSuccess, toSettingsActor } from "../../settings.utils";
 import { ProfileServices as Services } from "../profile.services";
 
@@ -13,6 +13,13 @@ export class tRPCProfileController {
         const actor = toSettingsActor(ctx);
         return runSettings(actor, async () =>
             settingsSuccess(actor, "profileUpdated", await Services.update(actor, input))
+        );
+    }
+
+    static setAvatar(ctx: MyContext, input: ZodValidationSetAvatar) {
+        const actor = toSettingsActor(ctx);
+        return runSettings(actor, async () =>
+            settingsSuccess(actor, input.assetId ? "avatarUpdated" : "avatarRemoved", await Services.setAvatar(actor, input))
         );
     }
 }

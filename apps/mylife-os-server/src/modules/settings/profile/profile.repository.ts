@@ -21,7 +21,15 @@ export const PROFILE_SELECT = {
     districtName: true,
     villageName: true,
     createdAt: true,
-    profile: { select: { dateOfBirth: true, gender: true, bio: true, avatar: true } },
+    profile: {
+        select: {
+            dateOfBirth: true,
+            gender: true,
+            bio: true,
+            avatar: true,
+            avatarAsset: { select: { id: true, storageKey: true } },
+        },
+    },
 } satisfies Prisma.userSelect;
 
 export type ProfileRow = Prisma.userGetPayload<{ select: typeof PROFILE_SELECT }>;
@@ -61,6 +69,19 @@ export class ProfileRepository {
             where: { userId },
             create: { userId, ...data },
             update: data,
+            select: { id: true },
+        });
+    }
+
+    /**
+     * Sets (or with null removes) the uploaded avatar. Clears the legacy URL too, so the
+     * avatar has one source; creates the profile row when the user has none yet.
+     */
+    static setAvatar(userId: string, avatarAssetId: string | null, db: DbClient = prisma) {
+        return db.userProfile.upsert({
+            where: { userId },
+            create: { userId, avatarAssetId },
+            update: { avatarAssetId, avatar: null },
             select: { id: true },
         });
     }

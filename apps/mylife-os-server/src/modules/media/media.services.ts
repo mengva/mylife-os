@@ -18,15 +18,18 @@ const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
 const PURGE_BATCH = 100;
 
-/** Where a confirmed asset may already be used: the feature row that is asking (e.g. the song). */
+/** Where a confirmed asset may already be used: the feature row that is asking. */
 export interface MediaUseCheck {
     /** The song whose cover this is; an asset already on another song is refused. */
     songId?: string;
+    /** The user whose avatar this is. */
+    avatarOfUserId?: string;
 }
 
 /** True when the asset is linked to something other than `use`. */
 const usedElsewhere = (asset: MediaAssetRow, use: MediaUseCheck) =>
-    asset.songCover !== null && asset.songCover.id !== use.songId;
+    (asset.songCover !== null && asset.songCover.id !== use.songId) ||
+    (asset.profileAvatar !== null && asset.profileAvatar.userId !== use.avatarOfUserId);
 
 export class MediaServices {
     /**

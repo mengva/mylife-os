@@ -7,7 +7,8 @@ import { Button } from "@workspace/ui/components/button"
 import { MEDIA_IMAGE_MAX_MB, MEDIA_IMAGE_MIME_TYPES, MEDIA_IMAGE_TYPES_LABEL } from "@workspace/shared/schema/media"
 import { MusicCover } from "@/components/music/music-cover"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
-import { coverFileError, useReleasePreview, type CoverChange } from "../hooks/use-song-cover"
+import { imageFileError, useReleaseObjectUrl } from "@/lib/media/use-image-upload"
+import type { CoverChange } from "../hooks/use-song-cover"
 import { NS } from "../songs.constants"
 
 interface Props {
@@ -28,12 +29,12 @@ export function SongCoverField({ seed, title, savedUrl, change, onChange, error,
   const { t } = useT(NS)
   const locale = useAppLocale()
   const input = useRef<HTMLInputElement>(null)
-  useReleasePreview(change)
+  useReleaseObjectUrl(change.kind === "file" ? change.previewUrl : null)
   const shownUrl = change.kind === "file" ? change.previewUrl : change.kind === "remove" ? null : savedUrl
 
   const choose = (file: File | undefined) => {
     if (!file) return
-    const message = coverFileError(file, locale)
+    const message = imageFileError("SONG_COVER", file, locale)
     onError(message)
     if (!message) onChange({ kind: "file", file, previewUrl: URL.createObjectURL(file) })
   }

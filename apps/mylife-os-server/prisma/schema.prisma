@@ -702,7 +702,12 @@ model UserProfile {
   dateOfBirth DateTime? @map("date_of_birth") @db.Date
   gender      String?
   bio         String?
+  /// Legacy free-text avatar URL (nothing writes it any more); `avatarAsset` takes priority.
   avatar      String?
+
+  /// Uploaded avatar (media_assets). Removing the asset clears it.
+  avatarAssetId String?     @unique @map("avatar_asset_id") @db.Uuid
+  avatarAsset   MediaAsset? @relation("ProfileAvatarAsset", fields: [avatarAssetId], references: [id], onDelete: SetNull)
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -1046,7 +1051,8 @@ model MediaAsset {
   durationSeconds Int?    @map("duration_seconds")
   altText         String? @map("alt_text")
 
-  songCover Song? @relation("SongCoverAsset")
+  songCover     Song?        @relation("SongCoverAsset")
+  profileAvatar UserProfile? @relation("ProfileAvatarAsset")
 
   createdAt DateTime  @default(now()) @map("created_at")
   updatedAt DateTime  @updatedAt @map("updated_at")

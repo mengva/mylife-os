@@ -13,6 +13,7 @@ const ASSET_SELECT = {
     resourceType: true,
     createdAt: true,
     songCover: { select: { id: true } },
+    profileAvatar: { select: { userId: true } },
 } satisfies Prisma.MediaAssetSelect;
 
 export type MediaAssetRow = Prisma.MediaAssetGetPayload<{ select: typeof ASSET_SELECT }>;

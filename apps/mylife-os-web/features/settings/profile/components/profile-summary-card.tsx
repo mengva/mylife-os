@@ -5,33 +5,23 @@ import { useT } from "next-i18next/client"
 import { Badge } from "@workspace/ui/components/badge"
 import type { Locale } from "@workspace/shared/locale/common"
 import { NS } from "../profile.constants"
+import { useProfileAvatar } from "../hooks/use-profile-avatar"
 import type { Profile } from "../profile.types"
-import { formatLongDate, initialsOf } from "../profile.utils"
+import { formatLongDate } from "../profile.utils"
+import { ProfileAvatarActions, ProfileAvatarImage, usePreviewUrl } from "./profile-avatar"
 
 export function ProfileSummaryCard({ profile, locale }: { profile: Profile; locale: Locale }) {
   const { t } = useT(NS)
   const englishName = [profile.englishFirstName, profile.englishLastName].filter(Boolean).join(" ")
+  const avatar = useProfileAvatar()
+  const [preview, setPreview] = usePreviewUrl()
 
   return (
     <section className="overflow-hidden rounded-2xl border border-border bg-card text-card-foreground">
       <div className="h-16 bg-tint" aria-hidden="true" />
       <div className="-mt-10 space-y-4 p-5">
         <div className="flex items-end gap-4">
-          {profile.avatar ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={profile.avatar}
-              alt=""
-              className="size-20 rounded-2xl border-4 border-card object-cover"
-            />
-          ) : (
-            <div
-              aria-hidden="true"
-              className="flex size-20 items-center justify-center rounded-2xl border-4 border-card bg-primary text-2xl font-semibold text-primary-foreground"
-            >
-              {initialsOf(profile)}
-            </div>
-          )}
+          <ProfileAvatarImage profile={profile} src={preview ?? profile.avatar} busy={avatar.busy} />
           <Badge variant="secondary" className="mb-1 gap-1">
             <ShieldCheck className="size-3" />
             {t(`role.${profile.role}`)}
@@ -47,6 +37,8 @@ export function ProfileSummaryCard({ profile, locale }: { profile: Profile; loca
             {t("memberSince", { date: formatLongDate(profile.memberSince, locale) })}
           </p>
         </div>
+
+        <ProfileAvatarActions profile={profile} locale={locale} avatar={avatar} onPreview={setPreview} />
 
         <dl className="space-y-2 border-t border-border pt-4 text-sm">
           <div className="flex items-center gap-2">

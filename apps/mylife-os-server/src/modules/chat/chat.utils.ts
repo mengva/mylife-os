@@ -5,6 +5,7 @@ import { tRPCErrorHelper } from "@/server/utils/util.handleTRPCError";
 import type { ErrorCode } from "@/server/utils/util.variable";
 import { getChatMessage, type ChatMessageKey } from "@/server/locales/chat/locale.chat";
 import type { Locale } from "@workspace/shared/locale/common";
+import { CHAT_AVATAR_SIZE, toAvatarUrl, type AvatarSource } from "@/server/modules/media/media.avatar";
 import { isUserOnline } from "@/server/utils/util.wsRegistry";
 
 // Helpers shared by every chat feature (services and controllers).
@@ -66,14 +67,14 @@ export const CHAT_USER_SELECT = {
     id: true,
     firstName: true,
     lastName: true,
-    profile: { select: { avatar: true } },
+    profile: { select: { avatar: true, avatarAsset: { select: { storageKey: true } } } },
 } as const;
 
 export type ChatUserRow = {
     id: string;
     firstName: string;
     lastName: string;
-    profile: { avatar: string | null } | null;
+    profile: AvatarSource | null;
 };
 
 export interface ChatUserDto {
@@ -90,7 +91,7 @@ export const toChatUserDto = (row: ChatUserRow): ChatUserDto => ({
     firstName: row.firstName,
     lastName: row.lastName,
     displayName: `${row.firstName} ${row.lastName}`.trim(),
-    avatar: row.profile?.avatar ?? null,
+    avatar: toAvatarUrl(row.profile, CHAT_AVATAR_SIZE),
     isOnline: isUserOnline(row.id),
 });
 

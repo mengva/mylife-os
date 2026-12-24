@@ -25,11 +25,11 @@ afterEach(restore);
 
 type Asset = {
     id: string; userId: string; kind: string; status: string; storageKey: string; resourceType: string;
-    createdAt: Date; songCover: { id: string } | null;
+    createdAt: Date; songCover: { id: string } | null; profileAvatar: { userId: string } | null;
 };
 const asset = (extra: Partial<Asset> = {}): Asset => ({
     id: ASSET, userId: USER, kind: "IMAGE", status: "PENDING", storageKey: KEY, resourceType: "image",
-    createdAt: new Date(), songCover: null, ...extra,
+    createdAt: new Date(), songCover: null, profileAvatar: null, ...extra,
 });
 
 describe("createImageUpload", () => {
@@ -50,6 +50,15 @@ describe("createImageUpload", () => {
         expect(data.storageKey).toBe(`${BASE}/song-covers/${USER}/${result.assetId}`);
         expect(data.id).toBe(result.assetId);
         expect(sign.mock.calls[0]).toEqual([data.storageKey, "image", ["jpg", "jpeg", "png", "webp"]] as never);
+    });
+
+    it("puts avatars in their own folder", async () => {
+        patch(Repo, "countPendingSince", async () => 0);
+        const create = mock<(data: Record<string, unknown>) => Promise<unknown>>(async () => ({}));
+        patch(Repo, "create", create);
+        patch(MediaStorage, "signUpload", () => ({ url: "u", fields: {} }));
+        const result = await Media.createImageUpload(actor, { purpose: "PROFILE_AVATAR", fileName: "me.jpg", mimeType: "image/jpeg", sizeBytes: 10 });
+        expect(create.mock.calls[0]![0].storageKey).toBe(`${BASE}/avatars/${USER}/${result.assetId}`);
     });
 
     it("refuses when the caller started too many uploads in the last hour", async () => {
@@ -99,6 +108,22 @@ describe("verifyUpload", () => {
     it("refuses an image already used as another song's cover", async () => {
         patch(Repo, "findOwned", async () => asset({ status: "READY", songCover: { id: OTHER_SONG } }));
         expect((await errorOf(Media.verifyUpload(actor, ASSET, "SONG_COVER", { songId: SONG })))?.code).toBe("CONFLICT");
+    });
+
+    it("refuses the caller's avatar as a song cover, and a cover as an avatar", async () => {
+        patch(Repo, "findOwned", async () => asset({ status: "READY", profileAvatar: { userId: USER } }));
+        expect((await errorOf(Media.verifyUpload(actor, ASSET, "SONG_COVER", { songId: SONG })))?.code).toBe("CONFLICT");
+        // A cover lives in the song-covers folder, so it is not an avatar upload at all.
+        patch(Repo, "findOwned", async () => asset({ status: "READY", songCover: { id: SONG } }));
+        expect((await errorOf(Media.verifyUpload(actor, ASSET, "PROFILE_AVATAR", { avatarOfUserId: USER })))?.code).toBe("BAD_REQUEST");
+    });
+
+    it("accepts the caller's current avatar again without a storage call", async () => {
+        patch(Repo, "findOwned", async () =>
+            asset({ status: "READY", storageKey: `${BASE}/avatars/${USER}/${ASSET}`, profileAvatar: { userId: USER } }));
+        const { find } = stored(null);
+        expect(await Media.verifyUpload(actor, ASSET, "PROFILE_AVATAR", { avatarOfUserId: USER })).toBeNull();
+        expect(find).not.toHaveBeenCalled();
     });
 
     it("needs no storage call for an image already confirmed", async () => {

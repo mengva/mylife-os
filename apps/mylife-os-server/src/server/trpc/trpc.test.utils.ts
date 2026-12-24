@@ -86,6 +86,8 @@ export type ModuleMessages = {
     get: (locale: Locale, key: never) => string;
     /** The tag runX logs unexpected errors with, e.g. "[finance]". */
     logTag: string;
+    /** Fields the module's actor has besides userId and locale (e.g. settings: request metadata for audit entries). */
+    actor?: Record<string, unknown>;
 };
 
 /**
@@ -139,7 +141,7 @@ export const describeProcedures = (title: string, cases: ProcedureCase[], messag
 
                         const args = c.args ? c.args(c.input ?? {}) : c.input === undefined ? [] : [expect.objectContaining(c.input)];
                         expect(service).toHaveBeenCalledTimes(1);
-                        expect(service.mock.calls[0]).toEqual([{ userId: SESSION_USER, locale }, ...args] as never);
+                        expect(service.mock.calls[0]).toEqual([{ userId: SESSION_USER, locale, ...messages.actor }, ...args] as never);
 
                         const message = expectedMessage(c, locale);
                         expect(response).toEqual(message === undefined ? result : { success: true, message, data: result });

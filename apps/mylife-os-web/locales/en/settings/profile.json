@@ -2,6 +2,18 @@
   "title": "Personal profile",
   "subtitle": "Your personal details and account overview.",
   "memberSince": "Member since {{date}}",
+  "avatar": {
+    "add": "Add photo",
+    "change": "Change photo",
+    "remove": "Remove photo",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "hint": "{{types}}, up to {{max}} MB. Friends see it in chat.",
+    "confirmTitle": "Remove your profile photo?",
+    "confirmDescription": "Your initials will be shown instead.",
+    "uploadError": "The photo could not be uploaded. Please try again.",
+    "saveError": "The profile photo could not be saved."
+  },
   "role": {
     "SUPER_ADMIN": "Super admin",
     "ADMIN": "Admin",
