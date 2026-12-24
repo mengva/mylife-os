@@ -1056,6 +1056,8 @@ model MediaAsset {
   transactionAttachment TransactionAttachment? @relation("TransactionAttachmentAsset")
   messageAttachment     MessageAttachment?     @relation("MessageAttachmentAsset")
   songAudio             SongAudio?             @relation("SongAudioAsset")
+  contactAvatar         Contact?               @relation("ContactAvatarAsset")
+  conversationAvatar    Conversation?          @relation("ConversationAvatarAsset")
 
   createdAt DateTime  @default(now()) @map("created_at")
   updatedAt DateTime  @updatedAt @map("updated_at")
@@ -1562,9 +1564,12 @@ model Contact {
   nickname String?
   phone    String?
   email    String?
-  avatar   String?
   note     String? @db.Text
-  isActive Boolean @default(true) @map("is_active")
+
+  /// Photo (media_assets). Removing the asset clears it.
+  avatarAssetId String?     @unique @map("avatar_asset_id") @db.Uuid
+  avatarAsset   MediaAsset? @relation("ContactAvatarAsset", fields: [avatarAssetId], references: [id], onDelete: SetNull)
+  isActive      Boolean     @default(true) @map("is_active")
 
   debts Debt[] @relation("ContactToDebt")
 
@@ -1644,8 +1649,10 @@ model Conversation {
   type ConversationType
 
   // GROUP only
-  title  String?
-  avatar String?
+  title         String?
+  /// Group photo (media_assets). Removing the asset clears it.
+  avatarAssetId String?     @unique @map("avatar_asset_id") @db.Uuid
+  avatarAsset   MediaAsset? @relation("ConversationAvatarAsset", fields: [avatarAssetId], references: [id], onDelete: SetNull)
 
   // DIRECT only: "<smaller user id>:<larger user id>", so a pair has one direct conversation
   directKey String? @unique @map("direct_key")

@@ -18,6 +18,8 @@ const ASSET_SELECT = {
     transactionAttachment: { select: { id: true } },
     messageAttachment: { select: { id: true } },
     songAudio: { select: { id: true } },
+    contactAvatar: { select: { id: true } },
+    conversationAvatar: { select: { id: true } },
 } satisfies Prisma.MediaAssetSelect;
 
 /**
@@ -30,6 +32,8 @@ export const UNLINKED_ASSET = {
     transactionAttachment: { is: null },
     messageAttachment: { is: null },
     songAudio: { is: null },
+    contactAvatar: { is: null },
+    conversationAvatar: { is: null },
 } satisfies Prisma.MediaAssetWhereInput;
 
 export type MediaAssetRow = Prisma.MediaAssetGetPayload<{ select: typeof ASSET_SELECT }>;

@@ -12,7 +12,7 @@ const [{ MediaRepository: Repo, UNLINKED_ASSET }, utils, { TRASH_RETENTION_DAYS 
 const USER = "11111111-1111-4111-8111-111111111111";
 const DAY_MS = 24 * 60 * 60 * 1000;
 // The Prisma schema's links to media_assets (relation names on MediaAsset).
-const LINKS = ["songCover", "profileAvatar", "transactionAttachment", "messageAttachment", "songAudio"];
+const LINKS = ["songCover", "profileAvatar", "transactionAttachment", "messageAttachment", "songAudio", "contactAvatar", "conversationAvatar"];
 
 describe("media timings", () => {
     it("keeps released files longer than the trash keeps items", () => {

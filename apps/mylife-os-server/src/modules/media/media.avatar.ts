@@ -4,7 +4,7 @@ import { MediaStorage } from "./media.storage";
 export const PROFILE_AVATAR_SIZE = 256;
 export const CHAT_AVATAR_SIZE = 128;
 
-/** The avatar field of a user_profiles row, as profile and chat select it. */
+/** The avatar field of a row with a photo (user_profiles, contacts, conversations), as selected. */
 export interface AvatarSource {
     avatarAsset?: { storageKey: string } | null;
 }

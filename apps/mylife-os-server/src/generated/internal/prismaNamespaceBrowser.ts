@@ -768,8 +768,8 @@ export const ContactScalarFieldEnum = {
   nickname: 'nickname',
   phone: 'phone',
   email: 'email',
-  avatar: 'avatar',
   note: 'note',
+  avatarAssetId: 'avatarAssetId',
   isActive: 'isActive',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -816,7 +816,7 @@ export const ConversationScalarFieldEnum = {
   id: 'id',
   type: 'type',
   title: 'title',
-  avatar: 'avatar',
+  avatarAssetId: 'avatarAssetId',
   directKey: 'directKey',
   createdById: 'createdById',
   lastMessageAt: 'lastMessageAt',

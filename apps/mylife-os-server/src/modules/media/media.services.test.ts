@@ -27,11 +27,12 @@ type Asset = {
     id: string; userId: string; kind: string; status: string; storageKey: string; resourceType: string;
     createdAt: Date; songCover: { id: string } | null; profileAvatar: { userId: string } | null;
     transactionAttachment: { id: string } | null; messageAttachment: { id: string } | null; songAudio: { id: string } | null;
+    contactAvatar: { id: string } | null; conversationAvatar: { id: string } | null;
 };
 const asset = (extra: Partial<Asset> = {}): Asset => ({
     id: ASSET, userId: USER, kind: "IMAGE", status: "PENDING", storageKey: KEY, resourceType: "image",
     createdAt: new Date(), songCover: null, profileAvatar: null,
-    transactionAttachment: null, messageAttachment: null, songAudio: null, ...extra,
+    transactionAttachment: null, messageAttachment: null, songAudio: null, contactAvatar: null, conversationAvatar: null, ...extra,
 });
 
 describe("createImageUpload", () => {
@@ -120,8 +121,11 @@ describe("verifyUpload", () => {
         expect((await errorOf(Media.verifyUpload(actor, ASSET, "PROFILE_AVATAR", { avatarOfUserId: USER })))?.code).toBe("BAD_REQUEST");
     });
 
-    it("refuses a file already attached to a transaction, a message or a song audio", async () => {
-        for (const link of [{ transactionAttachment: { id: "f" } }, { messageAttachment: { id: "f" } }, { songAudio: { id: "f" } }]) {
+    it("refuses a file already attached to a transaction, a message or a song audio, or used as a contact or group photo", async () => {
+        for (const link of [
+            { transactionAttachment: { id: "f" } }, { messageAttachment: { id: "f" } }, { songAudio: { id: "f" } },
+            { contactAvatar: { id: "c" } }, { conversationAvatar: { id: "g" } },
+        ]) {
             patch(Repo, "findOwned", async () => asset({ status: "READY", ...link }));
             expect((await errorOf(Media.verifyUpload(actor, ASSET, "SONG_COVER", { songId: SONG })))?.code).toBe("CONFLICT");
         }

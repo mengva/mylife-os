@@ -28,7 +28,7 @@ const message = (id: string, extra: Record<string, unknown> = {}) => ({
 });
 const user = (id: string) => ({ id, firstName: id.slice(0, 4), lastName: "Test", profile: null });
 const conversation = (id: string, extra: Record<string, unknown> = {}) => ({
-    id, type: "DIRECT", title: null, avatar: null, lastMessageAt: null, messages: [],
+    id, type: "DIRECT", title: null, avatarAsset: null, lastMessageAt: null, messages: [],
     participants: [
         { userId: ME, user: user(ME), lastReadAt: null },
         { userId: THEM, user: user(THEM), lastReadAt: null },
@@ -181,6 +181,22 @@ describe("conversations: lists and pages", () => {
         expect(list[0]).toMatchObject({ title: "2222 Test", unreadCount: 2, canSend: true });
         expect(list[0]?.lastMessage).toMatchObject({ id: "m1", isMine: false });
         expect(list[1]).toMatchObject({ title: "Family", otherUser: null });
+    });
+
+    it("shows a group's photo from its media asset, sized for chat, and none without one", async () => {
+        const { MediaStorage } = await import("@/server/modules/media/media.storage");
+        const { CHAT_AVATAR_SIZE } = await import("@/server/modules/media/media.avatar");
+        patch(MediaStorage, "imageUrl", (key: string, size: number) => `img:${key}:${size}`);
+        patch(Repo, "findManyForUser", async () => [
+            conversation("with-photo", { type: "GROUP", title: "Band", avatarAsset: { storageKey: "app/groups/g1" } }),
+            conversation("no-photo", { type: "GROUP", title: "Family" }),
+        ]);
+        patch(Repo, "countUnread", async () => 0);
+
+        const list = await Conversations.list(actor);
+
+        expect(list.find((c) => c.id === "with-photo")?.avatar).toBe(`img:app/groups/g1:${CHAT_AVATAR_SIZE}`);
+        expect(list.find((c) => c.id === "no-photo")?.avatar).toBeNull();
     });
 
     it("pages newest-first rows into oldest-first items with a cursor", async () => {

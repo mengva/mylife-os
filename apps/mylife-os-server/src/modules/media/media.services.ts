@@ -27,13 +27,15 @@ export interface MediaUseCheck {
     avatarOfUserId?: string;
 }
 
-/** True when the asset is linked to something other than `use` (file rows are never a `use` yet). */
+/** True when the asset is linked to something other than `use` (file rows, contact and group photos are never a `use` yet). */
 const usedElsewhere = (asset: MediaAssetRow, use: MediaUseCheck) =>
     (asset.songCover !== null && asset.songCover.id !== use.songId) ||
     (asset.profileAvatar !== null && asset.profileAvatar.userId !== use.avatarOfUserId) ||
     asset.transactionAttachment !== null ||
     asset.messageAttachment !== null ||
-    asset.songAudio !== null;
+    asset.songAudio !== null ||
+    asset.contactAvatar !== null ||
+    asset.conversationAvatar !== null;
 
 export class MediaServices {
     /**

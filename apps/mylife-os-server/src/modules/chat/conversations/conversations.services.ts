@@ -8,6 +8,7 @@ import {
     type ZodValidationSendMessage,
 } from "@workspace/shared/schema/chat";
 import { sendToUser, sendToUsers } from "@/server/utils/util.wsRegistry";
+import { CHAT_AVATAR_SIZE, toAvatarUrl } from "@/server/modules/media/media.avatar";
 import { chatError, toChatUserDto, toDirectKey, type ChatActor } from "../chat.utils";
 import { ChatFriendsServices } from "../friends/friends.services";
 import { ChatConversationsRepository as Repo, type ConversationRow, type MessageRow } from "./conversations.repository";
@@ -59,7 +60,7 @@ const toConversationDto = async (row: ConversationRow, viewerId: string): Promis
         id: row.id,
         type: row.type,
         title: row.type === "DIRECT" ? otherUser?.displayName ?? "" : row.title ?? "",
-        avatar: row.type === "DIRECT" ? otherUser?.avatar ?? null : row.avatar,
+        avatar: row.type === "DIRECT" ? otherUser?.avatar ?? null : toAvatarUrl(row, CHAT_AVATAR_SIZE),
         otherUser,
         participants: row.participants.map((p) => toChatUserDto(p.user)),
         lastMessage: lastRow ? toMessageDto(lastRow, viewerId) : null,

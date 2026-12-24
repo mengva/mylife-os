@@ -31,8 +31,8 @@ export type ContactMinAggregateOutputType = {
   nickname: string | null
   phone: string | null
   email: string | null
-  avatar: string | null
   note: string | null
+  avatarAssetId: string | null
   isActive: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -45,8 +45,8 @@ export type ContactMaxAggregateOutputType = {
   nickname: string | null
   phone: string | null
   email: string | null
-  avatar: string | null
   note: string | null
+  avatarAssetId: string | null
   isActive: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -59,8 +59,8 @@ export type ContactCountAggregateOutputType = {
   nickname: number
   phone: number
   email: number
-  avatar: number
   note: number
+  avatarAssetId: number
   isActive: number
   createdAt: number
   updatedAt: number
@@ -75,8 +75,8 @@ export type ContactMinAggregateInputType = {
   nickname?: true
   phone?: true
   email?: true
-  avatar?: true
   note?: true
+  avatarAssetId?: true
   isActive?: true
   createdAt?: true
   updatedAt?: true
@@ -89,8 +89,8 @@ export type ContactMaxAggregateInputType = {
   nickname?: true
   phone?: true
   email?: true
-  avatar?: true
   note?: true
+  avatarAssetId?: true
   isActive?: true
   createdAt?: true
   updatedAt?: true
@@ -103,8 +103,8 @@ export type ContactCountAggregateInputType = {
   nickname?: true
   phone?: true
   email?: true
-  avatar?: true
   note?: true
+  avatarAssetId?: true
   isActive?: true
   createdAt?: true
   updatedAt?: true
@@ -190,8 +190,8 @@ export type ContactGroupByOutputType = {
   nickname: string | null
   phone: string | null
   email: string | null
-  avatar: string | null
   note: string | null
+  avatarAssetId: string | null
   isActive: boolean
   createdAt: Date
   updatedAt: Date
@@ -225,12 +225,13 @@ export type ContactWhereInput = {
   nickname?: Prisma.StringNullableFilter<"Contact"> | string | null
   phone?: Prisma.StringNullableFilter<"Contact"> | string | null
   email?: Prisma.StringNullableFilter<"Contact"> | string | null
-  avatar?: Prisma.StringNullableFilter<"Contact"> | string | null
   note?: Prisma.StringNullableFilter<"Contact"> | string | null
+  avatarAssetId?: Prisma.UuidNullableFilter<"Contact"> | string | null
   isActive?: Prisma.BoolFilter<"Contact"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Contact"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Contact"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.userWhereInput>
+  avatarAsset?: Prisma.XOR<Prisma.MediaAssetNullableScalarRelationFilter, Prisma.MediaAssetWhereInput> | null
   debts?: Prisma.DebtListRelationFilter
 }
 
@@ -241,17 +242,19 @@ export type ContactOrderByWithRelationInput = {
   nickname?: Prisma.SortOrderInput | Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   email?: Prisma.SortOrderInput | Prisma.SortOrder
-  avatar?: Prisma.SortOrderInput | Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
+  avatarAssetId?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.userOrderByWithRelationInput
+  avatarAsset?: Prisma.MediaAssetOrderByWithRelationInput
   debts?: Prisma.DebtOrderByRelationAggregateInput
 }
 
 export type ContactWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  avatarAssetId?: string
   userId_name?: Prisma.ContactUserIdNameCompoundUniqueInput
   AND?: Prisma.ContactWhereInput | Prisma.ContactWhereInput[]
   OR?: Prisma.ContactWhereInput[]
@@ -261,14 +264,14 @@ export type ContactWhereUniqueInput = Prisma.AtLeast<{
   nickname?: Prisma.StringNullableFilter<"Contact"> | string | null
   phone?: Prisma.StringNullableFilter<"Contact"> | string | null
   email?: Prisma.StringNullableFilter<"Contact"> | string | null
-  avatar?: Prisma.StringNullableFilter<"Contact"> | string | null
   note?: Prisma.StringNullableFilter<"Contact"> | string | null
   isActive?: Prisma.BoolFilter<"Contact"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Contact"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Contact"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.userWhereInput>
+  avatarAsset?: Prisma.XOR<Prisma.MediaAssetNullableScalarRelationFilter, Prisma.MediaAssetWhereInput> | null
   debts?: Prisma.DebtListRelationFilter
-}, "id" | "userId_name">
+}, "id" | "avatarAssetId" | "userId_name">
 
 export type ContactOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -277,8 +280,8 @@ export type ContactOrderByWithAggregationInput = {
   nickname?: Prisma.SortOrderInput | Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   email?: Prisma.SortOrderInput | Prisma.SortOrder
-  avatar?: Prisma.SortOrderInput | Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
+  avatarAssetId?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -297,8 +300,8 @@ export type ContactScalarWhereWithAggregatesInput = {
   nickname?: Prisma.StringNullableWithAggregatesFilter<"Contact"> | string | null
   phone?: Prisma.StringNullableWithAggregatesFilter<"Contact"> | string | null
   email?: Prisma.StringNullableWithAggregatesFilter<"Contact"> | string | null
-  avatar?: Prisma.StringNullableWithAggregatesFilter<"Contact"> | string | null
   note?: Prisma.StringNullableWithAggregatesFilter<"Contact"> | string | null
+  avatarAssetId?: Prisma.UuidNullableWithAggregatesFilter<"Contact"> | string | null
   isActive?: Prisma.BoolWithAggregatesFilter<"Contact"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Contact"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Contact"> | Date | string
@@ -310,12 +313,12 @@ export type ContactCreateInput = {
   nickname?: string | null
   phone?: string | null
   email?: string | null
-  avatar?: string | null
   note?: string | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.userCreateNestedOneWithoutContactsInput
+  avatarAsset?: Prisma.MediaAssetCreateNestedOneWithoutContactAvatarInput
   debts?: Prisma.DebtCreateNestedManyWithoutContactInput
 }
 
@@ -326,8 +329,8 @@ export type ContactUncheckedCreateInput = {
   nickname?: string | null
   phone?: string | null
   email?: string | null
-  avatar?: string | null
   note?: string | null
+  avatarAssetId?: string | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -340,12 +343,12 @@ export type ContactUpdateInput = {
   nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.userUpdateOneRequiredWithoutContactsNestedInput
+  avatarAsset?: Prisma.MediaAssetUpdateOneWithoutContactAvatarNestedInput
   debts?: Prisma.DebtUpdateManyWithoutContactNestedInput
 }
 
@@ -356,8 +359,8 @@ export type ContactUncheckedUpdateInput = {
   nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarAssetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -371,8 +374,8 @@ export type ContactCreateManyInput = {
   nickname?: string | null
   phone?: string | null
   email?: string | null
-  avatar?: string | null
   note?: string | null
+  avatarAssetId?: string | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -384,7 +387,6 @@ export type ContactUpdateManyMutationInput = {
   nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -398,8 +400,8 @@ export type ContactUncheckedUpdateManyInput = {
   nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarAssetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -432,8 +434,8 @@ export type ContactCountOrderByAggregateInput = {
   nickname?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   email?: Prisma.SortOrder
-  avatar?: Prisma.SortOrder
   note?: Prisma.SortOrder
+  avatarAssetId?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -446,8 +448,8 @@ export type ContactMaxOrderByAggregateInput = {
   nickname?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   email?: Prisma.SortOrder
-  avatar?: Prisma.SortOrder
   note?: Prisma.SortOrder
+  avatarAssetId?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -460,8 +462,8 @@ export type ContactMinOrderByAggregateInput = {
   nickname?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   email?: Prisma.SortOrder
-  avatar?: Prisma.SortOrder
   note?: Prisma.SortOrder
+  avatarAssetId?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -509,6 +511,38 @@ export type ContactUncheckedUpdateManyWithoutUserNestedInput = {
   deleteMany?: Prisma.ContactScalarWhereInput | Prisma.ContactScalarWhereInput[]
 }
 
+export type ContactCreateNestedOneWithoutAvatarAssetInput = {
+  create?: Prisma.XOR<Prisma.ContactCreateWithoutAvatarAssetInput, Prisma.ContactUncheckedCreateWithoutAvatarAssetInput>
+  connectOrCreate?: Prisma.ContactCreateOrConnectWithoutAvatarAssetInput
+  connect?: Prisma.ContactWhereUniqueInput
+}
+
+export type ContactUncheckedCreateNestedOneWithoutAvatarAssetInput = {
+  create?: Prisma.XOR<Prisma.ContactCreateWithoutAvatarAssetInput, Prisma.ContactUncheckedCreateWithoutAvatarAssetInput>
+  connectOrCreate?: Prisma.ContactCreateOrConnectWithoutAvatarAssetInput
+  connect?: Prisma.ContactWhereUniqueInput
+}
+
+export type ContactUpdateOneWithoutAvatarAssetNestedInput = {
+  create?: Prisma.XOR<Prisma.ContactCreateWithoutAvatarAssetInput, Prisma.ContactUncheckedCreateWithoutAvatarAssetInput>
+  connectOrCreate?: Prisma.ContactCreateOrConnectWithoutAvatarAssetInput
+  upsert?: Prisma.ContactUpsertWithoutAvatarAssetInput
+  disconnect?: Prisma.ContactWhereInput | boolean
+  delete?: Prisma.ContactWhereInput | boolean
+  connect?: Prisma.ContactWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ContactUpdateToOneWithWhereWithoutAvatarAssetInput, Prisma.ContactUpdateWithoutAvatarAssetInput>, Prisma.ContactUncheckedUpdateWithoutAvatarAssetInput>
+}
+
+export type ContactUncheckedUpdateOneWithoutAvatarAssetNestedInput = {
+  create?: Prisma.XOR<Prisma.ContactCreateWithoutAvatarAssetInput, Prisma.ContactUncheckedCreateWithoutAvatarAssetInput>
+  connectOrCreate?: Prisma.ContactCreateOrConnectWithoutAvatarAssetInput
+  upsert?: Prisma.ContactUpsertWithoutAvatarAssetInput
+  disconnect?: Prisma.ContactWhereInput | boolean
+  delete?: Prisma.ContactWhereInput | boolean
+  connect?: Prisma.ContactWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ContactUpdateToOneWithWhereWithoutAvatarAssetInput, Prisma.ContactUpdateWithoutAvatarAssetInput>, Prisma.ContactUncheckedUpdateWithoutAvatarAssetInput>
+}
+
 export type ContactCreateNestedOneWithoutDebtsInput = {
   create?: Prisma.XOR<Prisma.ContactCreateWithoutDebtsInput, Prisma.ContactUncheckedCreateWithoutDebtsInput>
   connectOrCreate?: Prisma.ContactCreateOrConnectWithoutDebtsInput
@@ -531,11 +565,11 @@ export type ContactCreateWithoutUserInput = {
   nickname?: string | null
   phone?: string | null
   email?: string | null
-  avatar?: string | null
   note?: string | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  avatarAsset?: Prisma.MediaAssetCreateNestedOneWithoutContactAvatarInput
   debts?: Prisma.DebtCreateNestedManyWithoutContactInput
 }
 
@@ -545,8 +579,8 @@ export type ContactUncheckedCreateWithoutUserInput = {
   nickname?: string | null
   phone?: string | null
   email?: string | null
-  avatar?: string | null
   note?: string | null
+  avatarAssetId?: string | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -589,11 +623,83 @@ export type ContactScalarWhereInput = {
   nickname?: Prisma.StringNullableFilter<"Contact"> | string | null
   phone?: Prisma.StringNullableFilter<"Contact"> | string | null
   email?: Prisma.StringNullableFilter<"Contact"> | string | null
-  avatar?: Prisma.StringNullableFilter<"Contact"> | string | null
   note?: Prisma.StringNullableFilter<"Contact"> | string | null
+  avatarAssetId?: Prisma.UuidNullableFilter<"Contact"> | string | null
   isActive?: Prisma.BoolFilter<"Contact"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Contact"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Contact"> | Date | string
+}
+
+export type ContactCreateWithoutAvatarAssetInput = {
+  id?: string
+  name: string
+  nickname?: string | null
+  phone?: string | null
+  email?: string | null
+  note?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.userCreateNestedOneWithoutContactsInput
+  debts?: Prisma.DebtCreateNestedManyWithoutContactInput
+}
+
+export type ContactUncheckedCreateWithoutAvatarAssetInput = {
+  id?: string
+  userId: string
+  name: string
+  nickname?: string | null
+  phone?: string | null
+  email?: string | null
+  note?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  debts?: Prisma.DebtUncheckedCreateNestedManyWithoutContactInput
+}
+
+export type ContactCreateOrConnectWithoutAvatarAssetInput = {
+  where: Prisma.ContactWhereUniqueInput
+  create: Prisma.XOR<Prisma.ContactCreateWithoutAvatarAssetInput, Prisma.ContactUncheckedCreateWithoutAvatarAssetInput>
+}
+
+export type ContactUpsertWithoutAvatarAssetInput = {
+  update: Prisma.XOR<Prisma.ContactUpdateWithoutAvatarAssetInput, Prisma.ContactUncheckedUpdateWithoutAvatarAssetInput>
+  create: Prisma.XOR<Prisma.ContactCreateWithoutAvatarAssetInput, Prisma.ContactUncheckedCreateWithoutAvatarAssetInput>
+  where?: Prisma.ContactWhereInput
+}
+
+export type ContactUpdateToOneWithWhereWithoutAvatarAssetInput = {
+  where?: Prisma.ContactWhereInput
+  data: Prisma.XOR<Prisma.ContactUpdateWithoutAvatarAssetInput, Prisma.ContactUncheckedUpdateWithoutAvatarAssetInput>
+}
+
+export type ContactUpdateWithoutAvatarAssetInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.userUpdateOneRequiredWithoutContactsNestedInput
+  debts?: Prisma.DebtUpdateManyWithoutContactNestedInput
+}
+
+export type ContactUncheckedUpdateWithoutAvatarAssetInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  debts?: Prisma.DebtUncheckedUpdateManyWithoutContactNestedInput
 }
 
 export type ContactCreateWithoutDebtsInput = {
@@ -602,12 +708,12 @@ export type ContactCreateWithoutDebtsInput = {
   nickname?: string | null
   phone?: string | null
   email?: string | null
-  avatar?: string | null
   note?: string | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.userCreateNestedOneWithoutContactsInput
+  avatarAsset?: Prisma.MediaAssetCreateNestedOneWithoutContactAvatarInput
 }
 
 export type ContactUncheckedCreateWithoutDebtsInput = {
@@ -617,8 +723,8 @@ export type ContactUncheckedCreateWithoutDebtsInput = {
   nickname?: string | null
   phone?: string | null
   email?: string | null
-  avatar?: string | null
   note?: string | null
+  avatarAssetId?: string | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -646,12 +752,12 @@ export type ContactUpdateWithoutDebtsInput = {
   nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.userUpdateOneRequiredWithoutContactsNestedInput
+  avatarAsset?: Prisma.MediaAssetUpdateOneWithoutContactAvatarNestedInput
 }
 
 export type ContactUncheckedUpdateWithoutDebtsInput = {
@@ -661,8 +767,8 @@ export type ContactUncheckedUpdateWithoutDebtsInput = {
   nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarAssetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -674,8 +780,8 @@ export type ContactCreateManyUserInput = {
   nickname?: string | null
   phone?: string | null
   email?: string | null
-  avatar?: string | null
   note?: string | null
+  avatarAssetId?: string | null
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -687,11 +793,11 @@ export type ContactUpdateWithoutUserInput = {
   nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  avatarAsset?: Prisma.MediaAssetUpdateOneWithoutContactAvatarNestedInput
   debts?: Prisma.DebtUpdateManyWithoutContactNestedInput
 }
 
@@ -701,8 +807,8 @@ export type ContactUncheckedUpdateWithoutUserInput = {
   nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarAssetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -715,8 +821,8 @@ export type ContactUncheckedUpdateManyWithoutUserInput = {
   nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarAssetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -760,12 +866,13 @@ export type ContactSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   nickname?: boolean
   phone?: boolean
   email?: boolean
-  avatar?: boolean
   note?: boolean
+  avatarAssetId?: boolean
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
+  avatarAsset?: boolean | Prisma.Contact$avatarAssetArgs<ExtArgs>
   debts?: boolean | Prisma.Contact$debtsArgs<ExtArgs>
   _count?: boolean | Prisma.ContactCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["contact"]>
@@ -777,12 +884,13 @@ export type ContactSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   nickname?: boolean
   phone?: boolean
   email?: boolean
-  avatar?: boolean
   note?: boolean
+  avatarAssetId?: boolean
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
+  avatarAsset?: boolean | Prisma.Contact$avatarAssetArgs<ExtArgs>
 }, ExtArgs["result"]["contact"]>
 
 export type ContactSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -792,12 +900,13 @@ export type ContactSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   nickname?: boolean
   phone?: boolean
   email?: boolean
-  avatar?: boolean
   note?: boolean
+  avatarAssetId?: boolean
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
+  avatarAsset?: boolean | Prisma.Contact$avatarAssetArgs<ExtArgs>
 }, ExtArgs["result"]["contact"]>
 
 export type ContactSelectScalar = {
@@ -807,30 +916,34 @@ export type ContactSelectScalar = {
   nickname?: boolean
   phone?: boolean
   email?: boolean
-  avatar?: boolean
   note?: boolean
+  avatarAssetId?: boolean
   isActive?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ContactOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "name" | "nickname" | "phone" | "email" | "avatar" | "note" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["contact"]>
+export type ContactOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "name" | "nickname" | "phone" | "email" | "note" | "avatarAssetId" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["contact"]>
 export type ContactInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
+  avatarAsset?: boolean | Prisma.Contact$avatarAssetArgs<ExtArgs>
   debts?: boolean | Prisma.Contact$debtsArgs<ExtArgs>
   _count?: boolean | Prisma.ContactCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ContactIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
+  avatarAsset?: boolean | Prisma.Contact$avatarAssetArgs<ExtArgs>
 }
 export type ContactIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
+  avatarAsset?: boolean | Prisma.Contact$avatarAssetArgs<ExtArgs>
 }
 
 export type $ContactPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Contact"
   objects: {
     user: Prisma.$userPayload<ExtArgs>
+    avatarAsset: Prisma.$MediaAssetPayload<ExtArgs> | null
     debts: Prisma.$DebtPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -840,8 +953,11 @@ export type $ContactPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     nickname: string | null
     phone: string | null
     email: string | null
-    avatar: string | null
     note: string | null
+    /**
+     * Photo (media_assets). Removing the asset clears it.
+     */
+    avatarAssetId: string | null
     isActive: boolean
     createdAt: Date
     updatedAt: Date
@@ -1240,6 +1356,7 @@ readonly fields: ContactFieldRefs;
 export interface Prisma__ContactClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.userDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.userDefaultArgs<ExtArgs>>): Prisma.Prisma__userClient<runtime.Types.Result.GetResult<Prisma.$userPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  avatarAsset<T extends Prisma.Contact$avatarAssetArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Contact$avatarAssetArgs<ExtArgs>>): Prisma.Prisma__MediaAssetClient<runtime.Types.Result.GetResult<Prisma.$MediaAssetPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   debts<T extends Prisma.Contact$debtsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Contact$debtsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DebtPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1276,8 +1393,8 @@ export interface ContactFieldRefs {
   readonly nickname: Prisma.FieldRef<"Contact", 'String'>
   readonly phone: Prisma.FieldRef<"Contact", 'String'>
   readonly email: Prisma.FieldRef<"Contact", 'String'>
-  readonly avatar: Prisma.FieldRef<"Contact", 'String'>
   readonly note: Prisma.FieldRef<"Contact", 'String'>
+  readonly avatarAssetId: Prisma.FieldRef<"Contact", 'String'>
   readonly isActive: Prisma.FieldRef<"Contact", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"Contact", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Contact", 'DateTime'>
@@ -1679,6 +1796,25 @@ export type ContactDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * Limit how many Contacts to delete.
    */
   limit?: number
+}
+
+/**
+ * Contact.avatarAsset
+ */
+export type Contact$avatarAssetArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MediaAsset
+   */
+  select?: Prisma.MediaAssetSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MediaAsset
+   */
+  omit?: Prisma.MediaAssetOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MediaAssetInclude<ExtArgs> | null
+  where?: Prisma.MediaAssetWhereInput
 }
 
 /**

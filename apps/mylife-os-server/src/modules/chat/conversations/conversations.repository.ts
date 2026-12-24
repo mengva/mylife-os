@@ -22,7 +22,8 @@ const CONVERSATION_SELECT = {
     id: true,
     type: true,
     title: true,
-    avatar: true,
+    // Group photo; a direct conversation shows the other person's avatar instead.
+    avatarAsset: { select: { storageKey: true } },
     lastMessageAt: true,
     participants: {
         where: { leftAt: null },

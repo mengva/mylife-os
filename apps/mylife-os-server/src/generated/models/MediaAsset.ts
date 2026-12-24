@@ -339,6 +339,8 @@ export type MediaAssetWhereInput = {
   transactionAttachment?: Prisma.XOR<Prisma.TransactionAttachmentNullableScalarRelationFilter, Prisma.TransactionAttachmentWhereInput> | null
   messageAttachment?: Prisma.XOR<Prisma.MessageAttachmentNullableScalarRelationFilter, Prisma.MessageAttachmentWhereInput> | null
   songAudio?: Prisma.XOR<Prisma.SongAudioNullableScalarRelationFilter, Prisma.SongAudioWhereInput> | null
+  contactAvatar?: Prisma.XOR<Prisma.ContactNullableScalarRelationFilter, Prisma.ContactWhereInput> | null
+  conversationAvatar?: Prisma.XOR<Prisma.ConversationNullableScalarRelationFilter, Prisma.ConversationWhereInput> | null
 }
 
 export type MediaAssetOrderByWithRelationInput = {
@@ -366,6 +368,8 @@ export type MediaAssetOrderByWithRelationInput = {
   transactionAttachment?: Prisma.TransactionAttachmentOrderByWithRelationInput
   messageAttachment?: Prisma.MessageAttachmentOrderByWithRelationInput
   songAudio?: Prisma.SongAudioOrderByWithRelationInput
+  contactAvatar?: Prisma.ContactOrderByWithRelationInput
+  conversationAvatar?: Prisma.ConversationOrderByWithRelationInput
 }
 
 export type MediaAssetWhereUniqueInput = Prisma.AtLeast<{
@@ -396,6 +400,8 @@ export type MediaAssetWhereUniqueInput = Prisma.AtLeast<{
   transactionAttachment?: Prisma.XOR<Prisma.TransactionAttachmentNullableScalarRelationFilter, Prisma.TransactionAttachmentWhereInput> | null
   messageAttachment?: Prisma.XOR<Prisma.MessageAttachmentNullableScalarRelationFilter, Prisma.MessageAttachmentWhereInput> | null
   songAudio?: Prisma.XOR<Prisma.SongAudioNullableScalarRelationFilter, Prisma.SongAudioWhereInput> | null
+  contactAvatar?: Prisma.XOR<Prisma.ContactNullableScalarRelationFilter, Prisma.ContactWhereInput> | null
+  conversationAvatar?: Prisma.XOR<Prisma.ConversationNullableScalarRelationFilter, Prisma.ConversationWhereInput> | null
 }, "id" | "storageKey">
 
 export type MediaAssetOrderByWithAggregationInput = {
@@ -472,6 +478,8 @@ export type MediaAssetCreateInput = {
   transactionAttachment?: Prisma.TransactionAttachmentCreateNestedOneWithoutAssetInput
   messageAttachment?: Prisma.MessageAttachmentCreateNestedOneWithoutAssetInput
   songAudio?: Prisma.SongAudioCreateNestedOneWithoutAssetInput
+  contactAvatar?: Prisma.ContactCreateNestedOneWithoutAvatarAssetInput
+  conversationAvatar?: Prisma.ConversationCreateNestedOneWithoutAvatarAssetInput
 }
 
 export type MediaAssetUncheckedCreateInput = {
@@ -498,6 +506,8 @@ export type MediaAssetUncheckedCreateInput = {
   transactionAttachment?: Prisma.TransactionAttachmentUncheckedCreateNestedOneWithoutAssetInput
   messageAttachment?: Prisma.MessageAttachmentUncheckedCreateNestedOneWithoutAssetInput
   songAudio?: Prisma.SongAudioUncheckedCreateNestedOneWithoutAssetInput
+  contactAvatar?: Prisma.ContactUncheckedCreateNestedOneWithoutAvatarAssetInput
+  conversationAvatar?: Prisma.ConversationUncheckedCreateNestedOneWithoutAvatarAssetInput
 }
 
 export type MediaAssetUpdateInput = {
@@ -524,6 +534,8 @@ export type MediaAssetUpdateInput = {
   transactionAttachment?: Prisma.TransactionAttachmentUpdateOneWithoutAssetNestedInput
   messageAttachment?: Prisma.MessageAttachmentUpdateOneWithoutAssetNestedInput
   songAudio?: Prisma.SongAudioUpdateOneWithoutAssetNestedInput
+  contactAvatar?: Prisma.ContactUpdateOneWithoutAvatarAssetNestedInput
+  conversationAvatar?: Prisma.ConversationUpdateOneWithoutAvatarAssetNestedInput
 }
 
 export type MediaAssetUncheckedUpdateInput = {
@@ -550,6 +562,8 @@ export type MediaAssetUncheckedUpdateInput = {
   transactionAttachment?: Prisma.TransactionAttachmentUncheckedUpdateOneWithoutAssetNestedInput
   messageAttachment?: Prisma.MessageAttachmentUncheckedUpdateOneWithoutAssetNestedInput
   songAudio?: Prisma.SongAudioUncheckedUpdateOneWithoutAssetNestedInput
+  contactAvatar?: Prisma.ContactUncheckedUpdateOneWithoutAvatarAssetNestedInput
+  conversationAvatar?: Prisma.ConversationUncheckedUpdateOneWithoutAvatarAssetNestedInput
 }
 
 export type MediaAssetCreateManyInput = {
@@ -815,6 +829,22 @@ export type MediaAssetUpdateOneRequiredWithoutSongAudioNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.MediaAssetUpdateToOneWithWhereWithoutSongAudioInput, Prisma.MediaAssetUpdateWithoutSongAudioInput>, Prisma.MediaAssetUncheckedUpdateWithoutSongAudioInput>
 }
 
+export type MediaAssetCreateNestedOneWithoutContactAvatarInput = {
+  create?: Prisma.XOR<Prisma.MediaAssetCreateWithoutContactAvatarInput, Prisma.MediaAssetUncheckedCreateWithoutContactAvatarInput>
+  connectOrCreate?: Prisma.MediaAssetCreateOrConnectWithoutContactAvatarInput
+  connect?: Prisma.MediaAssetWhereUniqueInput
+}
+
+export type MediaAssetUpdateOneWithoutContactAvatarNestedInput = {
+  create?: Prisma.XOR<Prisma.MediaAssetCreateWithoutContactAvatarInput, Prisma.MediaAssetUncheckedCreateWithoutContactAvatarInput>
+  connectOrCreate?: Prisma.MediaAssetCreateOrConnectWithoutContactAvatarInput
+  upsert?: Prisma.MediaAssetUpsertWithoutContactAvatarInput
+  disconnect?: Prisma.MediaAssetWhereInput | boolean
+  delete?: Prisma.MediaAssetWhereInput | boolean
+  connect?: Prisma.MediaAssetWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.MediaAssetUpdateToOneWithWhereWithoutContactAvatarInput, Prisma.MediaAssetUpdateWithoutContactAvatarInput>, Prisma.MediaAssetUncheckedUpdateWithoutContactAvatarInput>
+}
+
 export type MediaAssetCreateNestedOneWithoutTransactionAttachmentInput = {
   create?: Prisma.XOR<Prisma.MediaAssetCreateWithoutTransactionAttachmentInput, Prisma.MediaAssetUncheckedCreateWithoutTransactionAttachmentInput>
   connectOrCreate?: Prisma.MediaAssetCreateOrConnectWithoutTransactionAttachmentInput
@@ -827,6 +857,22 @@ export type MediaAssetUpdateOneRequiredWithoutTransactionAttachmentNestedInput =
   upsert?: Prisma.MediaAssetUpsertWithoutTransactionAttachmentInput
   connect?: Prisma.MediaAssetWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.MediaAssetUpdateToOneWithWhereWithoutTransactionAttachmentInput, Prisma.MediaAssetUpdateWithoutTransactionAttachmentInput>, Prisma.MediaAssetUncheckedUpdateWithoutTransactionAttachmentInput>
+}
+
+export type MediaAssetCreateNestedOneWithoutConversationAvatarInput = {
+  create?: Prisma.XOR<Prisma.MediaAssetCreateWithoutConversationAvatarInput, Prisma.MediaAssetUncheckedCreateWithoutConversationAvatarInput>
+  connectOrCreate?: Prisma.MediaAssetCreateOrConnectWithoutConversationAvatarInput
+  connect?: Prisma.MediaAssetWhereUniqueInput
+}
+
+export type MediaAssetUpdateOneWithoutConversationAvatarNestedInput = {
+  create?: Prisma.XOR<Prisma.MediaAssetCreateWithoutConversationAvatarInput, Prisma.MediaAssetUncheckedCreateWithoutConversationAvatarInput>
+  connectOrCreate?: Prisma.MediaAssetCreateOrConnectWithoutConversationAvatarInput
+  upsert?: Prisma.MediaAssetUpsertWithoutConversationAvatarInput
+  disconnect?: Prisma.MediaAssetWhereInput | boolean
+  delete?: Prisma.MediaAssetWhereInput | boolean
+  connect?: Prisma.MediaAssetWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.MediaAssetUpdateToOneWithWhereWithoutConversationAvatarInput, Prisma.MediaAssetUpdateWithoutConversationAvatarInput>, Prisma.MediaAssetUncheckedUpdateWithoutConversationAvatarInput>
 }
 
 export type MediaAssetCreateNestedOneWithoutMessageAttachmentInput = {
@@ -866,6 +912,8 @@ export type MediaAssetCreateWithoutUserInput = {
   transactionAttachment?: Prisma.TransactionAttachmentCreateNestedOneWithoutAssetInput
   messageAttachment?: Prisma.MessageAttachmentCreateNestedOneWithoutAssetInput
   songAudio?: Prisma.SongAudioCreateNestedOneWithoutAssetInput
+  contactAvatar?: Prisma.ContactCreateNestedOneWithoutAvatarAssetInput
+  conversationAvatar?: Prisma.ConversationCreateNestedOneWithoutAvatarAssetInput
 }
 
 export type MediaAssetUncheckedCreateWithoutUserInput = {
@@ -891,6 +939,8 @@ export type MediaAssetUncheckedCreateWithoutUserInput = {
   transactionAttachment?: Prisma.TransactionAttachmentUncheckedCreateNestedOneWithoutAssetInput
   messageAttachment?: Prisma.MessageAttachmentUncheckedCreateNestedOneWithoutAssetInput
   songAudio?: Prisma.SongAudioUncheckedCreateNestedOneWithoutAssetInput
+  contactAvatar?: Prisma.ContactUncheckedCreateNestedOneWithoutAvatarAssetInput
+  conversationAvatar?: Prisma.ConversationUncheckedCreateNestedOneWithoutAvatarAssetInput
 }
 
 export type MediaAssetCreateOrConnectWithoutUserInput = {
@@ -966,6 +1016,8 @@ export type MediaAssetCreateWithoutProfileAvatarInput = {
   transactionAttachment?: Prisma.TransactionAttachmentCreateNestedOneWithoutAssetInput
   messageAttachment?: Prisma.MessageAttachmentCreateNestedOneWithoutAssetInput
   songAudio?: Prisma.SongAudioCreateNestedOneWithoutAssetInput
+  contactAvatar?: Prisma.ContactCreateNestedOneWithoutAvatarAssetInput
+  conversationAvatar?: Prisma.ConversationCreateNestedOneWithoutAvatarAssetInput
 }
 
 export type MediaAssetUncheckedCreateWithoutProfileAvatarInput = {
@@ -991,6 +1043,8 @@ export type MediaAssetUncheckedCreateWithoutProfileAvatarInput = {
   transactionAttachment?: Prisma.TransactionAttachmentUncheckedCreateNestedOneWithoutAssetInput
   messageAttachment?: Prisma.MessageAttachmentUncheckedCreateNestedOneWithoutAssetInput
   songAudio?: Prisma.SongAudioUncheckedCreateNestedOneWithoutAssetInput
+  contactAvatar?: Prisma.ContactUncheckedCreateNestedOneWithoutAvatarAssetInput
+  conversationAvatar?: Prisma.ConversationUncheckedCreateNestedOneWithoutAvatarAssetInput
 }
 
 export type MediaAssetCreateOrConnectWithoutProfileAvatarInput = {
@@ -1032,6 +1086,8 @@ export type MediaAssetUpdateWithoutProfileAvatarInput = {
   transactionAttachment?: Prisma.TransactionAttachmentUpdateOneWithoutAssetNestedInput
   messageAttachment?: Prisma.MessageAttachmentUpdateOneWithoutAssetNestedInput
   songAudio?: Prisma.SongAudioUpdateOneWithoutAssetNestedInput
+  contactAvatar?: Prisma.ContactUpdateOneWithoutAvatarAssetNestedInput
+  conversationAvatar?: Prisma.ConversationUpdateOneWithoutAvatarAssetNestedInput
 }
 
 export type MediaAssetUncheckedUpdateWithoutProfileAvatarInput = {
@@ -1057,6 +1113,8 @@ export type MediaAssetUncheckedUpdateWithoutProfileAvatarInput = {
   transactionAttachment?: Prisma.TransactionAttachmentUncheckedUpdateOneWithoutAssetNestedInput
   messageAttachment?: Prisma.MessageAttachmentUncheckedUpdateOneWithoutAssetNestedInput
   songAudio?: Prisma.SongAudioUncheckedUpdateOneWithoutAssetNestedInput
+  contactAvatar?: Prisma.ContactUncheckedUpdateOneWithoutAvatarAssetNestedInput
+  conversationAvatar?: Prisma.ConversationUncheckedUpdateOneWithoutAvatarAssetNestedInput
 }
 
 export type MediaAssetCreateWithoutSongCoverInput = {
@@ -1082,6 +1140,8 @@ export type MediaAssetCreateWithoutSongCoverInput = {
   transactionAttachment?: Prisma.TransactionAttachmentCreateNestedOneWithoutAssetInput
   messageAttachment?: Prisma.MessageAttachmentCreateNestedOneWithoutAssetInput
   songAudio?: Prisma.SongAudioCreateNestedOneWithoutAssetInput
+  contactAvatar?: Prisma.ContactCreateNestedOneWithoutAvatarAssetInput
+  conversationAvatar?: Prisma.ConversationCreateNestedOneWithoutAvatarAssetInput
 }
 
 export type MediaAssetUncheckedCreateWithoutSongCoverInput = {
@@ -1107,6 +1167,8 @@ export type MediaAssetUncheckedCreateWithoutSongCoverInput = {
   transactionAttachment?: Prisma.TransactionAttachmentUncheckedCreateNestedOneWithoutAssetInput
   messageAttachment?: Prisma.MessageAttachmentUncheckedCreateNestedOneWithoutAssetInput
   songAudio?: Prisma.SongAudioUncheckedCreateNestedOneWithoutAssetInput
+  contactAvatar?: Prisma.ContactUncheckedCreateNestedOneWithoutAvatarAssetInput
+  conversationAvatar?: Prisma.ConversationUncheckedCreateNestedOneWithoutAvatarAssetInput
 }
 
 export type MediaAssetCreateOrConnectWithoutSongCoverInput = {
@@ -1148,6 +1210,8 @@ export type MediaAssetUpdateWithoutSongCoverInput = {
   transactionAttachment?: Prisma.TransactionAttachmentUpdateOneWithoutAssetNestedInput
   messageAttachment?: Prisma.MessageAttachmentUpdateOneWithoutAssetNestedInput
   songAudio?: Prisma.SongAudioUpdateOneWithoutAssetNestedInput
+  contactAvatar?: Prisma.ContactUpdateOneWithoutAvatarAssetNestedInput
+  conversationAvatar?: Prisma.ConversationUpdateOneWithoutAvatarAssetNestedInput
 }
 
 export type MediaAssetUncheckedUpdateWithoutSongCoverInput = {
@@ -1173,6 +1237,8 @@ export type MediaAssetUncheckedUpdateWithoutSongCoverInput = {
   transactionAttachment?: Prisma.TransactionAttachmentUncheckedUpdateOneWithoutAssetNestedInput
   messageAttachment?: Prisma.MessageAttachmentUncheckedUpdateOneWithoutAssetNestedInput
   songAudio?: Prisma.SongAudioUncheckedUpdateOneWithoutAssetNestedInput
+  contactAvatar?: Prisma.ContactUncheckedUpdateOneWithoutAvatarAssetNestedInput
+  conversationAvatar?: Prisma.ConversationUncheckedUpdateOneWithoutAvatarAssetNestedInput
 }
 
 export type MediaAssetCreateWithoutSongAudioInput = {
@@ -1198,6 +1264,8 @@ export type MediaAssetCreateWithoutSongAudioInput = {
   profileAvatar?: Prisma.UserProfileCreateNestedOneWithoutAvatarAssetInput
   transactionAttachment?: Prisma.TransactionAttachmentCreateNestedOneWithoutAssetInput
   messageAttachment?: Prisma.MessageAttachmentCreateNestedOneWithoutAssetInput
+  contactAvatar?: Prisma.ContactCreateNestedOneWithoutAvatarAssetInput
+  conversationAvatar?: Prisma.ConversationCreateNestedOneWithoutAvatarAssetInput
 }
 
 export type MediaAssetUncheckedCreateWithoutSongAudioInput = {
@@ -1223,6 +1291,8 @@ export type MediaAssetUncheckedCreateWithoutSongAudioInput = {
   profileAvatar?: Prisma.UserProfileUncheckedCreateNestedOneWithoutAvatarAssetInput
   transactionAttachment?: Prisma.TransactionAttachmentUncheckedCreateNestedOneWithoutAssetInput
   messageAttachment?: Prisma.MessageAttachmentUncheckedCreateNestedOneWithoutAssetInput
+  contactAvatar?: Prisma.ContactUncheckedCreateNestedOneWithoutAvatarAssetInput
+  conversationAvatar?: Prisma.ConversationUncheckedCreateNestedOneWithoutAvatarAssetInput
 }
 
 export type MediaAssetCreateOrConnectWithoutSongAudioInput = {
@@ -1264,6 +1334,8 @@ export type MediaAssetUpdateWithoutSongAudioInput = {
   profileAvatar?: Prisma.UserProfileUpdateOneWithoutAvatarAssetNestedInput
   transactionAttachment?: Prisma.TransactionAttachmentUpdateOneWithoutAssetNestedInput
   messageAttachment?: Prisma.MessageAttachmentUpdateOneWithoutAssetNestedInput
+  contactAvatar?: Prisma.ContactUpdateOneWithoutAvatarAssetNestedInput
+  conversationAvatar?: Prisma.ConversationUpdateOneWithoutAvatarAssetNestedInput
 }
 
 export type MediaAssetUncheckedUpdateWithoutSongAudioInput = {
@@ -1289,6 +1361,132 @@ export type MediaAssetUncheckedUpdateWithoutSongAudioInput = {
   profileAvatar?: Prisma.UserProfileUncheckedUpdateOneWithoutAvatarAssetNestedInput
   transactionAttachment?: Prisma.TransactionAttachmentUncheckedUpdateOneWithoutAssetNestedInput
   messageAttachment?: Prisma.MessageAttachmentUncheckedUpdateOneWithoutAssetNestedInput
+  contactAvatar?: Prisma.ContactUncheckedUpdateOneWithoutAvatarAssetNestedInput
+  conversationAvatar?: Prisma.ConversationUncheckedUpdateOneWithoutAvatarAssetNestedInput
+}
+
+export type MediaAssetCreateWithoutContactAvatarInput = {
+  id?: string
+  kind: $Enums.MediaKind
+  status?: $Enums.MediaStatus
+  storageKey: string
+  resourceType: string
+  isPrivate?: boolean
+  fileName: string
+  mimeType: string
+  format?: string | null
+  sizeBytes: bigint | number
+  width?: number | null
+  height?: number | null
+  durationSeconds?: number | null
+  altText?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  user: Prisma.userCreateNestedOneWithoutMediaAssetsInput
+  songCover?: Prisma.SongCreateNestedOneWithoutCoverAssetInput
+  profileAvatar?: Prisma.UserProfileCreateNestedOneWithoutAvatarAssetInput
+  transactionAttachment?: Prisma.TransactionAttachmentCreateNestedOneWithoutAssetInput
+  messageAttachment?: Prisma.MessageAttachmentCreateNestedOneWithoutAssetInput
+  songAudio?: Prisma.SongAudioCreateNestedOneWithoutAssetInput
+  conversationAvatar?: Prisma.ConversationCreateNestedOneWithoutAvatarAssetInput
+}
+
+export type MediaAssetUncheckedCreateWithoutContactAvatarInput = {
+  id?: string
+  userId: string
+  kind: $Enums.MediaKind
+  status?: $Enums.MediaStatus
+  storageKey: string
+  resourceType: string
+  isPrivate?: boolean
+  fileName: string
+  mimeType: string
+  format?: string | null
+  sizeBytes: bigint | number
+  width?: number | null
+  height?: number | null
+  durationSeconds?: number | null
+  altText?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  songCover?: Prisma.SongUncheckedCreateNestedOneWithoutCoverAssetInput
+  profileAvatar?: Prisma.UserProfileUncheckedCreateNestedOneWithoutAvatarAssetInput
+  transactionAttachment?: Prisma.TransactionAttachmentUncheckedCreateNestedOneWithoutAssetInput
+  messageAttachment?: Prisma.MessageAttachmentUncheckedCreateNestedOneWithoutAssetInput
+  songAudio?: Prisma.SongAudioUncheckedCreateNestedOneWithoutAssetInput
+  conversationAvatar?: Prisma.ConversationUncheckedCreateNestedOneWithoutAvatarAssetInput
+}
+
+export type MediaAssetCreateOrConnectWithoutContactAvatarInput = {
+  where: Prisma.MediaAssetWhereUniqueInput
+  create: Prisma.XOR<Prisma.MediaAssetCreateWithoutContactAvatarInput, Prisma.MediaAssetUncheckedCreateWithoutContactAvatarInput>
+}
+
+export type MediaAssetUpsertWithoutContactAvatarInput = {
+  update: Prisma.XOR<Prisma.MediaAssetUpdateWithoutContactAvatarInput, Prisma.MediaAssetUncheckedUpdateWithoutContactAvatarInput>
+  create: Prisma.XOR<Prisma.MediaAssetCreateWithoutContactAvatarInput, Prisma.MediaAssetUncheckedCreateWithoutContactAvatarInput>
+  where?: Prisma.MediaAssetWhereInput
+}
+
+export type MediaAssetUpdateToOneWithWhereWithoutContactAvatarInput = {
+  where?: Prisma.MediaAssetWhereInput
+  data: Prisma.XOR<Prisma.MediaAssetUpdateWithoutContactAvatarInput, Prisma.MediaAssetUncheckedUpdateWithoutContactAvatarInput>
+}
+
+export type MediaAssetUpdateWithoutContactAvatarInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumMediaKindFieldUpdateOperationsInput | $Enums.MediaKind
+  status?: Prisma.EnumMediaStatusFieldUpdateOperationsInput | $Enums.MediaStatus
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  resourceType?: Prisma.StringFieldUpdateOperationsInput | string
+  isPrivate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  format?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sizeBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  width?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  height?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  altText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  user?: Prisma.userUpdateOneRequiredWithoutMediaAssetsNestedInput
+  songCover?: Prisma.SongUpdateOneWithoutCoverAssetNestedInput
+  profileAvatar?: Prisma.UserProfileUpdateOneWithoutAvatarAssetNestedInput
+  transactionAttachment?: Prisma.TransactionAttachmentUpdateOneWithoutAssetNestedInput
+  messageAttachment?: Prisma.MessageAttachmentUpdateOneWithoutAssetNestedInput
+  songAudio?: Prisma.SongAudioUpdateOneWithoutAssetNestedInput
+  conversationAvatar?: Prisma.ConversationUpdateOneWithoutAvatarAssetNestedInput
+}
+
+export type MediaAssetUncheckedUpdateWithoutContactAvatarInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumMediaKindFieldUpdateOperationsInput | $Enums.MediaKind
+  status?: Prisma.EnumMediaStatusFieldUpdateOperationsInput | $Enums.MediaStatus
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  resourceType?: Prisma.StringFieldUpdateOperationsInput | string
+  isPrivate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  format?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sizeBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  width?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  height?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  altText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  songCover?: Prisma.SongUncheckedUpdateOneWithoutCoverAssetNestedInput
+  profileAvatar?: Prisma.UserProfileUncheckedUpdateOneWithoutAvatarAssetNestedInput
+  transactionAttachment?: Prisma.TransactionAttachmentUncheckedUpdateOneWithoutAssetNestedInput
+  messageAttachment?: Prisma.MessageAttachmentUncheckedUpdateOneWithoutAssetNestedInput
+  songAudio?: Prisma.SongAudioUncheckedUpdateOneWithoutAssetNestedInput
+  conversationAvatar?: Prisma.ConversationUncheckedUpdateOneWithoutAvatarAssetNestedInput
 }
 
 export type MediaAssetCreateWithoutTransactionAttachmentInput = {
@@ -1314,6 +1512,8 @@ export type MediaAssetCreateWithoutTransactionAttachmentInput = {
   profileAvatar?: Prisma.UserProfileCreateNestedOneWithoutAvatarAssetInput
   messageAttachment?: Prisma.MessageAttachmentCreateNestedOneWithoutAssetInput
   songAudio?: Prisma.SongAudioCreateNestedOneWithoutAssetInput
+  contactAvatar?: Prisma.ContactCreateNestedOneWithoutAvatarAssetInput
+  conversationAvatar?: Prisma.ConversationCreateNestedOneWithoutAvatarAssetInput
 }
 
 export type MediaAssetUncheckedCreateWithoutTransactionAttachmentInput = {
@@ -1339,6 +1539,8 @@ export type MediaAssetUncheckedCreateWithoutTransactionAttachmentInput = {
   profileAvatar?: Prisma.UserProfileUncheckedCreateNestedOneWithoutAvatarAssetInput
   messageAttachment?: Prisma.MessageAttachmentUncheckedCreateNestedOneWithoutAssetInput
   songAudio?: Prisma.SongAudioUncheckedCreateNestedOneWithoutAssetInput
+  contactAvatar?: Prisma.ContactUncheckedCreateNestedOneWithoutAvatarAssetInput
+  conversationAvatar?: Prisma.ConversationUncheckedCreateNestedOneWithoutAvatarAssetInput
 }
 
 export type MediaAssetCreateOrConnectWithoutTransactionAttachmentInput = {
@@ -1380,6 +1582,8 @@ export type MediaAssetUpdateWithoutTransactionAttachmentInput = {
   profileAvatar?: Prisma.UserProfileUpdateOneWithoutAvatarAssetNestedInput
   messageAttachment?: Prisma.MessageAttachmentUpdateOneWithoutAssetNestedInput
   songAudio?: Prisma.SongAudioUpdateOneWithoutAssetNestedInput
+  contactAvatar?: Prisma.ContactUpdateOneWithoutAvatarAssetNestedInput
+  conversationAvatar?: Prisma.ConversationUpdateOneWithoutAvatarAssetNestedInput
 }
 
 export type MediaAssetUncheckedUpdateWithoutTransactionAttachmentInput = {
@@ -1405,6 +1609,132 @@ export type MediaAssetUncheckedUpdateWithoutTransactionAttachmentInput = {
   profileAvatar?: Prisma.UserProfileUncheckedUpdateOneWithoutAvatarAssetNestedInput
   messageAttachment?: Prisma.MessageAttachmentUncheckedUpdateOneWithoutAssetNestedInput
   songAudio?: Prisma.SongAudioUncheckedUpdateOneWithoutAssetNestedInput
+  contactAvatar?: Prisma.ContactUncheckedUpdateOneWithoutAvatarAssetNestedInput
+  conversationAvatar?: Prisma.ConversationUncheckedUpdateOneWithoutAvatarAssetNestedInput
+}
+
+export type MediaAssetCreateWithoutConversationAvatarInput = {
+  id?: string
+  kind: $Enums.MediaKind
+  status?: $Enums.MediaStatus
+  storageKey: string
+  resourceType: string
+  isPrivate?: boolean
+  fileName: string
+  mimeType: string
+  format?: string | null
+  sizeBytes: bigint | number
+  width?: number | null
+  height?: number | null
+  durationSeconds?: number | null
+  altText?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  user: Prisma.userCreateNestedOneWithoutMediaAssetsInput
+  songCover?: Prisma.SongCreateNestedOneWithoutCoverAssetInput
+  profileAvatar?: Prisma.UserProfileCreateNestedOneWithoutAvatarAssetInput
+  transactionAttachment?: Prisma.TransactionAttachmentCreateNestedOneWithoutAssetInput
+  messageAttachment?: Prisma.MessageAttachmentCreateNestedOneWithoutAssetInput
+  songAudio?: Prisma.SongAudioCreateNestedOneWithoutAssetInput
+  contactAvatar?: Prisma.ContactCreateNestedOneWithoutAvatarAssetInput
+}
+
+export type MediaAssetUncheckedCreateWithoutConversationAvatarInput = {
+  id?: string
+  userId: string
+  kind: $Enums.MediaKind
+  status?: $Enums.MediaStatus
+  storageKey: string
+  resourceType: string
+  isPrivate?: boolean
+  fileName: string
+  mimeType: string
+  format?: string | null
+  sizeBytes: bigint | number
+  width?: number | null
+  height?: number | null
+  durationSeconds?: number | null
+  altText?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  songCover?: Prisma.SongUncheckedCreateNestedOneWithoutCoverAssetInput
+  profileAvatar?: Prisma.UserProfileUncheckedCreateNestedOneWithoutAvatarAssetInput
+  transactionAttachment?: Prisma.TransactionAttachmentUncheckedCreateNestedOneWithoutAssetInput
+  messageAttachment?: Prisma.MessageAttachmentUncheckedCreateNestedOneWithoutAssetInput
+  songAudio?: Prisma.SongAudioUncheckedCreateNestedOneWithoutAssetInput
+  contactAvatar?: Prisma.ContactUncheckedCreateNestedOneWithoutAvatarAssetInput
+}
+
+export type MediaAssetCreateOrConnectWithoutConversationAvatarInput = {
+  where: Prisma.MediaAssetWhereUniqueInput
+  create: Prisma.XOR<Prisma.MediaAssetCreateWithoutConversationAvatarInput, Prisma.MediaAssetUncheckedCreateWithoutConversationAvatarInput>
+}
+
+export type MediaAssetUpsertWithoutConversationAvatarInput = {
+  update: Prisma.XOR<Prisma.MediaAssetUpdateWithoutConversationAvatarInput, Prisma.MediaAssetUncheckedUpdateWithoutConversationAvatarInput>
+  create: Prisma.XOR<Prisma.MediaAssetCreateWithoutConversationAvatarInput, Prisma.MediaAssetUncheckedCreateWithoutConversationAvatarInput>
+  where?: Prisma.MediaAssetWhereInput
+}
+
+export type MediaAssetUpdateToOneWithWhereWithoutConversationAvatarInput = {
+  where?: Prisma.MediaAssetWhereInput
+  data: Prisma.XOR<Prisma.MediaAssetUpdateWithoutConversationAvatarInput, Prisma.MediaAssetUncheckedUpdateWithoutConversationAvatarInput>
+}
+
+export type MediaAssetUpdateWithoutConversationAvatarInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumMediaKindFieldUpdateOperationsInput | $Enums.MediaKind
+  status?: Prisma.EnumMediaStatusFieldUpdateOperationsInput | $Enums.MediaStatus
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  resourceType?: Prisma.StringFieldUpdateOperationsInput | string
+  isPrivate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  format?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sizeBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  width?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  height?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  altText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  user?: Prisma.userUpdateOneRequiredWithoutMediaAssetsNestedInput
+  songCover?: Prisma.SongUpdateOneWithoutCoverAssetNestedInput
+  profileAvatar?: Prisma.UserProfileUpdateOneWithoutAvatarAssetNestedInput
+  transactionAttachment?: Prisma.TransactionAttachmentUpdateOneWithoutAssetNestedInput
+  messageAttachment?: Prisma.MessageAttachmentUpdateOneWithoutAssetNestedInput
+  songAudio?: Prisma.SongAudioUpdateOneWithoutAssetNestedInput
+  contactAvatar?: Prisma.ContactUpdateOneWithoutAvatarAssetNestedInput
+}
+
+export type MediaAssetUncheckedUpdateWithoutConversationAvatarInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.EnumMediaKindFieldUpdateOperationsInput | $Enums.MediaKind
+  status?: Prisma.EnumMediaStatusFieldUpdateOperationsInput | $Enums.MediaStatus
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  resourceType?: Prisma.StringFieldUpdateOperationsInput | string
+  isPrivate?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  format?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sizeBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  width?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  height?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  altText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  songCover?: Prisma.SongUncheckedUpdateOneWithoutCoverAssetNestedInput
+  profileAvatar?: Prisma.UserProfileUncheckedUpdateOneWithoutAvatarAssetNestedInput
+  transactionAttachment?: Prisma.TransactionAttachmentUncheckedUpdateOneWithoutAssetNestedInput
+  messageAttachment?: Prisma.MessageAttachmentUncheckedUpdateOneWithoutAssetNestedInput
+  songAudio?: Prisma.SongAudioUncheckedUpdateOneWithoutAssetNestedInput
+  contactAvatar?: Prisma.ContactUncheckedUpdateOneWithoutAvatarAssetNestedInput
 }
 
 export type MediaAssetCreateWithoutMessageAttachmentInput = {
@@ -1430,6 +1760,8 @@ export type MediaAssetCreateWithoutMessageAttachmentInput = {
   profileAvatar?: Prisma.UserProfileCreateNestedOneWithoutAvatarAssetInput
   transactionAttachment?: Prisma.TransactionAttachmentCreateNestedOneWithoutAssetInput
   songAudio?: Prisma.SongAudioCreateNestedOneWithoutAssetInput
+  contactAvatar?: Prisma.ContactCreateNestedOneWithoutAvatarAssetInput
+  conversationAvatar?: Prisma.ConversationCreateNestedOneWithoutAvatarAssetInput
 }
 
 export type MediaAssetUncheckedCreateWithoutMessageAttachmentInput = {
@@ -1455,6 +1787,8 @@ export type MediaAssetUncheckedCreateWithoutMessageAttachmentInput = {
   profileAvatar?: Prisma.UserProfileUncheckedCreateNestedOneWithoutAvatarAssetInput
   transactionAttachment?: Prisma.TransactionAttachmentUncheckedCreateNestedOneWithoutAssetInput
   songAudio?: Prisma.SongAudioUncheckedCreateNestedOneWithoutAssetInput
+  contactAvatar?: Prisma.ContactUncheckedCreateNestedOneWithoutAvatarAssetInput
+  conversationAvatar?: Prisma.ConversationUncheckedCreateNestedOneWithoutAvatarAssetInput
 }
 
 export type MediaAssetCreateOrConnectWithoutMessageAttachmentInput = {
@@ -1496,6 +1830,8 @@ export type MediaAssetUpdateWithoutMessageAttachmentInput = {
   profileAvatar?: Prisma.UserProfileUpdateOneWithoutAvatarAssetNestedInput
   transactionAttachment?: Prisma.TransactionAttachmentUpdateOneWithoutAssetNestedInput
   songAudio?: Prisma.SongAudioUpdateOneWithoutAssetNestedInput
+  contactAvatar?: Prisma.ContactUpdateOneWithoutAvatarAssetNestedInput
+  conversationAvatar?: Prisma.ConversationUpdateOneWithoutAvatarAssetNestedInput
 }
 
 export type MediaAssetUncheckedUpdateWithoutMessageAttachmentInput = {
@@ -1521,6 +1857,8 @@ export type MediaAssetUncheckedUpdateWithoutMessageAttachmentInput = {
   profileAvatar?: Prisma.UserProfileUncheckedUpdateOneWithoutAvatarAssetNestedInput
   transactionAttachment?: Prisma.TransactionAttachmentUncheckedUpdateOneWithoutAssetNestedInput
   songAudio?: Prisma.SongAudioUncheckedUpdateOneWithoutAssetNestedInput
+  contactAvatar?: Prisma.ContactUncheckedUpdateOneWithoutAvatarAssetNestedInput
+  conversationAvatar?: Prisma.ConversationUncheckedUpdateOneWithoutAvatarAssetNestedInput
 }
 
 export type MediaAssetCreateManyUserInput = {
@@ -1566,6 +1904,8 @@ export type MediaAssetUpdateWithoutUserInput = {
   transactionAttachment?: Prisma.TransactionAttachmentUpdateOneWithoutAssetNestedInput
   messageAttachment?: Prisma.MessageAttachmentUpdateOneWithoutAssetNestedInput
   songAudio?: Prisma.SongAudioUpdateOneWithoutAssetNestedInput
+  contactAvatar?: Prisma.ContactUpdateOneWithoutAvatarAssetNestedInput
+  conversationAvatar?: Prisma.ConversationUpdateOneWithoutAvatarAssetNestedInput
 }
 
 export type MediaAssetUncheckedUpdateWithoutUserInput = {
@@ -1591,6 +1931,8 @@ export type MediaAssetUncheckedUpdateWithoutUserInput = {
   transactionAttachment?: Prisma.TransactionAttachmentUncheckedUpdateOneWithoutAssetNestedInput
   messageAttachment?: Prisma.MessageAttachmentUncheckedUpdateOneWithoutAssetNestedInput
   songAudio?: Prisma.SongAudioUncheckedUpdateOneWithoutAssetNestedInput
+  contactAvatar?: Prisma.ContactUncheckedUpdateOneWithoutAvatarAssetNestedInput
+  conversationAvatar?: Prisma.ConversationUncheckedUpdateOneWithoutAvatarAssetNestedInput
 }
 
 export type MediaAssetUncheckedUpdateManyWithoutUserInput = {
@@ -1640,6 +1982,8 @@ export type MediaAssetSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   transactionAttachment?: boolean | Prisma.MediaAsset$transactionAttachmentArgs<ExtArgs>
   messageAttachment?: boolean | Prisma.MediaAsset$messageAttachmentArgs<ExtArgs>
   songAudio?: boolean | Prisma.MediaAsset$songAudioArgs<ExtArgs>
+  contactAvatar?: boolean | Prisma.MediaAsset$contactAvatarArgs<ExtArgs>
+  conversationAvatar?: boolean | Prisma.MediaAsset$conversationAvatarArgs<ExtArgs>
 }, ExtArgs["result"]["mediaAsset"]>
 
 export type MediaAssetSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1715,6 +2059,8 @@ export type MediaAssetInclude<ExtArgs extends runtime.Types.Extensions.InternalA
   transactionAttachment?: boolean | Prisma.MediaAsset$transactionAttachmentArgs<ExtArgs>
   messageAttachment?: boolean | Prisma.MediaAsset$messageAttachmentArgs<ExtArgs>
   songAudio?: boolean | Prisma.MediaAsset$songAudioArgs<ExtArgs>
+  contactAvatar?: boolean | Prisma.MediaAsset$contactAvatarArgs<ExtArgs>
+  conversationAvatar?: boolean | Prisma.MediaAsset$conversationAvatarArgs<ExtArgs>
 }
 export type MediaAssetIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
@@ -1732,6 +2078,8 @@ export type $MediaAssetPayload<ExtArgs extends runtime.Types.Extensions.Internal
     transactionAttachment: Prisma.$TransactionAttachmentPayload<ExtArgs> | null
     messageAttachment: Prisma.$MessageAttachmentPayload<ExtArgs> | null
     songAudio: Prisma.$SongAudioPayload<ExtArgs> | null
+    contactAvatar: Prisma.$ContactPayload<ExtArgs> | null
+    conversationAvatar: Prisma.$ConversationPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2167,6 +2515,8 @@ export interface Prisma__MediaAssetClient<T, Null = never, ExtArgs extends runti
   transactionAttachment<T extends Prisma.MediaAsset$transactionAttachmentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MediaAsset$transactionAttachmentArgs<ExtArgs>>): Prisma.Prisma__TransactionAttachmentClient<runtime.Types.Result.GetResult<Prisma.$TransactionAttachmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   messageAttachment<T extends Prisma.MediaAsset$messageAttachmentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MediaAsset$messageAttachmentArgs<ExtArgs>>): Prisma.Prisma__MessageAttachmentClient<runtime.Types.Result.GetResult<Prisma.$MessageAttachmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   songAudio<T extends Prisma.MediaAsset$songAudioArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MediaAsset$songAudioArgs<ExtArgs>>): Prisma.Prisma__SongAudioClient<runtime.Types.Result.GetResult<Prisma.$SongAudioPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  contactAvatar<T extends Prisma.MediaAsset$contactAvatarArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MediaAsset$contactAvatarArgs<ExtArgs>>): Prisma.Prisma__ContactClient<runtime.Types.Result.GetResult<Prisma.$ContactPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  conversationAvatar<T extends Prisma.MediaAsset$conversationAvatarArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MediaAsset$conversationAvatarArgs<ExtArgs>>): Prisma.Prisma__ConversationClient<runtime.Types.Result.GetResult<Prisma.$ConversationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2707,6 +3057,44 @@ export type MediaAsset$songAudioArgs<ExtArgs extends runtime.Types.Extensions.In
    */
   include?: Prisma.SongAudioInclude<ExtArgs> | null
   where?: Prisma.SongAudioWhereInput
+}
+
+/**
+ * MediaAsset.contactAvatar
+ */
+export type MediaAsset$contactAvatarArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Contact
+   */
+  select?: Prisma.ContactSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Contact
+   */
+  omit?: Prisma.ContactOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ContactInclude<ExtArgs> | null
+  where?: Prisma.ContactWhereInput
+}
+
+/**
+ * MediaAsset.conversationAvatar
+ */
+export type MediaAsset$conversationAvatarArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Conversation
+   */
+  select?: Prisma.ConversationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Conversation
+   */
+  omit?: Prisma.ConversationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ConversationInclude<ExtArgs> | null
+  where?: Prisma.ConversationWhereInput
 }
 
 /**
