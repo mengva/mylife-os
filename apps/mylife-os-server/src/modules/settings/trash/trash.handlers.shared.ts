@@ -1,5 +1,5 @@
 import type { Prisma } from "@/server/generated/client";
-import { MediaRepository } from "@/server/modules/media/media.repository";
+import { MediaRepository, type LegacyFile } from "@/server/modules/media/media.repository";
 import type { DbClient, TransactionAttachmentSnapshot, TransactionSnapshot } from "./trash.type";
 
 // Helpers shared by the trash handlers.
@@ -54,17 +54,25 @@ export const releaseAttachmentFiles = async (db: DbClient, snapshots: Transactio
     await MediaRepository.markDeleted(ids, db);
 };
 
+/** The file columns of an attachment trashed before media phase 3, or null when they are not all there. */
+const legacyFileOf = (attachment: TransactionAttachmentSnapshot): LegacyFile | null => {
+    const { storageKey, fileName, mimeType, sizeBytes } = attachment;
+    if (!storageKey || !fileName || !mimeType || sizeBytes === undefined) return null;
+    return { storageKey, fileName, mimeType, sizeBytes, createdAt: attachment.createdAt, isPrivate: true };
+};
+
 /**
- * Attachment rows to insert again, with their files back to READY. A file already removed
- * from storage is left out (its row would point to nothing); an item trashed before media
- * phase 3 gets its asset made from the row's file columns.
+ * Attachment rows to insert again (only the columns the table has), with their files back to
+ * READY. A file already removed from storage is left out (its row would point to nothing);
+ * an item trashed before media phase 3 gets its asset made from the row's file columns.
  */
 const restoreAttachmentRows = async (db: DbClient, userId: string, attachments: TransactionAttachmentSnapshot[]) => {
-    const withAsset: (TransactionAttachmentSnapshot & { assetId: string })[] = [];
+    const withAsset: { id: string; transactionId: string; createdAt: Date; assetId: string }[] = [];
     for (const attachment of attachments) {
-        const assetId =
-            attachment.assetId ?? (await MediaRepository.adoptLegacyFile(userId, { ...attachment, isPrivate: true }, db));
-        withAsset.push({ ...attachment, assetId });
+        const legacy = attachment.assetId ? null : legacyFileOf(attachment);
+        const assetId = attachment.assetId ?? (legacy ? await MediaRepository.adoptLegacyFile(userId, legacy, db) : null);
+        if (!assetId) continue; // no asset and no file columns: nothing to point to
+        withAsset.push({ id: attachment.id, transactionId: attachment.transactionId, createdAt: attachment.createdAt, assetId });
     }
     const live = new Set(await MediaRepository.reclaim(userId, withAsset.map((attachment) => attachment.assetId), db));
     return withAsset.filter((attachment) => live.has(attachment.assetId)).map((attachment) => ({ ...attachment, userId }));

@@ -131,8 +131,7 @@ export class ProfileServices {
     static async setAvatar(actor: SettingsActor, input: ZodValidationSetAvatar): Promise<ProfileDto> {
         const row = await Repo.findById(actor.userId);
         if (!row) return settingsError(actor, "profileNotFound", "NOT_FOUND");
-        const hasAvatar = Boolean(row.profile?.avatarAsset || row.profile?.avatar);
-        if ((row.profile?.avatarAsset?.id ?? null) === input.assetId && (input.assetId !== null || !hasAvatar)) {
+        if ((row.profile?.avatarAsset?.id ?? null) === input.assetId) {
             return toProfileDto(row);
         }
 

@@ -30,7 +30,6 @@ export type UserProfileMinAggregateOutputType = {
   dateOfBirth: Date | null
   gender: string | null
   bio: string | null
-  avatar: string | null
   avatarAssetId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -42,7 +41,6 @@ export type UserProfileMaxAggregateOutputType = {
   dateOfBirth: Date | null
   gender: string | null
   bio: string | null
-  avatar: string | null
   avatarAssetId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -54,7 +52,6 @@ export type UserProfileCountAggregateOutputType = {
   dateOfBirth: number
   gender: number
   bio: number
-  avatar: number
   avatarAssetId: number
   createdAt: number
   updatedAt: number
@@ -68,7 +65,6 @@ export type UserProfileMinAggregateInputType = {
   dateOfBirth?: true
   gender?: true
   bio?: true
-  avatar?: true
   avatarAssetId?: true
   createdAt?: true
   updatedAt?: true
@@ -80,7 +76,6 @@ export type UserProfileMaxAggregateInputType = {
   dateOfBirth?: true
   gender?: true
   bio?: true
-  avatar?: true
   avatarAssetId?: true
   createdAt?: true
   updatedAt?: true
@@ -92,7 +87,6 @@ export type UserProfileCountAggregateInputType = {
   dateOfBirth?: true
   gender?: true
   bio?: true
-  avatar?: true
   avatarAssetId?: true
   createdAt?: true
   updatedAt?: true
@@ -177,7 +171,6 @@ export type UserProfileGroupByOutputType = {
   dateOfBirth: Date | null
   gender: string | null
   bio: string | null
-  avatar: string | null
   avatarAssetId: string | null
   createdAt: Date
   updatedAt: Date
@@ -210,7 +203,6 @@ export type UserProfileWhereInput = {
   dateOfBirth?: Prisma.DateTimeNullableFilter<"UserProfile"> | Date | string | null
   gender?: Prisma.StringNullableFilter<"UserProfile"> | string | null
   bio?: Prisma.StringNullableFilter<"UserProfile"> | string | null
-  avatar?: Prisma.StringNullableFilter<"UserProfile"> | string | null
   avatarAssetId?: Prisma.UuidNullableFilter<"UserProfile"> | string | null
   createdAt?: Prisma.DateTimeFilter<"UserProfile"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"UserProfile"> | Date | string
@@ -224,7 +216,6 @@ export type UserProfileOrderByWithRelationInput = {
   dateOfBirth?: Prisma.SortOrderInput | Prisma.SortOrder
   gender?: Prisma.SortOrderInput | Prisma.SortOrder
   bio?: Prisma.SortOrderInput | Prisma.SortOrder
-  avatar?: Prisma.SortOrderInput | Prisma.SortOrder
   avatarAssetId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -242,7 +233,6 @@ export type UserProfileWhereUniqueInput = Prisma.AtLeast<{
   dateOfBirth?: Prisma.DateTimeNullableFilter<"UserProfile"> | Date | string | null
   gender?: Prisma.StringNullableFilter<"UserProfile"> | string | null
   bio?: Prisma.StringNullableFilter<"UserProfile"> | string | null
-  avatar?: Prisma.StringNullableFilter<"UserProfile"> | string | null
   createdAt?: Prisma.DateTimeFilter<"UserProfile"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"UserProfile"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.userWhereInput>
@@ -255,7 +245,6 @@ export type UserProfileOrderByWithAggregationInput = {
   dateOfBirth?: Prisma.SortOrderInput | Prisma.SortOrder
   gender?: Prisma.SortOrderInput | Prisma.SortOrder
   bio?: Prisma.SortOrderInput | Prisma.SortOrder
-  avatar?: Prisma.SortOrderInput | Prisma.SortOrder
   avatarAssetId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -273,7 +262,6 @@ export type UserProfileScalarWhereWithAggregatesInput = {
   dateOfBirth?: Prisma.DateTimeNullableWithAggregatesFilter<"UserProfile"> | Date | string | null
   gender?: Prisma.StringNullableWithAggregatesFilter<"UserProfile"> | string | null
   bio?: Prisma.StringNullableWithAggregatesFilter<"UserProfile"> | string | null
-  avatar?: Prisma.StringNullableWithAggregatesFilter<"UserProfile"> | string | null
   avatarAssetId?: Prisma.UuidNullableWithAggregatesFilter<"UserProfile"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"UserProfile"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"UserProfile"> | Date | string
@@ -284,7 +272,6 @@ export type UserProfileCreateInput = {
   dateOfBirth?: Date | string | null
   gender?: string | null
   bio?: string | null
-  avatar?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.userCreateNestedOneWithoutProfileInput
@@ -297,7 +284,6 @@ export type UserProfileUncheckedCreateInput = {
   dateOfBirth?: Date | string | null
   gender?: string | null
   bio?: string | null
-  avatar?: string | null
   avatarAssetId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -308,7 +294,6 @@ export type UserProfileUpdateInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.userUpdateOneRequiredWithoutProfileNestedInput
@@ -321,7 +306,6 @@ export type UserProfileUncheckedUpdateInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarAssetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -333,7 +317,6 @@ export type UserProfileCreateManyInput = {
   dateOfBirth?: Date | string | null
   gender?: string | null
   bio?: string | null
-  avatar?: string | null
   avatarAssetId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -344,7 +327,6 @@ export type UserProfileUpdateManyMutationInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -355,7 +337,6 @@ export type UserProfileUncheckedUpdateManyInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarAssetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -372,7 +353,6 @@ export type UserProfileCountOrderByAggregateInput = {
   dateOfBirth?: Prisma.SortOrder
   gender?: Prisma.SortOrder
   bio?: Prisma.SortOrder
-  avatar?: Prisma.SortOrder
   avatarAssetId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -384,7 +364,6 @@ export type UserProfileMaxOrderByAggregateInput = {
   dateOfBirth?: Prisma.SortOrder
   gender?: Prisma.SortOrder
   bio?: Prisma.SortOrder
-  avatar?: Prisma.SortOrder
   avatarAssetId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -396,7 +375,6 @@ export type UserProfileMinOrderByAggregateInput = {
   dateOfBirth?: Prisma.SortOrder
   gender?: Prisma.SortOrder
   bio?: Prisma.SortOrder
-  avatar?: Prisma.SortOrder
   avatarAssetId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -471,7 +449,6 @@ export type UserProfileCreateWithoutUserInput = {
   dateOfBirth?: Date | string | null
   gender?: string | null
   bio?: string | null
-  avatar?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   avatarAsset?: Prisma.MediaAssetCreateNestedOneWithoutProfileAvatarInput
@@ -482,7 +459,6 @@ export type UserProfileUncheckedCreateWithoutUserInput = {
   dateOfBirth?: Date | string | null
   gender?: string | null
   bio?: string | null
-  avatar?: string | null
   avatarAssetId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -509,7 +485,6 @@ export type UserProfileUpdateWithoutUserInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   avatarAsset?: Prisma.MediaAssetUpdateOneWithoutProfileAvatarNestedInput
@@ -520,7 +495,6 @@ export type UserProfileUncheckedUpdateWithoutUserInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   avatarAssetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -531,7 +505,6 @@ export type UserProfileCreateWithoutAvatarAssetInput = {
   dateOfBirth?: Date | string | null
   gender?: string | null
   bio?: string | null
-  avatar?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.userCreateNestedOneWithoutProfileInput
@@ -543,7 +516,6 @@ export type UserProfileUncheckedCreateWithoutAvatarAssetInput = {
   dateOfBirth?: Date | string | null
   gender?: string | null
   bio?: string | null
-  avatar?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -569,7 +541,6 @@ export type UserProfileUpdateWithoutAvatarAssetInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.userUpdateOneRequiredWithoutProfileNestedInput
@@ -581,7 +552,6 @@ export type UserProfileUncheckedUpdateWithoutAvatarAssetInput = {
   dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -594,7 +564,6 @@ export type UserProfileSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   dateOfBirth?: boolean
   gender?: boolean
   bio?: boolean
-  avatar?: boolean
   avatarAssetId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -608,7 +577,6 @@ export type UserProfileSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   dateOfBirth?: boolean
   gender?: boolean
   bio?: boolean
-  avatar?: boolean
   avatarAssetId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -622,7 +590,6 @@ export type UserProfileSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   dateOfBirth?: boolean
   gender?: boolean
   bio?: boolean
-  avatar?: boolean
   avatarAssetId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -636,13 +603,12 @@ export type UserProfileSelectScalar = {
   dateOfBirth?: boolean
   gender?: boolean
   bio?: boolean
-  avatar?: boolean
   avatarAssetId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type UserProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "dateOfBirth" | "gender" | "bio" | "avatar" | "avatarAssetId" | "createdAt" | "updatedAt", ExtArgs["result"]["userProfile"]>
+export type UserProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "dateOfBirth" | "gender" | "bio" | "avatarAssetId" | "createdAt" | "updatedAt", ExtArgs["result"]["userProfile"]>
 export type UserProfileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
   avatarAsset?: boolean | Prisma.UserProfile$avatarAssetArgs<ExtArgs>
@@ -668,10 +634,6 @@ export type $UserProfilePayload<ExtArgs extends runtime.Types.Extensions.Interna
     dateOfBirth: Date | null
     gender: string | null
     bio: string | null
-    /**
-     * Legacy free-text avatar URL (nothing writes it any more); `avatarAsset` takes priority.
-     */
-    avatar: string | null
     /**
      * Uploaded avatar (media_assets). Removing the asset clears it.
      */
@@ -1108,7 +1070,6 @@ export interface UserProfileFieldRefs {
   readonly dateOfBirth: Prisma.FieldRef<"UserProfile", 'DateTime'>
   readonly gender: Prisma.FieldRef<"UserProfile", 'String'>
   readonly bio: Prisma.FieldRef<"UserProfile", 'String'>
-  readonly avatar: Prisma.FieldRef<"UserProfile", 'String'>
   readonly avatarAssetId: Prisma.FieldRef<"UserProfile", 'String'>
   readonly createdAt: Prisma.FieldRef<"UserProfile", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"UserProfile", 'DateTime'>

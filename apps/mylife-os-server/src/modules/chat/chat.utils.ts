@@ -67,7 +67,7 @@ export const CHAT_USER_SELECT = {
     id: true,
     firstName: true,
     lastName: true,
-    profile: { select: { avatar: true, avatarAsset: { select: { storageKey: true } } } },
+    profile: { select: { avatarAsset: { select: { storageKey: true } } } },
 } as const;
 
 export type ChatUserRow = {

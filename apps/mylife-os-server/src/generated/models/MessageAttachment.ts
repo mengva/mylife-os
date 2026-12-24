@@ -20,37 +20,14 @@ export type MessageAttachmentModel = runtime.Types.Result.DefaultSelection<Prism
 
 export type AggregateMessageAttachment = {
   _count: MessageAttachmentCountAggregateOutputType | null
-  _avg: MessageAttachmentAvgAggregateOutputType | null
-  _sum: MessageAttachmentSumAggregateOutputType | null
   _min: MessageAttachmentMinAggregateOutputType | null
   _max: MessageAttachmentMaxAggregateOutputType | null
-}
-
-export type MessageAttachmentAvgAggregateOutputType = {
-  sizeBytes: number | null
-  width: number | null
-  height: number | null
-  durationSeconds: number | null
-}
-
-export type MessageAttachmentSumAggregateOutputType = {
-  sizeBytes: bigint | null
-  width: number | null
-  height: number | null
-  durationSeconds: number | null
 }
 
 export type MessageAttachmentMinAggregateOutputType = {
   id: string | null
   messageId: string | null
   assetId: string | null
-  fileName: string | null
-  storageKey: string | null
-  mimeType: string | null
-  sizeBytes: bigint | null
-  width: number | null
-  height: number | null
-  durationSeconds: number | null
   createdAt: Date | null
 }
 
@@ -58,13 +35,6 @@ export type MessageAttachmentMaxAggregateOutputType = {
   id: string | null
   messageId: string | null
   assetId: string | null
-  fileName: string | null
-  storageKey: string | null
-  mimeType: string | null
-  sizeBytes: bigint | null
-  width: number | null
-  height: number | null
-  durationSeconds: number | null
   createdAt: Date | null
 }
 
@@ -72,43 +42,15 @@ export type MessageAttachmentCountAggregateOutputType = {
   id: number
   messageId: number
   assetId: number
-  fileName: number
-  storageKey: number
-  mimeType: number
-  sizeBytes: number
-  width: number
-  height: number
-  durationSeconds: number
   createdAt: number
   _all: number
 }
 
 
-export type MessageAttachmentAvgAggregateInputType = {
-  sizeBytes?: true
-  width?: true
-  height?: true
-  durationSeconds?: true
-}
-
-export type MessageAttachmentSumAggregateInputType = {
-  sizeBytes?: true
-  width?: true
-  height?: true
-  durationSeconds?: true
-}
-
 export type MessageAttachmentMinAggregateInputType = {
   id?: true
   messageId?: true
   assetId?: true
-  fileName?: true
-  storageKey?: true
-  mimeType?: true
-  sizeBytes?: true
-  width?: true
-  height?: true
-  durationSeconds?: true
   createdAt?: true
 }
 
@@ -116,13 +58,6 @@ export type MessageAttachmentMaxAggregateInputType = {
   id?: true
   messageId?: true
   assetId?: true
-  fileName?: true
-  storageKey?: true
-  mimeType?: true
-  sizeBytes?: true
-  width?: true
-  height?: true
-  durationSeconds?: true
   createdAt?: true
 }
 
@@ -130,13 +65,6 @@ export type MessageAttachmentCountAggregateInputType = {
   id?: true
   messageId?: true
   assetId?: true
-  fileName?: true
-  storageKey?: true
-  mimeType?: true
-  sizeBytes?: true
-  width?: true
-  height?: true
-  durationSeconds?: true
   createdAt?: true
   _all?: true
 }
@@ -179,18 +107,6 @@ export type MessageAttachmentAggregateArgs<ExtArgs extends runtime.Types.Extensi
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
-   * Select which fields to average
-  **/
-  _avg?: MessageAttachmentAvgAggregateInputType
-  /**
-   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-   * 
-   * Select which fields to sum
-  **/
-  _sum?: MessageAttachmentSumAggregateInputType
-  /**
-   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-   * 
    * Select which fields to find the minimum value
   **/
   _min?: MessageAttachmentMinAggregateInputType
@@ -221,8 +137,6 @@ export type MessageAttachmentGroupByArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   _count?: MessageAttachmentCountAggregateInputType | true
-  _avg?: MessageAttachmentAvgAggregateInputType
-  _sum?: MessageAttachmentSumAggregateInputType
   _min?: MessageAttachmentMinAggregateInputType
   _max?: MessageAttachmentMaxAggregateInputType
 }
@@ -231,17 +145,8 @@ export type MessageAttachmentGroupByOutputType = {
   id: string
   messageId: string
   assetId: string
-  fileName: string
-  storageKey: string
-  mimeType: string
-  sizeBytes: bigint
-  width: number | null
-  height: number | null
-  durationSeconds: number | null
   createdAt: Date
   _count: MessageAttachmentCountAggregateOutputType | null
-  _avg: MessageAttachmentAvgAggregateOutputType | null
-  _sum: MessageAttachmentSumAggregateOutputType | null
   _min: MessageAttachmentMinAggregateOutputType | null
   _max: MessageAttachmentMaxAggregateOutputType | null
 }
@@ -268,13 +173,6 @@ export type MessageAttachmentWhereInput = {
   id?: Prisma.UuidFilter<"MessageAttachment"> | string
   messageId?: Prisma.UuidFilter<"MessageAttachment"> | string
   assetId?: Prisma.UuidFilter<"MessageAttachment"> | string
-  fileName?: Prisma.StringFilter<"MessageAttachment"> | string
-  storageKey?: Prisma.StringFilter<"MessageAttachment"> | string
-  mimeType?: Prisma.StringFilter<"MessageAttachment"> | string
-  sizeBytes?: Prisma.BigIntFilter<"MessageAttachment"> | bigint | number
-  width?: Prisma.IntNullableFilter<"MessageAttachment"> | number | null
-  height?: Prisma.IntNullableFilter<"MessageAttachment"> | number | null
-  durationSeconds?: Prisma.IntNullableFilter<"MessageAttachment"> | number | null
   createdAt?: Prisma.DateTimeFilter<"MessageAttachment"> | Date | string
   message?: Prisma.XOR<Prisma.MessageScalarRelationFilter, Prisma.MessageWhereInput>
   asset?: Prisma.XOR<Prisma.MediaAssetScalarRelationFilter, Prisma.MediaAssetWhereInput>
@@ -284,13 +182,6 @@ export type MessageAttachmentOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   messageId?: Prisma.SortOrder
   assetId?: Prisma.SortOrder
-  fileName?: Prisma.SortOrder
-  storageKey?: Prisma.SortOrder
-  mimeType?: Prisma.SortOrder
-  sizeBytes?: Prisma.SortOrder
-  width?: Prisma.SortOrderInput | Prisma.SortOrder
-  height?: Prisma.SortOrderInput | Prisma.SortOrder
-  durationSeconds?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   message?: Prisma.MessageOrderByWithRelationInput
   asset?: Prisma.MediaAssetOrderByWithRelationInput
@@ -299,39 +190,23 @@ export type MessageAttachmentOrderByWithRelationInput = {
 export type MessageAttachmentWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   assetId?: string
-  storageKey?: string
   AND?: Prisma.MessageAttachmentWhereInput | Prisma.MessageAttachmentWhereInput[]
   OR?: Prisma.MessageAttachmentWhereInput[]
   NOT?: Prisma.MessageAttachmentWhereInput | Prisma.MessageAttachmentWhereInput[]
   messageId?: Prisma.UuidFilter<"MessageAttachment"> | string
-  fileName?: Prisma.StringFilter<"MessageAttachment"> | string
-  mimeType?: Prisma.StringFilter<"MessageAttachment"> | string
-  sizeBytes?: Prisma.BigIntFilter<"MessageAttachment"> | bigint | number
-  width?: Prisma.IntNullableFilter<"MessageAttachment"> | number | null
-  height?: Prisma.IntNullableFilter<"MessageAttachment"> | number | null
-  durationSeconds?: Prisma.IntNullableFilter<"MessageAttachment"> | number | null
   createdAt?: Prisma.DateTimeFilter<"MessageAttachment"> | Date | string
   message?: Prisma.XOR<Prisma.MessageScalarRelationFilter, Prisma.MessageWhereInput>
   asset?: Prisma.XOR<Prisma.MediaAssetScalarRelationFilter, Prisma.MediaAssetWhereInput>
-}, "id" | "assetId" | "storageKey">
+}, "id" | "assetId">
 
 export type MessageAttachmentOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   messageId?: Prisma.SortOrder
   assetId?: Prisma.SortOrder
-  fileName?: Prisma.SortOrder
-  storageKey?: Prisma.SortOrder
-  mimeType?: Prisma.SortOrder
-  sizeBytes?: Prisma.SortOrder
-  width?: Prisma.SortOrderInput | Prisma.SortOrder
-  height?: Prisma.SortOrderInput | Prisma.SortOrder
-  durationSeconds?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.MessageAttachmentCountOrderByAggregateInput
-  _avg?: Prisma.MessageAttachmentAvgOrderByAggregateInput
   _max?: Prisma.MessageAttachmentMaxOrderByAggregateInput
   _min?: Prisma.MessageAttachmentMinOrderByAggregateInput
-  _sum?: Prisma.MessageAttachmentSumOrderByAggregateInput
 }
 
 export type MessageAttachmentScalarWhereWithAggregatesInput = {
@@ -341,25 +216,11 @@ export type MessageAttachmentScalarWhereWithAggregatesInput = {
   id?: Prisma.UuidWithAggregatesFilter<"MessageAttachment"> | string
   messageId?: Prisma.UuidWithAggregatesFilter<"MessageAttachment"> | string
   assetId?: Prisma.UuidWithAggregatesFilter<"MessageAttachment"> | string
-  fileName?: Prisma.StringWithAggregatesFilter<"MessageAttachment"> | string
-  storageKey?: Prisma.StringWithAggregatesFilter<"MessageAttachment"> | string
-  mimeType?: Prisma.StringWithAggregatesFilter<"MessageAttachment"> | string
-  sizeBytes?: Prisma.BigIntWithAggregatesFilter<"MessageAttachment"> | bigint | number
-  width?: Prisma.IntNullableWithAggregatesFilter<"MessageAttachment"> | number | null
-  height?: Prisma.IntNullableWithAggregatesFilter<"MessageAttachment"> | number | null
-  durationSeconds?: Prisma.IntNullableWithAggregatesFilter<"MessageAttachment"> | number | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"MessageAttachment"> | Date | string
 }
 
 export type MessageAttachmentCreateInput = {
   id?: string
-  fileName: string
-  storageKey: string
-  mimeType: string
-  sizeBytes: bigint | number
-  width?: number | null
-  height?: number | null
-  durationSeconds?: number | null
   createdAt?: Date | string
   message: Prisma.MessageCreateNestedOneWithoutAttachmentsInput
   asset: Prisma.MediaAssetCreateNestedOneWithoutMessageAttachmentInput
@@ -369,25 +230,11 @@ export type MessageAttachmentUncheckedCreateInput = {
   id?: string
   messageId: string
   assetId: string
-  fileName: string
-  storageKey: string
-  mimeType: string
-  sizeBytes: bigint | number
-  width?: number | null
-  height?: number | null
-  durationSeconds?: number | null
   createdAt?: Date | string
 }
 
 export type MessageAttachmentUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  fileName?: Prisma.StringFieldUpdateOperationsInput | string
-  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
-  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
-  sizeBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  width?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  height?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   message?: Prisma.MessageUpdateOneRequiredWithoutAttachmentsNestedInput
   asset?: Prisma.MediaAssetUpdateOneRequiredWithoutMessageAttachmentNestedInput
@@ -397,13 +244,6 @@ export type MessageAttachmentUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   messageId?: Prisma.StringFieldUpdateOperationsInput | string
   assetId?: Prisma.StringFieldUpdateOperationsInput | string
-  fileName?: Prisma.StringFieldUpdateOperationsInput | string
-  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
-  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
-  sizeBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  width?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  height?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -411,25 +251,11 @@ export type MessageAttachmentCreateManyInput = {
   id?: string
   messageId: string
   assetId: string
-  fileName: string
-  storageKey: string
-  mimeType: string
-  sizeBytes: bigint | number
-  width?: number | null
-  height?: number | null
-  durationSeconds?: number | null
   createdAt?: Date | string
 }
 
 export type MessageAttachmentUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  fileName?: Prisma.StringFieldUpdateOperationsInput | string
-  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
-  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
-  sizeBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  width?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  height?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -437,13 +263,6 @@ export type MessageAttachmentUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   messageId?: Prisma.StringFieldUpdateOperationsInput | string
   assetId?: Prisma.StringFieldUpdateOperationsInput | string
-  fileName?: Prisma.StringFieldUpdateOperationsInput | string
-  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
-  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
-  sizeBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  width?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  height?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -466,34 +285,13 @@ export type MessageAttachmentCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   messageId?: Prisma.SortOrder
   assetId?: Prisma.SortOrder
-  fileName?: Prisma.SortOrder
-  storageKey?: Prisma.SortOrder
-  mimeType?: Prisma.SortOrder
-  sizeBytes?: Prisma.SortOrder
-  width?: Prisma.SortOrder
-  height?: Prisma.SortOrder
-  durationSeconds?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
-}
-
-export type MessageAttachmentAvgOrderByAggregateInput = {
-  sizeBytes?: Prisma.SortOrder
-  width?: Prisma.SortOrder
-  height?: Prisma.SortOrder
-  durationSeconds?: Prisma.SortOrder
 }
 
 export type MessageAttachmentMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   messageId?: Prisma.SortOrder
   assetId?: Prisma.SortOrder
-  fileName?: Prisma.SortOrder
-  storageKey?: Prisma.SortOrder
-  mimeType?: Prisma.SortOrder
-  sizeBytes?: Prisma.SortOrder
-  width?: Prisma.SortOrder
-  height?: Prisma.SortOrder
-  durationSeconds?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -501,21 +299,7 @@ export type MessageAttachmentMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   messageId?: Prisma.SortOrder
   assetId?: Prisma.SortOrder
-  fileName?: Prisma.SortOrder
-  storageKey?: Prisma.SortOrder
-  mimeType?: Prisma.SortOrder
-  sizeBytes?: Prisma.SortOrder
-  width?: Prisma.SortOrder
-  height?: Prisma.SortOrder
-  durationSeconds?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
-}
-
-export type MessageAttachmentSumOrderByAggregateInput = {
-  sizeBytes?: Prisma.SortOrder
-  width?: Prisma.SortOrder
-  height?: Prisma.SortOrder
-  durationSeconds?: Prisma.SortOrder
 }
 
 export type MessageAttachmentCreateNestedOneWithoutAssetInput = {
@@ -594,13 +378,6 @@ export type MessageAttachmentUncheckedUpdateManyWithoutMessageNestedInput = {
 
 export type MessageAttachmentCreateWithoutAssetInput = {
   id?: string
-  fileName: string
-  storageKey: string
-  mimeType: string
-  sizeBytes: bigint | number
-  width?: number | null
-  height?: number | null
-  durationSeconds?: number | null
   createdAt?: Date | string
   message: Prisma.MessageCreateNestedOneWithoutAttachmentsInput
 }
@@ -608,13 +385,6 @@ export type MessageAttachmentCreateWithoutAssetInput = {
 export type MessageAttachmentUncheckedCreateWithoutAssetInput = {
   id?: string
   messageId: string
-  fileName: string
-  storageKey: string
-  mimeType: string
-  sizeBytes: bigint | number
-  width?: number | null
-  height?: number | null
-  durationSeconds?: number | null
   createdAt?: Date | string
 }
 
@@ -636,13 +406,6 @@ export type MessageAttachmentUpdateToOneWithWhereWithoutAssetInput = {
 
 export type MessageAttachmentUpdateWithoutAssetInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  fileName?: Prisma.StringFieldUpdateOperationsInput | string
-  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
-  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
-  sizeBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  width?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  height?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   message?: Prisma.MessageUpdateOneRequiredWithoutAttachmentsNestedInput
 }
@@ -650,25 +413,11 @@ export type MessageAttachmentUpdateWithoutAssetInput = {
 export type MessageAttachmentUncheckedUpdateWithoutAssetInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   messageId?: Prisma.StringFieldUpdateOperationsInput | string
-  fileName?: Prisma.StringFieldUpdateOperationsInput | string
-  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
-  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
-  sizeBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  width?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  height?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type MessageAttachmentCreateWithoutMessageInput = {
   id?: string
-  fileName: string
-  storageKey: string
-  mimeType: string
-  sizeBytes: bigint | number
-  width?: number | null
-  height?: number | null
-  durationSeconds?: number | null
   createdAt?: Date | string
   asset: Prisma.MediaAssetCreateNestedOneWithoutMessageAttachmentInput
 }
@@ -676,13 +425,6 @@ export type MessageAttachmentCreateWithoutMessageInput = {
 export type MessageAttachmentUncheckedCreateWithoutMessageInput = {
   id?: string
   assetId: string
-  fileName: string
-  storageKey: string
-  mimeType: string
-  sizeBytes: bigint | number
-  width?: number | null
-  height?: number | null
-  durationSeconds?: number | null
   createdAt?: Date | string
 }
 
@@ -719,38 +461,17 @@ export type MessageAttachmentScalarWhereInput = {
   id?: Prisma.UuidFilter<"MessageAttachment"> | string
   messageId?: Prisma.UuidFilter<"MessageAttachment"> | string
   assetId?: Prisma.UuidFilter<"MessageAttachment"> | string
-  fileName?: Prisma.StringFilter<"MessageAttachment"> | string
-  storageKey?: Prisma.StringFilter<"MessageAttachment"> | string
-  mimeType?: Prisma.StringFilter<"MessageAttachment"> | string
-  sizeBytes?: Prisma.BigIntFilter<"MessageAttachment"> | bigint | number
-  width?: Prisma.IntNullableFilter<"MessageAttachment"> | number | null
-  height?: Prisma.IntNullableFilter<"MessageAttachment"> | number | null
-  durationSeconds?: Prisma.IntNullableFilter<"MessageAttachment"> | number | null
   createdAt?: Prisma.DateTimeFilter<"MessageAttachment"> | Date | string
 }
 
 export type MessageAttachmentCreateManyMessageInput = {
   id?: string
   assetId: string
-  fileName: string
-  storageKey: string
-  mimeType: string
-  sizeBytes: bigint | number
-  width?: number | null
-  height?: number | null
-  durationSeconds?: number | null
   createdAt?: Date | string
 }
 
 export type MessageAttachmentUpdateWithoutMessageInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  fileName?: Prisma.StringFieldUpdateOperationsInput | string
-  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
-  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
-  sizeBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  width?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  height?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   asset?: Prisma.MediaAssetUpdateOneRequiredWithoutMessageAttachmentNestedInput
 }
@@ -758,26 +479,12 @@ export type MessageAttachmentUpdateWithoutMessageInput = {
 export type MessageAttachmentUncheckedUpdateWithoutMessageInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   assetId?: Prisma.StringFieldUpdateOperationsInput | string
-  fileName?: Prisma.StringFieldUpdateOperationsInput | string
-  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
-  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
-  sizeBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  width?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  height?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type MessageAttachmentUncheckedUpdateManyWithoutMessageInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   assetId?: Prisma.StringFieldUpdateOperationsInput | string
-  fileName?: Prisma.StringFieldUpdateOperationsInput | string
-  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
-  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
-  sizeBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
-  width?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  height?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -787,13 +494,6 @@ export type MessageAttachmentSelect<ExtArgs extends runtime.Types.Extensions.Int
   id?: boolean
   messageId?: boolean
   assetId?: boolean
-  fileName?: boolean
-  storageKey?: boolean
-  mimeType?: boolean
-  sizeBytes?: boolean
-  width?: boolean
-  height?: boolean
-  durationSeconds?: boolean
   createdAt?: boolean
   message?: boolean | Prisma.MessageDefaultArgs<ExtArgs>
   asset?: boolean | Prisma.MediaAssetDefaultArgs<ExtArgs>
@@ -803,13 +503,6 @@ export type MessageAttachmentSelectCreateManyAndReturn<ExtArgs extends runtime.T
   id?: boolean
   messageId?: boolean
   assetId?: boolean
-  fileName?: boolean
-  storageKey?: boolean
-  mimeType?: boolean
-  sizeBytes?: boolean
-  width?: boolean
-  height?: boolean
-  durationSeconds?: boolean
   createdAt?: boolean
   message?: boolean | Prisma.MessageDefaultArgs<ExtArgs>
   asset?: boolean | Prisma.MediaAssetDefaultArgs<ExtArgs>
@@ -819,13 +512,6 @@ export type MessageAttachmentSelectUpdateManyAndReturn<ExtArgs extends runtime.T
   id?: boolean
   messageId?: boolean
   assetId?: boolean
-  fileName?: boolean
-  storageKey?: boolean
-  mimeType?: boolean
-  sizeBytes?: boolean
-  width?: boolean
-  height?: boolean
-  durationSeconds?: boolean
   createdAt?: boolean
   message?: boolean | Prisma.MessageDefaultArgs<ExtArgs>
   asset?: boolean | Prisma.MediaAssetDefaultArgs<ExtArgs>
@@ -835,17 +521,10 @@ export type MessageAttachmentSelectScalar = {
   id?: boolean
   messageId?: boolean
   assetId?: boolean
-  fileName?: boolean
-  storageKey?: boolean
-  mimeType?: boolean
-  sizeBytes?: boolean
-  width?: boolean
-  height?: boolean
-  durationSeconds?: boolean
   createdAt?: boolean
 }
 
-export type MessageAttachmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "messageId" | "assetId" | "fileName" | "storageKey" | "mimeType" | "sizeBytes" | "width" | "height" | "durationSeconds" | "createdAt", ExtArgs["result"]["messageAttachment"]>
+export type MessageAttachmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "messageId" | "assetId" | "createdAt", ExtArgs["result"]["messageAttachment"]>
 export type MessageAttachmentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   message?: boolean | Prisma.MessageDefaultArgs<ExtArgs>
   asset?: boolean | Prisma.MediaAssetDefaultArgs<ExtArgs>
@@ -869,16 +548,9 @@ export type $MessageAttachmentPayload<ExtArgs extends runtime.Types.Extensions.I
     id: string
     messageId: string
     /**
-     * The file (media_assets). The file columns below are legacy copies.
+     * The file (media_assets): name, type, size, dimensions and duration live there.
      */
     assetId: string
-    fileName: string
-    storageKey: string
-    mimeType: string
-    sizeBytes: bigint
-    width: number | null
-    height: number | null
-    durationSeconds: number | null
     createdAt: Date
   }, ExtArgs["result"]["messageAttachment"]>
   composites: {}
@@ -1308,13 +980,6 @@ export interface MessageAttachmentFieldRefs {
   readonly id: Prisma.FieldRef<"MessageAttachment", 'String'>
   readonly messageId: Prisma.FieldRef<"MessageAttachment", 'String'>
   readonly assetId: Prisma.FieldRef<"MessageAttachment", 'String'>
-  readonly fileName: Prisma.FieldRef<"MessageAttachment", 'String'>
-  readonly storageKey: Prisma.FieldRef<"MessageAttachment", 'String'>
-  readonly mimeType: Prisma.FieldRef<"MessageAttachment", 'String'>
-  readonly sizeBytes: Prisma.FieldRef<"MessageAttachment", 'BigInt'>
-  readonly width: Prisma.FieldRef<"MessageAttachment", 'Int'>
-  readonly height: Prisma.FieldRef<"MessageAttachment", 'Int'>
-  readonly durationSeconds: Prisma.FieldRef<"MessageAttachment", 'Int'>
   readonly createdAt: Prisma.FieldRef<"MessageAttachment", 'DateTime'>
 }
     

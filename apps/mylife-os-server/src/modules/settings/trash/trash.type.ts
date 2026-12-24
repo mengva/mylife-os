@@ -20,6 +20,7 @@ import type {
     Transfer,
 } from "@/server/generated/client";
 import type { TrashEntity } from "@workspace/shared/schema/settings";
+import type { LegacyFile } from "@/server/modules/media/media.repository";
 import type { SettingsActor } from "../settings.utils";
 
 export type DbClient = Prisma.TransactionClient;
@@ -171,7 +172,13 @@ export interface JournalDaySnapshot {
     mood: DailyMood | null;
 }
 
-export type TransactionAttachmentSnapshot = Omit<TransactionAttachment, "assetId"> & { assetId?: string };
+/**
+ * An attachment row as stored in a trash item. Items trashed before media phase 3 have no
+ * assetId; until phase 4 every item also carried the file columns (fileName, storageKey, ...).
+ */
+export type TransactionAttachmentSnapshot = Omit<TransactionAttachment, "assetId"> & {
+    assetId?: string;
+} & Partial<Omit<LegacyFile, "isPrivate">>;
 
 export interface TransactionSnapshot {
     transaction: Transaction;

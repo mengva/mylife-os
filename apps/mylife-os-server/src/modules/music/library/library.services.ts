@@ -22,15 +22,14 @@ import type {
 const toAudioDto = (row: LibraryAudioRow): LibraryAudioDto => ({
     id: row.id,
     kind: row.kind,
-    title: row.title?.trim() || row.fileName,
-    fileName: row.fileName,
-    mimeType: row.mimeType,
-    sizeBytes: toNumberBytes(row.sizeBytes),
-    durationSeconds: row.durationSeconds,
+    title: row.title?.trim() || row.asset.fileName,
+    fileName: row.asset.fileName,
+    mimeType: row.asset.mimeType,
+    sizeBytes: toNumberBytes(row.asset.sizeBytes),
+    durationSeconds: row.asset.durationSeconds,
     isPrimary: row.isPrimary,
     versionNumber: row.version?.versionNumber ?? null,
     createdAt: row.createdAt.toISOString(),
-    // The file comes from media_assets; row.storageKey is a legacy copy.
     streamUrl: toAudioStreamUrl(row.asset.storageKey),
     song: row.song,
 });
@@ -95,7 +94,7 @@ export class MusicLibraryServices {
         const audio = await Repo.findAudioById(actor.userId, input.audioId);
         if (!audio) return musicError(actor, "audioNotFound", "NOT_FOUND");
 
-        const length = audio.durationSeconds;
+        const length = audio.asset.durationSeconds;
         const lastPosition = length ? Math.min(input.lastPosition, length) : input.lastPosition;
         const endedAt = new Date();
 

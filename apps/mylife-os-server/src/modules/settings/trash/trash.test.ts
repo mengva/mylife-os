@@ -217,8 +217,7 @@ beforeEach(() => {
         ],
         attachments: [
             {
-                id: "f1", userId: USER, transactionId: "t1", assetId: "m1", fileName: "receipt.jpg", storageKey: "k/1",
-                mimeType: "image/jpeg", sizeBytes: 2048n, createdAt: new Date("2026-12-21T12:00:00.000Z"),
+                id: "f1", userId: USER, transactionId: "t1", assetId: "m1", createdAt: new Date("2026-12-21T12:00:00.000Z"),
             },
         ],
         assets: [{ id: "m1", userId: USER, status: "READY", storageKey: "k/1", deletedAt: null }],
@@ -390,10 +389,15 @@ describe("trash: transaction", () => {
 
     it("makes the asset of an attachment trashed before media assets existed", async () => {
         const itemId = await TrashServices.trash(USER, "transaction", "t1");
-        // An item stored by the old code: attachment rows without assetId, and no asset row.
+        // An item stored by the old code: attachment rows with their file columns and no assetId, and no asset row.
         const item = t("trash")[0]!;
-        const json = item.snapshot as { json: { attachments: Row[] } };
-        for (const attachment of json.json.attachments) delete attachment.assetId;
+        const stored = item.snapshot as { json: { attachments: Row[] }; meta?: { values?: Record<string, unknown> } };
+        for (const attachment of stored.json.attachments) {
+            delete attachment.assetId;
+            Object.assign(attachment, { fileName: "receipt.jpg", storageKey: "k/1", mimeType: "image/jpeg", sizeBytes: "2048" });
+        }
+        // superjson keeps BigInt as a string plus a type note.
+        stored.meta = { ...stored.meta, values: { ...stored.meta?.values, "attachments.0.sizeBytes": ["bigint"] } };
         remove("assets", () => false);
 
         await TrashServices.restore(actor(), itemId!);
@@ -403,7 +407,20 @@ describe("trash: transaction", () => {
                 isPrivate: true, fileName: "receipt.jpg", mimeType: "image/jpeg", sizeBytes: 2048n,
             }),
         ]);
-        expect(t("attachments")).toEqual([expect.objectContaining({ id: "f1", assetId: "adopted-1", userId: USER })]);
+        // Only the columns the table still has.
+        expect(t("attachments")).toEqual([
+            { id: "f1", transactionId: "t1", createdAt: new Date("2026-12-21T12:00:00.000Z"), assetId: "adopted-1", userId: USER },
+        ]);
+    });
+
+    it("skips an old attachment that has neither an asset nor its file columns", async () => {
+        const itemId = await TrashServices.trash(USER, "transaction", "t1");
+        const stored = t("trash")[0]!.snapshot as { json: { attachments: Row[] } };
+        for (const attachment of stored.json.attachments) delete attachment.assetId;
+
+        await TrashServices.restore(actor(), itemId!);
+        expect(t("transactions")).toHaveLength(1);
+        expect(t("attachments")).toHaveLength(0);
     });
 
     it("comes back without a category when the category was deleted meanwhile", async () => {

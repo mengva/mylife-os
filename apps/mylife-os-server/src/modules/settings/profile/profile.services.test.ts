@@ -23,13 +23,13 @@ const DB = { db: true };
 const { patch, restore } = createPatcher();
 afterEach(restore);
 
-type Avatar = { avatar: string | null; avatarAsset: { id: string; storageKey: string } | null };
-const row = (avatar: Partial<Avatar> | null = { avatar: null, avatarAsset: null }) => ({
+type Avatar = { avatarAsset: { id: string; storageKey: string } | null };
+const row = (avatar: Partial<Avatar> | null = { avatarAsset: null }) => ({
     id: USER, email: "a@example.test", phone: "020", role: "USER", firstName: "Ana", lastName: "B",
     englishFirstName: null, englishLastName: null, nationality: null, ethnicGroup: null, religion: null,
     countryName: null, provinceName: null, districtName: null, villageName: null,
     createdAt: new Date("2026-01-01T00:00:00.000Z"),
-    profile: avatar && { dateOfBirth: null, gender: null, bio: null, avatar: null, avatarAsset: null, ...avatar },
+    profile: avatar && { dateOfBirth: null, gender: null, bio: null, avatarAsset: null, ...avatar },
 });
 
 describe("profile avatar URL", () => {
@@ -102,12 +102,6 @@ describe("setAvatar", () => {
         expect(audit.mock.calls[0]![0]).toMatchObject({ description: "Removed profile photo" });
     });
 
-    it("also clears a legacy avatar URL on remove", async () => {
-        const { setAvatar } = sets(row({ avatar: "https://old.example/a.png" }));
-        await Profile.setAvatar(actor, { assetId: null });
-        expect(setAvatar.mock.calls[0]).toEqual([USER, null, DB] as never);
-    });
-
     it("does nothing when nothing would change", async () => {
         for (const current of [row({ avatarAsset: { id: ASSET, storageKey: "k" } }), row()]) {
             const { verifyUpload, order, audit } = sets(current);
@@ -136,13 +130,13 @@ describe("setAvatar", () => {
 });
 
 describe("ProfileRepository.setAvatar", () => {
-    it("creates the profile row when missing and clears the legacy URL on update", async () => {
+    it("creates the profile row when missing", async () => {
         const upsert = mock<(args: Record<string, unknown>) => Promise<unknown>>(async () => ({ id: "p" }));
         await Repo.setAvatar(USER, ASSET, { userProfile: { upsert } } as never);
         expect(upsert.mock.calls[0]![0]).toEqual({
             where: { userId: USER },
             create: { userId: USER, avatarAssetId: ASSET },
-            update: { avatarAssetId: ASSET, avatar: null },
+            update: { avatarAssetId: ASSET },
             select: { id: true },
         });
     });

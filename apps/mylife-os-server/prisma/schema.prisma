@@ -702,8 +702,6 @@ model UserProfile {
   dateOfBirth DateTime? @map("date_of_birth") @db.Date
   gender      String?
   bio         String?
-  /// Legacy free-text avatar URL (nothing writes it any more); `avatarAsset` takes priority.
-  avatar      String?
 
   /// Uploaded avatar (media_assets). Removing the asset clears it.
   avatarAssetId String?     @unique @map("avatar_asset_id") @db.Uuid
@@ -1090,8 +1088,7 @@ model Song {
   bpm          Int?
   musicKey     String?      @map("music_key")
   description  String?      @db.Text
-  /// Legacy free URL, not used by the app. The cover is coverAsset.
-  coverUrl     String?      @map("cover_url")
+  /// The cover image (media_assets). Removing the asset clears it.
   coverAssetId String?      @unique @map("cover_asset_id") @db.Uuid
   coverAsset   MediaAsset?  @relation("SongCoverAsset", fields: [coverAssetId], references: [id], onDelete: SetNull)
   isFavorite   Boolean      @default(false) @map("is_favorite")
@@ -1137,19 +1134,14 @@ model SongAudio {
   versionId String?      @map("version_id") @db.Uuid
   version   SongVersion? @relation("SongVersionToSongAudio", fields: [versionId], references: [id], onDelete: SetNull)
 
-  /// The file (media_assets). fileName, storageKey, mimeType, sizeBytes and durationSeconds are legacy copies.
+  /// The file (media_assets): name, type, size, duration and storage key live there.
   assetId String     @unique @map("asset_id") @db.Uuid
   asset   MediaAsset @relation("SongAudioAsset", fields: [assetId], references: [id], onDelete: Restrict)
 
   kind  AudioKind @default(DEMO)
   title String?
 
-  fileName        String  @map("file_name")
-  storageKey      String  @unique @map("storage_key")
-  mimeType        String  @map("mime_type")
-  sizeBytes       BigInt  @map("size_bytes")
-  durationSeconds Int?    @map("duration_seconds")
-  isPrimary       Boolean @default(false) @map("is_primary")
+  isPrimary Boolean @default(false) @map("is_primary")
 
   playlistItems PlaylistItem[] @relation("SongAudioToPlaylistItem")
 
@@ -1592,14 +1584,9 @@ model TransactionAttachment {
   transactionId String      @map("transaction_id") @db.Uuid
   transaction   Transaction @relation("TransactionToTransactionAttachment", fields: [transactionId], references: [id], onDelete: Cascade)
 
-  /// The file (media_assets). fileName, storageKey, mimeType and sizeBytes below are legacy copies.
+  /// The file (media_assets): name, type, size and storage key live there.
   assetId String     @unique @map("asset_id") @db.Uuid
   asset   MediaAsset @relation("TransactionAttachmentAsset", fields: [assetId], references: [id], onDelete: Restrict)
-
-  fileName   String @map("file_name")
-  storageKey String @unique @map("storage_key")
-  mimeType   String @map("mime_type")
-  sizeBytes  BigInt @map("size_bytes")
 
   createdAt DateTime @default(now()) @map("created_at")
 
@@ -1741,17 +1728,9 @@ model MessageAttachment {
   messageId String  @map("message_id") @db.Uuid
   message   Message @relation("MessageToMessageAttachment", fields: [messageId], references: [id], onDelete: Cascade)
 
-  /// The file (media_assets). The file columns below are legacy copies.
+  /// The file (media_assets): name, type, size, dimensions and duration live there.
   assetId String     @unique @map("asset_id") @db.Uuid
   asset   MediaAsset @relation("MessageAttachmentAsset", fields: [assetId], references: [id], onDelete: Restrict)
-
-  fileName        String @map("file_name")
-  storageKey      String @unique @map("storage_key")
-  mimeType        String @map("mime_type")
-  sizeBytes       BigInt @map("size_bytes")
-  width           Int?
-  height          Int?
-  durationSeconds Int?   @map("duration_seconds")
 
   createdAt DateTime @default(now()) @map("created_at")
 

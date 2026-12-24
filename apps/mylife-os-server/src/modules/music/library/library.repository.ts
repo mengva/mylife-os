@@ -6,12 +6,8 @@ const AUDIO_SELECT = {
     id: true,
     kind: true,
     title: true,
-    fileName: true,
-    storageKey: true,
-    asset: { select: { storageKey: true } },
-    mimeType: true,
-    sizeBytes: true,
-    durationSeconds: true,
+    // The file: name, type, size, duration and where it is stored.
+    asset: { select: { fileName: true, storageKey: true, mimeType: true, sizeBytes: true, durationSeconds: true } },
     isPrimary: true,
     createdAt: true,
     versionId: true,
@@ -36,8 +32,8 @@ export type ListeningHistoryRow = Prisma.ListeningHistoryGetPayload<{ select: ty
 
 const ORDER_BY: Record<LibrarySort, Prisma.SongAudioOrderByWithRelationInput[]> = {
     newest: [{ createdAt: "desc" }, { id: "asc" }],
-    title: [{ title: { sort: "asc", nulls: "last" } }, { fileName: "asc" }, { id: "asc" }],
-    longest: [{ durationSeconds: { sort: "desc", nulls: "last" } }, { createdAt: "desc" }, { id: "asc" }],
+    title: [{ title: { sort: "asc", nulls: "last" } }, { asset: { fileName: "asc" } }, { id: "asc" }],
+    longest: [{ asset: { durationSeconds: { sort: "desc", nulls: "last" } } }, { createdAt: "desc" }, { id: "asc" }],
 };
 
 export class MusicLibraryRepository {
@@ -58,7 +54,7 @@ export class MusicLibraryRepository {
                 ? {
                     OR: [
                         { title: { contains: search, mode: "insensitive" } },
-                        { fileName: { contains: search, mode: "insensitive" } },
+                        { asset: { fileName: { contains: search, mode: "insensitive" } } },
                         { song: { title: { contains: search, mode: "insensitive" } } },
                     ],
                 }
@@ -73,7 +69,7 @@ export class MusicLibraryRepository {
     static findAudioById(userId: string, id: string) {
         return prisma.songAudio.findFirst({
             where: { id, userId },
-            select: { id: true, songId: true, durationSeconds: true },
+            select: { id: true, songId: true, asset: { select: { durationSeconds: true } } },
         });
     }
 
@@ -90,7 +86,8 @@ export class MusicLibraryRepository {
     }
 
     static sumDuration(userId: string) {
-        return prisma.songAudio.aggregate({ where: { userId }, _sum: { durationSeconds: true } });
+        // The duration is on the file (media_assets) of each of the user's song audios.
+        return prisma.mediaAsset.aggregate({ where: { songAudio: { is: { userId } } }, _sum: { durationSeconds: true } });
     }
 
     static countListens(userId: string) {

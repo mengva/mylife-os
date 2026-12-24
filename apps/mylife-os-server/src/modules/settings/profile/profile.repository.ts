@@ -26,7 +26,6 @@ export const PROFILE_SELECT = {
             dateOfBirth: true,
             gender: true,
             bio: true,
-            avatar: true,
             avatarAsset: { select: { id: true, storageKey: true } },
         },
     },
@@ -74,14 +73,14 @@ export class ProfileRepository {
     }
 
     /**
-     * Sets (or with null removes) the uploaded avatar. Clears the legacy URL too, so the
-     * avatar has one source; creates the profile row when the user has none yet.
+     * Sets (or with null removes) the uploaded avatar; creates the profile row when the user
+     * has none yet.
      */
     static setAvatar(userId: string, avatarAssetId: string | null, db: DbClient = prisma) {
         return db.userProfile.upsert({
             where: { userId },
             create: { userId, avatarAssetId },
-            update: { avatarAssetId, avatar: null },
+            update: { avatarAssetId },
             select: { id: true },
         });
     }

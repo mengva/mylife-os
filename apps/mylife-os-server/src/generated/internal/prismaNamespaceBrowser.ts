@@ -213,7 +213,6 @@ export const UserProfileScalarFieldEnum = {
   dateOfBirth: 'dateOfBirth',
   gender: 'gender',
   bio: 'bio',
-  avatar: 'avatar',
   avatarAssetId: 'avatarAssetId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -478,7 +477,6 @@ export const SongScalarFieldEnum = {
   bpm: 'bpm',
   musicKey: 'musicKey',
   description: 'description',
-  coverUrl: 'coverUrl',
   coverAssetId: 'coverAssetId',
   isFavorite: 'isFavorite',
   createdAt: 'createdAt',
@@ -508,11 +506,6 @@ export const SongAudioScalarFieldEnum = {
   assetId: 'assetId',
   kind: 'kind',
   title: 'title',
-  fileName: 'fileName',
-  storageKey: 'storageKey',
-  mimeType: 'mimeType',
-  sizeBytes: 'sizeBytes',
-  durationSeconds: 'durationSeconds',
   isPrimary: 'isPrimary',
   createdAt: 'createdAt'
 } as const
@@ -790,10 +783,6 @@ export const TransactionAttachmentScalarFieldEnum = {
   userId: 'userId',
   transactionId: 'transactionId',
   assetId: 'assetId',
-  fileName: 'fileName',
-  storageKey: 'storageKey',
-  mimeType: 'mimeType',
-  sizeBytes: 'sizeBytes',
   createdAt: 'createdAt'
 } as const
 
@@ -874,13 +863,6 @@ export const MessageAttachmentScalarFieldEnum = {
   id: 'id',
   messageId: 'messageId',
   assetId: 'assetId',
-  fileName: 'fileName',
-  storageKey: 'storageKey',
-  mimeType: 'mimeType',
-  sizeBytes: 'sizeBytes',
-  width: 'width',
-  height: 'height',
-  durationSeconds: 'durationSeconds',
   createdAt: 'createdAt'
 } as const
 
