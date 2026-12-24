@@ -1,0 +1,126 @@
+"use client"
+
+import { useState } from "react"
+import Link from "next/link"
+import { Bell, Check, X } from "lucide-react"
+import toast from "react-hot-toast"
+import { useT } from "next-i18next/client"
+import { Button, buttonVariants } from "@workspace/ui/components/button"
+import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@workspace/ui/components/popover"
+import { cn } from "@workspace/ui/lib/utils"
+import type { FriendRequestAction } from "@workspace/shared/schema/chat"
+import { ChatAvatar } from "@/features/chat/conversations/components/chat-avatar"
+import { NS as FRIENDS_NS } from "@/features/chat/friends/friends.constants"
+import { friendsTabHref } from "@/features/chat/friends/friends.utils"
+import { useFriendRequestNotifications } from "@/features/chat/friends/hooks/use-friend-request-notifications"
+import { createDateFormat } from "@/lib/i18n/intl-format"
+import { useAppLocale } from "@/lib/i18n/use-app-locale"
+
+const MAX_BADGE_COUNT = 9
+
+/** The bell in the top bar: received friend requests, answered in place. */
+export function TopbarNotifications() {
+  const { t } = useT("layout/topbar")
+  const { t: tFriends } = useT(FRIENDS_NS)
+  const locale = useAppLocale()
+  const [open, setOpen] = useState(false)
+  const [answeringId, setAnsweringId] = useState<string | null>(null)
+
+  const { requests, isError, refetch, respond } = useFriendRequestNotifications((request) =>
+    // The id keeps one toast per request.
+    toast(t("topbar.friendRequestToast", { name: request.user.displayName }), {
+      id: `friend-request-${request.friendshipId}`,
+      icon: <Bell className="size-4 text-primary" aria-hidden="true" />,
+    })
+  )
+  const count = requests.length
+  const dateFormat = createDateFormat(locale, { dateStyle: "medium", timeStyle: "short" })
+
+  const answer = async (friendshipId: string, action: FriendRequestAction) => {
+    setAnsweringId(friendshipId)
+    // The result toast is already shown.
+    await respond(friendshipId, action).catch(() => undefined)
+    setAnsweringId(null)
+  }
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger
+        render={
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            className="relative size-10 rounded-xl border-border bg-surface hover:bg-brand-soft"
+            aria-label={count > 0 ? t("topbar.notificationsCount", { count }) : t("topbar.notifications")}
+          />
+        }
+      >
+        <Bell className="size-[18px]" aria-hidden="true" />
+        {count > 0 && (
+          <span
+            aria-hidden="true"
+            className="absolute -top-1 -right-1 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-primary px-1 text-[11px] leading-none font-bold text-primary-foreground"
+          >
+            {count > MAX_BADGE_COUNT ? `${MAX_BADGE_COUNT}+` : count}
+          </span>
+        )}
+      </PopoverTrigger>
+
+      <PopoverContent align="end" sideOffset={8} className="w-88 max-w-[calc(100vw-2rem)] gap-0 rounded-xl p-0">
+        <PopoverTitle className="px-4 py-3 text-sm font-semibold">{t("topbar.notifications")}</PopoverTitle>
+
+        {isError ? (
+          <div className="border-t border-border px-4 py-6 text-center">
+            <p className="mb-3 text-destructive">{tFriends("loadError")}</p>
+            <Button variant="outline" size="sm" onClick={() => void refetch()}>
+              {tFriends("retry")}
+            </Button>
+          </div>
+        ) : count === 0 ? (
+          <p className="border-t border-border px-4 py-8 text-center text-muted-foreground">{t("topbar.noNotifications")}</p>
+        ) : (
+          <ul className="max-h-80 divide-y divide-border overflow-y-auto border-t border-border">
+            {requests.map(({ friendshipId, user, createdAt }) => (
+              <li key={friendshipId} className="flex gap-3 px-4 py-3">
+                <ChatAvatar name={user.displayName} src={user.avatar} />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-semibold">{user.displayName}</p>
+                  <p className="text-muted-foreground">{t("topbar.friendRequest")}</p>
+                  <time dateTime={createdAt} className="text-xs text-muted-foreground">
+                    {dateFormat.format(new Date(createdAt))}
+                  </time>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <Button size="sm" disabled={answeringId !== null} onClick={() => void answer(friendshipId, "ACCEPT")}>
+                      <Check className="size-4" />
+                      {tFriends("actions.accept")}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={answeringId !== null}
+                      onClick={() => void answer(friendshipId, "DECLINE")}
+                    >
+                      <X className="size-4" />
+                      {tFriends("actions.decline")}
+                    </Button>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <div className="border-t border-border p-1.5">
+          <Link
+            href={friendsTabHref("requests")}
+            onClick={() => setOpen(false)}
+            className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "w-full")}
+          >
+            {t("topbar.viewRequests")}
+          </Link>
+        </div>
+      </PopoverContent>
+    </Popover>
+  )
+}

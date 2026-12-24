@@ -30,6 +30,8 @@ class RealtimeClient {
   private retryMs = MIN_RETRY_MS
   private retryTimer: ReturnType<typeof setTimeout> | null = null
   private hasConnectedBefore = false
+  /** The latest connect(). An older one that is still waiting for its ticket must not open a second socket. */
+  private attempt = 0
   private status: RealtimeStatus = "idle"
   private readonly eventListeners = new Map<string, Set<EventListener>>()
   private readonly statusListeners = new Set<StatusListener>()
@@ -83,18 +85,20 @@ class RealtimeClient {
     if (typeof window === "undefined" || !this.getTicket || this.users === 0) return
     if (this.socket && this.socket.readyState <= WebSocket.OPEN) return
 
+    const attempt = ++this.attempt
     this.setStatus("connecting")
     let ticket: string
     try {
       ticket = await this.getTicket()
     } catch (error) {
+      if (attempt !== this.attempt) return
       const code = (error as { data?: { code?: string } } | null)?.data?.code
       this.setStatus("closed")
       // Signed out: do not keep retrying.
       if (code !== "UNAUTHORIZED" && code !== "FORBIDDEN") this.scheduleRetry()
       return
     }
-    if (this.users === 0) return
+    if (this.users === 0 || attempt !== this.attempt) return
 
     const socket = new WebSocket(toWsUrl(ticket))
     this.socket = socket
@@ -137,6 +141,7 @@ class RealtimeClient {
   }
 
   private disconnect() {
+    this.attempt++
     if (this.retryTimer) {
       clearTimeout(this.retryTimer)
       this.retryTimer = null

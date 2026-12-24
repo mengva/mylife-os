@@ -2,7 +2,6 @@
 
 import {
     Activity,
-    Bell,
     CircleUserRound,
     Loader2,
     LogOut,
@@ -28,6 +27,7 @@ import {
 } from "@workspace/ui/components/dropdown-menu"
 import { UserAuthContext, type UserData } from "@/lib/auth/user-auth-context"
 import { IResources, NavLink, resources } from "@/config/navigation"
+import { TopbarNotifications } from "./topbar-notifications"
 import {
     Dialog,
     DialogContent,
@@ -139,16 +139,7 @@ export function AppTopbar({ userRole, onOpenSidebar }: AppTopbarProps) {
                     </div>
 
                     <div className="flex items-center gap-2.5">
-                        <Button
-                            type="button"
-                            variant="outline"
-                            size="icon"
-                            className="relative size-10 rounded-xl border-border bg-surface hover:bg-brand-soft"
-                            aria-label={tTopbar("topbar.notifications")}
-                        >
-                            <Bell className="size-[18px]" aria-hidden="true" />
-                            <span className="absolute right-2 top-2 size-1.5 rounded-full bg-primary" />
-                        </Button>
+                        <TopbarNotifications />
 
                         <DropdownMenu>
                             <DropdownMenuTrigger

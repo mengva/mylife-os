@@ -1,7 +1,7 @@
 "use client"
 
-import { useState } from "react"
-import { useRouter } from "next/navigation"
+import { Suspense, useState } from "react"
+import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { Ban, Check, MessageCircle, UserMinus, Users, X } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
@@ -14,20 +14,34 @@ import { formatDateOnly } from "@/lib/finance/finance-format"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { CONVERSATION_QUERY_PARAM, useChatRealtime, useOpenDirectConversation } from "@/features/chat/conversations"
 import { useFriends } from "../hooks/use-friends"
-import { FRIEND_TABS, NS, type FriendTab } from "../friends.constants"
+import { FRIEND_TAB_QUERY_PARAM, FRIEND_TABS, NS, type FriendTab } from "../friends.constants"
 import type { FriendUser } from "../friends.types"
+import { toFriendTab } from "../friends.utils"
 import { FriendRow } from "./friend-row"
 import { FriendSearchCard } from "./friend-search-card"
 
 type PendingConfirm = { kind: "remove" | "block"; user: FriendUser } | null
 
 export default function FriendsPage() {
+  // useSearchParams needs a Suspense boundary in the App Router.
+  return (
+    <Suspense fallback={<Loading />}>
+      <FriendsView />
+    </Suspense>
+  )
+}
+
+function FriendsView() {
   const { t } = useT(NS)
   const locale = useAppLocale()
   const router = useRouter()
+  const pathname = usePathname()
+  // In the URL, so the notifications in the top bar can open the requests.
+  const tab = toFriendTab(useSearchParams().get(FRIEND_TAB_QUERY_PARAM))
+  const setTab = (value: FriendTab) =>
+    router.replace(`${pathname}?${FRIEND_TAB_QUERY_PARAM}=${value}`, { scroll: false })
   useChatRealtime()
 
-  const [tab, setTab] = useState<FriendTab>("friends")
   const [confirm, setConfirm] = useState<PendingConfirm>(null)
   const { overview, isLoading, isError, refetch, sendRequest, respond, cancel, remove, block, unblock } = useFriends()
   const { open: openDirect, isOpening } = useOpenDirectConversation(t("saveError"))
