@@ -68,7 +68,7 @@ export default function LandingContent() {
                 {t("hero.primaryCta")}
                 <ArrowRight aria-hidden="true" />
               </Link>
-              <a href={`#${LANDING_SECTION_IDS.features}`} className={buttonVariants({ variant: "outline", size: "lg" })}>{t("hero.secondaryCta")}</a>
+              <Link href={`#${LANDING_SECTION_IDS.features}`} className={buttonVariants({ variant: "outline", size: "lg" })}>{t("hero.secondaryCta")}</Link>
             </div>
           </div>
 
