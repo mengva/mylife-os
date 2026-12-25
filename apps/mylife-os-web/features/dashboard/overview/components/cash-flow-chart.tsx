@@ -21,10 +21,11 @@ const LABEL_COUNT = 5
 interface Props {
   cashFlow: DashboardCashFlow
   range: { start: string; end: string }
+  currencyCode: string
 }
 
 /** Income and expense lines for the period. */
-export function CashFlowChart({ cashFlow, range }: Props) {
+export function CashFlowChart({ cashFlow, range, currencyCode }: Props) {
   const { t } = useT(NS)
   const locale = useAppLocale()
   const { points } = cashFlow
@@ -94,7 +95,7 @@ export function CashFlowChart({ cashFlow, range }: Props) {
             {points.map((p, i) => (
               <rect key={p.key} x={x(i) - slotWidth / 2} y={0} width={slotWidth} height={BASELINE} fill="transparent">
                 <title>
-                  {`${formatChartKey(p.key, locale)} · ${t("cashFlow.income")} ${formatMoney(p.income, locale)} · ${t("cashFlow.expenses")} ${formatMoney(p.expense, locale)}`}
+                  {`${formatChartKey(p.key, locale)} · ${t("cashFlow.income")} ${formatMoney(p.income, locale, currencyCode)} · ${t("cashFlow.expenses")} ${formatMoney(p.expense, locale, currencyCode)}`}
                 </title>
               </rect>
             ))}

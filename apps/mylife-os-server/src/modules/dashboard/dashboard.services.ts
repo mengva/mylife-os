@@ -8,9 +8,9 @@ import {
     DASHBOARD_UPCOMING_ITEMS,
     type ZodValidationDashboardSummary,
 } from "@workspace/shared/schema/dashboard";
-import { FinanceAccountsServices } from "../finance/accounts/accounts.services";
+import { FinanceAccountsServices, toAccountTotals } from "../finance/accounts/accounts.services";
+import { FinanceBudgetsRepository } from "../finance/budgets/budgets.repository";
 import { dateOnlyToDate, sumAmounts, toCategoryColorToken, toNumberAmount } from "../finance/finance.utils";
-import { FinanceOverviewRepository } from "../finance/overview/overview.repository";
 import { ReportsRepository } from "../reports/reports.repository";
 import { addDays, daysBetween, monthStart, percentChange, toDateKey, toMonthKey } from "../reports/reports.utils";
 import { DashboardRepository as Repo } from "./dashboard.repository";
@@ -63,8 +63,8 @@ const monthsIn = ({ start, end }: Range) => {
     return months;
 };
 
-async function totalsFor(userId: string, { start, end }: Range): Promise<DashboardTotalsDto> {
-    const rows = await FinanceOverviewRepository.sumByType(userId, start, end);
+async function totalsFor(userId: string, currencyCode: string, { start, end }: Range): Promise<DashboardTotalsDto> {
+    const rows = await FinanceBudgetsRepository.sumByType(userId, currencyCode, start, end);
     const income = toNumberAmount(rows.find((r) => r.type === "INCOME")?._sum.amount);
     const expense = toNumberAmount(rows.find((r) => r.type === "EXPENSE")?._sum.amount);
     return { income, expense, net: sumAmounts([income, -expense]) };
@@ -82,15 +82,18 @@ export class DashboardServices {
         // The user's calendar "today" (their timezone), as a UTC date.
         const today = dateOnlyToDate(toDateKey(new Date(now.getTime() - offsetMs)));
 
+        const choice = await FinanceAccountsServices.chooseCurrency(userId, input.currencyCode);
+        const { currencyCode } = choice;
+
         const [user, balance, totals, previousTotals, buckets, cashFlow, categories, activities, habits, upcoming, recent] =
             await Promise.all([
                 Repo.findUserName(userId),
                 this.balance(userId),
-                totalsFor(userId, current),
-                totalsFor(userId, previous),
-                this.buckets(userId, current),
-                this.cashFlow(userId, current),
-                this.categories(userId, current),
+                totalsFor(userId, currencyCode, current),
+                totalsFor(userId, currencyCode, previous),
+                this.buckets(userId, currencyCode, current),
+                this.cashFlow(userId, currencyCode, current),
+                this.categories(userId, currencyCode, current),
                 this.activities(userId, input.endDate, offsetMs),
                 this.habits(userId, dateOnlyToDate(input.endDate)),
                 this.upcoming(userId, today, offsetMs),
@@ -98,6 +101,7 @@ export class DashboardServices {
             ]);
 
         return {
+            ...choice,
             range: toRangeDto(current),
             previousRange: toRangeDto(previous),
             generatedAt: now.toISOString(),
@@ -123,16 +127,21 @@ export class DashboardServices {
             FinanceAccountsServices.computeMovements(userId),
         ]);
         return {
-            total: sumAmounts(accounts.flatMap((a) => [toNumberAmount(a.openingBalance), movement.get(a.id) ?? 0])),
+            totals: toAccountTotals(
+                accounts.map((a) => ({
+                    currencyCode: a.currencyCode,
+                    balance: sumAmounts([toNumberAmount(a.openingBalance), movement.get(a.id) ?? 0]),
+                }))
+            ),
             accountCount: accounts.length,
         };
     }
 
     /** Needs / wants / savings spending in the period vs the monthly budget plan. */
-    private static async buckets(userId: string, current: Range): Promise<DashboardBucketDto[]> {
+    private static async buckets(userId: string, currencyCode: string, current: Range): Promise<DashboardBucketDto[]> {
         const [byBucket, budgets] = await Promise.all([
-            FinanceOverviewRepository.sumExpenseByBucket(userId, current.start, current.end),
-            ReportsRepository.findBudgets(userId, monthsIn(current)),
+            FinanceBudgetsRepository.sumExpenseByBucket(userId, currencyCode, current.start, current.end),
+            ReportsRepository.findBudgets(userId, currencyCode, monthsIn(current)),
         ]);
         const amounts = BUCKETS.map((bucket) => toNumberAmount(byBucket.find((r) => r.bucket === bucket)?._sum.amount));
         const total = amounts.reduce((sum, n) => sum + n, 0);
@@ -148,8 +157,8 @@ export class DashboardServices {
     }
 
     /** Income and expenses per day (or per month for long periods). Every slot is present, empty ones as 0. */
-    private static async cashFlow(userId: string, current: Range): Promise<DashboardCashFlowDto> {
-        const rows = await Repo.findTransactionFlow(userId, current.start, current.end);
+    private static async cashFlow(userId: string, currencyCode: string, current: Range): Promise<DashboardCashFlowDto> {
+        const rows = await Repo.findTransactionFlow(userId, currencyCode, current.start, current.end);
         const granularity = daysBetween(current.start, current.end) > DAILY_CHART_MAX_DAYS ? "month" : "day";
         const keyOf = granularity === "day" ? toDateKey : toMonthKey;
 
@@ -171,8 +180,8 @@ export class DashboardServices {
     }
 
     /** Largest spending categories; the rest is folded into one "Other" row. */
-    private static async categories(userId: string, current: Range): Promise<DashboardCategoryDto[]> {
-        const rows = await ReportsRepository.sumExpenseByCategory(userId, current.start, current.end);
+    private static async categories(userId: string, currencyCode: string, current: Range): Promise<DashboardCategoryDto[]> {
+        const rows = await FinanceBudgetsRepository.sumExpenseByCategory(userId, currencyCode, current.start, current.end);
         const ranked = rows
             .map((r) => ({ id: r.categoryId, amount: toNumberAmount(r._sum.amount) }))
             .filter((r) => r.amount > 0)

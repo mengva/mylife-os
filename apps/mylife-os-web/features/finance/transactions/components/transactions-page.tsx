@@ -10,9 +10,9 @@ import { Loading } from "@/components/common/loading"
 import { FinanceEmptyState } from "@/components/finance/finance-empty-state"
 import { FinancePageHeader } from "@/components/finance/finance-page-header"
 import { FinanceStatCard } from "@/components/finance/finance-stat-card"
-import { formatDateOnly, formatMoney } from "@/lib/finance/finance-format"
+import { formatDateOnly, formatMoneyTotals } from "@/lib/finance/finance-format"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
-import { useAccounts } from "@/features/finance/accounts"
+import { useAccounts, useDefaultCurrency } from "@/features/finance/accounts"
 import { useCategories } from "@/features/finance/categories"
 import { useTransactions } from "../hooks/use-transactions"
 import { COMMON_NS, NS, SEARCH_DEBOUNCE_MS, TRANSACTIONS_PAGE_SIZE } from "../transactions.constants"
@@ -50,6 +50,10 @@ export default function TransactionsPage() {
     page
   )
 
+  const defaultCurrency = useDefaultCurrency()
+  const totalOf = (side: "income" | "expense" | "net") =>
+    formatMoneyTotals(totals.map((total) => ({ amount: total[side], currencyCode: total.currencyCode })), locale, defaultCurrency)
+
   const pages = Math.max(1, Math.ceil(total / TRANSACTIONS_PAGE_SIZE))
   const groups = groupByDate(items)
 
@@ -77,9 +81,9 @@ export default function TransactionsPage() {
       />
 
       <div className="grid grid-cols-1 gap-3.5 min-[480px]:grid-cols-3">
-        <FinanceStatCard icon={ArrowDownLeft} label={t("stats.income")} value={formatMoney(totals.income, locale)} tone="income" />
-        <FinanceStatCard icon={ArrowUpRight} label={t("stats.expense")} value={formatMoney(totals.expense, locale)} tone="expense" />
-        <FinanceStatCard icon={Scale} label={t("stats.net")} value={formatMoney(totals.net, locale)} hint={t("stats.count", { count: total })} />
+        <FinanceStatCard icon={ArrowDownLeft} label={t("stats.income")} value={totalOf("income")} tone="income" />
+        <FinanceStatCard icon={ArrowUpRight} label={t("stats.expense")} value={totalOf("expense")} tone="expense" />
+        <FinanceStatCard icon={Scale} label={t("stats.net")} value={totalOf("net")} hint={t("stats.count", { count: total })} />
       </div>
 
       <TransactionFilters

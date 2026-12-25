@@ -1,3 +1,4 @@
+import { DEFAULT_CURRENCY_CODE, isOfferedCurrency } from "@workspace/shared/schema/finance";
 import { DEFAULT_PREFERENCES, type ZodValidationUpdatePreferences } from "@workspace/shared/schema/settings";
 import { getSettingsMessage } from "@/server/locales/settings/locale.settings";
 import { ActivityHistoryRepository } from "../activity-history/activity-history.repository";
@@ -24,6 +25,12 @@ export class PreferencesServices {
     /** Reading never creates a row: users without one get the schema defaults. */
     static async get(actor: SettingsActor): Promise<PreferencesDto> {
         return toPreferencesDto(await Repo.findByUserId(actor.userId));
+    }
+
+    /** The currency totals and charts start with: the saved one, or kip when it is not offered any more. */
+    static async defaultCurrency(userId: string): Promise<string> {
+        const saved = (await Repo.findByUserId(userId))?.currencyCode;
+        return saved && isOfferedCurrency(saved) ? saved : DEFAULT_CURRENCY_CODE;
     }
 
     /** Saves the preferences and the audit entry in one transaction. */

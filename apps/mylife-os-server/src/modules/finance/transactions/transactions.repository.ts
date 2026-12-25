@@ -32,8 +32,13 @@ export class FinanceTransactionsRepository {
                 take,
             }),
             prisma.transaction.count({ where }),
-            prisma.transaction.groupBy({ by: ["type"], where, _sum: { amount: true } }),
+            // Per account: its currency is the currency of the amounts.
+            prisma.transaction.groupBy({ by: ["accountId", "type"], where, _sum: { amount: true } }),
         ]);
+    }
+
+    static findAccountCurrencies(userId: string) {
+        return prisma.financeAccount.findMany({ where: { userId }, select: { id: true, currencyCode: true } });
     }
 
     static findRecent(userId: string, take: number) {

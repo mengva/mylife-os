@@ -127,7 +127,7 @@ describeProcedures(
         { path: "finance.debts.deletePayment", service: Debts, method: "removePayment", message: "paymentDeleted", input: { debtPaymentId: ID }, invalid: {} },
 
         // ----- overview
-        { path: "finance.overview.summary", service: Overview, method: "summary" },
+        { path: "finance.overview.summary", service: Overview, method: "summary", input: { currencyCode: "USD" }, invalid: { currencyCode: "dollars" } },
 
         // ----- savings
         { path: "finance.savings.list", service: Savings, method: "list", input: { includeCompleted: false }, invalid: { includeCompleted: 1 } },

@@ -65,7 +65,9 @@ export class FinanceBudgetsRepository {
         });
     }
 
-    /** Income/expense totals for the month. */
+    // ----- sums of [start, end) in one currency, also used by the overview, the dashboard and the reports -----
+
+    /** Income/expense totals. */
     static sumByType(userId: string, currencyCode: string, start: Date, end: Date) {
         return prisma.transaction.groupBy({
             by: ["type"],
@@ -74,7 +76,7 @@ export class FinanceBudgetsRepository {
         });
     }
 
-    /** Expense per bucket for the month (bucket null = not assigned). */
+    /** Expense per bucket (bucket null = not assigned). */
     static sumExpenseByBucket(userId: string, currencyCode: string, start: Date, end: Date) {
         return prisma.transaction.groupBy({
             by: ["bucket"],
@@ -83,7 +85,7 @@ export class FinanceBudgetsRepository {
         });
     }
 
-    /** Expense per category for the month. */
+    /** Expense per category (category null = uncategorised). */
     static sumExpenseByCategory(userId: string, currencyCode: string, start: Date, end: Date) {
         return prisma.transaction.groupBy({
             by: ["categoryId"],

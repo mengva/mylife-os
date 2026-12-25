@@ -9,11 +9,12 @@ process.env.UPSTASH_REDIS_REST_TOKEN ??= "test-token";
 // Loads .env before any shared schema reads process.env (same as server.ts)
 await import("@/server/config/config.env");
 
-const [{ FinanceAccountsServices: Accounts }, { FinanceAccountsRepository: Repo }, { TrashServices }, { prisma }] =
+const [{ FinanceAccountsServices: Accounts }, { FinanceAccountsRepository: Repo }, { TrashServices }, { PreferencesRepository }, { prisma }] =
     await Promise.all([
         import("./accounts.services"),
         import("./accounts.repository"),
         import("@/server/modules/settings/trash/trash.services"),
+        import("@/server/modules/settings/preferences/preferences.repository"),
         import("@/server/config/config.db"),
     ]);
 
@@ -69,7 +70,60 @@ describe("accounts: balances", () => {
         const result = await Accounts.list(actor, { includeInactive: true });
 
         expect(result.accounts.map((a) => [a.id, a.balance])).toEqual([["a1", 1250], ["a2", 9000]]);
-        expect(result.totalBalance).toBe(1250);
+        expect(result.totals).toEqual([{ currencyCode: "LAK", balance: 1250 }]);
+    });
+
+    it("totals each currency on its own, kip first, without floating-point noise", async () => {
+        patch(Repo, "findMany", async () => [
+            account("a1", { currencyCode: "EUR", openingBalance: money(7) }),
+            account("a2", { currencyCode: "USD", openingBalance: money("0.10") }),
+            account("a3", { currencyCode: "USD", openingBalance: money("0.20") }),
+            account("a4", { currencyCode: "THB", openingBalance: money(500), isActive: false }),
+            account("a5"),
+        ]);
+        noMovement();
+
+        const { totals } = await Accounts.list(actor, { includeInactive: true });
+
+        expect(totals).toEqual([
+            { currencyCode: "LAK", balance: 1000 },
+            { currencyCode: "USD", balance: 0.3 },
+            { currencyCode: "EUR", balance: 7 },
+        ]);
+    });
+});
+
+describe("accounts: the currency of totals and charts", () => {
+    const setUp = (saved: string | null, used: string[] = []) => {
+        const findByUserId = mock(async () => (saved ? { currencyCode: saved } : null));
+        const findCurrencies = mock(async () => used);
+        patch(PreferencesRepository, "findByUserId", findByUserId);
+        patch(Repo, "findCurrencies", findCurrencies);
+        return { findByUserId, findCurrencies };
+    };
+
+    it("is the chosen one, whatever the preferences say", async () => {
+        setUp("THB");
+        expect((await Accounts.chooseCurrency(USER, "USD")).currencyCode).toBe("USD");
+    });
+
+    it("is the one in the caller's preferences when nothing is chosen", async () => {
+        const { findByUserId, findCurrencies } = setUp("THB");
+        expect((await Accounts.chooseCurrency(USER, undefined)).currencyCode).toBe("THB");
+        expect((findByUserId.mock.calls[0] as unknown[])[0]).toBe(USER);
+        expect((findCurrencies.mock.calls[0] as unknown[])[0]).toBe(USER);
+    });
+
+    it("is kip without saved preferences, or when the saved currency is not offered any more", async () => {
+        for (const saved of [null, "EUR"]) {
+            setUp(saved);
+            expect((await Accounts.chooseCurrency(USER, undefined)).currencyCode).toBe("LAK");
+        }
+    });
+
+    it("can be switched to every offered currency, and to those of older accounts", async () => {
+        setUp(null, ["EUR", "LAK", "USD"]);
+        expect((await Accounts.chooseCurrency(USER, undefined)).currencies).toEqual(["LAK", "THB", "USD", "EUR"]);
     });
 });
 

@@ -2,8 +2,10 @@ import { prisma } from "@/server/config/config.db";
 import {
     ACCOUNT_CHANNEL_CODES,
     accountTypeHasChannel,
+    CURRENCY_CODES,
     DEFAULT_CURRENCY_CODE,
     getAccountsValidation,
+    isOfferedCurrency,
     missingChannelField,
     OTHER_CHANNEL_CODE,
     type AccountType,
@@ -28,11 +30,20 @@ import {
     toDateOnly,
     toDecimalAmount,
     toNumberAmount,
+    totalsByCurrency,
     type FinanceActor,
 } from "../finance.utils";
+import { PreferencesServices } from "@/server/modules/settings/preferences/preferences.services";
 import { TrashServices } from "@/server/modules/settings/trash/trash.services";
 import { FinanceAccountsRepository as Repo, type AccountRow, type TransferRow } from "./accounts.repository";
-import type { FinanceAccountDto, FinanceAccountsSummaryDto, TransferDto, TransferListDto } from "./accounts.type";
+import type {
+    AccountTotalDto,
+    CurrencyChoiceDto,
+    FinanceAccountDto,
+    FinanceAccountsSummaryDto,
+    TransferDto,
+    TransferListDto,
+} from "./accounts.type";
 
 interface ChannelFields {
     channelCode: string | null;
@@ -98,7 +109,23 @@ const toTransferDto = (row: TransferRow): TransferDto => ({
     transferredAt: toDateOnly(row.transferredAt) ?? "",
 });
 
+/** What the accounts hold together, per currency. */
+export const toAccountTotals = (accounts: { currencyCode: string; balance: number }[]): AccountTotalDto[] =>
+    totalsByCurrency(accounts, (rows) => ({ balance: sumAmounts(rows.map((row) => row.balance)) }));
+
 export class FinanceAccountsServices {
+    /**
+     * The currency for totals and charts: the chosen one, or the one in the user's preferences. Accounts
+     * saved before the list of offered currencies existed can still be looked at in their own currency.
+     */
+    static async chooseCurrency(userId: string, chosen: string | undefined): Promise<CurrencyChoiceDto> {
+        const [currencyCode, used] = await Promise.all([
+            chosen ?? PreferencesServices.defaultCurrency(userId),
+            Repo.findCurrencies(userId),
+        ]);
+        return { currencyCode, currencies: [...CURRENCY_CODES, ...used.filter((code) => !isOfferedCurrency(code))] };
+    }
+
     /**
      * Movement per account (income - expense + transfers in - transfers out),
      * without the opening balance. Used by accounts and the finance overview.
@@ -129,8 +156,7 @@ export class FinanceAccountsServices {
         const accounts = rows.map((row) =>
             toAccountDto(row, sumAmounts([toNumberAmount(row.openingBalance), movement.get(row.id) ?? 0]))
         );
-        const totalBalance = sumAmounts(accounts.filter((a) => a.isActive).map((a) => a.balance));
-        return { accounts, totalBalance };
+        return { accounts, totals: toAccountTotals(accounts.filter((a) => a.isActive)) };
     }
 
     /** Loads an account of the caller or throws NOT_FOUND. */

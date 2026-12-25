@@ -5,9 +5,8 @@ import { ArrowDownLeft, ArrowUpRight, PiggyBank, Settings2, Target } from "lucid
 import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
 import { ConfirmDialog } from "@workspace/ui/components/confirm-dialog"
-import { NativeSelect } from "@workspace/ui/components/native-select"
 import { Loading } from "@/components/common/loading"
-import { CurrencyOptions } from "@/components/finance/currency-options"
+import { CurrencySelect } from "@/components/finance/currency-select"
 import { FinanceEmptyState } from "@/components/finance/finance-empty-state"
 import { FinancePageHeader } from "@/components/finance/finance-page-header"
 import { FinanceStatCard } from "@/components/finance/finance-stat-card"
@@ -56,9 +55,7 @@ export default function BudgetsPage() {
         subtitle={t("subtitle")}
         actions={
           <>
-            <NativeSelect aria-label={tc("fields.currency")} value={currencyCode} onChange={(e) => setChosenCurrency(e.target.value)}>
-              <CurrencyOptions />
-            </NativeSelect>
+            <CurrencySelect value={currencyCode} onChange={setChosenCurrency} />
             <MonthSwitcher period={period} onChange={setPeriod} />
             {budget && (
               <Button variant="outline" disabled={isStale} onClick={() => setBudgetFormOpen(true)}>

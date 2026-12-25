@@ -9,9 +9,10 @@ import { Loading } from "@/components/common/loading"
 import { FinanceEmptyState } from "@/components/finance/finance-empty-state"
 import { FinancePageHeader } from "@/components/finance/finance-page-header"
 import { FinanceStatCard } from "@/components/finance/finance-stat-card"
-import { formatMoney } from "@/lib/finance/finance-format"
+import { formatMoneyTotals } from "@/lib/finance/finance-format"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { useAccounts, useTransfers } from "../hooks/use-accounts"
+import { useDefaultCurrency } from "../hooks/use-default-currency"
 import { COMMON_NS, NS } from "../accounts.constants"
 import type { FinanceAccount, Transfer } from "../accounts.types"
 import { AccountCard } from "./account-card"
@@ -33,8 +34,9 @@ export default function AccountsPage() {
   const [transferOpen, setTransferOpen] = useState(false)
   const [pendingDelete, setPendingDelete] = useState<PendingDelete | null>(null)
 
-  const { accounts, totalBalance, isLoading, isError, refetch, create, update, remove } = useAccounts(showArchived)
+  const { accounts, totals, isLoading, isError, refetch, create, update, remove } = useAccounts(showArchived)
   const transfers = useTransfers(transferPage)
+  const defaultCurrency = useDefaultCurrency()
 
   const activeAccounts = accounts.filter((a) => a.isActive)
   const defaultAccount = accounts.find((a) => a.isDefault)
@@ -74,7 +76,11 @@ export default function AccountsPage() {
       />
 
       <div className="grid grid-cols-1 gap-3.5 min-[480px]:grid-cols-3">
-        <FinanceStatCard icon={Wallet} label={t("stats.totalBalance")} value={formatMoney(totalBalance, locale)} />
+        <FinanceStatCard
+          icon={Wallet}
+          label={t("stats.totalBalance")}
+          value={formatMoneyTotals(totals.map((total) => ({ amount: total.balance, currencyCode: total.currencyCode })), locale, defaultCurrency)}
+        />
         <FinanceStatCard icon={Landmark} label={t("stats.activeAccounts")} value={String(activeAccounts.length)} tone="needs" />
         <FinanceStatCard icon={Star} label={t("stats.defaultAccount")} value={defaultAccount?.name ?? "—"} tone="savings" />
       </div>

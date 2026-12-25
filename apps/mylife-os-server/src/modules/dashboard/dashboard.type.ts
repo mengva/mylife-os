@@ -1,5 +1,6 @@
 import type { BudgetBucket, DebtDirection, RecurrenceInterval, TransactionType } from "@/server/generated/client";
 import type { CategoryColorToken } from "@workspace/shared/schema/finance";
+import type { AccountTotalDto, CurrencyChoiceDto } from "../finance/accounts/accounts.type";
 
 // Dashboard DTOs. Dates are "YYYY-MM-DD" (inclusive), instants ISO strings, money numbers.
 
@@ -15,8 +16,8 @@ export interface DashboardUserDto {
 }
 
 export interface DashboardBalanceDto {
-    /** Current balance of all active accounts (not limited to the period). */
-    total: number;
+    /** Current balance of all active accounts (not limited to the period), one row per currency. */
+    totals: AccountTotalDto[];
     accountCount: number;
 }
 
@@ -123,7 +124,11 @@ export interface DashboardTransactionDto {
     currencyCode: string;
 }
 
-export interface DashboardSummaryDto {
+/**
+ * Totals, buckets, cash flow and categories are in `currencyCode` only: amounts in different currencies
+ * are never added. Upcoming items and recent transactions each have their own currency.
+ */
+export interface DashboardSummaryDto extends CurrencyChoiceDto {
     range: DashboardRangeDto;
     previousRange: DashboardRangeDto;
     generatedAt: string;

@@ -1,8 +1,8 @@
 import { prisma } from "@/server/config/config.db";
 
 // Read-only queries for the dashboard. Every query is scoped to one user.
-// Totals by type / bucket come from FinanceOverviewRepository; spending by
-// category and budgets come from ReportsRepository; balances from FinanceAccountsServices.
+// Totals by type / bucket / category come from FinanceBudgetsRepository; category names and
+// budgets from ReportsRepository; balances from FinanceAccountsServices.
 
 export class DashboardRepository {
     static findUserName(userId: string) {
@@ -15,14 +15,14 @@ export class DashboardRepository {
     static findActiveAccounts(userId: string) {
         return prisma.financeAccount.findMany({
             where: { userId, isActive: true },
-            select: { id: true, openingBalance: true },
+            select: { id: true, currencyCode: true, openingBalance: true },
         });
     }
 
-    /** Type, amount and time of every transaction in [start, end) (for the cash-flow chart). */
-    static findTransactionFlow(userId: string, start: Date, end: Date) {
+    /** Type, amount and time of every transaction in [start, end) in one currency (for the cash-flow chart). */
+    static findTransactionFlow(userId: string, currencyCode: string, start: Date, end: Date) {
         return prisma.transaction.findMany({
-            where: { userId, transactionAt: { gte: start, lt: end } },
+            where: { userId, account: { currencyCode }, transactionAt: { gte: start, lt: end } },
             select: { type: true, amount: true, transactionAt: true },
         });
     }

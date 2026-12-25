@@ -11,7 +11,7 @@ import { share } from "../overview.utils"
 import { ReportBarRow } from "./report-bar-row"
 import { ReportEmpty, ReportSection } from "./report-section"
 
-export function CategorySpending({ categories }: { categories: ReportCategorySpend[] }) {
+export function CategorySpending({ categories, currencyCode }: { categories: ReportCategorySpend[]; currencyCode: string }) {
   const { t } = useT(NS)
   const locale = useAppLocale()
   const total = categories.reduce((sum, c) => sum + c.amount, 0)
@@ -34,7 +34,7 @@ export function CategorySpending({ categories }: { categories: ReportCategorySpe
               <ReportBarRow
                 key={category.id ?? `row-${i}`}
                 label={label}
-                value={`${formatMoney(category.amount, locale)} · ${share(category.amount, total)}%`}
+                value={`${formatMoney(category.amount, locale, currencyCode)} · ${share(category.amount, total)}%`}
                 percent={share(category.amount, largest)}
                 barClass={color.dot}
                 dotClass={color.dot}

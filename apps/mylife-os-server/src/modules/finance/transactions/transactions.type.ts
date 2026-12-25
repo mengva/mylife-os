@@ -25,11 +25,19 @@ export interface TransactionDto {
     createdAt: string;
 }
 
+export interface TransactionTotalDto {
+    currencyCode: string;
+    income: number;
+    expense: number;
+    /** income - expense */
+    net: number;
+}
+
 export interface TransactionListDto {
     items: TransactionDto[];
     total: number;
     page: number;
     limit: number;
-    /** Totals of every row that matches the filters (not only this page). */
-    totals: { income: number; expense: number; net: number };
+    /** Totals of every row that matches the filters (not only this page), one row per currency. */
+    totals: TransactionTotalDto[];
 }
