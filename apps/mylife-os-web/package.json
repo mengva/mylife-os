@@ -4,7 +4,7 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "dev": "bun run lib/dev/dev-server.ts",
+    "dev": "bun --no-env-file run lib/dev/dev-server.ts",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",

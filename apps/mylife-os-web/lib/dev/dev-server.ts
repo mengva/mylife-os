@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import os from 'node:os';
 import { resolve } from 'node:path';
+import { stripVTControlCharacters } from 'node:util';
 import { config as loadEnv } from 'dotenv';
 import { resolveApiBaseUrl } from '../api-url/api-url.js';
 import pkg from '../../package.json';
@@ -41,8 +42,26 @@ function getLanIp(): string | null {
     return null;
 }
 
-function stripAnsi(input: string): string {
-    return input.replace(/\x1b\[[0-9;]*m/g, '');
+// Next.js load order: the first file that sets a value wins, and the shell wins over every file.
+const ENV_FILES = ['.env.development.local', '.env.local', '.env.development', '.env'];
+const SHARED_ENV_FILE = '../../packages/.env';
+
+/**
+ * The settings Next.js will use, for the banner only. They are not written to process.env and not
+ * passed to Next.js: it reads the files itself, so editing one while the server runs still works.
+ * (The dev script starts Bun with --no-env-file for the same reason.)
+ */
+function readBannerEnv(): Record<string, string | undefined> {
+    const values = Object.fromEntries(
+        Object.entries(process.env).filter((entry): entry is [string, string] => entry[1] !== undefined)
+    );
+    for (const file of [...ENV_FILES, SHARED_ENV_FILE]) {
+        const path = resolve(process.cwd(), file);
+        if (!existsSync(path)) continue;
+        loadEnv({ path, processEnv: values, quiet: true });
+        logInfo(`Found env file ${file}`);
+    }
+    return values;
 }
 
 function parsePortAndHost(args: string[]): { port: number; host: string | null } {
@@ -75,7 +94,9 @@ function printWebBanner(options: {
     startTimeMs: number;
     localUrl?: string;
     networkUrl?: string;
+    settings: Record<string, string | undefined>;
 }): void {
+    const { settings } = options;
     const elapsedMs = Math.max(1, Math.round(performance.now() - options.startTimeMs));
     const version = (pkg as { version?: string }).version ?? '0.0.1';
     const nextVersion =
@@ -85,8 +106,8 @@ function printWebBanner(options: {
     const networkUrl =
         options.networkUrl ?? (lanIp ? `http://${lanIp}:${options.port}/` : null);
     const apiBaseUrl = resolveApiBaseUrl(
-        process.env.NEXT_PUBLIC_API_URL,
-        process.env.NEXT_PUBLIC_API_BASE_URL,
+        settings.NEXT_PUBLIC_API_URL,
+        settings.NEXT_PUBLIC_API_BASE_URL,
     ).replace(/\/$/, '');
 
     console.log('');
@@ -110,12 +131,12 @@ function printWebBanner(options: {
     console.log('');
 
     const configRows: Array<[string, string]> = [
-        ['NODE_ENV', process.env.NODE_ENV || 'development'],
+        ['NODE_ENV', settings.NODE_ENV || 'development'],
         ['PORT', String(options.port)],
         ['NEXT_FRAMEWORK', `${nextVersion} (Turbopack)`],
-        ['PROJECT_NAME', process.env.PROJECT_NAME || 'MyLife OS'],
+        ['PROJECT_NAME', settings.PROJECT_NAME || 'MyLife OS'],
         ['NEXT_PUBLIC_API_URL', apiBaseUrl],
-        ['STORAGE_FOLDER', process.env.CLOUDINARY_FOLDER || 'unconfigured'],
+        ['STORAGE_FOLDER', settings.CLOUDINARY_FOLDER || 'unconfigured'],
         ['LOCALES', 'en, lo'],
     ];
 
@@ -147,18 +168,7 @@ function main(): void {
     const rawArgs = process.argv.slice(2);
     const forwardArgs = rawArgs[0] === '--' ? rawArgs.slice(1) : rawArgs;
 
-    const localEnvPath = resolve(process.cwd(), '.env');
-    const sharedEnvPath = resolve(process.cwd(), '../../packages/.env');
-
-    if (existsSync(localEnvPath)) {
-        loadEnv({ path: localEnvPath, quiet: true });
-        logInfo('Loaded env from .env');
-    }
-    if (existsSync(sharedEnvPath)) {
-        loadEnv({ path: sharedEnvPath, quiet: true });
-        logInfo('Loaded shared env from ../../packages/.env');
-    }
-
+    const settings = readBannerEnv();
     const { port: initialPort, host } = parsePortAndHost(forwardArgs);
     let detectedPort = initialPort;
     let detectedLocalUrl: string | undefined;
@@ -186,7 +196,7 @@ function main(): void {
         stdoutBuffer = lines.pop() ?? '';
 
         for (const line of lines) {
-            const plain = stripAnsi(line).trim();
+            const plain = stripVTControlCharacters(line).trim();
 
             if (plain.startsWith('- Local:')) {
                 const url = plain.replace('- Local:', '').trim();
@@ -210,6 +220,7 @@ function main(): void {
                     startTimeMs,
                     localUrl: detectedLocalUrl,
                     networkUrl: detectedNetworkUrl,
+                    settings,
                 });
                 logInfo('Next.js dev server ready');
                 if (stdoutBuffer) {
