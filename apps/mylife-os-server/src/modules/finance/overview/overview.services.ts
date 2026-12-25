@@ -1,3 +1,4 @@
+import { DEFAULT_CURRENCY_CODE } from "@workspace/shared/schema/finance";
 import { monthRange, sumAmounts, toNumberAmount, type FinanceActor } from "../finance.utils";
 import { FinanceAccountsServices } from "../accounts/accounts.services";
 import { FinanceDebtsServices } from "../debts/debts.services";
@@ -8,6 +9,10 @@ import { FinanceOverviewRepository as Repo } from "./overview.repository";
 import type { FinanceOverviewDto } from "./overview.type";
 
 const RECENT_TRANSACTIONS = 6;
+
+/** The page shows debts and savings in one currency, like its budget: the default one. */
+const inDefaultCurrency = <T extends { currencyCode: string }>(totals: T[]): T | undefined =>
+    totals.find((total) => total.currencyCode === DEFAULT_CURRENCY_CODE);
 
 export class FinanceOverviewServices {
     /** Everything the finance overview page needs, for the current calendar month (UTC). */
@@ -30,6 +35,9 @@ export class FinanceOverviewServices {
         const income = toNumberAmount(byType.find((r) => r.type === "INCOME")?._sum.amount);
         const expense = toNumberAmount(byType.find((r) => r.type === "EXPENSE")?._sum.amount);
 
+        const debtTotals = inDefaultCurrency(debts.totals);
+        const savingsTotals = inDefaultCurrency(savings.totals);
+
         return {
             totalBalance: accounts.totalBalance,
             activeAccounts: accounts.accounts.length,
@@ -43,8 +51,8 @@ export class FinanceOverviewServices {
                 plannedIncome: budget ? toNumberAmount(budget.plannedIncomeAmount) : null,
             },
             recentTransactions: recent.map(toTransactionDto),
-            debts: debts.totals,
-            savings: { saved: savings.totals.saved, target: savings.totals.target },
+            debts: { iOwe: debtTotals?.iOwe ?? 0, owedToMe: debtTotals?.owedToMe ?? 0 },
+            savings: { saved: savingsTotals?.saved ?? 0, target: savingsTotals?.target ?? 0 },
         };
     }
 }

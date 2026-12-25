@@ -58,6 +58,7 @@ const buildAccountsValidation = (locale: Locale) => {
 
     const zodValidationOpeningBalance = builders.signedAmount(lbl("openingBalance"), FINANCE_AMOUNT_DECIMALS);
     const zodValidationTransferAmount = builders.positiveAmount(lbl("transferAmount"), FINANCE_AMOUNT_DECIMALS);
+    const zodValidationReceivedAmount = builders.positiveAmount(lbl("receivedAmount"), FINANCE_AMOUNT_DECIMALS);
 
     return {
         zodValidationAccountName,
@@ -68,9 +69,12 @@ const buildAccountsValidation = (locale: Locale) => {
         zodValidationAccountNumber,
         zodValidationOpeningBalance,
         zodValidationTransferAmount,
-        /** Used by the backend when an account is changed to a currency that is not offered. */
+        zodValidationReceivedAmount,
+        /** Used by the backend when an account, debt or savings goal is changed to a currency that is not offered. */
         currencyNotOfferedMessage,
         sameAccountMessage: msg("sameAccount"),
+        /** For a transfer between two currencies without the amount received (the currencies come from the accounts). */
+        receivedAmountRequiredMessage: msg("receivedAmountRequired"),
         missingChannelMessages: { channelCode: msg("channelRequired"), channelName: msg("channelNameRequired") },
     };
 };

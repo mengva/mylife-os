@@ -8,8 +8,12 @@ import { getFinanceMessage, type FinanceMessageKey } from "@/server/locales/fina
 import type { Locale } from "@workspace/shared/locale/common";
 import {
     CATEGORY_COLOR_TOKENS,
+    CURRENCY_CODES,
+    currencyDecimals,
     FINANCE_AMOUNT_DECIMALS,
+    getAccountsValidation,
     getFinanceFieldValidation,
+    isOfferedCurrency,
     type CategoryColorToken,
     type DebtStatus,
 } from "@workspace/shared/schema/finance";
@@ -83,6 +87,12 @@ export const sumAmounts = (values: number[]): number => {
     return Math.round(values.reduce((sum, value) => sum + value, 0) * factor) / factor + 0;
 };
 
+/** Rounds a calculated amount to the decimals of its currency (kip has none). */
+export const roundToCurrency = (value: number, currencyCode: string): number => {
+    const factor = 10 ** currencyDecimals(currencyCode);
+    return Math.round(value * factor) / factor + 0;
+};
+
 /** Refuses an amount with decimals its currency does not have. Amounts not sent (null / undefined) are skipped. */
 export const requireCurrencyAmounts = (
     actor: FinanceActor,
@@ -94,6 +104,55 @@ export const requireCurrencyAmounts = (
         const issue = amount == null ? null : currencyAmountIssue(amount, currencyCode);
         if (issue) throw new AppError(issue, "BAD_REQUEST");
     }
+};
+
+/** Refuses a change to a currency that cannot be chosen. A currency saved before stays allowed. */
+export const requireOfferedCurrency = (actor: FinanceActor, currencyCode: string): void => {
+    if (!isOfferedCurrency(currencyCode)) {
+        throw new AppError(getAccountsValidation(actor.locale).currencyNotOfferedMessage, "BAD_REQUEST");
+    }
+};
+
+interface MovementSide {
+    currencyCode: string;
+    amount: number | undefined;
+}
+
+/**
+ * The amount on the other side of a movement (transfer, debt payment), or null when both sides use the
+ * same currency and one amount is enough. There are no exchange rates in the app, so between two
+ * currencies the user must enter both amounts.
+ */
+export const requireOtherAmount = (
+    actor: FinanceActor,
+    side: MovementSide & { amount: number },
+    other: MovementSide,
+    missingMessage: string
+): number | null => {
+    requireCurrencyAmounts(actor, side.currencyCode, [side.amount]);
+    if (side.currencyCode === other.currencyCode) {
+        if (other.amount !== undefined && other.amount !== side.amount) {
+            throw new AppError(getFinanceFieldValidation(actor.locale).sameCurrencyAmountsMessage, "BAD_REQUEST");
+        }
+        return null;
+    }
+    if (other.amount === undefined) throw new AppError(missingMessage, "BAD_REQUEST");
+    requireCurrencyAmounts(actor, other.currencyCode, [other.amount]);
+    return other.amount;
+};
+
+/** One total per currency (amounts in different currencies are never added): the offered ones first, then by code. */
+export const totalsByCurrency = <T extends { currencyCode: string }, R extends object>(
+    rows: T[],
+    toTotal: (rows: T[]) => R
+): ({ currencyCode: string } & R)[] => {
+    const order = (code: string) => {
+        const index = (CURRENCY_CODES as readonly string[]).indexOf(code);
+        return index === -1 ? CURRENCY_CODES.length : index;
+    };
+    return [...new Set(rows.map((row) => row.currencyCode))]
+        .sort((a, b) => order(a) - order(b) || a.localeCompare(b))
+        .map((currencyCode) => ({ currencyCode, ...toTotal(rows.filter((row) => row.currencyCode === currencyCode)) }));
 };
 
 // ---------------------------------------------------------------------------

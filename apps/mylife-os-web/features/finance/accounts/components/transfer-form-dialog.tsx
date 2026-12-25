@@ -11,11 +11,13 @@ import { Input } from "@workspace/ui/components/input"
 import { NativeSelect, NativeSelectOption } from "@workspace/ui/components/native-select"
 import {
   DEFAULT_CURRENCY_CODE,
+  getAccountsValidation,
   getFinanceAccountsValidation,
   getFinanceFieldValidation,
   type ZodValidationCreateTransfer,
 } from "@workspace/shared/schema/finance"
 import { FormField } from "@/components/finance/form-field"
+import { formatExchangeRate } from "@/lib/finance/exchange-rate"
 import { formatMoney, todayDateOnly } from "@/lib/finance/finance-format"
 import { moneyInputProps } from "@/lib/finance/money-input"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
@@ -43,10 +45,15 @@ export function TransferFormDialog({ open, onOpenChange, accounts, onSave }: Pro
   const { register, handleSubmit, reset, setError, formState, control } = form
   const errors = formState.errors
 
-  /** The amount sent is in the currency of the account it leaves. */
+  /** Each amount is in the currency of its account; the amount received is asked only when they differ. */
   const currencyOf = (id: string | undefined) => accounts.find((a) => a.id === id)?.currencyCode ?? DEFAULT_CURRENCY_CODE
-  const currencyCode = currencyOf(useWatch({ control, name: "fromAccountId" }))
+  const [fromAccountId, toAccountId, amount, toAmount] = useWatch({ control, name: ["fromAccountId", "toAccountId", "amount", "toAmount"] })
+  const currencyCode = currencyOf(fromAccountId)
+  const toCurrencyCode = currencyOf(toAccountId)
+  const isExchange = currencyCode !== toCurrencyCode
   const amountInput = moneyInputProps(currencyCode)
+  const receivedInput = moneyInputProps(toCurrencyCode)
+  const rate = formatExchangeRate({ amount, currencyCode }, { amount: toAmount, currencyCode: toCurrencyCode }, locale)
 
   useEffect(() => {
     if (!open) return
@@ -62,12 +69,17 @@ export function TransferFormDialog({ open, onOpenChange, accounts, onSave }: Pro
 
   const submit = handleSubmit(async (values) => {
     const { currencyAmountIssue } = getFinanceFieldValidation(locale)
-    const issue =
-      currencyAmountIssue(values.amount, currencyOf(values.fromAccountId)) ??
-      currencyAmountIssue(values.amount, currencyOf(values.toAccountId))
+    const issue = currencyAmountIssue(values.amount, currencyCode)
     if (issue) return setError("amount", { message: issue }, { shouldFocus: true })
+    if (isExchange) {
+      const receivedIssue =
+        values.toAmount === undefined
+          ? getAccountsValidation(locale).receivedAmountRequiredMessage
+          : currencyAmountIssue(values.toAmount, toCurrencyCode)
+      if (receivedIssue) return setError("toAmount", { message: receivedIssue }, { shouldFocus: true })
+    }
     try {
-      await onSave(values)
+      await onSave({ ...values, toAmount: isExchange ? values.toAmount : undefined })
       onOpenChange(false)
     } catch {
       // Error toast already shown.
@@ -104,7 +116,12 @@ export function TransferFormDialog({ open, onOpenChange, accounts, onSave }: Pro
               </FormField>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
-              <FormField id="tr-amount" required label={`${tc("fields.amount")} (${currencyCode})`} error={errors.amount?.message}>
+              <FormField
+                id="tr-amount"
+                required
+                label={`${isExchange ? t("transfer.sent") : tc("fields.amount")} (${currencyCode})`}
+                error={errors.amount?.message}
+              >
                 <Input
                   id="tr-amount"
                   {...amountInput}
@@ -113,6 +130,23 @@ export function TransferFormDialog({ open, onOpenChange, accounts, onSave }: Pro
                   {...register("amount", { valueAsNumber: true })}
                 />
               </FormField>
+              {isExchange && (
+                <FormField
+                  id="tr-received"
+                  required
+                  label={`${t("transfer.received")} (${toCurrencyCode})`}
+                  hint={rate ? tc("fields.rate", { rate }) : t("transfer.receivedHint")}
+                  error={errors.toAmount?.message}
+                >
+                  <Input
+                    id="tr-received"
+                    {...receivedInput}
+                    min={receivedInput.step}
+                    aria-invalid={!!errors.toAmount}
+                    {...register("toAmount", { valueAsNumber: true, shouldUnregister: true })}
+                  />
+                </FormField>
+              )}
               <FormField id="tr-date" required label={tc("fields.date")} error={errors.transferredAt?.message}>
                 <Input id="tr-date" type="date" max={todayDateOnly()} {...register("transferredAt")} />
               </FormField>

@@ -21,7 +21,9 @@
     "category": "Category",
     "type": "Type",
     "bucket": "Budget bucket",
-    "notePlaceholder": "Optional note"
+    "notePlaceholder": "Optional note",
+    "currency": "Currency",
+    "rate": "Rate: {{rate}}"
   },
   "accountType": {
     "CASH": "Cash",

@@ -58,9 +58,9 @@ export function DebtCard({ debt, onPay, onHistory, onEdit, onDelete }: Props) {
 
       <div className="space-y-2">
         <div className="flex items-baseline justify-between gap-2">
-          <MoneyText amount={debt.remainingAmount} className="text-xl font-bold" />
+          <MoneyText amount={debt.remainingAmount} currencyCode={debt.currencyCode} className="text-xl font-bold" />
           <small className="text-muted-foreground">
-            {t("of")} <MoneyText amount={debt.principalAmount} />
+            {t("of")} <MoneyText amount={debt.principalAmount} currencyCode={debt.currencyCode} />
           </small>
         </div>
         <div className="h-2 overflow-hidden rounded-full bg-muted">
@@ -68,7 +68,7 @@ export function DebtCard({ debt, onPay, onHistory, onEdit, onDelete }: Props) {
         </div>
         <div className="flex flex-wrap justify-between gap-2 text-xs text-muted-foreground">
           <span>
-            {t("paid")}: <MoneyText amount={debt.paidAmount} /> · {t("payments", { count: debt.paymentCount })}
+            {t("paid")}: <MoneyText amount={debt.paidAmount} currencyCode={debt.currencyCode} /> · {t("payments", { count: debt.paymentCount })}
           </span>
           {debt.dueDate && (
             <span className={cn("inline-flex items-center gap-1", debt.isOverdue && "font-medium text-expense")}>

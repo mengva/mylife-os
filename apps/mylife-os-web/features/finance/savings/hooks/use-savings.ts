@@ -28,7 +28,8 @@ export function useSavings() {
 
   return {
     goals: query.data?.goals ?? [],
-    totals: query.data?.totals ?? { saved: 0, target: 0, completed: 0 },
+    totals: query.data?.totals ?? [],
+    completedCount: query.data?.completedCount ?? 0,
     isLoading: query.isLoading,
     isError: query.isError,
     refetch: query.refetch,

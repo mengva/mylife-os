@@ -1,6 +1,7 @@
 import { prisma } from "@/server/config/config.db";
 import type { Prisma } from "@/server/generated/client";
 import {
+    DEFAULT_CURRENCY_CODE,
     getDebtsValidation,
     type ZodValidationAddDebtPayment,
     type ZodValidationCreateDebt,
@@ -17,10 +18,14 @@ import {
     emptyToNull,
     financeError,
     optionalDateOnly,
+    requireCurrencyAmounts,
+    requireOfferedCurrency,
+    requireOtherAmount,
     sumAmounts,
     toDateOnly,
     toDecimalAmount,
     toNumberAmount,
+    totalsByCurrency,
     type FinanceActor,
     statusAfterPayments,
 } from "../finance.utils";
@@ -49,6 +54,7 @@ const toDebtDto = (actor: FinanceActor, row: DebtRow, paid: number): DebtDto => 
             : null,
         title: row.title,
         description: row.description,
+        currencyCode: row.currencyCode,
         principalAmount: principal,
         paidAmount: paid,
         remainingAmount: Math.max(0, sumAmounts([principal, -paid])),
@@ -64,8 +70,10 @@ const toPaymentDto = (row: DebtPaymentRow): DebtPaymentDto => ({
     id: row.id,
     accountId: row.accountId,
     accountName: row.account.name,
+    accountCurrencyCode: row.account.currencyCode,
     transactionId: row.transactionId,
     amount: toNumberAmount(row.amount),
+    accountAmount: toNumberAmount(row.transaction.amount),
     paidAt: toDateOnly(row.paidAt) ?? "",
     note: row.note,
 });
@@ -85,10 +93,10 @@ export class FinanceDebtsServices {
         const active = items.filter((d) => d.status === "ACTIVE");
         return {
             items,
-            totals: {
-                iOwe: sumAmounts(active.filter((d) => d.direction === "MONEY_I_OWE").map((d) => d.remainingAmount)),
-                owedToMe: sumAmounts(active.filter((d) => d.direction === "MONEY_OWED_TO_ME").map((d) => d.remainingAmount)),
-            },
+            totals: totalsByCurrency(active, (debts) => ({
+                iOwe: sumAmounts(debts.filter((d) => d.direction === "MONEY_I_OWE").map((d) => d.remainingAmount)),
+                owedToMe: sumAmounts(debts.filter((d) => d.direction === "MONEY_OWED_TO_ME").map((d) => d.remainingAmount)),
+            })),
         };
     }
 
@@ -113,6 +121,8 @@ export class FinanceDebtsServices {
     }
 
     static async create(actor: FinanceActor, input: ZodValidationCreateDebt): Promise<DebtDto> {
+        const currencyCode = input.currencyCode ?? DEFAULT_CURRENCY_CODE;
+        requireCurrencyAmounts(actor, currencyCode, [input.principalAmount]);
         if (input.contactId) await this.requireContact(actor, input.contactId);
         const row = await Repo.create({
             userId: actor.userId,
@@ -121,6 +131,7 @@ export class FinanceDebtsServices {
             personName: input.personName,
             title: emptyToNull(input.title) ?? null,
             description: emptyToNull(input.description) ?? null,
+            currencyCode,
             principalAmount: toDecimalAmount(input.principalAmount),
             dueDate: optionalDateOnly(input.dueDate) ?? null,
         });
@@ -129,6 +140,13 @@ export class FinanceDebtsServices {
 
     static async update(actor: FinanceActor, input: ZodValidationUpdateDebt): Promise<DebtDto> {
         const debt = await this.requireDebt(actor, input.debtId);
+        const currencyCode = input.currencyCode ?? debt.currencyCode;
+        if (currencyCode !== debt.currencyCode) {
+            requireOfferedCurrency(actor, currencyCode);
+            // Payments are in the currency of the debt: changing it would change what they are worth.
+            if (debt._count.payments > 0) return financeError(actor, "debtCurrencyLocked", "CONFLICT");
+        }
+        requireCurrencyAmounts(actor, currencyCode, [input.principalAmount ?? toNumberAmount(debt.principalAmount)]);
         // A link kept as it is is not checked again (the contact may be archived since).
         if (input.contactId && input.contactId !== debt.contact?.id) await this.requireContact(actor, input.contactId);
         const paid = await Repo.sumPaid(debt.id);
@@ -143,6 +161,7 @@ export class FinanceDebtsServices {
             personName: input.personName,
             title: emptyToNull(input.title),
             description: emptyToNull(input.description),
+            currencyCode: input.currencyCode,
             principalAmount: input.principalAmount === undefined ? undefined : principal,
             dueDate: optionalDateOnly(input.dueDate),
             status,
@@ -165,14 +184,21 @@ export class FinanceDebtsServices {
     /**
      * Records a payment. It also creates the matching transaction, so account balances stay correct:
      * MONEY_I_OWE -> EXPENSE (money leaves the account), MONEY_OWED_TO_ME -> INCOME.
+     * The payment is in the currency of the debt, the transaction in the currency of the account.
      */
     static async addPayment(actor: FinanceActor, input: ZodValidationAddDebtPayment): Promise<DebtPaymentDto> {
-        await FinanceAccountsServices.requireAccount(actor, input.accountId, { active: true });
+        const account = await FinanceAccountsServices.requireAccount(actor, input.accountId, { active: true });
 
         return prisma.$transaction(async (tx) => {
             const debt = await this.requireDebt(actor, input.debtId, tx);
             if (debt.status !== "ACTIVE") return financeError(actor, "debtNotActive", "BAD_REQUEST");
 
+            const accountAmount = requireOtherAmount(
+                actor,
+                { currencyCode: debt.currencyCode, amount: input.amount },
+                { currencyCode: account.currencyCode, amount: input.accountAmount },
+                getDebtsValidation(actor.locale).accountAmountRequiredMessage
+            );
             const amount = toDecimalAmount(input.amount);
             const paid = await Repo.sumPaid(debt.id, tx);
             const paidAfter = paid.plus(amount);
@@ -187,7 +213,7 @@ export class FinanceDebtsServices {
                     userId: actor.userId,
                     accountId: input.accountId,
                     type: debt.direction === "MONEY_I_OWE" ? "EXPENSE" : "INCOME",
-                    amount,
+                    amount: accountAmount === null ? amount : toDecimalAmount(accountAmount),
                     note: note ?? getFinanceMessage(actor.locale, "debtPaymentNote", { person: debt.personName }),
                     transactionAt: paidAt,
                 },

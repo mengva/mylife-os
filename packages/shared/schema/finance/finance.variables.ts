@@ -13,6 +13,7 @@ import {
     CATEGORY_TYPES,
     DEBT_DIRECTIONS,
     DEBT_STATUSES,
+    DEFAULT_CURRENCY_CODE,
     FINANCE_AMOUNT_DECIMALS,
     FINANCE_DEFAULT_PAGE_SIZE,
     FINANCE_DESCRIPTION_MAX_LENGTH,
@@ -49,15 +50,15 @@ const buildFinanceFieldBuilders = (locale: Locale) => {
             .max(FINANCE_MAX_AMOUNT, msg("tooLarge", { label }))
             .refine((value) => hasAtMostDecimals(value, decimals), decimalsMessage(label, decimals));
 
-    /** Whole number >= 0 and <= FINANCE_MAX_AMOUNT. */
-    const nonNegativeAmount = (label: string) =>
+    /** Number >= 0 and <= FINANCE_MAX_AMOUNT; whole unless `decimals` says otherwise. */
+    const nonNegativeAmount = (label: string, decimals = 0) =>
         z.number({
             required_error: msg("required", { label }),
             invalid_type_error: msg("mustBeNumber", { label }),
         })
-            .int(msg("mustBeInteger", { label }))
             .min(0, msg("mustNotBeNegative", { label }))
-            .max(FINANCE_MAX_AMOUNT, msg("tooLarge", { label }));
+            .max(FINANCE_MAX_AMOUNT, msg("tooLarge", { label }))
+            .refine((value) => hasAtMostDecimals(value, decimals), decimalsMessage(label, decimals));
 
     /** Number between -FINANCE_MAX_AMOUNT and FINANCE_MAX_AMOUNT (for example an opening balance); whole unless `decimals` says otherwise. */
     const signedAmount = (label: string, decimals = 0) =>
@@ -146,6 +147,16 @@ const buildFinanceValidation = (locale: Locale) => {
     const currencyAmountIssue = (amount: number, currencyCode: string): string | null =>
         hasAtMostDecimals(amount, currencyDecimals(currencyCode)) ? null : msg("currencyNoDecimals", { currency: currencyCode });
 
+    /**
+     * Schema rule: the amount in `field` fits the currency sent next to it (kip when none is sent).
+     * Use with .superRefine on an object that has `currencyCode`.
+     */
+    const checkCurrencyAmount = <K extends string>(field: K) =>
+        (data: { currencyCode?: string } & Record<K, number>, ctx: z.RefinementCtx) => {
+            const issue = currencyAmountIssue(data[field], data.currencyCode ?? DEFAULT_CURRENCY_CODE);
+            if (issue) ctx.addIssue({ code: z.ZodIssueCode.custom, path: [field], message: issue });
+        };
+
     const zodValidationFinanceAmount = builders.positiveAmount(lbl("amount"), FINANCE_AMOUNT_DECIMALS);
     const zodValidationFinanceNote = builders.optionalText(lbl("note"), FINANCE_NOTE_MAX_LENGTH);
     const zodValidationFinanceDescription = builders.optionalText(lbl("description"), FINANCE_DESCRIPTION_MAX_LENGTH);
@@ -168,6 +179,9 @@ const buildFinanceValidation = (locale: Locale) => {
     return {
         builders,
         currencyAmountIssue,
+        checkCurrencyAmount,
+        /** Used by the backend when one movement in one currency is sent with two different amounts. */
+        sameCurrencyAmountsMessage: msg("sameCurrencyAmounts"),
         zodValidationFinanceAmount,
         zodValidationFinanceNote,
         zodValidationFinanceDescription,

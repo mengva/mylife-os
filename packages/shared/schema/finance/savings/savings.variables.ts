@@ -6,6 +6,7 @@ import {
 } from "../../../locale/finance";
 import type { Locale } from "../../../locale/common/common.locale.type";
 import { getFinanceFieldValidation } from "../finance.variables";
+import { FINANCE_AMOUNT_DECIMALS } from "../finance.constants";
 import { SAVINGS_GOAL_TITLE_MAX_LENGTH } from "./savings.constants";
 
 // ==========================================
@@ -20,11 +21,11 @@ const buildSavingsValidation = (locale: Locale) => {
 
     return {
         zodValidationSavingsGoalTitle: builders.requiredText(lbl("goalTitle"), SAVINGS_GOAL_TITLE_MAX_LENGTH),
-        zodValidationSavingsTargetAmount: builders.positiveAmount(lbl("targetAmount")),
+        zodValidationSavingsTargetAmount: builders.positiveAmount(lbl("targetAmount"), FINANCE_AMOUNT_DECIMALS),
         zodValidationSavingsTargetDate: builders.optionalAnyDate(lbl("targetDate")),
         // Negative = withdrawal, positive = deposit. Zero is rejected.
         zodValidationContributionAmount: builders
-            .signedAmount(lbl("contributionAmount"))
+            .signedAmount(lbl("contributionAmount"), FINANCE_AMOUNT_DECIMALS)
             .refine((value) => value !== 0, msg("contributionNotZero")),
     };
 };

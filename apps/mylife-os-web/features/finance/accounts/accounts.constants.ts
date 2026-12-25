@@ -4,8 +4,6 @@ import type { AccountType } from "@workspace/shared/schema/finance"
 // Translation namespaces (file paths under locales/<locale>/)
 export const NS = "finance/accounts"
 export const COMMON_NS = "finance/common"
-/** Holds the currency names ("currency.<code>"), shared with the preferences page. */
-export const CURRENCY_NS = "settings/preferences"
 
 export const TRANSFERS_PAGE_SIZE = 10
 

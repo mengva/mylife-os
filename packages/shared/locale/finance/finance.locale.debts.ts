@@ -5,12 +5,14 @@ import { createValidationLocale } from "../common/common.locale.constants";
 
 const en = {
     paymentExceedsRemaining: "Payment cannot be more than the amount still owed",
+    accountAmountRequired: "The account and the debt use different currencies. Enter the amount in the currency of the account too",
 };
 
 export type ValidationMessageKey = keyof typeof en;
 
 const lo: Record<ValidationMessageKey, string> = {
     paymentExceedsRemaining: "ຈຳນວນທີ່ຊຳລະຕ້ອງບໍ່ເກີນຍອດໜີ້ທີ່ຍັງເຫຼືອ",
+    accountAmountRequired: "ບັນຊີ ແລະ ໜີ້ໃຊ້ສະກຸນເງິນຕ່າງກັນ. ກະລຸນາໃສ່ຈຳນວນເງິນເປັນສະກຸນຂອງບັນຊີນຳ",
 };
 
 const enLabels = {
@@ -19,6 +21,7 @@ const enLabels = {
     principalAmount: "Amount",
     dueDate: "Due date",
     paymentAmount: "Payment amount",
+    accountAmount: "Amount in the account",
 };
 
 export type ValidationLabelKey = keyof typeof enLabels;
@@ -29,6 +32,7 @@ const loLabels: Record<ValidationLabelKey, string> = {
     principalAmount: "ຈຳນວນເງິນ",
     dueDate: "ວັນຄົບກຳນົດ",
     paymentAmount: "ຈຳນວນເງິນທີ່ຊຳລະ",
+    accountAmount: "ຈຳນວນເງິນໃນບັນຊີ",
 };
 
 export const { getValidationMessage, getValidationLabel } =

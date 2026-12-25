@@ -1,24 +1,42 @@
 import {
     BUDGET_BUCKETS,
+    DEFAULT_CURRENCY_CODE,
     type ZodValidationDeleteCategoryBudget,
     type ZodValidationGetBudget,
     type ZodValidationSetCategoryBudget,
     type ZodValidationUpsertBudget,
 } from "@workspace/shared/schema/finance";
-import { financeError, monthRange, toDecimalAmount, toNumberAmount, type FinanceActor, toCategoryColorToken } from "../finance.utils";
+import {
+    financeError,
+    monthRange,
+    requireCurrencyAmounts,
+    roundToCurrency,
+    toCategoryColorToken,
+    toDecimalAmount,
+    toNumberAmount,
+    type FinanceActor,
+} from "../finance.utils";
 import { FinanceCategoriesServices } from "../categories/categories.services";
 import { TrashServices } from "@/server/modules/settings/trash/trash.services";
-import { FinanceBudgetsRepository as Repo } from "./budgets.repository";
+import { FinanceBudgetsRepository as Repo, type BudgetPeriodKey } from "./budgets.repository";
 import type { BudgetBucketActualDto, BudgetMonthDto } from "./budgets.type";
+
+const toPeriod = ({ month, year, currencyCode }: ZodValidationGetBudget): BudgetPeriodKey => ({
+    month,
+    year,
+    currencyCode: currencyCode ?? DEFAULT_CURRENCY_CODE,
+});
 
 export class FinanceBudgetsServices {
     static async get(actor: FinanceActor, input: ZodValidationGetBudget): Promise<BudgetMonthDto> {
+        const period = toPeriod(input);
+        const { currencyCode } = period;
         const { start, end } = monthRange(input.year, input.month);
         const [budget, byType, byBucket, byCategory] = await Promise.all([
-            Repo.findByPeriod(actor.userId, input.month, input.year),
-            Repo.sumByType(actor.userId, start, end),
-            Repo.sumExpenseByBucket(actor.userId, start, end),
-            Repo.sumExpenseByCategory(actor.userId, start, end),
+            Repo.findByPeriod(actor.userId, period),
+            Repo.sumByType(actor.userId, currencyCode, start, end),
+            Repo.sumExpenseByBucket(actor.userId, currencyCode, start, end),
+            Repo.sumExpenseByCategory(actor.userId, currencyCode, start, end),
         ]);
 
         const income = toNumberAmount(byType.find((r) => r.type === "INCOME")?._sum.amount);
@@ -32,7 +50,7 @@ export class FinanceBudgetsServices {
 
         const buckets: BudgetBucketActualDto[] = BUDGET_BUCKETS.map((bucket) => ({
             bucket,
-            planned: Math.round((plannedIncome * ratios[bucket]) / 100),
+            planned: roundToCurrency((plannedIncome * ratios[bucket]) / 100, currencyCode),
             spent: toNumberAmount(byBucket.find((r) => r.bucket === bucket)?._sum.amount),
         }));
         const unassigned = toNumberAmount(byBucket.find((r) => r.bucket === null)?._sum.amount);
@@ -41,8 +59,7 @@ export class FinanceBudgetsServices {
         const spentByCategory = new Map(byCategory.map((r) => [r.categoryId, toNumberAmount(r._sum.amount)]));
 
         return {
-            month: input.month,
-            year: input.year,
+            ...period,
             budget: budget
                 ? {
                     id: budget.id,
@@ -69,7 +86,9 @@ export class FinanceBudgetsServices {
 
     static async upsert(actor: FinanceActor, input: ZodValidationUpsertBudget): Promise<{ id: string }> {
         // The shared schema already checks that the ratios add up to 100.
-        return Repo.upsert(actor.userId, input.month, input.year, {
+        const period = toPeriod(input);
+        requireCurrencyAmounts(actor, period.currencyCode, [input.plannedIncomeAmount]);
+        return Repo.upsert(actor.userId, period, {
             plannedIncomeAmount: toDecimalAmount(input.plannedIncomeAmount),
             needsRatio: input.needsRatio,
             wantsRatio: input.wantsRatio,
@@ -80,6 +99,7 @@ export class FinanceBudgetsServices {
     static async setCategoryBudget(actor: FinanceActor, input: ZodValidationSetCategoryBudget): Promise<{ id: string }> {
         const budget = await Repo.findById(actor.userId, input.monthlyBudgetId);
         if (!budget) return financeError(actor, "budgetNotFound", "NOT_FOUND");
+        requireCurrencyAmounts(actor, budget.currencyCode, [input.plannedAmount]);
         const category = await FinanceCategoriesServices.requireCategory(actor, input.categoryId);
         if (category.type !== "EXPENSE") return financeError(actor, "categoryMustBeExpense", "BAD_REQUEST");
         return Repo.upsertCategoryBudget(budget.id, category.id, toDecimalAmount(input.plannedAmount));

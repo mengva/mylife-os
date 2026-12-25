@@ -78,6 +78,8 @@ export interface DebtSummary {
     direction: string;
     personName: string;
     title: string | null;
+    /** Missing in items trashed before debts, savings and budgets had a currency: kip. */
+    currencyCode?: string;
     principalAmount: number;
     paidAmount: number;
     paymentCount: number;
@@ -85,6 +87,8 @@ export interface DebtSummary {
 
 export interface SavingsGoalSummary {
     title: string;
+    /** Missing in items trashed before debts, savings and budgets had a currency: kip. */
+    currencyCode?: string;
     targetAmount: number;
     savedAmount: number;
     targetDate: string | null;
@@ -125,6 +129,8 @@ export interface CategoryBudgetSummary {
     categoryName: string;
     month: number;
     year: number;
+    /** Missing in items trashed before debts, savings and budgets had a currency: kip. */
+    currencyCode?: string;
     plannedAmount: number;
 }
 
@@ -134,11 +140,14 @@ export interface DebtPaymentSummary {
     amount: number;
     paidAt: string;
     accountName: string;
+    /** Currency of the debt, like the amount. */
     currencyCode: string;
 }
 
 export interface SavingsContributionSummary {
     goalTitle: string;
+    /** Missing in items trashed before debts, savings and budgets had a currency: kip. */
+    currencyCode?: string;
     /** Negative for a withdrawal. */
     amount: number;
     contributedAt: string;
@@ -261,12 +270,16 @@ export interface CategoryBudgetSnapshot {
 
 export interface DebtPaymentSnapshot {
     payment: DebtPayment;
+    /** Currency of the debt when the payment was deleted. Missing in older items: kip. */
+    debtCurrencyCode?: string;
     /** The transaction the payment created (deleted with it). */
     transaction: TransactionSnapshot;
 }
 
 export interface SavingsContributionSnapshot {
     contribution: SavingsContribution;
+    /** Currency of the goal when the contribution was deleted. Missing in older items: kip. */
+    goalCurrencyCode?: string;
 }
 
 /** Result of moving one delete action into the trash, before the trash row is written. */

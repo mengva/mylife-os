@@ -10,6 +10,7 @@ const DEBT_SELECT = {
     personName: true,
     title: true,
     description: true,
+    currencyCode: true,
     principalAmount: true,
     dueDate: true,
     status: true,
@@ -27,7 +28,8 @@ const PAYMENT_SELECT = {
     amount: true,
     paidAt: true,
     note: true,
-    account: { select: { name: true } },
+    account: { select: { name: true, currencyCode: true } },
+    transaction: { select: { amount: true } },
 } satisfies Prisma.DebtPaymentSelect;
 
 export type DebtPaymentRow = Prisma.DebtPaymentGetPayload<{ select: typeof PAYMENT_SELECT }>;

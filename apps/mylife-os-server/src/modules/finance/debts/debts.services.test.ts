@@ -28,6 +28,8 @@ const [
         import("@/server/modules/media/media.contactPhotoLink"),
     ]);
 
+const { getFinanceDebtsValidation } = await import("@workspace/shared/schema/finance");
+
 const USER = "11111111-1111-4111-8111-111111111111";
 const PHOTO = "66666666-6666-4666-8666-666666666666";
 const actor = (locale: "en" | "lo" = "en") => ({ userId: USER, locale });
@@ -35,18 +37,20 @@ const TX = { tx: true };
 const at = new Date("2026-12-01T00:00:00.000Z");
 
 const debt = (extra: Record<string, unknown> = {}) => ({
-    id: "d1", userId: USER, direction: "MONEY_I_OWE", personName: "Noy", title: null, description: null,
+    id: "d1", userId: USER, direction: "MONEY_I_OWE", personName: "Noy", title: null, description: null, currencyCode: "LAK",
     principalAmount: money(1000), dueDate: null, status: "ACTIVE", _count: { payments: 0 }, createdAt: at, ...extra,
 });
 const paymentInput = { debtId: "d1", accountId: "a1", amount: 400, paidAt: "2026-12-10" };
 
 const { patch, restore } = createPatcher();
 
-/** Records every write of a payment; the account is the caller's and active. */
-const paymentWrites = () => {
-    patch(AccountsRepo, "findById", async () => ({ id: "a1", isActive: true }));
+/** Records every write of a payment; the account is the caller's, active and in `currencyCode`. */
+const paymentWrites = (currencyCode = "LAK") => {
+    patch(AccountsRepo, "findById", async () => ({ id: "a1", isActive: true, currencyCode }));
     const createTransaction = mock(async (data: Record<string, unknown>) => ({ id: "t1", ...data }));
-    const createPayment = mock(async (data: Record<string, unknown>) => ({ id: "p1", ...data, account: { name: "Cash" } }));
+    const createPayment = mock(async (data: Record<string, unknown>) => ({
+        id: "p1", ...data, account: { name: "Cash", currencyCode }, transaction: { amount: createTransaction.mock.calls.at(-1)?.[0].amount },
+    }));
     const update = mock(async () => debt());
     patch(Repo, "createTransaction", createTransaction);
     patch(Repo, "createPayment", createPayment);
@@ -173,7 +177,7 @@ describe("debts: update and list", () => {
 
         const result = await Debts.list(actor(), {} as never);
 
-        expect(result.totals).toEqual({ iOwe: 750, owedToMe: 300 });
+        expect(result.totals).toEqual([{ currencyCode: "LAK", iOwe: 750, owedToMe: 300 }]);
         expect(result.items.find((d) => d.id === "d1")).toMatchObject({ paidAmount: 250, remainingAmount: 750 });
     });
 
@@ -199,6 +203,131 @@ describe("debts: update and list", () => {
         const { items } = await Debts.list(actor(), {} as never);
 
         expect(items.map((d) => [d.id, d.isOverdue])).toEqual([["late", true], ["paid-late", false]]);
+    });
+});
+
+describe("debts: currency", () => {
+    const thb = (extra: Record<string, unknown> = {}) => debt({ currencyCode: "THB", ...extra });
+    /** Updates a debt saved with `current`; returns the error and what was written. */
+    const updateWith = async (current: Record<string, unknown>, input: Record<string, unknown>, locale: "en" | "lo" = "en") => {
+        patch(Repo, "findById", async () => debt(current));
+        patch(Repo, "sumPaid", async () => money(0));
+        const update = mock(async (_id: string, data: Record<string, unknown>) => debt({ ...current, ...data }));
+        patch(Repo, "update", update);
+        const error = await errorOf(Debts.update(actor(locale), { debtId: "d1", ...input }));
+        return { error, saved: update.mock.calls[0]?.[1] };
+    };
+
+    it("pays a baht debt from a kip account: the debt goes down in baht, the account in kip", async () => {
+        patch(Repo, "findById", async () => thb());
+        patch(Repo, "sumPaid", async () => money(0));
+        const { createTransaction, createPayment, update } = paymentWrites("LAK");
+
+        const dto = await Debts.addPayment(actor(), { ...paymentInput, amount: 100.5, accountAmount: 65_000 });
+
+        expect(createTransaction.mock.calls[0]?.[0]).toMatchObject({ accountId: "a1", type: "EXPENSE", amount: money(65_000) });
+        expect(createPayment.mock.calls[0]?.[0]).toMatchObject({ amount: money("100.5"), transactionId: "t1" });
+        expect(update).not.toHaveBeenCalled(); // 100.50 of 1000 baht: still active
+        expect(dto).toMatchObject({ amount: 100.5, accountAmount: 65_000, accountCurrencyCode: "LAK" });
+
+        // What is left counts the baht, never the kip.
+        patch(Repo, "findPayments", async () => [{ id: "p1", accountId: "a1", transactionId: "t1", amount: money("100.5"), paidAt: at, note: null, account: { name: "Cash", currencyCode: "LAK" }, transaction: { amount: money(65_000) } }]);
+        expect(await Debts.get(actor(), { debtId: "d1" })).toMatchObject({
+            currencyCode: "THB", paidAmount: 100.5, remainingAmount: 899.5, payments: [{ amount: 100.5, accountAmount: 65_000, accountCurrencyCode: "LAK" }],
+        });
+    });
+
+    it("compares the payment with what is left in the currency of the debt", async () => {
+        patch(Repo, "findById", async () => thb());
+        patch(Repo, "sumPaid", async () => money(900));
+        const { createTransaction, update } = paymentWrites("LAK");
+
+        // 100 baht is all that is left, however many kip it took.
+        await Debts.addPayment(actor(), { ...paymentInput, amount: 100, accountAmount: 65_000 });
+        expect(update).toHaveBeenCalledWith("d1", { status: "PAID" }, TX);
+
+        expect((await errorOf(Debts.addPayment(actor(), { ...paymentInput, amount: 100.01, accountAmount: 1 })))?.code).toBe("BAD_REQUEST");
+        expect(createTransaction).toHaveBeenCalledTimes(1);
+    });
+
+    it("needs the amount in the account's currency when the two differ, and refuses two amounts when they do not", async () => {
+        patch(Repo, "sumPaid", async () => money(0));
+        patch(Repo, "findById", async () => thb());
+        const other = paymentWrites("LAK");
+        const missing = (locale: "en" | "lo") => errorOf(Debts.addPayment(actor(locale), paymentInput));
+        expect(await missing("en")).toMatchObject({ code: "BAD_REQUEST", message: expect.stringContaining("Enter the amount in the currency of the account too") });
+        expect((await missing("lo"))?.message).toContain("ບັນຊີ ແລະ ໜີ້ໃຊ້ສະກຸນເງິນຕ່າງກັນ");
+        expect((await errorOf(Debts.addPayment(actor(), { ...paymentInput, accountAmount: 65_000.5 })))?.message).toBe("Amounts in LAK cannot have decimals");
+        expect(other.createTransaction).not.toHaveBeenCalled();
+
+        const same = paymentWrites("THB");
+        expect((await errorOf(Debts.addPayment(actor(), { ...paymentInput, accountAmount: 1 })))?.message).toContain("must be the same");
+        expect(same.createTransaction).not.toHaveBeenCalled();
+        expect(await Debts.addPayment(actor(), paymentInput)).toMatchObject({ amount: 400, accountAmount: 400, accountCurrencyCode: "THB" });
+    });
+
+    it("cannot change the currency of a debt that has payments", async () => {
+        const paid = { _count: { payments: 1 } };
+        const { error, saved } = await updateWith(paid, { currencyCode: "THB" });
+        expect(error).toMatchObject({ code: "CONFLICT", message: expect.stringContaining("already has payments") });
+        expect(saved).toBeUndefined();
+        expect((await updateWith(paid, { currencyCode: "THB" }, "lo")).error?.message).toContain("ໜີ້ນີ້ມີການຊຳລະແລ້ວ");
+
+        // Its own currency sent again (the form always sends it) is not a change.
+        expect((await updateWith(paid, { currencyCode: "LAK", personName: "Noy V." })).error).toBeNull();
+        expect((await updateWith({}, { currencyCode: "THB" })).saved).toMatchObject({ currencyCode: "THB" });
+    });
+
+    it("changes only to an offered currency that can hold the amount", async () => {
+        expect((await updateWith({}, { currencyCode: "EUR" })).error?.message).toBe("Choose one of these currencies: LAK, THB, USD");
+        const cents = { currencyCode: "USD", principalAmount: money("10.5") };
+        expect((await updateWith(cents, { currencyCode: "LAK" })).error?.message).toBe("Amounts in LAK cannot have decimals");
+        expect((await updateWith(cents, { currencyCode: "LAK", principalAmount: 225_000 })).saved)
+            .toMatchObject({ currencyCode: "LAK", principalAmount: money(225_000) });
+    });
+
+    it("saves the currency of a new debt, kip when none is sent", async () => {
+        const create = mock(async (data: Record<string, unknown>) => debt(data));
+        patch(Repo, "create", create);
+        const input = { direction: "MONEY_I_OWE", personName: "Noy", principalAmount: 10.5 } as const;
+
+        expect(await Debts.create(actor(), { ...input, currencyCode: "USD" })).toMatchObject({ currencyCode: "USD", principalAmount: 10.5, remainingAmount: 10.5 });
+        expect(await Debts.create(actor(), { ...input, principalAmount: 1000 })).toMatchObject({ currencyCode: "LAK" });
+        expect((await errorOf(Debts.create(actor(), input)))?.message).toBe("Amounts in LAK cannot have decimals");
+        expect(create).toHaveBeenCalledTimes(2);
+    });
+
+    it("totals each currency on its own, kip first", async () => {
+        patch(Repo, "findMany", async () => [
+            debt({ id: "u", currencyCode: "USD", principalAmount: money("10.10") }),
+            debt({ id: "u2", currencyCode: "USD", principalAmount: money("0.20") }),
+            debt({ id: "l" }),
+            debt({ id: "t", currencyCode: "THB", direction: "MONEY_OWED_TO_ME", principalAmount: money(50) }),
+        ]);
+        patch(Repo, "sumPaidByDebt", async () => []);
+        expect((await Debts.list(actor(), {})).totals).toEqual([
+            { currencyCode: "LAK", iOwe: 1000, owedToMe: 0 },
+            { currencyCode: "THB", iOwe: 0, owedToMe: 50 },
+            { currencyCode: "USD", iOwe: 10.3, owedToMe: 0 },
+        ]);
+    });
+
+    it("shared schema: an offered currency, with the cents it has, and a positive account amount", () => {
+        const issue = (input: Record<string, unknown>, locale: "en" | "lo" = "en") => {
+            const result = getFinanceDebtsValidation(locale).zodValidationCreateDebt
+                .safeParse({ direction: "MONEY_I_OWE", personName: "Noy", principalAmount: 100, ...input });
+            return result.success ? null : [result.error.issues[0]?.path[0], result.error.issues[0]?.message];
+        };
+        expect(issue({})).toBeNull();
+        expect(issue({ currencyCode: "THB", principalAmount: 10.55 })).toBeNull();
+        expect(issue({ principalAmount: 10.5 })).toEqual(["principalAmount", "Amounts in LAK cannot have decimals"]);
+        expect(issue({ currencyCode: "EUR" }, "lo")).toEqual(["currencyCode", "ກະລຸນາເລືອກສະກຸນເງິນໃດໜຶ່ງນີ້: LAK, THB, USD"]);
+
+        const ID = "22222222-2222-4222-8222-222222222222";
+        const payment = getFinanceDebtsValidation().zodValidationAddDebtPayment;
+        const input = { debtId: ID, accountId: ID, amount: 1.5, paidAt: "2024-06-15" };
+        expect(payment.safeParse({ ...input, accountAmount: 975 }).success).toBe(true);
+        for (const accountAmount of [0, -5, 1.555]) expect(payment.safeParse({ ...input, accountAmount }).success).toBe(false);
     });
 });
 

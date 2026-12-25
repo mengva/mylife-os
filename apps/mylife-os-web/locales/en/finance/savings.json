@@ -28,7 +28,8 @@
     "title": "Goal name",
     "titlePlaceholder": "e.g. New laptop",
     "targetAmount": "Target amount",
-    "targetDate": "Target date (optional)"
+    "targetDate": "Target date (optional)",
+    "currencyLocked": "This goal has contributions, so its currency cannot change."
   },
   "contribution": {
     "depositTitle": "Add money to goal",

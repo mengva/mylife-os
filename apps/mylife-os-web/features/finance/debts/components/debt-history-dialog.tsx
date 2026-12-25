@@ -41,9 +41,15 @@ export function DebtHistoryDialog({ debtId, onOpenChange, onDeletePayment }: Pro
                 <span className="w-28 shrink-0 text-sm text-muted-foreground">{formatDateOnly(p.paidAt, locale)}</span>
                 <span className="min-w-0 flex-1 truncate text-sm">
                   {p.accountName}
+                  {p.accountCurrencyCode !== data.currencyCode && (
+                    <span className="text-muted-foreground">
+                      {" "}
+                      (<MoneyText amount={p.accountAmount} currencyCode={p.accountCurrencyCode} />)
+                    </span>
+                  )}
                   {p.note && <span className="text-muted-foreground"> · {p.note}</span>}
                 </span>
-                <MoneyText amount={p.amount} className="font-semibold" />
+                <MoneyText amount={p.amount} currencyCode={data.currencyCode} className="font-semibold" />
                 <Button
                   size="icon-sm"
                   variant="ghost"

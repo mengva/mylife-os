@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect } from "react"
-import { useForm } from "react-hook-form"
+import { useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Check, X } from "lucide-react"
 import { useT } from "next-i18next/client"
@@ -9,10 +9,18 @@ import { Button } from "@workspace/ui/components/button"
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@workspace/ui/components/dialog"
 import { Input } from "@workspace/ui/components/input"
 import { NativeSelect, NativeSelectOption } from "@workspace/ui/components/native-select"
-import { getFinanceDebtsValidation, type ZodValidationAddDebtPayment } from "@workspace/shared/schema/finance"
+import {
+  DEFAULT_CURRENCY_CODE,
+  getDebtsValidation,
+  getFinanceDebtsValidation,
+  getFinanceFieldValidation,
+  type ZodValidationAddDebtPayment,
+} from "@workspace/shared/schema/finance"
 import { FormField } from "@/components/finance/form-field"
 import { MoneyText } from "@/components/finance/money-text"
+import { formatExchangeRate } from "@/lib/finance/exchange-rate"
 import { todayDateOnly } from "@/lib/finance/finance-format"
+import { moneyInputProps } from "@/lib/finance/money-input"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { useAccountLabel, type FinanceAccount } from "@/features/finance/accounts"
 import { COMMON_NS, NS } from "../debts.constants"
@@ -35,12 +43,24 @@ export function DebtPaymentDialog({ debt, accounts, onOpenChange, onSave }: Prop
   const form = useForm<ZodValidationAddDebtPayment>({
     resolver: zodResolver(getFinanceDebtsValidation(locale).zodValidationAddDebtPayment),
   })
-  const { register, handleSubmit, reset, formState } = form
+  const { register, handleSubmit, reset, setError, formState, control } = form
   const errors = formState.errors
+
+  // The payment is in the currency of the debt; the account's own amount is asked only when they differ.
+  const [accountId, amount, accountAmount] = useWatch({ control, name: ["accountId", "amount", "accountAmount"] })
+  const currencyCode = debt?.currencyCode ?? DEFAULT_CURRENCY_CODE
+  const accountCurrencyCode = accounts.find((a) => a.id === accountId)?.currencyCode ?? currencyCode
+  const isExchange = accountCurrencyCode !== currencyCode
+  const amountInput = moneyInputProps(currencyCode)
+  const accountAmountInput = moneyInputProps(accountCurrencyCode)
+  const rate = formatExchangeRate({ amount, currencyCode }, { amount: accountAmount, currencyCode: accountCurrencyCode }, locale)
 
   useEffect(() => {
     if (!debt) return
-    const defaultAccount = active.find((a) => a.isDefault) ?? active[0]
+    // An account in the currency of the debt first: it needs only one amount.
+    const sameCurrency = active.filter((a) => a.currencyCode === debt.currencyCode)
+    const candidates = sameCurrency.length > 0 ? sameCurrency : active
+    const defaultAccount = candidates.find((a) => a.isDefault) ?? candidates[0]
     reset({
       debtId: debt.id,
       accountId: defaultAccount?.id ?? "",
@@ -52,8 +72,18 @@ export function DebtPaymentDialog({ debt, accounts, onOpenChange, onSave }: Prop
   }, [debt])
 
   const submit = handleSubmit(async (values) => {
+    const { currencyAmountIssue } = getFinanceFieldValidation(locale)
+    const issue = currencyAmountIssue(values.amount, currencyCode)
+    if (issue) return setError("amount", { message: issue }, { shouldFocus: true })
+    if (isExchange) {
+      const accountIssue =
+        values.accountAmount === undefined
+          ? getDebtsValidation(locale).accountAmountRequiredMessage
+          : currencyAmountIssue(values.accountAmount, accountCurrencyCode)
+      if (accountIssue) return setError("accountAmount", { message: accountIssue }, { shouldFocus: true })
+    }
     try {
-      await onSave(values)
+      await onSave({ ...values, accountAmount: isExchange ? values.accountAmount : undefined })
       onOpenChange(false)
     } catch {
       // Error toast already shown (for example: more than the remaining amount).
@@ -70,7 +100,8 @@ export function DebtPaymentDialog({ debt, accounts, onOpenChange, onSave }: Prop
         </DialogHeader>
         {debt && (
           <p className="text-sm text-muted-foreground">
-            {debt.personName} · {t("payment.remaining")}: <MoneyText amount={debt.remainingAmount} className="font-medium text-foreground" />
+            {debt.personName} · {t("payment.remaining")}:{" "}
+            <MoneyText amount={debt.remainingAmount} currencyCode={currencyCode} className="font-medium text-foreground" />
           </p>
         )}
         {active.length === 0 ? (
@@ -87,24 +118,44 @@ export function DebtPaymentDialog({ debt, accounts, onOpenChange, onSave }: Prop
               <NativeSelect id="dp-account" className="w-full" {...register("accountId")}>
                 {active.map((a) => (
                   <NativeSelectOption key={a.id} value={a.id}>
-                    {accountLabel(a)}
+                    {accountLabel(a)} · {a.currencyCode}
                   </NativeSelectOption>
                 ))}
               </NativeSelect>
             </FormField>
             <div className="grid gap-4 sm:grid-cols-2">
-              <FormField id="dp-amount" required label={tc("fields.amount")} error={errors.amount?.message}>
+              <FormField
+                id="dp-amount"
+                required
+                label={`${isExchange ? t("payment.debtAmount") : tc("fields.amount")} (${currencyCode})`}
+                error={errors.amount?.message}
+              >
                 <Input
                   id="dp-amount"
-                  type="number"
-                  inputMode="numeric"
-                  min={1}
+                  {...amountInput}
+                  min={amountInput.step}
                   max={debt?.remainingAmount}
-                  step={1}
                   aria-invalid={!!errors.amount}
                   {...register("amount", { valueAsNumber: true })}
                 />
               </FormField>
+              {isExchange && (
+                <FormField
+                  id="dp-account-amount"
+                  required
+                  label={`${iOwe ? t("payment.takenAmount") : t("payment.addedAmount")} (${accountCurrencyCode})`}
+                  hint={rate ? tc("fields.rate", { rate }) : undefined}
+                  error={errors.accountAmount?.message}
+                >
+                  <Input
+                    id="dp-account-amount"
+                    {...accountAmountInput}
+                    min={accountAmountInput.step}
+                    aria-invalid={!!errors.accountAmount}
+                    {...register("accountAmount", { valueAsNumber: true, shouldUnregister: true })}
+                  />
+                </FormField>
+              )}
               <FormField id="dp-date" required label={tc("fields.date")} error={errors.paidAt?.message}>
                 <Input id="dp-date" type="date" max={todayDateOnly()} {...register("paidAt")} />
               </FormField>

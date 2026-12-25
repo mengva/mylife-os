@@ -17,6 +17,7 @@ export interface FinanceOverviewDto {
         plannedIncome: number | null;
     };
     recentTransactions: TransactionDto[];
+    /** Debts and savings in the default currency only (amounts in other currencies are not added to them). */
     debts: { iOwe: number; owedToMe: number };
     savings: { saved: number; target: number };
 }
