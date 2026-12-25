@@ -5,6 +5,8 @@ export interface TransactionDto {
     id: string;
     accountId: string;
     accountName: string;
+    /** Currency of the account, so of the amounts too. */
+    currencyCode: string;
     categoryId: string | null;
     categoryName: string | null;
     categoryIcon: string | null;

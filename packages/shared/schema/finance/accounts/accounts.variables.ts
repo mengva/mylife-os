@@ -7,6 +7,7 @@ import {
 } from "../../../locale/finance";
 import type { Locale } from "../../../locale/common/common.locale.type";
 import { getFinanceFieldValidation } from "../finance.variables";
+import { CURRENCY_CODE_REGEX, CURRENCY_CODES, FINANCE_AMOUNT_DECIMALS, isOfferedCurrency } from "../finance.constants";
 import {
     ACCOUNT_CHANNEL_CODES,
     ACCOUNT_CHANNEL_NAME_MAX_LENGTH,
@@ -14,7 +15,6 @@ import {
     ACCOUNT_NUMBER_INPUT_REGEX,
     ACCOUNT_NUMBER_MAX_LENGTH,
     ACCOUNT_NUMBER_MIN_LENGTH,
-    CURRENCY_CODE_REGEX,
 } from "./accounts.constants";
 
 // ==========================================
@@ -34,6 +34,11 @@ const buildAccountsValidation = (locale: Locale) => {
         .toUpperCase()
         .regex(CURRENCY_CODE_REGEX, msg("invalidCurrencyCode"));
 
+    const currencyNotOfferedMessage = msg("currencyNotOffered", { currencies: CURRENCY_CODES.join(", ") });
+
+    /** A currency from the list, for a new account. */
+    const zodValidationOfferedCurrencyCode = zodValidationCurrencyCode.refine((code): boolean => isOfferedCurrency(code), currencyNotOfferedMessage);
+
     /** A known bank or e-wallet; an empty string means "no channel". */
     const zodValidationAccountChannelCode = z.enum(["", ...ACCOUNT_CHANNEL_CODES], {
         errorMap: () => ({ message: msg("channelRequired") }),
@@ -51,17 +56,20 @@ const buildAccountsValidation = (locale: Locale) => {
             msg("accountNumberLength", { min: ACCOUNT_NUMBER_MIN_LENGTH, max: ACCOUNT_NUMBER_MAX_LENGTH })
         );
 
-    const zodValidationOpeningBalance = builders.signedAmount(lbl("openingBalance"));
-    const zodValidationTransferAmount = builders.positiveAmount(lbl("transferAmount"));
+    const zodValidationOpeningBalance = builders.signedAmount(lbl("openingBalance"), FINANCE_AMOUNT_DECIMALS);
+    const zodValidationTransferAmount = builders.positiveAmount(lbl("transferAmount"), FINANCE_AMOUNT_DECIMALS);
 
     return {
         zodValidationAccountName,
         zodValidationCurrencyCode,
+        zodValidationOfferedCurrencyCode,
         zodValidationAccountChannelCode,
         zodValidationAccountChannelName,
         zodValidationAccountNumber,
         zodValidationOpeningBalance,
         zodValidationTransferAmount,
+        /** Used by the backend when an account is changed to a currency that is not offered. */
+        currencyNotOfferedMessage,
         sameAccountMessage: msg("sameAccount"),
         missingChannelMessages: { channelCode: msg("channelRequired"), channelName: msg("channelNameRequired") },
     };

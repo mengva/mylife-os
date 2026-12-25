@@ -39,7 +39,7 @@ export function TransferList({ transfers, total, page, onPage, onDelete }: Props
                 <span className="truncate font-medium">{tr.toAccountName}</span>
                 {tr.note && <span className="truncate text-muted-foreground">· {tr.note}</span>}
               </span>
-              <MoneyText amount={tr.amount} className="font-semibold" />
+              <MoneyText amount={tr.amount} currencyCode={tr.fromCurrencyCode} className="font-semibold" />
               <Button size="icon-sm" variant="ghost" className="text-destructive hover:text-destructive" onClick={() => onDelete(tr)}>
                 <Trash2 className="size-3.5" />
                 <span className="sr-only">{tc("actions.delete")}</span>

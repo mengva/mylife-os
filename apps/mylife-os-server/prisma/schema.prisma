@@ -813,7 +813,7 @@ model TrashItem {
 
   // What the trash list shows (title, amount, date, ...), plain JSON
   summary         Json
-  // The deleted rows (superjson: keeps BigInt and Date)
+  // The deleted rows (superjson: keeps BigInt, Decimal and Date)
   snapshot        Json
   snapshotVersion Int  @default(1) @map("snapshot_version")
 
@@ -1254,7 +1254,7 @@ model FinanceAccount {
   /// Digits only. Text, so leading zeros are kept.
   accountNumber String? @map("account_number")
 
-  openingBalance BigInt  @default(0) @map("opening_balance")
+  openingBalance Decimal @default(0) @map("opening_balance") @db.Decimal(18, 2)
   note           String?
 
   isDefault Boolean @default(false) @map("is_default")
@@ -1309,7 +1309,10 @@ model MonthlyBudget {
   month Int
   year  Int
 
-  plannedIncomeAmount BigInt @default(0) @map("planned_income_amount")
+  /// One budget per month and currency.
+  currencyCode String @default("LAK") @map("currency_code")
+
+  plannedIncomeAmount Decimal @default(0) @map("planned_income_amount") @db.Decimal(18, 2)
 
   needsRatio   Int @default(40) @map("needs_ratio")
   wantsRatio   Int @default(30) @map("wants_ratio")
@@ -1320,7 +1323,7 @@ model MonthlyBudget {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  @@unique([userId, month, year])
+  @@unique([userId, month, year, currencyCode])
   @@index([userId, year])
   @@map("monthly_budgets")
 }
@@ -1334,7 +1337,7 @@ model CategoryBudget {
   categoryId String   @map("category_id") @db.Uuid
   category   Category @relation("CategoryToCategoryBudget", fields: [categoryId], references: [id], onDelete: Cascade)
 
-  plannedAmount BigInt @map("planned_amount")
+  plannedAmount Decimal @map("planned_amount") @db.Decimal(18, 2)
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -1357,12 +1360,13 @@ model Transaction {
   type   TransactionType
   bucket BudgetBucket?
 
-  amount BigInt
+  /// In the currency of the account.
+  amount Decimal @db.Decimal(18, 2)
   note   String? @db.Text
 
-  totalBillAmount BigInt? @map("total_bill_amount")
-  sharedWith      String? @map("shared_with")
-  isSettled       Boolean @default(true) @map("is_settled")
+  totalBillAmount Decimal? @map("total_bill_amount") @db.Decimal(18, 2)
+  sharedWith      String?  @map("shared_with")
+  isSettled       Boolean  @default(true) @map("is_settled")
 
   transactionAt DateTime @default(now()) @map("transaction_at")
 
@@ -1393,11 +1397,12 @@ model Transfer {
   toAccountId String         @map("to_account_id") @db.Uuid
   toAccount   FinanceAccount @relation("TransferToAccount", fields: [toAccountId], references: [id], onDelete: Restrict)
 
-  amount BigInt
+  /// Sent, in the currency of fromAccount.
+  amount Decimal @db.Decimal(18, 2)
   note   String?
 
   // Cross-currency transfer: amount received in the destination account's currency
-  toAmount     BigInt?  @map("to_amount")
+  toAmount     Decimal? @map("to_amount") @db.Decimal(18, 2)
   exchangeRate Decimal? @map("exchange_rate") @db.Decimal(20, 8)
 
   transferredAt DateTime @default(now()) @map("transferred_at")
@@ -1415,10 +1420,12 @@ model RecurringExpense {
   userId String @map("user_id") @db.Uuid
   user   user   @relation("UserToRecurringExpense", fields: [userId], references: [id], onDelete: Cascade)
 
-  title  String
-  type   TransactionType @default(EXPENSE)
-  amount BigInt
-  bucket BudgetBucket    @default(NEEDS)
+  title        String
+  type         TransactionType @default(EXPENSE)
+  amount       Decimal         @db.Decimal(18, 2)
+  /// Of `amount`; the account is optional.
+  currencyCode String          @default("LAK") @map("currency_code")
+  bucket       BudgetBucket    @default(NEEDS)
 
   categoryId String?   @map("category_id") @db.Uuid
   category   Category? @relation("CategoryToRecurringExpense", fields: [categoryId], references: [id], onDelete: SetNull)
@@ -1471,7 +1478,9 @@ model SavingsGoal {
   title       String
   description String? @db.Text
 
-  targetAmount BigInt    @map("target_amount")
+  /// Of the target and of every contribution.
+  currencyCode String    @default("LAK") @map("currency_code")
+  targetAmount Decimal   @map("target_amount") @db.Decimal(18, 2)
   targetDate   DateTime? @map("target_date") @db.Date
 
   // Account where the savings are kept
@@ -1501,7 +1510,7 @@ model SavingsContribution {
   transactionId String?      @unique @map("transaction_id") @db.Uuid
   transaction   Transaction? @relation("TransactionToSavingsContribution", fields: [transactionId], references: [id], onDelete: SetNull)
 
-  amount        BigInt
+  amount        Decimal  @db.Decimal(18, 2)
   note          String?
   contributedAt DateTime @default(now()) @map("contributed_at")
 
@@ -1526,7 +1535,9 @@ model Debt {
   title       String?
   description String? @db.Text
 
-  principalAmount BigInt    @map("principal_amount")
+  /// Of the principal and of every payment.
+  currencyCode    String    @default("LAK") @map("currency_code")
+  principalAmount Decimal   @map("principal_amount") @db.Decimal(18, 2)
   dueDate         DateTime? @map("due_date") @db.Date
 
   status DebtStatus @default(ACTIVE)
@@ -1553,7 +1564,8 @@ model DebtPayment {
   transactionId String      @unique @map("transaction_id") @db.Uuid
   transaction   Transaction @relation("TransactionToDebtPayment", fields: [transactionId], references: [id], onDelete: Restrict)
 
-  amount BigInt
+  /// In the currency of the debt. The linked transaction has the amount in the currency of the account.
+  amount Decimal  @db.Decimal(18, 2)
   paidAt DateTime @default(now()) @map("paid_at")
   note   String?
 

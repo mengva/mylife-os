@@ -1,4 +1,5 @@
 import type { Locale } from "@workspace/shared/locale/common"
+import { currencyDecimals } from "@workspace/shared/schema/finance"
 import { createDateFormat, createNumberFormat } from "@/lib/i18n/intl-format"
 
 // Formatting helpers shared by the finance features.
@@ -20,15 +21,19 @@ const CURRENCY_DISPLAY: Record<string, "symbol" | "code"> = {
   JPY: "code",
 }
 
-/** Whole-number money, e.g. "₭1,250,000". Falls back to "1,250,000 XYZ" for unknown currencies. */
+/**
+ * Money with the decimals of its currency, only when there are any: "₭1,250,000", "$10.50", "$10".
+ * Falls back to "1,250,000 XYZ" for unknown currencies.
+ */
 export function formatMoney(amount: number, locale: Locale, currencyCode = "LAK"): string {
+  const decimals = Number.isInteger(amount) ? 0 : currencyDecimals(currencyCode)
   try {
     return createNumberFormat(NUMBER_LOCALE[locale], {
       style: "currency",
       currency: currencyCode,
       currencyDisplay: CURRENCY_DISPLAY[currencyCode] ?? "narrowSymbol",
-      maximumFractionDigits: 0,
-      minimumFractionDigits: 0,
+      maximumFractionDigits: decimals,
+      minimumFractionDigits: decimals,
     }).format(amount)
   } catch {
     return `${createNumberFormat(NUMBER_LOCALE[locale]).format(amount)} ${currencyCode}`

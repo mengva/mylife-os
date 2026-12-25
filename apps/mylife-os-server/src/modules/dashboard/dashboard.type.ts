@@ -1,7 +1,7 @@
 import type { BudgetBucket, DebtDirection, RecurrenceInterval, TransactionType } from "@/server/generated/client";
 import type { CategoryColorToken } from "@workspace/shared/schema/finance";
 
-// Dashboard DTOs. Dates are "YYYY-MM-DD" (inclusive), instants ISO strings, money whole LAK numbers.
+// Dashboard DTOs. Dates are "YYYY-MM-DD" (inclusive), instants ISO strings, money numbers.
 
 export interface DashboardRangeDto {
     start: string;
@@ -97,6 +97,7 @@ export type DashboardUpcomingDto =
         direction: DebtDirection;
         dueDate: string;
         amount: number;
+        currencyCode: string;
     }
     | {
         kind: "recurring";
@@ -106,6 +107,7 @@ export type DashboardUpcomingDto =
         interval: RecurrenceInterval;
         dueDate: string;
         amount: number;
+        currencyCode: string;
     };
 
 export interface DashboardTransactionDto {
@@ -117,6 +119,8 @@ export interface DashboardTransactionDto {
     categoryName: string | null;
     categoryColor: CategoryColorToken | null;
     accountName: string;
+    /** Currency of the account, so of the amount too. */
+    currencyCode: string;
 }
 
 export interface DashboardSummaryDto {

@@ -14,9 +14,11 @@ import {
     emptyToNull,
     financeError,
     optionalDateOnly,
-    toBigIntAmount,
+    sumAmounts,
     toDateOnly,
+    toDecimalAmount,
     toNumberAmount,
+    type DecimalAmount,
     type FinanceActor,
 } from "../finance.utils";
 import { TrashServices } from "@/server/modules/settings/trash/trash.services";
@@ -49,8 +51,8 @@ export class FinanceSavingsServices {
         return {
             goals,
             totals: {
-                saved: goals.reduce((sum, g) => sum + g.savedAmount, 0),
-                target: goals.reduce((sum, g) => sum + g.targetAmount, 0),
+                saved: sumAmounts(goals.map((g) => g.savedAmount)),
+                target: sumAmounts(goals.map((g) => g.targetAmount)),
                 completed: goals.filter((g) => g.isCompleted).length,
             },
         };
@@ -65,7 +67,7 @@ export class FinanceSavingsServices {
     static async get(actor: FinanceActor, input: ZodValidationGetSavingsGoal): Promise<SavingsGoalDetailDto> {
         const goal = await this.requireGoal(actor, input.savingsGoalId);
         const contributions = await Repo.findContributions(goal.id);
-        const saved = contributions.reduce((sum, c) => sum + toNumberAmount(c.amount), 0);
+        const saved = sumAmounts(contributions.map((c) => toNumberAmount(c.amount)));
         return {
             ...toGoalDto(goal, saved),
             contributions: contributions.map(
@@ -84,7 +86,7 @@ export class FinanceSavingsServices {
             userId: actor.userId,
             title: input.title,
             description: emptyToNull(input.description) ?? null,
-            targetAmount: toBigIntAmount(input.targetAmount),
+            targetAmount: toDecimalAmount(input.targetAmount),
             targetDate: optionalDateOnly(input.targetDate) ?? null,
         });
         return toGoalDto(row, 0);
@@ -95,7 +97,7 @@ export class FinanceSavingsServices {
         const row = await Repo.updateGoal(goal.id, {
             title: input.title,
             description: emptyToNull(input.description),
-            targetAmount: input.targetAmount === undefined ? undefined : toBigIntAmount(input.targetAmount),
+            targetAmount: input.targetAmount === undefined ? undefined : toDecimalAmount(input.targetAmount),
             targetDate: optionalDateOnly(input.targetDate),
             isCompleted: input.isCompleted,
         });
@@ -114,18 +116,18 @@ export class FinanceSavingsServices {
     }
 
     /** Marks a goal completed when the target is reached, and open again when it drops below. */
-    private static async syncCompletion(goalId: string, target: bigint, tx: Prisma.TransactionClient) {
+    private static async syncCompletion(goalId: string, target: DecimalAmount, tx: Prisma.TransactionClient) {
         const saved = await Repo.sumForGoal(goalId, tx);
-        await Repo.updateGoal(goalId, { isCompleted: saved >= target }, tx);
+        await Repo.updateGoal(goalId, { isCompleted: saved.gte(target) }, tx);
     }
 
     static async addContribution(actor: FinanceActor, input: ZodValidationAddSavingsContribution): Promise<SavingsContributionDto> {
         return prisma.$transaction(async (tx) => {
             const goal = await this.requireGoal(actor, input.savingsGoalId, tx);
-            const amount = toBigIntAmount(input.amount);
-            if (amount < BigInt(0)) {
+            const amount = toDecimalAmount(input.amount);
+            if (amount.lt(0)) {
                 const saved = await Repo.sumForGoal(goal.id, tx);
-                if (saved + amount < BigInt(0)) return financeError(actor, "withdrawalExceedsSaved", "BAD_REQUEST");
+                if (saved.plus(amount).lt(0)) return financeError(actor, "withdrawalExceedsSaved", "BAD_REQUEST");
             }
             const row = await Repo.createContribution(
                 {

@@ -1,4 +1,3 @@
-import superjson, { type SuperJSONResult } from "superjson";
 import type { Prisma } from "@/server/generated/client";
 import {
     TRASH_ENTITIES,
@@ -9,12 +8,11 @@ import {
 import { settingsError, type SettingsActor } from "../settings.utils";
 import { TRASH_HANDLERS } from "./trash.handlers";
 import { TrashRepository as Repo, type TrashListRow } from "./trash.repository";
+import { canReadSnapshot, readSnapshot, SNAPSHOT_VERSION, writeSnapshot } from "./trash.snapshot";
 import type { DbClient, TrashItemDto, TrashListDto, TrashRestoreDto, TrashSummary } from "./trash.type";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const RETENTION_MS = TRASH_RETENTION_DAYS * DAY_MS;
-/** Bump when a snapshot shape changes, and teach restore to read the older shape. */
-const SNAPSHOT_VERSION = 1;
 
 const isTrashEntity = (value: string): value is TrashEntity => (TRASH_ENTITIES as readonly string[]).includes(value);
 
@@ -49,7 +47,7 @@ export class TrashServices {
             entity,
             entityId: captured.entityId,
             summary: captured.summary as unknown as Prisma.InputJsonValue,
-            snapshot: superjson.serialize(captured.snapshot) as unknown as Prisma.InputJsonValue,
+            snapshot: writeSnapshot(captured.snapshot),
             snapshotVersion: SNAPSHOT_VERSION,
             deletedAt: now,
             expiresAt: new Date(now.getTime() + RETENTION_MS),
@@ -81,7 +79,7 @@ export class TrashServices {
         try {
             return await Repo.transaction(async (db) => {
                 const item = await Repo.findLive(db, actor.userId, id, new Date());
-                if (!item || !isTrashEntity(item.entity) || item.snapshotVersion !== SNAPSHOT_VERSION) {
+                if (!item || !isTrashEntity(item.entity) || !canReadSnapshot(item.snapshotVersion)) {
                     return settingsError(actor, "trashItemNotFound", "NOT_FOUND");
                 }
                 // Taken out of the trash first: a second restore of the same item waits here,
@@ -89,7 +87,7 @@ export class TrashServices {
                 if ((await Repo.deleteOwned(actor.userId, item.id, db)) !== 1) {
                     return settingsError(actor, "trashItemNotFound", "NOT_FOUND");
                 }
-                const snapshot = superjson.deserialize(item.snapshot as unknown as SuperJSONResult);
+                const snapshot = readSnapshot(item.snapshot, item.snapshotVersion);
                 await TRASH_HANDLERS[item.entity].restore(db, actor, snapshot);
                 return { id: item.id, entity: item.entity };
             });

@@ -29,7 +29,7 @@ export type AggregateMonthlyBudget = {
 export type MonthlyBudgetAvgAggregateOutputType = {
   month: number | null
   year: number | null
-  plannedIncomeAmount: number | null
+  plannedIncomeAmount: runtime.Decimal | null
   needsRatio: number | null
   wantsRatio: number | null
   savingsRatio: number | null
@@ -38,7 +38,7 @@ export type MonthlyBudgetAvgAggregateOutputType = {
 export type MonthlyBudgetSumAggregateOutputType = {
   month: number | null
   year: number | null
-  plannedIncomeAmount: bigint | null
+  plannedIncomeAmount: runtime.Decimal | null
   needsRatio: number | null
   wantsRatio: number | null
   savingsRatio: number | null
@@ -49,7 +49,8 @@ export type MonthlyBudgetMinAggregateOutputType = {
   userId: string | null
   month: number | null
   year: number | null
-  plannedIncomeAmount: bigint | null
+  currencyCode: string | null
+  plannedIncomeAmount: runtime.Decimal | null
   needsRatio: number | null
   wantsRatio: number | null
   savingsRatio: number | null
@@ -62,7 +63,8 @@ export type MonthlyBudgetMaxAggregateOutputType = {
   userId: string | null
   month: number | null
   year: number | null
-  plannedIncomeAmount: bigint | null
+  currencyCode: string | null
+  plannedIncomeAmount: runtime.Decimal | null
   needsRatio: number | null
   wantsRatio: number | null
   savingsRatio: number | null
@@ -75,6 +77,7 @@ export type MonthlyBudgetCountAggregateOutputType = {
   userId: number
   month: number
   year: number
+  currencyCode: number
   plannedIncomeAmount: number
   needsRatio: number
   wantsRatio: number
@@ -108,6 +111,7 @@ export type MonthlyBudgetMinAggregateInputType = {
   userId?: true
   month?: true
   year?: true
+  currencyCode?: true
   plannedIncomeAmount?: true
   needsRatio?: true
   wantsRatio?: true
@@ -121,6 +125,7 @@ export type MonthlyBudgetMaxAggregateInputType = {
   userId?: true
   month?: true
   year?: true
+  currencyCode?: true
   plannedIncomeAmount?: true
   needsRatio?: true
   wantsRatio?: true
@@ -134,6 +139,7 @@ export type MonthlyBudgetCountAggregateInputType = {
   userId?: true
   month?: true
   year?: true
+  currencyCode?: true
   plannedIncomeAmount?: true
   needsRatio?: true
   wantsRatio?: true
@@ -234,7 +240,8 @@ export type MonthlyBudgetGroupByOutputType = {
   userId: string
   month: number
   year: number
-  plannedIncomeAmount: bigint
+  currencyCode: string
+  plannedIncomeAmount: runtime.Decimal
   needsRatio: number
   wantsRatio: number
   savingsRatio: number
@@ -270,7 +277,8 @@ export type MonthlyBudgetWhereInput = {
   userId?: Prisma.UuidFilter<"MonthlyBudget"> | string
   month?: Prisma.IntFilter<"MonthlyBudget"> | number
   year?: Prisma.IntFilter<"MonthlyBudget"> | number
-  plannedIncomeAmount?: Prisma.BigIntFilter<"MonthlyBudget"> | bigint | number
+  currencyCode?: Prisma.StringFilter<"MonthlyBudget"> | string
+  plannedIncomeAmount?: Prisma.DecimalFilter<"MonthlyBudget"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   needsRatio?: Prisma.IntFilter<"MonthlyBudget"> | number
   wantsRatio?: Prisma.IntFilter<"MonthlyBudget"> | number
   savingsRatio?: Prisma.IntFilter<"MonthlyBudget"> | number
@@ -285,6 +293,7 @@ export type MonthlyBudgetOrderByWithRelationInput = {
   userId?: Prisma.SortOrder
   month?: Prisma.SortOrder
   year?: Prisma.SortOrder
+  currencyCode?: Prisma.SortOrder
   plannedIncomeAmount?: Prisma.SortOrder
   needsRatio?: Prisma.SortOrder
   wantsRatio?: Prisma.SortOrder
@@ -297,14 +306,15 @@ export type MonthlyBudgetOrderByWithRelationInput = {
 
 export type MonthlyBudgetWhereUniqueInput = Prisma.AtLeast<{
   id?: string
-  userId_month_year?: Prisma.MonthlyBudgetUserIdMonthYearCompoundUniqueInput
+  userId_month_year_currencyCode?: Prisma.MonthlyBudgetUserIdMonthYearCurrencyCodeCompoundUniqueInput
   AND?: Prisma.MonthlyBudgetWhereInput | Prisma.MonthlyBudgetWhereInput[]
   OR?: Prisma.MonthlyBudgetWhereInput[]
   NOT?: Prisma.MonthlyBudgetWhereInput | Prisma.MonthlyBudgetWhereInput[]
   userId?: Prisma.UuidFilter<"MonthlyBudget"> | string
   month?: Prisma.IntFilter<"MonthlyBudget"> | number
   year?: Prisma.IntFilter<"MonthlyBudget"> | number
-  plannedIncomeAmount?: Prisma.BigIntFilter<"MonthlyBudget"> | bigint | number
+  currencyCode?: Prisma.StringFilter<"MonthlyBudget"> | string
+  plannedIncomeAmount?: Prisma.DecimalFilter<"MonthlyBudget"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   needsRatio?: Prisma.IntFilter<"MonthlyBudget"> | number
   wantsRatio?: Prisma.IntFilter<"MonthlyBudget"> | number
   savingsRatio?: Prisma.IntFilter<"MonthlyBudget"> | number
@@ -312,13 +322,14 @@ export type MonthlyBudgetWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"MonthlyBudget"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.userWhereInput>
   categoryBudgets?: Prisma.CategoryBudgetListRelationFilter
-}, "id" | "userId_month_year">
+}, "id" | "userId_month_year_currencyCode">
 
 export type MonthlyBudgetOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   month?: Prisma.SortOrder
   year?: Prisma.SortOrder
+  currencyCode?: Prisma.SortOrder
   plannedIncomeAmount?: Prisma.SortOrder
   needsRatio?: Prisma.SortOrder
   wantsRatio?: Prisma.SortOrder
@@ -340,7 +351,8 @@ export type MonthlyBudgetScalarWhereWithAggregatesInput = {
   userId?: Prisma.UuidWithAggregatesFilter<"MonthlyBudget"> | string
   month?: Prisma.IntWithAggregatesFilter<"MonthlyBudget"> | number
   year?: Prisma.IntWithAggregatesFilter<"MonthlyBudget"> | number
-  plannedIncomeAmount?: Prisma.BigIntWithAggregatesFilter<"MonthlyBudget"> | bigint | number
+  currencyCode?: Prisma.StringWithAggregatesFilter<"MonthlyBudget"> | string
+  plannedIncomeAmount?: Prisma.DecimalWithAggregatesFilter<"MonthlyBudget"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   needsRatio?: Prisma.IntWithAggregatesFilter<"MonthlyBudget"> | number
   wantsRatio?: Prisma.IntWithAggregatesFilter<"MonthlyBudget"> | number
   savingsRatio?: Prisma.IntWithAggregatesFilter<"MonthlyBudget"> | number
@@ -352,7 +364,8 @@ export type MonthlyBudgetCreateInput = {
   id?: string
   month: number
   year: number
-  plannedIncomeAmount?: bigint | number
+  currencyCode?: string
+  plannedIncomeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   needsRatio?: number
   wantsRatio?: number
   savingsRatio?: number
@@ -367,7 +380,8 @@ export type MonthlyBudgetUncheckedCreateInput = {
   userId: string
   month: number
   year: number
-  plannedIncomeAmount?: bigint | number
+  currencyCode?: string
+  plannedIncomeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   needsRatio?: number
   wantsRatio?: number
   savingsRatio?: number
@@ -380,7 +394,8 @@ export type MonthlyBudgetUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   month?: Prisma.IntFieldUpdateOperationsInput | number
   year?: Prisma.IntFieldUpdateOperationsInput | number
-  plannedIncomeAmount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  plannedIncomeAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   needsRatio?: Prisma.IntFieldUpdateOperationsInput | number
   wantsRatio?: Prisma.IntFieldUpdateOperationsInput | number
   savingsRatio?: Prisma.IntFieldUpdateOperationsInput | number
@@ -395,7 +410,8 @@ export type MonthlyBudgetUncheckedUpdateInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   month?: Prisma.IntFieldUpdateOperationsInput | number
   year?: Prisma.IntFieldUpdateOperationsInput | number
-  plannedIncomeAmount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  plannedIncomeAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   needsRatio?: Prisma.IntFieldUpdateOperationsInput | number
   wantsRatio?: Prisma.IntFieldUpdateOperationsInput | number
   savingsRatio?: Prisma.IntFieldUpdateOperationsInput | number
@@ -409,7 +425,8 @@ export type MonthlyBudgetCreateManyInput = {
   userId: string
   month: number
   year: number
-  plannedIncomeAmount?: bigint | number
+  currencyCode?: string
+  plannedIncomeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   needsRatio?: number
   wantsRatio?: number
   savingsRatio?: number
@@ -421,7 +438,8 @@ export type MonthlyBudgetUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   month?: Prisma.IntFieldUpdateOperationsInput | number
   year?: Prisma.IntFieldUpdateOperationsInput | number
-  plannedIncomeAmount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  plannedIncomeAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   needsRatio?: Prisma.IntFieldUpdateOperationsInput | number
   wantsRatio?: Prisma.IntFieldUpdateOperationsInput | number
   savingsRatio?: Prisma.IntFieldUpdateOperationsInput | number
@@ -434,7 +452,8 @@ export type MonthlyBudgetUncheckedUpdateManyInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   month?: Prisma.IntFieldUpdateOperationsInput | number
   year?: Prisma.IntFieldUpdateOperationsInput | number
-  plannedIncomeAmount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  plannedIncomeAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   needsRatio?: Prisma.IntFieldUpdateOperationsInput | number
   wantsRatio?: Prisma.IntFieldUpdateOperationsInput | number
   savingsRatio?: Prisma.IntFieldUpdateOperationsInput | number
@@ -452,10 +471,11 @@ export type MonthlyBudgetOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
-export type MonthlyBudgetUserIdMonthYearCompoundUniqueInput = {
+export type MonthlyBudgetUserIdMonthYearCurrencyCodeCompoundUniqueInput = {
   userId: string
   month: number
   year: number
+  currencyCode: string
 }
 
 export type MonthlyBudgetCountOrderByAggregateInput = {
@@ -463,6 +483,7 @@ export type MonthlyBudgetCountOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   month?: Prisma.SortOrder
   year?: Prisma.SortOrder
+  currencyCode?: Prisma.SortOrder
   plannedIncomeAmount?: Prisma.SortOrder
   needsRatio?: Prisma.SortOrder
   wantsRatio?: Prisma.SortOrder
@@ -485,6 +506,7 @@ export type MonthlyBudgetMaxOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   month?: Prisma.SortOrder
   year?: Prisma.SortOrder
+  currencyCode?: Prisma.SortOrder
   plannedIncomeAmount?: Prisma.SortOrder
   needsRatio?: Prisma.SortOrder
   wantsRatio?: Prisma.SortOrder
@@ -498,6 +520,7 @@ export type MonthlyBudgetMinOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   month?: Prisma.SortOrder
   year?: Prisma.SortOrder
+  currencyCode?: Prisma.SortOrder
   plannedIncomeAmount?: Prisma.SortOrder
   needsRatio?: Prisma.SortOrder
   wantsRatio?: Prisma.SortOrder
@@ -580,7 +603,8 @@ export type MonthlyBudgetCreateWithoutUserInput = {
   id?: string
   month: number
   year: number
-  plannedIncomeAmount?: bigint | number
+  currencyCode?: string
+  plannedIncomeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   needsRatio?: number
   wantsRatio?: number
   savingsRatio?: number
@@ -593,7 +617,8 @@ export type MonthlyBudgetUncheckedCreateWithoutUserInput = {
   id?: string
   month: number
   year: number
-  plannedIncomeAmount?: bigint | number
+  currencyCode?: string
+  plannedIncomeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   needsRatio?: number
   wantsRatio?: number
   savingsRatio?: number
@@ -636,7 +661,8 @@ export type MonthlyBudgetScalarWhereInput = {
   userId?: Prisma.UuidFilter<"MonthlyBudget"> | string
   month?: Prisma.IntFilter<"MonthlyBudget"> | number
   year?: Prisma.IntFilter<"MonthlyBudget"> | number
-  plannedIncomeAmount?: Prisma.BigIntFilter<"MonthlyBudget"> | bigint | number
+  currencyCode?: Prisma.StringFilter<"MonthlyBudget"> | string
+  plannedIncomeAmount?: Prisma.DecimalFilter<"MonthlyBudget"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   needsRatio?: Prisma.IntFilter<"MonthlyBudget"> | number
   wantsRatio?: Prisma.IntFilter<"MonthlyBudget"> | number
   savingsRatio?: Prisma.IntFilter<"MonthlyBudget"> | number
@@ -648,7 +674,8 @@ export type MonthlyBudgetCreateWithoutCategoryBudgetsInput = {
   id?: string
   month: number
   year: number
-  plannedIncomeAmount?: bigint | number
+  currencyCode?: string
+  plannedIncomeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   needsRatio?: number
   wantsRatio?: number
   savingsRatio?: number
@@ -662,7 +689,8 @@ export type MonthlyBudgetUncheckedCreateWithoutCategoryBudgetsInput = {
   userId: string
   month: number
   year: number
-  plannedIncomeAmount?: bigint | number
+  currencyCode?: string
+  plannedIncomeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   needsRatio?: number
   wantsRatio?: number
   savingsRatio?: number
@@ -690,7 +718,8 @@ export type MonthlyBudgetUpdateWithoutCategoryBudgetsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   month?: Prisma.IntFieldUpdateOperationsInput | number
   year?: Prisma.IntFieldUpdateOperationsInput | number
-  plannedIncomeAmount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  plannedIncomeAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   needsRatio?: Prisma.IntFieldUpdateOperationsInput | number
   wantsRatio?: Prisma.IntFieldUpdateOperationsInput | number
   savingsRatio?: Prisma.IntFieldUpdateOperationsInput | number
@@ -704,7 +733,8 @@ export type MonthlyBudgetUncheckedUpdateWithoutCategoryBudgetsInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   month?: Prisma.IntFieldUpdateOperationsInput | number
   year?: Prisma.IntFieldUpdateOperationsInput | number
-  plannedIncomeAmount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  plannedIncomeAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   needsRatio?: Prisma.IntFieldUpdateOperationsInput | number
   wantsRatio?: Prisma.IntFieldUpdateOperationsInput | number
   savingsRatio?: Prisma.IntFieldUpdateOperationsInput | number
@@ -716,7 +746,8 @@ export type MonthlyBudgetCreateManyUserInput = {
   id?: string
   month: number
   year: number
-  plannedIncomeAmount?: bigint | number
+  currencyCode?: string
+  plannedIncomeAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   needsRatio?: number
   wantsRatio?: number
   savingsRatio?: number
@@ -728,7 +759,8 @@ export type MonthlyBudgetUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   month?: Prisma.IntFieldUpdateOperationsInput | number
   year?: Prisma.IntFieldUpdateOperationsInput | number
-  plannedIncomeAmount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  plannedIncomeAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   needsRatio?: Prisma.IntFieldUpdateOperationsInput | number
   wantsRatio?: Prisma.IntFieldUpdateOperationsInput | number
   savingsRatio?: Prisma.IntFieldUpdateOperationsInput | number
@@ -741,7 +773,8 @@ export type MonthlyBudgetUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   month?: Prisma.IntFieldUpdateOperationsInput | number
   year?: Prisma.IntFieldUpdateOperationsInput | number
-  plannedIncomeAmount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  plannedIncomeAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   needsRatio?: Prisma.IntFieldUpdateOperationsInput | number
   wantsRatio?: Prisma.IntFieldUpdateOperationsInput | number
   savingsRatio?: Prisma.IntFieldUpdateOperationsInput | number
@@ -754,7 +787,8 @@ export type MonthlyBudgetUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   month?: Prisma.IntFieldUpdateOperationsInput | number
   year?: Prisma.IntFieldUpdateOperationsInput | number
-  plannedIncomeAmount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  plannedIncomeAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   needsRatio?: Prisma.IntFieldUpdateOperationsInput | number
   wantsRatio?: Prisma.IntFieldUpdateOperationsInput | number
   savingsRatio?: Prisma.IntFieldUpdateOperationsInput | number
@@ -798,6 +832,7 @@ export type MonthlyBudgetSelect<ExtArgs extends runtime.Types.Extensions.Interna
   userId?: boolean
   month?: boolean
   year?: boolean
+  currencyCode?: boolean
   plannedIncomeAmount?: boolean
   needsRatio?: boolean
   wantsRatio?: boolean
@@ -814,6 +849,7 @@ export type MonthlyBudgetSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   userId?: boolean
   month?: boolean
   year?: boolean
+  currencyCode?: boolean
   plannedIncomeAmount?: boolean
   needsRatio?: boolean
   wantsRatio?: boolean
@@ -828,6 +864,7 @@ export type MonthlyBudgetSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   userId?: boolean
   month?: boolean
   year?: boolean
+  currencyCode?: boolean
   plannedIncomeAmount?: boolean
   needsRatio?: boolean
   wantsRatio?: boolean
@@ -842,6 +879,7 @@ export type MonthlyBudgetSelectScalar = {
   userId?: boolean
   month?: boolean
   year?: boolean
+  currencyCode?: boolean
   plannedIncomeAmount?: boolean
   needsRatio?: boolean
   wantsRatio?: boolean
@@ -850,7 +888,7 @@ export type MonthlyBudgetSelectScalar = {
   updatedAt?: boolean
 }
 
-export type MonthlyBudgetOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "month" | "year" | "plannedIncomeAmount" | "needsRatio" | "wantsRatio" | "savingsRatio" | "createdAt" | "updatedAt", ExtArgs["result"]["monthlyBudget"]>
+export type MonthlyBudgetOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "month" | "year" | "currencyCode" | "plannedIncomeAmount" | "needsRatio" | "wantsRatio" | "savingsRatio" | "createdAt" | "updatedAt", ExtArgs["result"]["monthlyBudget"]>
 export type MonthlyBudgetInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
   categoryBudgets?: boolean | Prisma.MonthlyBudget$categoryBudgetsArgs<ExtArgs>
@@ -874,7 +912,11 @@ export type $MonthlyBudgetPayload<ExtArgs extends runtime.Types.Extensions.Inter
     userId: string
     month: number
     year: number
-    plannedIncomeAmount: bigint
+    /**
+     * One budget per month and currency.
+     */
+    currencyCode: string
+    plannedIncomeAmount: runtime.Decimal
     needsRatio: number
     wantsRatio: number
     savingsRatio: number
@@ -1309,7 +1351,8 @@ export interface MonthlyBudgetFieldRefs {
   readonly userId: Prisma.FieldRef<"MonthlyBudget", 'String'>
   readonly month: Prisma.FieldRef<"MonthlyBudget", 'Int'>
   readonly year: Prisma.FieldRef<"MonthlyBudget", 'Int'>
-  readonly plannedIncomeAmount: Prisma.FieldRef<"MonthlyBudget", 'BigInt'>
+  readonly currencyCode: Prisma.FieldRef<"MonthlyBudget", 'String'>
+  readonly plannedIncomeAmount: Prisma.FieldRef<"MonthlyBudget", 'Decimal'>
   readonly needsRatio: Prisma.FieldRef<"MonthlyBudget", 'Int'>
   readonly wantsRatio: Prisma.FieldRef<"MonthlyBudget", 'Int'>
   readonly savingsRatio: Prisma.FieldRef<"MonthlyBudget", 'Int'>

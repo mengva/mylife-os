@@ -11,7 +11,9 @@ import {
 } from "./trash.handlers.finance";
 import { activityHandler, goalHandler, habitHandler, learningHandler } from "./trash.handlers.life";
 import {
+    accountCurrenciesOf,
     accountsExist,
+    accountsKeepCurrency,
     dateOnlyToDate,
     insertTransactions,
     releaseAttachmentFiles,
@@ -118,6 +120,9 @@ export const transactionHandler: TrashHandler<TransactionSnapshot> = {
         if (!(await accountsExist(db, actor.userId, [snapshot.transaction.accountId]))) {
             settingsError(actor, "trashRestoreAccountMissing", "CONFLICT");
         }
+        if (!(await accountsKeepCurrency(db, actor.userId, accountCurrenciesOf([snapshot])))) {
+            settingsError(actor, "trashRestoreCurrencyChanged", "CONFLICT");
+        }
         await insertTransactions(db, actor.userId, [snapshot]);
     },
 };
@@ -151,13 +156,24 @@ export const transferHandler: TrashHandler<TransferSnapshot> = {
                 note: transfer.note,
                 date: toDateOnly(transfer.transferredAt),
             },
-            snapshot: { transfer: { ...transfer, exchangeRate: transfer.exchangeRate?.toString() ?? null } },
+            snapshot: {
+                transfer: { ...transfer, exchangeRate: transfer.exchangeRate?.toString() ?? null },
+                fromCurrencyCode: fromAccount.currencyCode,
+                toCurrencyCode: toAccount.currencyCode,
+            },
         };
     },
 
-    async restore(db, actor, { transfer }) {
+    async restore(db, actor, { transfer, fromCurrencyCode, toCurrencyCode }) {
         if (!(await accountsExist(db, actor.userId, [transfer.fromAccountId, transfer.toAccountId]))) {
             settingsError(actor, "trashRestoreTransferAccountMissing", "CONFLICT");
+        }
+        const accounts = [
+            { accountId: transfer.fromAccountId, currencyCode: fromCurrencyCode },
+            { accountId: transfer.toAccountId, currencyCode: toCurrencyCode },
+        ];
+        if (!(await accountsKeepCurrency(db, actor.userId, accounts))) {
+            settingsError(actor, "trashRestoreCurrencyChanged", "CONFLICT");
         }
         await db.transfer.create({ data: { ...transfer, userId: actor.userId } });
     },

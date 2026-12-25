@@ -27,11 +27,11 @@ export type AggregateRecurringExpense = {
 }
 
 export type RecurringExpenseAvgAggregateOutputType = {
-  amount: number | null
+  amount: runtime.Decimal | null
 }
 
 export type RecurringExpenseSumAggregateOutputType = {
-  amount: bigint | null
+  amount: runtime.Decimal | null
 }
 
 export type RecurringExpenseMinAggregateOutputType = {
@@ -39,7 +39,8 @@ export type RecurringExpenseMinAggregateOutputType = {
   userId: string | null
   title: string | null
   type: $Enums.TransactionType | null
-  amount: bigint | null
+  amount: runtime.Decimal | null
+  currencyCode: string | null
   bucket: $Enums.BudgetBucket | null
   categoryId: string | null
   accountId: string | null
@@ -59,7 +60,8 @@ export type RecurringExpenseMaxAggregateOutputType = {
   userId: string | null
   title: string | null
   type: $Enums.TransactionType | null
-  amount: bigint | null
+  amount: runtime.Decimal | null
+  currencyCode: string | null
   bucket: $Enums.BudgetBucket | null
   categoryId: string | null
   accountId: string | null
@@ -80,6 +82,7 @@ export type RecurringExpenseCountAggregateOutputType = {
   title: number
   type: number
   amount: number
+  currencyCode: number
   bucket: number
   categoryId: number
   accountId: number
@@ -110,6 +113,7 @@ export type RecurringExpenseMinAggregateInputType = {
   title?: true
   type?: true
   amount?: true
+  currencyCode?: true
   bucket?: true
   categoryId?: true
   accountId?: true
@@ -130,6 +134,7 @@ export type RecurringExpenseMaxAggregateInputType = {
   title?: true
   type?: true
   amount?: true
+  currencyCode?: true
   bucket?: true
   categoryId?: true
   accountId?: true
@@ -150,6 +155,7 @@ export type RecurringExpenseCountAggregateInputType = {
   title?: true
   type?: true
   amount?: true
+  currencyCode?: true
   bucket?: true
   categoryId?: true
   accountId?: true
@@ -256,7 +262,8 @@ export type RecurringExpenseGroupByOutputType = {
   userId: string
   title: string
   type: $Enums.TransactionType
-  amount: bigint
+  amount: runtime.Decimal
+  currencyCode: string
   bucket: $Enums.BudgetBucket
   categoryId: string | null
   accountId: string | null
@@ -299,7 +306,8 @@ export type RecurringExpenseWhereInput = {
   userId?: Prisma.UuidFilter<"RecurringExpense"> | string
   title?: Prisma.StringFilter<"RecurringExpense"> | string
   type?: Prisma.EnumTransactionTypeFilter<"RecurringExpense"> | $Enums.TransactionType
-  amount?: Prisma.BigIntFilter<"RecurringExpense"> | bigint | number
+  amount?: Prisma.DecimalFilter<"RecurringExpense"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currencyCode?: Prisma.StringFilter<"RecurringExpense"> | string
   bucket?: Prisma.EnumBudgetBucketFilter<"RecurringExpense"> | $Enums.BudgetBucket
   categoryId?: Prisma.UuidNullableFilter<"RecurringExpense"> | string | null
   accountId?: Prisma.UuidNullableFilter<"RecurringExpense"> | string | null
@@ -324,6 +332,7 @@ export type RecurringExpenseOrderByWithRelationInput = {
   title?: Prisma.SortOrder
   type?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  currencyCode?: Prisma.SortOrder
   bucket?: Prisma.SortOrder
   categoryId?: Prisma.SortOrderInput | Prisma.SortOrder
   accountId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -350,7 +359,8 @@ export type RecurringExpenseWhereUniqueInput = Prisma.AtLeast<{
   userId?: Prisma.UuidFilter<"RecurringExpense"> | string
   title?: Prisma.StringFilter<"RecurringExpense"> | string
   type?: Prisma.EnumTransactionTypeFilter<"RecurringExpense"> | $Enums.TransactionType
-  amount?: Prisma.BigIntFilter<"RecurringExpense"> | bigint | number
+  amount?: Prisma.DecimalFilter<"RecurringExpense"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currencyCode?: Prisma.StringFilter<"RecurringExpense"> | string
   bucket?: Prisma.EnumBudgetBucketFilter<"RecurringExpense"> | $Enums.BudgetBucket
   categoryId?: Prisma.UuidNullableFilter<"RecurringExpense"> | string | null
   accountId?: Prisma.UuidNullableFilter<"RecurringExpense"> | string | null
@@ -375,6 +385,7 @@ export type RecurringExpenseOrderByWithAggregationInput = {
   title?: Prisma.SortOrder
   type?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  currencyCode?: Prisma.SortOrder
   bucket?: Prisma.SortOrder
   categoryId?: Prisma.SortOrderInput | Prisma.SortOrder
   accountId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -402,7 +413,8 @@ export type RecurringExpenseScalarWhereWithAggregatesInput = {
   userId?: Prisma.UuidWithAggregatesFilter<"RecurringExpense"> | string
   title?: Prisma.StringWithAggregatesFilter<"RecurringExpense"> | string
   type?: Prisma.EnumTransactionTypeWithAggregatesFilter<"RecurringExpense"> | $Enums.TransactionType
-  amount?: Prisma.BigIntWithAggregatesFilter<"RecurringExpense"> | bigint | number
+  amount?: Prisma.DecimalWithAggregatesFilter<"RecurringExpense"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currencyCode?: Prisma.StringWithAggregatesFilter<"RecurringExpense"> | string
   bucket?: Prisma.EnumBudgetBucketWithAggregatesFilter<"RecurringExpense"> | $Enums.BudgetBucket
   categoryId?: Prisma.UuidNullableWithAggregatesFilter<"RecurringExpense"> | string | null
   accountId?: Prisma.UuidNullableWithAggregatesFilter<"RecurringExpense"> | string | null
@@ -421,7 +433,8 @@ export type RecurringExpenseCreateInput = {
   id?: string
   title: string
   type?: $Enums.TransactionType
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currencyCode?: string
   bucket?: $Enums.BudgetBucket
   interval?: $Enums.RecurrenceInterval
   startDate: Date | string
@@ -443,7 +456,8 @@ export type RecurringExpenseUncheckedCreateInput = {
   userId: string
   title: string
   type?: $Enums.TransactionType
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currencyCode?: string
   bucket?: $Enums.BudgetBucket
   categoryId?: string | null
   accountId?: string | null
@@ -463,7 +477,8 @@ export type RecurringExpenseUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
   bucket?: Prisma.EnumBudgetBucketFieldUpdateOperationsInput | $Enums.BudgetBucket
   interval?: Prisma.EnumRecurrenceIntervalFieldUpdateOperationsInput | $Enums.RecurrenceInterval
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -485,7 +500,8 @@ export type RecurringExpenseUncheckedUpdateInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
   bucket?: Prisma.EnumBudgetBucketFieldUpdateOperationsInput | $Enums.BudgetBucket
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   accountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -506,7 +522,8 @@ export type RecurringExpenseCreateManyInput = {
   userId: string
   title: string
   type?: $Enums.TransactionType
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currencyCode?: string
   bucket?: $Enums.BudgetBucket
   categoryId?: string | null
   accountId?: string | null
@@ -525,7 +542,8 @@ export type RecurringExpenseUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
   bucket?: Prisma.EnumBudgetBucketFieldUpdateOperationsInput | $Enums.BudgetBucket
   interval?: Prisma.EnumRecurrenceIntervalFieldUpdateOperationsInput | $Enums.RecurrenceInterval
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -543,7 +561,8 @@ export type RecurringExpenseUncheckedUpdateManyInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
   bucket?: Prisma.EnumBudgetBucketFieldUpdateOperationsInput | $Enums.BudgetBucket
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   accountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -574,6 +593,7 @@ export type RecurringExpenseCountOrderByAggregateInput = {
   title?: Prisma.SortOrder
   type?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  currencyCode?: Prisma.SortOrder
   bucket?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
   accountId?: Prisma.SortOrder
@@ -598,6 +618,7 @@ export type RecurringExpenseMaxOrderByAggregateInput = {
   title?: Prisma.SortOrder
   type?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  currencyCode?: Prisma.SortOrder
   bucket?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
   accountId?: Prisma.SortOrder
@@ -618,6 +639,7 @@ export type RecurringExpenseMinOrderByAggregateInput = {
   title?: Prisma.SortOrder
   type?: Prisma.SortOrder
   amount?: Prisma.SortOrder
+  currencyCode?: Prisma.SortOrder
   bucket?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
   accountId?: Prisma.SortOrder
@@ -793,7 +815,8 @@ export type RecurringExpenseCreateWithoutUserInput = {
   id?: string
   title: string
   type?: $Enums.TransactionType
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currencyCode?: string
   bucket?: $Enums.BudgetBucket
   interval?: $Enums.RecurrenceInterval
   startDate: Date | string
@@ -813,7 +836,8 @@ export type RecurringExpenseUncheckedCreateWithoutUserInput = {
   id?: string
   title: string
   type?: $Enums.TransactionType
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currencyCode?: string
   bucket?: $Enums.BudgetBucket
   categoryId?: string | null
   accountId?: string | null
@@ -863,7 +887,8 @@ export type RecurringExpenseScalarWhereInput = {
   userId?: Prisma.UuidFilter<"RecurringExpense"> | string
   title?: Prisma.StringFilter<"RecurringExpense"> | string
   type?: Prisma.EnumTransactionTypeFilter<"RecurringExpense"> | $Enums.TransactionType
-  amount?: Prisma.BigIntFilter<"RecurringExpense"> | bigint | number
+  amount?: Prisma.DecimalFilter<"RecurringExpense"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currencyCode?: Prisma.StringFilter<"RecurringExpense"> | string
   bucket?: Prisma.EnumBudgetBucketFilter<"RecurringExpense"> | $Enums.BudgetBucket
   categoryId?: Prisma.UuidNullableFilter<"RecurringExpense"> | string | null
   accountId?: Prisma.UuidNullableFilter<"RecurringExpense"> | string | null
@@ -882,7 +907,8 @@ export type RecurringExpenseCreateWithoutAccountInput = {
   id?: string
   title: string
   type?: $Enums.TransactionType
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currencyCode?: string
   bucket?: $Enums.BudgetBucket
   interval?: $Enums.RecurrenceInterval
   startDate: Date | string
@@ -903,7 +929,8 @@ export type RecurringExpenseUncheckedCreateWithoutAccountInput = {
   userId: string
   title: string
   type?: $Enums.TransactionType
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currencyCode?: string
   bucket?: $Enums.BudgetBucket
   categoryId?: string | null
   interval?: $Enums.RecurrenceInterval
@@ -948,7 +975,8 @@ export type RecurringExpenseCreateWithoutCategoryInput = {
   id?: string
   title: string
   type?: $Enums.TransactionType
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currencyCode?: string
   bucket?: $Enums.BudgetBucket
   interval?: $Enums.RecurrenceInterval
   startDate: Date | string
@@ -969,7 +997,8 @@ export type RecurringExpenseUncheckedCreateWithoutCategoryInput = {
   userId: string
   title: string
   type?: $Enums.TransactionType
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currencyCode?: string
   bucket?: $Enums.BudgetBucket
   accountId?: string | null
   interval?: $Enums.RecurrenceInterval
@@ -1014,7 +1043,8 @@ export type RecurringExpenseCreateWithoutLogsInput = {
   id?: string
   title: string
   type?: $Enums.TransactionType
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currencyCode?: string
   bucket?: $Enums.BudgetBucket
   interval?: $Enums.RecurrenceInterval
   startDate: Date | string
@@ -1035,7 +1065,8 @@ export type RecurringExpenseUncheckedCreateWithoutLogsInput = {
   userId: string
   title: string
   type?: $Enums.TransactionType
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currencyCode?: string
   bucket?: $Enums.BudgetBucket
   categoryId?: string | null
   accountId?: string | null
@@ -1070,7 +1101,8 @@ export type RecurringExpenseUpdateWithoutLogsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
   bucket?: Prisma.EnumBudgetBucketFieldUpdateOperationsInput | $Enums.BudgetBucket
   interval?: Prisma.EnumRecurrenceIntervalFieldUpdateOperationsInput | $Enums.RecurrenceInterval
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1091,7 +1123,8 @@ export type RecurringExpenseUncheckedUpdateWithoutLogsInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
   bucket?: Prisma.EnumBudgetBucketFieldUpdateOperationsInput | $Enums.BudgetBucket
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   accountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1110,7 +1143,8 @@ export type RecurringExpenseCreateManyUserInput = {
   id?: string
   title: string
   type?: $Enums.TransactionType
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currencyCode?: string
   bucket?: $Enums.BudgetBucket
   categoryId?: string | null
   accountId?: string | null
@@ -1129,7 +1163,8 @@ export type RecurringExpenseUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
   bucket?: Prisma.EnumBudgetBucketFieldUpdateOperationsInput | $Enums.BudgetBucket
   interval?: Prisma.EnumRecurrenceIntervalFieldUpdateOperationsInput | $Enums.RecurrenceInterval
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1149,7 +1184,8 @@ export type RecurringExpenseUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
   bucket?: Prisma.EnumBudgetBucketFieldUpdateOperationsInput | $Enums.BudgetBucket
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   accountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1169,7 +1205,8 @@ export type RecurringExpenseUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
   bucket?: Prisma.EnumBudgetBucketFieldUpdateOperationsInput | $Enums.BudgetBucket
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   accountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1189,7 +1226,8 @@ export type RecurringExpenseCreateManyAccountInput = {
   userId: string
   title: string
   type?: $Enums.TransactionType
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currencyCode?: string
   bucket?: $Enums.BudgetBucket
   categoryId?: string | null
   interval?: $Enums.RecurrenceInterval
@@ -1207,7 +1245,8 @@ export type RecurringExpenseUpdateWithoutAccountInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
   bucket?: Prisma.EnumBudgetBucketFieldUpdateOperationsInput | $Enums.BudgetBucket
   interval?: Prisma.EnumRecurrenceIntervalFieldUpdateOperationsInput | $Enums.RecurrenceInterval
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1228,7 +1267,8 @@ export type RecurringExpenseUncheckedUpdateWithoutAccountInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
   bucket?: Prisma.EnumBudgetBucketFieldUpdateOperationsInput | $Enums.BudgetBucket
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   interval?: Prisma.EnumRecurrenceIntervalFieldUpdateOperationsInput | $Enums.RecurrenceInterval
@@ -1248,7 +1288,8 @@ export type RecurringExpenseUncheckedUpdateManyWithoutAccountInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
   bucket?: Prisma.EnumBudgetBucketFieldUpdateOperationsInput | $Enums.BudgetBucket
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   interval?: Prisma.EnumRecurrenceIntervalFieldUpdateOperationsInput | $Enums.RecurrenceInterval
@@ -1267,7 +1308,8 @@ export type RecurringExpenseCreateManyCategoryInput = {
   userId: string
   title: string
   type?: $Enums.TransactionType
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currencyCode?: string
   bucket?: $Enums.BudgetBucket
   accountId?: string | null
   interval?: $Enums.RecurrenceInterval
@@ -1285,7 +1327,8 @@ export type RecurringExpenseUpdateWithoutCategoryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
   bucket?: Prisma.EnumBudgetBucketFieldUpdateOperationsInput | $Enums.BudgetBucket
   interval?: Prisma.EnumRecurrenceIntervalFieldUpdateOperationsInput | $Enums.RecurrenceInterval
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1306,7 +1349,8 @@ export type RecurringExpenseUncheckedUpdateWithoutCategoryInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
   bucket?: Prisma.EnumBudgetBucketFieldUpdateOperationsInput | $Enums.BudgetBucket
   accountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   interval?: Prisma.EnumRecurrenceIntervalFieldUpdateOperationsInput | $Enums.RecurrenceInterval
@@ -1326,7 +1370,8 @@ export type RecurringExpenseUncheckedUpdateManyWithoutCategoryInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
   bucket?: Prisma.EnumBudgetBucketFieldUpdateOperationsInput | $Enums.BudgetBucket
   accountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   interval?: Prisma.EnumRecurrenceIntervalFieldUpdateOperationsInput | $Enums.RecurrenceInterval
@@ -1377,6 +1422,7 @@ export type RecurringExpenseSelect<ExtArgs extends runtime.Types.Extensions.Inte
   title?: boolean
   type?: boolean
   amount?: boolean
+  currencyCode?: boolean
   bucket?: boolean
   categoryId?: boolean
   accountId?: boolean
@@ -1402,6 +1448,7 @@ export type RecurringExpenseSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
   title?: boolean
   type?: boolean
   amount?: boolean
+  currencyCode?: boolean
   bucket?: boolean
   categoryId?: boolean
   accountId?: boolean
@@ -1425,6 +1472,7 @@ export type RecurringExpenseSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
   title?: boolean
   type?: boolean
   amount?: boolean
+  currencyCode?: boolean
   bucket?: boolean
   categoryId?: boolean
   accountId?: boolean
@@ -1448,6 +1496,7 @@ export type RecurringExpenseSelectScalar = {
   title?: boolean
   type?: boolean
   amount?: boolean
+  currencyCode?: boolean
   bucket?: boolean
   categoryId?: boolean
   accountId?: boolean
@@ -1462,7 +1511,7 @@ export type RecurringExpenseSelectScalar = {
   updatedAt?: boolean
 }
 
-export type RecurringExpenseOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "title" | "type" | "amount" | "bucket" | "categoryId" | "accountId" | "interval" | "startDate" | "endDate" | "nextDueAt" | "lastGeneratedAt" | "sharedWith" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["recurringExpense"]>
+export type RecurringExpenseOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "title" | "type" | "amount" | "currencyCode" | "bucket" | "categoryId" | "accountId" | "interval" | "startDate" | "endDate" | "nextDueAt" | "lastGeneratedAt" | "sharedWith" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["recurringExpense"]>
 export type RecurringExpenseInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
   category?: boolean | Prisma.RecurringExpense$categoryArgs<ExtArgs>
@@ -1494,7 +1543,11 @@ export type $RecurringExpensePayload<ExtArgs extends runtime.Types.Extensions.In
     userId: string
     title: string
     type: $Enums.TransactionType
-    amount: bigint
+    amount: runtime.Decimal
+    /**
+     * Of `amount`; the account is optional.
+     */
+    currencyCode: string
     bucket: $Enums.BudgetBucket
     categoryId: string | null
     accountId: string | null
@@ -1938,7 +1991,8 @@ export interface RecurringExpenseFieldRefs {
   readonly userId: Prisma.FieldRef<"RecurringExpense", 'String'>
   readonly title: Prisma.FieldRef<"RecurringExpense", 'String'>
   readonly type: Prisma.FieldRef<"RecurringExpense", 'TransactionType'>
-  readonly amount: Prisma.FieldRef<"RecurringExpense", 'BigInt'>
+  readonly amount: Prisma.FieldRef<"RecurringExpense", 'Decimal'>
+  readonly currencyCode: Prisma.FieldRef<"RecurringExpense", 'String'>
   readonly bucket: Prisma.FieldRef<"RecurringExpense", 'BudgetBucket'>
   readonly categoryId: Prisma.FieldRef<"RecurringExpense", 'String'>
   readonly accountId: Prisma.FieldRef<"RecurringExpense", 'String'>

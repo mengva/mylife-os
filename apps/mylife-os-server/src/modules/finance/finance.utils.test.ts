@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+import { money } from "@/server/utils/util.testHelpers";
 
 Reflect.set(process.env, "NODE_ENV", "test");
 process.env.DATABASE_URL ??= "postgresql://test:test@localhost:5432/test";
@@ -14,24 +15,44 @@ const {
     emptyToNull,
     monthRange,
     optionalDateOnly,
+    requireCurrencyAmounts,
     statusAfterPayments,
-    toBigIntAmount,
+    sumAmounts,
     toCategoryColorToken,
     toDateOnly,
+    toDecimalAmount,
     toNumberAmount,
 } = await import("./finance.utils");
 
 describe("finance amounts", () => {
-    it("stores whole numbers as BigInt and drops any fraction", () => {
-        expect(toBigIntAmount(1500)).toBe(1500n);
-        expect(toBigIntAmount(99.9)).toBe(99n);
-        expect(toBigIntAmount(-20.5)).toBe(-20n);
+    it("stores and reads back an amount with cents exactly", () => {
+        for (const value of [1500, 10.5, 0.07, -20.55, 10_000_000_000_000, 9_999_999_999_999.99]) {
+            expect(toDecimalAmount(value).toFixed(2)).toBe(value.toFixed(2));
+            expect(toNumberAmount(toDecimalAmount(value))).toBe(value);
+        }
+    });
+
+    it("adds amounts without floating-point noise", () => {
+        expect(0.1 + 0.2).not.toBe(0.3);
+        expect(sumAmounts([0.1, 0.2])).toBe(0.3);
+        expect(sumAmounts([100.1, -100, -0.1])).toBe(0);
+        expect(sumAmounts([])).toBe(0);
+    });
+
+    it("refuses cents in kip only, in the user's language, and skips amounts that were not sent", () => {
+        const check = (locale: "en" | "lo", currency: string, amounts: (number | null | undefined)[]) => () =>
+            requireCurrencyAmounts({ userId: "u", locale }, currency, amounts);
+        expect(check("en", "LAK", [100, 10.5])).toThrow("Amounts in LAK cannot have decimals");
+        expect(check("lo", "LAK", [10.5])).toThrow("ຈຳນວນເງິນ LAK ໃສ່ເລກທົດສະນິຍົມບໍ່ໄດ້");
+        expect(check("en", "LAK", [100, null, undefined])).not.toThrow();
+        expect(check("en", "USD", [10.5])).not.toThrow();
+        expect(check("en", "THB", [10.55])).not.toThrow();
     });
 
     it("reads a missing sum as 0", () => {
         expect(toNumberAmount(null)).toBe(0);
         expect(toNumberAmount(undefined)).toBe(0);
-        expect(toNumberAmount(2500n)).toBe(2500);
+        expect(toNumberAmount(money(2500))).toBe(2500);
     });
 });
 
@@ -82,13 +103,13 @@ describe("finance text and colors", () => {
 
 describe("statusAfterPayments", () => {
     it("follows the remaining amount between ACTIVE and PAID", () => {
-        expect(statusAfterPayments("ACTIVE", 1000n, 999n)).toBe("ACTIVE");
-        expect(statusAfterPayments("ACTIVE", 1000n, 1000n)).toBe("PAID");
-        expect(statusAfterPayments("PAID", 1000n, 400n)).toBe("ACTIVE");
+        expect(statusAfterPayments("ACTIVE", money(1000), money(999))).toBe("ACTIVE");
+        expect(statusAfterPayments("ACTIVE", money(1000), money(1000))).toBe("PAID");
+        expect(statusAfterPayments("PAID", money(1000), money(400))).toBe("ACTIVE");
     });
 
     it("never leaves CANCELLED (only the user sets it)", () => {
-        expect(statusAfterPayments("CANCELLED", 1000n, 1000n)).toBe("CANCELLED");
-        expect(statusAfterPayments("CANCELLED", 1000n, 0n)).toBe("CANCELLED");
+        expect(statusAfterPayments("CANCELLED", money(1000), money(1000))).toBe("CANCELLED");
+        expect(statusAfterPayments("CANCELLED", money(1000), money(0))).toBe("CANCELLED");
     });
 });

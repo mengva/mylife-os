@@ -39,7 +39,7 @@ export class DashboardRepository {
                 note: true,
                 transactionAt: true,
                 category: { select: { name: true, color: true } },
-                account: { select: { name: true } },
+                account: { select: { name: true, currencyCode: true } },
             },
         });
     }
@@ -99,6 +99,7 @@ export class DashboardRepository {
                 direction: true,
                 dueDate: true,
                 principalAmount: true,
+                currencyCode: true,
             },
         });
         if (debts.length === 0) return { debts, paid: [] };
@@ -121,7 +122,7 @@ export class DashboardRepository {
             },
             orderBy: { nextDueAt: "asc" },
             take,
-            select: { id: true, title: true, type: true, interval: true, amount: true, nextDueAt: true },
+            select: { id: true, title: true, type: true, interval: true, amount: true, currencyCode: true, nextDueAt: true },
         });
     }
 }

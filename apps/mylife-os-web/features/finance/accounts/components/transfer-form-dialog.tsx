@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect } from "react"
-import { useForm } from "react-hook-form"
+import { useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { ArrowRightLeft, X } from "lucide-react"
 import { useT } from "next-i18next/client"
@@ -9,9 +9,15 @@ import { Button } from "@workspace/ui/components/button"
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@workspace/ui/components/dialog"
 import { Input } from "@workspace/ui/components/input"
 import { NativeSelect, NativeSelectOption } from "@workspace/ui/components/native-select"
-import { getFinanceAccountsValidation, type ZodValidationCreateTransfer } from "@workspace/shared/schema/finance"
+import {
+  DEFAULT_CURRENCY_CODE,
+  getFinanceAccountsValidation,
+  getFinanceFieldValidation,
+  type ZodValidationCreateTransfer,
+} from "@workspace/shared/schema/finance"
 import { FormField } from "@/components/finance/form-field"
 import { formatMoney, todayDateOnly } from "@/lib/finance/finance-format"
+import { moneyInputProps } from "@/lib/finance/money-input"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { COMMON_NS, NS } from "../accounts.constants"
 import type { FinanceAccount } from "../accounts.types"
@@ -34,8 +40,13 @@ export function TransferFormDialog({ open, onOpenChange, accounts, onSave }: Pro
   const form = useForm<ZodValidationCreateTransfer>({
     resolver: zodResolver(getFinanceAccountsValidation(locale).zodValidationCreateTransfer),
   })
-  const { register, handleSubmit, reset, formState } = form
+  const { register, handleSubmit, reset, setError, formState, control } = form
   const errors = formState.errors
+
+  /** The amount sent is in the currency of the account it leaves. */
+  const currencyOf = (id: string | undefined) => accounts.find((a) => a.id === id)?.currencyCode ?? DEFAULT_CURRENCY_CODE
+  const currencyCode = currencyOf(useWatch({ control, name: "fromAccountId" }))
+  const amountInput = moneyInputProps(currencyCode)
 
   useEffect(() => {
     if (!open) return
@@ -50,6 +61,11 @@ export function TransferFormDialog({ open, onOpenChange, accounts, onSave }: Pro
   }, [open])
 
   const submit = handleSubmit(async (values) => {
+    const { currencyAmountIssue } = getFinanceFieldValidation(locale)
+    const issue =
+      currencyAmountIssue(values.amount, currencyOf(values.fromAccountId)) ??
+      currencyAmountIssue(values.amount, currencyOf(values.toAccountId))
+    if (issue) return setError("amount", { message: issue }, { shouldFocus: true })
     try {
       await onSave(values)
       onOpenChange(false)
@@ -88,13 +104,11 @@ export function TransferFormDialog({ open, onOpenChange, accounts, onSave }: Pro
               </FormField>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
-              <FormField id="tr-amount" required label={tc("fields.amount")} error={errors.amount?.message}>
+              <FormField id="tr-amount" required label={`${tc("fields.amount")} (${currencyCode})`} error={errors.amount?.message}>
                 <Input
                   id="tr-amount"
-                  type="number"
-                  inputMode="numeric"
-                  min={1}
-                  step={1}
+                  {...amountInput}
+                  min={amountInput.step}
                   aria-invalid={!!errors.amount}
                   {...register("amount", { valueAsNumber: true })}
                 />

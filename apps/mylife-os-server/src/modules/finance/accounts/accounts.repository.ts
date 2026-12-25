@@ -28,8 +28,8 @@ const TRANSFER_SELECT = {
     amount: true,
     note: true,
     transferredAt: true,
-    fromAccount: { select: { name: true } },
-    toAccount: { select: { name: true } },
+    fromAccount: { select: { name: true, currencyCode: true } },
+    toAccount: { select: { name: true, currencyCode: true } },
 } satisfies Prisma.TransferSelect;
 
 export type TransferRow = Prisma.TransferGetPayload<{ select: typeof TRANSFER_SELECT }>;

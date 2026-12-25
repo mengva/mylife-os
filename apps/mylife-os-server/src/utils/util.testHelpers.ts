@@ -2,6 +2,7 @@
 // It imports nothing that reads env, so test files can import it before setting env.
 
 import type { WSContext } from "hono/ws";
+import { Prisma } from "@/server/generated/client";
 import { registerSocket, unregisterSocket } from "./util.wsRegistry";
 
 /**
@@ -69,3 +70,6 @@ export const fakeSockets = () => {
 
     return { connect, close, received, recipientsOf };
 };
+
+/** An amount as the database returns it. Compare with toEqual, not toBe. */
+export const money = (value: number | string) => new Prisma.Decimal(value);

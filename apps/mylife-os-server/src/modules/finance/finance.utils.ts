@@ -1,11 +1,18 @@
 import { TRPCError } from "@trpc/server";
+import { Prisma } from "@/server/generated/client";
 import type { MyContext } from "@/server/server/trpc/trpc.context";
 import { AppError } from "@/server/utils/util.errors";
 import { tRPCErrorHelper } from "@/server/utils/util.handleTRPCError";
 import type { ErrorCode } from "@/server/utils/util.variable";
 import { getFinanceMessage, type FinanceMessageKey } from "@/server/locales/finance/locale.finance";
 import type { Locale } from "@workspace/shared/locale/common";
-import { CATEGORY_COLOR_TOKENS, type CategoryColorToken, type DebtStatus } from "@workspace/shared/schema/finance";
+import {
+    CATEGORY_COLOR_TOKENS,
+    FINANCE_AMOUNT_DECIMALS,
+    getFinanceFieldValidation,
+    type CategoryColorToken,
+    type DebtStatus,
+} from "@workspace/shared/schema/finance";
 
 // Helpers shared by every finance feature (services and controllers).
 
@@ -54,14 +61,40 @@ export const financeSuccess = <T>(actor: FinanceActor, key: FinanceMessageKey, d
 });
 
 // ---------------------------------------------------------------------------
-// Amounts: stored as BigInt, sent over the API as whole numbers.
-// Shared schemas cap amounts at FINANCE_MAX_AMOUNT, so Number() stays exact.
+// Amounts: stored as Decimal(18, 2), sent over the API as numbers.
+// Shared schemas cap amounts at FINANCE_MAX_AMOUNT, so toNumber() stays exact.
+// Compare Decimals with .gt/.gte/.lt/.lte and add them with .plus: the operators
+// (<, >=, +) compile, but work on their text ("9" >= "10" is true).
 // ---------------------------------------------------------------------------
 
-export const toBigIntAmount = (value: number): bigint => BigInt(Math.trunc(value));
+export type DecimalAmount = Prisma.Decimal;
 
-export const toNumberAmount = (value: bigint | number | null | undefined): number =>
+export const ZERO_AMOUNT: DecimalAmount = new Prisma.Decimal(0);
+
+export const toDecimalAmount = (value: number): DecimalAmount => new Prisma.Decimal(value);
+
+export const toNumberAmount = (value: DecimalAmount | number | null | undefined): number =>
     value == null ? 0 : Number(value);
+
+/** Adds amounts without the noise of floating-point numbers (0.1 + 0.2 = 0.3). */
+export const sumAmounts = (values: number[]): number => {
+    const factor = 10 ** FINANCE_AMOUNT_DECIMALS;
+    // "+ 0" turns -0 into 0, which would be shown as "-0".
+    return Math.round(values.reduce((sum, value) => sum + value, 0) * factor) / factor + 0;
+};
+
+/** Refuses an amount with decimals its currency does not have. Amounts not sent (null / undefined) are skipped. */
+export const requireCurrencyAmounts = (
+    actor: FinanceActor,
+    currencyCode: string,
+    amounts: (number | null | undefined)[]
+): void => {
+    const { currencyAmountIssue } = getFinanceFieldValidation(actor.locale);
+    for (const amount of amounts) {
+        const issue = amount == null ? null : currencyAmountIssue(amount, currencyCode);
+        if (issue) throw new AppError(issue, "BAD_REQUEST");
+    }
+};
 
 // ---------------------------------------------------------------------------
 // Dates: the API uses "YYYY-MM-DD" strings.
@@ -109,7 +142,7 @@ export const toCategoryColorToken = (value: string | null | undefined): Category
     value && (CATEGORY_COLOR_TOKENS as readonly string[]).includes(value) ? (value as CategoryColorToken) : null;
 
 /** Debt status after its payments change. ACTIVE <-> PAID follows the remaining amount; CANCELLED is only set by the user. */
-export const statusAfterPayments = (current: DebtStatus, principal: bigint, paid: bigint): DebtStatus => {
+export const statusAfterPayments = (current: DebtStatus, principal: DecimalAmount, paid: DecimalAmount): DebtStatus => {
     if (current === "CANCELLED") return current;
-    return paid >= principal ? "PAID" : "ACTIVE";
+    return paid.gte(principal) ? "PAID" : "ACTIVE";
 };

@@ -5,7 +5,7 @@ import type { BackupSectionValue } from "@workspace/shared/schema/settings";
 /** Number of records in each section. */
 export type BackupSummaryDto = Record<BackupSectionValue, number>;
 
-/** JSON-safe export: BigInt amounts become strings, dates ISO strings. */
+/** JSON-safe export: amounts and file sizes become strings, dates ISO strings. */
 export interface BackupExportDto {
     app: string;
     version: number;

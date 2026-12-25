@@ -5,6 +5,7 @@ import { createValidationLocale } from "../common/common.locale.constants";
 
 const en = {
     invalidCurrencyCode: "Use a 3-letter currency code, for example LAK",
+    currencyNotOffered: "Choose one of these currencies: {currencies}",
     sameAccount: "Choose two different accounts",
     channelRequired: "Choose the bank or e-wallet",
     channelNameRequired: "Enter the name of the bank or e-wallet",
@@ -16,6 +17,7 @@ export type ValidationMessageKey = keyof typeof en;
 
 const lo: Record<ValidationMessageKey, string> = {
     invalidCurrencyCode: "ກະລຸນາໃຊ້ລະຫັດສະກຸນເງິນ 3 ຕົວອັກສອນ ເຊັ່ນ LAK",
+    currencyNotOffered: "ກະລຸນາເລືອກສະກຸນເງິນໃດໜຶ່ງນີ້: {currencies}",
     sameAccount: "ກະລຸນາເລືອກສອງບັນຊີທີ່ແຕກຕ່າງກັນ",
     channelRequired: "ກະລຸນາເລືອກທະນາຄານ ຫຼື ກະເປົາເງິນ",
     channelNameRequired: "ກະລຸນາລະບຸຊື່ທະນາຄານ ຫຼື ກະເປົາເງິນ",

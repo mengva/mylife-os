@@ -1,5 +1,7 @@
 import { prisma } from "@/server/config/config.db";
 import type { Prisma } from "@/server/generated/client";
+import { DEFAULT_CURRENCY_CODE } from "@workspace/shared/schema/finance";
+import type { DecimalAmount } from "../finance.utils";
 
 const BUDGET_SELECT = {
     id: true,
@@ -20,10 +22,15 @@ const BUDGET_SELECT = {
 
 export type BudgetRow = Prisma.MonthlyBudgetGetPayload<{ select: typeof BUDGET_SELECT }>;
 
+/** The budget of a month: the one in the default currency. */
+const periodKey = (userId: string, month: number, year: number) => ({
+    userId_month_year_currencyCode: { userId, month, year, currencyCode: DEFAULT_CURRENCY_CODE },
+});
+
 export class FinanceBudgetsRepository {
     static findByPeriod(userId: string, month: number, year: number) {
         return prisma.monthlyBudget.findUnique({
-            where: { userId_month_year: { userId, month, year } },
+            where: periodKey(userId, month, year),
             select: BUDGET_SELECT,
         });
     }
@@ -33,14 +40,14 @@ export class FinanceBudgetsRepository {
     }
 
     static upsert(userId: string, month: number, year: number, data: {
-        plannedIncomeAmount: bigint;
+        plannedIncomeAmount: DecimalAmount;
         needsRatio: number;
         wantsRatio: number;
         savingsRatio: number;
     }) {
         return prisma.monthlyBudget.upsert({
-            where: { userId_month_year: { userId, month, year } },
-            create: { userId, month, year, ...data },
+            where: periodKey(userId, month, year),
+            create: { userId, month, year, currencyCode: DEFAULT_CURRENCY_CODE, ...data },
             update: data,
             select: { id: true },
         });
@@ -73,7 +80,7 @@ export class FinanceBudgetsRepository {
         });
     }
 
-    static upsertCategoryBudget(monthlyBudgetId: string, categoryId: string, plannedAmount: bigint) {
+    static upsertCategoryBudget(monthlyBudgetId: string, categoryId: string, plannedAmount: DecimalAmount) {
         return prisma.categoryBudget.upsert({
             where: { monthlyBudgetId_categoryId: { monthlyBudgetId, categoryId } },
             create: { monthlyBudgetId, categoryId, plannedAmount },
