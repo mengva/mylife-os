@@ -1,0 +1,96 @@
+{
+  "close": "Close greeting",
+  "countdown": {
+    "title_one": "{{count}} day until {{occasion}}!",
+    "title_other": "{{count}} days until {{occasion}}!",
+    "message": "Sabaidee {{name}}, have fun with myLife OS!",
+    "messageNoName": "Sabaidee, have fun with myLife OS!"
+  },
+  "occasions": {
+    "newYear": {
+      "name": "New Year {{year}}",
+      "title": "Happy New Year {{year}}!",
+      "message": "Wishing you good health and a full bank account, haha!"
+    },
+    "valentinesDay": {
+      "name": "Valentine's Day",
+      "title": "Happy Valentine's Day!",
+      "message": "In love? May it last. Single? You still have myLife OS, haha!"
+    },
+    "womensDay": {
+      "name": "International Women's Day",
+      "title": "Happy International Women's Day!",
+      "message": "Thank you to every woman who makes our days better. Tell someone you love today!"
+    },
+    "laoNewYear": {
+      "name": "Lao New Year",
+      "title": "Sabaidee Pi Mai Lao!",
+      "message": "Stay cool, enjoy the water and travel safely!"
+    },
+    "labourDay": {
+      "name": "International Labour Day",
+      "title": "Happy International Labour Day!",
+      "message": "You have worked hard. Take a good rest today!"
+    },
+    "childrensDay": {
+      "name": "International Children's Day",
+      "title": "Happy International Children's Day!",
+      "message": "Wishing joy to every child, including the one inside you!"
+    },
+    "teachersDay": {
+      "name": "National Teachers' Day",
+      "title": "Happy National Teachers' Day!",
+      "message": "Thank you to every teacher. Why not send a message to one you miss?"
+    },
+    "nationalDay": {
+      "name": "Lao National Day",
+      "title": "Happy Lao National Day!",
+      "message": "Enjoy the holiday with the people you love."
+    },
+    "birthday": {
+      "title": "Happy birthday, {{name}}!",
+      "titleNoName": "Happy birthday!",
+      "message": "Today is your day. Wishing you good health and everything you hope for!"
+    }
+  },
+  "dayParts": {
+    "morning": {
+      "title": "Good morning, {{name}}!",
+      "titleNoName": "Good morning!",
+      "message": "Have a great day!"
+    },
+    "afternoon": {
+      "title": "Good afternoon, {{name}}!",
+      "titleNoName": "Good afternoon!",
+      "message": "Keep going, half the day is done!"
+    },
+    "evening": {
+      "title": "Good evening, {{name}}!",
+      "titleNoName": "Good evening!",
+      "message": "You did well today. Take some rest!"
+    },
+    "night": {
+      "title": "Good evening, {{name}}!",
+      "titleNoName": "Good evening!",
+      "message": "Don't stay up too late!"
+    }
+  },
+  "meals": {
+    "breakfast": {
+      "title": "Almost time for breakfast!",
+      "message": "Breakfast is at {{time}}. Eat well and start strong!"
+    },
+    "lunch": {
+      "title": "Almost time for lunch!",
+      "message": "Lunch is at {{time}}. Put the work down for a bit!"
+    },
+    "dinner": {
+      "title": "Almost time for dinner!",
+      "message": "Dinner is at {{time}}. What are you having tonight?"
+    },
+    "supper": {
+      "title": "Almost time for supper!",
+      "message": "Supper is at {{time}}. Hungry? Just a little, haha!"
+    }
+  }
+}

@@ -1,6 +1,7 @@
 import enLanding from "@/locales/en/marketing/landing.json"
 import loLanding from "@/locales/lo/marketing/landing.json"
 import type { Locale } from "@workspace/shared/locale/common"
+import { GreetingPopup } from "@/features/dashboard/greetings"
 import { JsonLd, buildSiteJsonLd } from "@/lib/seo/json-ld"
 import { getRequestLocale } from "@/lib/seo/metadata"
 import LandingContent from "./landing-content"
@@ -18,6 +19,7 @@ export default async function LandingPage() {
     <>
       <JsonLd data={buildSiteJsonLd(locale, LANDING_TEXT[locale].faq.items)} />
       <LandingContent />
+      <GreetingPopup />
     </>
   )
 }

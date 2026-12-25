@@ -7,6 +7,7 @@ import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 import { Loading } from "@/components/common/loading"
 import { FinanceEmptyState } from "@/components/finance/finance-empty-state"
+import { GreetingCard } from "@/features/dashboard/greetings"
 import { useDashboard } from "../hooks/use-dashboard"
 import { NS } from "../overview.constants"
 import type { DashboardPeriod } from "../overview.types"
@@ -28,6 +29,7 @@ export default function DashboardPage() {
 
   return (
     <div>
+      <GreetingCard />
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <h1 className="text-xl font-semibold tracking-tight text-ink">{t("title")}</h1>
         <DashboardPeriodFilter period={period} onApply={setPeriod} disabled={isFetching} />

@@ -9,6 +9,7 @@ import {
   type UserData,
   type UserSessionContextValue,
 } from "@/lib/auth/user-auth-context";
+import { GreetingPopup } from "@/features/dashboard/greetings";
 import { Loading } from "../common/loading";
 import { AppShell } from "./app-shell";
 
@@ -124,6 +125,7 @@ const DashboardLayout = memo(({ children }: DashboardLayoutProps) => {
   return (
     <UserAuthContext.Provider value={contextValue}>
       <AppShell userRole={userRole}>{children}</AppShell>
+      <GreetingPopup />
     </UserAuthContext.Provider>
   );
 });
