@@ -1,6 +1,7 @@
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../generated/client';
 import { env } from './config.env';
+import { logError, logInfo } from '../server/server.banner';
 
 const adapter = new PrismaPg({
     connectionString: env("DATABASE_URL"),
@@ -11,9 +12,9 @@ export const prisma = new PrismaClient({ adapter });
 export async function connectPostgreSqlDB() {
     try {
         await prisma.$connect();
-        console.log('✅ Prisma connected to database successfully');
+        logInfo('Prisma connected');
     } catch (error) {
-        console.error('❌ Prisma database connection failed:', error);
+        logError('Prisma database connection failed:', error);
         process.exit(1);
     }
 }

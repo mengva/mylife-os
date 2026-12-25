@@ -3,10 +3,13 @@ import { serve } from '@hono/node-server';
 // config.env must be imported first: it loads dotenv before anything else reads process.env.
 import { env } from '../config/config.env';
 import { SecureEnv } from '../config/config.secureEnv';
+import { logError, logInfo, printStartupBanner } from './server.banner';
 
 const PORT = Number(env('PORT')) || 8001;
 
 async function startServer() {
+  const startTimeMs = performance.now();
+
   // NEW: SecureEnv.validate() existed but was never called. It lists every missing variable
   // at once and rejects weak secrets, so misconfiguration fails here, loudly, at startup.
   SecureEnv.validate();
@@ -27,9 +30,9 @@ async function startServer() {
   // sign-in cannot work, so fail at startup instead of on the first login.
   try {
     await redis.ping();
-    console.log('✅ Redis connected successfully');
+    logInfo('Redis connected');
   } catch (error) {
-    console.error('❌ Redis connection failed:', error);
+    logError('Redis connection failed:', error);
     await prisma.$disconnect().catch(() => { });
     process.exit(1);
   }
@@ -40,7 +43,9 @@ async function startServer() {
       port: PORT,
     },
     (info) => {
-      console.log(`Server running at http://localhost:${info.port}`);
+      printStartupBanner({ port: info.port, startTimeMs });
+      logInfo('WebSocket server mounted');
+      logInfo('Daily purge jobs started (trash, media)');
     }
   );
 
