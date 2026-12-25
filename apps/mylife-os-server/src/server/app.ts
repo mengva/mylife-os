@@ -15,6 +15,7 @@ import { DeviceCryptoHelper } from '@/server/utils/util.deviceCrypto';
 import { TRPC_MAX_BATCH_SIZE } from '@workspace/shared/schema/common';
 import { consumeWsTicket, type WsIdentity } from '@/server/utils/util.wsTicket';
 import { WS_CLOSE, MAX_SOCKETS_PER_USER, countUserSockets, isUserOnline, registerSocket, unregisterSocket } from '@/server/utils/util.wsRegistry';
+import { shareResult } from '@/server/utils/util.sharedResult';
 import { broadcastPresence, handleChatSocketMessage } from '@/server/modules/chat/conversations/conversations.realtime';
 import { prisma } from '@/server/config/config.db';
 import { redis } from '@/server/lib/redis';
@@ -40,6 +41,7 @@ const WS_MAX_MESSAGE_CHARS = 64 * 1024;
 const WS_MAX_PAYLOAD_BYTES = 256 * 1024; // hard cap enforced by `ws` before a frame is buffered
 const WS_MAX_MESSAGES_PER_SECOND = 20;
 const READY_CHECK_TIMEOUT_MS = 2_000;
+const READY_RESULT_TTL_MS = 2_000;
 
 // `ws` defaults to a 100MB maxPayload. The option is read on every upgrade, so setting it
 // here (before any connection) applies to all sockets. The char check in onMessage stays
@@ -244,15 +246,22 @@ const checkDependency = async (probe: () => Promise<unknown>): Promise<boolean> 
     }
 };
 
+// Anyone can call /ready and it has no rate limit (that could stop the platform's own checks),
+// so many calls share one round trip to the database and Redis.
+const checkDependencies = shareResult(
+    () => Promise.all([
+        checkDependency(() => prisma.$queryRaw`SELECT 1`),
+        checkDependency(() => redis.ping()),
+    ]),
+    READY_RESULT_TTL_MS
+);
+
 app.get('/ready', async (c) => {
     if (appLifecycle.shuttingDown) {
         return c.json({ success: false, message: 'Shutting down' }, 503);
     }
 
-    const [database, cache] = await Promise.all([
-        checkDependency(() => prisma.$queryRaw`SELECT 1`),
-        checkDependency(() => redis.ping()),
-    ]);
+    const [database, cache] = await checkDependencies();
     const ready = database && cache;
 
     return c.json(

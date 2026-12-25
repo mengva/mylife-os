@@ -2,7 +2,7 @@ import type { CSSProperties } from "react"
 import localFont from "next/font/local"
 import { Noto_Sans_Lao, Outfit } from "next/font/google"
 import "@workspace/ui/globals.css"
-import { cookies } from "next/headers"
+import { cookies, headers } from "next/headers"
 import { I18nProvider } from "next-i18next/client"
 import { Toaster } from "react-hot-toast"
 import { PaletteProvider } from "@/components/theme/palette-provider"
@@ -19,6 +19,7 @@ import {
 import type { Metadata, Viewport } from "next"
 import { TRPCProvider } from "@/lib/trpc"
 import { createRootMetadata } from "@/lib/seo/metadata"
+import { NONCE_HEADER } from "@/lib/security-headers/content-security-policy"
 
 const notoSansLao = Noto_Sans_Lao({
   subsets: ["lao", "latin"],
@@ -65,6 +66,7 @@ export default async function RootLayout({
   children: React.ReactNode
 }>) {
   const cookieStore = await cookies()
+  const nonce = (await headers()).get(NONCE_HEADER) ?? undefined
   const language = cookieStore.get("NEXT_LOCALE")?.value === "lo" ? "lo" : "en"
   const paletteCookie = cookieStore.get("palette")?.value ?? null
   const initialPalette: PaletteId = isPaletteId(paletteCookie)
@@ -84,7 +86,10 @@ export default async function RootLayout({
       suppressHydrationWarning
     >
       <head>
+        {/* The browser hides the nonce from the page, so hydration would see a difference. */}
         <script
+          nonce={nonce}
+          suppressHydrationWarning
           dangerouslySetInnerHTML={{
             __html: createPaletteBootstrapScript(),
           }}

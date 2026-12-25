@@ -1,5 +1,6 @@
 /* eslint-disable no-undef */
 import { resolveApiBaseUrl } from './lib/api-url/api-url.js';
+import { getStaticSecurityHeaders } from './lib/security-headers/static-headers.js';
 import { config as loadEnv } from 'dotenv';
 import { resolve } from 'node:path';
 
@@ -33,7 +34,11 @@ const apiBaseUrl = resolveApiBaseUrl(
 
 export default {
   devIndicators: false,
+  poweredByHeader: false,
   env: Object.fromEntries(sharedEnvKeys.map((key) => [key, process.env[key] ?? ''])),
+  async headers() {
+    return [{ source: '/:path*', headers: getStaticSecurityHeaders(process.env.NODE_ENV === 'production') }];
+  },
   async rewrites() {
     return [
       {

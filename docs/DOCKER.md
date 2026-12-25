@@ -67,6 +67,16 @@ every address of the host, and that can bypass a host firewall such as ufw:
 - Proxy on the same host: set `BIND_ADDRESS=127.0.0.1` in the root `.env`.
 - Cloudflare: allow only Cloudflare's addresses in the provider's firewall, or use a Tunnel.
 
+### Security headers of the web app
+
+Every page has a Content-Security-Policy: the browser runs only our own scripts and loads
+only from this site, the API and Cloudinary. A new outside service (a CDN, analytics, a
+video player) must be added in `apps/mylife-os-web/lib/security-headers/content-security-policy.ts`.
+
+If a page breaks after a deploy and the browser console says "Content Security Policy", set
+`WEB_CSP_REPORT_ONLY=true` in `apps/mylife-os-web/.env` and restart: the browser then only
+reports and blocks nothing. Remove it after the fix.
+
 ## 2. Build-time values for the web app
 
 `NEXT_PUBLIC_*` values are inlined by `next build`, so changing them needs a
