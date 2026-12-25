@@ -178,3 +178,45 @@ describe("limitAuth when Redis is unavailable", () => {
         }
     });
 });
+
+describe("limitApi", () => {
+    const { patch, restore } = createPatcher();
+    afterEach(restore);
+
+    const attempt = () => withContext((c) => RateLimiterMiddleware.limitApi(c, "en"), { path: "/trpc/app.dashboard.summary" });
+
+    it("uses the shared Redis counter and reports its retry time", async () => {
+        patch(RateLimiterMiddleware, "store", {
+            pipeline: () => ({
+                incrby: () => undefined,
+                expire: () => undefined,
+                pttl: () => undefined,
+                exec: async () => [101, 1, 42_000],
+            }),
+            set: async () => "OK",
+        });
+
+        expect(await attempt()).toMatchObject({ limited: true, retryAfterSeconds: 42 });
+    });
+
+    it("keeps a temporary in-memory limit if Redis is unavailable", async () => {
+        patch(RateLimiterMiddleware, "store", {
+            pipeline: () => ({
+                incrby: () => undefined,
+                expire: () => undefined,
+                pttl: () => undefined,
+                exec: async () => { throw new Error("connection refused"); },
+            }),
+            set: async () => "OK",
+        });
+        patch(RateLimiterMiddleware, "apiLimiter", new RateLimiterMemory({ points: 1, duration: 60 }));
+        const warn = spyOn(console, "warn").mockImplementation(() => undefined);
+        try {
+            expect(await attempt()).toEqual({ limited: false });
+            expect(await attempt()).toMatchObject({ limited: true });
+            expect(String(warn.mock.calls[0]?.[0])).toContain("in-memory API limiter");
+        } finally {
+            warn.mockRestore();
+        }
+    });
+});

@@ -20,7 +20,7 @@ protectedProcedure.get("/session", (c) => restAuthController.session(c));
 
 // Public on purpose: must clear an invalid/expired cookie too.
 // The service revokes the DB session only after a full device-signature check.
-protectedProcedure.post("/signOut", (c) => restAuthController.signOut(c));
+publicProcedure.post("/signOut", (c) => restAuthController.signOut(c));
 
 protectedProcedure.post("/revokeDevice", async (c) => {
     const parsed = await parseBody(c, ZodValidationRevokeDevice);

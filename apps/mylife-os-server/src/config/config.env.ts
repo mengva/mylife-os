@@ -12,5 +12,5 @@ export const isDev = SecureEnv.isDevelopment();
 export const corsOrigins = SecureEnv.getCorsOrigins;
 export const fileConfig = SecureEnv.getFileConfig();
 export const list = SecureEnv.getList;
-/** Self-registration on /register (PUBLIC_REGISTRATION, default open). Read per request. */
-export const isPublicRegistrationOpen = (): boolean => SecureEnv.getBoolean("PUBLIC_REGISTRATION", true);
+/** Self-registration on /register. Closed unless production explicitly opts in. */
+export const isPublicRegistrationOpen = (): boolean => SecureEnv.getBoolean("PUBLIC_REGISTRATION", false);

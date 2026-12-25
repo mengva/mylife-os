@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { env } from '@/server/config/config.env';
 import { v2 as cloudinary, type UploadApiResponse } from 'cloudinary';
 import { tRPCErrorHelper } from './util.handleTRPCError';
@@ -62,7 +63,7 @@ const buildPublicId = (fileName: string, keepExtension = false) => {
             .replace(/[^a-zA-Z0-9_-]+/g, '-')
             .replace(/^-+|-+$/g, '')
             .slice(0, 50) || 'file';
-    const unique = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const unique = `${Date.now()}-${crypto.randomBytes(4).toString('hex')}`;
     const base = `${unique}-${safeName}`;
     // raw files need the extension inside public_id, otherwise the URL has no extension
     return keepExtension && ext ? `${base}.${ext}` : base;

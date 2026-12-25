@@ -1,7 +1,10 @@
 // Plain auth values and helpers (no Zod, no translated text).
 
-export const PASSWORD_MIN_LENGTH = 6;
-export const PASSWORD_MAX_LENGTH = 128;
+/** Passwords shorter than this are too weak even with a slow password hash. */
+export const PASSWORD_MIN_LENGTH = 12;
+/** bcrypt hashes at most 72 UTF-8 bytes; reject rather than silently truncate. */
+export const PASSWORD_MAX_LENGTH = 72;
+export const PASSWORD_MAX_BYTES = 72;
 
 export const normalizeLaoMobile = (val: string): string => {
     const cleaned = val.replace(/[\s\-()]/g, "");

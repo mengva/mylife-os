@@ -5,6 +5,8 @@ import { CookieHelper } from '@/server/utils/util.cookie';
 import { DeviceCryptoHelper, EMPTY_BODY_SHA256 } from '@/server/utils/util.deviceCrypto';
 import { getAllowedOrigins } from '@/server/config/config.origins';
 import { env } from '@/server/config/config.env';
+import { parseTrustProxy } from '@/server/config/config.secureEnv';
+import { getConnInfo } from '@hono/node-server/conninfo';
 import type { Context as HonoContext, MiddlewareHandler } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 
@@ -60,18 +62,43 @@ const createAnonymousUser = (): UserInfoDto => ({
 });
 
 /**
- * NOTE: these headers are only trustworthy when the server sits behind a proxy
- * that overwrites them (Cloudflare, nginx, ...). If the API is exposed directly,
- * a client can spoof them, so never use the IP alone for security decisions.
+ * The client IP inside X-Forwarded-For when `hops` proxies sit in front.
+ * Each proxy appends the address it received the request from, so the client is the
+ * `hops`-th entry from the RIGHT. Entries further left were sent by the client itself
+ * and can be anything, so they are never used. Returns undefined when the header has
+ * fewer entries than expected (the request did not pass through every proxy).
  */
-export const getIPAddress = (c: HonoContext<AppEnv>): string => {
-  const forwarded = c.req.header('x-forwarded-for');
-  return (
-    c.req.header('cf-connecting-ip') ||
-    c.req.header('x-real-ip') ||
-    (forwarded?.split(',')[0]?.trim() ?? undefined) ||
-    'unknown'
-  );
+export const clientIpFromForwardedFor = (header: string | null | undefined, hops: number): string | undefined => {
+  const entries = (header ?? '').split(',').map((entry) => entry.trim()).filter(Boolean);
+  return entries.length >= hops ? entries[entries.length - hops] : undefined;
+};
+
+/**
+ * Extracts the client IP address while respecting TRUST_PROXY (see parseTrustProxy).
+ * Falls back to the TCP peer address via getConnInfo so clients cannot spoof
+ * forwarded headers when not behind a trusted proxy.
+ */
+export const getIPAddress = (c: HonoContext): string => {
+  const trust = parseTrustProxy(process.env.TRUST_PROXY) ?? { mode: 'none' };
+  const headers = c.req.raw.headers;
+
+  if (trust.mode === 'cloudflare') {
+    const cfConnectingIP = headers.get('cf-connecting-ip')?.trim();
+    if (cfConnectingIP) {
+      return cfConnectingIP;
+    }
+  } else if (trust.mode === 'hops') {
+    const forwarded = clientIpFromForwardedFor(headers.get('x-forwarded-for'), trust.hops);
+    if (forwarded) {
+      return forwarded;
+    }
+  }
+
+  try {
+    return getConnInfo(c).remote.address || 'unknown';
+  } catch {
+    return 'unknown';
+  }
 };
 
 export const getLocale = (c: HonoContext<AppEnv>): Locale => {
@@ -191,7 +218,6 @@ export const createdTRPCContext = async (c: HonoContext) => {
     c,
     ip: ipAddress,
     userInfo: createAnonymousUser(),
-    bodyInfo: {} as Record<string, unknown>,
     deviceFingerprint,
     userAgent,
     corsOrigin: trustedOrigin,

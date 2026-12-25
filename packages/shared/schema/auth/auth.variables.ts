@@ -8,7 +8,7 @@ import {
 import { FORBIDDEN_HTML_REGEX, FORBIDDEN_LINK_REGEX } from "../common/common.constants";
 import { zodSanitizeInput } from "../common/common.variables";
 import type { Locale } from "../../locale/common/common.locale.type";
-import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, normalizeLaoMobile } from "./auth.constants";
+import { PASSWORD_MAX_BYTES, PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, normalizeLaoMobile } from "./auth.constants";
 
 export const buildCommonValidation = (locale: Locale) => {
     const msg = (key: ValidationMessageKey, params?: Record<string, string | number>) =>
@@ -28,21 +28,26 @@ export const buildCommonValidation = (locale: Locale) => {
         label: string,
         { requireStrong = true }: { requireStrong?: boolean } = {}
     ) => {
-        let schema = z
+        const schema = z
             .string()
             .min(1, msg("required", { label }))
             .min(PASSWORD_MIN_LENGTH, msg("minLength", { label, min: PASSWORD_MIN_LENGTH }))
             .max(PASSWORD_MAX_LENGTH, msg("tooLong", { label }));
 
         if (requireStrong) {
-            schema = schema
+            return schema
                 .regex(/^(?=.*[a-z])/, msg("lowercase", { label }))
                 .regex(/^(?=.*[A-Z])/, msg("uppercase", { label }))
                 .regex(/^(?=.*\d)/, msg("number", { label }))
-                .regex(/^(?=.*[@$!%*?&])/, msg("special", { label }));
+                .regex(/^(?=.*[@$!%*?&])/, msg("special", { label }))
+                .refine((value) => new TextEncoder().encode(value).byteLength <= PASSWORD_MAX_BYTES, {
+                    message: msg("tooLong", { label }),
+                });
         }
 
-        return schema;
+        return schema.refine((value) => new TextEncoder().encode(value).byteLength <= PASSWORD_MAX_BYTES, {
+            message: msg("tooLong", { label }),
+        });
     };
 
     const createLaoPhoneSchema = (label: string) =>

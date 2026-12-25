@@ -1,8 +1,11 @@
 import * as bcrypt from "bcryptjs"
 
+/** Calibrated for production authentication; benchmark before increasing again. */
+export const BCRYPT_COST = 12;
+
 export class BcryptHelper {
     public static async bcryptHash(code: string): Promise<string> {
-        const salt = await bcrypt.genSalt(10);
+        const salt = await bcrypt.genSalt(BCRYPT_COST);
         const hashed = await bcrypt.hash(code, salt);
         return hashed;
     }

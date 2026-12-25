@@ -21,23 +21,6 @@ export interface CookieOptionDto {
 }
 
 /**
- * Cookie option defaults matching the existing CookieHelper.option behavior.
- * 
- * Preserves existing cookie names, values, options, expiration, domain, path,
- * SameSite, Secure, and HttpOnly behavior.
- * 
- * @deprecated Use CookieOptionDto and helpers from shared auth core instead
- */
-export const DEFAULT_COOKIE_OPTION: CookieOptionDto = {
-    sameSite: 'lax',
-    secure: false, // Set per-environment; overridden by CookieHelper.isProduction
-    httpOnly: true,
-    domain: undefined,
-    maxAge: 60 * 60 * 24 * 30, // 30 days in seconds
-    path: '/',
-};
-
-/**
  * Cookie option with production flag auto-detection.
  * 
  * Matches CookieHelper.option logic: secure=true in production, lax SameSite in all envs.
