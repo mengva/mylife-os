@@ -121,6 +121,19 @@ export const closeAllSockets = (code: number = WS_CLOSE.GOING_AWAY, reason = "Se
 
 export const getOpenSocketCount = (): number => sockets.size;
 
+/** Maximum concurrent WebSocket connections allowed per user on this process. */
+export const MAX_SOCKETS_PER_USER = 10;
+
+/** Counts open sockets for a given userId on this process. */
+export const countUserSockets = (userId: string): number => {
+    if (!userId) return 0;
+    let count = 0;
+    for (const entry of sockets.values()) {
+        if (entry.identity.userId === userId) count++;
+    }
+    return count;
+};
+
 // ---------------------------------------------------------------------------
 // Push events to users (used by chat). In-memory: only sockets of THIS process are
 // reached. With several server instances, fan out through a pub/sub channel later.

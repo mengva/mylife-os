@@ -53,8 +53,8 @@ const INPUT = {
     lastName: "Vong",
     email: "New.User@Example.test",
     phone: "02055551234",
-    password: "Str0ng!pass",
-    confirmPassword: "Str0ng!pass",
+    password: "Str0ng!pass1",
+    confirmPassword: "Str0ng!pass1",
 };
 const DEVICE = { code: CODE, publicKey: "p".repeat(64), publicKeyAlgorithm: "ECDSA_P256_SHA256" as const, deviceName: "Browser" };
 
@@ -400,9 +400,9 @@ describe("self-registration", () => {
         expect(createdUsers).toHaveLength(0);
     });
 
-    it("is open by default", () => {
+    it("is closed by default", () => {
         delete process.env.PUBLIC_REGISTRATION;
-        expect(tRPCAuthServices.registrationStatus()).toEqual({ open: true });
+        expect(tRPCAuthServices.registrationStatus()).toEqual({ open: false });
     });
 });
 

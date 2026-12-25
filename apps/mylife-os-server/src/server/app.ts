@@ -1,6 +1,5 @@
 import { Hono } from 'hono';
 import { trpcServer } from '@hono/trpc-server';
-import { logger } from 'hono/logger';
 import { bodyLimit } from 'hono/body-limit';
 import { HTTPException } from 'hono/http-exception';
 import type { Context as HonoContext } from 'hono';
@@ -13,14 +12,16 @@ import { RateLimiterMiddleware, decodePath } from '@/server/middleware/middlewar
 import { SecurityHeaders } from '@/server/config/config.secureHeader';
 import { getAllowedOrigins } from '@/server/config/config.origins';
 import { DeviceCryptoHelper } from '@/server/utils/util.deviceCrypto';
+import { TRPC_MAX_BATCH_SIZE } from '@workspace/shared/schema/common';
 import { consumeWsTicket, type WsIdentity } from '@/server/utils/util.wsTicket';
-import { WS_CLOSE, isUserOnline, registerSocket, unregisterSocket } from '@/server/utils/util.wsRegistry';
+import { WS_CLOSE, MAX_SOCKETS_PER_USER, countUserSockets, isUserOnline, registerSocket, unregisterSocket } from '@/server/utils/util.wsRegistry';
 import { broadcastPresence, handleChatSocketMessage } from '@/server/modules/chat/conversations/conversations.realtime';
 import { prisma } from '@/server/config/config.db';
 import { redis } from '@/server/lib/redis';
 import { createDemoAccounts } from '@/server/script/user';
 import { createRestRouter } from './rest/rest.router';
 import { isDev, isProd } from '../config/config.env';
+import { requestLogger } from './server.requestLogger';
 
 const app = new Hono<AppEnv>();
 
@@ -65,7 +66,7 @@ const trpcTooManyRequests = (c: HonoContext, message: string) => {
 };
 
 // 1. Logging
-app.use('/*', logger());
+app.use('/*', requestLogger());
 
 // 2. Security headers + CORS (must be early)
 SecurityHeaders.setupSecurityHeaders(app);
@@ -143,6 +144,7 @@ app.use(
     '/trpc/*',
     trpcServer({
         router: appRouter,
+        maxBatchSize: TRPC_MAX_BATCH_SIZE,
         createContext: async (_opts, c) => {
             return createdTRPCContext(c as HonoContext);
         },
@@ -298,6 +300,10 @@ app.get(
         const identity = await consumeWsTicket(c.req.query('ticket') ?? '');
         if (!identity) {
             return c.json({ success: false, message: 'Invalid or expired ticket' }, 401);
+        }
+
+        if (countUserSockets(identity.userId) >= MAX_SOCKETS_PER_USER) {
+            return c.json({ success: false, message: 'Too many WebSocket connections' }, 429);
         }
 
         wsIdentities.set(c.req.raw, identity);

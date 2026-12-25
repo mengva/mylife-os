@@ -1,5 +1,7 @@
 import { ERROR_MAP } from "@/server/utils/util.errorMapper";
 import { AppError } from "@/server/utils/util.errors";
+import { getAuthMiddlewareMessage } from "@/server/locales/auth/locale.auth.middleware";
+import type { Locale } from "@workspace/shared/locale/common";
 import { ErrorCode } from "@/server/utils/util.variable";
 
 /**
@@ -44,6 +46,13 @@ export class AuthError extends AppError {
         return this.cause;
     }
 }
+
+/**
+ * The message the client may see. An internal error can carry database or Redis details
+ * (hosts, table names), so the client gets a generic text; the adapter logs the real one.
+ */
+export const getClientMessage = (error: AuthError, locale?: Locale): string =>
+    error.code === "INTERNAL_SERVER_ERROR" ? getAuthMiddlewareMessage(locale, "internalError") : error.message;
 
 /**
  * Map an AuthError to HTTP status code and tRPC error code.

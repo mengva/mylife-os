@@ -1,10 +1,10 @@
 import { RateLimiterMemory } from 'rate-limiter-flexible';
 import type { Context as HonoContext } from "hono"
-import { getConnInfo } from '@hono/node-server/conninfo';
-import type { Locale } from '../server/trpc/trpc.context';
+import { clientIpFromForwardedFor, getIPAddress, type Locale } from '../server/trpc/trpc.context';
 import { getSecurityMessage } from '../locales/auth/locale.auth.security';
 import { redis } from '../lib/redis';
-import { parseTrustProxy } from '../config/config.secureEnv';
+
+export { clientIpFromForwardedFor };
 
 /**
  * Auth procedures that get the strict limiter. The same names are used by
@@ -32,15 +32,14 @@ const TRPC_PREFIX = '/trpc/';
 const TRPC_AUTH_PREFIX = 'app.auth.';
 const REST_AUTH_PREFIX = '/api/auth/';
 
-const FALLBACK_IP = 'unknown';
-
 const AUTH_POINTS = 15; // 15 auth mutation attempts
 const AUTH_DURATION_SECONDS = 900; // per 15 minutes
 const AUTH_BLOCK_SECONDS = 300; // block for 5 minutes (matches the message)
 const API_POINTS = 100; // 100 requests
 const API_DURATION_SECONDS = 60; // per minute
 
-const REDIS_KEY_PREFIX = 'ratelimit:auth:';
+const AUTH_REDIS_KEY_PREFIX = 'ratelimit:auth:';
+const API_REDIS_KEY_PREFIX = 'ratelimit:api:';
 const REDIS_TIMEOUT_MS = 1_500;
 
 export const decodePath = (path: string): string => {
@@ -49,18 +48,6 @@ export const decodePath = (path: string): string => {
     } catch {
         return path;
     }
-};
-
-/**
- * The client IP inside X-Forwarded-For when `hops` proxies sit in front.
- * Each proxy appends the address it received the request from, so the client is the
- * `hops`-th entry from the RIGHT. Entries further left were sent by the client itself
- * and can be anything, so they are never used. Returns undefined when the header has
- * fewer entries than expected (the request did not pass through every proxy).
- */
-export const clientIpFromForwardedFor = (header: string | null | undefined, hops: number): string | undefined => {
-    const entries = (header ?? '').split(',').map((entry) => entry.trim()).filter(Boolean);
-    return entries.length >= hops ? entries[entries.length - hops] : undefined;
 };
 
 const withTimeout = <T>(promise: Promise<T>, ms: number): Promise<T> =>
@@ -101,42 +88,18 @@ export class RateLimiterMiddleware {
         blockDuration: AUTH_BLOCK_SECONDS,
     });
 
-    /**
-     * Stays in memory on purpose: with the Upstash REST client a Redis limiter would add
-     * one HTTP round trip (and one billed command batch) to every single request.
-     */
+    /** Used only if Redis is unavailable; Redis is the normal cross-instance API limiter. */
     public static apiLimiter = new RateLimiterMemory({
         points: API_POINTS,
         duration: API_DURATION_SECONDS,
     });
 
     /**
-     * The client IP used as the rate-limit key. Forwarded headers are read only as far as
-     * TRUST_PROXY allows (see parseTrustProxy); otherwise a client could send a new fake
-     * IP with every request and never hit the limit.
+     * The client IP used as the rate-limit key. Delegates to getIPAddress so rate limiting
+     * and request context share the same TRUST_PROXY-aware extraction.
      */
     public static getIpAddress(c: HonoContext): string {
-        const trust = parseTrustProxy(process.env.TRUST_PROXY) ?? { mode: 'none' };
-        const headers = c.req.raw.headers;
-
-        if (trust.mode === 'cloudflare') {
-            const cfConnectingIP = headers.get('cf-connecting-ip')?.trim();
-            if (cfConnectingIP) {
-                return cfConnectingIP;
-            }
-        } else if (trust.mode === 'hops') {
-            const forwarded = clientIpFromForwardedFor(headers.get('x-forwarded-for'), trust.hops);
-            if (forwarded) {
-                return forwarded;
-            }
-        }
-
-        // The real TCP peer address. Without this every client would share one key.
-        try {
-            return getConnInfo(c).remote.address || FALLBACK_IP;
-        } catch {
-            return FALLBACK_IP;
-        }
+        return getIPAddress(c);
     }
 
     /**
@@ -151,7 +114,7 @@ export class RateLimiterMiddleware {
             return path
                 .slice(TRPC_PREFIX.length)
                 .split(',')
-                .map((procedure) => procedure.trim())
+                .map((procedure) => procedure.trim().replace(/\/+$/, ''))
                 .filter((procedure) =>
                     procedure.startsWith(TRPC_AUTH_PREFIX) &&
                     AUTH_LIMITED_PROCEDURES.has(procedure.slice(TRPC_AUTH_PREFIX.length))
@@ -172,8 +135,8 @@ export class RateLimiterMiddleware {
      * Returns the seconds to wait when limited, 0 when allowed.
      */
     private static async consumeAuthInRedis(key: string, points: number): Promise<number> {
-        const countKey = `${REDIS_KEY_PREFIX}${key}`;
-        const blockKey = `${REDIS_KEY_PREFIX}block:${key}`;
+        const countKey = `${AUTH_REDIS_KEY_PREFIX}${key}`;
+        const blockKey = `${AUTH_REDIS_KEY_PREFIX}block:${key}`;
 
         const pipeline = this.store.pipeline();
         pipeline.pttl(blockKey);
@@ -200,6 +163,23 @@ export class RateLimiterMiddleware {
         return 0;
     }
 
+    /** Shared fixed-window API limit. Redis makes the limit survive restarts and apply to every instance. */
+    private static async consumeApiInRedis(key: string): Promise<number> {
+        const countKey = `${API_REDIS_KEY_PREFIX}${key}`;
+        const pipeline = this.store.pipeline();
+        pipeline.incrby(countKey, 1);
+        pipeline.expire(countKey, API_DURATION_SECONDS, 'NX');
+        pipeline.pttl(countKey);
+        const [count, , pttl] = (await withTimeout(pipeline.exec(), REDIS_TIMEOUT_MS)) as [
+            number,
+            unknown,
+            number,
+        ];
+
+        if (Number(count) <= API_POINTS) return 0;
+        return Number(pttl) > 0 ? Math.ceil(Number(pttl) / 1000) : API_DURATION_SECONDS;
+    }
+
     private static async consumeAuthInMemory(key: string, points: number): Promise<number> {
         try {
             await this.authLimiter.consume(key, points);
@@ -217,7 +197,8 @@ export class RateLimiterMiddleware {
         try {
             retryAfterSeconds = await this.consumeAuthInRedis(key, points);
         } catch (error) {
-            console.error('[rateLimit] Redis unavailable, using the in-memory auth limiter:', error);
+            const reason = error instanceof Error ? error.message : String(error);
+            console.warn(`[rateLimit] Redis unavailable, using the in-memory auth limiter: ${reason}`);
             retryAfterSeconds = await this.consumeAuthInMemory(key, points);
         }
 
@@ -236,15 +217,27 @@ export class RateLimiterMiddleware {
 
     public static async limitApi(c: HonoContext, locale: Locale | undefined): Promise<RateLimitResult> {
         try {
-            await this.apiLimiter.consume(this.getIpAddress(c));
-            return { limited: false };
-        } catch (rejection) {
+            const retryAfterSeconds = await this.consumeApiInRedis(this.getIpAddress(c));
+            if (retryAfterSeconds <= 0) return { limited: false };
+            return {
+                limited: true,
+                retryAfterSeconds,
+                message: getSecurityMessage(locale, 'tooManyRequests'),
+            };
+        } catch (error) {
+            const reason = error instanceof Error ? error.message : String(error);
+            console.warn(`[rateLimit] Redis unavailable, using the in-memory API limiter: ${reason}`);
+            try {
+                await this.apiLimiter.consume(this.getIpAddress(c));
+                return { limited: false };
+            } catch (rejection) {
             const msBeforeNext = Number((rejection as { msBeforeNext?: number })?.msBeforeNext);
             return {
                 limited: true,
                 retryAfterSeconds: msBeforeNext > 0 ? Math.ceil(msBeforeNext / 1000) : API_DURATION_SECONDS,
                 message: getSecurityMessage(locale, 'tooManyRequests'),
             };
+            }
         }
     }
 

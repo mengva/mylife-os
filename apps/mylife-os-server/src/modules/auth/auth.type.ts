@@ -78,6 +78,7 @@ export const AUTH_CONSTANTS = {
     // Rate limit
     RATE_LIMIT_WINDOW_SECONDS: 900, // 15 minutes
     RATE_LIMIT_MAX_REQUESTS: 10,
+    SIGN_IN_MAX_PER_EMAIL: 30, // password sign-ins for one account, from all addresses together
 
     // Email-code sign-in flow (no password)
     SIGN_IN_OTP_COOKIE: SIGNIN_OTP_TOKEN_NAME,

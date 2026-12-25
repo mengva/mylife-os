@@ -1,5 +1,7 @@
+import crypto from 'node:crypto';
 import { env } from '@/server/config/config.env';
 import { v2 as cloudinary, type UploadApiResponse } from 'cloudinary';
+import { AppError } from './util.errors';
 import { tRPCErrorHelper } from './util.handleTRPCError';
 import { FileDto } from '../interfaces/interface.constants';
 import { SecureFileUploadHelper } from '@workspace/shared/utils/util.secureFile';
@@ -62,7 +64,7 @@ const buildPublicId = (fileName: string, keepExtension = false) => {
             .replace(/[^a-zA-Z0-9_-]+/g, '-')
             .replace(/^-+|-+$/g, '')
             .slice(0, 50) || 'file';
-    const unique = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const unique = `${Date.now()}-${crypto.randomBytes(4).toString('hex')}`;
     const base = `${unique}-${safeName}`;
     // raw files need the extension inside public_id, otherwise the URL has no extension
     return keepExtension && ext ? `${base}.${ext}` : base;
@@ -83,7 +85,7 @@ export class SecureBackendFileUploadHelper {
         try {
             const validation = SecureFileUploadHelper.validationFile(file);
             if (!validation.valid) {
-                throw new Error(validation.error);
+                throw new AppError(validation.error ?? 'Invalid file', 'BAD_REQUEST');
             }
 
             const result = await uploadHandler(file);

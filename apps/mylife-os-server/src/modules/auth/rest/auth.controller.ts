@@ -10,7 +10,8 @@ import {
     type AuthServiceResult,
     executeCookieOperationsOnHono,
 } from "@/server/modules/auth/core/cookie/auth.cookie";
-import { AuthError, mapAuthError } from "@/server/modules/auth/core/error/auth.error";
+import { AuthError, getClientMessage, mapAuthError } from "@/server/modules/auth/core/error/auth.error";
+import { getAuthMiddlewareMessage } from "@/server/locales/auth/locale.auth.middleware";
 import { tRPCAuthServices } from "../auth.services";
 import type {
     ZodValidationRegister,
@@ -57,10 +58,11 @@ export class restAuthController {
         } catch (error) {
             if (error instanceof AuthError) {
                 const { httpCode } = mapAuthError(error);
+                if (httpCode >= 500) console.error("[auth]", error);
                 return c.json(
                     {
                         success: false,
-                        message: error.message,
+                        message: getClientMessage(error, c.get("locale")),
                         // Same field-specific messages as the tRPC error data
                         ...(error.fieldErrors ? { fieldErrors: error.fieldErrors } : {}),
                     },
@@ -68,10 +70,11 @@ export class restAuthController {
                 );
             }
 
+            console.error("[auth]", error);
             return c.json(
                 {
                     success: false,
-                    message: "Internal Server Error",
+                    message: getAuthMiddlewareMessage(c.get("locale"), "internalError"),
                 },
                 500
             );

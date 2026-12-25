@@ -499,6 +499,17 @@ export class tRPCAuthRepository {
     }
 
     /**
+     * Replaces the hash of an unchanged password. Does nothing when `oldHash` is no longer the
+     * stored one, so it can never undo a password reset that happened at the same time.
+     */
+    static async replacePasswordHash(userId: string, oldHash: string, newHash: string): Promise<void> {
+        await prisma.userCredentials.updateMany({
+            where: { userId, password: oldHash },
+            data: { password: newHash },
+        });
+    }
+
+    /**
      * Sets the new password hash and revokes EVERY active session of the user in one
      * transaction, so a stolen session cannot outlive a password reset.
      */

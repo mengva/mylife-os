@@ -19,7 +19,7 @@
         "phoneHint": "Lao mobile number, e.g. 020 5xxx xxxx",
         "password": "Password",
         "confirmPassword": "Confirm password",
-        "passwordHint": "At least 6 characters.",
+        "passwordHint": "At least 12 characters.",
         "showPassword": "Show password",
         "hidePassword": "Hide password",
         "keep": "Keep me signed in",

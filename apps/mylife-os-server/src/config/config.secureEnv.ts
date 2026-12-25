@@ -152,6 +152,14 @@ const EXPIRES_IN_REGEX = /^\d+\s*(ms|s|m|h|d|w|y)?$/i;
 
 const PLACEHOLDER_MARKER = "CHANGE_ME";
 
+/** Production browser/API origins must not permit clear-text credentials or cookies. */
+export const assertProductionHttpsUrl = (key: string, value: string): void => {
+    const parsed = new URL(value);
+    if (parsed.protocol !== "https:") {
+        throw new Error(`${key} must use https in production`);
+    }
+};
+
 export type EnvDto = (typeof REQUIRED_VARS)[number];
 export type EnvNumberKey = (typeof NUMBER_VARS)[number];
 export type EnvListKey = (typeof LIST_VARS)[number];
@@ -195,12 +203,15 @@ export class SecureEnv {
             throw new Error(`NODE_ENV must be one of: ${NODE_ENVS.join(", ")}`);
         }
 
-        // 3. Secret strength
+        // 3. Secret strength and uniqueness
         for (const secret of SECRET_VARS) {
             const value = process.env[secret]!;
             if (value.length < 32) {
                 throw new Error(`${secret} must be at least 32 characters long`);
             }
+        }
+        if (process.env.USER_SECRET === process.env.SESSION_SECRET) {
+            throw new Error("USER_SECRET and SESSION_SECRET must be different");
         }
 
         // 4. Numeric variables must be positive integers
@@ -231,6 +242,12 @@ export class SecureEnv {
         }
         for (const origin of this.getCorsOrigins()) {
             this.assertValidUrl("CORS_ORIGIN", origin);
+        }
+        if (this.isProduction()) {
+            assertProductionHttpsUrl("API_ORIGIN", this.get("API_ORIGIN"));
+            for (const origin of this.getCorsOrigins()) {
+                assertProductionHttpsUrl("CORS_ORIGIN", origin);
+            }
         }
 
         // 8. DATABASE_URL: an unencoded "@" in the password breaks many parsers

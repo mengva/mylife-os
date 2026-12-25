@@ -1,5 +1,7 @@
-import { afterEach, describe, expect, it } from "bun:test";
+import { afterEach, describe, expect, it, spyOn } from "bun:test";
 import { Hono, type Context as HonoContext } from "hono";
+import { RateLimiterMemory } from "rate-limiter-flexible";
+import { createPatcher } from "@/server/utils/util.testHelpers";
 
 Reflect.set(process.env, "NODE_ENV", "test");
 process.env.UPSTASH_REDIS_REST_URL ??= "https://redis.test";
@@ -126,5 +128,95 @@ describe("countAuthCalls", () => {
     it("leaves the public registration status on the normal limit", async () => {
         expect(await count("/trpc/app.auth.registrationStatus")).toBe(0);
         expect(await count("/api/auth/registrationStatus")).toBe(0);
+    });
+});
+
+describe("limitAuth when Redis is unavailable", () => {
+    const { patch, restore } = createPatcher();
+    afterEach(restore);
+
+    const failingStore = (exec: () => Promise<unknown[]>) => ({
+        pipeline: () => ({ pttl: () => undefined, incrby: () => undefined, expire: () => undefined, exec }),
+        set: async () => "OK",
+    });
+
+    const useStore = (exec: () => Promise<unknown[]>) => {
+        patch(RateLimiterMiddleware, "store", failingStore(exec));
+        // A fresh limiter, so the attempts here never count in another test.
+        patch(RateLimiterMiddleware, "authLimiter", new RateLimiterMemory({ points: 2, duration: 900, blockDuration: 300 }));
+    };
+
+    const attempt = () => withContext((c) => RateLimiterMiddleware.limitAuth(c, "en"));
+
+    it("keeps limiting in memory and logs one short line per failure", async () => {
+        useStore(async () => { throw new Error("connection refused"); });
+        const warn = spyOn(console, "warn").mockImplementation(() => undefined);
+        try {
+            expect(await attempt()).toEqual({ limited: false });
+            expect(await attempt()).toEqual({ limited: false });
+            expect(await attempt()).toMatchObject({ limited: true, retryAfterSeconds: 300 });
+
+            expect(warn).toHaveBeenCalledTimes(3);
+            expect(warn.mock.calls[0]).toEqual([
+                "[rateLimit] Redis unavailable, using the in-memory auth limiter: connection refused",
+            ]);
+        } finally {
+            warn.mockRestore();
+        }
+    });
+
+    it("stops waiting for a stalled Redis after 1.5 seconds", async () => {
+        useStore(() => new Promise(() => undefined));
+        const warn = spyOn(console, "warn").mockImplementation(() => undefined);
+        try {
+            const startedAt = performance.now();
+            expect(await attempt()).toEqual({ limited: false });
+            expect(performance.now() - startedAt).toBeLessThan(2_500);
+            expect(String(warn.mock.calls[0]?.[0])).toEndWith("Redis timeout after 1500ms");
+        } finally {
+            warn.mockRestore();
+        }
+    });
+});
+
+describe("limitApi", () => {
+    const { patch, restore } = createPatcher();
+    afterEach(restore);
+
+    const attempt = () => withContext((c) => RateLimiterMiddleware.limitApi(c, "en"), { path: "/trpc/app.dashboard.summary" });
+
+    it("uses the shared Redis counter and reports its retry time", async () => {
+        patch(RateLimiterMiddleware, "store", {
+            pipeline: () => ({
+                incrby: () => undefined,
+                expire: () => undefined,
+                pttl: () => undefined,
+                exec: async () => [101, 1, 42_000],
+            }),
+            set: async () => "OK",
+        });
+
+        expect(await attempt()).toMatchObject({ limited: true, retryAfterSeconds: 42 });
+    });
+
+    it("keeps a temporary in-memory limit if Redis is unavailable", async () => {
+        patch(RateLimiterMiddleware, "store", {
+            pipeline: () => ({
+                incrby: () => undefined,
+                expire: () => undefined,
+                pttl: () => undefined,
+                exec: async () => { throw new Error("connection refused"); },
+            }),
+            set: async () => "OK",
+        });
+        patch(RateLimiterMiddleware, "apiLimiter", new RateLimiterMemory({ points: 1, duration: 60 }));
+        const warn = spyOn(console, "warn").mockImplementation(() => undefined);
+        try {
+            expect(await attempt()).toEqual({ limited: false });
+            expect(await attempt()).toMatchObject({ limited: true });
+            expect(String(warn.mock.calls[0]?.[0])).toContain("in-memory API limiter");
+        } finally {
+            warn.mockRestore();
+        }
     });
 });

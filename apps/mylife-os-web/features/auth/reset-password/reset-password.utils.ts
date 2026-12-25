@@ -1,4 +1,5 @@
 // Pure helpers for the reset-password feature.
+import { PASSWORD_MIN_LENGTH } from "@workspace/shared/schema/auth"
 
 export type PasswordChecks = {
   length: boolean
@@ -9,7 +10,7 @@ export type PasswordChecks = {
 
 /** Hints for a stronger password. Informational only: the shared Zod schema decides validity. */
 export const getPasswordChecks = (value: string): PasswordChecks => ({
-  length: value.length >= 8,
+  length: value.length >= PASSWORD_MIN_LENGTH,
   mixedCase: /[a-z]/.test(value) && /[A-Z]/.test(value),
   number: /\d/.test(value),
   special: /[^A-Za-z0-9]/.test(value),

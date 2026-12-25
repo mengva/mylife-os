@@ -8,6 +8,7 @@ import trpc from './client';
 import { getBrowserFingerprint } from '../device/fingerprint';
 import { signCanonicalRequest } from '../device/device-crypto';
 import { resolveApiBaseUrl } from '../api-url/api-url.js';
+import { TRPC_MAX_BATCH_SIZE } from '@workspace/shared/schema/common';
 
 // Read the user's locale from the NEXT_LOCALE cookie.
 // Falls back to 'en' on the server or when the cookie is missing/invalid.
@@ -98,6 +99,8 @@ export function TRPCProvider({ children }: { children: ReactNode }) {
         httpBatchLink({
           // superjson lets us send Date, Map, Set, etc. over the wire.
           transformer: superjson,
+          // The server refuses a bigger batch; the link sends the rest in another request.
+          maxItems: TRPC_MAX_BATCH_SIZE,
           url: typeof window !== 'undefined' ? '/trpc' : `${getApiUrl()}/trpc`,
 
           // Static-style headers attached to every request.

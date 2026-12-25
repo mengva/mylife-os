@@ -70,6 +70,14 @@ export const CLOUDINARY_DOCUMENT_RESOURCE_TYPE = requireEnv("CLOUDINARY_DOCUMENT
 export const PROJECT_NAME = requireEnv("PROJECT_NAME");
 
 // ==========================================
+// API
+// ==========================================
+
+// Most procedures in one tRPC batch. The rate limit counts requests, so without a cap one
+// request could run hundreds of procedures. The web client splits a bigger batch by itself.
+export const TRPC_MAX_BATCH_SIZE = 10;
+
+// ==========================================
 // DATE
 // ==========================================
 
