@@ -13,7 +13,7 @@ import { JournalRecentList } from "./journal-recent-list"
 import { JournalEditorCard } from "./journal-editor-card"
 import { Loading } from "@/components/common/loading"
 import type { ZodValidationJournalForm } from "@workspace/shared/schema/daily-life"
-import { useJournal } from "../hooks/use-journal"
+import { useDayMood, useJournal } from "../hooks/use-journal"
 import { iso, parseDate } from "../data/mood-catalog"
 
 export default function DailyJournalPage() {
@@ -31,6 +31,7 @@ export default function DailyJournalPage() {
     const entry = entries[selected] ?? null
     // "YYYY-MM-DD" strings compare in date order. A future day cannot have an entry yet.
     const isFutureDate = selected > today
+    const dayMood = useDayMood(selected, !isFutureDate)
 
     const selectDate = useCallback((k: string) => {
         setSelected(k)
@@ -123,6 +124,8 @@ export default function DailyJournalPage() {
                         locale={locale}
                         selectedDate={selected}
                         entry={entry}
+                        dayMood={dayMood.mood}
+                        moodLoading={dayMood.loading}
                         isFutureDate={isFutureDate}
                         onSave={saveEntry}
                         onRequestDelete={() => setConfirmOpen(true)}

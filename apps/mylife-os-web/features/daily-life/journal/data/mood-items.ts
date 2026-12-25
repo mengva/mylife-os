@@ -82,6 +82,7 @@ export const MOODS: EmojiCatalogItem[] = [
     { key: "FEARFUL", emoji: "😨", category: "FACES_HEARTS_FUNNY", subGroup: "NEUTRAL_TIRED_STRESS", label: { lo: "ຕົກໃຈ / ຢ້ານ", en: "Fearful face" }, keywords: ["scared", "afraid", "fear", "ຢ້ານ", "ຕົກໃຈ"] },
     { key: "ANXIOUS_SWEAT", emoji: "😰", category: "FACES_HEARTS_FUNNY", subGroup: "NEUTRAL_TIRED_STRESS", label: { lo: "ຄຽດ / ກັງວົນ", en: "Anxious face with sweat" }, keywords: ["stressed", "anxious", "sweat", "ຄຽດ", "ກັງວົນ"] },
     { key: "SCREAMING_FEAR", emoji: "😱", category: "FACES_HEARTS_FUNNY", subGroup: "NEUTRAL_TIRED_STRESS", label: { lo: "ຕົກໃຈສຸດຂີດ", en: "Face screaming in fear" }, keywords: ["scream", "shock", "panic", "ຕົກໃຈ", "ຊັອກ"] },
+    { key: "RELIEVED", emoji: "😌", category: "FACES_HEARTS_FUNNY", subGroup: "NEUTRAL_TIRED_STRESS", label: { lo: "ສະບາຍໃຈ", en: "Relieved face" }, keywords: ["relieved", "calm", "peace", "ສະບາຍໃຈ", "ສະບາຍໆ", "ໂລ່ງ"] },
 
     // 1.5 ເສົ້າ / ໃຈຮ້າຍ / ວິນຍານຫຼຸດ
     { key: "PENSIVE_SAD", emoji: "😔", category: "FACES_HEARTS_FUNNY", subGroup: "SAD_ANGRY_DEAD", label: { lo: "ເສົ້າ / ຄິດຫຼາຍ", en: "Pensive face" }, keywords: ["sad", "down", "reflective", "ເສົ້າ", "ຄິດຫຼາຍ"] },

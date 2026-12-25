@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useEffect, useMemo, useState } from "react"
+import React, { useEffect, useMemo, useRef, useState } from "react"
 import { useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { CalendarX2, Check, CheckCircle2, Loader2, Trash2 } from "lucide-react"
@@ -13,7 +13,7 @@ import { getDailyLifeJournalValidation, type ZodValidationJournalForm } from "@w
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { createDateFormat } from "@/lib/i18n/intl-format"
 import { NS } from "../journal.constants"
-import type { JournalEntry } from "../journal.types"
+import type { JournalEntry, MoodType } from "../journal.types"
 import { EmojiPickerBox } from "./emoji-picker-box"
 import { MoodKey, parseDate } from "../data/mood-catalog"
 import { RequiredMark } from "@/components/common/required-mark"
@@ -23,6 +23,10 @@ interface JournalEditorCardProps {
     locale: string
     selectedDate: string
     entry: JournalEntry | null
+    /** The saved mood of the day, which can exist without an entry; undefined when not known (yet). */
+    dayMood?: MoodType | null
+    /** Saving waits for the mood: saving without it would remove it. */
+    moodLoading?: boolean
     /** A day after today: nothing can be written or saved for it yet. */
     isFutureDate?: boolean
     onSave: (values: ZodValidationJournalForm) => Promise<void>
@@ -32,13 +36,13 @@ interface JournalEditorCardProps {
 const FIELD_CLASS =
     "border-[var(--p-line)] bg-[var(--p-tint)] text-sm text-[var(--p-ink)] placeholder:text-[var(--p-muted)] focus-visible:border-[var(--p-brand)] focus-visible:ring-[var(--p-brand)]/25 dark:bg-[var(--p-tint)]"
 
-const toFormValues = (entry: JournalEntry | null): ZodValidationJournalForm => ({
+const toFormValues = (entry: JournalEntry | null, dayMood?: MoodType | null): ZodValidationJournalForm => ({
     title: entry?.title ?? "",
     content: entry?.content ?? "",
     highlights: entry?.high ?? "",
     gratitude: entry?.grat ?? "",
     lessons: entry?.less ?? "",
-    mood: entry?.mood ?? null,
+    mood: dayMood !== undefined ? dayMood : (entry?.mood ?? null),
 })
 
 export function JournalEditorCard({
@@ -46,6 +50,8 @@ export function JournalEditorCard({
     locale,
     selectedDate,
     entry,
+    dayMood,
+    moodLoading = false,
     isFutureDate = false,
     onSave,
     onRequestDelete,
@@ -63,20 +69,34 @@ export function JournalEditorCard({
 
     const form = useForm<ZodValidationJournalForm>({
         resolver: zodResolver(getDailyLifeJournalValidation(appLocale).zodValidationJournalForm),
-        defaultValues: toFormValues(entry),
+        defaultValues: toFormValues(entry, dayMood),
     })
-    const isLoading = form.formState.isSubmitting
+    const { isSubmitting: isLoading, isDirty, dirtyFields } = form.formState
+    const isMoodDirty = Boolean(dirtyFields.mood)
     const content = useWatch({ control: form.control, name: "content" })
 
     // Load the day's entry (also after a save, when the list is refetched).
+    const loadedKey = useRef<string | null>(null)
     useEffect(() => {
-        form.reset(toFormValues(entry))
-    }, [selectedDate, entry, form])
+        const values = toFormValues(entry, dayMood)
+        const key = `${selectedDate}:${entry?.id ?? ""}`
+        if (loadedKey.current === key && isDirty) {
+            // The user is writing: keep the text, only take over a mood picked in the mood question.
+            if (!isMoodDirty) form.resetField("mood", { defaultValue: values.mood })
+            return
+        }
+        loadedKey.current = key
+        form.reset(values)
+    }, [selectedDate, entry, dayMood, isDirty, isMoodDirty, form])
 
     const onSubmit = async (values: ZodValidationJournalForm) => {
         if (isFutureDate) return
+        const written = JSON.stringify(form.getValues())
         try {
             await onSave(values)
+            // What was written is saved now, so newer data may replace it. When the form holds
+            // something else by now (another day was opened), leave it alone.
+            if (JSON.stringify(form.getValues()) === written) form.reset(values)
             setSavedFor(selectedDate)
             window.setTimeout(() => setSavedFor(null), 2200)
         } catch {
@@ -261,7 +281,7 @@ export function JournalEditorCard({
                         </Button>
                         <Button
                             type="submit"
-                            disabled={isLoading || isFutureDate}
+                            disabled={isLoading || isFutureDate || moodLoading}
                             className="bg-[var(--p-brand)] text-[var(--p-brand-foreground)] hover:opacity-90 focus-visible:border-[var(--p-brand)] focus-visible:ring-[var(--p-brand)]/30"
                         >
                             {isLoading ? (

@@ -10,10 +10,12 @@ interface QuestionOptions {
   id: string
   /** True from the answer until the reply is closed. */
   onAnswering: (answering: boolean) => void
+  /** Leave the question open after an answer: the caller closes it (when the answer was saved). */
+  closeLater?: boolean
 }
 
 /** A question in the popup: ask, then a reply to the answer that closes by itself (`keepReply`: not). */
-export function useQuestion<Answer extends { key: string }>({ scope, id, onAnswering }: QuestionOptions, keepReply = false) {
+export function useQuestion<Answer extends { key: string }>({ scope, id, onAnswering, closeLater = false }: QuestionOptions, keepReply = false) {
   const { closedIds, close } = useClosedGreetings(scope)
   const [answer, setAnswer] = useState<Answer | null>(null)
 
@@ -31,8 +33,10 @@ export function useQuestion<Answer extends { key: string }>({ scope, id, onAnswe
       release()
       setAnswer(chosen)
       onAnswering(true)
-      close(id)
+      if (!closeLater) close(id)
     },
+    /** Not asked again in this scope. */
+    settle: () => close(id),
     dismiss: () => {
       close(id)
       finish()

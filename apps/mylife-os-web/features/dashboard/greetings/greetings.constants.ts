@@ -1,3 +1,5 @@
+import type { MoodTypeValue } from "@workspace/shared/emoji/mood.constants"
+
 // Translation namespace (file path under locales/<locale>/)
 export const NS = "dashboard/greetings"
 
@@ -41,15 +43,15 @@ export const MEALS = [
 /** A meal is announced from this many minutes before it until its time. */
 export const MEAL_REMINDER_MINUTES = 30
 
-/** The moods to pick from, and what is shown after picking one. */
+/** The moods to pick from, the value saved for each (`MOOD_TYPES`), and what is shown after picking one. */
 export const MOOD_OPTIONS = [
-  { key: "happy", emoji: "😄", effect: "burst", particles: ["🎉", "😄", "✨", "🎊", "🥳"] },
-  { key: "loved", emoji: "🥰", effect: "rise", particles: ["💖", "💕", "🥰", "❤️"] },
-  { key: "calm", emoji: "😌", effect: "drift", particles: ["🍃", "🌿", "🍃"] },
-  { key: "sad", emoji: "😢", effect: "rain", particles: ["💧"] },
-  { key: "angry", emoji: "😡", effect: "fall", particles: ["🧊", "❄️"] },
-  { key: "tired", emoji: "😴", effect: "rise", particles: ["💤", "😴"] },
-] as const
+  { key: "happy", mood: "VERY_HAPPY", emoji: "😄", effect: "burst", particles: ["🎉", "😄", "✨", "🎊", "🥳"] },
+  { key: "loved", mood: "SMILING_HEARTS", emoji: "🥰", effect: "rise", particles: ["💖", "💕", "🥰", "❤️"] },
+  { key: "calm", mood: "RELIEVED", emoji: "😌", effect: "drift", particles: ["🍃", "🌿", "🍃"] },
+  { key: "sad", mood: "CRYING", emoji: "😢", effect: "rain", particles: ["💧"] },
+  { key: "angry", mood: "ENRAGED", emoji: "😡", effect: "fall", particles: ["🧊", "❄️"] },
+  { key: "tired", mood: "SLEEPING", emoji: "😴", effect: "rise", particles: ["💤", "😴"] },
+] as const satisfies readonly { mood: MoodTypeValue; [field: string]: unknown }[]
 
 /** Answers of a new visitor to "do you like myLife OS?". */
 export const VISITOR_OPTIONS = [

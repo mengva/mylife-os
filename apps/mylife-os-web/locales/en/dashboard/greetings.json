@@ -119,6 +119,7 @@
     "title": "How is your day, {{name}}?",
     "titleNoName": "How is your day?",
     "message": "How do you feel?",
+    "errorSave": "Could not save your mood. Please try again.",
     "options": {
       "happy": {
         "label": "Happy",

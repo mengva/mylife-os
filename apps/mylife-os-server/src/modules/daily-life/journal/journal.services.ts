@@ -1,5 +1,9 @@
 import type { MoodType } from "@/server/generated/client";
-import { JOURNAL_LIST_LIMIT, type ZodValidationSaveJournal } from "@workspace/shared/schema/daily-life";
+import {
+    JOURNAL_LIST_LIMIT,
+    type ZodValidationSaveJournal,
+    type ZodValidationSaveMood,
+} from "@workspace/shared/schema/daily-life";
 import {
     dailyLifeError,
     dateOnlyToDate,
@@ -9,7 +13,7 @@ import {
 } from "../daily-life.utils";
 import { TrashServices } from "@/server/modules/settings/trash/trash.services";
 import { JournalRepository as Repo, type JournalRow } from "./journal.repository";
-import type { JournalDto } from "./journal.type";
+import type { DayMoodDto, JournalDto } from "./journal.type";
 
 const toJournalDto = (row: JournalRow, mood: MoodType | null): JournalDto => ({
     id: row.id,
@@ -41,6 +45,18 @@ export class JournalServices {
             Repo.findMoodByDate(actor.userId, day),
         ]);
         return row ? toJournalDto(row, mood?.mood ?? null) : null;
+    }
+
+    /** The mood of one day, also when the day has no entry; `mood` is null when none was picked. */
+    static async getMood(actor: DailyLifeActor, date: string): Promise<DayMoodDto> {
+        const row = await Repo.findMoodByDate(actor.userId, dateOnlyToDate(date));
+        return { date, mood: row?.mood ?? null };
+    }
+
+    /** Sets or replaces the mood of the day. The entry of the day is not touched. */
+    static async saveMood(actor: DailyLifeActor, input: ZodValidationSaveMood): Promise<DayMoodDto> {
+        const row = await Repo.upsertMood(actor.userId, dateOnlyToDate(input.date), input.mood);
+        return { date: toDateOnly(row.date), mood: row.mood };
     }
 
     /** Creates or replaces the entry of the day and its mood, in one transaction. */

@@ -33,13 +33,13 @@ const buildJournalValidation = (locale: Locale) => {
     );
 
     // Mirrors Prisma `MoodType` via MOOD_TYPES
-    const zodValidationJournalMood = z
-        .enum(MOOD_TYPES, {
-            errorMap: () => ({
-                message: msg("journalMoodInvalid", { label: lbl("mood") }),
-            }),
-        })
-        .default(DEFAULT_MOOD);
+    const zodValidationJournalRequiredMood = z.enum(MOOD_TYPES, {
+        errorMap: () => ({
+            message: msg("journalMoodInvalid", { label: lbl("mood") }),
+        }),
+    });
+
+    const zodValidationJournalMood = zodValidationJournalRequiredMood.default(DEFAULT_MOOD);
 
     const zodValidationJournalTag = zodSanitizeInput("journal tag", locale)(
         z.string()
@@ -74,13 +74,7 @@ const buildJournalValidation = (locale: Locale) => {
     const zodValidationJournalLessons = optionalText(lbl("lessons"), JOURNAL_SECTION_MAX_LENGTH);
 
     /** The day's mood (Prisma `DailyMood`); null or left out means "no mood for this day". */
-    const zodValidationJournalOptionalMood = z
-        .enum(MOOD_TYPES, {
-            errorMap: () => ({
-                message: msg("journalMoodInvalid", { label: lbl("mood") }),
-            }),
-        })
-        .nullish();
+    const zodValidationJournalOptionalMood = zodValidationJournalRequiredMood.nullish();
 
     return {
         zodValidationJournalEntry,
@@ -93,6 +87,7 @@ const buildJournalValidation = (locale: Locale) => {
         zodValidationJournalGratitude,
         zodValidationJournalLessons,
         zodValidationJournalOptionalMood,
+        zodValidationJournalRequiredMood,
     };
 };
 
@@ -123,3 +118,4 @@ export const zodValidationJournalTag = defaultSchemas.zodValidationJournalTag;
 export const zodValidationJournalTitle = defaultSchemas.zodValidationJournalTitle;
 export const zodValidationJournalContent = defaultSchemas.zodValidationJournalContent;
 export const zodValidationJournalOptionalMood = defaultSchemas.zodValidationJournalOptionalMood;
+export const zodValidationJournalRequiredMood = defaultSchemas.zodValidationJournalRequiredMood;

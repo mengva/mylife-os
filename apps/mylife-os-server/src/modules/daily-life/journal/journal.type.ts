@@ -15,3 +15,9 @@ export interface JournalDto {
     createdAt: string;
     updatedAt: string;
 }
+
+/** The mood of one day; it can exist without a journal entry. */
+export interface DayMoodDto {
+    date: string;
+    mood: MoodType | null;
+}

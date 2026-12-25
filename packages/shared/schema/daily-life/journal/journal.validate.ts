@@ -15,6 +15,7 @@ export const getDailyLifeJournalValidation = (locale?: Locale) => {
         zodValidationJournalGratitude,
         zodValidationJournalLessons,
         zodValidationJournalOptionalMood,
+        zodValidationJournalRequiredMood,
     } = getJournalValidation(locale);
 
     /** The editor fields (Prisma `DailyJournal` + the day's `DailyMood`). */
@@ -33,6 +34,8 @@ export const getDailyLifeJournalValidation = (locale?: Locale) => {
         /** Creates or replaces the entry of that day (one entry per user and day). */
         zodValidationSaveJournal: z.object({ date: zodValidationJournalDate, ...journalFields }),
         zodValidationDeleteJournal: z.object({ date: zodValidationJournalDate }),
+        /** Sets the mood of a day without touching its entry (the mood question). */
+        zodValidationSaveMood: z.object({ date: zodValidationJournalDate, mood: zodValidationJournalRequiredMood }),
         /** The journal editor form (the day comes from the calendar, not the form). */
         zodValidationJournalForm: z.object(journalFields),
 
@@ -78,9 +81,11 @@ export type ZodValidationRemoveTagFromJournal = z.infer<typeof zodValidationRemo
 export const zodValidationJournalByDate = defaultJournalValidation.zodValidationJournalByDate;
 export const zodValidationSaveJournal = defaultJournalValidation.zodValidationSaveJournal;
 export const zodValidationDeleteJournal = defaultJournalValidation.zodValidationDeleteJournal;
+export const zodValidationSaveMood = defaultJournalValidation.zodValidationSaveMood;
 export const zodValidationJournalForm = defaultJournalValidation.zodValidationJournalForm;
 
 export type ZodValidationJournalByDate = z.output<typeof zodValidationJournalByDate>;
 export type ZodValidationSaveJournal = z.output<typeof zodValidationSaveJournal>;
 export type ZodValidationDeleteJournal = z.output<typeof zodValidationDeleteJournal>;
+export type ZodValidationSaveMood = z.output<typeof zodValidationSaveMood>;
 export type ZodValidationJournalForm = z.input<typeof zodValidationJournalForm>;

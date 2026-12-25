@@ -8,7 +8,6 @@
 //     { key: "SLIGHT_SMILE", emoji: "🙂", category: "FACES_HEARTS_FUNNY", subGroup: "SOFT_WARM", label: { lo: "ຍິ້ມນ້ອຍໆ", en: "Slightly smiling face" }, keywords: ["smile", "calm", "fine", "ຍິ້ມ", "ສະບາຍ"] },
 //     { key: "SMILING_BLUSH", emoji: "😊", category: "FACES_HEARTS_FUNNY", subGroup: "SOFT_WARM", label: { lo: "ຍິ້ມອາຍໆ", en: "Smiling face with smiling eyes" }, keywords: ["blush", "happy", "warm", "ຍິ້ມ", "ອາຍ", "ດີໃຈ"] },
 //     { key: "ANGEL", emoji: "😇", category: "FACES_HEARTS_FUNNY", subGroup: "SOFT_WARM", label: { lo: "ໃຈດີ / ເທວະດາ", en: "Smiling face with halo" }, keywords: ["angel", "innocent", "kind", "ເທວະດາ", "ໃຈດີ"] },
-//     { key: "RELIEVED", emoji: "😌", category: "FACES_HEARTS_FUNNY", subGroup: "SOFT_WARM", label: { lo: "ສະບາຍໃຈ", en: "Relieved face" }, keywords: ["relieved", "calm", "peace", "ສະບາຍໃຈ", "ໂລ່ງ"] },
 //     { key: "HUGGING", emoji: "🤗", category: "FACES_HEARTS_FUNNY", subGroup: "SOFT_WARM", label: { lo: "ກອດໆ", en: "Hugging face" }, keywords: ["hug", "comfort", "warm", "ກອດ", "ອົບອຸ່ນ"] },
 //     { key: "HOLDING_BACK_TEARS", emoji: "🥹", category: "FACES_HEARTS_FUNNY", subGroup: "SOFT_WARM", label: { lo: "ຊຶ້ງໃຈ / ຕື້ນຕັນ", en: "Face holding back tears" }, keywords: ["touched", "grateful", "tears", "ຊຶ້ງໃຈ", "ຕື້ນຕັນ"] },
 //     { key: "SMILE_WITH_TEAR", emoji: "🥲", category: "FACES_HEARTS_FUNNY", subGroup: "SOFT_WARM", label: { lo: "ຍິ້ມທັງນ້ຳຕາ", en: "Smiling face with tear" }, keywords: ["bittersweet", "proud", "tear", "ຍິ້ມທັງນ້ຳຕາ", "ດີໃຈ"] },

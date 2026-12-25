@@ -336,9 +336,22 @@ describe("trash: journal day", () => {
 
     it("gives the conflict message in Lao for a Lao request", async () => {
         const itemId = await TrashServices.trash(USER, "journalDay", "2026-12-20");
-        t("moods").push({ id: "m2", userId: USER, date: new Date("2026-12-20T00:00:00.000Z"), mood: "SAD" });
+        t("journals").push({ id: "j2", userId: USER, date: new Date("2026-12-20T00:00:00.000Z"), content: "New" });
         const error = await errorOf(TrashServices.restore(actor(USER, "lo"), itemId!));
         expect(error?.message).toContain("ມື້ນີ້ມີບັນທຶກປະຈຳວັນແລ້ວ");
+    });
+
+    it("restores the entry when the day only has a new mood, and keeps that mood", async () => {
+        const before = clone({ journals: t("journals"), links: t("journalSongs") });
+        const itemId = await TrashServices.trash(USER, "journalDay", "2026-12-20");
+        t("moods").push({ id: "m2", userId: USER, date: new Date("2026-12-20T00:00:00.000Z"), mood: "SAD" });
+
+        await TrashServices.restore(actor(), itemId!);
+
+        expect(t("journals")).toEqual(before.journals);
+        expect(t("journalSongs")).toEqual(before.links);
+        expect(t("moods").map(({ id, mood }) => ({ id, mood }))).toEqual([{ id: "m2", mood: "SAD" }]);
+        expect(t("trash")).toHaveLength(0);
     });
 
     it("returns null when there is no entry for that day", async () => {

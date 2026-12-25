@@ -97,6 +97,7 @@ export type MoodKey =
     | "FEARFUL"
     | "ANXIOUS_SWEAT"
     | "SCREAMING_FEAR"
+    | "RELIEVED"
     // 1.5 ເສົ້າ / ໃຈຮ້າຍ / ວິນຍານຫຼຸດ
     | "PENSIVE_SAD"
     | "DISAPPOINTED"

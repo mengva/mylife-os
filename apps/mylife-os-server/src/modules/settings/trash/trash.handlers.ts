@@ -67,10 +67,11 @@ export const journalDayHandler: TrashHandler<JournalDaySnapshot> = {
         const entry = await db.dailyJournal.findUnique({ where, select: { id: true } });
         const dayMood = await db.dailyMood.findUnique({ where, select: { id: true } });
         // Never overwrite what the user wrote since: they decide which entry to keep.
-        if (entry || dayMood) settingsError(actor, "trashRestoreJournalExists", "CONFLICT");
+        if (entry) settingsError(actor, "trashRestoreJournalExists", "CONFLICT");
 
         await db.dailyJournal.create({ data: { ...journal, userId: actor.userId } });
-        if (mood) await db.dailyMood.create({ data: { ...mood, userId: actor.userId } });
+        // A mood picked since (without writing an entry) stays; the old one is dropped.
+        if (mood && !dayMood) await db.dailyMood.create({ data: { ...mood, userId: actor.userId } });
 
         // Songs deleted since are left out.
         if (songs.length > 0) {

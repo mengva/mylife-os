@@ -19,6 +19,15 @@ const toEntry = (dto: JournalDto): JournalEntry => ({
     less: dto.lessons ?? "",
 })
 
+/**
+ * The mood of a day, also when it has no entry yet (picked in the mood question).
+ * `mood` is undefined while it is loading.
+ */
+export function useDayMood(date: string, enabled: boolean) {
+    const query = trpc.app.dailyLife.journal.getMood.useQuery({ date }, { enabled })
+    return { mood: query.data?.mood, loading: query.isLoading }
+}
+
 /** The user's recent journal entries, keyed by day ("YYYY-MM-DD"). */
 export function useJournal() {
     const { t } = useT(NS)

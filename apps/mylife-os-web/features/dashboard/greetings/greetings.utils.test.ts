@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test"
+import { MOODS } from "@/features/daily-life/journal/data/mood-items"
 import en from "@/locales/en/dashboard/greetings.json"
 import lo from "@/locales/lo/dashboard/greetings.json"
 import { DAY_PARTS, HOLIDAYS, MAX_CLOSED_GREETINGS, MEALS, MOOD_OPTIONS, VISITOR_OPTIONS } from "./greetings.constants"
@@ -135,6 +136,12 @@ describe("closed greetings", () => {
   it("treats damaged saved data as nothing closed", () => {
     for (const saved of [null, "", "{", '{"a":1}', "5"]) expect(parseClosedIds(saved)).toEqual([])
     expect(parseClosedIds('["a",1]')).toEqual(["a"])
+  })
+})
+
+describe("mood options", () => {
+  it("save a mood that shows the same emoji in the journal and the report", () => {
+    for (const { mood, emoji } of MOOD_OPTIONS) expect(MOODS.find((item) => item.key === mood)?.emoji).toBe(emoji)
   })
 })
 

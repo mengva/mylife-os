@@ -3,6 +3,7 @@ import type {
     ZodValidationDeleteJournal,
     ZodValidationJournalByDate,
     ZodValidationSaveJournal,
+    ZodValidationSaveMood,
 } from "@workspace/shared/schema/daily-life";
 import { dailyLifeSuccess, runDailyLife, toDailyLifeActor } from "../../daily-life.utils";
 import { JournalServices as Services } from "../journal.services";
@@ -22,6 +23,18 @@ export class tRPCJournalController {
         const actor = toDailyLifeActor(ctx);
         return runDailyLife(actor, async () =>
             dailyLifeSuccess(actor, "journalSaved", await Services.save(actor, input))
+        );
+    }
+
+    static getMood(ctx: MyContext, input: ZodValidationJournalByDate) {
+        const actor = toDailyLifeActor(ctx);
+        return runDailyLife(actor, () => Services.getMood(actor, input.date));
+    }
+
+    static saveMood(ctx: MyContext, input: ZodValidationSaveMood) {
+        const actor = toDailyLifeActor(ctx);
+        return runDailyLife(actor, async () =>
+            dailyLifeSuccess(actor, "moodSaved", await Services.saveMood(actor, input))
         );
     }
 
