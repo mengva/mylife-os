@@ -7,7 +7,15 @@ import {
 } from "../../../locale/finance";
 import type { Locale } from "../../../locale/common/common.locale.type";
 import { getFinanceFieldValidation } from "../finance.variables";
-import { ACCOUNT_NAME_MAX_LENGTH, CURRENCY_CODE_REGEX } from "./accounts.constants";
+import {
+    ACCOUNT_CHANNEL_CODES,
+    ACCOUNT_CHANNEL_NAME_MAX_LENGTH,
+    ACCOUNT_NAME_MAX_LENGTH,
+    ACCOUNT_NUMBER_INPUT_REGEX,
+    ACCOUNT_NUMBER_MAX_LENGTH,
+    ACCOUNT_NUMBER_MIN_LENGTH,
+    CURRENCY_CODE_REGEX,
+} from "./accounts.constants";
 
 // ==========================================
 // Build account field schemas for a locale
@@ -26,15 +34,36 @@ const buildAccountsValidation = (locale: Locale) => {
         .toUpperCase()
         .regex(CURRENCY_CODE_REGEX, msg("invalidCurrencyCode"));
 
+    /** A known bank or e-wallet; an empty string means "no channel". */
+    const zodValidationAccountChannelCode = z.enum(["", ...ACCOUNT_CHANNEL_CODES], {
+        errorMap: () => ({ message: msg("channelRequired") }),
+    });
+
+    const zodValidationAccountChannelName = builders.optionalText(lbl("channelName"), ACCOUNT_CHANNEL_NAME_MAX_LENGTH);
+
+    /** Digits; spaces and dashes are removed. An empty string means "no number". */
+    const zodValidationAccountNumber = z.string()
+        .trim()
+        .regex(ACCOUNT_NUMBER_INPUT_REGEX, msg("accountNumberDigits"))
+        .transform((value) => value.replace(/[\s-]/g, ""))
+        .refine(
+            (value) => value === "" || (value.length >= ACCOUNT_NUMBER_MIN_LENGTH && value.length <= ACCOUNT_NUMBER_MAX_LENGTH),
+            msg("accountNumberLength", { min: ACCOUNT_NUMBER_MIN_LENGTH, max: ACCOUNT_NUMBER_MAX_LENGTH })
+        );
+
     const zodValidationOpeningBalance = builders.signedAmount(lbl("openingBalance"));
     const zodValidationTransferAmount = builders.positiveAmount(lbl("transferAmount"));
 
     return {
         zodValidationAccountName,
         zodValidationCurrencyCode,
+        zodValidationAccountChannelCode,
+        zodValidationAccountChannelName,
+        zodValidationAccountNumber,
         zodValidationOpeningBalance,
         zodValidationTransferAmount,
         sameAccountMessage: msg("sameAccount"),
+        missingChannelMessages: { channelCode: msg("channelRequired"), channelName: msg("channelNameRequired") },
     };
 };
 
@@ -60,5 +89,8 @@ const defaultSchemas = getAccountsValidation("en");
 
 export const zodValidationAccountName = defaultSchemas.zodValidationAccountName;
 export const zodValidationCurrencyCode = defaultSchemas.zodValidationCurrencyCode;
+export const zodValidationAccountChannelCode = defaultSchemas.zodValidationAccountChannelCode;
+export const zodValidationAccountChannelName = defaultSchemas.zodValidationAccountChannelName;
+export const zodValidationAccountNumber = defaultSchemas.zodValidationAccountNumber;
 export const zodValidationOpeningBalance = defaultSchemas.zodValidationOpeningBalance;
 export const zodValidationTransferAmount = defaultSchemas.zodValidationTransferAmount;

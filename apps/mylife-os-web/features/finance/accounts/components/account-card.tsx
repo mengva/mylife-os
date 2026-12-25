@@ -7,6 +7,8 @@ import { cn } from "@workspace/ui/lib/utils"
 import { MoneyText } from "@/components/finance/money-text"
 import { ACCOUNT_TYPE_ICON, COMMON_NS, NS } from "../accounts.constants"
 import type { FinanceAccount } from "../accounts.types"
+import { useAccountLabel } from "../hooks/use-account-label"
+import { AccountNumber } from "./account-number"
 
 interface Props {
   account: FinanceAccount
@@ -19,6 +21,7 @@ interface Props {
 export function AccountCard({ account, onEdit, onSetDefault, onToggleActive, onDelete }: Props) {
   const { t } = useT(NS)
   const { t: tc } = useT(COMMON_NS)
+  const { channelLabel } = useAccountLabel()
   const Icon = ACCOUNT_TYPE_ICON[account.type]
 
   return (
@@ -34,9 +37,10 @@ export function AccountCard({ account, onEdit, onSetDefault, onToggleActive, onD
         </div>
         <div className="min-w-0 flex-1">
           <h3 className="truncate font-semibold">{account.name}</h3>
-          <p className="text-sm text-muted-foreground">
-            {tc(`accountType.${account.type}`)} · {account.currencyCode}
+          <p className="truncate text-sm text-muted-foreground">
+            {channelLabel(account) ?? tc(`accountType.${account.type}`)} · {account.currencyCode}
           </p>
+          {account.accountNumber && <AccountNumber value={account.accountNumber} />}
         </div>
         <div className="flex flex-wrap justify-end gap-1">
           {account.isDefault && (

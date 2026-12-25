@@ -18,7 +18,7 @@ import {
 import { FormField } from "@/components/finance/form-field"
 import { todayDateOnly } from "@/lib/finance/finance-format"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
-import type { FinanceAccount } from "@/features/finance/accounts"
+import { useAccountLabel, type FinanceAccount } from "@/features/finance/accounts"
 import type { FinanceCategory } from "@/features/finance/categories"
 import { COMMON_NS, NS } from "../transactions.constants"
 import type { Transaction } from "../transactions.types"
@@ -39,6 +39,7 @@ export function TransactionFormDialog({ open, onOpenChange, transaction, account
   const { t } = useT(NS)
   const { t: tc } = useT(COMMON_NS)
   const locale = useAppLocale()
+  const { accountLabel } = useAccountLabel()
   const [splitOpen, setSplitOpen] = useState(false)
 
   const form = useForm<ZodValidationCreateTransaction>({
@@ -159,7 +160,7 @@ export function TransactionFormDialog({ open, onOpenChange, transaction, account
                 {activeAccounts.length === 0 && <NativeSelectOption value="">{t("form.noAccounts")}</NativeSelectOption>}
                 {activeAccounts.map((a) => (
                   <NativeSelectOption key={a.id} value={a.id}>
-                    {a.name}
+                    {accountLabel(a)}
                   </NativeSelectOption>
                 ))}
               </NativeSelect>

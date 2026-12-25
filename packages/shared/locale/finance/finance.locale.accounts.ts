@@ -6,6 +6,10 @@ import { createValidationLocale } from "../common/common.locale.constants";
 const en = {
     invalidCurrencyCode: "Use a 3-letter currency code, for example LAK",
     sameAccount: "Choose two different accounts",
+    channelRequired: "Choose the bank or e-wallet",
+    channelNameRequired: "Enter the name of the bank or e-wallet",
+    accountNumberDigits: "The account number can only contain digits",
+    accountNumberLength: "The account number must have {min} to {max} digits",
 };
 
 export type ValidationMessageKey = keyof typeof en;
@@ -13,11 +17,16 @@ export type ValidationMessageKey = keyof typeof en;
 const lo: Record<ValidationMessageKey, string> = {
     invalidCurrencyCode: "ກະລຸນາໃຊ້ລະຫັດສະກຸນເງິນ 3 ຕົວອັກສອນ ເຊັ່ນ LAK",
     sameAccount: "ກະລຸນາເລືອກສອງບັນຊີທີ່ແຕກຕ່າງກັນ",
+    channelRequired: "ກະລຸນາເລືອກທະນາຄານ ຫຼື ກະເປົາເງິນ",
+    channelNameRequired: "ກະລຸນາລະບຸຊື່ທະນາຄານ ຫຼື ກະເປົາເງິນ",
+    accountNumberDigits: "ເລກບັນຊີຕ້ອງເປັນຕົວເລກເທົ່ານັ້ນ",
+    accountNumberLength: "ເລກບັນຊີຕ້ອງມີ {min} ຫາ {max} ຕົວເລກ",
 };
 
 const enLabels = {
     accountName: "Account name",
     currencyCode: "Currency",
+    channelName: "Channel name",
     openingBalance: "Opening balance",
     transferAmount: "Transfer amount",
 };
@@ -27,6 +36,7 @@ export type ValidationLabelKey = keyof typeof enLabels;
 const loLabels: Record<ValidationLabelKey, string> = {
     accountName: "ຊື່ບັນຊີ",
     currencyCode: "ສະກຸນເງິນ",
+    channelName: "ຊື່ຊ່ອງທາງ",
     openingBalance: "ຍອດເງິນເລີ່ມຕົ້ນ",
     transferAmount: "ຈຳນວນເງິນໂອນ",
 };

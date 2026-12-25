@@ -1246,6 +1246,13 @@ model FinanceAccount {
   type         AccountType @default(CASH)
   currencyCode String      @default("LAK") @map("currency_code")
 
+  /// Bank or e-wallet app: a code of ACCOUNT_CHANNEL_CODES (packages/shared/schema/finance/accounts). Null = not set.
+  channelCode   String? @map("channel_code")
+  /// Name written by the user; only when channelCode is OTHER.
+  channelName   String? @map("channel_name")
+  /// Digits only. Text, so leading zeros are kept.
+  accountNumber String? @map("account_number")
+
   openingBalance BigInt  @default(0) @map("opening_balance")
   note           String?
 

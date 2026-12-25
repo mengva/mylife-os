@@ -6,7 +6,7 @@ import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { NativeSelect, NativeSelectOption } from "@workspace/ui/components/native-select"
 import { TRANSACTION_TYPES } from "@workspace/shared/schema/finance"
-import type { FinanceAccount } from "@/features/finance/accounts"
+import { useAccountLabel, type FinanceAccount } from "@/features/finance/accounts"
 import type { FinanceCategory } from "@/features/finance/categories"
 import { COMMON_NS, NS } from "../transactions.constants"
 import type { TransactionFilters as Filters } from "../transactions.types"
@@ -22,6 +22,7 @@ interface Props {
 export function TransactionFilters({ filters, onChange, onReset, accounts, categories }: Props) {
   const { t } = useT(NS)
   const { t: tc } = useT(COMMON_NS)
+  const { accountLabel } = useAccountLabel()
   const visibleCategories = categories.filter((c) => filters.type === "ALL" || c.type === filters.type)
 
   return (
@@ -55,7 +56,7 @@ export function TransactionFilters({ filters, onChange, onReset, accounts, categ
         <NativeSelectOption value="">{t("filters.allAccounts")}</NativeSelectOption>
         {accounts.map((a) => (
           <NativeSelectOption key={a.id} value={a.id}>
-            {a.name}
+            {accountLabel(a)}
           </NativeSelectOption>
         ))}
       </NativeSelect>

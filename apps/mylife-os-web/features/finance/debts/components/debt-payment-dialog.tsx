@@ -14,7 +14,7 @@ import { FormField } from "@/components/finance/form-field"
 import { MoneyText } from "@/components/finance/money-text"
 import { todayDateOnly } from "@/lib/finance/finance-format"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
-import type { FinanceAccount } from "@/features/finance/accounts"
+import { useAccountLabel, type FinanceAccount } from "@/features/finance/accounts"
 import { COMMON_NS, NS } from "../debts.constants"
 import type { Debt } from "../debts.types"
 
@@ -29,6 +29,7 @@ export function DebtPaymentDialog({ debt, accounts, onOpenChange, onSave }: Prop
   const { t } = useT(NS)
   const { t: tc } = useT(COMMON_NS)
   const locale = useAppLocale()
+  const { accountLabel } = useAccountLabel()
   const active = accounts.filter((a) => a.isActive)
 
   const form = useForm<ZodValidationAddDebtPayment>({
@@ -86,7 +87,7 @@ export function DebtPaymentDialog({ debt, accounts, onOpenChange, onSave }: Prop
               <NativeSelect id="dp-account" className="w-full" {...register("accountId")}>
                 {active.map((a) => (
                   <NativeSelectOption key={a.id} value={a.id}>
-                    {a.name}
+                    {accountLabel(a)}
                   </NativeSelectOption>
                 ))}
               </NativeSelect>

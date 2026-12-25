@@ -2,15 +2,20 @@ import { z } from "zod";
 import type { Locale } from "../../../locale/common/common.locale.type";
 import { getUuidValidation } from "../../common/common.variables";
 import { getFinanceFieldValidation } from "../finance.variables";
+import { missingChannelField } from "./accounts.constants";
 import { getAccountsValidation } from "./accounts.variables";
 
 export const getFinanceAccountsValidation = (locale?: Locale) => {
     const {
         zodValidationAccountName,
         zodValidationCurrencyCode,
+        zodValidationAccountChannelCode,
+        zodValidationAccountChannelName,
+        zodValidationAccountNumber,
         zodValidationOpeningBalance,
         zodValidationTransferAmount,
         sameAccountMessage,
+        missingChannelMessages,
     } = getAccountsValidation(locale);
     const {
         zodValidationAccountType,
@@ -34,15 +39,25 @@ export const getFinanceAccountsValidation = (locale?: Locale) => {
             name: zodValidationAccountName,
             type: zodValidationAccountType,
             currencyCode: zodValidationCurrencyCode,
+            channelCode: zodValidationAccountChannelCode.optional(),
+            channelName: zodValidationAccountChannelName.optional(),
+            accountNumber: zodValidationAccountNumber.optional(),
             openingBalance: zodValidationOpeningBalance,
             note: zodValidationFinanceNote.optional(),
             isDefault: z.boolean().optional(),
+        }).superRefine((data, ctx) => {
+            const missing = missingChannelField(data);
+            if (missing) ctx.addIssue({ code: z.ZodIssueCode.custom, path: [missing], message: missingChannelMessages[missing] });
         }),
+        // Only the sent fields change, so the server checks the channel rules against the saved account.
         zodValidationUpdateAccount: z.object({
             accountId: zodValidationFinanceAccountId,
             name: zodValidationAccountName.optional(),
             type: zodValidationAccountType.optional(),
             currencyCode: zodValidationCurrencyCode.optional(),
+            channelCode: zodValidationAccountChannelCode.optional(),
+            channelName: zodValidationAccountChannelName.optional(),
+            accountNumber: zodValidationAccountNumber.optional(),
             openingBalance: zodValidationOpeningBalance.optional(),
             note: zodValidationFinanceNote.optional(),
             isDefault: z.boolean().optional(),

@@ -30,6 +30,17 @@
     "SAVINGS": "Savings",
     "OTHER": "Other"
   },
+  "accountChannel": {
+    "BCEL_ONE": "BCEL One",
+    "JDB": "JDB",
+    "STBANK": "ST Bank",
+    "LDB": "LDB",
+    "APB": "APB",
+    "LAOVIETBANK": "LaoVietBank",
+    "U_MONEY": "U-Money",
+    "M_MONEY": "M-Money",
+    "OTHER": "Other"
+  },
   "transactionType": {
     "INCOME": "Income",
     "EXPENSE": "Expense"

@@ -10,6 +10,8 @@ const messages = {
     accountDeleted: 'Account moved to the trash.',
     accountNotFound: 'Account was not found.',
     accountInactive: 'This account is archived. Choose an active account.',
+    accountChannelRequired: 'Choose the bank or e-wallet of this account.',
+    accountChannelNameRequired: 'Enter the name of the bank or e-wallet.',
     accountInUse: 'This account has transactions, transfers or debt payments. Archive it instead of deleting it.',
     // transfers
     transferCreated: 'Transfer saved successfully.',
@@ -73,6 +75,8 @@ const messages = {
     accountDeleted: 'ຍ້າຍບັນຊີໄປຖັງຂີ້ເຫຍື້ອແລ້ວ.',
     accountNotFound: 'ບໍ່ພົບບັນຊີ.',
     accountInactive: 'ບັນຊີນີ້ຖືກເກັບໄວ້ແລ້ວ. ກະລຸນາເລືອກບັນຊີທີ່ໃຊ້ງານຢູ່.',
+    accountChannelRequired: 'ກະລຸນາເລືອກທະນາຄານ ຫຼື ກະເປົາເງິນຂອງບັນຊີນີ້.',
+    accountChannelNameRequired: 'ກະລຸນາລະບຸຊື່ທະນາຄານ ຫຼື ກະເປົາເງິນ.',
     accountInUse: 'ບັນຊີນີ້ມີລາຍການ, ການໂອນ ຫຼື ການຊຳລະໜີ້ແລ້ວ. ກະລຸນາເກັບບັນຊີໄວ້ແທນການລຶບ.',
     transferCreated: 'ບັນທຶກການໂອນສຳເລັດ.',
     transferDeleted: 'ຍ້າຍການໂອນໄປຖັງຂີ້ເຫຍື້ອແລ້ວ.',

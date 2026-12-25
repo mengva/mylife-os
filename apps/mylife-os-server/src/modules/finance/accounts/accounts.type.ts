@@ -1,4 +1,4 @@
-import type { AccountType } from "@workspace/shared/schema/finance";
+import type { AccountChannelCode, AccountType } from "@workspace/shared/schema/finance";
 
 /** Finance account as returned by the API. Amounts are whole numbers (LAK has no decimals). */
 export interface FinanceAccountDto {
@@ -6,6 +6,12 @@ export interface FinanceAccountDto {
     name: string;
     type: AccountType;
     currencyCode: string;
+    /** Bank or e-wallet of the account; null for cash or when not set. */
+    channelCode: AccountChannelCode | null;
+    /** Name written by the user when channelCode is OTHER. */
+    channelName: string | null;
+    /** Digits only. */
+    accountNumber: string | null;
     openingBalance: number;
     /** openingBalance + income - expense + transfers in - transfers out */
     balance: number;

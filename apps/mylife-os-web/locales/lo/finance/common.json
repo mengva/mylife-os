@@ -30,6 +30,17 @@
     "SAVINGS": "ເງິນຝາກປະຢັດ",
     "OTHER": "ອື່ນໆ"
   },
+  "accountChannel": {
+    "BCEL_ONE": "BCEL One",
+    "JDB": "JDB",
+    "STBANK": "ST Bank",
+    "LDB": "LDB",
+    "APB": "APB",
+    "LAOVIETBANK": "LaoVietBank",
+    "U_MONEY": "U-Money",
+    "M_MONEY": "M-Money",
+    "OTHER": "ອື່ນໆ"
+  },
   "transactionType": {
     "INCOME": "ລາຍຮັບ",
     "EXPENSE": "ລາຍຈ່າຍ"

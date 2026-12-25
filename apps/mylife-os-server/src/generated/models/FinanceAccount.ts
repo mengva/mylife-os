@@ -40,6 +40,9 @@ export type FinanceAccountMinAggregateOutputType = {
   name: string | null
   type: $Enums.AccountType | null
   currencyCode: string | null
+  channelCode: string | null
+  channelName: string | null
+  accountNumber: string | null
   openingBalance: bigint | null
   note: string | null
   isDefault: boolean | null
@@ -54,6 +57,9 @@ export type FinanceAccountMaxAggregateOutputType = {
   name: string | null
   type: $Enums.AccountType | null
   currencyCode: string | null
+  channelCode: string | null
+  channelName: string | null
+  accountNumber: string | null
   openingBalance: bigint | null
   note: string | null
   isDefault: boolean | null
@@ -68,6 +74,9 @@ export type FinanceAccountCountAggregateOutputType = {
   name: number
   type: number
   currencyCode: number
+  channelCode: number
+  channelName: number
+  accountNumber: number
   openingBalance: number
   note: number
   isDefault: number
@@ -92,6 +101,9 @@ export type FinanceAccountMinAggregateInputType = {
   name?: true
   type?: true
   currencyCode?: true
+  channelCode?: true
+  channelName?: true
+  accountNumber?: true
   openingBalance?: true
   note?: true
   isDefault?: true
@@ -106,6 +118,9 @@ export type FinanceAccountMaxAggregateInputType = {
   name?: true
   type?: true
   currencyCode?: true
+  channelCode?: true
+  channelName?: true
+  accountNumber?: true
   openingBalance?: true
   note?: true
   isDefault?: true
@@ -120,6 +135,9 @@ export type FinanceAccountCountAggregateInputType = {
   name?: true
   type?: true
   currencyCode?: true
+  channelCode?: true
+  channelName?: true
+  accountNumber?: true
   openingBalance?: true
   note?: true
   isDefault?: true
@@ -221,6 +239,9 @@ export type FinanceAccountGroupByOutputType = {
   name: string
   type: $Enums.AccountType
   currencyCode: string
+  channelCode: string | null
+  channelName: string | null
+  accountNumber: string | null
   openingBalance: bigint
   note: string | null
   isDefault: boolean
@@ -258,6 +279,9 @@ export type FinanceAccountWhereInput = {
   name?: Prisma.StringFilter<"FinanceAccount"> | string
   type?: Prisma.EnumAccountTypeFilter<"FinanceAccount"> | $Enums.AccountType
   currencyCode?: Prisma.StringFilter<"FinanceAccount"> | string
+  channelCode?: Prisma.StringNullableFilter<"FinanceAccount"> | string | null
+  channelName?: Prisma.StringNullableFilter<"FinanceAccount"> | string | null
+  accountNumber?: Prisma.StringNullableFilter<"FinanceAccount"> | string | null
   openingBalance?: Prisma.BigIntFilter<"FinanceAccount"> | bigint | number
   note?: Prisma.StringNullableFilter<"FinanceAccount"> | string | null
   isDefault?: Prisma.BoolFilter<"FinanceAccount"> | boolean
@@ -280,6 +304,9 @@ export type FinanceAccountOrderByWithRelationInput = {
   name?: Prisma.SortOrder
   type?: Prisma.SortOrder
   currencyCode?: Prisma.SortOrder
+  channelCode?: Prisma.SortOrderInput | Prisma.SortOrder
+  channelName?: Prisma.SortOrderInput | Prisma.SortOrder
+  accountNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   openingBalance?: Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
   isDefault?: Prisma.SortOrder
@@ -305,6 +332,9 @@ export type FinanceAccountWhereUniqueInput = Prisma.AtLeast<{
   name?: Prisma.StringFilter<"FinanceAccount"> | string
   type?: Prisma.EnumAccountTypeFilter<"FinanceAccount"> | $Enums.AccountType
   currencyCode?: Prisma.StringFilter<"FinanceAccount"> | string
+  channelCode?: Prisma.StringNullableFilter<"FinanceAccount"> | string | null
+  channelName?: Prisma.StringNullableFilter<"FinanceAccount"> | string | null
+  accountNumber?: Prisma.StringNullableFilter<"FinanceAccount"> | string | null
   openingBalance?: Prisma.BigIntFilter<"FinanceAccount"> | bigint | number
   note?: Prisma.StringNullableFilter<"FinanceAccount"> | string | null
   isDefault?: Prisma.BoolFilter<"FinanceAccount"> | boolean
@@ -327,6 +357,9 @@ export type FinanceAccountOrderByWithAggregationInput = {
   name?: Prisma.SortOrder
   type?: Prisma.SortOrder
   currencyCode?: Prisma.SortOrder
+  channelCode?: Prisma.SortOrderInput | Prisma.SortOrder
+  channelName?: Prisma.SortOrderInput | Prisma.SortOrder
+  accountNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   openingBalance?: Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
   isDefault?: Prisma.SortOrder
@@ -349,6 +382,9 @@ export type FinanceAccountScalarWhereWithAggregatesInput = {
   name?: Prisma.StringWithAggregatesFilter<"FinanceAccount"> | string
   type?: Prisma.EnumAccountTypeWithAggregatesFilter<"FinanceAccount"> | $Enums.AccountType
   currencyCode?: Prisma.StringWithAggregatesFilter<"FinanceAccount"> | string
+  channelCode?: Prisma.StringNullableWithAggregatesFilter<"FinanceAccount"> | string | null
+  channelName?: Prisma.StringNullableWithAggregatesFilter<"FinanceAccount"> | string | null
+  accountNumber?: Prisma.StringNullableWithAggregatesFilter<"FinanceAccount"> | string | null
   openingBalance?: Prisma.BigIntWithAggregatesFilter<"FinanceAccount"> | bigint | number
   note?: Prisma.StringNullableWithAggregatesFilter<"FinanceAccount"> | string | null
   isDefault?: Prisma.BoolWithAggregatesFilter<"FinanceAccount"> | boolean
@@ -362,6 +398,9 @@ export type FinanceAccountCreateInput = {
   name: string
   type?: $Enums.AccountType
   currencyCode?: string
+  channelCode?: string | null
+  channelName?: string | null
+  accountNumber?: string | null
   openingBalance?: bigint | number
   note?: string | null
   isDefault?: boolean
@@ -384,6 +423,9 @@ export type FinanceAccountUncheckedCreateInput = {
   name: string
   type?: $Enums.AccountType
   currencyCode?: string
+  channelCode?: string | null
+  channelName?: string | null
+  accountNumber?: string | null
   openingBalance?: bigint | number
   note?: string | null
   isDefault?: boolean
@@ -404,6 +446,9 @@ export type FinanceAccountUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType
   currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  channelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   openingBalance?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -426,6 +471,9 @@ export type FinanceAccountUncheckedUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType
   currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  channelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   openingBalance?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -447,6 +495,9 @@ export type FinanceAccountCreateManyInput = {
   name: string
   type?: $Enums.AccountType
   currencyCode?: string
+  channelCode?: string | null
+  channelName?: string | null
+  accountNumber?: string | null
   openingBalance?: bigint | number
   note?: string | null
   isDefault?: boolean
@@ -460,6 +511,9 @@ export type FinanceAccountUpdateManyMutationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType
   currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  channelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   openingBalance?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -474,6 +528,9 @@ export type FinanceAccountUncheckedUpdateManyInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType
   currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  channelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   openingBalance?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -498,6 +555,9 @@ export type FinanceAccountCountOrderByAggregateInput = {
   name?: Prisma.SortOrder
   type?: Prisma.SortOrder
   currencyCode?: Prisma.SortOrder
+  channelCode?: Prisma.SortOrder
+  channelName?: Prisma.SortOrder
+  accountNumber?: Prisma.SortOrder
   openingBalance?: Prisma.SortOrder
   note?: Prisma.SortOrder
   isDefault?: Prisma.SortOrder
@@ -516,6 +576,9 @@ export type FinanceAccountMaxOrderByAggregateInput = {
   name?: Prisma.SortOrder
   type?: Prisma.SortOrder
   currencyCode?: Prisma.SortOrder
+  channelCode?: Prisma.SortOrder
+  channelName?: Prisma.SortOrder
+  accountNumber?: Prisma.SortOrder
   openingBalance?: Prisma.SortOrder
   note?: Prisma.SortOrder
   isDefault?: Prisma.SortOrder
@@ -530,6 +593,9 @@ export type FinanceAccountMinOrderByAggregateInput = {
   name?: Prisma.SortOrder
   type?: Prisma.SortOrder
   currencyCode?: Prisma.SortOrder
+  channelCode?: Prisma.SortOrder
+  channelName?: Prisma.SortOrder
+  accountNumber?: Prisma.SortOrder
   openingBalance?: Prisma.SortOrder
   note?: Prisma.SortOrder
   isDefault?: Prisma.SortOrder
@@ -707,6 +773,9 @@ export type FinanceAccountCreateWithoutUserInput = {
   name: string
   type?: $Enums.AccountType
   currencyCode?: string
+  channelCode?: string | null
+  channelName?: string | null
+  accountNumber?: string | null
   openingBalance?: bigint | number
   note?: string | null
   isDefault?: boolean
@@ -727,6 +796,9 @@ export type FinanceAccountUncheckedCreateWithoutUserInput = {
   name: string
   type?: $Enums.AccountType
   currencyCode?: string
+  channelCode?: string | null
+  channelName?: string | null
+  accountNumber?: string | null
   openingBalance?: bigint | number
   note?: string | null
   isDefault?: boolean
@@ -777,6 +849,9 @@ export type FinanceAccountScalarWhereInput = {
   name?: Prisma.StringFilter<"FinanceAccount"> | string
   type?: Prisma.EnumAccountTypeFilter<"FinanceAccount"> | $Enums.AccountType
   currencyCode?: Prisma.StringFilter<"FinanceAccount"> | string
+  channelCode?: Prisma.StringNullableFilter<"FinanceAccount"> | string | null
+  channelName?: Prisma.StringNullableFilter<"FinanceAccount"> | string | null
+  accountNumber?: Prisma.StringNullableFilter<"FinanceAccount"> | string | null
   openingBalance?: Prisma.BigIntFilter<"FinanceAccount"> | bigint | number
   note?: Prisma.StringNullableFilter<"FinanceAccount"> | string | null
   isDefault?: Prisma.BoolFilter<"FinanceAccount"> | boolean
@@ -790,6 +865,9 @@ export type FinanceAccountCreateWithoutTransactionsInput = {
   name: string
   type?: $Enums.AccountType
   currencyCode?: string
+  channelCode?: string | null
+  channelName?: string | null
+  accountNumber?: string | null
   openingBalance?: bigint | number
   note?: string | null
   isDefault?: boolean
@@ -811,6 +889,9 @@ export type FinanceAccountUncheckedCreateWithoutTransactionsInput = {
   name: string
   type?: $Enums.AccountType
   currencyCode?: string
+  channelCode?: string | null
+  channelName?: string | null
+  accountNumber?: string | null
   openingBalance?: bigint | number
   note?: string | null
   isDefault?: boolean
@@ -846,6 +927,9 @@ export type FinanceAccountUpdateWithoutTransactionsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType
   currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  channelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   openingBalance?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -867,6 +951,9 @@ export type FinanceAccountUncheckedUpdateWithoutTransactionsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType
   currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  channelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   openingBalance?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -886,6 +973,9 @@ export type FinanceAccountCreateWithoutSentTransfersInput = {
   name: string
   type?: $Enums.AccountType
   currencyCode?: string
+  channelCode?: string | null
+  channelName?: string | null
+  accountNumber?: string | null
   openingBalance?: bigint | number
   note?: string | null
   isDefault?: boolean
@@ -907,6 +997,9 @@ export type FinanceAccountUncheckedCreateWithoutSentTransfersInput = {
   name: string
   type?: $Enums.AccountType
   currencyCode?: string
+  channelCode?: string | null
+  channelName?: string | null
+  accountNumber?: string | null
   openingBalance?: bigint | number
   note?: string | null
   isDefault?: boolean
@@ -931,6 +1024,9 @@ export type FinanceAccountCreateWithoutReceivedTransfersInput = {
   name: string
   type?: $Enums.AccountType
   currencyCode?: string
+  channelCode?: string | null
+  channelName?: string | null
+  accountNumber?: string | null
   openingBalance?: bigint | number
   note?: string | null
   isDefault?: boolean
@@ -952,6 +1048,9 @@ export type FinanceAccountUncheckedCreateWithoutReceivedTransfersInput = {
   name: string
   type?: $Enums.AccountType
   currencyCode?: string
+  channelCode?: string | null
+  channelName?: string | null
+  accountNumber?: string | null
   openingBalance?: bigint | number
   note?: string | null
   isDefault?: boolean
@@ -987,6 +1086,9 @@ export type FinanceAccountUpdateWithoutSentTransfersInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType
   currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  channelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   openingBalance?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1008,6 +1110,9 @@ export type FinanceAccountUncheckedUpdateWithoutSentTransfersInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType
   currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  channelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   openingBalance?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1038,6 +1143,9 @@ export type FinanceAccountUpdateWithoutReceivedTransfersInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType
   currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  channelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   openingBalance?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1059,6 +1167,9 @@ export type FinanceAccountUncheckedUpdateWithoutReceivedTransfersInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType
   currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  channelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   openingBalance?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1078,6 +1189,9 @@ export type FinanceAccountCreateWithoutRecurringExpensesInput = {
   name: string
   type?: $Enums.AccountType
   currencyCode?: string
+  channelCode?: string | null
+  channelName?: string | null
+  accountNumber?: string | null
   openingBalance?: bigint | number
   note?: string | null
   isDefault?: boolean
@@ -1099,6 +1213,9 @@ export type FinanceAccountUncheckedCreateWithoutRecurringExpensesInput = {
   name: string
   type?: $Enums.AccountType
   currencyCode?: string
+  channelCode?: string | null
+  channelName?: string | null
+  accountNumber?: string | null
   openingBalance?: bigint | number
   note?: string | null
   isDefault?: boolean
@@ -1134,6 +1251,9 @@ export type FinanceAccountUpdateWithoutRecurringExpensesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType
   currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  channelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   openingBalance?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1155,6 +1275,9 @@ export type FinanceAccountUncheckedUpdateWithoutRecurringExpensesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType
   currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  channelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   openingBalance?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1174,6 +1297,9 @@ export type FinanceAccountCreateWithoutSavingsGoalsInput = {
   name: string
   type?: $Enums.AccountType
   currencyCode?: string
+  channelCode?: string | null
+  channelName?: string | null
+  accountNumber?: string | null
   openingBalance?: bigint | number
   note?: string | null
   isDefault?: boolean
@@ -1195,6 +1321,9 @@ export type FinanceAccountUncheckedCreateWithoutSavingsGoalsInput = {
   name: string
   type?: $Enums.AccountType
   currencyCode?: string
+  channelCode?: string | null
+  channelName?: string | null
+  accountNumber?: string | null
   openingBalance?: bigint | number
   note?: string | null
   isDefault?: boolean
@@ -1230,6 +1359,9 @@ export type FinanceAccountUpdateWithoutSavingsGoalsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType
   currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  channelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   openingBalance?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1251,6 +1383,9 @@ export type FinanceAccountUncheckedUpdateWithoutSavingsGoalsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType
   currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  channelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   openingBalance?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1270,6 +1405,9 @@ export type FinanceAccountCreateWithoutSavingsContributionsInput = {
   name: string
   type?: $Enums.AccountType
   currencyCode?: string
+  channelCode?: string | null
+  channelName?: string | null
+  accountNumber?: string | null
   openingBalance?: bigint | number
   note?: string | null
   isDefault?: boolean
@@ -1291,6 +1429,9 @@ export type FinanceAccountUncheckedCreateWithoutSavingsContributionsInput = {
   name: string
   type?: $Enums.AccountType
   currencyCode?: string
+  channelCode?: string | null
+  channelName?: string | null
+  accountNumber?: string | null
   openingBalance?: bigint | number
   note?: string | null
   isDefault?: boolean
@@ -1326,6 +1467,9 @@ export type FinanceAccountUpdateWithoutSavingsContributionsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType
   currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  channelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   openingBalance?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1347,6 +1491,9 @@ export type FinanceAccountUncheckedUpdateWithoutSavingsContributionsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType
   currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  channelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   openingBalance?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1366,6 +1513,9 @@ export type FinanceAccountCreateWithoutDebtPaymentsInput = {
   name: string
   type?: $Enums.AccountType
   currencyCode?: string
+  channelCode?: string | null
+  channelName?: string | null
+  accountNumber?: string | null
   openingBalance?: bigint | number
   note?: string | null
   isDefault?: boolean
@@ -1387,6 +1537,9 @@ export type FinanceAccountUncheckedCreateWithoutDebtPaymentsInput = {
   name: string
   type?: $Enums.AccountType
   currencyCode?: string
+  channelCode?: string | null
+  channelName?: string | null
+  accountNumber?: string | null
   openingBalance?: bigint | number
   note?: string | null
   isDefault?: boolean
@@ -1422,6 +1575,9 @@ export type FinanceAccountUpdateWithoutDebtPaymentsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType
   currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  channelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   openingBalance?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1443,6 +1599,9 @@ export type FinanceAccountUncheckedUpdateWithoutDebtPaymentsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType
   currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  channelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   openingBalance?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1462,6 +1621,9 @@ export type FinanceAccountCreateManyUserInput = {
   name: string
   type?: $Enums.AccountType
   currencyCode?: string
+  channelCode?: string | null
+  channelName?: string | null
+  accountNumber?: string | null
   openingBalance?: bigint | number
   note?: string | null
   isDefault?: boolean
@@ -1475,6 +1637,9 @@ export type FinanceAccountUpdateWithoutUserInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType
   currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  channelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   openingBalance?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1495,6 +1660,9 @@ export type FinanceAccountUncheckedUpdateWithoutUserInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType
   currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  channelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   openingBalance?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1515,6 +1683,9 @@ export type FinanceAccountUncheckedUpdateManyWithoutUserInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumAccountTypeFieldUpdateOperationsInput | $Enums.AccountType
   currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  channelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   openingBalance?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1614,6 +1785,9 @@ export type FinanceAccountSelect<ExtArgs extends runtime.Types.Extensions.Intern
   name?: boolean
   type?: boolean
   currencyCode?: boolean
+  channelCode?: boolean
+  channelName?: boolean
+  accountNumber?: boolean
   openingBalance?: boolean
   note?: boolean
   isDefault?: boolean
@@ -1637,6 +1811,9 @@ export type FinanceAccountSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   name?: boolean
   type?: boolean
   currencyCode?: boolean
+  channelCode?: boolean
+  channelName?: boolean
+  accountNumber?: boolean
   openingBalance?: boolean
   note?: boolean
   isDefault?: boolean
@@ -1652,6 +1829,9 @@ export type FinanceAccountSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   name?: boolean
   type?: boolean
   currencyCode?: boolean
+  channelCode?: boolean
+  channelName?: boolean
+  accountNumber?: boolean
   openingBalance?: boolean
   note?: boolean
   isDefault?: boolean
@@ -1667,6 +1847,9 @@ export type FinanceAccountSelectScalar = {
   name?: boolean
   type?: boolean
   currencyCode?: boolean
+  channelCode?: boolean
+  channelName?: boolean
+  accountNumber?: boolean
   openingBalance?: boolean
   note?: boolean
   isDefault?: boolean
@@ -1675,7 +1858,7 @@ export type FinanceAccountSelectScalar = {
   updatedAt?: boolean
 }
 
-export type FinanceAccountOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "name" | "type" | "currencyCode" | "openingBalance" | "note" | "isDefault" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["financeAccount"]>
+export type FinanceAccountOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "name" | "type" | "currencyCode" | "channelCode" | "channelName" | "accountNumber" | "openingBalance" | "note" | "isDefault" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["financeAccount"]>
 export type FinanceAccountInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
   transactions?: boolean | Prisma.FinanceAccount$transactionsArgs<ExtArgs>
@@ -1712,6 +1895,18 @@ export type $FinanceAccountPayload<ExtArgs extends runtime.Types.Extensions.Inte
     name: string
     type: $Enums.AccountType
     currencyCode: string
+    /**
+     * Bank or e-wallet app: a code of ACCOUNT_CHANNEL_CODES (packages/shared/schema/finance/accounts). Null = not set.
+     */
+    channelCode: string | null
+    /**
+     * Name written by the user; only when channelCode is OTHER.
+     */
+    channelName: string | null
+    /**
+     * Digits only. Text, so leading zeros are kept.
+     */
+    accountNumber: string | null
     openingBalance: bigint
     note: string | null
     isDefault: boolean
@@ -2154,6 +2349,9 @@ export interface FinanceAccountFieldRefs {
   readonly name: Prisma.FieldRef<"FinanceAccount", 'String'>
   readonly type: Prisma.FieldRef<"FinanceAccount", 'AccountType'>
   readonly currencyCode: Prisma.FieldRef<"FinanceAccount", 'String'>
+  readonly channelCode: Prisma.FieldRef<"FinanceAccount", 'String'>
+  readonly channelName: Prisma.FieldRef<"FinanceAccount", 'String'>
+  readonly accountNumber: Prisma.FieldRef<"FinanceAccount", 'String'>
   readonly openingBalance: Prisma.FieldRef<"FinanceAccount", 'BigInt'>
   readonly note: Prisma.FieldRef<"FinanceAccount", 'String'>
   readonly isDefault: Prisma.FieldRef<"FinanceAccount", 'Boolean'>

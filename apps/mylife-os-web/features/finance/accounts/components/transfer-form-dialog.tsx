@@ -15,6 +15,7 @@ import { formatMoney, todayDateOnly } from "@/lib/finance/finance-format"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { COMMON_NS, NS } from "../accounts.constants"
 import type { FinanceAccount } from "../accounts.types"
+import { useAccountLabel } from "../hooks/use-account-label"
 
 interface Props {
   open: boolean
@@ -27,6 +28,7 @@ export function TransferFormDialog({ open, onOpenChange, accounts, onSave }: Pro
   const { t } = useT(NS)
   const { t: tc } = useT(COMMON_NS)
   const locale = useAppLocale()
+  const { accountLabel } = useAccountLabel()
   const active = accounts.filter((a) => a.isActive)
 
   const form = useForm<ZodValidationCreateTransfer>({
@@ -58,7 +60,7 @@ export function TransferFormDialog({ open, onOpenChange, accounts, onSave }: Pro
 
   const accountOptions = active.map((a) => (
     <NativeSelectOption key={a.id} value={a.id}>
-      {a.name} · {formatMoney(a.balance, locale, a.currencyCode)}
+      {accountLabel(a)} · {formatMoney(a.balance, locale, a.currencyCode)}
     </NativeSelectOption>
   ))
 

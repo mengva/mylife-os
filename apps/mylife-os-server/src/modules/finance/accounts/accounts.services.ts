@@ -1,5 +1,12 @@
 import { prisma } from "@/server/config/config.db";
-import { DEFAULT_CURRENCY_CODE } from "@workspace/shared/schema/finance";
+import {
+    ACCOUNT_CHANNEL_CODES,
+    accountTypeHasChannel,
+    DEFAULT_CURRENCY_CODE,
+    missingChannelField,
+    OTHER_CHANNEL_CODE,
+    type AccountType,
+} from "@workspace/shared/schema/finance";
 import type {
     ZodValidationCreateAccount,
     ZodValidationCreateTransfer,
@@ -22,11 +29,48 @@ import { TrashServices } from "@/server/modules/settings/trash/trash.services";
 import { FinanceAccountsRepository as Repo, type AccountRow, type TransferRow } from "./accounts.repository";
 import type { FinanceAccountDto, FinanceAccountsSummaryDto, TransferDto, TransferListDto } from "./accounts.type";
 
+interface ChannelFields {
+    channelCode: string | null;
+    channelName: string | null;
+    accountNumber: string | null;
+}
+
+/** Keeps only the channel fields that fit the account: none for cash, and a written name only for OTHER. */
+const toChannelData = (type: AccountType, fields: ChannelFields): ChannelFields =>
+    accountTypeHasChannel(type)
+        ? { ...fields, channelName: fields.channelCode === OTHER_CHANNEL_CODE ? fields.channelName : null }
+        : { channelCode: null, channelName: null, accountNumber: null };
+
+/**
+ * Channel fields to save for an update, or null when the update does not touch them. Accounts saved
+ * before channels existed can still be archived or made the default without choosing one.
+ */
+const mergeChannel = (actor: FinanceActor, current: AccountRow, input: ZodValidationUpdateAccount): ChannelFields | null => {
+    const touched = [input.type, input.channelCode, input.channelName, input.accountNumber].some((v) => v !== undefined);
+    if (!touched) return null;
+
+    const pick = (sent: string | undefined, saved: string | null) => (sent === undefined ? saved : emptyToNull(sent) ?? null);
+    const type = input.type ?? current.type;
+    const data = toChannelData(type, {
+        channelCode: pick(input.channelCode, current.channelCode),
+        channelName: pick(input.channelName, current.channelName),
+        accountNumber: pick(input.accountNumber, current.accountNumber),
+    });
+    const missing = missingChannelField({ type, ...data });
+    if (missing) {
+        return financeError(actor, missing === "channelCode" ? "accountChannelRequired" : "accountChannelNameRequired", "BAD_REQUEST");
+    }
+    return data;
+};
+
 const toAccountDto = (row: AccountRow, balance: number): FinanceAccountDto => ({
     id: row.id,
     name: row.name,
     type: row.type,
     currencyCode: row.currencyCode,
+    channelCode: ACCOUNT_CHANNEL_CODES.find((code) => code === row.channelCode) ?? null,
+    channelName: row.channelName,
+    accountNumber: row.accountNumber,
     openingBalance: toNumberAmount(row.openingBalance),
     balance,
     note: row.note,
@@ -100,6 +144,11 @@ export class FinanceAccountsServices {
                     name: input.name,
                     type: input.type,
                     currencyCode: input.currencyCode || DEFAULT_CURRENCY_CODE,
+                    ...toChannelData(input.type, {
+                        channelCode: emptyToNull(input.channelCode) ?? null,
+                        channelName: emptyToNull(input.channelName) ?? null,
+                        accountNumber: emptyToNull(input.accountNumber) ?? null,
+                    }),
                     openingBalance: toBigIntAmount(input.openingBalance),
                     note: emptyToNull(input.note) ?? null,
                     isDefault,
@@ -112,6 +161,7 @@ export class FinanceAccountsServices {
 
     static async update(actor: FinanceActor, input: ZodValidationUpdateAccount): Promise<FinanceAccountDto> {
         const current = await this.requireAccount(actor, input.accountId);
+        const channel = mergeChannel(actor, current, input);
 
         const row = await prisma.$transaction(async (tx) => {
             const willBeActive = input.isActive ?? current.isActive;
@@ -127,6 +177,7 @@ export class FinanceAccountsServices {
                     name: input.name,
                     type: input.type,
                     currencyCode: input.currencyCode,
+                    ...channel,
                     openingBalance: input.openingBalance === undefined ? undefined : toBigIntAmount(input.openingBalance),
                     note: emptyToNull(input.note),
                     isActive: input.isActive,

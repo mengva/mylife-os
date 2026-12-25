@@ -1,19 +1,25 @@
 "use client"
 
 import { useEffect, useEffectEvent } from "react"
-import { useForm } from "react-hook-form"
+import { useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Check, X } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@workspace/ui/components/dialog"
 import { Input } from "@workspace/ui/components/input"
-import { NativeSelect, NativeSelectOption } from "@workspace/ui/components/native-select"
+import { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from "@workspace/ui/components/native-select"
 import { Textarea } from "@workspace/ui/components/textarea"
 import {
+  ACCOUNT_CHANNEL_NAME_MAX_LENGTH,
   ACCOUNT_TYPES,
+  accountTypeHasChannel,
+  accountTypeNeedsChannel,
+  BANK_CHANNEL_CODES,
   CURRENCY_CODES,
   getFinanceAccountsValidation,
+  OTHER_CHANNEL_CODE,
+  WALLET_CHANNEL_CODES,
   type ZodValidationCreateAccount,
 } from "@workspace/shared/schema/finance"
 import { FormField } from "@/components/finance/form-field"
@@ -33,6 +39,9 @@ const emptyValues = (currencyCode: string): ZodValidationCreateAccount => ({
   name: "",
   type: "CASH",
   currencyCode,
+  channelCode: "",
+  channelName: "",
+  accountNumber: "",
   openingBalance: 0,
   note: "",
   isDefault: false,
@@ -49,8 +58,19 @@ export function AccountFormDialog({ open, onOpenChange, account, onSave }: Props
     resolver: zodResolver(getFinanceAccountsValidation(locale).zodValidationCreateAccount),
     defaultValues: emptyValues(defaultCurrency),
   })
-  const { register, handleSubmit, reset, resetField, formState } = form
+  const { register, handleSubmit, reset, resetField, setValue, control, formState } = form
   const errors = formState.errors
+  const type = useWatch({ control, name: "type" })
+  const channelCode = useWatch({ control, name: "channelCode" })
+  const channelRequired = accountTypeNeedsChannel(type)
+
+  // A hidden field is emptied, so a value the user no longer sees is not saved and cannot block the form.
+  const clearChannelName = () => setValue("channelName", "")
+  const clearChannel = () => {
+    setValue("channelCode", "")
+    setValue("accountNumber", "")
+    clearChannelName()
+  }
 
   // An account saved with a code outside the list keeps it.
   const isListed = !account || (CURRENCY_CODES as readonly string[]).includes(account.currencyCode)
@@ -62,6 +82,9 @@ export function AccountFormDialog({ open, onOpenChange, account, onSave }: Props
             name: account.name,
             type: account.type,
             currencyCode: account.currencyCode,
+            channelCode: account.channelCode ?? "",
+            channelName: account.channelName ?? "",
+            accountNumber: account.accountNumber ?? "",
             openingBalance: account.openingBalance,
             note: account.note ?? "",
             isDefault: account.isDefault,
@@ -106,7 +129,15 @@ export function AccountFormDialog({ open, onOpenChange, account, onSave }: Props
 
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField id="acc-type" required label={tc("fields.type")} error={errors.type?.message}>
-              <NativeSelect id="acc-type" className="w-full" {...register("type")}>
+              <NativeSelect
+                id="acc-type"
+                className="w-full"
+                {...register("type", {
+                  onChange: (e) => {
+                    if (!accountTypeHasChannel(e.target.value)) clearChannel()
+                  },
+                })}
+              >
                 {ACCOUNT_TYPES.map((type) => (
                   <NativeSelectOption key={type} value={type}>
                     {tc(`accountType.${type}`)}
@@ -125,6 +156,67 @@ export function AccountFormDialog({ open, onOpenChange, account, onSave }: Props
               </NativeSelect>
             </FormField>
           </div>
+
+          {accountTypeHasChannel(type) && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <FormField id="acc-channel" required={channelRequired} label={t("form.channel")} error={errors.channelCode?.message}>
+                <NativeSelect
+                  id="acc-channel"
+                  className="w-full"
+                  aria-invalid={!!errors.channelCode}
+                  {...register("channelCode", {
+                    onChange: (e) => {
+                      if (e.target.value !== OTHER_CHANNEL_CODE) clearChannelName()
+                    },
+                  })}
+                >
+                  <NativeSelectOption value="">{channelRequired ? t("form.channelChoose") : t("form.channelNone")}</NativeSelectOption>
+                  <NativeSelectOptGroup label={t("form.channelBanks")}>
+                    {BANK_CHANNEL_CODES.map((code) => (
+                      <NativeSelectOption key={code} value={code}>
+                        {tc(`accountChannel.${code}`)}
+                      </NativeSelectOption>
+                    ))}
+                  </NativeSelectOptGroup>
+                  <NativeSelectOptGroup label={t("form.channelWallets")}>
+                    {WALLET_CHANNEL_CODES.map((code) => (
+                      <NativeSelectOption key={code} value={code}>
+                        {tc(`accountChannel.${code}`)}
+                      </NativeSelectOption>
+                    ))}
+                  </NativeSelectOptGroup>
+                  <NativeSelectOption value={OTHER_CHANNEL_CODE}>{tc(`accountChannel.${OTHER_CHANNEL_CODE}`)}</NativeSelectOption>
+                </NativeSelect>
+              </FormField>
+              <FormField
+                id="acc-number"
+                label={t("form.accountNumber")}
+                hint={t("form.accountNumberHint")}
+                error={errors.accountNumber?.message}
+              >
+                <Input
+                  id="acc-number"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  placeholder={t("form.accountNumberPlaceholder")}
+                  aria-invalid={!!errors.accountNumber}
+                  {...register("accountNumber")}
+                />
+              </FormField>
+              {channelCode === OTHER_CHANNEL_CODE && (
+                <div className="sm:col-span-2">
+                  <FormField id="acc-channel-name" required label={t("form.channelName")} error={errors.channelName?.message}>
+                    <Input
+                      id="acc-channel-name"
+                      maxLength={ACCOUNT_CHANNEL_NAME_MAX_LENGTH}
+                      aria-invalid={!!errors.channelName}
+                      {...register("channelName")}
+                    />
+                  </FormField>
+                </div>
+              )}
+            </div>
+          )}
 
           <FormField
             id="acc-opening"

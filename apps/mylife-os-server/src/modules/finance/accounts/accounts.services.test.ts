@@ -17,6 +17,8 @@ const [{ FinanceAccountsServices: Accounts }, { FinanceAccountsRepository: Repo 
         import("@/server/config/config.db"),
     ]);
 
+const { getFinanceAccountsValidation } = await import("@workspace/shared/schema/finance");
+
 const USER = "11111111-1111-4111-8111-111111111111";
 const actor = { userId: USER, locale: "en" as const };
 const TX = { tx: true };
@@ -24,6 +26,7 @@ const at = new Date("2026-12-01T00:00:00.000Z");
 
 const account = (id: string, extra: Record<string, unknown> = {}) => ({
     id, userId: USER, name: `Account ${id}`, type: "BANK", currencyCode: "LAK", openingBalance: 1000n, note: null,
+    channelCode: null, channelName: null, accountNumber: null,
     isDefault: false, isActive: true, createdAt: at, updatedAt: at, ...extra,
 });
 
@@ -132,6 +135,81 @@ describe("accounts: default account", () => {
         expect(update.mock.calls[0]).toEqual(["a1", expect.objectContaining({ isActive: false, isDefault: false }), TX]);
         expect(update.mock.calls[1]).toEqual(["a2", { isDefault: true }, TX]);
         expect(dto.isDefault).toBe(false);
+    });
+});
+
+describe("accounts: bank or e-wallet", () => {
+    const createWith = async (input: Record<string, unknown>) => {
+        patch(Repo, "countActive", async () => 1);
+        const create = mock(async (data: Record<string, unknown>) => account("a1", data));
+        patch(Repo, "create", create);
+        const dto = await Accounts.create(actor, { name: "A", currencyCode: "LAK", openingBalance: 0, ...input } as never);
+        return { dto, saved: create.mock.calls[0]?.[0] };
+    };
+    const updateWith = async (current: Record<string, unknown>, input: Record<string, unknown>) => {
+        noMovement();
+        patch(Repo, "findById", async () => account("a1", current));
+        patch(Repo, "clearDefault", async () => undefined);
+        const update = mock(async (_id: string, data: Record<string, unknown>) => account("a1", { ...current, ...data }));
+        patch(Repo, "update", update);
+        const error = await errorOf(Accounts.update(actor, { accountId: "a1", ...input } as never));
+        return { error, saved: update.mock.calls[0]?.[1] };
+    };
+
+    it("saves the bank and the account number, with leading zeros", async () => {
+        const { dto, saved } = await createWith({ type: "BANK", channelCode: "BCEL_ONE", channelName: "ignored", accountNumber: "0101234567" });
+        expect(saved).toMatchObject({ channelCode: "BCEL_ONE", channelName: null, accountNumber: "0101234567" });
+        expect(dto).toMatchObject({ channelCode: "BCEL_ONE", channelName: null, accountNumber: "0101234567" });
+    });
+
+    it("keeps the written name only for another bank, and nothing for cash", async () => {
+        expect((await createWith({ type: "BANK", channelCode: "OTHER", channelName: " My bank ", accountNumber: "" })).saved)
+            .toMatchObject({ channelCode: "OTHER", channelName: "My bank", accountNumber: null });
+        expect((await createWith({ type: "CASH", channelCode: "JDB", accountNumber: "12345" })).saved)
+            .toMatchObject({ channelCode: null, channelName: null, accountNumber: null });
+    });
+
+    it("lets an older bank account without a channel change other things", async () => {
+        const { error, saved } = await updateWith({}, { isActive: true, isDefault: true });
+        expect(error).toBeNull();
+        expect(saved).not.toHaveProperty("channelCode");
+    });
+
+    it("checks a partial update against the saved account", async () => {
+        const bank = { channelCode: "JDB", accountNumber: "12345678" };
+        expect((await updateWith({}, { accountNumber: "12345678" })).error?.code).toBe("BAD_REQUEST");
+        expect((await updateWith(bank, { channelCode: "OTHER" })).error?.code).toBe("BAD_REQUEST");
+        expect((await updateWith(bank, { channelCode: "STBANK" })).saved).toMatchObject({ channelCode: "STBANK", accountNumber: "12345678" });
+        expect((await updateWith(bank, { type: "CASH" })).saved).toMatchObject({ channelCode: null, accountNumber: null });
+    });
+});
+
+describe("shared account schema: bank or e-wallet", () => {
+    const base = { name: "A", currencyCode: "LAK", openingBalance: 0 };
+    const issue = (input: Record<string, unknown>, locale: "en" | "lo" = "en") => {
+        const result = getFinanceAccountsValidation(locale).zodValidationCreateAccount.safeParse({ ...base, ...input });
+        return result.success ? null : [result.error.issues[0]?.path[0], result.error.issues[0]?.message];
+    };
+
+    it("needs a channel for a bank or e-wallet only", () => {
+        expect(issue({ type: "BANK", channelCode: "" })).toEqual(["channelCode", "Choose the bank or e-wallet"]);
+        expect(issue({ type: "E_WALLET" }, "lo")).toEqual(["channelCode", "ກະລຸນາເລືອກທະນາຄານ ຫຼື ກະເປົາເງິນ"]);
+        for (const type of ["CASH", "SAVINGS", "OTHER"]) expect(issue({ type, channelCode: "" })).toBeNull();
+        expect(issue({ type: "BANK", channelCode: "NOT_A_BANK" })?.[0]).toBe("channelCode");
+    });
+
+    it("needs a name for another bank", () => {
+        expect(issue({ type: "BANK", channelCode: "OTHER", channelName: " " })?.[0]).toBe("channelName");
+        expect(issue({ type: "BANK", channelCode: "OTHER", channelName: "My bank" })).toBeNull();
+    });
+
+    it("removes spaces and dashes from the account number, and refuses letters and wrong lengths", () => {
+        const { zodValidationCreateAccount } = getFinanceAccountsValidation();
+        expect(zodValidationCreateAccount.parse({ ...base, type: "BANK", channelCode: "JDB", accountNumber: " 010-12 34 567 " }).accountNumber)
+            .toBe("0101234567");
+        for (const accountNumber of ["12a45", "1234", "1".repeat(31)]) {
+            expect(issue({ type: "BANK", channelCode: "JDB", accountNumber })?.[0]).toBe("accountNumber");
+        }
     });
 });
 
