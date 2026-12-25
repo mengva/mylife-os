@@ -21,6 +21,7 @@ import { prisma } from '@/server/config/config.db';
 import { redis } from '@/server/lib/redis';
 import { createDemoAccounts } from '@/server/script/user';
 import { createRestRouter } from './rest/rest.router';
+import mediaRouter from '@/server/modules/media/rest/media.router';
 import { isDev, isProd } from '../config/config.env';
 import { requestLogger } from './server.requestLogger';
 
@@ -214,6 +215,7 @@ app.onError((err, c) => {
 // limits, onError). Per-request context comes from requestContextMiddleware; auth comes
 // from the REST procedures (guestProcedure / protectedProcedure).
 app.route('/api', createRestRouter());
+app.route('/media', mediaRouter);
 
 // 7. Health check (liveness): is the process up and accepting traffic.
 app.get('/health', (c) => {

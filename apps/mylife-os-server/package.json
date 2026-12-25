@@ -6,7 +6,8 @@
     "lint": "eslint --max-warnings 0",
     "test": "bun test",
     "postinstall": "prisma skills sync || exit 0",
-    "seed:demo": "bun run src/script/user.ts"
+    "seed:demo": "bun run src/script/user.ts",
+    "media:private-contacts": "bun run src/script/private-contact-photos.ts"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",

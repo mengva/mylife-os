@@ -29,6 +29,18 @@ export interface StoredResource {
     durationSeconds?: number | null;
 }
 
+/** The HTTP status inside a Cloudinary error, if any. */
+const httpStatusOf = (error: unknown): number | undefined =>
+    (error as { error?: { http_code?: number } })?.error?.http_code ?? (error as { http_code?: number })?.http_code;
+
+/**
+ * Cloudinary's delivery type. "authenticated": the file and every size of it open only with
+ * a URL signed by us, which never leaves this server. "upload": anyone with the URL.
+ */
+const deliveryType = (isPrivate: boolean) => (isPrivate ? "authenticated" : "upload");
+
+const IMAGE_FETCH_TIMEOUT_MS = 8_000;
+
 export class MediaStorage {
     /** Base folder of this app in Cloudinary (CLOUDINARY_FOLDER). */
     static baseFolder(): string {
@@ -40,13 +52,14 @@ export class MediaStorage {
      * overwrite=false a second upload cannot replace the file once it exists. A signature
      * is valid for one hour (Cloudinary checks the timestamp).
      */
-    static signUpload(publicId: string, resourceType: StorageResourceType, formats: readonly string[]): SignedUpload {
+    static signUpload(publicId: string, resourceType: StorageResourceType, formats: readonly string[], isPrivate = false): SignedUpload {
         const { cloud_name, api_key, api_secret } = credentials();
         const params = {
             public_id: publicId,
             timestamp: String(Math.floor(Date.now() / 1000)),
             allowed_formats: formats.join(","),
             overwrite: "false",
+            ...(isPrivate ? { type: deliveryType(true) } : {}),
         };
         const signature = cloudinary.utils.api_sign_request(params, api_secret);
         return {
@@ -56,11 +69,12 @@ export class MediaStorage {
     }
 
     /** The stored file, or null when nothing was uploaded to `publicId`. */
-    static async findResource(publicId: string, resourceType: StorageResourceType): Promise<StoredResource | null> {
+    static async findResource(publicId: string, resourceType: StorageResourceType, isPrivate = false): Promise<StoredResource | null> {
         try {
             const isTimed = resourceType === "video";
             const resource = await cloudinary.api.resource(publicId, {
                 resource_type: resourceType,
+                type: deliveryType(isPrivate),
                 // Cloudinary only reports the duration together with the media metadata.
                 ...(isTimed ? { media_metadata: true } : {}),
                 ...credentials(),
@@ -74,19 +88,72 @@ export class MediaStorage {
                 ...(isTimed ? { durationSeconds: duration > 0 ? duration : null } : {}),
             };
         } catch (error) {
-            const status = (error as { error?: { http_code?: number }; http_code?: number })?.error?.http_code
-                ?? (error as { http_code?: number })?.http_code;
-            if (status === 404) return null;
+            if (httpStatusOf(error) === 404) return null;
             throw error;
         }
     }
 
-    /** Deletes a stored file. A file that is already gone counts as deleted. */
+    /**
+     * Deletes a stored file. A file that is already gone counts as deleted. Looks under both
+     * delivery types: rows of old attachments say private although the file was stored public.
+     */
     static async destroy(publicId: string, resourceType: StorageResourceType): Promise<void> {
-        const result = await cloudinary.uploader.destroy(publicId, { resource_type: resourceType, invalidate: true, ...credentials() });
-        if (result?.result !== "ok" && result?.result !== "not found") {
-            throw new Error(`Cloudinary destroy failed for ${publicId}: ${String(result?.result)}`);
+        for (const type of [deliveryType(false), deliveryType(true)]) {
+            const result = await cloudinary.uploader.destroy(publicId, { resource_type: resourceType, type, invalidate: true, ...credentials() });
+            if (result?.result === "ok") return;
+            if (result?.result !== "not found") {
+                throw new Error(`Cloudinary destroy failed for ${publicId}: ${String(result?.result)}`);
+            }
         }
+    }
+
+    /**
+     * Makes a public image private; its old URLs stop working (copies in Cloudinary's CDN can
+     * live a little longer). True when it is private now, false when it is not stored at all.
+     */
+    static async makeImagePrivate(publicId: string): Promise<boolean> {
+        try {
+            await cloudinary.uploader.rename(publicId, publicId, {
+                resource_type: "image",
+                type: deliveryType(false),
+                to_type: deliveryType(true),
+                invalidate: true,
+                ...credentials(),
+            });
+            return true;
+        } catch (error) {
+            if (httpStatusOf(error) !== 404) throw error;
+            return (await this.findResource(publicId, "image", true)) !== null;
+        }
+    }
+
+    /**
+     * Reads an image from storage as WebP, cropped to a square of `size` px, to send it on
+     * ourselves. Null when it is not stored. The error never contains the URL (it is signed).
+     */
+    static async readImage(publicId: string, size: number, isPrivate: boolean): Promise<ArrayBuffer | null> {
+        const url = cloudinary.url(publicId, {
+            secure: true,
+            ...credentials(),
+            type: deliveryType(isPrivate),
+            sign_url: isPrivate,
+            transformation: [
+                { width: size, height: size, crop: "fill", gravity: "auto" },
+                { fetch_format: "webp", quality: "auto" },
+            ],
+        });
+        let problem: string;
+        try {
+            const response = await fetch(url, { signal: AbortSignal.timeout(IMAGE_FETCH_TIMEOUT_MS), redirect: "error" });
+            if (response.ok && response.headers.get("content-type")?.startsWith("image/webp")) return await response.arrayBuffer();
+            await response.body?.cancel();
+            if (response.status === 404) return null;
+            problem = `Storage answered ${response.status} for an image`;
+        } catch (error) {
+            // Only its name: the error itself can contain the URL.
+            problem = `Storage did not answer (${error instanceof Error ? error.name : "unknown"})`;
+        }
+        throw new Error(problem);
     }
 
     /** Public URL of an image, cropped to a square of `size` px, in the best format for the browser. */

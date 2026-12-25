@@ -82,11 +82,15 @@ const nextWithPolicy = (request: NextRequest): NextResponse => {
   return response;
 };
 
+/** Paths that next.config.js rewrites to the API server. */
+const isApiPath = (pathname: string): boolean =>
+  ["/trpc", "/media"].some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // API calls, rewritten to the API server by next.config.js: tell it who the visitor is.
-  if (pathname === "/trpc" || pathname.startsWith("/trpc/")) {
+  // Tell the API server who the visitor is.
+  if (isApiPath(pathname)) {
     const headers = withClientIp(request.headers, {
       secret: process.env.WEB_PROXY_SECRET,
       trustProxy: process.env.WEB_TRUST_PROXY,

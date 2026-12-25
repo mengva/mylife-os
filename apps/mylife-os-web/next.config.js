@@ -40,11 +40,11 @@ export default {
     return [{ source: '/:path*', headers: getStaticSecurityHeaders(process.env.NODE_ENV === 'production') }];
   },
   async rewrites() {
+    const apiOrigin = apiBaseUrl.replace(/\/$/, "");
     return [
-      {
-        source: "/trpc/:path*",
-        destination: `${apiBaseUrl.replace(/\/$/, "")}/trpc/:path*`,
-      },
+      { source: "/trpc/:path*", destination: `${apiOrigin}/trpc/:path*` },
+      // Private photos: on this origin, so the browser sends the session cookie.
+      { source: "/media/:path*", destination: `${apiOrigin}/media/:path*` },
     ];
   },
 };
