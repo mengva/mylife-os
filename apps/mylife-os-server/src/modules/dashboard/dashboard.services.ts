@@ -255,17 +255,15 @@ export class DashboardServices {
         return { activeHabits, doneOnEndDate: doneOn(endDay), streak, heatmap };
     }
 
-    /** Debts and recurring payments due in the next DASHBOARD_UPCOMING_DAYS days, from the user's today. */
+    /**
+     * Debts and recurring payments due in the next DASHBOARD_UPCOMING_DAYS days, from the user's today.
+     * Recurring payments that are overdue come first: they wait until they are recorded or skipped.
+     */
     private static async upcoming(userId: string, today: Date, offsetMs: number): Promise<DashboardUpcomingDto[]> {
         const until = addDays(today, DASHBOARD_UPCOMING_DAYS);
         const [{ debts, paid }, recurring] = await Promise.all([
             Repo.findDebtsDue(userId, today, until, DASHBOARD_UPCOMING_ITEMS),
-            Repo.findRecurringDue(
-                userId,
-                new Date(today.getTime() + offsetMs),
-                new Date(until.getTime() + offsetMs),
-                DASHBOARD_UPCOMING_ITEMS
-            ),
+            Repo.findRecurringDue(userId, new Date(until.getTime() + offsetMs)),
         ]);
         const paidById = new Map(paid.map((p) => [p.debtId, toNumberAmount(p._sum.amount)]));
 
@@ -279,17 +277,20 @@ export class DashboardServices {
                 amount: Math.max(0, sumAmounts([toNumberAmount(d.principalAmount), -(paidById.get(d.id) ?? 0)])),
                 currencyCode: d.currencyCode,
             })),
-            ...recurring.map((r) => ({
-                kind: "recurring" as const,
-                id: r.id,
-                title: r.title,
-                type: r.type,
-                interval: r.interval,
-                // Calendar day in the user's timezone.
-                dueDate: toDateKey(new Date(r.nextDueAt.getTime() - offsetMs)),
-                amount: toNumberAmount(r.amount),
-                currencyCode: r.currencyCode,
-            })),
+            // The due date is a calendar day stored at 12:00 UTC, so it is not moved to the user's timezone.
+            ...recurring
+                .filter((r) => !r.endDate || toDateKey(r.nextDueAt) <= toDateKey(r.endDate))
+                .map((r) => ({
+                    kind: "recurring" as const,
+                    id: r.id,
+                    title: r.title,
+                    type: r.type,
+                    interval: r.interval,
+                    dueDate: toDateKey(r.nextDueAt),
+                    isOverdue: toDateKey(r.nextDueAt) < toDateKey(today),
+                    amount: toNumberAmount(r.amount),
+                    currencyCode: r.currencyCode,
+                })),
         ];
         return items.sort((a, b) => a.dueDate.localeCompare(b.dueDate)).slice(0, DASHBOARD_UPCOMING_ITEMS);
     }

@@ -129,6 +129,8 @@ export const zodValidationListRecurringHistory = defaults.zodValidationListRecur
 export const zodValidationRecordRecurringAgain = defaults.zodValidationRecordRecurringAgain;
 
 export type ZodValidationListRecurring = z.infer<typeof zodValidationListRecurring>;
+/** Form values, before the defaults are filled in. */
+export type ZodValidationCreateRecurringInput = z.input<typeof zodValidationCreateRecurring>;
 export type ZodValidationCreateRecurring = z.infer<typeof zodValidationCreateRecurring>;
 export type ZodValidationUpdateRecurring = z.infer<typeof zodValidationUpdateRecurring>;
 export type ZodValidationDeleteRecurring = z.infer<typeof zodValidationDeleteRecurring>;

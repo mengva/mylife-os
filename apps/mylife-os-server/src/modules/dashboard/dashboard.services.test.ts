@@ -126,12 +126,42 @@ describe("dashboard: currency of each amount", () => {
             paid: [{ debtId: "d1", _sum: { amount: money("0.20") } }],
         }));
         patch(Repo, "findRecurringDue", async () => [
-            { id: "r1", title: "Hosting", type: "EXPENSE", interval: "MONTHLY", amount: money("4.99"), currencyCode: "USD", nextDueAt: at },
+            { id: "r1", title: "Hosting", type: "EXPENSE", interval: "MONTHLY", amount: money("4.99"), currencyCode: "USD", nextDueAt: at, endDate: null },
         ]);
 
         const { upcoming } = await summary();
 
         expect(upcoming.map((item) => [item.id, item.amount, item.currencyCode])).toEqual([["d1", 99.9, "THB"], ["r1", 4.99, "USD"]]);
+    });
+
+    describe("recurring payments coming up", () => {
+        const DAY = 86_400_000;
+        /** Today in Laos (summary() uses timezoneOffset -420), moved by `days`. */
+        const laosDay = (days: number) => new Date(Date.now() + 7 * 3_600_000 + days * DAY).toISOString().slice(0, 10);
+        const item = (id: string, due: number, end: number | null = null) => ({
+            id, title: id, type: "EXPENSE", interval: "MONTHLY", amount: money(1), currencyCode: "LAK",
+            nextDueAt: new Date(`${laosDay(due)}T12:00:00.000Z`), endDate: end === null ? null : new Date(`${laosDay(end)}T00:00:00.000Z`),
+        });
+
+        it("shows overdue ones first and leaves out items that have ended", async () => {
+            emptyDatabase();
+            const ended = Array.from({ length: 6 }, (_, i) => item(`ended${i}`, -5, -6)); // more than the panel shows
+            patch(Repo, "findRecurringDue", async () => [
+                ...ended, item("late", -3), item("lastLate", -2, -2), item("today", 0), item("lastDay", 4, 4), item("next", 9),
+            ]);
+            const { upcoming } = await summary();
+            expect(upcoming.map((u) => [u.id, u.dueDate, u.kind === "recurring" && u.isOverdue])).toEqual([
+                ["late", laosDay(-3), true], ["lastLate", laosDay(-2), true], ["today", laosDay(0), false],
+                ["lastDay", laosDay(4), false], ["next", laosDay(9), false],
+            ]);
+        });
+
+        it("asks for the active items of this user only, up to 30 days ahead", async () => {
+            const findMany = mock<(query: unknown) => Promise<unknown[]>>(async () => []);
+            patch(prisma, "recurringExpense", { findMany });
+            await Repo.findRecurringDue(USER, at);
+            expect(findMany.mock.calls[0]?.[0]).toMatchObject({ where: { userId: USER, isActive: true, nextDueAt: { lt: at } }, orderBy: { nextDueAt: "asc" } });
+        });
     });
 
     it("adds up a day of the chart without floating-point noise", async () => {

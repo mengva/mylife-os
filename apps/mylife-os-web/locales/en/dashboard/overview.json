@@ -69,6 +69,7 @@
         "empty": "Nothing due in the next 30 days",
         "MONEY_I_OWE": "Debt · I owe",
         "MONEY_OWED_TO_ME": "Debt · owed to me",
+        "overdue": "Overdue",
         "recurring": "Recurring · {{interval}}",
         "interval": {
             "DAILY": "daily",

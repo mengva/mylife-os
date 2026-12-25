@@ -1,6 +1,6 @@
 "use client"
 
-import { Wallet, ChartNoAxesCombined, ArrowLeftRight, PiggyBank, CreditCard, Tags, BookUser } from "lucide-react"
+import { Wallet, ChartNoAxesCombined, ArrowLeftRight, PiggyBank, CreditCard, Tags, BookUser, CalendarSync } from "lucide-react"
 import Link from "next/link"
 import { useT } from "next-i18next/client"
 
@@ -33,6 +33,10 @@ export default function FinancePage() {
         <Link href="/finance/savings" className="group rounded-lg border border-border bg-surface p-4 hover:bg-brand-soft transition-colors">
           <PiggyBank className="size-6 mb-2" />
           <span>{t("nav.savings")}</span>
+        </Link>
+        <Link href="/finance/recurring" className="group rounded-lg border border-border bg-surface p-4 hover:bg-brand-soft transition-colors">
+          <CalendarSync className="size-6 mb-2" />
+          <span>{t("nav.recurring")}</span>
         </Link>
         <Link href="/finance/debts" className="group rounded-lg border border-border bg-surface p-4 hover:bg-brand-soft transition-colors">
           <CreditCard className="size-6 mb-2" />

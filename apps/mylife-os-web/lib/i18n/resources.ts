@@ -18,6 +18,7 @@ import enFinanceCategories from "@/locales/en/finance/categories.json"
 import enFinanceTransactions from "@/locales/en/finance/transactions.json"
 import enFinanceBudgets from "@/locales/en/finance/budgets.json"
 import enFinanceSavings from "@/locales/en/finance/savings.json"
+import enFinanceRecurring from "@/locales/en/finance/recurring.json"
 import enFinanceDebts from "@/locales/en/finance/debts.json"
 import enFinanceContacts from "@/locales/en/finance/contacts.json"
 import enFinanceOverview from "@/locales/en/finance/overview.json"
@@ -60,6 +61,7 @@ import loFinanceCategories from "@/locales/lo/finance/categories.json"
 import loFinanceTransactions from "@/locales/lo/finance/transactions.json"
 import loFinanceBudgets from "@/locales/lo/finance/budgets.json"
 import loFinanceSavings from "@/locales/lo/finance/savings.json"
+import loFinanceRecurring from "@/locales/lo/finance/recurring.json"
 import loFinanceDebts from "@/locales/lo/finance/debts.json"
 import loFinanceContacts from "@/locales/lo/finance/contacts.json"
 import loFinanceOverview from "@/locales/lo/finance/overview.json"
@@ -105,6 +107,7 @@ export const i18nResources = {
     "finance/transactions": enFinanceTransactions,
     "finance/budgets": enFinanceBudgets,
     "finance/savings": enFinanceSavings,
+    "finance/recurring": enFinanceRecurring,
     "finance/debts": enFinanceDebts,
     "finance/contacts": enFinanceContacts,
     "finance/overview": enFinanceOverview,
@@ -149,6 +152,7 @@ export const i18nResources = {
     "finance/transactions": loFinanceTransactions,
     "finance/budgets": loFinanceBudgets,
     "finance/savings": loFinanceSavings,
+    "finance/recurring": loFinanceRecurring,
     "finance/debts": loFinanceDebts,
     "finance/contacts": loFinanceContacts,
     "finance/overview": loFinanceOverview,
