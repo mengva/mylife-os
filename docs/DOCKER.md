@@ -26,7 +26,8 @@ Check `apps/mylife-os-server/.env` for production:
 - `DATABASE_URL`: your existing database. It must be reachable from inside a
   container, so use the real host and not `localhost`.
 - `CORS_ORIGIN` and `API_ORIGIN`: the public web and API origins.
-- `TRUST_PROXY`: how the client IP is found, used by the rate limiter.
+- `TRUST_PROXY`: how the client IP is found, used by the rate limiter. It counts the
+  proxies in front of the **API** only; see "Client IP" below for visitors of the web app.
   - `false`: nothing sits in front; the connection address is the client.
   - `1`, `2`, ...: the number of proxies in front that add to `X-Forwarded-For`
     (nginx, a load balancer, Render, Railway). `true` means `1`. Count every hop:
@@ -35,6 +36,36 @@ Check `apps/mylife-os-server/.env` for production:
   - `cloudflare`: use `CF-Connecting-IP`. Only when the server accepts traffic from
     Cloudflare alone.
   - Any other value stops the server at startup.
+
+### Client IP
+
+The browser calls `/trpc` on the web server, which calls the API. Without the settings
+below the API sees every visitor with the web server's IP, so they share one rate limit
+and one visitor can block sign-in for all of them.
+
+| Variable | File | Value |
+|---|---|---|
+| `WEB_PROXY_SECRET` | `apps/mylife-os-server/.env` and `apps/mylife-os-web/.env` | The same random value in both, at least 32 characters, not used for anything else. Create one with `openssl rand -hex 32`. |
+| `WEB_TRUST_PROXY` | `apps/mylife-os-web/.env` | The proxies in front of the **web** server. Same values as `TRUST_PROXY`. |
+
+| In front of the web app and the API | `WEB_TRUST_PROXY` | `TRUST_PROXY` |
+|---|---|---|
+| nginx or Caddy | `1` | `1` |
+| Cloudflare, then nginx | `2` | `2` |
+| Cloudflare only, or a Cloudflare Tunnel | `cloudflare` | `cloudflare` |
+
+- Both are read at start, so a change needs a restart and not a rebuild.
+- If one is missing or wrong, or `WEB_TRUST_PROXY` is `false`, the API uses the address it
+  sees itself: visitors share a limit again, but nobody can choose their own IP.
+- nginx must append the address it sees:
+  `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`
+
+**Nobody may reach the containers without passing the proxy.** A direct caller could write
+`X-Forwarded-For` or `CF-Connecting-IP` themselves. Docker publishes ports 8001 and 3000 on
+every address of the host, and that can bypass a host firewall such as ufw:
+
+- Proxy on the same host: set `BIND_ADDRESS=127.0.0.1` in the root `.env`.
+- Cloudflare: allow only Cloudflare's addresses in the provider's firewall, or use a Tunnel.
 
 ## 2. Build-time values for the web app
 
@@ -76,7 +107,8 @@ docker compose down
 
 Migrations do **not** run on start. Run the `migrate` service on purpose.
 
-Change the host ports with `SERVER_PORT` / `WEB_PORT` (e.g. `WEB_PORT=8080`).
+Change the host ports with `SERVER_PORT` / `WEB_PORT` (e.g. `WEB_PORT=8080`), and the host
+address they are published on with `BIND_ADDRESS` (default: every address).
 
 ## 4. Run on your own PC (http://localhost)
 

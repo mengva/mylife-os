@@ -50,6 +50,7 @@ import { isPublicRegistrationOpen } from "@/server/config/config.env";
 import { Locale } from "@workspace/shared/locale/common";
 import { UserAuthMiddlewareHelper } from "@/server/utils/util.authMiiddleware";
 import { closeDeviceSockets, closeUserSockets } from "@/server/utils/util.wsRegistry";
+import { toRateLimitIp } from "@/server/utils/util.rateLimitIp";
 
 // ---------------------------------------------------------------------------
 // Small helpers
@@ -381,7 +382,7 @@ export class tRPCAuthServices {
             // so a stranger only stops themselves, and a wider one per account for guessing spread
             // over many addresses (not counted again for an address that is already stopped).
             const normalizedEmail = normalizeEmail(info.email);
-            const addressRateKey = `signin:address:${repo.hash(`${normalizedEmail}|${authContext.ipAddress ?? ""}`)}`;
+            const addressRateKey = `signin:address:${repo.hash(`${normalizedEmail}|${toRateLimitIp(authContext.ipAddress ?? "")}`)}`;
             const emailRateKey = `signin:email:${repo.hash(normalizedEmail)}`;
             const isWithinLimits =
                 (await this.isWithinRateLimit(addressRateKey, C.RATE_LIMIT_MAX_REQUESTS)) &&
@@ -1549,7 +1550,7 @@ export class tRPCAuthServices {
             const emailHash = repo.hash(email);
 
             await this.enforceRateLimit(
-                `register_ip:${repo.hash(authContext.ipAddress || "unknown")}`,
+                `register_ip:${repo.hash(toRateLimitIp(authContext.ipAddress || "unknown"))}`,
                 C.REGISTER_MAX_PER_IP,
                 authContext
             );

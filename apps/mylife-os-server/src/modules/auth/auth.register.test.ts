@@ -179,6 +179,16 @@ afterEach(() => {
 // ---------------------------------------------------------------------------
 
 describe("self-registration", () => {
+    it("counts registrations of one IPv6 network (/64) together, and other networks apart", async () => {
+        const countsFrom = async (ipAddress: string) => {
+            await tRPCAuthServices.register({ ...authContext(), ipAddress }, zodValidationRegister.parse(INPUT));
+            return [...store].filter(([key]) => key.includes("register_ip:")).map(([, count]) => count);
+        };
+        expect(await countsFrom("2001:db8:1:2::1")).toEqual([1]);
+        expect(await countsFrom("2001:db8:1:2:ffff::9")).toEqual([2]);
+        expect(await countsFrom("2001:db8:1:3::1")).toEqual([2, 1]);
+    });
+
     it("never accepts a role from the request", () => {
         const parsed = zodValidationRegister.parse({ ...INPUT, role: "SUPER_ADMIN" });
         expect("role" in parsed).toBe(false);

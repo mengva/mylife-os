@@ -1,5 +1,6 @@
 import * as dotenv from "dotenv";
 import * as path from "node:path";
+import { TRUST_PROXY_MAX_HOPS, parseTrustProxy } from "@workspace/shared/utils/util.clientIp";
 
 // ==========================================
 // Load .env
@@ -118,34 +119,8 @@ const OPTIONAL_BOOLEAN_VARS = [
 
 export type EnvOptionalBooleanKey = (typeof OPTIONAL_BOOLEAN_VARS)[number];
 
-/** How the client IP is read when the server sits behind a reverse proxy (TRUST_PROXY). */
-export type TrustProxySetting =
-    | { mode: "none" }
-    | { mode: "cloudflare" }
-    | { mode: "hops"; hops: number };
-
-const TRUST_PROXY_MAX_HOPS = 10;
-
-/**
- * TRUST_PROXY values:
- * - `false` or `0`: no proxy. The TCP peer address is the client.
- * - `1`..`10`: that many proxies append to X-Forwarded-For (nginx, Render, Railway,
- *   a load balancer). `true` means `1`.
- * - `cloudflare`: use CF-Connecting-IP. Only safe when the server accepts traffic from
- *   Cloudflare alone, otherwise anyone can send that header.
- * Returns null for any other value.
- */
-export const parseTrustProxy = (raw: string | undefined): TrustProxySetting | null => {
-    const value = (raw ?? "").trim().toLowerCase();
-    if (value === "false" || value === "0") return { mode: "none" };
-    if (value === "true") return { mode: "hops", hops: 1 };
-    if (value === "cloudflare") return { mode: "cloudflare" };
-    if (/^\d+$/.test(value)) {
-        const hops = Number(value);
-        if (hops >= 1 && hops <= TRUST_PROXY_MAX_HOPS) return { mode: "hops", hops };
-    }
-    return null;
-};
+// The web app reads its own WEB_TRUST_PROXY with the same rules.
+export { parseTrustProxy };
 
 // e.g. "30d", "15m", "3600" (jsonwebtoken / ms style)
 const EXPIRES_IN_REGEX = /^\d+\s*(ms|s|m|h|d|w|y)?$/i;
@@ -157,6 +132,22 @@ export const assertProductionHttpsUrl = (key: string, value: string): void => {
     const parsed = new URL(value);
     if (parsed.protocol !== "https:") {
         throw new Error(`${key} must use https in production`);
+    }
+};
+
+const SECRET_MIN_LENGTH = 32;
+
+/**
+ * WEB_PROXY_SECRET is optional: without it the API does not accept a visitor IP from the web
+ * server. A weak or reused value would let anyone choose the IP that is rate limited.
+ */
+export const assertWebProxySecret = (value: string | undefined, otherSecrets: readonly (string | undefined)[]): void => {
+    if (!value) return;
+    if (value.length < SECRET_MIN_LENGTH) {
+        throw new Error(`WEB_PROXY_SECRET must be at least ${SECRET_MIN_LENGTH} characters long`);
+    }
+    if (otherSecrets.includes(value)) {
+        throw new Error(`WEB_PROXY_SECRET must differ from ${SECRET_VARS.join(" and ")}`);
     }
 };
 
@@ -206,13 +197,14 @@ export class SecureEnv {
         // 3. Secret strength and uniqueness
         for (const secret of SECRET_VARS) {
             const value = process.env[secret]!;
-            if (value.length < 32) {
-                throw new Error(`${secret} must be at least 32 characters long`);
+            if (value.length < SECRET_MIN_LENGTH) {
+                throw new Error(`${secret} must be at least ${SECRET_MIN_LENGTH} characters long`);
             }
         }
         if (process.env.USER_SECRET === process.env.SESSION_SECRET) {
             throw new Error("USER_SECRET and SESSION_SECRET must be different");
         }
+        assertWebProxySecret(process.env.WEB_PROXY_SECRET, SECRET_VARS.map((secret) => process.env[secret]));
 
         // 4. Numeric variables must be positive integers
         for (const key of NUMBER_VARS) {

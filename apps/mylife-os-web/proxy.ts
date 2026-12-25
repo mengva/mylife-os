@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { AUTH_TOKEN_NAME, PROTECTED_ROUTE_PREFIXES } from "./config/constants";
+import { withClientIp } from "./lib/client-ip/client-ip";
 
 const LOCALES = ["en", "lo"] as const;
 const DEFAULT_LOCALE = "en";
@@ -59,6 +60,15 @@ const isBypassedPath = (pathname: string): boolean => {
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // API calls, rewritten to the API server by next.config.js: tell it who the visitor is.
+  if (pathname === "/trpc" || pathname.startsWith("/trpc/")) {
+    const headers = withClientIp(request.headers, {
+      secret: process.env.WEB_PROXY_SECRET,
+      trustProxy: process.env.WEB_TRUST_PROXY,
+    });
+    return NextResponse.next({ request: { headers } });
+  }
 
   if (isBypassedPath(pathname)) {
     return NextResponse.next();

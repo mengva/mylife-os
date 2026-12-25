@@ -58,6 +58,7 @@ apps/mylife-os-web/
 │   ├── trpc/                         # client.ts, provider.tsx, index.ts
 │   ├── device/                       # device-crypto.ts, fingerprint.ts
 │   ├── api-url/                      # api-url.js (+ .d.ts, test) — also used by next.config.js
+│   ├── client-ip/                    # client-ip.ts: sends the visitor's IP to the API, used by proxy.ts
 │   ├── media/                        # upload-to-storage.ts (send a file to the URL the API signed), use-image-upload.ts (sign + upload)
 │   ├── test-env/                     # test-env-preload.ts: `bun test` never sees the real .env (bunfig.toml)
 │   └── i18n/                         # resources.ts, index.ts

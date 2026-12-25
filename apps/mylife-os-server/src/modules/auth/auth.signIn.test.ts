@@ -276,6 +276,13 @@ describe("sign-in limits", () => {
         expect((await signInAs()).response.data).toMatchObject({ deviceId: DEVICE_ID });
     });
 
+    it("counts every address of one IPv6 network (/64) as the same visitor", async () => {
+        const codes: (string | undefined)[] = [];
+        for (let i = 1; i <= 11; i++) codes.push(...(await wrongTries(1, `2001:db8:1:2::${i}`)));
+        expect(codes).toEqual(tenThenStopped);
+        expect(await wrongTries(1, "2001:db8:1:3::1")).toEqual(["UNAUTHORIZED"]);
+    });
+
     it("answers the same for an email without an account", async () => {
         patch(repo, "findActiveUserWithCredentialsByEmail", async () => null);
         patch(repo, "findTrustedDevice", async () => null);
