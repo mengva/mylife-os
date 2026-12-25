@@ -59,6 +59,7 @@ apps/mylife-os-web/
 │   ├── device/                       # device-crypto.ts, fingerprint.ts
 │   ├── api-url/                      # api-url.js (+ .d.ts, test) — also used by next.config.js
 │   ├── client-ip/                    # client-ip.ts: sends the visitor's IP to the API, used by proxy.ts
+│   ├── security-headers/             # content-security-policy.ts (used by proxy.ts), static-headers.js (+ .d.ts, used by next.config.js)
 │   ├── media/                        # upload-to-storage.ts (send a file to the URL the API signed), use-image-upload.ts (sign + upload)
 │   ├── test-env/                     # test-env-preload.ts: `bun test` never sees the real .env (bunfig.toml)
 │   └── i18n/                         # resources.ts, index.ts
@@ -70,7 +71,7 @@ apps/mylife-os-web/
 ├── locales/<en|lo>/                  # UI translation JSON (see section 6)
 ├── theme/palettes.ts                 # palette definitions (do not change without approval)
 ├── hooks/                            # shadcn hooks alias (@/hooks)
-└── proxy.ts                          # locale + auth route protection
+└── proxy.ts                          # locale + auth route protection, visitor IP, Content-Security-Policy
 ```
 
 ---

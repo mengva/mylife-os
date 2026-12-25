@@ -4,10 +4,11 @@ import { WEB_CLIENT_IP_HEADER, WEB_PROXY_SECRET_HEADER } from "@workspace/shared
 import { proxy } from "./proxy";
 
 const SECRET = "web-proxy-secret-used-only-by-this-test-0000";
-const original = { secret: process.env.WEB_PROXY_SECRET, trust: process.env.WEB_TRUST_PROXY };
+const ENV_KEYS = ["WEB_PROXY_SECRET", "WEB_TRUST_PROXY", "WEB_CSP_REPORT_ONLY"] as const;
+const original = ENV_KEYS.map((key) => [key, process.env[key]] as const);
 
 afterEach(() => {
-  for (const [key, value] of [["WEB_PROXY_SECRET", original.secret], ["WEB_TRUST_PROXY", original.trust]] as const) {
+  for (const [key, value] of original) {
     if (value === undefined) delete process.env[key];
     else process.env[key] = value;
   }
@@ -16,10 +17,10 @@ afterEach(() => {
 /** The header Next.js will send on to the rewrite target or the page. */
 const forwarded = (response: Response, name: string) => response.headers.get(`x-middleware-request-${name}`);
 
-const visit = (path: string) => {
+const visit = (path: string, headers: Record<string, string> = {}) => {
   process.env.WEB_PROXY_SECRET = SECRET;
   process.env.WEB_TRUST_PROXY = "1";
-  return proxy(new NextRequest(`https://app.test${path}`, { headers: { "x-forwarded-for": "203.0.113.7" } }));
+  return proxy(new NextRequest(`https://app.test${path}`, { headers: { "x-forwarded-for": "203.0.113.7", ...headers } }));
 };
 
 describe("proxy", () => {
@@ -41,5 +42,49 @@ describe("proxy", () => {
   it("still sends a visitor who is not signed in to /login", async () => {
     const response = await visit("/dashboard");
     expect(response.headers.get("location")).toBe("https://app.test/login");
+  });
+
+  it("still removes the language from the address and keeps it in a cookie", async () => {
+    const response = await visit("/lo/login?next=1");
+    expect(response.headers.get("location")).toBe("https://app.test/login?next=1");
+    expect(response.headers.get("set-cookie")).toContain("NEXT_LOCALE=lo");
+  });
+});
+
+describe("content security policy", () => {
+  const nonceOf = (policy: string | null) => policy?.match(/'nonce-([^']+)'/)?.[1];
+
+  it("is on every page, with the nonce that the page receives", async () => {
+    for (const path of ["/", "/login", "/no-such-page", "/no-such-file.txt", "/api/none"]) {
+      const response = await visit(path);
+      const nonce = nonceOf(response.headers.get("content-security-policy"));
+      expect(nonce).toBeTruthy();
+      expect(forwarded(response, "x-nonce")).toBe(nonce!);
+      expect(nonceOf(forwarded(response, "content-security-policy"))).toBe(nonce);
+    }
+  });
+
+  it("uses a new nonce for every request, never one the visitor sent", async () => {
+    const forged = { "x-nonce": "forged", "content-security-policy": "script-src 'nonce-forged'" };
+    const nonces = [await visit("/login", forged), await visit("/login", forged)].map((r) => forwarded(r, "x-nonce"));
+    expect(new Set(nonces).size).toBe(2);
+    expect(nonces).not.toContain("forged");
+  });
+
+  it("keeps the language cookie on the page", async () => {
+    expect((await visit("/login")).headers.get("set-cookie")).toContain("NEXT_LOCALE=en");
+  });
+
+  it("does not touch API calls", async () => {
+    const response = await visit("/trpc/app.auth.signIn");
+    expect(response.headers.get("content-security-policy")).toBeNull();
+    expect(forwarded(response, "x-nonce")).toBeNull();
+  });
+
+  it("only reports with WEB_CSP_REPORT_ONLY=true, and scripts still get the nonce", async () => {
+    process.env.WEB_CSP_REPORT_ONLY = "true";
+    const response = await visit("/login");
+    expect(response.headers.get("content-security-policy")).toBeNull();
+    expect(nonceOf(response.headers.get("content-security-policy-report-only"))).toBe(forwarded(response, "x-nonce")!);
   });
 });

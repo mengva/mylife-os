@@ -1,7 +1,8 @@
 {
   "$schema": "https://turbo.build/schema.json",
   "ui": "tui",
-  "globalPassThroughEnv": ["WEB_PROXY_SECRET", "WEB_TRUST_PROXY"],
+  "globalEnv": ["NODE_ENV"],
+  "globalPassThroughEnv": ["WEB_PROXY_SECRET", "WEB_TRUST_PROXY", "WEB_CSP_REPORT_ONLY"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],

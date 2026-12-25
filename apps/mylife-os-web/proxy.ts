@@ -1,7 +1,14 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { AUTH_TOKEN_NAME, PROTECTED_ROUTE_PREFIXES } from "./config/constants";
+import { resolveApiBaseUrl } from "./lib/api-url/api-url.js";
 import { withClientIp } from "./lib/client-ip/client-ip";
+import {
+  NONCE_HEADER,
+  buildContentSecurityPolicy,
+  contentSecurityPolicyHeader,
+  createNonce,
+} from "./lib/security-headers/content-security-policy";
 
 const LOCALES = ["en", "lo"] as const;
 const DEFAULT_LOCALE = "en";
@@ -58,6 +65,23 @@ const isBypassedPath = (pathname: string): boolean => {
   return /\.[a-zA-Z0-9]+$/.test(pathname);
 };
 
+/** Continues to the page. Next.js reads the nonce from the request and puts it on its own scripts. */
+const nextWithPolicy = (request: NextRequest): NextResponse => {
+  const nonce = createNonce();
+  const policy = buildContentSecurityPolicy({
+    nonce,
+    apiBaseUrl: resolveApiBaseUrl(process.env.NEXT_PUBLIC_API_URL, process.env.NEXT_PUBLIC_API_BASE_URL),
+    isDevelopment: process.env.NODE_ENV === "development",
+  });
+
+  const headers = new Headers(request.headers);
+  headers.set(NONCE_HEADER, nonce);
+  headers.set("Content-Security-Policy", policy);
+  const response = NextResponse.next({ request: { headers } });
+  response.headers.set(contentSecurityPolicyHeader(process.env.WEB_CSP_REPORT_ONLY), policy);
+  return response;
+};
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -71,7 +95,7 @@ export async function proxy(request: NextRequest) {
   }
 
   if (isBypassedPath(pathname)) {
-    return NextResponse.next();
+    return nextWithPolicy(request);
   }
 
   const { locale: pathLocale, pathWithoutLocale } = stripLocalePrefix(pathname);
@@ -110,11 +134,12 @@ export async function proxy(request: NextRequest) {
     return response;
   }
 
-  const response = NextResponse.next();
+  const response = nextWithPolicy(request);
   response.cookies.set(LOCALE_COOKIE, activeLocale, { path: "/" });
   return response;
 }
 
 export const config = {
-  matcher: ["/((?!api|_next/static|_next/image|favicon.ico).*)"],
+  // /api is included: this app has no API routes, so those paths show the 404 page.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
 };
