@@ -9,12 +9,20 @@ import { Button } from "@workspace/ui/components/button"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@workspace/ui/components/form"
 import { Input } from "@workspace/ui/components/input"
 import { Textarea } from "@workspace/ui/components/textarea"
-import { getDailyLifeJournalValidation, type ZodValidationJournalForm } from "@workspace/shared/schema/daily-life"
+import {
+    getDailyLifeJournalValidation,
+    JOURNAL_CONTENT_MAX_LENGTH,
+    JOURNAL_SECTION_MAX_LENGTH,
+    JOURNAL_TITLE_MAX_LENGTH,
+    type ZodValidationJournalForm,
+} from "@workspace/shared/schema/daily-life"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { createDateFormat } from "@/lib/i18n/intl-format"
 import { NS } from "../journal.constants"
 import type { JournalEntry, MoodType } from "../journal.types"
+import { countWords } from "../journal.utils"
 import { EmojiPickerBox } from "./emoji-picker-box"
+import { JournalEmojiButton } from "./journal-emoji-button"
 import { MoodKey, parseDate } from "../data/mood-catalog"
 import { RequiredMark } from "@/components/common/required-mark"
 
@@ -104,10 +112,7 @@ export function JournalEditorCard({
         }
     }
 
-    const wordCount = useMemo(() => {
-        const trimmed = (content ?? "").trim()
-        return trimmed ? trimmed.split(/\s+/).filter(Boolean).length : 0
-    }, [content])
+    const wordCount = useMemo(() => countWords(content ?? ""), [content])
 
     const edDateLabel = useMemo(() => {
         const d = selectedDate ? parseDate(selectedDate) : new Date();
@@ -164,7 +169,17 @@ export function JournalEditorCard({
                             name="title"
                             render={({ field }) => (
                                 <FormItem className="space-y-2">
-                                    <FormLabel>{t("journal.title")}</FormLabel>
+                                    <div className="flex items-center justify-between gap-2">
+                                        <FormLabel>{t("journal.title")}</FormLabel>
+                                        <JournalEmojiButton
+                                            lang={activeLang}
+                                            label={t("journal.title")}
+                                            value={field.value ?? ""}
+                                            maxLength={JOURNAL_TITLE_MAX_LENGTH}
+                                            disabled={isLoading || isFutureDate}
+                                            onChange={field.onChange}
+                                        />
+                                    </div>
                                     <FormControl>
                                         <Input
                                             {...field}
@@ -182,10 +197,20 @@ export function JournalEditorCard({
                             name="content"
                             render={({ field }) => (
                                 <FormItem className="space-y-2">
-                                    <FormLabel className="gap-0">
-                                        {t("journal.content")}
-                                        <RequiredMark />
-                                    </FormLabel>
+                                    <div className="flex items-center justify-between gap-2">
+                                        <FormLabel className="gap-0">
+                                            {t("journal.content")}
+                                            <RequiredMark />
+                                        </FormLabel>
+                                        <JournalEmojiButton
+                                            lang={activeLang}
+                                            label={t("journal.content")}
+                                            value={field.value ?? ""}
+                                            maxLength={JOURNAL_CONTENT_MAX_LENGTH}
+                                            disabled={isLoading || isFutureDate}
+                                            onChange={field.onChange}
+                                        />
+                                    </div>
                                     <FormControl>
                                         <Textarea
                                             {...field}
@@ -202,7 +227,17 @@ export function JournalEditorCard({
                             name="highlights"
                             render={({ field }) => (
                                 <FormItem className="space-y-2">
-                                    <FormLabel>{t("journal.high")}</FormLabel>
+                                    <div className="flex items-center justify-between gap-2">
+                                        <FormLabel>{t("journal.high")}</FormLabel>
+                                        <JournalEmojiButton
+                                            lang={activeLang}
+                                            label={t("journal.high")}
+                                            value={field.value ?? ""}
+                                            maxLength={JOURNAL_SECTION_MAX_LENGTH}
+                                            disabled={isLoading || isFutureDate}
+                                            onChange={field.onChange}
+                                        />
+                                    </div>
                                     <FormControl>
                                         <Textarea
                                             {...field}
@@ -221,7 +256,17 @@ export function JournalEditorCard({
                                 name="gratitude"
                                 render={({ field }) => (
                                     <FormItem className="space-y-2">
-                                        <FormLabel>{t("journal.grat")}</FormLabel>
+                                        <div className="flex items-center justify-between gap-2">
+                                            <FormLabel>{t("journal.grat")}</FormLabel>
+                                            <JournalEmojiButton
+                                                lang={activeLang}
+                                                label={t("journal.grat")}
+                                                value={field.value ?? ""}
+                                                maxLength={JOURNAL_SECTION_MAX_LENGTH}
+                                                disabled={isLoading || isFutureDate}
+                                                onChange={field.onChange}
+                                            />
+                                        </div>
                                         <FormControl>
                                             <Textarea
                                                 {...field}
@@ -239,7 +284,17 @@ export function JournalEditorCard({
                                 name="lessons"
                                 render={({ field }) => (
                                     <FormItem className="space-y-2">
-                                        <FormLabel>{t("journal.less")}</FormLabel>
+                                        <div className="flex items-center justify-between gap-2">
+                                            <FormLabel>{t("journal.less")}</FormLabel>
+                                            <JournalEmojiButton
+                                                lang={activeLang}
+                                                label={t("journal.less")}
+                                                value={field.value ?? ""}
+                                                maxLength={JOURNAL_SECTION_MAX_LENGTH}
+                                                disabled={isLoading || isFutureDate}
+                                                onChange={field.onChange}
+                                            />
+                                        </div>
                                         <FormControl>
                                             <Textarea
                                                 {...field}
