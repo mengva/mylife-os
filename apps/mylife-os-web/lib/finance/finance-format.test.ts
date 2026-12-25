@@ -2,7 +2,7 @@ import { describe, expect, it } from "bun:test"
 import en from "@/locales/en/settings/preferences.json"
 import lo from "@/locales/lo/settings/preferences.json"
 import { CURRENCY_CODES } from "@workspace/shared/schema/finance"
-import { formatMoney, formatMoneyTotals, roundAmount } from "./finance-format"
+import { formatMoney, formatMoneyCompact, formatMoneyTotals, roundAmount } from "./finance-format"
 import { moneyInputProps } from "./money-input"
 
 const codes = Object.keys(en.currency)
@@ -47,6 +47,18 @@ describe("currencies", () => {
     expect(formatMoneyTotals(totals, "en", "LAK")).toEqual(["₭500,000", "$20.50"])
     expect(formatMoneyTotals([], "lo", "THB")).toEqual(["฿0"])
     expect(formatMoneyTotals([{ amount: 0, currencyCode: "USD" }], "en", "LAK")).toEqual(["₭0"])
+  })
+
+  it("are shortened with their own symbol, and keep the cents of small amounts", () => {
+    for (const locale of ["en", "lo"] as const) {
+      expect(formatMoneyCompact(0.25, locale, "USD")).toBe("$0.25")
+      expect(formatMoneyCompact(12.5, locale, "THB")).toBe("฿12.5")
+      expect(formatMoneyCompact(0, locale, "USD")).toBe("$0")
+    }
+    expect(formatMoneyCompact(1_250_000, "en", "LAK")).toBe("₭1.3M")
+    expect(formatMoneyCompact(2_500, "en", "USD")).toBe("$2.5K")
+    expect(formatMoneyCompact(2_500, "en", "SGD")).not.toContain("$2.5K")
+    expect(formatMoneyCompact(5, "en", "not a code")).toBe("5 not a code")
   })
 
   it("subtract without floating-point noise", () => {

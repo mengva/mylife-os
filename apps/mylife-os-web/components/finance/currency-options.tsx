@@ -7,12 +7,16 @@ import { CURRENCY_CODES, isOfferedCurrency } from "@workspace/shared/schema/fina
 /** Holds the currency names ("currency.<code>"), shared with the preferences page. */
 const CURRENCY_NS = "settings/preferences"
 
-/** The options of a currency <NativeSelect>. A row saved with a code outside the list keeps it (`saved`). */
-export function CurrencyOptions({ saved }: { saved?: string }) {
+/** The options of a currency <NativeSelect>. Codes outside the list are offered only when they were saved before (`saved`). */
+export function CurrencyOptions({ saved = [] }: { saved?: string | string[] }) {
   const { t } = useT(CURRENCY_NS)
   return (
     <>
-      {saved && !isOfferedCurrency(saved) && <NativeSelectOption value={saved}>{saved}</NativeSelectOption>}
+      {[saved].flat().filter((code) => code && !isOfferedCurrency(code)).map((code) => (
+        <NativeSelectOption key={code} value={code}>
+          {code}
+        </NativeSelectOption>
+      ))}
       {CURRENCY_CODES.map((code) => (
         <NativeSelectOption key={code} value={code}>
           {t(`currency.${code}`)}

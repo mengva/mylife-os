@@ -7,8 +7,9 @@ import {
     REPORT_TREND_MONTHS,
     type ZodValidationReportSummary,
 } from "@workspace/shared/schema/reports";
-import { sumAmounts, toCategoryColorToken, toNumberAmount } from "../finance/finance.utils";
-import { FinanceOverviewRepository } from "../finance/overview/overview.repository";
+import { FinanceAccountsServices } from "../finance/accounts/accounts.services";
+import { FinanceBudgetsRepository } from "../finance/budgets/budgets.repository";
+import { roundToCurrency, sumAmounts, toCategoryColorToken, toNumberAmount } from "../finance/finance.utils";
 import { ReportsRepository as Repo } from "./reports.repository";
 import type {
     ReportBucketDto,
@@ -57,8 +58,8 @@ const monthsIn = ({ start, end }: Range) => {
     return months;
 };
 
-async function financeTotals(userId: string, { start, end }: Range): Promise<ReportFinanceTotalsDto> {
-    const rows = await FinanceOverviewRepository.sumByType(userId, start, end);
+async function financeTotals(userId: string, currencyCode: string, { start, end }: Range): Promise<ReportFinanceTotalsDto> {
+    const rows = await FinanceBudgetsRepository.sumByType(userId, currencyCode, start, end);
     const income = toNumberAmount(rows.find((r) => r.type === "INCOME")?._sum.amount);
     const expense = toNumberAmount(rows.find((r) => r.type === "EXPENSE")?._sum.amount);
     return { income, expense, net: sumAmounts([income, -expense]) };
@@ -79,7 +80,7 @@ export class ReportsServices {
         const elapsed: Range = { start: current.start, end: minDate(current.end, addDays(today, 1)) };
 
         const [finance, habits, goals, mood, journal, songs, learning] = await Promise.all([
-            this.finance(actor.userId, current, previous, year, month),
+            this.finance(actor.userId, input.currencyCode, current, previous, year, month),
             this.habits(actor.userId, elapsed),
             this.goals(actor.userId, current),
             this.mood(actor.userId, current),
@@ -105,23 +106,26 @@ export class ReportsServices {
 
     private static async finance(
         userId: string,
+        chosenCurrency: string | undefined,
         current: Range,
         previous: Range,
         year: number,
         month: number
     ): Promise<ReportFinanceDto> {
+        const choice = await FinanceAccountsServices.chooseCurrency(userId, chosenCurrency);
+        const { currencyCode } = choice;
         const trendRanges: Range[] = Array.from({ length: REPORT_TREND_MONTHS }, (_, i) => {
             const offset = i - (REPORT_TREND_MONTHS - 1);
             return { start: monthStart(year, month, offset), end: monthStart(year, month, offset + 1) };
         });
 
         const [now, before, trend, byBucket, byCategory, budgets] = await Promise.all([
-            financeTotals(userId, current),
-            financeTotals(userId, previous),
-            Promise.all(trendRanges.map((range) => financeTotals(userId, range))),
-            FinanceOverviewRepository.sumExpenseByBucket(userId, current.start, current.end),
-            Repo.sumExpenseByCategory(userId, current.start, current.end),
-            Repo.findBudgets(userId, monthsIn(current)),
+            financeTotals(userId, currencyCode, current),
+            financeTotals(userId, currencyCode, previous),
+            Promise.all(trendRanges.map((range) => financeTotals(userId, currencyCode, range))),
+            FinanceBudgetsRepository.sumExpenseByBucket(userId, currencyCode, current.start, current.end),
+            FinanceBudgetsRepository.sumExpenseByCategory(userId, currencyCode, current.start, current.end),
+            Repo.findBudgets(userId, currencyCode, monthsIn(current)),
         ]);
 
         // Spending by category: largest first, top N named, the rest folded into "Other".
@@ -152,23 +156,25 @@ export class ReportsServices {
         const ratioKey = { NEEDS: "needsRatio", WANTS: "wantsRatio", SAVINGS: "savingsRatio" } as const;
         const hasBudget = budgets.length > 0;
         const plannedIncome = hasBudget
-            ? budgets.reduce((sum, b) => sum + toNumberAmount(b.plannedIncomeAmount), 0)
+            ? sumAmounts(budgets.map((b) => toNumberAmount(b.plannedIncomeAmount)))
             : null;
         const buckets: ReportBucketDto[] = BUCKETS.map((bucket) => ({
             bucket,
             actual: toNumberAmount(byBucket.find((r) => r.bucket === bucket)?._sum.amount),
             planned: hasBudget
-                ? Math.round(
+                ? roundToCurrency(
                     budgets.reduce(
                         (sum, b) => sum + (toNumberAmount(b.plannedIncomeAmount) * b[ratioKey[bucket]]) / 100,
                         0
-                    )
+                    ),
+                    currencyCode
                 )
                 : null,
         }));
         const unassignedExpense = toNumberAmount(byBucket.find((r) => r.bucket === null)?._sum.amount);
 
         return {
+            ...choice,
             current: now,
             previous: before,
             change: {

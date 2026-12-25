@@ -3,17 +3,18 @@
 import { useT } from "next-i18next/client"
 import { cn } from "@workspace/ui/lib/utils"
 import { BUCKET_COLOR_CLASS } from "@/components/finance/category-color"
+import { HeroBalance } from "@/components/finance/hero-balance"
 import { formatMoney, formatMoneyCompact } from "@/lib/finance/finance-format"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { NS } from "../overview.constants"
 import type { DashboardSummary } from "../overview.types"
 import { formatSignedPercent } from "../overview.utils"
 
-/** Total balance, period totals and the needs / wants / savings split. */
+/** Balance per currency, period totals and the needs / wants / savings split. */
 export function BalanceHero({ summary }: { summary: DashboardSummary }) {
   const { t } = useT(NS)
   const locale = useAppLocale()
-  const { user, balance, totals, netChange, buckets } = summary
+  const { user, balance, currencyCode, totals, netChange, buckets } = summary
 
   const name = user ? (locale === "en" ? user.englishFirstName || user.firstName : user.firstName) : ""
   const greeting = name ? t("hero.greeting", { name }) : t("hero.greetingNoName")
@@ -42,7 +43,7 @@ export function BalanceHero({ summary }: { summary: DashboardSummary }) {
           <p className="text-sm opacity-75">
             {greeting} · {t("hero.balanceAcross", { count: balance.accountCount })}
           </p>
-          <p className="mt-1 text-4xl font-semibold tracking-tight md:text-5xl">{formatMoney(balance.total, locale)}</p>
+          <HeroBalance balances={balance.totals} currencyCode={currencyCode} />
           {netChange === null ? (
             <span className="mt-2 inline-flex rounded-full bg-sidebar-accent px-2.5 py-0.5 text-xs opacity-80">
               {t("hero.noPrevious")}
@@ -62,8 +63,8 @@ export function BalanceHero({ summary }: { summary: DashboardSummary }) {
           {breakdown.map(({ key, value }) => (
             <div key={key}>
               <p className="text-xs opacity-75">{t(`hero.${key}`)}</p>
-              <p className="mt-1 text-lg font-semibold" title={formatMoney(value, locale)}>
-                {formatMoneyCompact(value, locale)}
+              <p className="mt-1 text-lg font-semibold" title={formatMoney(value, locale, currencyCode)}>
+                {formatMoneyCompact(value, locale, currencyCode)}
               </p>
             </div>
           ))}

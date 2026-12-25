@@ -54,6 +54,12 @@ export class FinanceAccountsRepository {
         return db.financeAccount.findMany({ where: { userId, id: { in: ids } }, select: ACCOUNT_SELECT });
     }
 
+    /** Every currency the accounts of the user are in, archived ones included. */
+    static async findCurrencies(userId: string, db: DbClient = prisma): Promise<string[]> {
+        const rows = await db.financeAccount.groupBy({ by: ["currencyCode"], where: { userId }, orderBy: { currencyCode: "asc" } });
+        return rows.map((row) => row.currencyCode);
+    }
+
     static countActive(userId: string, db: DbClient = prisma) {
         return db.financeAccount.count({ where: { userId, isActive: true } });
     }

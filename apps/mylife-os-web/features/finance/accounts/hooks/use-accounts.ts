@@ -27,7 +27,7 @@ export function useAccounts(includeInactive: boolean) {
 
   return {
     accounts: query.data?.accounts ?? [],
-    totalBalance: query.data?.totalBalance ?? 0,
+    totals: query.data?.totals ?? [],
     isLoading: query.isLoading,
     isError: query.isError,
     refetch: query.refetch,

@@ -209,10 +209,12 @@ describe("transactions: currency of the account", () => {
 describe("transactions: list", () => {
     it("filters by the session user and includes the whole 'to' day", async () => {
         const findPage = mock(async () => [[transaction()], 1, [
-            { type: "INCOME", _sum: { amount: money(2000) } },
-            { type: "EXPENSE", _sum: { amount: money(500) } },
+            { accountId: "lak1", type: "INCOME", _sum: { amount: money(2000) } },
+            { accountId: "lak1", type: "EXPENSE", _sum: { amount: money(500) } },
         ]]);
         patch(Repo, "findPage", findPage);
+        const findAccountCurrencies = mock(async () => [{ id: "lak1", currencyCode: "LAK" }]);
+        patch(Repo, "findAccountCurrencies", findAccountCurrencies);
 
         const result = await Transactions.list(actor, { page: 2, limit: 10, from: "2026-12-01", to: "2026-12-31" } as never);
 
@@ -220,6 +222,32 @@ describe("transactions: list", () => {
         expect(where.userId).toBe(USER);
         expect(where.transactionAt).toEqual({ gte: new Date("2026-12-01T00:00:00.000Z"), lt: new Date("2027-01-01T00:00:00.000Z") });
         expect([skip, take]).toEqual([10, 10]);
-        expect(result.totals).toEqual({ income: 2000, expense: 500, net: 1500 });
+        expect(result.totals).toEqual([{ currencyCode: "LAK", income: 2000, expense: 500, net: 1500 }]);
+        expect(findAccountCurrencies).toHaveBeenCalledWith(USER);
+    });
+
+    it("totals each currency on its own, adding the accounts that share one", async () => {
+        patch(Repo, "findPage", async () => [[], 5, [
+            { accountId: "usd1", type: "EXPENSE", _sum: { amount: money("0.10") } },
+            { accountId: "usd2", type: "EXPENSE", _sum: { amount: money("0.20") } },
+            { accountId: "usd2", type: "INCOME", _sum: { amount: money(1) } },
+            { accountId: "lak1", type: "INCOME", _sum: { amount: money(500_000) } },
+        ]]);
+        patch(Repo, "findAccountCurrencies", async () => [
+            { id: "usd1", currencyCode: "USD" }, { id: "usd2", currencyCode: "USD" }, { id: "lak1", currencyCode: "LAK" }, { id: "thb1", currencyCode: "THB" },
+        ]);
+
+        const { totals } = await Transactions.list(actor, { page: 1, limit: 10 } as never);
+
+        expect(totals).toEqual([
+            { currencyCode: "LAK", income: 500_000, expense: 0, net: 500_000 },
+            { currencyCode: "USD", income: 1, expense: 0.3, net: 0.7 },
+        ]);
+    });
+
+    it("has no totals when nothing matches", async () => {
+        patch(Repo, "findPage", async () => [[], 0, []]);
+        patch(Repo, "findAccountCurrencies", async () => [{ id: "lak1", currencyCode: "LAK" }]);
+        expect((await Transactions.list(actor, { page: 1, limit: 10 } as never)).totals).toEqual([]);
     });
 });

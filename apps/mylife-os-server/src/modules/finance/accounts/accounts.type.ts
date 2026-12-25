@@ -21,10 +21,21 @@ export interface FinanceAccountDto {
     createdAt: string;
 }
 
+export interface AccountTotalDto {
+    currencyCode: string;
+    balance: number;
+}
+
 export interface FinanceAccountsSummaryDto {
     accounts: FinanceAccountDto[];
-    /** Sum of balances of active accounts. */
-    totalBalance: number;
+    /** Balance of the active accounts, one row per currency. */
+    totals: AccountTotalDto[];
+}
+
+/** The currency totals and charts are in, and the ones the user can switch to. */
+export interface CurrencyChoiceDto {
+    currencyCode: string;
+    currencies: string[];
 }
 
 export interface TransferDto {

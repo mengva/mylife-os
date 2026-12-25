@@ -1,6 +1,7 @@
-import { DEFAULT_CURRENCY_CODE } from "@workspace/shared/schema/finance";
+import type { ZodValidationFinanceOverview } from "@workspace/shared/schema/finance";
 import { monthRange, sumAmounts, toNumberAmount, type FinanceActor } from "../finance.utils";
 import { FinanceAccountsServices } from "../accounts/accounts.services";
+import { FinanceBudgetsRepository } from "../budgets/budgets.repository";
 import { FinanceDebtsServices } from "../debts/debts.services";
 import { FinanceSavingsServices } from "../savings/savings.services";
 import { FinanceTransactionsRepository } from "../transactions/transactions.repository";
@@ -10,23 +11,22 @@ import type { FinanceOverviewDto } from "./overview.type";
 
 const RECENT_TRANSACTIONS = 6;
 
-/** The page shows debts and savings in one currency, like its budget: the default one. */
-const inDefaultCurrency = <T extends { currencyCode: string }>(totals: T[]): T | undefined =>
-    totals.find((total) => total.currencyCode === DEFAULT_CURRENCY_CODE);
-
 export class FinanceOverviewServices {
     /** Everything the finance overview page needs, for the current calendar month (UTC). */
-    static async summary(actor: FinanceActor): Promise<FinanceOverviewDto> {
+    static async summary(actor: FinanceActor, input: ZodValidationFinanceOverview): Promise<FinanceOverviewDto> {
         const now = new Date();
         const month = now.getUTCMonth() + 1;
         const year = now.getUTCFullYear();
         const { start, end } = monthRange(year, month);
 
+        const choice = await FinanceAccountsServices.chooseCurrency(actor.userId, input.currencyCode);
+        const { currencyCode } = choice;
+
         const [accounts, byType, byBucket, budget, recent, debts, savings] = await Promise.all([
             FinanceAccountsServices.list(actor, { includeInactive: false }),
-            Repo.sumByType(actor.userId, start, end),
-            Repo.sumExpenseByBucket(actor.userId, start, end),
-            Repo.findBudget(actor.userId, month, year),
+            FinanceBudgetsRepository.sumByType(actor.userId, currencyCode, start, end),
+            FinanceBudgetsRepository.sumExpenseByBucket(actor.userId, currencyCode, start, end),
+            Repo.findBudget(actor.userId, { month, year, currencyCode }),
             FinanceTransactionsRepository.findRecent(actor.userId, RECENT_TRANSACTIONS),
             FinanceDebtsServices.list(actor, { status: "ACTIVE" }),
             FinanceSavingsServices.list(actor, { includeCompleted: true }),
@@ -35,11 +35,9 @@ export class FinanceOverviewServices {
         const income = toNumberAmount(byType.find((r) => r.type === "INCOME")?._sum.amount);
         const expense = toNumberAmount(byType.find((r) => r.type === "EXPENSE")?._sum.amount);
 
-        const debtTotals = inDefaultCurrency(debts.totals);
-        const savingsTotals = inDefaultCurrency(savings.totals);
-
         return {
-            totalBalance: accounts.totalBalance,
+            ...choice,
+            balances: accounts.totals,
             activeAccounts: accounts.accounts.length,
             month: {
                 month,
@@ -51,8 +49,8 @@ export class FinanceOverviewServices {
                 plannedIncome: budget ? toNumberAmount(budget.plannedIncomeAmount) : null,
             },
             recentTransactions: recent.map(toTransactionDto),
-            debts: { iOwe: debtTotals?.iOwe ?? 0, owedToMe: debtTotals?.owedToMe ?? 0 },
-            savings: { saved: savingsTotals?.saved ?? 0, target: savingsTotals?.target ?? 0 },
+            debts: debts.totals,
+            savings: savings.totals,
         };
     }
 }

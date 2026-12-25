@@ -27,13 +27,16 @@ const CURRENCY_DISPLAY: Record<string, "symbol" | "code"> = {
  */
 export function formatMoney(amount: number, locale: Locale, currencyCode = "LAK"): string {
   const decimals = Number.isInteger(amount) ? 0 : currencyDecimals(currencyCode)
+  return formatCurrency(amount, locale, currencyCode, { maximumFractionDigits: decimals, minimumFractionDigits: decimals })
+}
+
+function formatCurrency(amount: number, locale: Locale, currencyCode: string, options: Intl.NumberFormatOptions): string {
   try {
     return createNumberFormat(NUMBER_LOCALE[locale], {
       style: "currency",
       currency: currencyCode,
       currencyDisplay: CURRENCY_DISPLAY[currencyCode] ?? "narrowSymbol",
-      maximumFractionDigits: decimals,
-      minimumFractionDigits: decimals,
+      ...options,
     }).format(amount)
   } catch {
     return `${createNumberFormat(NUMBER_LOCALE[locale]).format(amount)} ${currencyCode}`
@@ -56,15 +59,10 @@ export const roundAmount = (value: number): number => {
   return Math.round(value * factor) / factor + 0
 }
 
-/** Short money for stat cards, e.g. "₭1.2M". */
-export function formatMoneyCompact(amount: number, locale: Locale): string {
-  return createNumberFormat(NUMBER_LOCALE[locale], {
-    style: "currency",
-    currency: "LAK",
-    currencyDisplay: "narrowSymbol",
-    notation: "compact",
-    maximumFractionDigits: 1,
-  }).format(amount)
+/** Short money for stat cards and chart axes, e.g. "₭1.2M". Below a thousand the cents stay: "$0.25". */
+export function formatMoneyCompact(amount: number, locale: Locale, currencyCode: string): string {
+  const decimals = Math.abs(amount) < 1000 ? Math.max(1, currencyDecimals(currencyCode)) : 1
+  return formatCurrency(amount, locale, currencyCode, { notation: "compact", minimumFractionDigits: 0, maximumFractionDigits: decimals })
 }
 
 /** "YYYY-MM-DD" -> localized date, e.g. "Dec 22, 2026". */

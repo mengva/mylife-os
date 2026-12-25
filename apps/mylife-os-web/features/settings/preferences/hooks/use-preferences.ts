@@ -16,6 +16,10 @@ export function usePreferences() {
       await Promise.all([
         utils.app.settings.preferences.get.invalidate(),
         utils.app.settings.activityHistory.invalidate(),
+        // These pages start with the default currency.
+        utils.app.dashboard.invalidate(),
+        utils.app.reports.invalidate(),
+        utils.app.finance.overview.invalidate(),
       ])
     },
   })

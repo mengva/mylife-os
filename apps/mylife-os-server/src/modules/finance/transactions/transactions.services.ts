@@ -20,6 +20,7 @@ import {
     toDecimalAmount,
     toNumberAmount,
     toCategoryColorToken,
+    totalsByCurrency,
     type FinanceActor,
 } from "../finance.utils";
 import { FinanceAccountsServices } from "../accounts/accounts.services";
@@ -77,17 +78,28 @@ export class FinanceTransactionsServices {
                 : {}),
         };
 
-        const [rows, total, sums] = await Repo.findPage(where, (input.page - 1) * input.limit, input.limit);
-        const sumOf = (type: TransactionType) => toNumberAmount(sums.find((s) => s.type === type)?._sum.amount);
-        const income = sumOf("INCOME");
-        const expense = sumOf("EXPENSE");
+        const [[rows, total, sums], accounts] = await Promise.all([
+            Repo.findPage(where, (input.page - 1) * input.limit, input.limit),
+            Repo.findAccountCurrencies(actor.userId),
+        ]);
+        const currencyById = new Map(accounts.map((account) => [account.id, account.currencyCode]));
+        const amounts = sums.flatMap((row) => {
+            const currencyCode = currencyById.get(row.accountId);
+            return currencyCode ? [{ currencyCode, type: row.type, amount: toNumberAmount(row._sum.amount) }] : [];
+        });
+        const totals = totalsByCurrency(amounts, (inCurrency) => {
+            const sumOf = (type: TransactionType) => sumAmounts(inCurrency.filter((row) => row.type === type).map((row) => row.amount));
+            const income = sumOf("INCOME");
+            const expense = sumOf("EXPENSE");
+            return { income, expense, net: sumAmounts([income, -expense]) };
+        });
 
         return {
             items: rows.map(toTransactionDto),
             total,
             page: input.page,
             limit: input.limit,
-            totals: { income, expense, net: sumAmounts([income, -expense]) },
+            totals,
         };
     }
 

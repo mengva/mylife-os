@@ -5,11 +5,15 @@ import { ArrowLeftRight, BookUser, CreditCard, HandCoins, PiggyBank, Plus, Tags,
 import { useT } from "next-i18next/client"
 import { Button, buttonVariants } from "@workspace/ui/components/button"
 import { BUDGET_BUCKETS } from "@workspace/shared/schema/finance"
+import { cn } from "@workspace/ui/lib/utils"
 import { Loading } from "@/components/common/loading"
 import { BUCKET_COLOR_CLASS } from "@/components/finance/category-color"
+import { CurrencySelect } from "@/components/finance/currency-select"
 import { FinanceStatCard } from "@/components/finance/finance-stat-card"
-import { formatMoney, formatMonth } from "@/lib/finance/finance-format"
+import { HeroBalance } from "@/components/finance/hero-balance"
+import { formatMoney, formatMoneyTotals, formatMonth } from "@/lib/finance/finance-format"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
+import { overallProgress } from "@/features/finance/savings"
 import { TransactionRow } from "@/features/finance/transactions"
 import { useFinanceOverview } from "../hooks/use-finance-overview"
 import { COMMON_NS, NS } from "../overview.constants"
@@ -28,7 +32,7 @@ export default function FinanceOverviewPage() {
   const { t } = useT(NS)
   const { t: tc } = useT(COMMON_NS)
   const locale = useAppLocale()
-  const { data, isLoading, isError, refetch } = useFinanceOverview()
+  const { data, selectedCurrency, setCurrency, isLoading, isFetching, isError, refetch } = useFinanceOverview()
 
   if (isError) {
     return (
@@ -44,25 +48,34 @@ export default function FinanceOverviewPage() {
   }
   if (isLoading || !data) return <Loading />
 
-  const { month } = data
+  const { month, currencyCode } = data
+  const totalsText = (totals: { amount: number; currencyCode: string }[]) => formatMoneyTotals(totals, locale, currencyCode)
   const bucketTotal = month.byBucket.reduce((sum, b) => sum + b.amount, 0)
   const bucketShare = BUDGET_BUCKETS.map((bucket) => {
     const amount = month.byBucket.find((b) => b.bucket === bucket)?.amount ?? 0
     return { bucket, amount, percent: bucketTotal > 0 ? Math.round((amount / bucketTotal) * 100) : 0 }
   })
-  const savingsPercent = data.savings.target > 0 ? Math.round((data.savings.saved / data.savings.target) * 100) : 0
+  // Amounts in different currencies are not added, so each currency has its own percentage.
+  const goals = data.savings.filter((total) => total.target > 0)
+  const savingsHint =
+    goals.length > 1
+      ? goals.map((total) => `${total.currencyCode} ${overallProgress(total)}%`).join(" · ")
+      : goals[0] && t("stats.savingsHint", { percent: overallProgress(goals[0]) })
 
   return (
-    <div className="space-y-5">
+    <div className={cn("space-y-5 transition-opacity", isFetching && "opacity-60")} aria-busy={isFetching}>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold">{t("title")}</h1>
           <p className="text-muted-foreground">{formatMonth(month.year, month.month, locale)}</p>
         </div>
-        <Link href="/finance/transactions" className={buttonVariants()}>
-          <Plus className="size-4" />
-          {t("addTransaction")}
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <CurrencySelect value={selectedCurrency ?? currencyCode} onChange={setCurrency} saved={data.currencies} />
+          <Link href="/finance/transactions" className={buttonVariants()}>
+            <Plus className="size-4" />
+            {t("addTransaction")}
+          </Link>
+        </div>
       </div>
 
       {/* Hero: palette-driven sidebar surface with wave tokens */}
@@ -74,7 +87,7 @@ export default function FinanceOverviewPage() {
         <div className="relative flex flex-wrap items-end justify-between gap-6">
           <div>
             <p className="text-sm opacity-75">{t("hero.totalBalance", { count: data.activeAccounts })}</p>
-            <p className="mt-1 text-4xl font-semibold tracking-tight tabular-nums md:text-5xl">{formatMoney(data.totalBalance, locale)}</p>
+            <HeroBalance balances={data.balances} currencyCode={currencyCode} />
           </div>
           <div className="flex flex-wrap gap-5 sm:gap-8">
             {[
@@ -84,7 +97,7 @@ export default function FinanceOverviewPage() {
             ].map(({ label, value }) => (
               <div key={label}>
                 <p className="text-sm opacity-75">{label}</p>
-                <p className="mt-1 text-lg font-semibold tabular-nums">{formatMoney(value, locale)}</p>
+                <p className="mt-1 text-lg font-semibold tabular-nums">{formatMoney(value, locale, currencyCode)}</p>
               </div>
             ))}
           </div>
@@ -113,17 +126,27 @@ export default function FinanceOverviewPage() {
         <FinanceStatCard
           icon={Target}
           label={t("stats.plannedIncome")}
-          value={month.plannedIncome === null ? t("stats.noBudget") : formatMoney(month.plannedIncome, locale)}
+          value={month.plannedIncome === null ? t("stats.noBudget") : formatMoney(month.plannedIncome, locale, currencyCode)}
         />
         <FinanceStatCard
           icon={PiggyBank}
           label={t("stats.savings")}
-          value={formatMoney(data.savings.saved, locale)}
-          hint={data.savings.target > 0 ? t("stats.savingsHint", { percent: savingsPercent }) : undefined}
+          value={totalsText(data.savings.map((total) => ({ amount: total.saved, currencyCode: total.currencyCode })))}
+          hint={savingsHint}
           tone="savings"
         />
-        <FinanceStatCard icon={HandCoins} label={t("stats.iOwe")} value={formatMoney(data.debts.iOwe, locale)} tone="expense" />
-        <FinanceStatCard icon={HandCoins} label={t("stats.owedToMe")} value={formatMoney(data.debts.owedToMe, locale)} tone="income" />
+        <FinanceStatCard
+          icon={HandCoins}
+          label={t("stats.iOwe")}
+          value={totalsText(data.debts.map((total) => ({ amount: total.iOwe, currencyCode: total.currencyCode })))}
+          tone="expense"
+        />
+        <FinanceStatCard
+          icon={HandCoins}
+          label={t("stats.owedToMe")}
+          value={totalsText(data.debts.map((total) => ({ amount: total.owedToMe, currencyCode: total.currencyCode })))}
+          tone="income"
+        />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">

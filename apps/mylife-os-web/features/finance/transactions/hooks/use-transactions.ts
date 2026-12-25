@@ -40,7 +40,7 @@ export function useTransactions(filters: TransactionFilters, page: number) {
   return {
     items: query.data?.items ?? [],
     total: query.data?.total ?? 0,
-    totals: query.data?.totals ?? { income: 0, expense: 0, net: 0 },
+    totals: query.data?.totals ?? [],
     isLoading: query.isLoading,
     isError: query.isError,
     refetch: query.refetch,

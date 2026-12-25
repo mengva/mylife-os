@@ -1,9 +1,13 @@
 import type { BudgetBucket } from "@workspace/shared/schema/finance";
+import type { AccountTotalDto, CurrencyChoiceDto } from "../accounts/accounts.type";
+import type { DebtTotalDto } from "../debts/debts.type";
+import type { SavingsTotalDto } from "../savings/savings.type";
 import type { TransactionDto } from "../transactions/transactions.type";
 
-export interface FinanceOverviewDto {
-    /** Sum of balances of active accounts. */
-    totalBalance: number;
+/** Balances, debts and savings have one row per currency; `month` is in `currencyCode` only. */
+export interface FinanceOverviewDto extends CurrencyChoiceDto {
+    /** Balance of the active accounts. */
+    balances: AccountTotalDto[];
     activeAccounts: number;
     month: {
         month: number;
@@ -17,7 +21,6 @@ export interface FinanceOverviewDto {
         plannedIncome: number | null;
     };
     recentTransactions: TransactionDto[];
-    /** Debts and savings in the default currency only (amounts in other currencies are not added to them). */
-    debts: { iOwe: number; owedToMe: number };
-    savings: { saved: number; target: number };
+    debts: DebtTotalDto[];
+    savings: SavingsTotalDto[];
 }
