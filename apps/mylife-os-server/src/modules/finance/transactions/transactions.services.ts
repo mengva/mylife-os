@@ -107,7 +107,8 @@ export class FinanceTransactionsServices {
      * Checks the category for a transaction and returns the bucket to store.
      * The bucket is always taken from the category, never from the client.
      */
-    private static async resolveCategory(actor: FinanceActor, categoryId: string | null, type: TransactionType, mustBeActive: boolean) {
+    /** Also used by recurring items. */
+    static async resolveCategory(actor: FinanceActor, categoryId: string | null, type: TransactionType, mustBeActive: boolean) {
         if (!categoryId) return { categoryId: null, bucket: null };
         const category = await FinanceCategoriesServices.requireCategory(actor, categoryId, { active: mustBeActive });
         if (category.type !== type) return financeError(actor, "categoryTypeMismatch", "BAD_REQUEST");

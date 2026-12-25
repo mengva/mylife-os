@@ -11,6 +11,7 @@ import { tRPCFinanceCategoriesRouter } from "@/server/modules/finance/categories
 import { tRPCFinanceContactsRouter } from "@/server/modules/finance/contacts/trpc/contacts.router";
 import { tRPCFinanceDebtsRouter } from "@/server/modules/finance/debts/trpc/debts.router";
 import { tRPCFinanceOverviewRouter } from "@/server/modules/finance/overview/trpc/overview.router";
+import { tRPCFinanceRecurringRouter } from "@/server/modules/finance/recurring/trpc/recurring.router";
 import { tRPCFinanceSavingsRouter } from "@/server/modules/finance/savings/trpc/savings.router";
 import { tRPCFinanceTransactionsRouter } from "@/server/modules/finance/transactions/trpc/transactions.router";
 import { tRPCMusicHistoryRouter } from "@/server/modules/music/history/trpc/history.router";
@@ -49,6 +50,7 @@ export const appRouter = router({
       contacts: tRPCFinanceContactsRouter,
       debts: tRPCFinanceDebtsRouter,
       overview: tRPCFinanceOverviewRouter,
+      recurring: tRPCFinanceRecurringRouter,
       savings: tRPCFinanceSavingsRouter,
       transactions: tRPCFinanceTransactionsRouter,
     }),

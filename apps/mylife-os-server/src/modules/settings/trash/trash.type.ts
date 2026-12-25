@@ -13,6 +13,8 @@ import type {
     HabitLog,
     LearningRecord,
     Prisma,
+    RecurringExpense,
+    RecurringExpenseLog,
     SavingsContribution,
     SavingsGoal,
     Transaction,
@@ -154,6 +156,16 @@ export interface SavingsContributionSummary {
     note: string | null;
 }
 
+export interface RecurringExpenseSummary {
+    title: string;
+    type: string;
+    amount: number;
+    currencyCode: string;
+    interval: string;
+    startDate: string;
+    endDate: string | null;
+}
+
 export type TrashSummary =
     | JournalDaySummary
     | TransactionSummary
@@ -168,7 +180,8 @@ export type TrashSummary =
     | LearningSummary
     | CategoryBudgetSummary
     | DebtPaymentSummary
-    | SavingsContributionSummary;
+    | SavingsContributionSummary
+    | RecurringExpenseSummary;
 
 // ---------------------------------------------------------------------------
 // Snapshots: every row needed to restore, stored with superjson (BigInt, Decimal and Date survive)
@@ -282,6 +295,12 @@ export interface SavingsContributionSnapshot {
     goalCurrencyCode?: string;
 }
 
+export interface RecurringExpenseSnapshot {
+    recurringExpense: RecurringExpense;
+    /** Handled due dates (deleted with the item by cascade). */
+    logs: RecurringExpenseLog[];
+}
+
 /** Result of moving one delete action into the trash, before the trash row is written. */
 export interface TrashCapture<S> {
     entityId: string;
@@ -324,6 +343,7 @@ export interface TrashSummaryByEntity {
     categoryBudget: CategoryBudgetSummary;
     debtPayment: DebtPaymentSummary;
     savingsContribution: SavingsContributionSummary;
+    recurringExpense: RecurringExpenseSummary;
 }
 
 /** One trash item; checking `entity` tells the client which summary it carries. */

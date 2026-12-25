@@ -19,7 +19,8 @@
     "learning": "Learning",
     "categoryBudget": "Budget line",
     "debtPayment": "Debt payment",
-    "savingsContribution": "Savings contribution"
+    "savingsContribution": "Savings contribution",
+    "recurringExpense": "Recurring item"
   },
   "type": {
     "INCOME": "Income",
@@ -72,6 +73,13 @@
   "debtPayments_other": "{{count}} payments",
   "savingsSaved": "Saved {{saved}} of {{target}}",
   "savingsTargetDate": "Target {{date}}",
+  "recurringInterval": {
+    "DAILY": "Every day",
+    "WEEKLY": "Every week",
+    "MONTHLY": "Every month",
+    "YEARLY": "Every year"
+  },
+  "recurringEndDate": "Until {{date}}",
   "allDay": "All day",
   "goalStatus": {
     "NOT_STARTED": "Not started",

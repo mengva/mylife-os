@@ -16,6 +16,7 @@
  * - categoryBudget:      one budget line of a month
  * - debtPayment:         one payment of a debt, with its transaction
  * - savingsContribution: one contribution to (or withdrawal from) a savings goal
+ * - recurringExpense:    a recurring item with its history (its transactions stay)
  */
 export const TRASH_ENTITIES = [
     "journalDay",
@@ -32,6 +33,7 @@ export const TRASH_ENTITIES = [
     "categoryBudget",
     "debtPayment",
     "savingsContribution",
+    "recurringExpense",
 ] as const;
 export type TrashEntity = (typeof TRASH_ENTITIES)[number];
 
