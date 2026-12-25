@@ -75,6 +75,8 @@ export const itemTitle = (item: TrashItem, t: TrashTranslate, locale: Locale): s
       const label = t(summary.amount < 0 ? "contributionWithdrawal" : "contributionDeposit", { goal: summary.goalTitle })
       return `${label} · ${formatMoney(Math.abs(summary.amount), locale, summary.currencyCode)}`
     }
+    case "recurringExpense":
+      return `${item.summary.title} · ${formatMoney(item.summary.amount, locale, item.summary.currencyCode)}`
   }
 }
 
@@ -170,5 +172,13 @@ export const itemDetails = (item: TrashItem, t: TrashTranslate, locale: Locale):
       return joinParts([formatDateOnly(item.summary.paidAt, locale), item.summary.accountName])
     case "savingsContribution":
       return joinParts([formatDateOnly(item.summary.contributedAt, locale), item.summary.note])
+    case "recurringExpense": {
+      const { summary } = item
+      return joinParts([
+        t(`type.${summary.type}`),
+        t(`recurringInterval.${summary.interval}`),
+        summary.endDate && t("recurringEndDate", { date: formatDateOnly(summary.endDate, locale) }),
+      ])
+    }
   }
 }

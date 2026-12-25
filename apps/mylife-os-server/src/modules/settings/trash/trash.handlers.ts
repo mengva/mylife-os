@@ -6,6 +6,7 @@ import {
     categoryHandler,
     debtHandler,
     debtPaymentHandler,
+    recurringExpenseHandler,
     savingsContributionHandler,
     savingsGoalHandler,
 } from "./trash.handlers.finance";
@@ -195,4 +196,5 @@ export const TRASH_HANDLERS: Record<TrashEntity, TrashHandler<unknown>> = {
     categoryBudget: categoryBudgetHandler,
     debtPayment: debtPaymentHandler,
     savingsContribution: savingsContributionHandler,
+    recurringExpense: recurringExpenseHandler,
 };

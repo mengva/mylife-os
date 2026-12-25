@@ -9,3 +9,4 @@ export * from "./savings";
 export * from "./debts";
 export * from "./contacts";
 export * from "./overview";
+export * from "./recurring";

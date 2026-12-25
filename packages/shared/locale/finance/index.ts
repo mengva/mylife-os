@@ -47,3 +47,9 @@ export {
     type ValidationMessageKey as ContactsValidationMessageKey,
     type ValidationLabelKey as ContactsValidationLabelKey,
 } from "./finance.locale.contacts";
+export {
+    getValidationMessage as getRecurringValidationMessage,
+    getValidationLabel as getRecurringValidationLabel,
+    type ValidationMessageKey as RecurringValidationMessageKey,
+    type ValidationLabelKey as RecurringValidationLabelKey,
+} from "./finance.locale.recurring";

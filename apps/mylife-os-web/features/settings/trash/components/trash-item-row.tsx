@@ -6,6 +6,7 @@ import {
   BookOpen,
   Calculator,
   CalendarDays,
+  CalendarSync,
   Clock,
   Coins,
   CreditCard,
@@ -42,6 +43,7 @@ const ENTITY_ICONS: Record<TrashEntity, ReactNode> = {
   categoryBudget: <Calculator className="size-5" aria-hidden="true" />,
   debtPayment: <HandCoins className="size-5" aria-hidden="true" />,
   savingsContribution: <Coins className="size-5" aria-hidden="true" />,
+  recurringExpense: <CalendarSync className="size-5" aria-hidden="true" />,
 }
 
 interface TrashItemRowProps {

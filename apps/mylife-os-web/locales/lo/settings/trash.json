@@ -19,7 +19,8 @@
     "learning": "ການຮຽນຮູ້",
     "categoryBudget": "ງົບປະມານໝວດໝູ່",
     "debtPayment": "ການຊຳລະໜີ້",
-    "savingsContribution": "ລາຍການເງິນອອມ"
+    "savingsContribution": "ລາຍການເງິນອອມ",
+    "recurringExpense": "ລາຍການປະຈຳ"
   },
   "type": {
     "INCOME": "ລາຍຮັບ",
@@ -72,6 +73,13 @@
   "debtPayments_other": "ຊຳລະ {{count}} ຄັ້ງ",
   "savingsSaved": "ອອມແລ້ວ {{saved}} ຈາກ {{target}}",
   "savingsTargetDate": "ເປົ້າໝາຍ {{date}}",
+  "recurringInterval": {
+    "DAILY": "ທຸກມື້",
+    "WEEKLY": "ທຸກອາທິດ",
+    "MONTHLY": "ທຸກເດືອນ",
+    "YEARLY": "ທຸກປີ"
+  },
+  "recurringEndDate": "ຮອດ {{date}}",
   "allDay": "ທັງວັນ",
   "goalStatus": {
     "NOT_STARTED": "ຍັງບໍ່ເລີ່ມ",

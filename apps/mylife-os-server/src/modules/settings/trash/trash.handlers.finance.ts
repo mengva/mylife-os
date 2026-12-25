@@ -19,6 +19,7 @@ import type {
     DbClient,
     DebtPaymentSnapshot,
     DebtSnapshot,
+    RecurringExpenseSnapshot,
     SavingsContributionSnapshot,
     SavingsGoalSnapshot,
     TrashHandler,
@@ -273,6 +274,68 @@ export const savingsGoalHandler: TrashHandler<SavingsGoalSnapshot> = {
                         contribution.transactionId && freeTransactions.has(contribution.transactionId)
                             ? contribution.transactionId
                             : null,
+                })),
+            });
+        }
+    },
+};
+
+/** A recurring item (`ref` = its id), with its history. The transactions it recorded are not touched. */
+export const recurringExpenseHandler: TrashHandler<RecurringExpenseSnapshot> = {
+    entity: "recurringExpense",
+
+    async capture(db, userId, ref) {
+        const found = await db.recurringExpense.findFirst({ where: { id: ref, userId }, include: { logs: true } });
+        if (!found) return null;
+        const { logs, ...recurringExpense } = found;
+
+        // The history goes by cascade.
+        await db.recurringExpense.delete({ where: { id: recurringExpense.id } });
+
+        return {
+            entityId: recurringExpense.id,
+            summary: {
+                title: recurringExpense.title,
+                type: recurringExpense.type,
+                amount: Number(recurringExpense.amount),
+                currencyCode: recurringExpense.currencyCode,
+                interval: recurringExpense.interval,
+                startDate: toDateOnly(recurringExpense.startDate),
+                endDate: recurringExpense.endDate ? toDateOnly(recurringExpense.endDate) : null,
+            },
+            snapshot: { recurringExpense, logs },
+        };
+    },
+
+    // An account, category or transaction deleted since is left empty, as deleting it would have done.
+    async restore(db, actor, { recurringExpense, logs }) {
+        const userId = actor.userId;
+        const accounts = await existingAccountIds(db, userId, [recurringExpense.accountId]);
+        const category = recurringExpense.categoryId
+            ? await db.category.findFirst({ where: { id: recurringExpense.categoryId, userId }, select: { id: true } })
+            : null;
+        const transactions = new Set<string>();
+        for (const chunk of inChunks(logs.flatMap((log) => log.transactionId ?? []))) {
+            const rows = await db.transaction.findMany({
+                where: { id: { in: chunk }, userId, recurringLog: { is: null } },
+                select: { id: true },
+            });
+            for (const row of rows) transactions.add(row.id);
+        }
+
+        await db.recurringExpense.create({
+            data: {
+                ...recurringExpense,
+                userId,
+                accountId: recurringExpense.accountId && accounts.has(recurringExpense.accountId) ? recurringExpense.accountId : null,
+                categoryId: category?.id ?? null,
+            },
+        });
+        for (const chunk of inChunks(logs)) {
+            await db.recurringExpenseLog.createMany({
+                data: chunk.map((log) => ({
+                    ...log,
+                    transactionId: log.transactionId && transactions.has(log.transactionId) ? log.transactionId : null,
                 })),
             });
         }

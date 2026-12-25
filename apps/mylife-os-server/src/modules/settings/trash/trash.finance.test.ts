@@ -14,6 +14,7 @@ const {
     categoryHandler,
     debtHandler,
     debtPaymentHandler,
+    recurringExpenseHandler,
     savingsContributionHandler,
     savingsGoalHandler,
 } = await import("./trash.handlers.finance");
@@ -191,6 +192,58 @@ describe("trash: debt", () => {
         expect(fake.writes()).toEqual(["debt.create", "transaction.create", "debtPayment.createMany"]);
         expect(fake.args("debt.create")[0]).toMatchObject({ data: { id: "d1", contactId: null } });
         expect(fake.args("transaction.create")[0]).toMatchObject({ data: { id: "t1", amount: money(400) } });
+    });
+});
+
+describe("trash: recurring item", () => {
+    const recurring = {
+        id: "r1", userId: USER, title: "Rent", type: "EXPENSE", amount: money(50.5), currencyCode: "USD", bucket: "NEEDS",
+        categoryId: "c1", accountId: "a1", interval: "MONTHLY", startDate: at, endDate: null, nextDueAt: at, lastGeneratedAt: at,
+        sharedWith: null, isActive: true, createdAt: at, updatedAt: at,
+    };
+    const log = (id: string, transactionId: string | null) => ({ id, recurringExpenseId: "r1", transactionId, dueAt: at, generatedAt: at, createdAt: at });
+    const logs = [log("l1", "t-free"), log("l2", "t-taken"), log("l3", null)];
+
+    it("keeps its history and leaves the transactions alone", async () => {
+        const fake = fakeDb({ "recurringExpense.findFirst": () => ({ ...recurring, logs }) });
+        const captured = await recurringExpenseHandler.capture(fake.db, USER, "r1");
+
+        expect(fake.args("recurringExpense.findFirst")[0]).toMatchObject({ where: { id: "r1", userId: USER } });
+        expect(captured).toEqual({
+            entityId: "r1",
+            summary: { title: "Rent", type: "EXPENSE", amount: 50.5, currencyCode: "USD", interval: "MONTHLY", startDate: "2026-12-01", endDate: null },
+            snapshot: { recurringExpense: recurring, logs } as never,
+        });
+        expect(fake.writes()).toEqual(["recurringExpense.delete"]);
+    });
+
+    it("finds nothing to delete for another user", async () => {
+        const fake = fakeDb();
+        expect(await recurringExpenseHandler.capture(fake.db, USER, "r1")).toBeNull();
+        expect(fake.writes()).toEqual([]);
+    });
+
+    it("comes back with its links", async () => {
+        const fake = fakeDb({
+            "financeAccount.findMany": () => [{ id: "a1" }],
+            "category.findFirst": () => ({ id: "c1" }),
+            "transaction.findMany": () => [{ id: "t-free" }],
+        });
+        await recurringExpenseHandler.restore(fake.db, actor(), { recurringExpense: recurring, logs } as never);
+
+        expect(fake.args("recurringExpense.create")[0]).toEqual({ data: recurring });
+        // A transaction deleted since, or taken by another date, is not linked
+        expect(fake.args("transaction.findMany")[0]).toMatchObject({
+            where: { id: { in: ["t-free", "t-taken"] }, userId: USER, recurringLog: { is: null } },
+        });
+        expect(fake.args("recurringExpenseLog.createMany")[0]).toEqual({ data: [logs[0], { ...logs[1], transactionId: null }, logs[2]] });
+    });
+
+    it("comes back without an account and category deleted since", async () => {
+        const fake = fakeDb();
+        await recurringExpenseHandler.restore(fake.db, actor(), { recurringExpense: recurring, logs: [] } as never);
+        expect(fake.args("recurringExpense.create")[0]).toMatchObject({ data: { id: "r1", accountId: null, categoryId: null } });
+        expect(fake.names()).not.toContain("recurringExpenseLog.createMany");
     });
 });
 

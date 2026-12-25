@@ -18,6 +18,7 @@ const [
     { FinanceContactsServices: Contacts },
     { FinanceDebtsServices: Debts },
     { FinanceOverviewServices: Overview },
+    { FinanceRecurringServices: Recurring },
     { FinanceSavingsServices: Savings },
     { FinanceTransactionsServices: Transactions },
 ] = await Promise.all([
@@ -29,6 +30,7 @@ const [
     import("./contacts/contacts.services"),
     import("./debts/debts.services"),
     import("./overview/overview.services"),
+    import("./recurring/recurring.services"),
     import("./savings/savings.services"),
     import("./transactions/transactions.services"),
 ]);
@@ -128,6 +130,36 @@ describeProcedures(
 
         // ----- overview
         { path: "finance.overview.summary", service: Overview, method: "summary", input: { currencyCode: "USD" }, invalid: { currencyCode: "dollars" } },
+
+        // ----- recurring items
+        { path: "finance.recurring.list", service: Recurring, method: "list", input: { includeInactive: false }, invalid: { includeInactive: "no" } },
+        {
+            path: "finance.recurring.create", service: Recurring, method: "create", message: "recurringCreated",
+            input: { title: "Rent", type: "EXPENSE", amount: 500.5, currencyCode: "USD", accountId: ACCOUNT, interval: "MONTHLY", startDate: "2024-01-31", timezoneOffset: -420 },
+            invalid: { title: "Rent", type: "EXPENSE", amount: 500, interval: "MONTHLY", startDate: "2024-01-31", endDate: "2024-01-01" }, // ends before it starts
+        },
+        {
+            path: "finance.recurring.update", service: Recurring, method: "update", message: "recurringUpdated",
+            input: { recurringExpenseId: ID, isActive: false, timezoneOffset: -420 }, invalid: { recurringExpenseId: ID, userId: ID },
+        },
+        { path: "finance.recurring.delete", service: Recurring, method: "remove", message: "recurringDeleted", input: { recurringExpenseId: ID }, invalid: {} },
+        {
+            path: "finance.recurring.record", service: Recurring, method: "record", message: "recurringRecorded",
+            input: { recurringExpenseId: ID, dueDate: "2024-06-30", accountId: ACCOUNT_2, amount: 100, accountAmount: 5.5, transactionAt: PAST },
+            invalid: { recurringExpenseId: ID, transactionAt: PAST }, // which due date?
+        },
+        {
+            path: "finance.recurring.skip", service: Recurring, method: "skip", message: "recurringSkipped",
+            input: { recurringExpenseId: ID, dueDate: "2024-06-30" }, invalid: { recurringExpenseId: ID, dueDate: "30/06/2024" },
+        },
+        {
+            path: "finance.recurring.history", service: Recurring, method: "history",
+            input: { recurringExpenseId: ID, page: 1, limit: 20 }, invalid: { recurringExpenseId: ID, page: 0 },
+        },
+        {
+            path: "finance.recurring.recordAgain", service: Recurring, method: "recordAgain", message: "recurringRecorded",
+            input: { recurringExpenseLogId: ID, transactionAt: PAST }, invalid: { recurringExpenseLogId: ID },
+        },
 
         // ----- savings
         { path: "finance.savings.list", service: Savings, method: "list", input: { includeCompleted: false }, invalid: { includeCompleted: 1 } },
