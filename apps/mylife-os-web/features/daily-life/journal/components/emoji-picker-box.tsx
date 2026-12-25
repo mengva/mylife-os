@@ -2,25 +2,33 @@
 
 import React, { useMemo, useState } from "react";
 import { Search, X } from "lucide-react";
+import { useT } from "next-i18next/client";
 import { Input } from "@workspace/ui/components/input";
+import { cn } from "@workspace/ui/lib/utils";
 import {
     EMOJI_CATEGORIES,
     type MoodCategoryKey,
     type MoodKey,
 } from "../data/mood-catalog";
 import { MOODS } from "../data/mood-items";
+import { NS } from "../journal.constants";
 
 interface EmojiPickerBoxProps {
     lang: "lo" | "en";
-    value: MoodKey | null;
+    /** The selected emoji; leave it out when the picker only adds emoji to a text. */
+    value?: MoodKey | null;
+    /** Small emoji without names and frame, for a popover. */
+    compact?: boolean;
     onChange: (key: MoodKey) => void;
 }
 
 export function EmojiPickerBox({
     lang,
     value,
+    compact = false,
     onChange,
 }: EmojiPickerBoxProps) {
+    const { t } = useT(NS);
     const [query, setQuery] = useState("");
     const [category, setCategory] = useState<MoodCategoryKey>("ALL");
 
@@ -43,25 +51,27 @@ export function EmojiPickerBox({
     }, [query, category]);
 
     return (
-        <div className="space-y-3 rounded-[16px] border border-[var(--p-line)] bg-[var(--p-surface)] p-3.5 text-[var(--p-ink)]">
+        <div
+            className={cn(
+                "space-y-3 text-[var(--p-ink)]",
+                !compact && "rounded-[16px] border border-[var(--p-line)] bg-[var(--p-surface)] p-3.5"
+            )}
+        >
             {/* Search input */}
             <div className="relative">
                 <Search className="pointer-events-none absolute left-3 top-3 size-4 text-[var(--p-muted)]" />
                 <Input
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    placeholder={
-                        lang === "lo"
-                            ? "ຄົ້ນຫາ emoji (ເຊັ່ນ: ຮັກ, ຂຳ, ເພງ, ໂຄດ, ເຝີ, 🌸, 🎸)..."
-                            : "Search emoji (e.g. love, funny, music, code, noodles, 🌸, 🎸)..."
-                    }
+                    placeholder={t("journal.emojiSearch")}
+                    aria-label={t("journal.emojiSearch")}
                     className="h-10 rounded-[12px] border-[var(--p-line)] bg-[var(--p-tint)] pl-9 pr-8 text-[13px] text-[var(--p-ink)] placeholder:text-[var(--p-muted)] focus-visible:border-[var(--p-brand)] focus-visible:ring-[var(--p-brand)]/25 dark:bg-[var(--p-tint)]"
                 />
                 {query && (
                     <button
                         type="button"
                         onClick={() => setQuery("")}
-                        aria-label="Clear search"
+                        aria-label={t("journal.emojiClear")}
                         className="absolute right-2.5 top-2.5 cursor-pointer text-[var(--p-muted)] hover:text-[var(--p-ink)]"
                     >
                         <X className="size-4" />
@@ -78,8 +88,10 @@ export function EmojiPickerBox({
                             key={tab.key}
                             type="button"
                             onClick={() => setCategory(tab.key)}
+                            aria-pressed={active}
                             className={[
-                                "cursor-pointer rounded-full border px-3 py-1 text-[14px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--p-brand)]",
+                                compact ? "px-2.5 py-0.5 text-xs" : "px-3 py-1 text-[14px]",
+                                "cursor-pointer rounded-full border font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--p-brand)]",
                                 active
                                     ? "border-[var(--p-brand)] bg-[var(--p-brand)] text-[var(--p-brand-foreground)]"
                                     : "border-[var(--p-line)] bg-[var(--p-tint)] text-[var(--p-ink)] hover:bg-[var(--p-soft)]",
@@ -93,34 +105,45 @@ export function EmojiPickerBox({
 
             {/* Emoji grid */}
             {filteredItems.length > 0 ? (
-                <div className="grid max-h-[300px] grid-cols-4 gap-2 overflow-y-auto pr-1 md:grid-cols-6 xl:grid-cols-8">
+                <div
+                    className={cn(
+                        "grid overflow-y-auto",
+                        compact
+                            ? "max-h-52 grid-cols-7 gap-1 p-0.5"
+                            : "max-h-[300px] grid-cols-4 gap-2 pr-1 md:grid-cols-6 xl:grid-cols-8"
+                    )}
+                >
                     {filteredItems.map((item) => {
                         const selected = value === item.key;
                         return (
                             <button
                                 key={item.key}
                                 type="button"
-                                aria-pressed={selected}
+                                aria-pressed={value === undefined ? undefined : selected}
+                                aria-label={item.label[lang]}
                                 onClick={() => onChange(item.key)}
                                 title={`${item.label[lang]} (${item.emoji})`}
                                 className={[
-                                    "flex cursor-pointer flex-col items-center justify-center rounded-[12px] border px-1.5 py-2 text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--p-brand)]",
+                                    compact ? "aspect-square" : "px-1.5 py-2",
+                                    "flex cursor-pointer flex-col items-center justify-center rounded-[12px] border text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--p-brand)]",
                                     selected
                                         ? "border-[var(--p-brand)] bg-[var(--p-soft)]"
                                         : "border-[var(--p-line)] bg-[var(--p-tint)] hover:bg-[var(--p-soft)]",
                                 ].join(" ")}
                             >
                                 <span className="text-[22px] leading-none">{item.emoji}</span>
-                                <small className="mt-1 line-clamp-1 text-[14px]">
-                                    {item.label[lang]}
-                                </small>
+                                {!compact && (
+                                    <small className="mt-1 line-clamp-1 text-[14px]">
+                                        {item.label[lang]}
+                                    </small>
+                                )}
                             </button>
                         );
                     })}
                 </div>
             ) : (
                 <div className="rounded-[12px] border border-dashed border-[var(--p-line)] py-6 text-center text-[13px] text-[var(--p-muted)]">
-                    {lang === "lo" ? "ບໍ່ພົບ emoji ທີ່ຄົ້ນຫາ" : "No matching emoji"}
+                    {t("journal.emojiNone")}
                 </div>
             )}
         </div>
