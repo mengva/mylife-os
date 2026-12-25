@@ -16,7 +16,7 @@ const [
     { TrashServices },
     { prisma },
     { FinanceContactsRepository: ContactsRepo },
-    { MediaStorage },
+    { toContactPhotoUrl },
 ] =
     await Promise.all([
         import("./debts.services"),
@@ -25,10 +25,11 @@ const [
         import("@/server/modules/settings/trash/trash.services"),
         import("@/server/config/config.db"),
         import("../contacts/contacts.repository"),
-        import("@/server/modules/media/media.storage"),
+        import("@/server/modules/media/media.contactPhotoLink"),
     ]);
 
 const USER = "11111111-1111-4111-8111-111111111111";
+const PHOTO = "66666666-6666-4666-8666-666666666666";
 const actor = (locale: "en" | "lo" = "en") => ({ userId: USER, locale });
 const TX = { tx: true };
 const at = new Date("2026-12-01T00:00:00.000Z");
@@ -215,16 +216,15 @@ describe("debts: contact link", () => {
 
     it("links a new debt to one of the caller's contacts and sends the contact's name and photo", async () => {
         const findById = contacts(CONTACT);
-        patch(MediaStorage, "imageUrl", (key: string, size: number) => `img:${key}:${size}`);
         const create = mock(async (data: Record<string, unknown>) =>
-            debt({ ...data, contact: { id: CONTACT, name: "Noy P.", avatarAsset: { storageKey: "k" } } }));
+            debt({ ...data, contact: { id: CONTACT, name: "Noy P.", avatarAsset: { id: PHOTO } } }));
         patch(Repo, "create", create);
 
         const dto = await Debts.create(actor(), { ...createInput, contactId: CONTACT });
 
         expect(findById.mock.calls[0]).toEqual([USER, CONTACT] as never);
         expect(create.mock.calls[0]?.[0]).toMatchObject({ contactId: CONTACT, personName: "Noy" });
-        expect(dto.contact).toEqual({ id: CONTACT, name: "Noy P.", avatarUrl: "img:k:192" });
+        expect(dto.contact).toEqual({ id: CONTACT, name: "Noy P.", avatarUrl: toContactPhotoUrl(USER, PHOTO) });
     });
 
     it("saves no link without a contact, and refuses another user's contact", async () => {

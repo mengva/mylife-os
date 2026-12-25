@@ -25,14 +25,14 @@ import {
 } from "../finance.utils";
 import { FinanceAccountsServices } from "../accounts/accounts.services";
 import { FinanceContactsRepository } from "../contacts/contacts.repository";
-import { toAvatarUrl, CONTACT_AVATAR_SIZE } from "@/server/modules/media/media.avatar";
+import { toContactPhotoUrl } from "@/server/modules/media/media.contactPhotoLink";
 import { TrashServices } from "@/server/modules/settings/trash/trash.services";
 import { FinanceDebtsRepository as Repo, type DebtPaymentRow, type DebtRow } from "./debts.repository";
 import type { DebtDetailDto, DebtDto, DebtListDto, DebtPaymentDto } from "./debts.type";
 
 const todayDateOnly = () => new Date().toISOString().slice(0, 10);
 
-const toDebtDto = (row: DebtRow, paid: number): DebtDto => {
+const toDebtDto = (actor: FinanceActor, row: DebtRow, paid: number): DebtDto => {
     const principal = toNumberAmount(row.principalAmount);
     const dueDate = toDateOnly(row.dueDate);
     return {
@@ -40,7 +40,11 @@ const toDebtDto = (row: DebtRow, paid: number): DebtDto => {
         direction: row.direction,
         personName: row.personName,
         contact: row.contact
-            ? { id: row.contact.id, name: row.contact.name, avatarUrl: toAvatarUrl(row.contact, CONTACT_AVATAR_SIZE) }
+            ? {
+                id: row.contact.id,
+                name: row.contact.name,
+                avatarUrl: row.contact.avatarAsset ? toContactPhotoUrl(actor.userId, row.contact.avatarAsset.id) : null,
+            }
             : null,
         title: row.title,
         description: row.description,
@@ -76,7 +80,7 @@ export class FinanceDebtsServices {
             Repo.sumPaidByDebt(actor.userId),
         ]);
         const paidByDebt = new Map(sums.map((s) => [s.debtId, toNumberAmount(s._sum.amount)]));
-        const items = rows.map((row) => toDebtDto(row, paidByDebt.get(row.id) ?? 0));
+        const items = rows.map((row) => toDebtDto(actor, row, paidByDebt.get(row.id) ?? 0));
         const active = items.filter((d) => d.status === "ACTIVE");
         return {
             items,
@@ -104,7 +108,7 @@ export class FinanceDebtsServices {
         const debt = await this.requireDebt(actor, input.debtId);
         const payments = await Repo.findPayments(debt.id);
         const paid = payments.reduce((sum, p) => sum + toNumberAmount(p.amount), 0);
-        return { ...toDebtDto(debt, paid), payments: payments.map(toPaymentDto) };
+        return { ...toDebtDto(actor, debt, paid), payments: payments.map(toPaymentDto) };
     }
 
     static async create(actor: FinanceActor, input: ZodValidationCreateDebt): Promise<DebtDto> {
@@ -119,7 +123,7 @@ export class FinanceDebtsServices {
             principalAmount: toBigIntAmount(input.principalAmount),
             dueDate: optionalDateOnly(input.dueDate) ?? null,
         });
-        return toDebtDto(row, 0);
+        return toDebtDto(actor, row, 0);
     }
 
     static async update(actor: FinanceActor, input: ZodValidationUpdateDebt): Promise<DebtDto> {
@@ -142,7 +146,7 @@ export class FinanceDebtsServices {
             dueDate: optionalDateOnly(input.dueDate),
             status,
         });
-        return toDebtDto(row, toNumberAmount(paid));
+        return toDebtDto(actor, row, toNumberAmount(paid));
     }
 
     /** Deletes the debt, its payments (cascade) and the transactions those payments created. */

@@ -7,8 +7,7 @@ import type {
     ZodValidationUpdateContact,
 } from "@workspace/shared/schema/finance";
 import { MediaServices } from "@/server/modules/media/media.services";
-import { MediaStorage } from "@/server/modules/media/media.storage";
-import { CONTACT_AVATAR_SIZE } from "@/server/modules/media/media.avatar";
+import { toContactPhotoUrl } from "@/server/modules/media/media.contactPhotoLink";
 import { emptyToNull, financeError, type FinanceActor } from "../finance.utils";
 import { FinanceContactsRepository as Repo, type ContactRow } from "./contacts.repository";
 import type { ContactDto, ContactListDto } from "./contacts.type";
@@ -17,7 +16,7 @@ import type { ContactDto, ContactListDto } from "./contacts.type";
 const isUniqueViolation = (error: unknown): boolean =>
     typeof error === "object" && error !== null && (error as { code?: string }).code === "P2002";
 
-const toContactDto = (row: ContactRow): ContactDto => ({
+const toContactDto = (actor: FinanceActor, row: ContactRow): ContactDto => ({
     id: row.id,
     name: row.name,
     nickname: row.nickname,
@@ -26,7 +25,7 @@ const toContactDto = (row: ContactRow): ContactDto => ({
     note: row.note,
     isActive: row.isActive,
     avatar: row.avatarAsset
-        ? { assetId: row.avatarAsset.id, url: MediaStorage.imageUrl(row.avatarAsset.storageKey, CONTACT_AVATAR_SIZE) }
+        ? { assetId: row.avatarAsset.id, url: toContactPhotoUrl(actor.userId, row.avatarAsset.id) }
         : null,
     debtCount: row._count.debts,
     createdAt: row.createdAt.toISOString(),
@@ -41,13 +40,13 @@ export class FinanceContactsServices {
             (input.page - 1) * input.limit,
             input.limit
         );
-        return { items: rows.map(toContactDto), total, page: input.page, limit: input.limit };
+        return { items: rows.map((row) => toContactDto(actor, row)), total, page: input.page, limit: input.limit };
     }
 
     static async get(actor: FinanceActor, input: ZodValidationGetContact): Promise<ContactDto> {
         const row = await Repo.findById(actor.userId, input.contactId);
         if (!row) return financeError(actor, "contactNotFound", "NOT_FOUND");
-        return toContactDto(row);
+        return toContactDto(actor, row);
     }
 
     static async create(actor: FinanceActor, input: ZodValidationCreateContact): Promise<ContactDto> {
@@ -60,7 +59,7 @@ export class FinanceContactsServices {
                 email: emptyToNull(input.email) ?? null,
                 note: emptyToNull(input.note) ?? null,
             });
-            return toContactDto(row);
+            return toContactDto(actor, row);
         } catch (error) {
             if (isUniqueViolation(error)) return financeError(actor, "contactNameTaken", "CONFLICT");
             throw error;
@@ -83,7 +82,7 @@ export class FinanceContactsServices {
                 note: emptyToNull(input.note),
                 isActive: input.isActive,
             });
-            return toContactDto(row);
+            return toContactDto(actor, row);
         } catch (error) {
             if (isUniqueViolation(error)) return financeError(actor, "contactNameTaken", "CONFLICT");
             throw error;
@@ -110,7 +109,7 @@ export class FinanceContactsServices {
     static async setAvatar(actor: FinanceActor, input: ZodValidationSetContactAvatar): Promise<ContactDto> {
         const contact = await Repo.findById(actor.userId, input.contactId);
         if (!contact) return financeError(actor, "contactNotFound", "NOT_FOUND");
-        if ((contact.avatarAsset?.id ?? null) === input.assetId) return toContactDto(contact);
+        if ((contact.avatarAsset?.id ?? null) === input.assetId) return toContactDto(actor, contact);
 
         // Network call to storage: done before the transaction, so no row stays locked meanwhile.
         const ready = input.assetId
@@ -124,7 +123,7 @@ export class FinanceContactsServices {
             if (current.avatarAsset && current.avatarAsset.id !== input.assetId) {
                 await MediaServices.release([current.avatarAsset.id], db);
             }
-            return toContactDto(await Repo.setAvatar(current.id, input.assetId, db));
+            return toContactDto(actor, await Repo.setAvatar(current.id, input.assetId, db));
         });
     }
 }

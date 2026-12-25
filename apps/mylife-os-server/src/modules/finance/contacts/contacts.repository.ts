@@ -13,7 +13,7 @@ const CONTACT_SELECT = {
     isActive: true,
     createdAt: true,
     updatedAt: true,
-    avatarAsset: { select: { id: true, storageKey: true } },
+    avatarAsset: { select: { id: true } },
     _count: { select: { debts: true } },
 } satisfies Prisma.ContactSelect;
 

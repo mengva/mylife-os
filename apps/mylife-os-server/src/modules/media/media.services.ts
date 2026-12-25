@@ -4,6 +4,7 @@ import { audioMimeTypeOf, type MediaPurpose, type ZodValidationCreateImageUpload
 import { MediaRepository as Repo, type MediaAssetRow } from "./media.repository";
 import { MediaStorage } from "./media.storage";
 import type { MediaReadyData, MediaUploadDto } from "./media.type";
+import { CONTACT_AVATAR_SIZE } from "./media.avatar";
 import {
     DELETED_MEDIA_RETENTION_MS,
     MAX_PENDING_UPLOADS_PER_HOUR,
@@ -72,7 +73,7 @@ export class MediaServices {
 
         const id = randomUUID();
         const storageKey = `${purposePrefix(MediaStorage.baseFolder(), rule, actor.userId)}${id}`;
-        const upload = MediaStorage.signUpload(storageKey, rule.resourceType, rule.formats);
+        const upload = MediaStorage.signUpload(storageKey, rule.resourceType, rule.formats, rule.isPrivate);
 
         await Repo.create({
             id,
@@ -109,7 +110,7 @@ export class MediaServices {
         if (asset.status === "READY") return null;
         if (Date.now() - asset.createdAt.getTime() > PENDING_UPLOAD_TTL_MS) return mediaError(actor, "uploadMissing", "BAD_REQUEST");
 
-        const stored = await MediaStorage.findResource(asset.storageKey, rule.resourceType);
+        const stored = await MediaStorage.findResource(asset.storageKey, rule.resourceType, asset.isPrivate);
         if (!stored) return mediaError(actor, "uploadMissing", "BAD_REQUEST");
 
         if (!rule.formats.includes(stored.format) || stored.bytes <= 0 || stored.bytes > rule.maxBytes) {
@@ -126,6 +127,18 @@ export class MediaServices {
                 ? { durationSeconds: stored.durationSeconds ? Math.max(1, Math.round(stored.durationSeconds)) : null }
                 : {}),
         };
+    }
+
+    /** The photo of one of the user's contacts (WebP), null when there is none, or "unavailable" when storage fails. */
+    static async readContactPhoto(userId: string, assetId: string): Promise<ArrayBuffer | null | "unavailable"> {
+        const asset = await Repo.findContactPhoto(userId, assetId);
+        if (!asset) return null;
+        try {
+            return await MediaStorage.readImage(asset.storageKey, CONTACT_AVATAR_SIZE, asset.isPrivate);
+        } catch (error) {
+            console.error("[media] could not read a contact photo", assetId, error);
+            return "unavailable";
+        }
     }
 
     /** Saves what `verifyUpload` returned (null = already READY). */

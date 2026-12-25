@@ -25,13 +25,13 @@ afterEach(restore);
 
 type Asset = {
     id: string; userId: string; kind: string; status: string; storageKey: string; resourceType: string;
-    createdAt: Date; songCover: { id: string } | null; profileAvatar: { userId: string } | null;
+    isPrivate: boolean; createdAt: Date; songCover: { id: string } | null; profileAvatar: { userId: string } | null;
     transactionAttachment: { id: string } | null; messageAttachment: { id: string } | null; songAudio: { id: string } | null;
     contactAvatar: { id: string } | null; conversationAvatar: { id: string } | null;
 };
 const asset = (extra: Partial<Asset> = {}): Asset => ({
     id: ASSET, userId: USER, kind: "IMAGE", status: "PENDING", storageKey: KEY, resourceType: "image",
-    createdAt: new Date(), songCover: null, profileAvatar: null,
+    isPrivate: false, createdAt: new Date(), songCover: null, profileAvatar: null,
     transactionAttachment: null, messageAttachment: null, songAudio: null, contactAvatar: null, conversationAvatar: null, ...extra,
 });
 
@@ -52,7 +52,7 @@ describe("createImageUpload", () => {
         });
         expect(data.storageKey).toBe(`${BASE}/song-covers/${USER}/${result.assetId}`);
         expect(data.id).toBe(result.assetId);
-        expect(sign.mock.calls[0]).toEqual([data.storageKey, "image", ["jpg", "jpeg", "png", "webp"]] as never);
+        expect(sign.mock.calls[0]).toEqual([data.storageKey, "image", ["jpg", "jpeg", "png", "webp"], false] as never);
     });
 
     it("puts avatars in their own folder", async () => {
@@ -62,6 +62,27 @@ describe("createImageUpload", () => {
         patch(MediaStorage, "signUpload", () => ({ url: "u", fields: {} }));
         const result = await Media.createImageUpload(actor, { purpose: "PROFILE_AVATAR", fileName: "me.jpg", mimeType: "image/jpeg", sizeBytes: 10 });
         expect(create.mock.calls[0]![0].storageKey).toBe(`${BASE}/avatars/${USER}/${result.assetId}`);
+    });
+
+    it("stores contact photos as private", async () => {
+        patch(Repo, "countPendingSince", async () => 0);
+        const create = mock<(data: Record<string, unknown>) => Promise<unknown>>(async () => ({}));
+        patch(Repo, "create", create);
+        const sign = mock<(...args: unknown[]) => object>(() => ({ url: "u", fields: {} }));
+        patch(MediaStorage, "signUpload", sign);
+        await Media.createImageUpload(actor, { purpose: "CONTACT_AVATAR", fileName: "noy.jpg", mimeType: "image/jpeg", sizeBytes: 10 });
+        expect(create.mock.calls[0]![0]).toMatchObject({ isPrivate: true });
+        expect(sign.mock.calls[0]![3]).toBe(true);
+    });
+
+    it("looks for an upload where it was signed for, also one started before photos were private", async () => {
+        for (const isPrivate of [true, false]) {
+            patch(Repo, "findOwned", async () => asset({ storageKey: `${BASE}/contacts/${USER}/${ASSET}`, isPrivate }));
+            const find = mock<(...args: unknown[]) => Promise<object>>(async () => ({ format: "jpg", bytes: 10, width: 1, height: 1 }));
+            patch(MediaStorage, "findResource", find);
+            await Media.verifyUpload(actor, ASSET, "CONTACT_AVATAR", {});
+            expect(find.mock.calls[0]![2]).toBe(isPrivate);
+        }
     });
 
     it("refuses when the caller started too many uploads in the last hour", async () => {
@@ -89,7 +110,7 @@ describe("song audio uploads", () => {
 
         const key = `${BASE}/song-audios/${USER}/${result.assetId}`;
         expect(create.mock.calls[0]![0]).toMatchObject({ kind: "AUDIO", resourceType: "video", mimeType: "audio/mp4", storageKey: key });
-        expect(sign.mock.calls[0]).toEqual([key, "video", ["mp3", "wav", "m4a", "flac", "ogg"]] as never);
+        expect(sign.mock.calls[0]).toEqual([key, "video", ["mp3", "wav", "m4a", "flac", "ogg"], false] as never);
         expect((await errorOf(Media.createAudioUpload(actor, { fileName: "clip.mp4", sizeBytes: 1 })))?.code).toBe("BAD_REQUEST");
     });
 
@@ -128,7 +149,7 @@ describe("verifyUpload", () => {
         patch(Repo, "findOwned", async () => asset());
         const { find } = stored({ format: "png", bytes: 5000, width: 600, height: 600 });
         expect(await Media.verifyUpload(actor, ASSET, "SONG_COVER", { songId: SONG })).toEqual({ format: "png", sizeBytes: 5000, width: 600, height: 600 });
-        expect(find.mock.calls[0]).toEqual([KEY, "image"] as never);
+        expect(find.mock.calls[0]).toEqual([KEY, "image", false] as never);
     });
 
     it("answers NOT_FOUND for someone else's asset or a released one", async () => {

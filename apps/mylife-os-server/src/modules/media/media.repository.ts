@@ -12,6 +12,7 @@ const ASSET_SELECT = {
     status: true,
     storageKey: true,
     resourceType: true,
+    isPrivate: true,
     createdAt: true,
     songCover: { select: { id: true } },
     profileAvatar: { select: { userId: true } },
@@ -60,6 +61,34 @@ export class MediaRepository {
     /** The caller's asset, or null when it does not exist or belongs to someone else. */
     static findOwned(userId: string, id: string, db: DbClient = prisma) {
         return db.mediaAsset.findFirst({ where: { id, userId }, select: ASSET_SELECT });
+    }
+
+    /** Where the photo of one of the user's contacts is stored; null for anything else. */
+    static findContactPhoto(userId: string, id: string) {
+        return prisma.mediaAsset.findFirst({
+            where: { id, userId, status: "READY", contactAvatar: { is: { userId } } },
+            select: { storageKey: true, isPrivate: true },
+        });
+    }
+
+    /** Confirmed or released images under `prefix` that are still public, by id. */
+    static findPublicImages(prefix: string, take: number, afterId?: string) {
+        return prisma.mediaAsset.findMany({
+            where: {
+                isPrivate: false,
+                resourceType: "image",
+                status: { not: "PENDING" },
+                storageKey: { startsWith: prefix },
+                ...(afterId ? { id: { gt: afterId } } : {}),
+            },
+            select: { id: true, storageKey: true },
+            orderBy: { id: "asc" },
+            take,
+        });
+    }
+
+    static markPrivate(id: string) {
+        return prisma.mediaAsset.update({ where: { id }, data: { isPrivate: true }, select: { id: true } });
     }
 
     static countPendingSince(userId: string, since: Date) {

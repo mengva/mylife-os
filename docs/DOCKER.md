@@ -90,7 +90,7 @@ NEXT_PUBLIC_SITE_URL=https://your-domain.com
 ```
 
 `NEXT_PUBLIC_API_BASE_URL` must be the API's **public** URL. The browser opens
-WebSockets to it, and the web container uses it for the `/trpc` rewrite and
+WebSockets to it, and the web container uses it for the `/trpc` and `/media` rewrites and
 server-side tRPC calls. The default `http://localhost:8001` only works when the
 browser and the API are on the same machine. Inside the web container,
 `localhost` is the container itself, so server-side calls fail with that value.
@@ -116,6 +116,22 @@ docker compose down
 ```
 
 Migrations do **not** run on start. Run the `migrate` service on purpose.
+
+### Contact photos: make old ones private (once)
+
+Contact photos are stored private and shown only to their owner, through `/media` on the
+web app. Photos uploaded before that stay readable by their old link until this runs:
+
+```bash
+# Counts the photos that are still public, changes nothing
+docker compose --profile tools run --rm --build migrate bun run media:private-contacts
+
+# Makes them private in Cloudinary and in the database
+docker compose --profile tools run --rm migrate bun run media:private-contacts --apply
+```
+
+Deploy the web app first, then the server, then run it. It can be run again at any time. Old
+links can work a little longer, until Cloudinary's CDN has removed its copies.
 
 Change the host ports with `SERVER_PORT` / `WEB_PORT` (e.g. `WEB_PORT=8080`), and the host
 address they are published on with `BIND_ADDRESS` (default: every address).

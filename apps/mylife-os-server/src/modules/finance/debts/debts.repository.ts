@@ -14,7 +14,7 @@ const DEBT_SELECT = {
     status: true,
     createdAt: true,
     _count: { select: { payments: true } },
-    contact: { select: { id: true, name: true, avatarAsset: { select: { storageKey: true } } } },
+    contact: { select: { id: true, name: true, avatarAsset: { select: { id: true } } } },
 } satisfies Prisma.DebtSelect;
 
 export type DebtRow = Prisma.DebtGetPayload<{ select: typeof DEBT_SELECT }>;

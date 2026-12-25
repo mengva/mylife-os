@@ -22,6 +22,80 @@ describe("MediaStorage.signUpload", () => {
     });
 });
 
+describe("private images", () => {
+    it("are uploaded as authenticated, inside the signature", () => {
+        const { signature, api_key, ...signed } = MediaStorage.signUpload("app/contacts/u/a", "image", ["jpg"], true).fields;
+        expect(api_key).toBeTruthy();
+        expect(signed.type).toBe("authenticated");
+        expect(signature).toBe(cloudinary.utils.api_sign_request(signed, process.env.CLOUDINARY_SECRET!));
+        expect(MediaStorage.signUpload("k", "image", ["jpg"]).fields.type).toBeUndefined();
+    });
+
+    it("are looked up as authenticated", async () => {
+        const resource = mock(async () => ({ format: "jpg", bytes: 1 }));
+        patch(cloudinary.api, "resource", resource);
+        await MediaStorage.findResource("k", "image", true);
+        await MediaStorage.findResource("k", "image");
+        expect(resource.mock.calls).toMatchObject([["k", { type: "authenticated" }], ["k", { type: "upload" }]] as never);
+    });
+});
+
+describe("MediaStorage.makeImagePrivate", () => {
+    const notFound = async () => { throw { http_code: 404, message: "not found" }; };
+
+    it("changes the delivery type and clears the CDN", async () => {
+        const rename = mock(async () => ({}));
+        patch(cloudinary.uploader, "rename", rename);
+        expect(await MediaStorage.makeImagePrivate("k")).toBe(true);
+        expect(rename.mock.calls[0]).toMatchObject(["k", "k", { type: "upload", to_type: "authenticated", resource_type: "image", invalidate: true }] as never);
+    });
+
+    it("accepts a photo that is private already, and reports one that is not stored", async () => {
+        patch(cloudinary.uploader, "rename", notFound);
+        patch(cloudinary.api, "resource", async () => ({ format: "jpg", bytes: 1 }));
+        expect(await MediaStorage.makeImagePrivate("k")).toBe(true);
+        patch(cloudinary.api, "resource", notFound);
+        expect(await MediaStorage.makeImagePrivate("k")).toBe(false);
+    });
+
+    it("lets other storage errors through", async () => {
+        patch(cloudinary.uploader, "rename", async () => { throw { http_code: 500 }; });
+        expect(await errorOf(MediaStorage.makeImagePrivate("k"))).toMatchObject({ http_code: 500 });
+    });
+});
+
+describe("MediaStorage.readImage", () => {
+    const answer = (status: number, type = "image/webp") => {
+        const fetchMock = mock<(url: string) => Promise<Response>>(async () => new Response(new Uint8Array([7]), { status, headers: { "content-type": type } }));
+        patch(globalThis, "fetch", fetchMock);
+        return fetchMock;
+    };
+
+    it("reads a private image with a signed URL and an old one with its public URL", async () => {
+        const fetchMock = answer(200);
+        expect(new Uint8Array((await MediaStorage.readImage("app/contacts/u/a", 192, true))!)).toEqual(new Uint8Array([7]));
+        expect(fetchMock.mock.calls[0]![0]).toMatch(/^https:\/\/res\.cloudinary\.com\/test-cloud\/image\/authenticated\/s--[^/]+--\/c_fill,g_auto,h_192,w_192\/f_webp,q_auto\//);
+        await MediaStorage.readImage("app/contacts/u/a", 192, false);
+        expect(fetchMock.mock.calls[1]![0]).toContain("/image/upload/c_fill,g_auto,h_192,w_192/");
+    });
+
+    it("returns null for a missing image and fails on any other answer", async () => {
+        answer(404);
+        expect(await MediaStorage.readImage("k", 192, true)).toBeNull();
+        answer(500);
+        expect(await errorOf(MediaStorage.readImage("k", 192, true))).toMatchObject({ message: "Storage answered 500 for an image" });
+        answer(200, "text/html");
+        expect(await errorOf(MediaStorage.readImage("k", 192, true))).not.toBeNull();
+    });
+
+    it("never puts the signed URL in an error", async () => {
+        patch(globalThis, "fetch", async (url: string) => { throw Object.assign(new Error(`cannot reach ${url}`), { path: url }); });
+        const error = await errorOf(MediaStorage.readImage("k", 192, true));
+        expect(error).not.toBeNull();
+        expect(Bun.inspect(error)).not.toContain("s--");
+    });
+});
+
 describe("MediaStorage.findResource", () => {
     it("returns the stored format, size and dimensions", async () => {
         patch(cloudinary.api, "resource", async () => ({ format: "JPG", bytes: 1234, width: 800, height: 600 }));
@@ -59,6 +133,17 @@ describe("MediaStorage.destroy", () => {
 
         patch(cloudinary.uploader, "destroy", async () => ({ result: "error" }));
         expect(await errorOf(MediaStorage.destroy("k", "image"))).not.toBeNull();
+    });
+});
+
+describe("MediaStorage.destroy of a private or an old file", () => {
+    it("deletes it under the delivery type it was stored with", async () => {
+        for (const storedAs of ["upload", "authenticated"]) {
+            const destroy = mock(async (_key: string, options: { type: string }) => ({ result: options.type === storedAs ? "ok" : "not found" }));
+            patch(cloudinary.uploader, "destroy", destroy);
+            await MediaStorage.destroy("k", "image");
+            expect(destroy.mock.calls.at(-1)![1].type).toBe(storedAs);
+        }
     });
 });
 

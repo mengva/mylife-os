@@ -71,14 +71,14 @@ export const MEDIA_PURPOSE_RULES: Record<MediaPurpose, MediaPurposeRule> = {
         maxBytes: MEDIA_IMAGE_MAX_BYTES,
         isPrivate: false,
     },
-    // Only its owner sees a contact, but the photo is served like the others: the key is a random UUID.
+    // Only its owner sees a contact: read through GET /media/contacts/:assetId (media.contactPhotoLink).
     CONTACT_AVATAR: {
         kind: "IMAGE",
         resourceType: "image",
         folder: "contacts",
         formats: MEDIA_IMAGE_FORMATS,
         maxBytes: MEDIA_IMAGE_MAX_BYTES,
-        isPrivate: false,
+        isPrivate: true,
     },
     // Cloudinary keeps audio under "video". Played from its plain URL (toAudioStreamUrl), so not private.
     SONG_AUDIO: {

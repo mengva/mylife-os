@@ -1,4 +1,5 @@
 import { describe, expect, it, mock } from "bun:test";
+import { createPatcher } from "@/server/utils/util.testHelpers";
 
 // Test env comes from the bunfig preload; this loads the shared settings like server.ts does.
 await import("@/server/config/config.env");
@@ -61,6 +62,36 @@ describe("MediaRepository", () => {
         expect(updateMany.mock.calls[0]![0]).toEqual({
             where: { status: "READY", updatedAt: { lt: before }, ...UNLINKED_ASSET },
             data: { status: "DELETED", deletedAt: now },
+        });
+    });
+
+    it("finds a contact photo only when it is in use on a contact of the user", async () => {
+        const { prisma } = await import("@/server/config/config.db");
+        const findFirst = mock<(args: { where: unknown }) => Promise<null>>(async () => null);
+        const { patch, restore } = createPatcher();
+        patch(prisma.mediaAsset, "findFirst", findFirst);
+        try {
+            await Repo.findContactPhoto(USER, "a");
+        } finally {
+            restore();
+        }
+        expect(findFirst.mock.calls[0]![0].where).toEqual({ id: "a", userId: USER, status: "READY", contactAvatar: { is: { userId: USER } } });
+    });
+
+    it("lists only public, uploaded images under the prefix, after the last id", async () => {
+        const { prisma } = await import("@/server/config/config.db");
+        const findMany = mock<(args: Record<string, unknown>) => Promise<unknown[]>>(async () => []);
+        const { patch, restore } = createPatcher();
+        patch(prisma.mediaAsset, "findMany", findMany);
+        try {
+            await Repo.findPublicImages("app/contacts/", 100, "last");
+        } finally {
+            restore();
+        }
+        expect(findMany.mock.calls[0]![0]).toMatchObject({
+            where: { isPrivate: false, resourceType: "image", status: { not: "PENDING" }, storageKey: { startsWith: "app/contacts/" }, id: { gt: "last" } },
+            orderBy: { id: "asc" },
+            take: 100,
         });
     });
 
