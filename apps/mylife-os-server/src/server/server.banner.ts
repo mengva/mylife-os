@@ -1,5 +1,5 @@
 import os from 'node:os';
-import { env, fileConfig, isPublicRegistrationOpen } from '../config/config.env';
+import { env, fileConfig, isProd, isPublicRegistrationOpen } from '../config/config.env';
 import { getAllowedOrigins } from '../config/config.origins';
 import pkg from '../../package.json';
 
@@ -60,19 +60,28 @@ function getLanIp(): string | null {
     return null;
 }
 
+const MASK = '••••';
+
 /**
  * Masks the password in a PostgreSQL connection string before printing to logs.
+ * With `hideHost` (production) the host and port are masked too.
  */
-function maskDatabaseUrl(rawUrl: string): string {
+export function maskDatabaseUrl(rawUrl: string, hideHost: boolean = isProd): string {
     if (!rawUrl) return 'not set';
     try {
         const parsed = new URL(rawUrl);
         if (parsed.password) {
-            parsed.password = '••••';
+            parsed.password = MASK;
+        }
+        if (hideHost) {
+            // Options are left out: "?host=" can name the host as well.
+            const user = parsed.username ? `${parsed.username}${parsed.password ? `:${MASK}` : ''}@` : '';
+            return `${parsed.protocol}//${user}${MASK}${parsed.pathname}`;
         }
         return decodeURIComponent(parsed.toString());
     } catch {
-        return rawUrl.replace(/:([^:@/]+)@/, ':••••@');
+        // Not a readable URL: in production print none of it.
+        return hideHost ? 'configured' : rawUrl.replace(/:([^:@/]+)@/, `:${MASK}@`);
     }
 }
 
@@ -86,11 +95,12 @@ function getStorageSummary(): string {
     return 'unconfigured';
 }
 
-function getMailSummary(): string {
+/** The sending address is shown in development only. */
+export function getMailSummary(hideAddress: boolean = isProd): string {
     const address = env('EMAIL_ADDRESS') || env('EMAIL');
     const password = env('EMAIL_PASSWORD');
     if (address && password) {
-        return `smtp (${address})`;
+        return hideAddress ? 'smtp (configured)' : `smtp (${address})`;
     }
     return 'disabled';
 }
