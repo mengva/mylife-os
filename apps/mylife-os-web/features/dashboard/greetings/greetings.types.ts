@@ -1,4 +1,4 @@
-import type { DAY_PARTS, HOLIDAYS, MEALS } from "./greetings.constants"
+import type { DAY_PARTS, HOLIDAYS, MEALS, MOOD_OPTIONS, VISITOR_OPTIONS } from "./greetings.constants"
 
 export type HolidayKey = (typeof HOLIDAYS)[number]["key"]
 export type OccasionKey = HolidayKey | "birthday"
@@ -19,3 +19,7 @@ export interface Greeting {
 export type Popup =
   | { kind: "dayPart"; id: string; key: (typeof DAY_PARTS)[number]["key"]; emoji: string }
   | { kind: "meal"; id: string; key: (typeof MEALS)[number]["key"]; emoji: string; time: string }
+
+export type MoodOption = (typeof MOOD_OPTIONS)[number]
+export type VisitorOption = (typeof VISITOR_OPTIONS)[number]
+export type EffectKind = MoodOption["effect"] | VisitorOption["effect"]

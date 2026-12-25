@@ -41,6 +41,29 @@ export const MEALS = [
 /** A meal is announced from this many minutes before it until its time. */
 export const MEAL_REMINDER_MINUTES = 30
 
+/** The moods to pick from, and what is shown after picking one. */
+export const MOOD_OPTIONS = [
+  { key: "happy", emoji: "😄", effect: "burst", particles: ["🎉", "😄", "✨", "🎊", "🥳"] },
+  { key: "loved", emoji: "🥰", effect: "rise", particles: ["💖", "💕", "🥰", "❤️"] },
+  { key: "calm", emoji: "😌", effect: "drift", particles: ["🍃", "🌿", "🍃"] },
+  { key: "sad", emoji: "😢", effect: "rain", particles: ["💧"] },
+  { key: "angry", emoji: "😡", effect: "fall", particles: ["🧊", "❄️"] },
+  { key: "tired", emoji: "😴", effect: "rise", particles: ["💤", "😴"] },
+] as const
+
+/** Answers of a new visitor to "do you like myLife OS?". */
+export const VISITOR_OPTIONS = [
+  { key: "love", emoji: "😍", effect: "burst", particles: ["😍", "💖", "✨"] },
+  { key: "good", emoji: "🙂", effect: "rise", particles: ["🙂", "👍"] },
+  { key: "unsure", emoji: "🤔", effect: "rise", particles: ["🤔", "💭"] },
+] as const
+
+/** Where "this browser is not a new visitor" is remembered (see useClosedGreetings). */
+export const VISITOR_SCOPE = "visitor"
+export const VISITOR_QUESTION_ID = "question"
+
+export const REGISTER_PATH = "/register"
+
 /** How long the popup stays before it closes by itself. */
 export const POPUP_MS = 6_000
 

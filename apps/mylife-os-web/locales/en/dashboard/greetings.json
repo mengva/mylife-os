@@ -92,5 +92,64 @@
       "title": "Almost time for supper!",
       "message": "Supper is at {{time}}. Hungry? Just a little, haha!"
     }
+  },
+  "visitor": {
+    "title": "Sabaidee! What do you think of myLife OS?",
+    "message": "Do you like it?",
+    "options": {
+      "love": {
+        "label": "Love it",
+        "reply": "So happy that you like it!"
+      },
+      "good": {
+        "label": "It's good",
+        "reply": "Thank you! You may like it even more once you try it."
+      },
+      "unsure": {
+        "label": "Not sure yet",
+        "reply": "No problem, you can try it first."
+      }
+    },
+    "thanks": "Thanks for telling us!",
+    "signUp": "Create an account now?",
+    "yes": "Sign up",
+    "later": "Maybe later"
+  },
+  "mood": {
+    "title": "How is your day, {{name}}?",
+    "titleNoName": "How is your day?",
+    "message": "How do you feel?",
+    "options": {
+      "happy": {
+        "label": "Happy",
+        "replyTitle": "Happy for you!",
+        "reply": "Keep that smile on!"
+      },
+      "loved": {
+        "label": "In love",
+        "replyTitle": "Aww, so sweet!",
+        "reply": "Share some with us, haha!"
+      },
+      "calm": {
+        "label": "Calm",
+        "replyTitle": "Lovely!",
+        "reply": "A calm day is a good day too."
+      },
+      "sad": {
+        "label": "Sad",
+        "replyTitle": "It's okay. Big hug 🤗",
+        "reply": "Tomorrow will be better. After the rain comes a rainbow."
+      },
+      "angry": {
+        "label": "Angry",
+        "replyTitle": "Take a deep breath",
+        "reply": "Have a glass of cold water first."
+      },
+      "tired": {
+        "label": "Tired",
+        "replyTitle": "You did great!",
+        "reply": "Take some rest."
+      }
+    }
   }
 }

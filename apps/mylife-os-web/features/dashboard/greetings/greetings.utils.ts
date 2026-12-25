@@ -61,15 +61,22 @@ export function nowMinute(): string {
 
 const minutesOf = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5))
 
+/** The day a moment belongs to ("YYYY-MM-DD"). A day lasts until the morning: 01:00 is still last night. */
+export function dayOf(now: string): string {
+  const date = now.slice(0, 10)
+  if (Number(now.slice(11, 13)) >= DAY_PARTS[0].startHour) return date
+  return new Date(Date.parse(`${date}T00:00:00.000Z`) - DAY_MS).toISOString().slice(0, 10)
+}
+
 function dayPartPopup(now: string): Popup {
   const hour = Number(now.slice(11, 13))
-  const part = DAY_PARTS.filter(({ startHour }) => hour >= startHour).at(-1)
-  if (part) return { kind: "dayPart", id: `${part.key}:${now.slice(0, 10)}`, key: part.key, emoji: part.emoji }
-  // After midnight it is still last night: same id, so it is not shown a second time.
-  const { key, emoji } = DAY_PARTS[DAY_PARTS.length - 1]!
-  const yesterday = new Date(Date.parse(`${now.slice(0, 10)}T00:00:00.000Z`) - DAY_MS).toISOString().slice(0, 10)
-  return { kind: "dayPart", id: `${key}:${yesterday}`, key, emoji }
+  // Before the first part it is still the last one (night), with the id of the evening before.
+  const { key, emoji } = (DAY_PARTS.filter(({ startHour }) => hour >= startHour).at(-1) ?? DAY_PARTS.at(-1))!
+  return { kind: "dayPart", id: `${key}:${dayOf(now)}`, key, emoji }
 }
+
+/** One id per day, so the mood is asked once a day. */
+export const moodQuestionId = (now: string) => `mood:${dayOf(now)}`
 
 /**
  * The popup for a moment ("YYYY-MM-DDTHH:MM", user's clock), or null: first the greeting for this

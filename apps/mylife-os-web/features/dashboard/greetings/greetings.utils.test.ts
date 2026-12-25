@@ -1,8 +1,8 @@
 import { describe, expect, it } from "bun:test"
 import en from "@/locales/en/dashboard/greetings.json"
 import lo from "@/locales/lo/dashboard/greetings.json"
-import { DAY_PARTS, HOLIDAYS, MAX_CLOSED_GREETINGS, MEALS } from "./greetings.constants"
-import { addClosedId, findGreeting, findPopup, nowMinute, parseClosedIds } from "./greetings.utils"
+import { DAY_PARTS, HOLIDAYS, MAX_CLOSED_GREETINGS, MEALS, MOOD_OPTIONS, VISITOR_OPTIONS } from "./greetings.constants"
+import { addClosedId, findGreeting, findPopup, moodQuestionId, nowMinute, parseClosedIds } from "./greetings.utils"
 
 const on = (today: string, dateOfBirth: string | null = null, closed: string[] = []) => findGreeting(today, dateOfBirth, closed)
 
@@ -80,6 +80,15 @@ describe("findPopup: part of the day", () => {
   })
 })
 
+describe("moodQuestionId", () => {
+  it("is one per day, and a day lasts until 05:00", () => {
+    expect(moodQuestionId("2026-12-31T05:00")).toBe("mood:2026-12-31")
+    expect(moodQuestionId("2026-12-31T23:59")).toBe("mood:2026-12-31")
+    expect(moodQuestionId("2027-01-01T04:59")).toBe("mood:2026-12-31")
+    expect(moodQuestionId("2027-01-01T05:00")).toBe("mood:2027-01-01")
+  })
+})
+
 describe("findPopup: meals", () => {
   const greeted = DAY_PARTS.map(({ key }) => `${key}:2027-02-10`)
   const at = (time: string, closed: string[] = greeted) => findPopup(`2027-02-10T${time}`, closed)
@@ -130,6 +139,13 @@ describe("closed greetings", () => {
 })
 
 describe("greeting texts", () => {
+  it("exist for every mood and visitor answer in both languages", () => {
+    for (const texts of [en, lo]) {
+      expect(Object.keys(texts.mood.options)).toEqual(MOOD_OPTIONS.map((option) => option.key))
+      expect(Object.keys(texts.visitor.options)).toEqual(VISITOR_OPTIONS.map((option) => option.key))
+    }
+  })
+
   it("exist for every part of the day and meal in both languages", () => {
     for (const texts of [en, lo]) {
       expect(Object.keys(texts.dayParts)).toEqual(DAY_PARTS.map((part) => part.key))

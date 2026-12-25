@@ -1,22 +1,68 @@
 "use client"
 
-import { X } from "lucide-react"
+import { useContext, useEffect, useState } from "react"
 import { useT } from "next-i18next/client"
-import { Button } from "@workspace/ui/components/button"
 import { useMounted } from "@/hooks/use-mounted"
-import { NS } from "../greetings.constants"
+import { UserAuthContext } from "@/lib/auth/user-auth-context"
+import { useAppLocale } from "@/lib/i18n/use-app-locale"
+import { NS, VISITOR_QUESTION_ID, VISITOR_SCOPE } from "../greetings.constants"
+import { nowMinute } from "../greetings.utils"
+import { useClock } from "../hooks/use-clock"
+import { useClosedGreetings } from "../hooks/use-closed-greetings"
 import { usePopup } from "../hooks/use-popup"
+import { MoodQuestion } from "./mood-question"
+import { PopupFrame } from "./popup-frame"
+import { VisitorQuestion } from "./visitor-question"
 
 /**
- * Small message at the top of the screen: "good morning" (afternoon, evening, night) once per part
- * of the day, and a reminder shortly before each meal. Works for guests too, without a name.
+ * Small messages at the top of the screen, one at a time: "good morning" (afternoon, evening,
+ * night) once per part of the day, a reminder shortly before each meal, then a question: how a
+ * signed-in user feels today, or what a new visitor thinks. Guests are greeted without a name.
  */
 export function GreetingPopup() {
   const { t } = useT(NS)
+  const locale = useAppLocale()
   const mounted = useMounted()
-  const { popup, name, hold, release, close } = usePopup()
-  // The local time and the closed popups are only known in the browser.
-  const shown = mounted ? popup : null
+  const now = useClock(nowMinute)
+  const auth = useContext(UserAuthContext)
+  const userId = auth?.userId
+  const [answering, setAnswering] = useState(false)
+  const scope = `popup:${userId || "guest"}`
+  const { popup, hold, release, close } = usePopup(now, scope, answering)
+
+  // Someone who signed in on this browser is not a new visitor after signing out.
+  const { close: closeForVisitors } = useClosedGreetings(VISITOR_SCOPE)
+  useEffect(() => {
+    if (userId) closeForVisitors(VISITOR_QUESTION_ID)
+  }, [userId, closeForVisitors])
+
+  const user = auth && "firstName" in auth.userData ? auth.userData : null
+  const name = (locale === "en" && user?.englishFirstName) || user?.firstName || ""
+
+  let content = null
+  // The local time and what was closed are only known in the browser.
+  if (mounted && popup) {
+    const isMeal = popup.kind === "meal"
+    content = (
+      <PopupFrame
+        key={popup.id}
+        emoji={popup.emoji}
+        title={
+          isMeal ? t(`meals.${popup.key}.title`) : t(`dayParts.${popup.key}.${name ? "title" : "titleNoName"}`, { name })
+        }
+        message={isMeal ? t(`meals.${popup.key}.message`, { time: popup.time }) : t(`dayParts.${popup.key}.message`)}
+        onClose={close}
+        onHold={hold}
+        onRelease={release}
+      />
+    )
+  } else if (mounted) {
+    content = userId ? (
+      <MoodQuestion now={now} scope={scope} name={name} onAnswering={setAnswering} />
+    ) : (
+      <VisitorQuestion onAnswering={setAnswering} />
+    )
+  }
 
   return (
     // Always in the page, so screen readers announce what appears in it.
@@ -24,45 +70,7 @@ export function GreetingPopup() {
       role="status"
       className="pointer-events-none fixed inset-x-0 top-18 z-50 flex justify-center px-4 sm:justify-end print:hidden"
     >
-      {shown && (
-        <div
-          key={shown.id}
-          onPointerEnter={hold}
-          onPointerLeave={release}
-          onFocus={hold}
-          onBlur={release}
-          className="pointer-events-auto relative flex w-full max-w-sm animate-in items-center gap-3 rounded-2xl border border-border bg-popover p-3 pr-11 text-popover-foreground shadow-lg duration-300 fade-in slide-in-from-top-4 motion-reduce:animate-none"
-        >
-          <span
-            aria-hidden="true"
-            className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary text-xl"
-          >
-            {shown.emoji}
-          </span>
-          <div className="min-w-0">
-            <p className="text-sm font-semibold wrap-anywhere">
-              {shown.kind === "meal"
-                ? t(`meals.${shown.key}.title`)
-                : t(`dayParts.${shown.key}.${name ? "title" : "titleNoName"}`, { name })}
-            </p>
-            <p className="mt-0.5 text-xs text-muted-foreground wrap-anywhere">
-              {shown.kind === "meal"
-                ? t(`meals.${shown.key}.message`, { time: shown.time })
-                : t(`dayParts.${shown.key}.message`)}
-            </p>
-          </div>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            className="absolute top-2 right-2"
-            onClick={close}
-            aria-label={t("close")}
-            title={t("close")}
-          >
-            <X className="size-4" />
-          </Button>
-        </div>
-      )}
+      {content}
     </div>
   )
 }
