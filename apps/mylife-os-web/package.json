@@ -7,7 +7,7 @@
     "dev": "bun --no-env-file run lib/dev/dev-server.ts",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
+    "lint": "eslint --max-warnings 0",
     "test": "bun test",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "typecheck": "tsc --noEmit"
@@ -43,6 +43,7 @@
     "@workspace/eslint-config": "*",
     "@workspace/typescript-config": "*",
     "eslint": "^10",
+    "mylife-os-server": "*",
     "typescript": "^5",
     "typescript-eslint": "^8.77.0"
   }
