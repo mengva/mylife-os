@@ -11,7 +11,7 @@ import { FinancePageHeader } from "@/components/finance/finance-page-header"
 import { FinanceStatCard } from "@/components/finance/finance-stat-card"
 import { formatMoneyTotals } from "@/lib/finance/finance-format"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
-import { useDefaultCurrency } from "@/features/finance/accounts"
+import { useAccounts, useDefaultCurrency } from "@/features/finance/accounts"
 import { useSavings } from "../hooks/use-savings"
 import { COMMON_NS, NS } from "../savings.constants"
 import type { ContributionMode, SavingsGoal } from "../savings.types"
@@ -35,6 +35,7 @@ export default function SavingsPage() {
 
   const { goals, totals, completedCount, isLoading, isError, refetch, create, update, remove, addContribution, removeContribution } =
     useSavings()
+  const { accounts } = useAccounts(false)
   const defaultCurrency = useDefaultCurrency()
   const visible = showCompleted ? goals : goals.filter((g) => !g.isCompleted)
   const totalOf = (side: "saved" | "target") =>
@@ -124,6 +125,7 @@ export default function SavingsPage() {
       <ContributionDialog
         goal={contributing?.goal ?? null}
         mode={contributing?.mode ?? "DEPOSIT"}
+        accounts={accounts}
         onOpenChange={(open) => !open && setContributing(null)}
         onSave={addContribution}
       />
