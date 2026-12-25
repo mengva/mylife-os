@@ -217,7 +217,8 @@ export class RateLimiterMiddleware {
         try {
             retryAfterSeconds = await this.consumeAuthInRedis(key, points);
         } catch (error) {
-            console.error('[rateLimit] Redis unavailable, using the in-memory auth limiter:', error);
+            const reason = error instanceof Error ? error.message : String(error);
+            console.warn(`[rateLimit] Redis unavailable, using the in-memory auth limiter: ${reason}`);
             retryAfterSeconds = await this.consumeAuthInMemory(key, points);
         }
 

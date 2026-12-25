@@ -174,8 +174,17 @@ export class tRPCAuthServices {
         }
     }
 
+    /**
+     * Best effort: the password was already correct, so a Redis failure here must not stop
+     * the sign-in. The counter that stays behind expires with its window.
+     */
     private static async resetRateLimit(key: string): Promise<void> {
-        await repo.deleteKey(`rl:auth:${key}`);
+        try {
+            await repo.deleteKey(`rl:auth:${key}`);
+        } catch (error) {
+            const reason = error instanceof Error ? error.message : String(error);
+            console.warn(`[auth] could not reset the sign-in rate limit: ${reason}`);
+        }
     }
 
     /** Waits until at least SIGN_IN_OTP_MIN_RESPONSE_MS passed since startedAt. */
