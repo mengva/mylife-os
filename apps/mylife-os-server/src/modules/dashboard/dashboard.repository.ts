@@ -111,18 +111,15 @@ export class DashboardRepository {
         return { debts, paid };
     }
 
-    /** Active recurring items due in [start, end), soonest first. */
-    static findRecurringDue(userId: string, start: Date, end: Date, take: number) {
+    /**
+     * Active recurring items whose next due date is before `end`, overdue ones too, soonest first.
+     * An item that has ended keeps a next due date after its end date: the caller leaves it out.
+     */
+    static findRecurringDue(userId: string, end: Date) {
         return prisma.recurringExpense.findMany({
-            where: {
-                userId,
-                isActive: true,
-                nextDueAt: { gte: start, lt: end },
-                OR: [{ endDate: null }, { endDate: { gte: start } }],
-            },
+            where: { userId, isActive: true, nextDueAt: { lt: end } },
             orderBy: { nextDueAt: "asc" },
-            take,
-            select: { id: true, title: true, type: true, interval: true, amount: true, currencyCode: true, nextDueAt: true },
+            select: { id: true, title: true, type: true, interval: true, amount: true, currencyCode: true, nextDueAt: true, endDate: true },
         });
     }
 }

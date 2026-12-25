@@ -107,6 +107,8 @@ export type DashboardUpcomingDto =
         type: TransactionType;
         interval: RecurrenceInterval;
         dueDate: string;
+        /** Before the user's today, and not recorded or skipped yet. */
+        isOverdue: boolean;
         amount: number;
         currencyCode: string;
     };

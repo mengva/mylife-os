@@ -92,5 +92,12 @@ export function todayDateOnly(): string {
   return new Date(now.getTime() - offset).toISOString().slice(0, 10)
 }
 
+/** Whole days from today (local) until a "YYYY-MM-DD" date; negative when the date has passed. */
+export function daysUntil(dateOnly: string, now = new Date()): number {
+  const start = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())
+  const end = new Date(`${dateOnly}T00:00:00.000Z`).getTime()
+  return Math.round((end - start) / 86_400_000)
+}
+
 // Moved to lib/toast; kept so existing imports keep working.
 export { getApiErrorMessage } from "@/lib/toast/run-with-toast"
