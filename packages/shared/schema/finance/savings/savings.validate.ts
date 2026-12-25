@@ -11,6 +11,7 @@ export const getFinanceSavingsValidation = (locale?: Locale) => {
         zodValidationSavingsTargetAmount,
         zodValidationSavingsTargetDate,
         zodValidationContributionAmount,
+        zodValidationSavingsAccountAmount,
     } = getSavingsValidation(locale);
     const { zodValidationCurrencyCode, zodValidationOfferedCurrencyCode } = getAccountsValidation(locale);
     const {
@@ -19,7 +20,8 @@ export const getFinanceSavingsValidation = (locale?: Locale) => {
         zodValidationFinanceNote,
         zodValidationFinancePastDate,
     } = getFinanceFieldValidation(locale);
-    const { zodValidationSavingsGoalId, zodValidationSavingsContributionId } = getUuidValidation(locale);
+    const { zodValidationFinanceAccountId, zodValidationSavingsGoalId, zodValidationSavingsContributionId } =
+        getUuidValidation(locale);
 
     return {
         zodValidationListSavingsGoals: z.object({
@@ -51,7 +53,12 @@ export const getFinanceSavingsValidation = (locale?: Locale) => {
         }),
         zodValidationAddSavingsContribution: z.object({
             savingsGoalId: zodValidationSavingsGoalId,
+            /** In the currency of the goal: positive = deposit, negative = withdrawal. */
             amount: zodValidationContributionAmount,
+            /** The account the money comes from (deposit) or goes back to (withdrawal). Without it, no balance changes. */
+            accountId: zodValidationFinanceAccountId.optional(),
+            /** Moved on the account, in its currency and always positive. Only needed when the two currencies differ. */
+            accountAmount: zodValidationSavingsAccountAmount.optional(),
             note: zodValidationFinanceNote.optional(),
             contributedAt: zodValidationFinancePastDate,
         }),

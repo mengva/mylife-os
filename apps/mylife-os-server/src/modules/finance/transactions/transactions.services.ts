@@ -46,6 +46,7 @@ export const toTransactionDto = (row: TransactionRow): TransactionDto => ({
     isSettled: row.isSettled,
     transactionAt: toDateOnly(row.transactionAt) ?? "",
     isDebtPayment: row.debtPayment !== null,
+    isSavingsContribution: row.savingsContribution !== null,
     createdAt: row.createdAt.toISOString(),
 });
 
@@ -140,6 +141,7 @@ export class FinanceTransactionsServices {
         const current = await Repo.findById(actor.userId, input.transactionId);
         if (!current) return financeError(actor, "transactionNotFound", "NOT_FOUND");
         if (current.debtPayment) return financeError(actor, "transactionLinkedToDebt", "CONFLICT");
+        if (current.savingsContribution) return financeError(actor, "transactionLinkedToSavings", "CONFLICT");
 
         let currencyCode = current.account.currencyCode;
         if (input.accountId && input.accountId !== current.accountId) {
@@ -197,6 +199,7 @@ export class FinanceTransactionsServices {
         const current = await Repo.findById(actor.userId, input.transactionId);
         if (!current) return financeError(actor, "transactionNotFound", "NOT_FOUND");
         if (current.debtPayment) return financeError(actor, "transactionLinkedToDebt", "CONFLICT");
+        if (current.savingsContribution) return financeError(actor, "transactionLinkedToSavings", "CONFLICT");
         const trashItemId = await TrashServices.trash(actor.userId, "transaction", current.id);
         if (!trashItemId) return financeError(actor, "transactionNotFound", "NOT_FOUND");
         return { id: current.id, trashItemId };

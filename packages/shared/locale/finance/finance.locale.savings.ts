@@ -5,12 +5,14 @@ import { createValidationLocale } from "../common/common.locale.constants";
 
 const en = {
     contributionNotZero: "Contribution cannot be 0",
+    accountAmountRequired: "The account and the goal use different currencies. Enter the amount in the currency of the account too",
 };
 
 export type ValidationMessageKey = keyof typeof en;
 
 const lo: Record<ValidationMessageKey, string> = {
     contributionNotZero: "ຈຳນວນເງິນອອມຕ້ອງບໍ່ເປັນ 0",
+    accountAmountRequired: "ບັນຊີ ແລະ ເປົ້າໝາຍໃຊ້ສະກຸນເງິນຕ່າງກັນ. ກະລຸນາໃສ່ຈຳນວນເງິນເປັນສະກຸນເງິນຂອງບັນຊີນຳ",
 };
 
 const enLabels = {
@@ -18,6 +20,7 @@ const enLabels = {
     targetAmount: "Target amount",
     targetDate: "Target date",
     contributionAmount: "Contribution amount",
+    accountAmount: "Amount on the account",
 };
 
 export type ValidationLabelKey = keyof typeof enLabels;
@@ -27,6 +30,7 @@ const loLabels: Record<ValidationLabelKey, string> = {
     targetAmount: "ຈຳນວນເງິນເປົ້າໝາຍ",
     targetDate: "ວັນທີເປົ້າໝາຍ",
     contributionAmount: "ຈຳນວນເງິນອອມ",
+    accountAmount: "ຈຳນວນເງິນໃນບັນຊີ",
 };
 
 export const { getValidationMessage, getValidationLabel } =

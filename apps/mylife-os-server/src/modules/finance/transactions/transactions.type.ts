@@ -22,6 +22,8 @@ export interface TransactionDto {
     transactionAt: string;
     /** True when the row was created by a debt payment (edit it from Debts). */
     isDebtPayment: boolean;
+    /** True when the row was created by a savings contribution (delete it from Savings). */
+    isSavingsContribution: boolean;
     createdAt: string;
 }
 

@@ -34,6 +34,7 @@ const messages = {
     transactionDeleted: 'Transaction moved to the trash.',
     transactionNotFound: 'Transaction was not found.',
     transactionLinkedToDebt: 'This transaction belongs to a debt payment. Delete the payment from Debts instead.',
+    transactionLinkedToSavings: 'This transaction belongs to a savings goal. Delete the contribution from Savings instead.',
     transactionAmountRequired: 'The new account uses another currency. Enter the amounts again in that currency.',
     // budgets
     budgetSaved: 'Budget saved successfully.',
@@ -51,6 +52,8 @@ const messages = {
     contributionDeleted: 'Contribution moved to the trash.',
     contributionNotFound: 'Contribution was not found.',
     withdrawalExceedsSaved: 'You cannot withdraw more than the amount saved.',
+    savingsDepositNote: 'Savings: {goal}',
+    savingsWithdrawalNote: 'Withdrawn from savings: {goal}',
     // debts
     debtCreated: 'Debt saved successfully.',
     debtUpdated: 'Debt updated successfully.',
@@ -113,6 +116,7 @@ const messages = {
     transactionDeleted: 'ຍ້າຍລາຍການໄປຖັງຂີ້ເຫຍື້ອແລ້ວ.',
     transactionNotFound: 'ບໍ່ພົບລາຍການ.',
     transactionLinkedToDebt: 'ລາຍການນີ້ເປັນການຊຳລະໜີ້. ກະລຸນາລຶບການຊຳລະຢູ່ໜ້າໜີ້ສິນແທນ.',
+    transactionLinkedToSavings: 'ລາຍການນີ້ເປັນເງິນອອມຂອງເປົ້າໝາຍ. ກະລຸນາລຶບຢູ່ໜ້າເງິນອອມແທນ.',
     transactionAmountRequired: 'ບັນຊີໃໝ່ໃຊ້ສະກຸນເງິນອື່ນ. ກະລຸນາໃສ່ຈຳນວນເງິນໃໝ່ເປັນສະກຸນເງິນນັ້ນ.',
     budgetSaved: 'ບັນທຶກງົບປະມານສຳເລັດ.',
     budgetNotFound: 'ບໍ່ພົບງົບປະມານ. ກະລຸນາບັນທຶກງົບປະມານປະຈຳເດືອນກ່ອນ.',
@@ -128,6 +132,8 @@ const messages = {
     contributionDeleted: 'ຍ້າຍລາຍການເງິນອອມໄປຖັງຂີ້ເຫຍື້ອແລ້ວ.',
     contributionNotFound: 'ບໍ່ພົບລາຍການເງິນອອມ.',
     withdrawalExceedsSaved: 'ບໍ່ສາມາດຖອນເກີນຈຳນວນທີ່ອອມໄວ້.',
+    savingsDepositNote: 'ເງິນອອມ: {goal}',
+    savingsWithdrawalNote: 'ຖອນເງິນອອມ: {goal}',
     debtCreated: 'ບັນທຶກໜີ້ສຳເລັດ.',
     debtUpdated: 'ແກ້ໄຂໜີ້ສຳເລັດ.',
     debtDeleted: 'ຍ້າຍໜີ້ໄປຖັງຂີ້ເຫຍື້ອແລ້ວ.',

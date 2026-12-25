@@ -23,7 +23,12 @@ const CONTRIBUTION_SELECT = {
     amount: true,
     note: true,
     contributedAt: true,
+    accountId: true,
+    account: { select: { name: true, currencyCode: true } },
+    transaction: { select: { amount: true } },
 } satisfies Prisma.SavingsContributionSelect;
+
+export type SavingsContributionRow = Prisma.SavingsContributionGetPayload<{ select: typeof CONTRIBUTION_SELECT }>;
 
 export class FinanceSavingsRepository {
     static findGoals(userId: string, includeCompleted: boolean) {
@@ -66,6 +71,10 @@ export class FinanceSavingsRepository {
 
     static updateGoal(id: string, data: Prisma.SavingsGoalUncheckedUpdateInput, db: DbClient = prisma) {
         return db.savingsGoal.update({ where: { id }, data, select: GOAL_SELECT });
+    }
+
+    static createTransaction(data: Prisma.TransactionUncheckedCreateInput, db: DbClient) {
+        return db.transaction.create({ data, select: { id: true } });
     }
 
     static createContribution(data: Prisma.SavingsContributionUncheckedCreateInput, db: DbClient = prisma) {

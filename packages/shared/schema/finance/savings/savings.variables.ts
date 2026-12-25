@@ -27,6 +27,9 @@ const buildSavingsValidation = (locale: Locale) => {
         zodValidationContributionAmount: builders
             .signedAmount(lbl("contributionAmount"), FINANCE_AMOUNT_DECIMALS)
             .refine((value) => value !== 0, msg("contributionNotZero")),
+        zodValidationSavingsAccountAmount: builders.positiveAmount(lbl("accountAmount"), FINANCE_AMOUNT_DECIMALS),
+        /** For a contribution with an account in another currency, without the amount in that currency. */
+        accountAmountRequiredMessage: msg("accountAmountRequired"),
     };
 };
 
@@ -54,3 +57,4 @@ export const zodValidationSavingsGoalTitle = defaultSchemas.zodValidationSavings
 export const zodValidationSavingsTargetAmount = defaultSchemas.zodValidationSavingsTargetAmount;
 export const zodValidationSavingsTargetDate = defaultSchemas.zodValidationSavingsTargetDate;
 export const zodValidationContributionAmount = defaultSchemas.zodValidationContributionAmount;
+export const zodValidationSavingsAccountAmount = defaultSchemas.zodValidationSavingsAccountAmount;
