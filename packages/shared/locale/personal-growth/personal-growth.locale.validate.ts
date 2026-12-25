@@ -1,7 +1,7 @@
 import type { Locale } from "../common/common.locale.type";
 import { createValidationLocale } from "../common/common.locale.constants";
 
-// Validation text for the personal-growth module (goals, habits, learning), en + lo.
+// Validation text for the personal-growth module (goals, habits, learning), en + lo + th + zh.
 
 const en = {
     required: "{label} is required",
@@ -29,6 +29,32 @@ const lo: Record<ValidationMessageKey, string> = {
     dateInFuture: "ວັນທີຕ້ອງບໍ່ແມ່ນວັນທີໃນອະນາຄົດ",
     dateRangeInvalid: "ວັນທີເລີ່ມຕ້ອງບໍ່ຫຼັງວັນທີເປົ້າໝາຍ",
     invalidUrl: "ກະລຸນາໃສ່ລິ້ງເຕັມທີ່ເລີ່ມດ້ວຍ http:// ຫຼື https://",
+};
+
+const th: Record<ValidationMessageKey, string> = {
+    required: "กรุณาระบุ{label}",
+    tooLong: "{label}ยาวเกินไป",
+    mustBeNumber: "{label}ต้องเป็นตัวเลข",
+    mustBeInteger: "{label}ต้องเป็นจำนวนเต็ม",
+    outOfRange: "{label}ต้องอยู่ระหว่าง {min} ถึง {max}",
+    invalidOption: "กรุณาเลือก{label}ให้ถูกต้อง",
+    invalidDateFormat: "กรุณาใส่วันที่ให้ถูกต้องในรูปแบบ YYYY-MM-DD",
+    dateInFuture: "วันที่ต้องไม่อยู่ในอนาคต",
+    dateRangeInvalid: "วันที่เริ่มต้องไม่อยู่หลังวันที่เป้าหมาย",
+    invalidUrl: "กรุณาใส่ลิงก์เต็มที่ขึ้นต้นด้วย http:// หรือ https://",
+};
+
+const zh: Record<ValidationMessageKey, string> = {
+    required: "{label}不能为空",
+    tooLong: "{label}过长",
+    mustBeNumber: "{label}必须是数字",
+    mustBeInteger: "{label}必须是整数",
+    outOfRange: "{label}必须在 {min} 到 {max} 之间",
+    invalidOption: "请选择有效的{label}",
+    invalidDateFormat: "请输入有效日期，格式为 YYYY-MM-DD",
+    dateInFuture: "日期不能晚于今天",
+    dateRangeInvalid: "开始日期不能晚于目标日期",
+    invalidUrl: "请输入以 http:// 或 https:// 开头的完整链接",
 };
 
 const enLabels = {
@@ -87,8 +113,58 @@ const loLabels: Record<ValidationLabelKey, string> = {
     learningNotes: "ໝາຍເຫດ",
 };
 
+const thLabels: Record<ValidationLabelKey, string> = {
+    search: "คำค้นหา",
+    today: "วันที่วันนี้",
+    description: "รายละเอียด",
+    goalTitle: "ชื่อเป้าหมาย",
+    goalStatus: "สถานะเป้าหมาย",
+    startDate: "วันที่เริ่ม",
+    targetDate: "วันที่เป้าหมาย",
+    progress: "ความคืบหน้า",
+    progressNote: "บันทึกความคืบหน้า",
+    habitName: "ชื่อนิสัย",
+    habitFrequency: "ความถี่",
+    habitTarget: "จำนวนครั้งต่อสัปดาห์",
+    habitIcon: "ไอคอน",
+    habitDate: "วันที่ของนิสัย",
+    habitDone: "ทำแล้ว",
+    habitActive: "ใช้งาน",
+    learningTitle: "สิ่งที่เรียนรู้",
+    learningTopic: "หมวด",
+    learningMinutes: "ระยะเวลา (นาที)",
+    learningDate: "วันที่",
+    learningUrl: "ลิงก์แหล่งเรียนรู้",
+    learningNotes: "หมายเหตุ",
+};
+
+const zhLabels: Record<ValidationLabelKey, string> = {
+    search: "搜索内容",
+    today: "今天的日期",
+    description: "描述",
+    goalTitle: "目标名称",
+    goalStatus: "目标状态",
+    startDate: "开始日期",
+    targetDate: "目标日期",
+    progress: "进度",
+    progressNote: "进度备注",
+    habitName: "习惯名称",
+    habitFrequency: "频率",
+    habitTarget: "每周次数",
+    habitIcon: "图标",
+    habitDate: "习惯日期",
+    habitDone: "已完成",
+    habitActive: "启用",
+    learningTitle: "学习内容",
+    learningTopic: "主题",
+    learningMinutes: "时长（分钟）",
+    learningDate: "日期",
+    learningUrl: "学习资源链接",
+    learningNotes: "备注",
+};
+
 export const { getValidationMessage, getValidationLabel } =
     createValidationLocale<ValidationMessageKey, ValidationLabelKey>({
-        messages: { en, lo } satisfies Record<Locale, Record<ValidationMessageKey, string>>,
-        labels: { en: enLabels, lo: loLabels },
+        messages: { en, lo, th, zh } satisfies Record<Locale, Record<ValidationMessageKey, string>>,
+        labels: { en: enLabels, lo: loLabels, th: thLabels, zh: zhLabels },
     });

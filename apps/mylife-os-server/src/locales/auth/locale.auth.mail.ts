@@ -82,6 +82,66 @@ const AUTH_MAIL_TEXT: Record<Locale, Record<AuthMailKind, AuthMailText>> = {
       ignore: 'ຖ້າທ່ານບໍ່ໄດ້ລົງທະບຽນ, ທ່ານສາມາດລະເລີຍອີເມວນີ້ໄດ້. ຈະບໍ່ມີການສ້າງບັນຊີ.',
     },
   },
+  th: {
+    deviceVerification: {
+      subject: 'MyLife OS: ยืนยันอุปกรณ์ใหม่ของคุณ',
+      heading: 'ยืนยันอุปกรณ์ของคุณ',
+      intro: 'มีการเข้าสู่ระบบบัญชี MyLife OS ของคุณจากอุปกรณ์ใหม่ กรุณาใส่รหัสนี้เพื่อยืนยันว่าเป็นคุณ:',
+      expires: 'รหัสนี้จะหมดอายุใน {minutes} นาที',
+      ignore: 'หากไม่ใช่คุณ อย่าบอกรหัสนี้กับใครและกรุณาเปลี่ยนรหัสผ่านทันที',
+    },
+    signInCode: {
+      subject: 'MyLife OS: รหัสเข้าสู่ระบบของคุณ',
+      heading: 'รหัสเข้าสู่ระบบของคุณ',
+      intro: 'ใช้รหัสนี้เพื่อเข้าสู่ระบบบัญชี MyLife OS ของคุณ:',
+      expires: 'รหัสนี้จะหมดอายุใน {minutes} นาที',
+      ignore: 'หากคุณไม่ได้พยายามเข้าสู่ระบบ คุณไม่ต้องสนใจอีเมลนี้',
+    },
+    passwordReset: {
+      subject: 'MyLife OS: ตั้งรหัสผ่านใหม่',
+      heading: 'ตั้งรหัสผ่านใหม่',
+      intro: 'เราได้รับคำขอตั้งรหัสผ่านใหม่สำหรับบัญชี MyLife OS ของคุณ กรุณาใส่รหัสนี้เพื่อตั้งรหัสผ่านใหม่:',
+      expires: 'รหัสนี้จะหมดอายุใน {minutes} นาที',
+      ignore: 'หากคุณไม่ได้ขอตั้งรหัสผ่านใหม่ คุณไม่ต้องสนใจอีเมลนี้ รหัสผ่านของคุณจะไม่เปลี่ยน',
+    },
+    registerCode: {
+      subject: 'MyLife OS: ยืนยันอีเมลของคุณ',
+      heading: 'ยืนยันอีเมลของคุณ',
+      intro: 'ขอบคุณที่ลงทะเบียน MyLife OS กรุณาใส่รหัสนี้เพื่อยืนยันอีเมลและสร้างบัญชีของคุณ:',
+      expires: 'รหัสนี้จะหมดอายุใน {minutes} นาที',
+      ignore: 'หากคุณไม่ได้ลงทะเบียน คุณไม่ต้องสนใจอีเมลนี้ จะไม่มีการสร้างบัญชี',
+    },
+  },
+  zh: {
+    deviceVerification: {
+      subject: 'MyLife OS：验证您的新设备',
+      heading: '验证您的设备',
+      intro: '有人从新设备登录了您的 MyLife OS 账户。请输入此验证码以确认是您本人：',
+      expires: '此验证码将在 {minutes} 分钟后过期。',
+      ignore: '如果不是您本人操作，请勿分享此验证码，并立即更改密码。',
+    },
+    signInCode: {
+      subject: 'MyLife OS：您的登录验证码',
+      heading: '您的登录验证码',
+      intro: '请使用此验证码登录您的 MyLife OS 账户：',
+      expires: '此验证码将在 {minutes} 分钟后过期。',
+      ignore: '如果您没有尝试登录，可以忽略此邮件。',
+    },
+    passwordReset: {
+      subject: 'MyLife OS：重置您的密码',
+      heading: '重置您的密码',
+      intro: '我们收到了重置您 MyLife OS 账户密码的请求。请输入此验证码以设置新密码：',
+      expires: '此验证码将在 {minutes} 分钟后过期。',
+      ignore: '如果您没有请求重置密码，可以忽略此邮件。您的密码不会更改。',
+    },
+    registerCode: {
+      subject: 'MyLife OS：确认您的邮箱',
+      heading: '确认您的邮箱',
+      intro: '感谢您注册 MyLife OS。请输入此验证码以确认邮箱并创建您的账户：',
+      expires: '此验证码将在 {minutes} 分钟后过期。',
+      ignore: '如果您没有注册，可以忽略此邮件。不会创建任何账户。',
+    },
+  },
 };
 
 type AuthNoticeMailText = {
@@ -108,6 +168,22 @@ const AUTH_NOTICE_MAIL_TEXT: Record<Locale, Record<AuthNoticeMailKind, AuthNotic
       ignore: 'ຖ້າບໍ່ແມ່ນທ່ານ, ທ່ານສາມາດລະເລີຍອີເມວນີ້ໄດ້. ບັນຊີຂອງທ່ານບໍ່ມີການປ່ຽນແປງ.',
     },
   },
+  th: {
+    registerExisting: {
+      subject: 'MyLife OS: คุณมีบัญชีอยู่แล้ว',
+      heading: 'คุณมีบัญชีอยู่แล้ว',
+      intro: 'มีคนพยายามสร้างบัญชี MyLife OS ใหม่ด้วยอีเมลนี้ อีเมลนี้มีบัญชีอยู่แล้ว จึงไม่ได้สร้างบัญชีใหม่ คุณสามารถเข้าสู่ระบบ หรือใช้ "ลืมรหัสผ่าน" หากจำรหัสผ่านไม่ได้',
+      ignore: 'หากไม่ใช่คุณ คุณไม่ต้องสนใจอีเมลนี้ บัญชีของคุณไม่มีการเปลี่ยนแปลง',
+    },
+  },
+  zh: {
+    registerExisting: {
+      subject: 'MyLife OS：您已有账户',
+      heading: '您已有账户',
+      intro: '有人尝试使用此邮箱创建新的 MyLife OS 账户。该邮箱已有账户，因此没有创建新账户。您可以直接登录；如果忘记密码，请使用“忘记密码”。',
+      ignore: '如果不是您本人操作，可以忽略此邮件。您的账户没有任何更改。',
+    },
+  },
 };
 
 const AUTH_MAIL_COMMON: Record<Locale, AuthMailCommon> = {
@@ -118,6 +194,14 @@ const AUTH_MAIL_COMMON: Record<Locale, AuthMailCommon> = {
   lo: {
     codeLabel: 'ລະຫັດຂອງທ່ານ',
     footer: 'MyLife OS · ວາງແຜນແຕ່ລະມື້, ສ້າງນິໄສ ແລະ ຕິດຕາມທຸກກີບ.',
+  },
+  th: {
+    codeLabel: 'รหัสของคุณ',
+    footer: 'MyLife OS · วางแผนแต่ละวัน สร้างนิสัย และติดตามทุกกีบ',
+  },
+  zh: {
+    codeLabel: '您的验证码',
+    footer: 'MyLife OS · 规划每一天，培养好习惯，记录每一笔基普。',
   },
 };
 

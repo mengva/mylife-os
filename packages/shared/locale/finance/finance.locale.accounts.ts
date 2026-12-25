@@ -27,6 +27,28 @@ const lo: Record<ValidationMessageKey, string> = {
     accountNumberLength: "ເລກບັນຊີຕ້ອງມີ {min} ຫາ {max} ຕົວເລກ",
 };
 
+const th: Record<ValidationMessageKey, string> = {
+    invalidCurrencyCode: "กรุณาใช้รหัสสกุลเงิน 3 ตัวอักษร เช่น LAK",
+    currencyNotOffered: "กรุณาเลือกสกุลเงินใดสกุลเงินหนึ่ง: {currencies}",
+    sameAccount: "กรุณาเลือกสองบัญชีที่ต่างกัน",
+    receivedAmountRequired: "สองบัญชีนี้ใช้สกุลเงินต่างกัน กรุณาใส่จำนวนเงินที่ได้รับด้วย",
+    channelRequired: "กรุณาเลือกธนาคารหรือกระเป๋าเงินอิเล็กทรอนิกส์",
+    channelNameRequired: "กรุณาระบุชื่อธนาคารหรือกระเป๋าเงินอิเล็กทรอนิกส์",
+    accountNumberDigits: "เลขบัญชีต้องเป็นตัวเลขเท่านั้น",
+    accountNumberLength: "เลขบัญชีต้องมี {min} ถึง {max} หลัก",
+};
+
+const zh: Record<ValidationMessageKey, string> = {
+    invalidCurrencyCode: "请使用 3 个字母的货币代码，例如 LAK",
+    currencyNotOffered: "请选择以下货币之一：{currencies}",
+    sameAccount: "请选择两个不同的账户",
+    receivedAmountRequired: "两个账户使用不同的货币，请同时输入收到的金额",
+    channelRequired: "请选择银行或电子钱包",
+    channelNameRequired: "请输入银行或电子钱包的名称",
+    accountNumberDigits: "账号只能包含数字",
+    accountNumberLength: "账号必须为 {min} 到 {max} 位数字",
+};
+
 const enLabels = {
     accountName: "Account name",
     currencyCode: "Currency",
@@ -47,8 +69,26 @@ const loLabels: Record<ValidationLabelKey, string> = {
     receivedAmount: "ຈຳນວນເງິນທີ່ໄດ້ຮັບ",
 };
 
+const thLabels: Record<ValidationLabelKey, string> = {
+    accountName: "ชื่อบัญชี",
+    currencyCode: "สกุลเงิน",
+    channelName: "ชื่อช่องทาง",
+    openingBalance: "ยอดเงินเริ่มต้น",
+    transferAmount: "จำนวนเงินโอน",
+    receivedAmount: "จำนวนเงินที่ได้รับ",
+};
+
+const zhLabels: Record<ValidationLabelKey, string> = {
+    accountName: "账户名称",
+    currencyCode: "货币",
+    channelName: "渠道名称",
+    openingBalance: "初始余额",
+    transferAmount: "转账金额",
+    receivedAmount: "收到的金额",
+};
+
 export const { getValidationMessage, getValidationLabel } =
     createValidationLocale<ValidationMessageKey, ValidationLabelKey>({
-        messages: { en, lo } satisfies Record<Locale, Record<ValidationMessageKey, string>>,
-        labels: { en: enLabels, lo: loLabels },
+        messages: { en, lo, th, zh } satisfies Record<Locale, Record<ValidationMessageKey, string>>,
+        labels: { en: enLabels, lo: loLabels, th: thLabels, zh: zhLabels },
     });

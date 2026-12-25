@@ -1,6 +1,6 @@
 import type { Locale } from '@/server/server/trpc/trpc.context';
 
-// Server messages for self-registration (/register), en + lo.
+// Server messages for self-registration (/register), en + lo + th + zh.
 const messages = {
   en: {
     registrationClosed: 'Registration is closed. Please ask an administrator to create your account.',
@@ -28,6 +28,32 @@ const messages = {
     detailsRegistered: 'ກະລຸນາປ່ຽນອີເມວ ຫຼື ເບີໂທທີ່ຖືກລົງທະບຽນແລ້ວ.',
     registered: 'ສ້າງບັນຊີຂອງທ່ານແລ້ວ. ຍິນດີຕ້ອນຮັບສູ່ MyLife OS!',
     auditRegistered: 'ສ້າງບັນຊີ (ລົງທະບຽນເອງ)',
+  },
+  th: {
+    registrationClosed: 'ปิดรับการลงทะเบียนแล้ว กรุณาให้ผู้ดูแลระบบสร้างบัญชีให้คุณ',
+    codeSent: 'เราได้ส่งรหัส 6 หลักไปที่อีเมลของคุณแล้ว กรุณาใส่รหัสเพื่อสร้างบัญชี',
+    codeResent: 'ส่งรหัสใหม่แล้ว',
+    codeInvalid: 'รหัสไม่ถูกต้องหรือหมดอายุแล้ว',
+    emailTaken: 'อีเมลนี้มีบัญชีอยู่แล้ว กรุณาเข้าสู่ระบบแทน',
+    phoneTaken: 'เบอร์โทรศัพท์นี้ถูกใช้กับบัญชีอื่นแล้ว กรุณากลับไปใช้เบอร์อื่น',
+    emailRegistered: 'อีเมลนี้ลงทะเบียนแล้ว',
+    phoneRegistered: 'เบอร์โทรศัพท์นี้ลงทะเบียนแล้ว',
+    detailsRegistered: 'กรุณาเปลี่ยนอีเมลหรือเบอร์โทรศัพท์ที่ลงทะเบียนไว้แล้ว',
+    registered: 'สร้างบัญชีของคุณแล้ว ยินดีต้อนรับสู่ MyLife OS!',
+    auditRegistered: 'สร้างบัญชี (ลงทะเบียนเอง)',
+  },
+  zh: {
+    registrationClosed: '注册已关闭，请联系管理员为您创建账户。',
+    codeSent: '我们已向您的邮箱发送 6 位验证码，请输入以创建账户。',
+    codeResent: '新的验证码已发送。',
+    codeInvalid: '验证码不正确或已过期。',
+    emailTaken: '该邮箱已有账户，请直接登录。',
+    phoneTaken: '该电话号码已被其他账户使用，请返回并使用其他号码。',
+    emailRegistered: '该邮箱已注册。',
+    phoneRegistered: '该电话号码已注册。',
+    detailsRegistered: '请更改已注册的邮箱或电话号码。',
+    registered: '您的账户已创建，欢迎使用 MyLife OS！',
+    auditRegistered: '创建账户（自助注册）',
   },
 } satisfies Record<Locale, Record<string, string>>;
 

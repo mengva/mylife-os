@@ -1,4 +1,4 @@
-// Personal-growth validation text (en + lo), shared by goals, habits and learning.
+// Personal-growth validation text (en + lo + th + zh), shared by goals, habits and learning.
 export {
     getValidationMessage as getPersonalGrowthValidationMessage,
     getValidationLabel as getPersonalGrowthValidationLabel,

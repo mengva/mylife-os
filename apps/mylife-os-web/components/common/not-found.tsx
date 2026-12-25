@@ -20,9 +20,9 @@ import { Button } from "@workspace/ui/components/button"
 import { Card, CardContent } from "@workspace/ui/components/card"
 import { useTheme } from "@/components/theme/theme-provider"
 import { MyLifeOsLogo } from "@/components/common/my-life-os-logo"
-import type { Locale } from "@workspace/shared/locale/common"
+import type { AppLocale } from "@/lib/i18n/use-app-locale"
 
-type Language = Locale
+type Language = AppLocale
 
 const LOCALE_COOKIE_MAX_AGE = 365 * 24 * 60 * 60
 

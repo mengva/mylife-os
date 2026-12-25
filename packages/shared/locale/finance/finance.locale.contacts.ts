@@ -10,6 +10,10 @@ export type ValidationMessageKey = keyof typeof en;
 
 const lo: Record<ValidationMessageKey, string> = {};
 
+const th: Record<ValidationMessageKey, string> = {};
+
+const zh: Record<ValidationMessageKey, string> = {};
+
 const enLabels = {
     contactName: "Name",
     nickname: "Nickname",
@@ -22,8 +26,18 @@ const loLabels: Record<ValidationLabelKey, string> = {
     nickname: "ຊື່ຫຼິ້ນ",
 };
 
+const thLabels: Record<ValidationLabelKey, string> = {
+    contactName: "ชื่อ",
+    nickname: "ชื่อเล่น",
+};
+
+const zhLabels: Record<ValidationLabelKey, string> = {
+    contactName: "姓名",
+    nickname: "昵称",
+};
+
 export const { getValidationMessage, getValidationLabel } =
     createValidationLocale<ValidationMessageKey, ValidationLabelKey>({
-        messages: { en, lo } satisfies Record<Locale, Record<ValidationMessageKey, string>>,
-        labels: { en: enLabels, lo: loLabels },
+        messages: { en, lo, th, zh } satisfies Record<Locale, Record<ValidationMessageKey, string>>,
+        labels: { en: enLabels, lo: loLabels, th: thLabels, zh: zhLabels },
     });

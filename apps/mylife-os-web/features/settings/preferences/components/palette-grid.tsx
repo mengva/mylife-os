@@ -2,13 +2,13 @@
 
 import { Check } from "lucide-react"
 import { DEFAULT_PALETTE, PALETTES, isPaletteId, type PaletteId } from "@/theme/palettes"
-import type { Locale } from "@workspace/shared/locale/common"
+import type { AppLocale } from "@/lib/i18n/use-app-locale"
 
 const PALETTE_IDS = Object.keys(PALETTES) as PaletteId[]
 
 interface Props {
   palette: PaletteId
-  locale: Locale
+  locale: AppLocale
   labelId: string
   onChange: (palette: PaletteId) => void
 }

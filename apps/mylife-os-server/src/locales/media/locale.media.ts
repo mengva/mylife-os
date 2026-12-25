@@ -1,6 +1,6 @@
 import type { Locale } from '@/server/server/trpc/trpc.context';
 
-// Server-side media messages (business-rule errors), en + lo.
+// Server-side media messages (business-rule errors), en + lo + th + zh.
 const messages = {
   en: {
     serverError: 'Something went wrong. Please try again.',
@@ -21,6 +21,26 @@ const messages = {
     assetInUse: 'ໄຟລ໌ນີ້ຖືກໃຊ້ຢູ່ບ່ອນອື່ນແລ້ວ.',
     tooManyUploads: 'ອັບໂຫຼດຫຼາຍເກີນໄປ. ກະລຸນາລໍຖ້າຈັກໜ້ອຍແລ້ວລອງໃໝ່.',
     storageUnavailable: 'ບ່ອນເກັບໄຟລ໌ໃຊ້ບໍ່ໄດ້ໃນຕອນນີ້. ກະລຸນາລອງໃໝ່ພາຍຫຼັງ.',
+  },
+  th: {
+    serverError: 'เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง',
+    assetNotFound: 'ไม่พบไฟล์',
+    uploadMissing: 'การอัปโหลดไม่เสร็จสมบูรณ์ กรุณาเลือกไฟล์อีกครั้ง',
+    uploadInvalid: 'ไฟล์ที่อัปโหลดไม่ใช่รูปที่รองรับหรือมีขนาดใหญ่เกินไป',
+    audioInvalid: 'ไฟล์ที่อัปโหลดไม่ใช่ไฟล์เสียงที่รองรับหรือมีขนาดใหญ่เกินไป',
+    assetInUse: 'ไฟล์นี้ถูกใช้อยู่ที่อื่นแล้ว',
+    tooManyUploads: 'อัปโหลดมากเกินไป กรุณารอสักครู่แล้วลองใหม่',
+    storageUnavailable: 'ที่เก็บไฟล์ใช้งานไม่ได้ในขณะนี้ กรุณาลองใหม่ภายหลัง',
+  },
+  zh: {
+    serverError: '出错了，请重试。',
+    assetNotFound: '未找到文件。',
+    uploadMissing: '上传未完成，请重新选择文件。',
+    uploadInvalid: '上传的文件不是支持的图片格式或过大。',
+    audioInvalid: '上传的文件不是支持的音频格式或过大。',
+    assetInUse: '该文件已在其他地方使用。',
+    tooManyUploads: '上传次数过多，请稍等片刻后重试。',
+    storageUnavailable: '文件存储目前不可用，请稍后再试。',
   },
 } satisfies Record<Locale, Record<string, string>>;
 

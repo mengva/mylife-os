@@ -15,10 +15,10 @@ import {
   isPaletteId,
   type PaletteId,
 } from "@/theme/palettes"
-import type { Locale } from "@workspace/shared/locale/common"
+import type { AppLocale } from "@/lib/i18n/use-app-locale"
 import { APPEARANCE_LABEL_CLASSES, type AppearanceLabelsFrom } from "@/components/theme/appearance-labels"
 
-type PaletteLanguage = Locale
+type PaletteLanguage = AppLocale
 
 /** Compact trigger padding: tighter until the name shows. */
 const COMPACT_TRIGGER: Record<AppearanceLabelsFrom, string> = {

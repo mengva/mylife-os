@@ -1,4 +1,4 @@
-# Shared Schema & Locale Guide (Zod, en + lo)
+# Shared Schema & Locale Guide (Zod, en + lo + th + zh)
 
 **Status:** Mandatory
 **Applies to:** every AI agent and developer who creates or changes anything in
@@ -17,8 +17,9 @@ use the **same** schema in:
 - **Frontend** (`apps/mylife-os-web`): form validation with `zodResolver`, for user experience.
 - **Backend** (`apps/mylife-os-server`): tRPC `.input(...)` / REST parsing, the real security boundary.
 
-All user-facing validation text exists in **English (`en`) and Lao (`lo`)** in
-`packages/shared/locale/<module>/`.
+All user-facing validation text exists in **English (`en`), Lao (`lo`), Thai (`th`)
+and Simplified Chinese (`zh`)** in `packages/shared/locale/<module>/`. The same four
+languages are used for the server messages and emails in `apps/mylife-os-server/src/locales/`.
 
 The backend always validates again. Authorization, ownership and business rules
 stay in backend services; Zod does not replace them.
@@ -29,8 +30,8 @@ stay in backend services; Zod does not replace them.
 
 | Folder | Contains ONLY | Must NEVER contain |
 |---|---|---|
-| `packages/shared/locale/` | en + lo messages and labels, typed getters | Zod, validation logic, business logic |
-| `packages/shared/schema/` | Zod schemas, plain validation constants, inferred types | en/lo text tables, React, Next.js, Hono, Prisma, DB access, auth logic |
+| `packages/shared/locale/` | en + lo + th + zh messages and labels, typed getters | Zod, validation logic, business logic |
+| `packages/shared/schema/` | Zod schemas, plain validation constants, inferred types | translated text tables, React, Next.js, Hono, Prisma, DB access, auth logic |
 
 Every module folder in `schema/` has a folder **with the same name** in `locale/`.
 
@@ -42,8 +43,8 @@ Every module folder in `schema/` has a folder **with the same name** in `locale/
 packages/shared/
 ├── locale/
 │   ├── common/
-│   │   ├── common.locale.type.ts        # Locale = "lo" | "en"  (the only locale type)
-│   │   ├── common.locale.constants.ts   # createValidationLocale, createMessageGetter,
+│   │   ├── common.locale.type.ts        # Locale = "lo" | "en" | "th" | "zh"  (the only locale type)
+│   │   ├── common.locale.constants.ts   # LOCALES, resolveLocale, createValidationLocale, createMessageGetter,
 │   │   │                                # createLabelGetter, interpolateValidationMessage
 │   │   ├── common.locale.uuid.ts        # UUID_LABEL_KEYS + UUID labels/messages
 │   │   ├── common.locale.sanitize.ts    # no-HTML / no-link messages
@@ -103,7 +104,7 @@ no prefix.
 
 | File | Contains |
 |---|---|
-| `<module>.locale.validate.ts` | en + lo messages and labels for the whole module, plus getters |
+| `<module>.locale.validate.ts` | en + lo + th + zh messages and labels for the whole module, plus getters |
 | `<module>.locale.<feature>.ts` | Same, one file per feature when a module has features (e.g. `daily-life.locale.journal.ts`) |
 | `index.ts` | re-exports; alias getter names when several files export the same name |
 
@@ -153,7 +154,7 @@ label key and message key. Reuse what exists:
 
 - IDs → UUID schemas in `schema/common/common.variables.ts`. If the ID key is
   missing, add it to `UUID_LABEL_KEYS` in `locale/common/common.locale.uuid.ts`
-  (plus its Lao name) and its English export in `common.variables.ts`.
+  (plus its Lao, Thai and Chinese names) and its English export in `common.variables.ts`.
 - Files, pagination, sort order → `schema/common/common.validate.ts`.
 - HTML/link sanitizing → `zodSanitizeInput` from `schema/common/common.variables.ts`. It refuses
   `<`, `>` and links, and is the default for every text input.
@@ -182,6 +183,16 @@ const lo: Record<ValidationMessageKey, string> = {
     tooLong: "{label} ຍາວເກີນໄປ",
 };
 
+const th: Record<ValidationMessageKey, string> = {
+    required: "กรุณาระบุ{label}",
+    tooLong: "{label}ยาวเกินไป",
+};
+
+const zh: Record<ValidationMessageKey, string> = {
+    required: "{label}不能为空",
+    tooLong: "{label}过长",
+};
+
 const enLabels = {
     accountName: "Account name",
 };
@@ -192,10 +203,18 @@ const loLabels: Record<ValidationLabelKey, string> = {
     accountName: "ຊື່ບັນຊີ",
 };
 
+const thLabels: Record<ValidationLabelKey, string> = {
+    accountName: "ชื่อบัญชี",
+};
+
+const zhLabels: Record<ValidationLabelKey, string> = {
+    accountName: "账户名称",
+};
+
 export const { getValidationMessage, getValidationLabel } =
     createValidationLocale<ValidationMessageKey, ValidationLabelKey>({
-        messages: { en, lo } satisfies Record<Locale, Record<ValidationMessageKey, string>>,
-        labels: { en: enLabels, lo: loLabels },
+        messages: { en, lo, th, zh } satisfies Record<Locale, Record<ValidationMessageKey, string>>,
+        labels: { en: enLabels, lo: loLabels, th: thLabels, zh: zhLabels },
     });
 ```
 
@@ -211,8 +230,10 @@ export {
 ```
 
 Rules:
-- `en` is the source table. `lo` is typed `Record<Key, string>`, so a missing Lao key is a type error.
-- Placeholders (`{label}`, `{min}`, `{max}`, `{types}`) must be identical in both languages.
+- `en` is the source table. `lo`, `th` and `zh` are typed `Record<Key, string>`, so a missing key is a type error.
+- Placeholders (`{label}`, `{min}`, `{max}`, `{types}`) must be identical in every language.
+  `apps/mylife-os-server/src/locales/locales.test.ts` checks keys, placeholders and scripts of all tables.
+- Chinese is Simplified (zh-CN). Thai and Chinese put no space between `{label}` and the text around it.
 - Always use `createValidationLocale` (or `createMessageGetter` / `createLabelGetter`). Do not hand-write getters.
 
 ### Step 2 — Constants: `schema/finance/accounts/accounts.constants.ts`
@@ -344,12 +365,13 @@ create: protectedProcedure
 import { zodResolver } from "@hookform/resolvers/zod";
 import { getFinanceAccountsValidation } from "@workspace/shared/schema/finance";
 
-const { zodValidationCreateAccount } = getFinanceAccountsValidation(locale); // "en" | "lo"
+const { zodValidationCreateAccount } = getFinanceAccountsValidation(locale); // Locale
 useForm({ resolver: zodResolver(zodValidationCreateAccount) });
 ```
 
 The backend gets the request locale from `getLocale` in
-`apps/mylife-os-server/src/server/trpc/trpc.context.ts` (`ctx.locale`).
+`apps/mylife-os-server/src/server/trpc/trpc.context.ts` (`ctx.locale`). It reads `x-locale`, then `Accept-Language`, with `resolveLocale` from
+`@workspace/shared/locale/common`.
 
 ---
 
@@ -360,7 +382,7 @@ When refactoring shared validation, keep exactly:
 - required / optional / nullable / default behavior
 - trim, transform, regex, refine and sanitize behavior
 - existing export names and inferred type names
-- en and lo text, keys and placeholders
+- en, lo, th and zh text, keys and placeholders
 - API request shapes, tRPC procedure names, REST routes
 - authentication, authorization, business logic and database behavior
 
@@ -385,7 +407,7 @@ When refactoring shared validation, keep exactly:
 ## 9. Checklist
 
 - [ ] Searched for an existing schema / locale key first.
-- [ ] Text only in `locale/<module>/`, in both `en` and `lo`, with matching keys and placeholders.
+- [ ] Text only in `locale/<module>/`, in `en`, `lo`, `th` and `zh`, with matching keys and placeholders.
 - [ ] Zod only in `schema/<module>/`; no translated text in schema files.
 - [ ] File names: `<module>.constants.ts`, `<module>.variables.ts`, `<module>.validate.ts`, `index.ts`.
 - [ ] Field schemas built per locale, cached, with English exports.

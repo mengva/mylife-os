@@ -1,10 +1,16 @@
 "use client"
 
 import { useT } from "next-i18next/client"
-import type { Locale } from "@workspace/shared/locale/common"
+import type { PreferenceLocaleValue } from "@workspace/shared/schema/settings"
 
-/** Current UI language as the shared `Locale` ("en" | "lo"). */
-export function useAppLocale(): Locale {
+/**
+ * The languages the web app is translated into and offers: PREFERENCE_LOCALES.
+ * The shared `Locale` can hold more (the API also answers in Thai and Chinese).
+ */
+export type AppLocale = PreferenceLocaleValue
+
+/** Current UI language. */
+export function useAppLocale(): AppLocale {
   const { i18n } = useT()
   return i18n.language?.startsWith("lo") ? "lo" : "en"
 }

@@ -1,7 +1,7 @@
 import type { Locale } from "../common/common.locale.type";
 import { createValidationLocale } from "../common/common.locale.constants";
 
-// Validation text for the songwriting feature (en + lo).
+// Validation text for the songwriting feature (en + lo + th + zh).
 
 const en = {
     required: "{label} is required",
@@ -29,6 +29,30 @@ const lo: Record<ValidationMessageKey, string> = {
     tooManyStyles: "ເພີ່ມສະໄຕລ໌ໄດ້ບໍ່ເກີນ {max} ອັນ",
 };
 
+const th: Record<ValidationMessageKey, string> = {
+    required: "กรุณาระบุ{label}",
+    tooLong: "{label}ต้องไม่เกิน {max} ตัวอักษร",
+    mustBeNumber: "{label}ต้องเป็นตัวเลข",
+    mustBeInteger: "{label}ต้องเป็นจำนวนเต็ม",
+    outOfRange: "{label}ต้องอยู่ระหว่าง {min} ถึง {max}",
+    importEmpty: "กรุณาเพิ่มอย่างน้อยหนึ่งเพลงเพื่อนำเข้า",
+    importTooMany: "นำเข้าได้ไม่เกิน {max} เพลงต่อครั้ง",
+    nothingToUpdate: "กรุณาแก้ไขอย่างน้อยหนึ่งช่อง",
+    tooManyStyles: "เพิ่มสไตล์ได้ไม่เกิน {max} รายการ",
+};
+
+const zh: Record<ValidationMessageKey, string> = {
+    required: "{label}不能为空",
+    tooLong: "{label}不能超过 {max} 个字符",
+    mustBeNumber: "{label}必须是数字",
+    mustBeInteger: "{label}必须是整数",
+    outOfRange: "{label}必须在 {min} 到 {max} 之间",
+    importEmpty: "请至少添加一首歌曲再导入",
+    importTooMany: "每次最多导入 {max} 首歌曲",
+    nothingToUpdate: "请至少修改一项",
+    tooManyStyles: "最多添加 {max} 种风格",
+};
+
 const enLabels = {
     songTitle: "Song name",
     songStyle: "Song style",
@@ -49,8 +73,26 @@ const loLabels: Record<ValidationLabelKey, string> = {
     limit: "ຈຳນວນຕໍ່ໜ້າ",
 };
 
+const thLabels: Record<ValidationLabelKey, string> = {
+    songTitle: "ชื่อเพลง",
+    songStyle: "สไตล์เพลง",
+    lyrics: "เนื้อเพลง",
+    search: "คำค้นหา",
+    page: "หน้า",
+    limit: "จำนวนต่อหน้า",
+};
+
+const zhLabels: Record<ValidationLabelKey, string> = {
+    songTitle: "歌曲名称",
+    songStyle: "歌曲风格",
+    lyrics: "歌词",
+    search: "搜索内容",
+    page: "页码",
+    limit: "每页数量",
+};
+
 export const { getValidationMessage, getValidationLabel } =
     createValidationLocale<ValidationMessageKey, ValidationLabelKey>({
-        messages: { en, lo } satisfies Record<Locale, Record<ValidationMessageKey, string>>,
-        labels: { en: enLabels, lo: loLabels },
+        messages: { en, lo, th, zh } satisfies Record<Locale, Record<ValidationMessageKey, string>>,
+        labels: { en: enLabels, lo: loLabels, th: thLabels, zh: zhLabels },
     });

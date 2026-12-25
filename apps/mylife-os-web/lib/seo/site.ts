@@ -1,17 +1,17 @@
 import enSeo from "@/locales/en/seo.json"
 import loSeo from "@/locales/lo/seo.json"
-import type { Locale } from "@workspace/shared/locale/common"
+import type { AppLocale } from "@/lib/i18n/use-app-locale"
 
 export type SeoText = typeof enSeo
 export type SeoPageKey = keyof SeoText["pages"]
 
 /** SEO text per locale (locales/<locale>/seo.json, namespace "seo"). */
-export const SEO_TEXT: Record<Locale, SeoText> = { en: enSeo, lo: loSeo }
+export const SEO_TEXT: Record<AppLocale, SeoText> = { en: enSeo, lo: loSeo }
 
 export const SITE_NAME = enSeo.siteName
 
 /** Open Graph locale codes. */
-export const OG_LOCALES: Record<Locale, string> = { en: "en_US", lo: "lo_LA" }
+export const OG_LOCALES: Record<AppLocale, string> = { en: "en_US", lo: "lo_LA" }
 
 export const LOCALE_COOKIE = "NEXT_LOCALE"
 
