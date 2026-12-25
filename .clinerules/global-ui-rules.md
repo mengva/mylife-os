@@ -21,6 +21,14 @@ First, report the following information to me:
 
 Wait for my approval before proceeding with any implementation.
 
+## Shared Validation (Zod) and Locale Rule
+
+Any change in `packages/shared/schema/` or `packages/shared/locale/` MUST follow `docs/SHARED-SCHEMA-LOCALE.md` exactly (folder structure, file names, en + lo text, import paths). Read it before writing any validation code.
+
+## Frontend Structure Rule
+
+Any change in `apps/mylife-os-web` MUST follow `docs/FRONTEND-STRUCTURE.md` exactly (routes only in `app/`, feature code in `features/<module>/<feature>/`, kebab-case names, en + lo translations). Read it before writing frontend code.
+
 ## Backend API Test Rule
 
 Every time you create a backend API (a new tRPC procedure or REST route in `apps/mylife-os-server`), you MUST create its test files and run them in the same task, without being asked. The tests must prove that the API does what I asked for. When you change an existing API, update its tests and run them too. An API without passing tests is not finished.
