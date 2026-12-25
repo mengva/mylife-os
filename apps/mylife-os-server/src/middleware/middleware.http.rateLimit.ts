@@ -3,6 +3,7 @@ import type { Context as HonoContext } from "hono"
 import { clientIpFromForwardedFor, getIPAddress, type Locale } from '../server/trpc/trpc.context';
 import { getSecurityMessage } from '../locales/auth/locale.auth.security';
 import { redis } from '../lib/redis';
+import { toRateLimitIp } from '../utils/util.rateLimitIp';
 
 export { clientIpFromForwardedFor };
 
@@ -96,10 +97,10 @@ export class RateLimiterMiddleware {
 
     /**
      * The client IP used as the rate-limit key. Delegates to getIPAddress so rate limiting
-     * and request context share the same TRUST_PROXY-aware extraction.
+     * and request context find the client the same way; an IPv6 network counts as one client.
      */
     public static getIpAddress(c: HonoContext): string {
-        return getIPAddress(c);
+        return toRateLimitIp(getIPAddress(c));
     }
 
     /**

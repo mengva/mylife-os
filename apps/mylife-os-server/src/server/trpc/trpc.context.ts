@@ -1,11 +1,20 @@
+import { createHash, timingSafeEqual } from 'node:crypto';
+import { isIP } from 'node:net';
 import { UserRoleDto } from '@/server/interfaces/interface.constants';
 import type { Locale } from '@workspace/shared/locale/common';
 export type { Locale };
+import {
+  WEB_CLIENT_IP_HEADER,
+  WEB_PROXY_SECRET_HEADER,
+  clientIpFromForwardedFor,
+  clientIpFromProxyHeaders,
+  parseTrustProxy,
+} from '@workspace/shared/utils/util.clientIp';
+export { clientIpFromForwardedFor };
 import { CookieHelper } from '@/server/utils/util.cookie';
 import { DeviceCryptoHelper, EMPTY_BODY_SHA256 } from '@/server/utils/util.deviceCrypto';
 import { getAllowedOrigins } from '@/server/config/config.origins';
 import { env } from '@/server/config/config.env';
-import { parseTrustProxy } from '@/server/config/config.secureEnv';
 import { getConnInfo } from '@hono/node-server/conninfo';
 import type { Context as HonoContext, MiddlewareHandler } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
@@ -61,37 +70,34 @@ const createAnonymousUser = (): UserInfoDto => ({
   deviceId: '',
 });
 
+const sha256 = (value: string): Buffer => createHash('sha256').update(value, 'utf8').digest();
+
 /**
- * The client IP inside X-Forwarded-For when `hops` proxies sit in front.
- * Each proxy appends the address it received the request from, so the client is the
- * `hops`-th entry from the RIGHT. Entries further left were sent by the client itself
- * and can be anything, so they are never used. Returns undefined when the header has
- * fewer entries than expected (the request did not pass through every proxy).
+ * The visitor's IP sent by our web server, which calls the API for the browser. Accepted only
+ * with WEB_PROXY_SECRET, because anyone can send the header itself.
  */
-export const clientIpFromForwardedFor = (header: string | null | undefined, hops: number): string | undefined => {
-  const entries = (header ?? '').split(',').map((entry) => entry.trim()).filter(Boolean);
-  return entries.length >= hops ? entries[entries.length - hops] : undefined;
+const clientIpFromWebServer = (headers: Headers): string | undefined => {
+  const secret = process.env.WEB_PROXY_SECRET;
+  const sentSecret = headers.get(WEB_PROXY_SECRET_HEADER);
+  // Hashed first, so both sides have the same length and the time taken tells nothing.
+  if (!secret || !sentSecret || !timingSafeEqual(sha256(sentSecret), sha256(secret))) {
+    return undefined;
+  }
+  const ip = headers.get(WEB_CLIENT_IP_HEADER)?.trim() ?? '';
+  return isIP(ip) ? ip : undefined;
 };
 
 /**
- * Extracts the client IP address while respecting TRUST_PROXY (see parseTrustProxy).
- * Falls back to the TCP peer address via getConnInfo so clients cannot spoof
- * forwarded headers when not behind a trusted proxy.
+ * The client IP: the visitor our web server vouches for, otherwise what the proxies in front
+ * of the API wrote (TRUST_PROXY, see parseTrustProxy), otherwise the TCP peer address.
+ * A client cannot choose any of these by sending a header.
  */
 export const getIPAddress = (c: HonoContext): string => {
-  const trust = parseTrustProxy(process.env.TRUST_PROXY) ?? { mode: 'none' };
   const headers = c.req.raw.headers;
-
-  if (trust.mode === 'cloudflare') {
-    const cfConnectingIP = headers.get('cf-connecting-ip')?.trim();
-    if (cfConnectingIP) {
-      return cfConnectingIP;
-    }
-  } else if (trust.mode === 'hops') {
-    const forwarded = clientIpFromForwardedFor(headers.get('x-forwarded-for'), trust.hops);
-    if (forwarded) {
-      return forwarded;
-    }
+  const trust = parseTrustProxy(process.env.TRUST_PROXY) ?? { mode: 'none' };
+  const ip = clientIpFromWebServer(headers) ?? clientIpFromProxyHeaders(headers, trust);
+  if (ip) {
+    return ip;
   }
 
   try {
