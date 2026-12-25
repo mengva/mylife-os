@@ -4,7 +4,7 @@ import { Copy, Pencil, Trash2 } from "lucide-react"
 import { useT } from "next-i18next/client"
 import toast from "react-hot-toast"
 import { Button } from "@workspace/ui/components/button"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@workspace/ui/components/dialog"
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@workspace/ui/components/dialog"
 import { Loading } from "@/components/common/loading"
 import { MusicCover } from "@/components/music/music-cover"
 import { NS } from "../songs.constants"
@@ -39,7 +39,7 @@ export function SongDetailDialog({ open, onOpenChange, song, isLoading, isError,
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent className="flex max-h-[92vh] flex-col sm:max-w-2xl">
         {!song ? (
           <>
             <DialogHeader>
@@ -49,25 +49,28 @@ export function SongDetailDialog({ open, onOpenChange, song, isLoading, isError,
           </>
         ) : (
           <>
-            <DialogHeader>
-              <div className="flex items-start gap-3 pr-8">
-                {/* An uploaded cover is shown larger; without one the gradient keeps its usual size. */}
-                <MusicCover seed={song.id} title={song.title} size={song.cover ? "xl" : "lg"} imageUrl={song.cover?.url} />
-                <div className="min-w-0">
-                  <DialogTitle className="text-xl [font-family:var(--ui-display)]">{song.title}</DialogTitle>
-                  <DialogDescription className="sr-only">{song.styles.join(", ")}</DialogDescription>
-                  <SongStyleChips styles={song.styles} className="mt-1.5" />
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {t("detail.version", { version: song.versionNumber })} ·{" "}
-                    {t("updated", { date: dateFormat.format(new Date(song.updatedAt)) })}
-                  </p>
+            {/* Only this part scrolls, so the buttons below stay visible with long lyrics. */}
+            <div className="-mx-4 min-h-0 flex-1 space-y-4 overflow-y-auto px-4">
+              <DialogHeader>
+                <div className="flex items-start gap-3 pr-8">
+                  {/* An uploaded cover is shown larger; without one the gradient keeps its usual size. */}
+                  <MusicCover seed={song.id} title={song.title} size={song.cover ? "xl" : "lg"} imageUrl={song.cover?.url} />
+                  <div className="min-w-0">
+                    <DialogTitle className="text-xl wrap-anywhere [font-family:var(--ui-display)]">{song.title}</DialogTitle>
+                    <DialogDescription className="sr-only">{song.styles.join(", ")}</DialogDescription>
+                    <SongStyleChips styles={song.styles} wrap className="mt-1.5" />
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {t("detail.version", { version: song.versionNumber })} ·{" "}
+                      {t("updated", { date: dateFormat.format(new Date(song.updatedAt)) })}
+                    </p>
+                  </div>
                 </div>
-              </div>
-            </DialogHeader>
+              </DialogHeader>
 
-            <div className="whitespace-pre-wrap rounded-xl bg-muted p-4 leading-relaxed text-foreground">{song.lyrics}</div>
+              <div className="wrap-anywhere whitespace-pre-wrap rounded-xl bg-muted p-4 leading-relaxed text-foreground">{song.lyrics}</div>
+            </div>
 
-            <div className="flex flex-wrap justify-end gap-2">
+            <DialogFooter className="flex-row flex-wrap justify-end">
               <Button variant="outline" onClick={copy}>
                 <Copy className="size-4" />
                 {t("detail.copy")}
@@ -80,7 +83,7 @@ export function SongDetailDialog({ open, onOpenChange, song, isLoading, isError,
                 <Pencil className="size-4" />
                 {t("detail.edit")}
               </Button>
-            </div>
+            </DialogFooter>
           </>
         )}
       </DialogContent>
