@@ -34,11 +34,20 @@ export function SavingsHistoryDialog({ savingsGoalId, onOpenChange, onDeleteCont
         ) : data.contributions.length === 0 ? (
           <p className="py-6 text-center text-sm text-muted-foreground">{t("historyEmpty")}</p>
         ) : (
-          <ul className="divide-y divide-border">
+          <ul className="min-w-0 divide-y divide-border">
             {data.contributions.map((c) => (
               <li key={c.id} className="flex items-center gap-3 py-2.5">
                 <span className="w-28 shrink-0 text-sm text-muted-foreground">{formatDateOnly(c.contributedAt, locale)}</span>
-                <span className="min-w-0 flex-1 truncate text-sm">{c.note}</span>
+                <span className="min-w-0 flex-1 truncate text-sm">
+                  {c.accountName}
+                  {c.accountCurrencyCode !== null && c.accountAmount !== null && c.accountCurrencyCode !== data.currencyCode && (
+                    <span className="text-muted-foreground">
+                      {" "}
+                      (<MoneyText amount={c.accountAmount} currencyCode={c.accountCurrencyCode} />)
+                    </span>
+                  )}
+                  {c.note && <span className={c.accountName ? "text-muted-foreground" : undefined}>{c.accountName ? ` · ${c.note}` : c.note}</span>}
+                </span>
                 <MoneyText amount={c.amount} currencyCode={data.currencyCode} tone={c.amount >= 0 ? "income" : "expense"} className="font-semibold" />
                 <Button
                   size="icon-sm"

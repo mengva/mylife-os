@@ -130,7 +130,7 @@ export default function TransactionsPage() {
                     key={tx.id}
                     transaction={tx}
                     onOpen={
-                      tx.isDebtPayment
+                      tx.isDebtPayment || tx.isSavingsContribution
                         ? undefined
                         : () => {
                           setEditing(tx)

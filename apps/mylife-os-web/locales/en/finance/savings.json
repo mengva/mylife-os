@@ -34,8 +34,17 @@
   "contribution": {
     "depositTitle": "Add money to goal",
     "withdrawTitle": "Withdraw from goal",
-    "saved": "Saved"
+    "saved": "Saved",
+    "fromAccount": "Take from account (optional)",
+    "toAccount": "Return to account (optional)",
+    "noAccount": "Do not change any account",
+    "noAccountHint": "Only the savings goal changes. Account balances stay the same.",
+    "expenseHint": "The balance goes down and an expense transaction is added.",
+    "incomeHint": "The balance goes up and an income transaction is added.",
+    "goalAmount": "Amount for the goal",
+    "takenAmount": "Taken from the account",
+    "addedAmount": "Added to the account"
   },
   "deleteTitle": "Delete \"{{name}}\"?",
-  "deleteDescription": "The goal and its contribution history will be deleted. It moves to the trash: you can restore it within 30 days from Settings → Trash."
+  "deleteDescription": "The goal, its contributions and the transactions they created will be deleted together, so account balances go back to what they were. If you have already spent the savings, keep the goal. It moves to the trash: you can restore it within 30 days from Settings → Trash."
 }

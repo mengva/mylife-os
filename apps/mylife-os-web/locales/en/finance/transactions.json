@@ -5,6 +5,9 @@
   "empty": "No transactions match these filters.",
   "debtPayment": "Debt payment",
   "debtPaymentLocked": "Created by a debt payment. Manage it from Debts.",
+  "savingsDeposit": "Savings",
+  "savingsWithdrawal": "Savings withdrawal",
+  "savingsLocked": "Created by a savings goal. Manage it from Savings.",
   "unsettled": "not settled",
   "stats": {
     "income": "Income",
