@@ -17,6 +17,7 @@ const TRANSACTION_SELECT = {
     account: { select: { name: true, currencyCode: true } },
     category: { select: { name: true, icon: true, color: true } },
     debtPayment: { select: { id: true } },
+    savingsContribution: { select: { id: true } },
 } satisfies Prisma.TransactionSelect;
 
 export type TransactionRow = Prisma.TransactionGetPayload<{ select: typeof TRANSACTION_SELECT }>;

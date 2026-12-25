@@ -65,6 +65,14 @@ async function financeTotals(userId: string, currencyCode: string, { start, end 
     return { income, expense, net: sumAmounts([income, -expense]) };
 }
 
+/** Net amount moved to savings goals, and what of it came back out. */
+async function savingsMoved(userId: string, currencyCode: string, { start, end }: Range) {
+    const rows = await FinanceBudgetsRepository.sumSavingsByType(userId, currencyCode, start, end);
+    const deposited = toNumberAmount(rows.find((r) => r.type === "EXPENSE")?._sum.amount);
+    const withdrawn = toNumberAmount(rows.find((r) => r.type === "INCOME")?._sum.amount);
+    return { net: sumAmounts([deposited, -withdrawn]), withdrawn };
+}
+
 export class ReportsServices {
     /** Everything the reports page shows, for the chosen period (calendar months, UTC). */
     static async summary(actor: ReportsActor, input: ZodValidationReportSummary): Promise<ReportSummaryDto> {
@@ -119,14 +127,16 @@ export class ReportsServices {
             return { start: monthStart(year, month, offset), end: monthStart(year, month, offset + 1) };
         });
 
-        const [now, before, trend, byBucket, byCategory, budgets] = await Promise.all([
+        const [now, before, trend, byBucket, byCategory, budgets, savings] = await Promise.all([
             financeTotals(userId, currencyCode, current),
             financeTotals(userId, currencyCode, previous),
             Promise.all(trendRanges.map((range) => financeTotals(userId, currencyCode, range))),
             FinanceBudgetsRepository.sumExpenseByBucket(userId, currencyCode, current.start, current.end),
             FinanceBudgetsRepository.sumExpenseByCategory(userId, currencyCode, current.start, current.end),
             Repo.findBudgets(userId, currencyCode, monthsIn(current)),
+            savingsMoved(userId, currencyCode, current),
         ]);
+        const earned = sumAmounts([now.income, -savings.withdrawn]);
 
         // Spending by category: largest first, top N named, the rest folded into "Other".
         const ranked = byCategory
@@ -182,7 +192,7 @@ export class ReportsServices {
                 expense: percentChange(now.expense, before.expense),
                 net: percentChange(now.net, before.net),
             },
-            savingsRate: now.income > 0 ? Math.round((now.net / now.income) * 1000) / 10 : null,
+            savingsRate: earned > 0 ? Math.round(((now.net + savings.net) / earned) * 1000) / 10 : null,
             trend: trendRanges.map((range, i) => ({
                 month: toMonthKey(range.start),
                 income: trend[i]!.income,

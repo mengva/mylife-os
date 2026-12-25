@@ -11,6 +11,7 @@ import {
     toDateOnly,
     toTransactionSnapshot,
     TRANSACTION_INCLUDE,
+    type TransactionWithLinks,
 } from "./trash.handlers.shared";
 import type {
     AccountSnapshot,
@@ -219,7 +220,7 @@ export const debtHandler: TrashHandler<DebtSnapshot> = {
     },
 };
 
-/** A savings goal (`ref` = its id), with its contributions. Linked transactions are not touched. */
+/** A savings goal (`ref` = its id), with its contributions and the transactions they created. */
 export const savingsGoalHandler: TrashHandler<SavingsGoalSnapshot> = {
     entity: "savingsGoal",
 
@@ -227,9 +228,17 @@ export const savingsGoalHandler: TrashHandler<SavingsGoalSnapshot> = {
         const found = await db.savingsGoal.findFirst({ where: { id: ref, userId }, include: { contributions: true } });
         if (!found) return null;
         const { contributions, ...goal } = found;
+        const transactionIds = contributions.flatMap((contribution) => contribution.transactionId ?? []);
+        const transactions =
+            transactionIds.length > 0
+                ? await db.transaction.findMany({ where: { id: { in: transactionIds }, userId }, include: TRANSACTION_INCLUDE })
+                : [];
 
-        // Same as before: the contributions go by cascade.
+        // The contributions go by cascade, then their transactions: the money is back on the accounts.
         await db.savingsGoal.delete({ where: { id: goal.id } });
+        if (transactions.length > 0) await db.transaction.deleteMany({ where: { id: { in: ids(transactions) }, userId } });
+        const snapshots = transactions.map(toContributionTransaction);
+        await releaseAttachmentFiles(db, snapshots);
 
         return {
             entityId: goal.id,
@@ -240,12 +249,20 @@ export const savingsGoalHandler: TrashHandler<SavingsGoalSnapshot> = {
                 savedAmount: Number(sum(contributions)),
                 targetDate: goal.targetDate ? toDateOnly(goal.targetDate) : null,
             },
-            snapshot: { goal, contributions },
+            snapshot: { goal, contributions, transactions: snapshots },
         };
     },
 
-    async restore(db, actor, { goal, contributions }) {
+    async restore(db, actor, { goal, contributions, transactions = [] }) {
         const userId = actor.userId;
+        if (!(await accountsExist(db, userId, transactions.map((item) => item.transaction.accountId)))) {
+            settingsError(actor, "trashRestoreSavingsAccountMissing", "CONFLICT");
+        }
+        if (!(await accountsKeepCurrency(db, userId, accountCurrenciesOf(transactions)))) {
+            settingsError(actor, "trashRestoreCurrencyChanged", "CONFLICT");
+        }
+        await insertTransactions(db, userId, transactions);
+
         const accounts = await existingAccountIds(db, userId, [
             goal.accountId,
             ...contributions.map((contribution) => contribution.accountId),
@@ -341,6 +358,9 @@ export const recurringExpenseHandler: TrashHandler<RecurringExpenseSnapshot> = {
         }
     },
 };
+
+/** The link back is on the contribution, which is restored after its transaction. */
+const toContributionTransaction = (row: TransactionWithLinks) => ({ ...toTransactionSnapshot(row), savingsContributionId: null });
 
 /** The ids, among these, that are still accounts of the user. */
 const existingAccountIds = async (db: DbClient, userId: string, accountIds: (string | null)[]) => {
@@ -486,8 +506,17 @@ export const savingsContributionHandler: TrashHandler<SavingsContributionSnapsho
         if (!found) return null;
         const { savingsGoal, ...contribution } = found;
 
-        // Same as before: a linked transaction is not touched.
+        const transaction = contribution.transactionId
+            ? await db.transaction.findFirst({ where: { id: contribution.transactionId, userId }, include: TRANSACTION_INCLUDE })
+            : null;
+
+        // The contribution first (it holds the link), then its transaction: the money is back on the account.
         await db.savingsContribution.delete({ where: { id: contribution.id } });
+        const snapshot = transaction ? toContributionTransaction(transaction) : undefined;
+        if (snapshot) {
+            await db.transaction.delete({ where: { id: snapshot.transaction.id } });
+            await releaseAttachmentFiles(db, [snapshot]);
+        }
 
         return {
             entityId: contribution.id,
@@ -498,11 +527,11 @@ export const savingsContributionHandler: TrashHandler<SavingsContributionSnapsho
                 contributedAt: toDateOnly(contribution.contributedAt),
                 note: contribution.note,
             },
-            snapshot: { contribution, goalCurrencyCode: savingsGoal.currencyCode },
+            snapshot: { contribution, goalCurrencyCode: savingsGoal.currencyCode, transaction: snapshot },
         };
     },
 
-    async restore(db, actor, { contribution, goalCurrencyCode = DEFAULT_CURRENCY_CODE }) {
+    async restore(db, actor, { contribution, goalCurrencyCode = DEFAULT_CURRENCY_CODE, transaction }) {
         const userId = actor.userId;
         const goal = await db.savingsGoal.findFirst({
             where: { id: contribution.savingsGoalId, userId },
@@ -515,6 +544,15 @@ export const savingsContributionHandler: TrashHandler<SavingsContributionSnapsho
         const saved = (await savedIn(db, goal.id)).plus(contribution.amount);
         if (saved.lt(0)) {
             settingsError(actor, "trashRestoreContributionExceedsSaved", "CONFLICT");
+        }
+        if (transaction) {
+            if (!(await accountsExist(db, userId, [transaction.transaction.accountId]))) {
+                settingsError(actor, "trashRestoreAccountMissing", "CONFLICT");
+            }
+            if (!(await accountsKeepCurrency(db, userId, accountCurrenciesOf([transaction])))) {
+                settingsError(actor, "trashRestoreCurrencyChanged", "CONFLICT");
+            }
+            await insertTransactions(db, userId, [transaction]);
         }
 
         const accounts = await existingAccountIds(db, userId, [contribution.accountId]);

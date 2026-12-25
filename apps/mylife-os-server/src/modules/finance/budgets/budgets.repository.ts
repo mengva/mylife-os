@@ -76,6 +76,15 @@ export class FinanceBudgetsRepository {
         });
     }
 
+    /** Money moved to savings goals (EXPENSE) and taken back out of them (INCOME). */
+    static sumSavingsByType(userId: string, currencyCode: string, start: Date, end: Date) {
+        return prisma.transaction.groupBy({
+            by: ["type"],
+            where: { ...inCurrency(userId, currencyCode, start, end), savingsContribution: { isNot: null } },
+            _sum: { amount: true },
+        });
+    }
+
     /** Expense per bucket (bucket null = not assigned). */
     static sumExpenseByBucket(userId: string, currencyCode: string, start: Date, end: Date) {
         return prisma.transaction.groupBy({

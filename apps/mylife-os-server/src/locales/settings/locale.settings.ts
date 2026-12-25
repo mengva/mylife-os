@@ -28,6 +28,8 @@ const messages = {
       'A category with the same name and type already exists. Rename or delete it, then restore this one.',
     trashRestoreDebtAccountMissing:
       'An account used by a payment of this debt no longer exists, so the debt cannot be restored. Restore that account first.',
+    trashRestoreSavingsAccountMissing:
+      'An account used by a contribution of this goal no longer exists, so the goal cannot be restored. Restore that account first.',
     trashRestoreBudgetMonthMissing:
       'The monthly budget of this line no longer exists, so the line cannot be restored.',
     trashRestoreBudgetCategoryMissing:
@@ -71,6 +73,7 @@ const messages = {
     trashRestoreTransferAccountMissing: 'ບັນຊີໃດໜຶ່ງຂອງການໂອນນີ້ບໍ່ມີແລ້ວ, ຈຶ່ງກູ້ຄືນບໍ່ໄດ້.',
     trashRestoreCategoryExists: 'ມີໝວດໝູ່ທີ່ມີຊື່ ແລະ ປະເພດດຽວກັນແລ້ວ. ກະລຸນາປ່ຽນຊື່ ຫຼື ລຶບອັນນັ້ນກ່ອນ, ແລ້ວຈຶ່ງກູ້ຄືນອັນນີ້.',
     trashRestoreDebtAccountMissing: 'ບັນຊີທີ່ໃຊ້ຊຳລະໜີ້ນີ້ບໍ່ມີແລ້ວ, ຈຶ່ງກູ້ຄືນໜີ້ບໍ່ໄດ້. ກະລຸນາກູ້ຄືນບັນຊີນັ້ນກ່ອນ.',
+    trashRestoreSavingsAccountMissing: 'ບັນຊີທີ່ໃຊ້ກັບເງິນອອມຂອງເປົ້າໝາຍນີ້ບໍ່ມີແລ້ວ, ຈຶ່ງກູ້ຄືນເປົ້າໝາຍບໍ່ໄດ້. ກະລຸນາກູ້ຄືນບັນຊີນັ້ນກ່ອນ.',
     trashRestoreBudgetMonthMissing: 'ງົບປະມານເດືອນຂອງລາຍການນີ້ບໍ່ມີແລ້ວ, ຈຶ່ງກູ້ຄືນບໍ່ໄດ້.',
     trashRestoreBudgetCategoryMissing: 'ໝວດໝູ່ຂອງງົບປະມານນີ້ບໍ່ມີແລ້ວ. ກະລຸນາກູ້ຄືນໝວດໝູ່ກ່ອນ, ແລ້ວຈຶ່ງກູ້ຄືນລາຍການນີ້.',
     trashRestoreBudgetLineExists: 'ເດືອນນີ້ມີງົບປະມານຂອງໝວດໝູ່ນີ້ແລ້ວ. ກະລຸນາລຶບ ຫຼື ແກ້ໄຂອັນນັ້ນກ່ອນ.',

@@ -265,6 +265,41 @@ describe("trash: savings goal", () => {
         expect(fake.writes()).toEqual(["savingsGoal.delete"]);
     });
 
+    it("deletes the transactions the contributions created, so the money is back on the accounts", async () => {
+        const fake = fakeDb({
+            "savingsGoal.findFirst": () => ({ ...goal, contributions: [contribution("s1", { accountId: "a1", transactionId: "t1" }), contribution("s2", {})] }),
+            "transaction.findMany": () => [{
+                ...paymentTx.transaction, account: { name: "Cash", currencyCode: "LAK" }, category: null, attachments: [],
+                savingsContribution: { id: "s1" }, recurringLog: null,
+            }],
+        });
+        const captured = await savingsGoalHandler.capture(fake.db, USER, "g1");
+        expect(fake.args("transaction.findMany")[0]).toMatchObject({ where: { id: { in: ["t1"] }, userId: USER } });
+        expect(fake.args("transaction.deleteMany")[0]).toEqual({ where: { id: { in: ["t1"] }, userId: USER } });
+        expect(fake.names().indexOf("savingsGoal.delete")).toBeLessThan(fake.names().indexOf("transaction.deleteMany"));
+
+        // Undo: the transaction, the goal, then the contributions with their link.
+        const back = fakeDb({
+            "financeAccount.count": () => 1, "financeAccount.findMany": () => [{ id: "a1", currencyCode: "LAK" }], "transaction.findMany": () => [{ id: "t1" }],
+        });
+        await savingsGoalHandler.restore(back.db, actor(), captured?.snapshot as never);
+        expect(back.writes()).toEqual(["transaction.create", "savingsGoal.create", "savingsContribution.createMany"]);
+        expect(back.args("savingsContribution.createMany")[0]).toMatchObject({
+            data: [{ id: "s1", accountId: "a1", transactionId: "t1" }, { id: "s2", accountId: null, transactionId: null }],
+        });
+
+        // Not while an account is missing or uses another currency.
+        for (const [answers, words] of [
+            [{}, "ບັນຊີທີ່ໃຊ້ກັບເງິນອອມ"],
+            [{ "financeAccount.count": () => 1, "financeAccount.findMany": () => [{ id: "a1", currencyCode: "THB" }] }, "ສະກຸນເງິນອື່ນ"],
+        ] as const) {
+            const stopped = fakeDb(answers);
+            const error = await errorOf(savingsGoalHandler.restore(stopped.db, actor("lo"), captured?.snapshot as never));
+            expect(error).toMatchObject({ code: "CONFLICT", message: expect.stringContaining(words) });
+            expect(stopped.writes()).toEqual([]);
+        }
+    });
+
     it("drops links to accounts gone and to transactions another contribution took", async () => {
         const fake = fakeDb({
             "financeAccount.findMany": () => [{ id: "a1" }],
@@ -456,6 +491,38 @@ describe("trash: savings contribution", () => {
             expect(error?.code).toBe("CONFLICT");
             expect(error?.message).toContain(words);
             expect(fake.writes()).toEqual([]);
+        }
+    });
+
+    it("deletes the transaction it created with it, and Undo puts both back", async () => {
+        const fake = fakeDb({
+            "savingsContribution.findFirst": () => ({ ...contribution(), savingsGoal: { title: "Trip", currencyCode: "LAK" } }),
+            "transaction.findFirst": () => ({
+                ...paymentTx.transaction, account: { name: "Cash", currencyCode: "LAK" }, category: null, attachments: [],
+                savingsContribution: { id: "s1" }, recurringLog: null,
+            }),
+        });
+        const captured = await savingsContributionHandler.capture(fake.db, USER, "s1");
+        expect(fake.args("transaction.findFirst")[0]).toMatchObject({ where: { id: "t1", userId: USER } });
+        expect(fake.writes()).toEqual(["savingsContribution.delete", "transaction.delete"]);
+
+        const answers = { "savingsGoal.findFirst": goal, "savingsContribution.aggregate": sumOf(money(0)) };
+        const back = fakeDb({
+            ...answers, "financeAccount.count": () => 1, "financeAccount.findMany": () => [{ id: "a1", currencyCode: "LAK" }], "transaction.findFirst": () => ({ id: "t1" }),
+        });
+        await savingsContributionHandler.restore(back.db, actor(), captured?.snapshot as never);
+        expect(back.writes()).toEqual(["transaction.create", "savingsContribution.create", "savingsGoal.update"]);
+        expect(back.args("transaction.create")[0]).toMatchObject({ data: { id: "t1", userId: USER, accountId: "a1", amount: money(400) } });
+        expect(back.args("savingsContribution.create")[0]).toMatchObject({ data: { id: "s1", accountId: "a1", transactionId: "t1" } });
+
+        for (const [extra, words] of [
+            [{}, "account of this transaction no longer exists"],
+            [{ "financeAccount.count": () => 1, "financeAccount.findMany": () => [{ id: "a1", currencyCode: "THB" }] }, "now uses another currency"],
+        ] as const) {
+            const stopped = fakeDb({ ...answers, ...extra });
+            const error = await errorOf(savingsContributionHandler.restore(stopped.db, actor(), captured?.snapshot as never));
+            expect(error).toMatchObject({ code: "CONFLICT", message: expect.stringContaining(words) });
+            expect(stopped.writes()).toEqual([]);
         }
     });
 

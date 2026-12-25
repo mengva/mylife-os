@@ -18,7 +18,14 @@ export interface SavingsGoalDto {
 
 export interface SavingsContributionDto {
     id: string;
+    /** In the currency of the goal; negative = withdrawal. */
     amount: number;
+    /** The account the money moved from or to; null when none was chosen. */
+    accountId: string | null;
+    accountName: string | null;
+    accountCurrencyCode: string | null;
+    /** Moved on the account, in its currency (always positive). Null without a transaction. */
+    accountAmount: number | null;
     note: string | null;
     /** YYYY-MM-DD */
     contributedAt: string;

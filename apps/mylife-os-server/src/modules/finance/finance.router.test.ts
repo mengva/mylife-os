@@ -172,7 +172,8 @@ describeProcedures(
         { path: "finance.savings.delete", service: Savings, method: "remove", message: "savingsGoalDeleted", input: { savingsGoalId: ID }, invalid: {} },
         {
             path: "finance.savings.addContribution", service: Savings, method: "addContribution", message: "contributionAdded",
-            input: { savingsGoalId: ID, amount: 100, contributedAt: PAST }, invalid: { savingsGoalId: ID, amount: 100 },
+            input: { savingsGoalId: ID, amount: 100, accountId: ID, accountAmount: 2_000_000, contributedAt: PAST },
+            invalid: { savingsGoalId: ID, amount: 100, accountId: "x", contributedAt: PAST },
         },
         {
             path: "finance.savings.deleteContribution", service: Savings, method: "removeContribution", message: "contributionDeleted",

@@ -37,7 +37,7 @@ const category = (id: string, extra: Record<string, unknown> = {}) => ({
 const transaction = (extra: Record<string, unknown> = {}) => ({
     id: "t1", userId: USER, accountId: "a1", account: { name: "a1", currencyCode: "LAK" }, categoryId: "c1", category: { name: "c1", icon: null, color: null },
     type: "EXPENSE", bucket: "WANTS", amount: money(500), note: null, totalBillAmount: null, sharedWith: null, isSettled: true,
-    transactionAt: at, debtPayment: null, createdAt: at, ...extra,
+    transactionAt: at, debtPayment: null, savingsContribution: null, createdAt: at, ...extra,
 });
 
 const { patch, restore } = createPatcher();
@@ -107,6 +107,21 @@ describe("transactions: update and delete", () => {
 
         expect((await errorOf(Transactions.update(actor, { transactionId: "t1", amount: 1 } as never)))?.code).toBe("CONFLICT");
         expect((await errorOf(Transactions.remove(actor, { transactionId: "t1" })))?.code).toBe("CONFLICT");
+        expect(update).not.toHaveBeenCalled();
+        expect(trash).not.toHaveBeenCalled();
+    });
+
+    it("refuses to edit or delete a transaction created by a savings contribution", async () => {
+        patch(Repo, "findById", async () => transaction({ savingsContribution: { id: "s1" } }));
+        const { update } = echoWrites();
+        const trash = mock(async () => "trash-1");
+        patch(TrashServices, "trash", trash);
+        const lo = { ...actor, locale: "lo" as const };
+
+        expect(await errorOf(Transactions.update(actor, { transactionId: "t1", amount: 1 } as never))).toMatchObject({
+            code: "CONFLICT", message: expect.stringContaining("Delete the contribution from Savings"),
+        });
+        expect(await errorOf(Transactions.remove(lo, { transactionId: "t1" }))).toMatchObject({ code: "CONFLICT", message: expect.stringContaining("ເງິນອອມ") });
         expect(update).not.toHaveBeenCalled();
         expect(trash).not.toHaveBeenCalled();
     });

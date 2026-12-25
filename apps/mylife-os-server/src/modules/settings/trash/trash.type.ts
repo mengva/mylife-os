@@ -255,6 +255,8 @@ export interface SavingsGoalSnapshot {
     goal: SavingsGoal;
     /** Deleted with the goal by cascade. */
     contributions: SavingsContribution[];
+    /** The transactions the contributions created, deleted with the goal. Missing in older items: none. */
+    transactions?: TransactionSnapshot[];
 }
 
 export interface ActivitySnapshot {
@@ -293,6 +295,8 @@ export interface SavingsContributionSnapshot {
     contribution: SavingsContribution;
     /** Currency of the goal when the contribution was deleted. Missing in older items: kip. */
     goalCurrencyCode?: string;
+    /** The transaction the contribution created (deleted with it). Missing without an account. */
+    transaction?: TransactionSnapshot;
 }
 
 export interface RecurringExpenseSnapshot {
