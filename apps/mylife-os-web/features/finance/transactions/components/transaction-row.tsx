@@ -45,7 +45,12 @@ export function TransactionRow({ transaction: tx, onOpen, onDelete }: Props) {
             )}
           </span>
         </span>
-        <MoneyText amount={tx.amount} tone={tx.type === "INCOME" ? "income" : "expense"} className="shrink-0 font-semibold" />
+        <MoneyText
+          amount={tx.amount}
+          currencyCode={tx.currencyCode}
+          tone={tx.type === "INCOME" ? "income" : "expense"}
+          className="shrink-0 font-semibold"
+        />
       </button>
       {onDelete && (
         <Button

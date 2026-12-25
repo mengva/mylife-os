@@ -1,4 +1,5 @@
 import { prisma } from "@/server/config/config.db";
+import { ZERO_AMOUNT } from "../finance.utils";
 import type { Prisma } from "@/server/generated/client";
 
 type DbClient = Prisma.TransactionClient | typeof prisma;
@@ -63,7 +64,7 @@ export class FinanceDebtsRepository {
 
     static async sumPaid(debtId: string, db: DbClient = prisma) {
         const result = await db.debtPayment.aggregate({ where: { debtId }, _sum: { amount: true } });
-        return result._sum.amount ?? BigInt(0);
+        return result._sum.amount ?? ZERO_AMOUNT;
     }
 
     static create(data: Prisma.DebtUncheckedCreateInput) {

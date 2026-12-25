@@ -1,4 +1,4 @@
-import { monthRange, toNumberAmount, type FinanceActor } from "../finance.utils";
+import { monthRange, sumAmounts, toNumberAmount, type FinanceActor } from "../finance.utils";
 import { FinanceAccountsServices } from "../accounts/accounts.services";
 import { FinanceDebtsServices } from "../debts/debts.services";
 import { FinanceSavingsServices } from "../savings/savings.services";
@@ -38,7 +38,7 @@ export class FinanceOverviewServices {
                 year,
                 income,
                 expense,
-                net: income - expense,
+                net: sumAmounts([income, -expense]),
                 byBucket: byBucket.map((r) => ({ bucket: r.bucket, amount: toNumberAmount(r._sum.amount) })),
                 plannedIncome: budget ? toNumberAmount(budget.plannedIncomeAmount) : null,
             },

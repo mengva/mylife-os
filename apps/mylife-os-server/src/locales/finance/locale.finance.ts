@@ -13,6 +13,7 @@ const messages = {
     accountChannelRequired: 'Choose the bank or e-wallet of this account.',
     accountChannelNameRequired: 'Enter the name of the bank or e-wallet.',
     accountInUse: 'This account has transactions, transfers or debt payments. Archive it instead of deleting it.',
+    accountCurrencyLocked: 'This account already has transactions, transfers or debt payments, so its currency cannot change. Create another account instead.',
     // transfers
     transferCreated: 'Transfer saved successfully.',
     transferDeleted: 'Transfer moved to the trash.',
@@ -33,6 +34,7 @@ const messages = {
     transactionDeleted: 'Transaction moved to the trash.',
     transactionNotFound: 'Transaction was not found.',
     transactionLinkedToDebt: 'This transaction belongs to a debt payment. Delete the payment from Debts instead.',
+    transactionAmountRequired: 'The new account uses another currency. Enter the amounts again in that currency.',
     // budgets
     budgetSaved: 'Budget saved successfully.',
     budgetNotFound: 'Budget was not found. Save the monthly budget first.',
@@ -78,6 +80,7 @@ const messages = {
     accountChannelRequired: 'ກະລຸນາເລືອກທະນາຄານ ຫຼື ກະເປົາເງິນຂອງບັນຊີນີ້.',
     accountChannelNameRequired: 'ກະລຸນາລະບຸຊື່ທະນາຄານ ຫຼື ກະເປົາເງິນ.',
     accountInUse: 'ບັນຊີນີ້ມີລາຍການ, ການໂອນ ຫຼື ການຊຳລະໜີ້ແລ້ວ. ກະລຸນາເກັບບັນຊີໄວ້ແທນການລຶບ.',
+    accountCurrencyLocked: 'ບັນຊີນີ້ມີລາຍການ, ການໂອນ ຫຼື ການຊຳລະໜີ້ແລ້ວ ຈຶ່ງປ່ຽນສະກຸນເງິນບໍ່ໄດ້. ກະລຸນາສ້າງບັນຊີໃໝ່ແທນ.',
     transferCreated: 'ບັນທຶກການໂອນສຳເລັດ.',
     transferDeleted: 'ຍ້າຍການໂອນໄປຖັງຂີ້ເຫຍື້ອແລ້ວ.',
     transferNotFound: 'ບໍ່ພົບການໂອນ.',
@@ -95,6 +98,7 @@ const messages = {
     transactionDeleted: 'ຍ້າຍລາຍການໄປຖັງຂີ້ເຫຍື້ອແລ້ວ.',
     transactionNotFound: 'ບໍ່ພົບລາຍການ.',
     transactionLinkedToDebt: 'ລາຍການນີ້ເປັນການຊຳລະໜີ້. ກະລຸນາລຶບການຊຳລະຢູ່ໜ້າໜີ້ສິນແທນ.',
+    transactionAmountRequired: 'ບັນຊີໃໝ່ໃຊ້ສະກຸນເງິນອື່ນ. ກະລຸນາໃສ່ຈຳນວນເງິນໃໝ່ເປັນສະກຸນເງິນນັ້ນ.',
     budgetSaved: 'ບັນທຶກງົບປະມານສຳເລັດ.',
     budgetNotFound: 'ບໍ່ພົບງົບປະມານ. ກະລຸນາບັນທຶກງົບປະມານປະຈຳເດືອນກ່ອນ.',
     categoryBudgetSaved: 'ບັນທຶກງົບປະມານໝວດໝູ່ສຳເລັດ.',

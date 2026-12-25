@@ -3,6 +3,8 @@ import {
     ACCOUNT_CHANNEL_CODES,
     accountTypeHasChannel,
     DEFAULT_CURRENCY_CODE,
+    getAccountsValidation,
+    isOfferedCurrency,
     missingChannelField,
     OTHER_CHANNEL_CODE,
     type AccountType,
@@ -16,12 +18,15 @@ import type {
     ZodValidationListTransfers,
     ZodValidationUpdateAccount,
 } from "@workspace/shared/schema/finance";
+import { AppError } from "@/server/utils/util.errors";
 import {
     dateOnlyToTimestamp,
     emptyToNull,
     financeError,
-    toBigIntAmount,
+    requireCurrencyAmounts,
+    sumAmounts,
     toDateOnly,
+    toDecimalAmount,
     toNumberAmount,
     type FinanceActor,
 } from "../finance.utils";
@@ -83,8 +88,10 @@ const toTransferDto = (row: TransferRow): TransferDto => ({
     id: row.id,
     fromAccountId: row.fromAccountId,
     fromAccountName: row.fromAccount.name,
+    fromCurrencyCode: row.fromAccount.currencyCode,
     toAccountId: row.toAccountId,
     toAccountName: row.toAccount.name,
+    toCurrencyCode: row.toAccount.currencyCode,
     amount: toNumberAmount(row.amount),
     note: row.note,
     transferredAt: toDateOnly(row.transferredAt) ?? "",
@@ -102,7 +109,7 @@ export class FinanceAccountsServices {
             Repo.sumTransfersIn(userId),
         ]);
         const movement = new Map<string, number>();
-        const add = (id: string, value: number) => movement.set(id, (movement.get(id) ?? 0) + value);
+        const add = (id: string, value: number) => movement.set(id, sumAmounts([movement.get(id) ?? 0, value]));
 
         for (const row of txSums) {
             const amount = toNumberAmount(row._sum.amount);
@@ -119,9 +126,9 @@ export class FinanceAccountsServices {
             this.computeMovements(actor.userId),
         ]);
         const accounts = rows.map((row) =>
-            toAccountDto(row, toNumberAmount(row.openingBalance) + (movement.get(row.id) ?? 0))
+            toAccountDto(row, sumAmounts([toNumberAmount(row.openingBalance), movement.get(row.id) ?? 0]))
         );
-        const totalBalance = accounts.filter((a) => a.isActive).reduce((sum, a) => sum + a.balance, 0);
+        const totalBalance = sumAmounts(accounts.filter((a) => a.isActive).map((a) => a.balance));
         return { accounts, totalBalance };
     }
 
@@ -134,6 +141,8 @@ export class FinanceAccountsServices {
     }
 
     static async create(actor: FinanceActor, input: ZodValidationCreateAccount): Promise<FinanceAccountDto> {
+        const currencyCode = input.currencyCode || DEFAULT_CURRENCY_CODE;
+        requireCurrencyAmounts(actor, currencyCode, [input.openingBalance]);
         const row = await prisma.$transaction(async (tx) => {
             // The first account always becomes the default one.
             const isDefault = input.isDefault === true || (await Repo.countActive(actor.userId, tx)) === 0;
@@ -143,13 +152,13 @@ export class FinanceAccountsServices {
                     userId: actor.userId,
                     name: input.name,
                     type: input.type,
-                    currencyCode: input.currencyCode || DEFAULT_CURRENCY_CODE,
+                    currencyCode,
                     ...toChannelData(input.type, {
                         channelCode: emptyToNull(input.channelCode) ?? null,
                         channelName: emptyToNull(input.channelName) ?? null,
                         accountNumber: emptyToNull(input.accountNumber) ?? null,
                     }),
-                    openingBalance: toBigIntAmount(input.openingBalance),
+                    openingBalance: toDecimalAmount(input.openingBalance),
                     note: emptyToNull(input.note) ?? null,
                     isDefault,
                 },
@@ -162,8 +171,19 @@ export class FinanceAccountsServices {
     static async update(actor: FinanceActor, input: ZodValidationUpdateAccount): Promise<FinanceAccountDto> {
         const current = await this.requireAccount(actor, input.accountId);
         const channel = mergeChannel(actor, current, input);
+        // An account saved with a currency that is no longer offered keeps it; a new choice must be offered.
+        const currencyCode = input.currencyCode ?? current.currencyCode;
+        const currencyChanged = currencyCode !== current.currencyCode;
+        if (currencyChanged && !isOfferedCurrency(currencyCode)) {
+            throw new AppError(getAccountsValidation(actor.locale).currencyNotOfferedMessage, "BAD_REQUEST");
+        }
+        requireCurrencyAmounts(actor, currencyCode, [input.openingBalance ?? toNumberAmount(current.openingBalance)]);
 
         const row = await prisma.$transaction(async (tx) => {
+            // Amounts are in the currency of the account: changing it would change what they are worth.
+            if (currencyChanged && (await Repo.countReferences(current.id, tx)) > 0) {
+                return financeError(actor, "accountCurrencyLocked", "CONFLICT");
+            }
             const willBeActive = input.isActive ?? current.isActive;
             // An archived account cannot stay the default one.
             let isDefault = input.isDefault ?? current.isDefault;
@@ -178,7 +198,7 @@ export class FinanceAccountsServices {
                     type: input.type,
                     currencyCode: input.currencyCode,
                     ...channel,
-                    openingBalance: input.openingBalance === undefined ? undefined : toBigIntAmount(input.openingBalance),
+                    openingBalance: input.openingBalance === undefined ? undefined : toDecimalAmount(input.openingBalance),
                     note: emptyToNull(input.note),
                     isActive: input.isActive,
                     isDefault,
@@ -195,7 +215,7 @@ export class FinanceAccountsServices {
         });
 
         const movement = await this.computeMovements(actor.userId);
-        return toAccountDto(row, toNumberAmount(row.openingBalance) + (movement.get(row.id) ?? 0));
+        return toAccountDto(row, sumAmounts([toNumberAmount(row.openingBalance), movement.get(row.id) ?? 0]));
     }
 
     /** Moves the account to the trash (restorable for TRASH_RETENTION_DAYS); `trashItemId` lets the client offer "Undo". */
@@ -230,14 +250,16 @@ export class FinanceAccountsServices {
 
     static async createTransfer(actor: FinanceActor, input: ZodValidationCreateTransfer): Promise<TransferDto> {
         // Both accounts must belong to the caller and be active (ids from the client are never trusted).
-        await this.requireAccount(actor, input.fromAccountId, { active: true });
-        await this.requireAccount(actor, input.toAccountId, { active: true });
+        const from = await this.requireAccount(actor, input.fromAccountId, { active: true });
+        const to = await this.requireAccount(actor, input.toAccountId, { active: true });
+        // The same number is taken out of one account and added to the other.
+        for (const account of [from, to]) requireCurrencyAmounts(actor, account.currencyCode, [input.amount]);
 
         const row = await Repo.createTransfer({
             userId: actor.userId,
             fromAccountId: input.fromAccountId,
             toAccountId: input.toAccountId,
-            amount: toBigIntAmount(input.amount),
+            amount: toDecimalAmount(input.amount),
             note: emptyToNull(input.note) ?? null,
             transferredAt: dateOnlyToTimestamp(input.transferredAt),
         });

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, mock } from "bun:test";
-import { createPatcher, errorOf } from "@/server/utils/util.testHelpers";
+import { createPatcher, errorOf, money } from "@/server/utils/util.testHelpers";
 
 Reflect.set(process.env, "NODE_ENV", "test");
 process.env.DATABASE_URL ??= "postgresql://test:test@localhost:5432/test";
@@ -9,12 +9,17 @@ process.env.UPSTASH_REDIS_REST_TOKEN ??= "test-token";
 // Loads .env before any shared schema reads process.env (same as server.ts)
 await import("@/server/config/config.env");
 
-const [{ FinanceBudgetsServices: Budgets }, { FinanceBudgetsRepository: Repo }, { FinanceCategoriesRepository: CategoriesRepo }] =
-    await Promise.all([
-        import("./budgets.services"),
-        import("./budgets.repository"),
-        import("../categories/categories.repository"),
-    ]);
+const [
+    { FinanceBudgetsServices: Budgets },
+    { FinanceBudgetsRepository: Repo },
+    { FinanceCategoriesRepository: CategoriesRepo },
+    { prisma },
+] = await Promise.all([
+    import("./budgets.services"),
+    import("./budgets.repository"),
+    import("../categories/categories.repository"),
+    import("@/server/config/config.db"),
+]);
 
 const USER = "11111111-1111-4111-8111-111111111111";
 const actor = { userId: USER, locale: "en" as const };
@@ -25,19 +30,19 @@ afterEach(restore);
 describe("budgets: month view", () => {
     it("splits the planned income by the 50/30/20 ratios and adds an UNASSIGNED bucket", async () => {
         const findByPeriod = mock(async () => ({
-            id: "b1", plannedIncomeAmount: 10_000_001n, needsRatio: 50, wantsRatio: 30, savingsRatio: 20,
+            id: "b1", plannedIncomeAmount: money(10_000_001), needsRatio: 50, wantsRatio: 30, savingsRatio: 20,
             categoryBudgets: [
-                { id: "cb1", categoryId: "food", plannedAmount: 2000n, category: { name: "Food", icon: null, color: "needs", bucket: "NEEDS" } },
+                { id: "cb1", categoryId: "food", plannedAmount: money(2000), category: { name: "Food", icon: null, color: "needs", bucket: "NEEDS" } },
             ],
         }));
         patch(Repo, "findByPeriod", findByPeriod);
-        const sumByType = mock(async () => [{ type: "INCOME", _sum: { amount: 9000n } }, { type: "EXPENSE", _sum: { amount: 4000n } }]);
+        const sumByType = mock(async () => [{ type: "INCOME", _sum: { amount: money(9000) } }, { type: "EXPENSE", _sum: { amount: money(4000) } }]);
         patch(Repo, "sumByType", sumByType);
         patch(Repo, "sumExpenseByBucket", async () => [
-            { bucket: "NEEDS", _sum: { amount: 3000n } },
-            { bucket: null, _sum: { amount: 1000n } },
+            { bucket: "NEEDS", _sum: { amount: money(3000) } },
+            { bucket: null, _sum: { amount: money(1000) } },
         ]);
-        patch(Repo, "sumExpenseByCategory", async () => [{ categoryId: "food", _sum: { amount: 1500n } }]);
+        patch(Repo, "sumExpenseByCategory", async () => [{ categoryId: "food", _sum: { amount: money(1500) } }]);
 
         const result = await Budgets.get(actor, { month: 12, year: 2026 });
 
@@ -89,13 +94,31 @@ describe("budgets: category lines", () => {
         expect(findById).toHaveBeenCalledWith(USER, "b9");
     });
 
-    it("saves the planned amount as BigInt", async () => {
+    it("saves the planned amount as a decimal", async () => {
         patch(Repo, "findById", async () => ({ id: "b1" }));
         patch(CategoriesRepo, "findById", async () => ({ id: "food", type: "EXPENSE", isActive: true }));
         const upsertCategoryBudget = mock(async () => ({ id: "cb1" }));
         patch(Repo, "upsertCategoryBudget", upsertCategoryBudget);
 
         expect(await Budgets.setCategoryBudget(actor, { monthlyBudgetId: "b1", categoryId: "food", plannedAmount: 2500 })).toEqual({ id: "cb1" });
-        expect(upsertCategoryBudget).toHaveBeenCalledWith("b1", "food", 2500n);
+        expect(upsertCategoryBudget).toHaveBeenCalledWith("b1", "food", money(2500));
+    });
+});
+
+describe("budgets: one per month and currency", () => {
+    it("reads and saves the kip budget of the month", async () => {
+        const key = { userId_month_year_currencyCode: { userId: USER, month: 12, year: 2026, currencyCode: "LAK" } };
+        const findUnique = mock(async () => null);
+        const upsert = mock(async () => ({ id: "b1" }));
+        patch(prisma, "monthlyBudget", { findUnique, upsert });
+        const data = { plannedIncomeAmount: money(100), needsRatio: 50, wantsRatio: 30, savingsRatio: 20 };
+
+        await Repo.findByPeriod(USER, 12, 2026);
+        await Repo.upsert(USER, 12, 2026, data);
+
+        expect(findUnique).toHaveBeenCalledWith(expect.objectContaining({ where: key }));
+        expect(upsert).toHaveBeenCalledWith(
+            expect.objectContaining({ where: key, create: { userId: USER, month: 12, year: 2026, currencyCode: "LAK", ...data }, update: data })
+        );
     });
 });

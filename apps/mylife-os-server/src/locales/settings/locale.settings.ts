@@ -43,6 +43,8 @@ const messages = {
       'The savings goal of this contribution is gone. Restore the goal first, then this contribution.',
     trashRestoreContributionExceedsSaved:
       'Restoring this withdrawal would take out more than the goal holds now.',
+    trashRestoreCurrencyChanged:
+      'An account of this item now uses another currency, so its amount no longer fits. It cannot be restored.',
     trashRestoreConflict: 'This item could not be restored because related data has changed.',
   },
   lo: {
@@ -75,6 +77,7 @@ const messages = {
     trashRestorePaymentExceedsDebt: 'ຖ້າກູ້ຄືນການຊຳລະນີ້ຈະຊຳລະເກີນຈຳນວນໜີ້. ກະລຸນາລຶບ ຫຼື ແກ້ໄຂການຊຳລະອື່ນກ່ອນ.',
     trashRestoreContributionGoalMissing: 'ເປົ້າໝາຍເງິນອອມຂອງລາຍການນີ້ບໍ່ມີແລ້ວ. ກະລຸນາກູ້ຄືນເປົ້າໝາຍກ່ອນ, ແລ້ວຈຶ່ງກູ້ຄືນລາຍການນີ້.',
     trashRestoreContributionExceedsSaved: 'ຖ້າກູ້ຄືນການຖອນນີ້ຈະຖອນເກີນຈຳນວນທີ່ອອມໄວ້ຕອນນີ້.',
+    trashRestoreCurrencyChanged: 'ບັນຊີຂອງລາຍການນີ້ປ່ຽນໄປໃຊ້ສະກຸນເງິນອື່ນແລ້ວ ຈຳນວນເງິນຈຶ່ງບໍ່ກົງກັນ, ກູ້ຄືນບໍ່ໄດ້.',
     trashRestoreConflict: 'ກູ້ຄືນລາຍການນີ້ບໍ່ໄດ້ ເພາະຂໍ້ມູນທີ່ກ່ຽວຂ້ອງມີການປ່ຽນແປງ.',
   },
 } satisfies Record<Locale, Record<string, string>>;

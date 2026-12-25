@@ -5,10 +5,16 @@ import { getFinanceFieldValidation } from "../finance.variables";
 import { missingChannelField } from "./accounts.constants";
 import { getAccountsValidation } from "./accounts.variables";
 
+type AccountRuleFields = Parameters<typeof missingChannelField>[0] & {
+    currencyCode: string;
+    openingBalance: number;
+};
+
 export const getFinanceAccountsValidation = (locale?: Locale) => {
     const {
         zodValidationAccountName,
         zodValidationCurrencyCode,
+        zodValidationOfferedCurrencyCode,
         zodValidationAccountChannelCode,
         zodValidationAccountChannelName,
         zodValidationAccountNumber,
@@ -18,6 +24,7 @@ export const getFinanceAccountsValidation = (locale?: Locale) => {
         missingChannelMessages,
     } = getAccountsValidation(locale);
     const {
+        currencyAmountIssue,
         zodValidationAccountType,
         zodValidationFinanceNote,
         zodValidationFinancePastDate,
@@ -31,24 +38,35 @@ export const getFinanceAccountsValidation = (locale?: Locale) => {
         zodValidationTransferId,
     } = getUuidValidation(locale);
 
+    const accountFields = {
+        name: zodValidationAccountName,
+        type: zodValidationAccountType,
+        currencyCode: zodValidationCurrencyCode,
+        channelCode: zodValidationAccountChannelCode.optional(),
+        channelName: zodValidationAccountChannelName.optional(),
+        accountNumber: zodValidationAccountNumber.optional(),
+        openingBalance: zodValidationOpeningBalance,
+        note: zodValidationFinanceNote.optional(),
+        isDefault: z.boolean().optional(),
+    };
+
+    /** Rules between fields: the channel of a bank or e-wallet, and the decimals of the currency. */
+    const checkAccount = (data: AccountRuleFields, ctx: z.RefinementCtx) => {
+        const missing = missingChannelField(data);
+        if (missing) ctx.addIssue({ code: z.ZodIssueCode.custom, path: [missing], message: missingChannelMessages[missing] });
+        const issue = currencyAmountIssue(data.openingBalance, data.currencyCode);
+        if (issue) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["openingBalance"], message: issue });
+    };
+
     return {
         zodValidationListAccounts: z.object({
             includeInactive: z.boolean().optional(),
         }),
-        zodValidationCreateAccount: z.object({
-            name: zodValidationAccountName,
-            type: zodValidationAccountType,
-            currencyCode: zodValidationCurrencyCode,
-            channelCode: zodValidationAccountChannelCode.optional(),
-            channelName: zodValidationAccountChannelName.optional(),
-            accountNumber: zodValidationAccountNumber.optional(),
-            openingBalance: zodValidationOpeningBalance,
-            note: zodValidationFinanceNote.optional(),
-            isDefault: z.boolean().optional(),
-        }).superRefine((data, ctx) => {
-            const missing = missingChannelField(data);
-            if (missing) ctx.addIssue({ code: z.ZodIssueCode.custom, path: [missing], message: missingChannelMessages[missing] });
-        }),
+        zodValidationCreateAccount: z
+            .object({ ...accountFields, currencyCode: zodValidationOfferedCurrencyCode })
+            .superRefine(checkAccount),
+        /** The edit form: an account saved with a currency that is no longer offered keeps it. */
+        zodValidationEditAccountForm: z.object(accountFields).superRefine(checkAccount),
         // Only the sent fields change, so the server checks the channel rules against the saved account.
         zodValidationUpdateAccount: z.object({
             accountId: zodValidationFinanceAccountId,

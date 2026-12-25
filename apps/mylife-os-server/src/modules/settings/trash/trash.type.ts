@@ -162,7 +162,7 @@ export type TrashSummary =
     | SavingsContributionSummary;
 
 // ---------------------------------------------------------------------------
-// Snapshots: every row needed to restore, stored with superjson (BigInt and Date survive)
+// Snapshots: every row needed to restore, stored with superjson (BigInt, Decimal and Date survive)
 // ---------------------------------------------------------------------------
 
 export interface JournalDaySnapshot {
@@ -182,6 +182,8 @@ export type TransactionAttachmentSnapshot = Omit<TransactionAttachment, "assetId
 
 export interface TransactionSnapshot {
     transaction: Transaction;
+    /** Currency of the account when it was deleted. Missing in version 1 items. */
+    currencyCode?: string;
     /**
      * Attachment rows (deleted with it by cascade). Their files are released (DELETED) and kept
      * longer than the trash keeps items; restore puts them back to READY. Items trashed before
@@ -196,6 +198,9 @@ export interface TransactionSnapshot {
 export interface TransferSnapshot {
     /** exchangeRate as a string, so the Decimal survives JSON. */
     transfer: Omit<Transfer, "exchangeRate"> & { exchangeRate: string | null };
+    /** Currencies of the two accounts when it was deleted. Missing in version 1 items. */
+    fromCurrencyCode?: string;
+    toCurrencyCode?: string;
 }
 
 // The ids below are rows whose link was cleared by the delete (SetNull).

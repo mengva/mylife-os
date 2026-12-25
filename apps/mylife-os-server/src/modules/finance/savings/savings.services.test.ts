@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, mock } from "bun:test";
-import { createPatcher, errorOf } from "@/server/utils/util.testHelpers";
+import { createPatcher, errorOf, money } from "@/server/utils/util.testHelpers";
 
 Reflect.set(process.env, "NODE_ENV", "test");
 process.env.DATABASE_URL ??= "postgresql://test:test@localhost:5432/test";
@@ -22,7 +22,7 @@ const TX = { tx: true };
 const at = new Date("2026-12-01T00:00:00.000Z");
 
 const goal = (extra: Record<string, unknown> = {}) => ({
-    id: "g1", userId: USER, title: "Laptop", description: null, targetAmount: 1000n, targetDate: null,
+    id: "g1", userId: USER, title: "Laptop", description: null, targetAmount: money(1000), targetDate: null,
     isCompleted: false, createdAt: at, ...extra,
 });
 
@@ -36,7 +36,7 @@ afterEach(restore);
 describe("savings: contributions", () => {
     it("marks the goal completed once the target is reached", async () => {
         patch(Repo, "findGoal", async () => goal());
-        patch(Repo, "sumForGoal", async () => 1000n); // after this contribution
+        patch(Repo, "sumForGoal", async () => money(1000)); // after this contribution
         const createContribution = mock(async (data: Record<string, unknown>) => ({ id: "s1", ...data }));
         patch(Repo, "createContribution", createContribution);
         const updateGoal = mock(async () => goal());
@@ -45,7 +45,7 @@ describe("savings: contributions", () => {
         const dto = await Savings.addContribution(actor, { savingsGoalId: "g1", amount: 300, contributedAt: "2026-12-10" } as never);
 
         expect(createContribution).toHaveBeenCalledWith(
-            { savingsGoalId: "g1", amount: 300n, note: null, contributedAt: new Date("2026-12-10T12:00:00.000Z") },
+            { savingsGoalId: "g1", amount: money(300), note: null, contributedAt: new Date("2026-12-10T12:00:00.000Z") },
             TX
         );
         expect(updateGoal).toHaveBeenCalledWith("g1", { isCompleted: true }, TX);
@@ -54,7 +54,7 @@ describe("savings: contributions", () => {
 
     it("refuses a withdrawal larger than what is saved", async () => {
         patch(Repo, "findGoal", async () => goal());
-        patch(Repo, "sumForGoal", async () => 200n);
+        patch(Repo, "sumForGoal", async () => money(200));
         const createContribution = mock(async () => ({}));
         patch(Repo, "createContribution", createContribution);
 
@@ -67,7 +67,7 @@ describe("savings: contributions", () => {
 
     it("allows withdrawing exactly what is saved and re-opens the goal", async () => {
         patch(Repo, "findGoal", async () => goal({ isCompleted: true }));
-        const sums = [200n, 0n]; // before the withdrawal, then after it
+        const sums = [money(200), money(0)]; // before the withdrawal, then after it
         patch(Repo, "sumForGoal", async () => sums.shift());
         patch(Repo, "createContribution", async (data: Record<string, unknown>) => ({ id: "s2", ...data }));
         const updateGoal = mock(async () => goal());
@@ -91,7 +91,7 @@ describe("savings: contributions", () => {
         patch(Repo, "findGoal", async () => goal({ isCompleted: true }));
         const trash = mock(async () => "trash-1");
         patch(TrashServices, "moveToTrash", trash);
-        patch(Repo, "sumForGoal", async () => 400n);
+        patch(Repo, "sumForGoal", async () => money(400));
         const updateGoal = mock(async () => goal());
         patch(Repo, "updateGoal", updateGoal);
 
@@ -106,11 +106,11 @@ describe("savings: list", () => {
         patch(Repo, "findGoals", async () => [
             goal({ id: "over" }),
             goal({ id: "withdrawn" }),
-            goal({ id: "no-target", targetAmount: 0n, isCompleted: true }),
+            goal({ id: "no-target", targetAmount: money(0), isCompleted: true }),
         ]);
         patch(Repo, "sumByGoal", async () => [
-            { savingsGoalId: "over", _sum: { amount: 1500n } },
-            { savingsGoalId: "withdrawn", _sum: { amount: -100n } },
+            { savingsGoalId: "over", _sum: { amount: money(1500) } },
+            { savingsGoalId: "withdrawn", _sum: { amount: money(-100) } },
         ]);
 
         const result = await Savings.list(actor, {} as never);

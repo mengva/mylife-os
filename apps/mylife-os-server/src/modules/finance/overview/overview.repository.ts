@@ -1,4 +1,5 @@
 import { prisma } from "@/server/config/config.db";
+import { DEFAULT_CURRENCY_CODE } from "@workspace/shared/schema/finance";
 
 export class FinanceOverviewRepository {
     static sumByType(userId: string, start: Date, end: Date) {
@@ -19,7 +20,7 @@ export class FinanceOverviewRepository {
 
     static findBudget(userId: string, month: number, year: number) {
         return prisma.monthlyBudget.findUnique({
-            where: { userId_month_year: { userId, month, year } },
+            where: { userId_month_year_currencyCode: { userId, month, year, currencyCode: DEFAULT_CURRENCY_CODE } },
             select: { plannedIncomeAmount: true },
         });
     }

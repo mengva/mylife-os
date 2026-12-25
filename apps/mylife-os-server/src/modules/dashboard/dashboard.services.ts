@@ -9,7 +9,7 @@ import {
     type ZodValidationDashboardSummary,
 } from "@workspace/shared/schema/dashboard";
 import { FinanceAccountsServices } from "../finance/accounts/accounts.services";
-import { dateOnlyToDate, toCategoryColorToken, toNumberAmount } from "../finance/finance.utils";
+import { dateOnlyToDate, sumAmounts, toCategoryColorToken, toNumberAmount } from "../finance/finance.utils";
 import { FinanceOverviewRepository } from "../finance/overview/overview.repository";
 import { ReportsRepository } from "../reports/reports.repository";
 import { addDays, daysBetween, monthStart, percentChange, toDateKey, toMonthKey } from "../reports/reports.utils";
@@ -67,7 +67,7 @@ async function totalsFor(userId: string, { start, end }: Range): Promise<Dashboa
     const rows = await FinanceOverviewRepository.sumByType(userId, start, end);
     const income = toNumberAmount(rows.find((r) => r.type === "INCOME")?._sum.amount);
     const expense = toNumberAmount(rows.find((r) => r.type === "EXPENSE")?._sum.amount);
-    return { income, expense, net: income - expense };
+    return { income, expense, net: sumAmounts([income, -expense]) };
 }
 
 export class DashboardServices {
@@ -123,10 +123,7 @@ export class DashboardServices {
             FinanceAccountsServices.computeMovements(userId),
         ]);
         return {
-            total: accounts.reduce(
-                (sum, a) => sum + toNumberAmount(a.openingBalance) + (movement.get(a.id) ?? 0),
-                0
-            ),
+            total: sumAmounts(accounts.flatMap((a) => [toNumberAmount(a.openingBalance), movement.get(a.id) ?? 0])),
             accountCount: accounts.length,
         };
     }
@@ -167,8 +164,8 @@ export class DashboardServices {
         for (const row of rows) {
             const slot = slots.get(keyOf(row.transactionAt));
             if (!slot) continue;
-            if (row.type === "INCOME") slot.income += toNumberAmount(row.amount);
-            else slot.expense += toNumberAmount(row.amount);
+            const side = row.type === "INCOME" ? "income" : "expense";
+            slot[side] = sumAmounts([slot[side], toNumberAmount(row.amount)]);
         }
         return { granularity, points: Array.from(slots, ([key, value]) => ({ key, ...value })) };
     }
@@ -181,7 +178,7 @@ export class DashboardServices {
             .filter((r) => r.amount > 0)
             .sort((a, b) => b.amount - a.amount);
         const shown = ranked.slice(0, DASHBOARD_TOP_CATEGORIES);
-        const rest = ranked.slice(DASHBOARD_TOP_CATEGORIES).reduce((sum, r) => sum + r.amount, 0);
+        const rest = sumAmounts(ranked.slice(DASHBOARD_TOP_CATEGORIES).map((r) => r.amount));
         const names = await ReportsRepository.findCategories(
             userId,
             shown.map((r) => r.id).filter((id): id is string => id !== null)
@@ -270,7 +267,8 @@ export class DashboardServices {
                 title: d.title?.trim() || d.personName,
                 direction: d.direction,
                 dueDate: toDateKey(d.dueDate!),
-                amount: Math.max(0, toNumberAmount(d.principalAmount) - (paidById.get(d.id) ?? 0)),
+                amount: Math.max(0, sumAmounts([toNumberAmount(d.principalAmount), -(paidById.get(d.id) ?? 0)])),
+                currencyCode: d.currencyCode,
             })),
             ...recurring.map((r) => ({
                 kind: "recurring" as const,
@@ -281,6 +279,7 @@ export class DashboardServices {
                 // Calendar day in the user's timezone.
                 dueDate: toDateKey(new Date(r.nextDueAt.getTime() - offsetMs)),
                 amount: toNumberAmount(r.amount),
+                currencyCode: r.currencyCode,
             })),
         ];
         return items.sort((a, b) => a.dueDate.localeCompare(b.dueDate)).slice(0, DASHBOARD_UPCOMING_ITEMS);
@@ -297,6 +296,7 @@ export class DashboardServices {
             categoryName: row.category?.name ?? null,
             categoryColor: toCategoryColorToken(row.category?.color),
             accountName: row.account.name,
+            currencyCode: row.account.currencyCode,
         }));
     }
 }

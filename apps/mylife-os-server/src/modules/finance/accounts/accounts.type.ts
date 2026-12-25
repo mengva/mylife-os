@@ -1,6 +1,6 @@
 import type { AccountChannelCode, AccountType } from "@workspace/shared/schema/finance";
 
-/** Finance account as returned by the API. Amounts are whole numbers (LAK has no decimals). */
+/** Finance account as returned by the API. Amounts are in its currency. */
 export interface FinanceAccountDto {
     id: string;
     name: string;
@@ -31,8 +31,10 @@ export interface TransferDto {
     id: string;
     fromAccountId: string;
     fromAccountName: string;
+    fromCurrencyCode: string;
     toAccountId: string;
     toAccountName: string;
+    toCurrencyCode: string;
     amount: number;
     note: string | null;
     /** YYYY-MM-DD */

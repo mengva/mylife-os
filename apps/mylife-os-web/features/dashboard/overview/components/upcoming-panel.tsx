@@ -39,7 +39,7 @@ export function UpcomingPanel({ items }: { items: DashboardUpcomingItem[] }) {
                   <span className="block truncate">{item.title}</span>
                   <small className="mt-0.5 block text-xs font-normal text-muted-foreground">{detail}</small>
                 </div>
-                <b className="shrink-0 text-sm">{formatMoney(item.amount, locale)}</b>
+                <b className="shrink-0 text-sm">{formatMoney(item.amount, locale, item.currencyCode)}</b>
               </div>
             )
           })}

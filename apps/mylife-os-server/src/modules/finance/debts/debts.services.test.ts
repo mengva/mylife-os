@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, mock } from "bun:test";
-import { createPatcher, errorOf } from "@/server/utils/util.testHelpers";
+import { createPatcher, errorOf, money } from "@/server/utils/util.testHelpers";
 
 Reflect.set(process.env, "NODE_ENV", "test");
 process.env.DATABASE_URL ??= "postgresql://test:test@localhost:5432/test";
@@ -36,7 +36,7 @@ const at = new Date("2026-12-01T00:00:00.000Z");
 
 const debt = (extra: Record<string, unknown> = {}) => ({
     id: "d1", userId: USER, direction: "MONEY_I_OWE", personName: "Noy", title: null, description: null,
-    principalAmount: 1000n, dueDate: null, status: "ACTIVE", _count: { payments: 0 }, createdAt: at, ...extra,
+    principalAmount: money(1000), dueDate: null, status: "ACTIVE", _count: { payments: 0 }, createdAt: at, ...extra,
 });
 const paymentInput = { debtId: "d1", accountId: "a1", amount: 400, paidAt: "2026-12-10" };
 
@@ -62,18 +62,18 @@ afterEach(restore);
 describe("debts: payments", () => {
     it("records money I owe as an EXPENSE from the account, in the same transaction", async () => {
         patch(Repo, "findById", async () => debt());
-        patch(Repo, "sumPaid", async () => 0n);
+        patch(Repo, "sumPaid", async () => money(0));
         const { createTransaction, createPayment, update } = paymentWrites();
 
         const dto = await Debts.addPayment(actor(), paymentInput);
 
         const paidAt = new Date("2026-12-10T12:00:00.000Z");
         expect(createTransaction).toHaveBeenCalledWith(
-            { userId: USER, accountId: "a1", type: "EXPENSE", amount: 400n, note: expect.stringContaining("Noy"), transactionAt: paidAt },
+            { userId: USER, accountId: "a1", type: "EXPENSE", amount: money(400), note: expect.stringContaining("Noy"), transactionAt: paidAt },
             TX
         );
         expect(createPayment).toHaveBeenCalledWith(
-            { debtId: "d1", accountId: "a1", transactionId: "t1", amount: 400n, paidAt, note: null },
+            { debtId: "d1", accountId: "a1", transactionId: "t1", amount: money(400), paidAt, note: null },
             TX
         );
         expect(update).not.toHaveBeenCalled(); // still ACTIVE: 400 of 1000 paid
@@ -82,7 +82,7 @@ describe("debts: payments", () => {
 
     it("records money owed to me as INCOME", async () => {
         patch(Repo, "findById", async () => debt({ direction: "MONEY_OWED_TO_ME" }));
-        patch(Repo, "sumPaid", async () => 0n);
+        patch(Repo, "sumPaid", async () => money(0));
         const { createTransaction } = paymentWrites();
 
         await Debts.addPayment(actor(), { ...paymentInput, note: "first part" });
@@ -92,7 +92,7 @@ describe("debts: payments", () => {
 
     it("marks the debt PAID when the last payment covers the rest", async () => {
         patch(Repo, "findById", async () => debt());
-        patch(Repo, "sumPaid", async () => 600n);
+        patch(Repo, "sumPaid", async () => money(600));
         const { update } = paymentWrites();
 
         await Debts.addPayment(actor(), paymentInput);
@@ -102,7 +102,7 @@ describe("debts: payments", () => {
 
     it("refuses a payment larger than what is left, in the caller's language", async () => {
         patch(Repo, "findById", async () => debt());
-        patch(Repo, "sumPaid", async () => 700n);
+        patch(Repo, "sumPaid", async () => money(700));
         const { createTransaction } = paymentWrites();
 
         const en = await errorOf(Debts.addPayment(actor("en"), paymentInput));
@@ -127,7 +127,7 @@ describe("debts: payments", () => {
         const trash = mock(async () => "trash-1");
         patch(TrashServices, "moveToTrash", trash);
         patch(Repo, "findById", async () => debt({ status: "PAID" }));
-        patch(Repo, "sumPaid", async () => 600n);
+        patch(Repo, "sumPaid", async () => money(600));
         const update = mock(async () => debt());
         patch(Repo, "update", update);
 
@@ -140,7 +140,7 @@ describe("debts: payments", () => {
 describe("debts: update and list", () => {
     it("refuses an amount below what has already been paid", async () => {
         patch(Repo, "findById", async () => debt());
-        patch(Repo, "sumPaid", async () => 600n);
+        patch(Repo, "sumPaid", async () => money(600));
         const update = mock(async () => debt());
         patch(Repo, "update", update);
 
@@ -152,24 +152,24 @@ describe("debts: update and list", () => {
 
     it("sets PAID when the new amount equals what was paid, unless the user picks a status", async () => {
         patch(Repo, "findById", async () => debt());
-        patch(Repo, "sumPaid", async () => 600n);
+        patch(Repo, "sumPaid", async () => money(600));
         const update = mock(async (_id: string, data: Record<string, unknown>) => debt(data));
         patch(Repo, "update", update);
 
         await Debts.update(actor(), { debtId: "d1", principalAmount: 600 } as never);
         await Debts.update(actor(), { debtId: "d1", principalAmount: 600, status: "CANCELLED" } as never);
 
-        expect(update.mock.calls[0]?.[1]).toMatchObject({ principalAmount: 600n, status: "PAID" });
+        expect(update.mock.calls[0]?.[1]).toMatchObject({ principalAmount: money(600), status: "PAID" });
         expect(update.mock.calls[1]?.[1]).toMatchObject({ status: "CANCELLED" });
     });
 
     it("totals only what is still owed on ACTIVE debts", async () => {
         patch(Repo, "findMany", async () => [
             debt({ id: "d1" }),
-            debt({ id: "d2", direction: "MONEY_OWED_TO_ME", principalAmount: 300n }),
-            debt({ id: "d3", status: "CANCELLED", principalAmount: 9999n }),
+            debt({ id: "d2", direction: "MONEY_OWED_TO_ME", principalAmount: money(300) }),
+            debt({ id: "d3", status: "CANCELLED", principalAmount: money(9999) }),
         ]);
-        patch(Repo, "sumPaidByDebt", async () => [{ debtId: "d1", _sum: { amount: 250n } }]);
+        patch(Repo, "sumPaidByDebt", async () => [{ debtId: "d1", _sum: { amount: money(250) } }]);
 
         const result = await Debts.list(actor(), {} as never);
 
@@ -244,7 +244,7 @@ describe("debts: contact link", () => {
     it("on update checks only a new contact; the same one or null is saved without a check", async () => {
         const findById = contacts(OTHER_CONTACT);
         patch(Repo, "findById", async () => debt({ contact: { id: CONTACT, name: "Noy", avatarAsset: null } }));
-        patch(Repo, "sumPaid", async () => 0n);
+        patch(Repo, "sumPaid", async () => money(0));
         const update = mock(async (_id: string, data: Record<string, unknown>) => debt(data));
         patch(Repo, "update", update);
 

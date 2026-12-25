@@ -1,4 +1,4 @@
-import { CURRENCY_CODES } from "../../finance/accounts/accounts.constants";
+import { CURRENCY_CODES } from "../../finance/finance.constants";
 
 // Plain values for preference validation (no Zod, no translated text).
 // Stored in `UserSetting` (string / int columns); defaults mirror schema.prisma.

@@ -17,8 +17,9 @@ import {
     emptyToNull,
     financeError,
     optionalDateOnly,
-    toBigIntAmount,
+    sumAmounts,
     toDateOnly,
+    toDecimalAmount,
     toNumberAmount,
     type FinanceActor,
     statusAfterPayments,
@@ -50,7 +51,7 @@ const toDebtDto = (actor: FinanceActor, row: DebtRow, paid: number): DebtDto => 
         description: row.description,
         principalAmount: principal,
         paidAmount: paid,
-        remainingAmount: Math.max(0, principal - paid),
+        remainingAmount: Math.max(0, sumAmounts([principal, -paid])),
         dueDate,
         status: row.status,
         isOverdue: row.status === "ACTIVE" && dueDate !== null && dueDate < todayDateOnly(),
@@ -85,8 +86,8 @@ export class FinanceDebtsServices {
         return {
             items,
             totals: {
-                iOwe: active.filter((d) => d.direction === "MONEY_I_OWE").reduce((s, d) => s + d.remainingAmount, 0),
-                owedToMe: active.filter((d) => d.direction === "MONEY_OWED_TO_ME").reduce((s, d) => s + d.remainingAmount, 0),
+                iOwe: sumAmounts(active.filter((d) => d.direction === "MONEY_I_OWE").map((d) => d.remainingAmount)),
+                owedToMe: sumAmounts(active.filter((d) => d.direction === "MONEY_OWED_TO_ME").map((d) => d.remainingAmount)),
             },
         };
     }
@@ -107,7 +108,7 @@ export class FinanceDebtsServices {
     static async get(actor: FinanceActor, input: ZodValidationGetDebt): Promise<DebtDetailDto> {
         const debt = await this.requireDebt(actor, input.debtId);
         const payments = await Repo.findPayments(debt.id);
-        const paid = payments.reduce((sum, p) => sum + toNumberAmount(p.amount), 0);
+        const paid = sumAmounts(payments.map((p) => toNumberAmount(p.amount)));
         return { ...toDebtDto(actor, debt, paid), payments: payments.map(toPaymentDto) };
     }
 
@@ -120,7 +121,7 @@ export class FinanceDebtsServices {
             personName: input.personName,
             title: emptyToNull(input.title) ?? null,
             description: emptyToNull(input.description) ?? null,
-            principalAmount: toBigIntAmount(input.principalAmount),
+            principalAmount: toDecimalAmount(input.principalAmount),
             dueDate: optionalDateOnly(input.dueDate) ?? null,
         });
         return toDebtDto(actor, row, 0);
@@ -131,8 +132,8 @@ export class FinanceDebtsServices {
         // A link kept as it is is not checked again (the contact may be archived since).
         if (input.contactId && input.contactId !== debt.contact?.id) await this.requireContact(actor, input.contactId);
         const paid = await Repo.sumPaid(debt.id);
-        const principal = input.principalAmount === undefined ? debt.principalAmount : toBigIntAmount(input.principalAmount);
-        if (principal < paid) return financeError(actor, "principalBelowPaid", "BAD_REQUEST");
+        const principal = input.principalAmount === undefined ? debt.principalAmount : toDecimalAmount(input.principalAmount);
+        if (principal.lt(paid)) return financeError(actor, "principalBelowPaid", "BAD_REQUEST");
 
         // An explicit status wins; otherwise keep ACTIVE/PAID in line with the new amount.
         const status = input.status ?? statusAfterPayments(debt.status, principal, paid);
@@ -172,9 +173,10 @@ export class FinanceDebtsServices {
             const debt = await this.requireDebt(actor, input.debtId, tx);
             if (debt.status !== "ACTIVE") return financeError(actor, "debtNotActive", "BAD_REQUEST");
 
-            const amount = toBigIntAmount(input.amount);
+            const amount = toDecimalAmount(input.amount);
             const paid = await Repo.sumPaid(debt.id, tx);
-            if (paid + amount > debt.principalAmount) {
+            const paidAfter = paid.plus(amount);
+            if (paidAfter.gt(debt.principalAmount)) {
                 throw new AppError(getDebtsValidation(actor.locale).paymentExceedsRemainingMessage, "BAD_REQUEST");
             }
 
@@ -196,7 +198,7 @@ export class FinanceDebtsServices {
                 tx
             );
 
-            const status = statusAfterPayments(debt.status, debt.principalAmount, paid + amount);
+            const status = statusAfterPayments(debt.status, debt.principalAmount, paidAfter);
             if (status !== debt.status) await Repo.update(debt.id, { status }, tx);
             return toPaymentDto(payment);
         });

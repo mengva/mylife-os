@@ -7,7 +7,7 @@ import {
     REPORT_TREND_MONTHS,
     type ZodValidationReportSummary,
 } from "@workspace/shared/schema/reports";
-import { toCategoryColorToken, toNumberAmount } from "../finance/finance.utils";
+import { sumAmounts, toCategoryColorToken, toNumberAmount } from "../finance/finance.utils";
 import { FinanceOverviewRepository } from "../finance/overview/overview.repository";
 import { ReportsRepository as Repo } from "./reports.repository";
 import type {
@@ -61,7 +61,7 @@ async function financeTotals(userId: string, { start, end }: Range): Promise<Rep
     const rows = await FinanceOverviewRepository.sumByType(userId, start, end);
     const income = toNumberAmount(rows.find((r) => r.type === "INCOME")?._sum.amount);
     const expense = toNumberAmount(rows.find((r) => r.type === "EXPENSE")?._sum.amount);
-    return { income, expense, net: income - expense };
+    return { income, expense, net: sumAmounts([income, -expense]) };
 }
 
 export class ReportsServices {
@@ -130,7 +130,7 @@ export class ReportsServices {
             .filter((r) => r.amount > 0)
             .sort((a, b) => b.amount - a.amount);
         const shown = ranked.slice(0, REPORT_TOP_CATEGORIES);
-        const rest = ranked.slice(REPORT_TOP_CATEGORIES).reduce((sum, r) => sum + r.amount, 0);
+        const rest = sumAmounts(ranked.slice(REPORT_TOP_CATEGORIES).map((r) => r.amount));
         const categoryRows = await Repo.findCategories(
             userId,
             shown.map((r) => r.id).filter((id): id is string => id !== null)

@@ -18,11 +18,13 @@ import {
   BANK_CHANNEL_CODES,
   CURRENCY_CODES,
   getFinanceAccountsValidation,
+  isOfferedCurrency,
   OTHER_CHANNEL_CODE,
   WALLET_CHANNEL_CODES,
   type ZodValidationCreateAccount,
 } from "@workspace/shared/schema/finance"
 import { FormField } from "@/components/finance/form-field"
+import { moneyInputProps } from "@/lib/finance/money-input"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { COMMON_NS, CURRENCY_NS, NS } from "../accounts.constants"
 import type { FinanceAccount } from "../accounts.types"
@@ -54,14 +56,16 @@ export function AccountFormDialog({ open, onOpenChange, account, onSave }: Props
   const locale = useAppLocale()
   const defaultCurrency = useDefaultCurrency()
 
+  const schemas = getFinanceAccountsValidation(locale)
   const form = useForm<ZodValidationCreateAccount>({
-    resolver: zodResolver(getFinanceAccountsValidation(locale).zodValidationCreateAccount),
+    resolver: zodResolver(account ? schemas.zodValidationEditAccountForm : schemas.zodValidationCreateAccount),
     defaultValues: emptyValues(defaultCurrency),
   })
   const { register, handleSubmit, reset, resetField, setValue, control, formState } = form
   const errors = formState.errors
   const type = useWatch({ control, name: "type" })
   const channelCode = useWatch({ control, name: "channelCode" })
+  const currencyCode = useWatch({ control, name: "currencyCode" })
   const channelRequired = accountTypeNeedsChannel(type)
 
   // A hidden field is emptied, so a value the user no longer sees is not saved and cannot block the form.
@@ -73,7 +77,7 @@ export function AccountFormDialog({ open, onOpenChange, account, onSave }: Props
   }
 
   // An account saved with a code outside the list keeps it.
-  const isListed = !account || (CURRENCY_CODES as readonly string[]).includes(account.currencyCode)
+  const isListed = !account || isOfferedCurrency(account.currencyCode)
 
   const fillForm = useEffectEvent(() => {
     reset(
@@ -227,9 +231,7 @@ export function AccountFormDialog({ open, onOpenChange, account, onSave }: Props
           >
             <Input
               id="acc-opening"
-              type="number"
-              inputMode="numeric"
-              step={1}
+              {...moneyInputProps(currencyCode)}
               aria-invalid={!!errors.openingBalance}
               {...register("openingBalance", { valueAsNumber: true })}
             />

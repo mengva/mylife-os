@@ -22,6 +22,25 @@ export const accountsExist = async (db: DbClient, userId: string, ids: string[])
     return found === unique.length;
 };
 
+/**
+ * False when an account now has another currency than when the row was deleted (possible once an account
+ * has no entries left): the same number would be worth something else. Without a known currency it passes.
+ */
+export const accountsKeepCurrency = async (
+    db: DbClient,
+    userId: string,
+    rows: { accountId: string; currencyCode?: string }[]
+) => {
+    const known = rows.filter((row) => row.currencyCode !== undefined);
+    if (known.length === 0) return true;
+    const accounts = await db.financeAccount.findMany({
+        where: { id: { in: [...new Set(known.map((row) => row.accountId))] }, userId },
+        select: { id: true, currencyCode: true },
+    });
+    const now = new Map(accounts.map((account) => [account.id, account.currencyCode]));
+    return known.every((row) => now.get(row.accountId) === row.currencyCode);
+};
+
 // ----- transactions (on their own, or with the debt they pay) -----
 
 export const TRANSACTION_INCLUDE = {
@@ -35,7 +54,7 @@ export const TRANSACTION_INCLUDE = {
 export type TransactionWithLinks = Prisma.TransactionGetPayload<{ include: typeof TRANSACTION_INCLUDE }>;
 
 export const toTransactionSnapshot = ({
-    account: _account,
+    account,
     category: _category,
     attachments,
     savingsContribution,
@@ -43,6 +62,7 @@ export const toTransactionSnapshot = ({
     ...transaction
 }: TransactionWithLinks): TransactionSnapshot => ({
     transaction,
+    currencyCode: account.currencyCode,
     attachments,
     savingsContributionId: savingsContribution?.id ?? null,
     recurringLogId: recurringLog?.id ?? null,
@@ -77,6 +97,10 @@ const restoreAttachmentRows = async (db: DbClient, userId: string, attachments: 
     const live = new Set(await MediaRepository.reclaim(userId, withAsset.map((attachment) => attachment.assetId), db));
     return withAsset.filter((attachment) => live.has(attachment.assetId)).map((attachment) => ({ ...attachment, userId }));
 };
+
+/** The account of each transaction with its currency at that time, for accountsKeepCurrency. */
+export const accountCurrenciesOf = (snapshots: TransactionSnapshot[]) =>
+    snapshots.map(({ transaction, currencyCode }) => ({ accountId: transaction.accountId, currencyCode }));
 
 /**
  * Inserts transactions again with their attachments and links. The caller has checked their accounts.

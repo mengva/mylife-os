@@ -44,7 +44,7 @@ export function RecentTransactions({ transactions }: { transactions: DashboardTr
                 </div>
                 <b className={cn("shrink-0", positive ? "text-income" : "text-ink")}>
                   {positive ? "+" : "−"}
-                  {formatMoney(tx.amount, locale)}
+                  {formatMoney(tx.amount, locale, tx.currencyCode)}
                 </b>
               </div>
             )

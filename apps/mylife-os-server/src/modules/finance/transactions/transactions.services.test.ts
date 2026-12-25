@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, mock } from "bun:test";
-import { createPatcher, errorOf } from "@/server/utils/util.testHelpers";
+import { createPatcher, errorOf, money } from "@/server/utils/util.testHelpers";
 
 Reflect.set(process.env, "NODE_ENV", "test");
 process.env.DATABASE_URL ??= "postgresql://test:test@localhost:5432/test";
@@ -27,14 +27,16 @@ const USER = "11111111-1111-4111-8111-111111111111";
 const actor = { userId: USER, locale: "en" as const };
 const at = new Date("2026-12-01T00:00:00.000Z");
 
-const account = (id: string, isActive = true) => ({ id, userId: USER, name: id, isActive, openingBalance: 0n });
+const account = (id: string, isActive = true, currencyCode = "LAK") => ({
+    id, userId: USER, name: id, isActive, currencyCode, openingBalance: money(0),
+});
 const category = (id: string, extra: Record<string, unknown> = {}) => ({
     id, userId: USER, name: id, type: "EXPENSE", bucket: "WANTS", isActive: true, icon: null, color: null,
     _count: { transactions: 0 }, createdAt: at, ...extra,
 });
 const transaction = (extra: Record<string, unknown> = {}) => ({
-    id: "t1", userId: USER, accountId: "a1", account: { name: "a1" }, categoryId: "c1", category: { name: "c1", icon: null, color: null },
-    type: "EXPENSE", bucket: "WANTS", amount: 500n, note: null, totalBillAmount: null, sharedWith: null, isSettled: true,
+    id: "t1", userId: USER, accountId: "a1", account: { name: "a1", currencyCode: "LAK" }, categoryId: "c1", category: { name: "c1", icon: null, color: null },
+    type: "EXPENSE", bucket: "WANTS", amount: money(500), note: null, totalBillAmount: null, sharedWith: null, isSettled: true,
     transactionAt: at, debtPayment: null, createdAt: at, ...extra,
 });
 
@@ -43,7 +45,7 @@ afterEach(restore);
 
 /** Repo.create / update echo what they were given back as a full row. */
 const echoWrites = () => {
-    const create = mock(async (data: Record<string, unknown>) => transaction({ ...data, account: { name: "a1" }, category: null }));
+    const create = mock(async (data: Record<string, unknown>) => transaction({ ...data, category: null }));
     const update = mock(async (_id: string, data: Record<string, unknown>) => transaction(data));
     patch(Repo, "create", create);
     patch(Repo, "update", update);
@@ -60,7 +62,7 @@ describe("transactions: create", () => {
 
         await Transactions.create(actor, { ...createInput, bucket: "SAVINGS" } as never);
 
-        expect(create.mock.calls[0]?.[0]).toMatchObject({ userId: USER, categoryId: "c1", bucket: "NEEDS", amount: 500n });
+        expect(create.mock.calls[0]?.[0]).toMatchObject({ userId: USER, categoryId: "c1", bucket: "NEEDS", amount: money(500) });
     });
 
     it("stores no bucket on income", async () => {
@@ -110,7 +112,7 @@ describe("transactions: update and delete", () => {
     });
 
     it("checks the bill total against the merged amount (stored bill, new amount)", async () => {
-        patch(Repo, "findById", async () => transaction({ totalBillAmount: 800n }));
+        patch(Repo, "findById", async () => transaction({ totalBillAmount: money(800) }));
         const { update } = echoWrites();
 
         const error = await errorOf(Transactions.update(actor, { transactionId: "t1", amount: 900 } as never));
@@ -140,11 +142,75 @@ describe("transactions: update and delete", () => {
     });
 });
 
+describe("transactions: currency of the account", () => {
+    const currencies: Record<string, string> = { lak1: "LAK", lak2: "LAK", usd: "USD" };
+    const setUp = (current: Record<string, unknown> = {}) => {
+        patch(AccountsRepo, "findById", async (_user: string, id: string) => account(id, true, currencies[id]));
+        patch(CategoriesRepo, "findById", async () => category("c1"));
+        patch(Repo, "findById", async () => transaction({ accountId: "lak1", ...current }));
+        return echoWrites();
+    };
+
+    it("saves and reads back 10.50 dollars", async () => {
+        const { create } = setUp();
+        create.mockImplementation(async (data) => transaction({ ...data, account: { name: "Dollars", currencyCode: "USD" } }));
+
+        const dto = await Transactions.create(actor, { ...createInput, accountId: "usd", amount: 10.5, totalBillAmount: 21.07 } as never);
+
+        expect(create.mock.calls[0]?.[0]).toMatchObject({ amount: money("10.50"), totalBillAmount: money("21.07") });
+        expect(dto).toMatchObject({ amount: 10.5, totalBillAmount: 21.07, currencyCode: "USD" });
+    });
+
+    it("refuses cents in kip, for the amount and for the shared bill", async () => {
+        const { create, update } = setUp();
+        const kip = { ...createInput, accountId: "lak1" };
+        for (const input of [{ ...kip, amount: 10.5 }, { ...kip, amount: 10, totalBillAmount: 20.5 }]) {
+            expect(await errorOf(Transactions.create(actor, input as never)))
+                .toMatchObject({ code: "BAD_REQUEST", message: "Amounts in LAK cannot have decimals" });
+        }
+        expect((await errorOf(Transactions.update({ ...actor, locale: "lo" }, { transactionId: "t1", amount: 10.5 } as never)))?.message)
+            .toBe("ຈຳນວນເງິນ LAK ໃສ່ເລກທົດສະນິຍົມບໍ່ໄດ້");
+        expect(create).not.toHaveBeenCalled();
+        expect(update).not.toHaveBeenCalled();
+    });
+
+    it("needs the amount again when it moves to an account in another currency", async () => {
+        const { update } = setUp();
+        const move = (extra: Record<string, unknown>) =>
+            Transactions.update(actor, { transactionId: "t1", accountId: "usd", ...extra } as never);
+
+        const error = await errorOf(move({}));
+        expect(error?.code).toBe("BAD_REQUEST");
+        expect(error?.message).toContain("Enter the amounts again");
+        expect(update).not.toHaveBeenCalled();
+
+        await move({ amount: 0.25 });
+        expect(update.mock.calls[0]?.[1]).toMatchObject({ accountId: "usd", amount: money("0.25") });
+    });
+
+    it("needs the shared bill again too", async () => {
+        const { update } = setUp({ totalBillAmount: money(800) });
+        const move = (extra: Record<string, unknown>) =>
+            errorOf(Transactions.update(actor, { transactionId: "t1", accountId: "usd", amount: 1.5, ...extra } as never));
+
+        expect((await move({}))?.message).toContain("Enter the amounts again");
+        expect(await move({ totalBillAmount: 3.25 })).toBeNull();
+        expect(await move({ totalBillAmount: null })).toBeNull();
+        expect(update).toHaveBeenCalledTimes(2);
+    });
+
+    it("moves to an account in the same currency without the amount", async () => {
+        const { update } = setUp();
+        await Transactions.update(actor, { transactionId: "t1", accountId: "lak2" } as never);
+        expect(update.mock.calls[0]?.[1]).toMatchObject({ accountId: "lak2", amount: undefined });
+    });
+});
+
 describe("transactions: list", () => {
     it("filters by the session user and includes the whole 'to' day", async () => {
         const findPage = mock(async () => [[transaction()], 1, [
-            { type: "INCOME", _sum: { amount: 2000n } },
-            { type: "EXPENSE", _sum: { amount: 500n } },
+            { type: "INCOME", _sum: { amount: money(2000) } },
+            { type: "EXPENSE", _sum: { amount: money(500) } },
         ]]);
         patch(Repo, "findPage", findPage);
 

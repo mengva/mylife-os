@@ -5,7 +5,7 @@ import {
     type ZodValidationSetCategoryBudget,
     type ZodValidationUpsertBudget,
 } from "@workspace/shared/schema/finance";
-import { financeError, monthRange, toBigIntAmount, toNumberAmount, type FinanceActor, toCategoryColorToken } from "../finance.utils";
+import { financeError, monthRange, toDecimalAmount, toNumberAmount, type FinanceActor, toCategoryColorToken } from "../finance.utils";
 import { FinanceCategoriesServices } from "../categories/categories.services";
 import { TrashServices } from "@/server/modules/settings/trash/trash.services";
 import { FinanceBudgetsRepository as Repo } from "./budgets.repository";
@@ -70,7 +70,7 @@ export class FinanceBudgetsServices {
     static async upsert(actor: FinanceActor, input: ZodValidationUpsertBudget): Promise<{ id: string }> {
         // The shared schema already checks that the ratios add up to 100.
         return Repo.upsert(actor.userId, input.month, input.year, {
-            plannedIncomeAmount: toBigIntAmount(input.plannedIncomeAmount),
+            plannedIncomeAmount: toDecimalAmount(input.plannedIncomeAmount),
             needsRatio: input.needsRatio,
             wantsRatio: input.wantsRatio,
             savingsRatio: input.savingsRatio,
@@ -82,7 +82,7 @@ export class FinanceBudgetsServices {
         if (!budget) return financeError(actor, "budgetNotFound", "NOT_FOUND");
         const category = await FinanceCategoriesServices.requireCategory(actor, input.categoryId);
         if (category.type !== "EXPENSE") return financeError(actor, "categoryMustBeExpense", "BAD_REQUEST");
-        return Repo.upsertCategoryBudget(budget.id, category.id, toBigIntAmount(input.plannedAmount));
+        return Repo.upsertCategoryBudget(budget.id, category.id, toDecimalAmount(input.plannedAmount));
     }
 
     /** Moves the budget line to the trash; `trashItemId` lets the client offer "Undo". */

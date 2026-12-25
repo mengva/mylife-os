@@ -14,7 +14,7 @@ const TRANSACTION_SELECT = {
     isSettled: true,
     transactionAt: true,
     createdAt: true,
-    account: { select: { name: true } },
+    account: { select: { name: true, currencyCode: true } },
     category: { select: { name: true, icon: true, color: true } },
     debtPayment: { select: { id: true } },
 } satisfies Prisma.TransactionSelect;

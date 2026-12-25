@@ -14,8 +14,10 @@ import {
     dateOnlyToTimestamp,
     emptyToNull,
     financeError,
-    toBigIntAmount,
+    requireCurrencyAmounts,
+    sumAmounts,
     toDateOnly,
+    toDecimalAmount,
     toNumberAmount,
     toCategoryColorToken,
     type FinanceActor,
@@ -29,6 +31,7 @@ export const toTransactionDto = (row: TransactionRow): TransactionDto => ({
     id: row.id,
     accountId: row.accountId,
     accountName: row.account.name,
+    currencyCode: row.account.currencyCode,
     categoryId: row.categoryId,
     categoryName: row.category?.name ?? null,
     categoryIcon: row.category?.icon ?? null,
@@ -84,7 +87,7 @@ export class FinanceTransactionsServices {
             total,
             page: input.page,
             limit: input.limit,
-            totals: { income, expense, net: income - expense },
+            totals: { income, expense, net: sumAmounts([income, -expense]) },
         };
     }
 
@@ -100,7 +103,8 @@ export class FinanceTransactionsServices {
     }
 
     static async create(actor: FinanceActor, input: ZodValidationCreateTransaction): Promise<TransactionDto> {
-        await FinanceAccountsServices.requireAccount(actor, input.accountId, { active: true });
+        const account = await FinanceAccountsServices.requireAccount(actor, input.accountId, { active: true });
+        requireCurrencyAmounts(actor, account.currencyCode, [input.amount, input.totalBillAmount]);
         const { categoryId, bucket } = await this.resolveCategory(actor, input.categoryId ?? null, input.type, true);
 
         const row = await Repo.create({
@@ -109,9 +113,9 @@ export class FinanceTransactionsServices {
             categoryId,
             type: input.type,
             bucket,
-            amount: toBigIntAmount(input.amount),
+            amount: toDecimalAmount(input.amount),
             note: emptyToNull(input.note) ?? null,
-            totalBillAmount: input.totalBillAmount == null ? null : toBigIntAmount(input.totalBillAmount),
+            totalBillAmount: input.totalBillAmount == null ? null : toDecimalAmount(input.totalBillAmount),
             sharedWith: emptyToNull(input.sharedWith) ?? null,
             isSettled: input.isSettled ?? true,
             transactionAt: dateOnlyToTimestamp(input.transactionAt),
@@ -124,8 +128,16 @@ export class FinanceTransactionsServices {
         if (!current) return financeError(actor, "transactionNotFound", "NOT_FOUND");
         if (current.debtPayment) return financeError(actor, "transactionLinkedToDebt", "CONFLICT");
 
+        let currencyCode = current.account.currencyCode;
         if (input.accountId && input.accountId !== current.accountId) {
-            await FinanceAccountsServices.requireAccount(actor, input.accountId, { active: true });
+            const account = await FinanceAccountsServices.requireAccount(actor, input.accountId, { active: true });
+            // 100,000 kip must not become 100,000 dollars: the amounts are entered again.
+            const amountsSent =
+                input.amount !== undefined && (current.totalBillAmount == null || input.totalBillAmount !== undefined);
+            if (account.currencyCode !== currencyCode && !amountsSent) {
+                return financeError(actor, "transactionAmountRequired", "BAD_REQUEST");
+            }
+            currencyCode = account.currencyCode;
         }
 
         const type = input.type ?? current.type;
@@ -140,6 +152,7 @@ export class FinanceTransactionsServices {
             input.totalBillAmount === undefined
                 ? current.totalBillAmount == null ? null : toNumberAmount(current.totalBillAmount)
                 : input.totalBillAmount;
+        requireCurrencyAmounts(actor, currencyCode, [amount, totalBill]);
         if (totalBill != null && totalBill < amount) {
             // Same rule as the shared schema, checked again on the merged values.
             throw new AppError(getTransactionsValidation(actor.locale).billLessThanAmountMessage, "BAD_REQUEST");
@@ -150,12 +163,12 @@ export class FinanceTransactionsServices {
             categoryId,
             type: input.type,
             bucket,
-            amount: input.amount === undefined ? undefined : toBigIntAmount(input.amount),
+            amount: input.amount === undefined ? undefined : toDecimalAmount(input.amount),
             note: emptyToNull(input.note),
             totalBillAmount:
                 input.totalBillAmount === undefined
                     ? undefined
-                    : input.totalBillAmount === null ? null : toBigIntAmount(input.totalBillAmount),
+                    : input.totalBillAmount === null ? null : toDecimalAmount(input.totalBillAmount),
             sharedWith: emptyToNull(input.sharedWith),
             isSettled: input.isSettled,
             transactionAt: input.transactionAt ? dateOnlyToTimestamp(input.transactionAt) : undefined,

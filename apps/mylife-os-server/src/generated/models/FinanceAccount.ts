@@ -27,11 +27,11 @@ export type AggregateFinanceAccount = {
 }
 
 export type FinanceAccountAvgAggregateOutputType = {
-  openingBalance: number | null
+  openingBalance: runtime.Decimal | null
 }
 
 export type FinanceAccountSumAggregateOutputType = {
-  openingBalance: bigint | null
+  openingBalance: runtime.Decimal | null
 }
 
 export type FinanceAccountMinAggregateOutputType = {
@@ -43,7 +43,7 @@ export type FinanceAccountMinAggregateOutputType = {
   channelCode: string | null
   channelName: string | null
   accountNumber: string | null
-  openingBalance: bigint | null
+  openingBalance: runtime.Decimal | null
   note: string | null
   isDefault: boolean | null
   isActive: boolean | null
@@ -60,7 +60,7 @@ export type FinanceAccountMaxAggregateOutputType = {
   channelCode: string | null
   channelName: string | null
   accountNumber: string | null
-  openingBalance: bigint | null
+  openingBalance: runtime.Decimal | null
   note: string | null
   isDefault: boolean | null
   isActive: boolean | null
@@ -242,7 +242,7 @@ export type FinanceAccountGroupByOutputType = {
   channelCode: string | null
   channelName: string | null
   accountNumber: string | null
-  openingBalance: bigint
+  openingBalance: runtime.Decimal
   note: string | null
   isDefault: boolean
   isActive: boolean
@@ -282,7 +282,7 @@ export type FinanceAccountWhereInput = {
   channelCode?: Prisma.StringNullableFilter<"FinanceAccount"> | string | null
   channelName?: Prisma.StringNullableFilter<"FinanceAccount"> | string | null
   accountNumber?: Prisma.StringNullableFilter<"FinanceAccount"> | string | null
-  openingBalance?: Prisma.BigIntFilter<"FinanceAccount"> | bigint | number
+  openingBalance?: Prisma.DecimalFilter<"FinanceAccount"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.StringNullableFilter<"FinanceAccount"> | string | null
   isDefault?: Prisma.BoolFilter<"FinanceAccount"> | boolean
   isActive?: Prisma.BoolFilter<"FinanceAccount"> | boolean
@@ -335,7 +335,7 @@ export type FinanceAccountWhereUniqueInput = Prisma.AtLeast<{
   channelCode?: Prisma.StringNullableFilter<"FinanceAccount"> | string | null
   channelName?: Prisma.StringNullableFilter<"FinanceAccount"> | string | null
   accountNumber?: Prisma.StringNullableFilter<"FinanceAccount"> | string | null
-  openingBalance?: Prisma.BigIntFilter<"FinanceAccount"> | bigint | number
+  openingBalance?: Prisma.DecimalFilter<"FinanceAccount"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.StringNullableFilter<"FinanceAccount"> | string | null
   isDefault?: Prisma.BoolFilter<"FinanceAccount"> | boolean
   isActive?: Prisma.BoolFilter<"FinanceAccount"> | boolean
@@ -385,7 +385,7 @@ export type FinanceAccountScalarWhereWithAggregatesInput = {
   channelCode?: Prisma.StringNullableWithAggregatesFilter<"FinanceAccount"> | string | null
   channelName?: Prisma.StringNullableWithAggregatesFilter<"FinanceAccount"> | string | null
   accountNumber?: Prisma.StringNullableWithAggregatesFilter<"FinanceAccount"> | string | null
-  openingBalance?: Prisma.BigIntWithAggregatesFilter<"FinanceAccount"> | bigint | number
+  openingBalance?: Prisma.DecimalWithAggregatesFilter<"FinanceAccount"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.StringNullableWithAggregatesFilter<"FinanceAccount"> | string | null
   isDefault?: Prisma.BoolWithAggregatesFilter<"FinanceAccount"> | boolean
   isActive?: Prisma.BoolWithAggregatesFilter<"FinanceAccount"> | boolean
@@ -401,7 +401,7 @@ export type FinanceAccountCreateInput = {
   channelCode?: string | null
   channelName?: string | null
   accountNumber?: string | null
-  openingBalance?: bigint | number
+  openingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
   isDefault?: boolean
   isActive?: boolean
@@ -426,7 +426,7 @@ export type FinanceAccountUncheckedCreateInput = {
   channelCode?: string | null
   channelName?: string | null
   accountNumber?: string | null
-  openingBalance?: bigint | number
+  openingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
   isDefault?: boolean
   isActive?: boolean
@@ -449,7 +449,7 @@ export type FinanceAccountUpdateInput = {
   channelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   accountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  openingBalance?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  openingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -474,7 +474,7 @@ export type FinanceAccountUncheckedUpdateInput = {
   channelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   accountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  openingBalance?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  openingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -498,7 +498,7 @@ export type FinanceAccountCreateManyInput = {
   channelCode?: string | null
   channelName?: string | null
   accountNumber?: string | null
-  openingBalance?: bigint | number
+  openingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
   isDefault?: boolean
   isActive?: boolean
@@ -514,7 +514,7 @@ export type FinanceAccountUpdateManyMutationInput = {
   channelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   accountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  openingBalance?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  openingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -531,7 +531,7 @@ export type FinanceAccountUncheckedUpdateManyInput = {
   channelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   accountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  openingBalance?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  openingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -664,6 +664,14 @@ export type EnumAccountTypeFieldUpdateOperationsInput = {
   set?: $Enums.AccountType
 }
 
+export type DecimalFieldUpdateOperationsInput = {
+  set?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  increment?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  decrement?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  multiply?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
+}
+
 export type FinanceAccountCreateNestedOneWithoutTransactionsInput = {
   create?: Prisma.XOR<Prisma.FinanceAccountCreateWithoutTransactionsInput, Prisma.FinanceAccountUncheckedCreateWithoutTransactionsInput>
   connectOrCreate?: Prisma.FinanceAccountCreateOrConnectWithoutTransactionsInput
@@ -776,7 +784,7 @@ export type FinanceAccountCreateWithoutUserInput = {
   channelCode?: string | null
   channelName?: string | null
   accountNumber?: string | null
-  openingBalance?: bigint | number
+  openingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
   isDefault?: boolean
   isActive?: boolean
@@ -799,7 +807,7 @@ export type FinanceAccountUncheckedCreateWithoutUserInput = {
   channelCode?: string | null
   channelName?: string | null
   accountNumber?: string | null
-  openingBalance?: bigint | number
+  openingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
   isDefault?: boolean
   isActive?: boolean
@@ -852,7 +860,7 @@ export type FinanceAccountScalarWhereInput = {
   channelCode?: Prisma.StringNullableFilter<"FinanceAccount"> | string | null
   channelName?: Prisma.StringNullableFilter<"FinanceAccount"> | string | null
   accountNumber?: Prisma.StringNullableFilter<"FinanceAccount"> | string | null
-  openingBalance?: Prisma.BigIntFilter<"FinanceAccount"> | bigint | number
+  openingBalance?: Prisma.DecimalFilter<"FinanceAccount"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.StringNullableFilter<"FinanceAccount"> | string | null
   isDefault?: Prisma.BoolFilter<"FinanceAccount"> | boolean
   isActive?: Prisma.BoolFilter<"FinanceAccount"> | boolean
@@ -868,7 +876,7 @@ export type FinanceAccountCreateWithoutTransactionsInput = {
   channelCode?: string | null
   channelName?: string | null
   accountNumber?: string | null
-  openingBalance?: bigint | number
+  openingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
   isDefault?: boolean
   isActive?: boolean
@@ -892,7 +900,7 @@ export type FinanceAccountUncheckedCreateWithoutTransactionsInput = {
   channelCode?: string | null
   channelName?: string | null
   accountNumber?: string | null
-  openingBalance?: bigint | number
+  openingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
   isDefault?: boolean
   isActive?: boolean
@@ -930,7 +938,7 @@ export type FinanceAccountUpdateWithoutTransactionsInput = {
   channelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   accountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  openingBalance?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  openingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -954,7 +962,7 @@ export type FinanceAccountUncheckedUpdateWithoutTransactionsInput = {
   channelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   accountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  openingBalance?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  openingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -976,7 +984,7 @@ export type FinanceAccountCreateWithoutSentTransfersInput = {
   channelCode?: string | null
   channelName?: string | null
   accountNumber?: string | null
-  openingBalance?: bigint | number
+  openingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
   isDefault?: boolean
   isActive?: boolean
@@ -1000,7 +1008,7 @@ export type FinanceAccountUncheckedCreateWithoutSentTransfersInput = {
   channelCode?: string | null
   channelName?: string | null
   accountNumber?: string | null
-  openingBalance?: bigint | number
+  openingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
   isDefault?: boolean
   isActive?: boolean
@@ -1027,7 +1035,7 @@ export type FinanceAccountCreateWithoutReceivedTransfersInput = {
   channelCode?: string | null
   channelName?: string | null
   accountNumber?: string | null
-  openingBalance?: bigint | number
+  openingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
   isDefault?: boolean
   isActive?: boolean
@@ -1051,7 +1059,7 @@ export type FinanceAccountUncheckedCreateWithoutReceivedTransfersInput = {
   channelCode?: string | null
   channelName?: string | null
   accountNumber?: string | null
-  openingBalance?: bigint | number
+  openingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
   isDefault?: boolean
   isActive?: boolean
@@ -1089,7 +1097,7 @@ export type FinanceAccountUpdateWithoutSentTransfersInput = {
   channelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   accountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  openingBalance?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  openingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1113,7 +1121,7 @@ export type FinanceAccountUncheckedUpdateWithoutSentTransfersInput = {
   channelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   accountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  openingBalance?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  openingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1146,7 +1154,7 @@ export type FinanceAccountUpdateWithoutReceivedTransfersInput = {
   channelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   accountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  openingBalance?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  openingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1170,7 +1178,7 @@ export type FinanceAccountUncheckedUpdateWithoutReceivedTransfersInput = {
   channelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   accountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  openingBalance?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  openingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1192,7 +1200,7 @@ export type FinanceAccountCreateWithoutRecurringExpensesInput = {
   channelCode?: string | null
   channelName?: string | null
   accountNumber?: string | null
-  openingBalance?: bigint | number
+  openingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
   isDefault?: boolean
   isActive?: boolean
@@ -1216,7 +1224,7 @@ export type FinanceAccountUncheckedCreateWithoutRecurringExpensesInput = {
   channelCode?: string | null
   channelName?: string | null
   accountNumber?: string | null
-  openingBalance?: bigint | number
+  openingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
   isDefault?: boolean
   isActive?: boolean
@@ -1254,7 +1262,7 @@ export type FinanceAccountUpdateWithoutRecurringExpensesInput = {
   channelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   accountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  openingBalance?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  openingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1278,7 +1286,7 @@ export type FinanceAccountUncheckedUpdateWithoutRecurringExpensesInput = {
   channelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   accountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  openingBalance?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  openingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1300,7 +1308,7 @@ export type FinanceAccountCreateWithoutSavingsGoalsInput = {
   channelCode?: string | null
   channelName?: string | null
   accountNumber?: string | null
-  openingBalance?: bigint | number
+  openingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
   isDefault?: boolean
   isActive?: boolean
@@ -1324,7 +1332,7 @@ export type FinanceAccountUncheckedCreateWithoutSavingsGoalsInput = {
   channelCode?: string | null
   channelName?: string | null
   accountNumber?: string | null
-  openingBalance?: bigint | number
+  openingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
   isDefault?: boolean
   isActive?: boolean
@@ -1362,7 +1370,7 @@ export type FinanceAccountUpdateWithoutSavingsGoalsInput = {
   channelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   accountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  openingBalance?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  openingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1386,7 +1394,7 @@ export type FinanceAccountUncheckedUpdateWithoutSavingsGoalsInput = {
   channelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   accountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  openingBalance?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  openingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1408,7 +1416,7 @@ export type FinanceAccountCreateWithoutSavingsContributionsInput = {
   channelCode?: string | null
   channelName?: string | null
   accountNumber?: string | null
-  openingBalance?: bigint | number
+  openingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
   isDefault?: boolean
   isActive?: boolean
@@ -1432,7 +1440,7 @@ export type FinanceAccountUncheckedCreateWithoutSavingsContributionsInput = {
   channelCode?: string | null
   channelName?: string | null
   accountNumber?: string | null
-  openingBalance?: bigint | number
+  openingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
   isDefault?: boolean
   isActive?: boolean
@@ -1470,7 +1478,7 @@ export type FinanceAccountUpdateWithoutSavingsContributionsInput = {
   channelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   accountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  openingBalance?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  openingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1494,7 +1502,7 @@ export type FinanceAccountUncheckedUpdateWithoutSavingsContributionsInput = {
   channelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   accountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  openingBalance?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  openingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1516,7 +1524,7 @@ export type FinanceAccountCreateWithoutDebtPaymentsInput = {
   channelCode?: string | null
   channelName?: string | null
   accountNumber?: string | null
-  openingBalance?: bigint | number
+  openingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
   isDefault?: boolean
   isActive?: boolean
@@ -1540,7 +1548,7 @@ export type FinanceAccountUncheckedCreateWithoutDebtPaymentsInput = {
   channelCode?: string | null
   channelName?: string | null
   accountNumber?: string | null
-  openingBalance?: bigint | number
+  openingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
   isDefault?: boolean
   isActive?: boolean
@@ -1578,7 +1586,7 @@ export type FinanceAccountUpdateWithoutDebtPaymentsInput = {
   channelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   accountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  openingBalance?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  openingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1602,7 +1610,7 @@ export type FinanceAccountUncheckedUpdateWithoutDebtPaymentsInput = {
   channelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   accountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  openingBalance?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  openingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1624,7 +1632,7 @@ export type FinanceAccountCreateManyUserInput = {
   channelCode?: string | null
   channelName?: string | null
   accountNumber?: string | null
-  openingBalance?: bigint | number
+  openingBalance?: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
   isDefault?: boolean
   isActive?: boolean
@@ -1640,7 +1648,7 @@ export type FinanceAccountUpdateWithoutUserInput = {
   channelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   accountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  openingBalance?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  openingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1663,7 +1671,7 @@ export type FinanceAccountUncheckedUpdateWithoutUserInput = {
   channelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   accountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  openingBalance?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  openingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1686,7 +1694,7 @@ export type FinanceAccountUncheckedUpdateManyWithoutUserInput = {
   channelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   channelName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   accountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  openingBalance?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  openingBalance?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1907,7 +1915,7 @@ export type $FinanceAccountPayload<ExtArgs extends runtime.Types.Extensions.Inte
      * Digits only. Text, so leading zeros are kept.
      */
     accountNumber: string | null
-    openingBalance: bigint
+    openingBalance: runtime.Decimal
     note: string | null
     isDefault: boolean
     isActive: boolean
@@ -2352,7 +2360,7 @@ export interface FinanceAccountFieldRefs {
   readonly channelCode: Prisma.FieldRef<"FinanceAccount", 'String'>
   readonly channelName: Prisma.FieldRef<"FinanceAccount", 'String'>
   readonly accountNumber: Prisma.FieldRef<"FinanceAccount", 'String'>
-  readonly openingBalance: Prisma.FieldRef<"FinanceAccount", 'BigInt'>
+  readonly openingBalance: Prisma.FieldRef<"FinanceAccount", 'Decimal'>
   readonly note: Prisma.FieldRef<"FinanceAccount", 'String'>
   readonly isDefault: Prisma.FieldRef<"FinanceAccount", 'Boolean'>
   readonly isActive: Prisma.FieldRef<"FinanceAccount", 'Boolean'>

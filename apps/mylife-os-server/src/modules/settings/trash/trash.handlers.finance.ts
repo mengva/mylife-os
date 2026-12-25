@@ -1,7 +1,9 @@
-import { statusAfterPayments } from "@/server/modules/finance/finance.utils";
+import { statusAfterPayments, ZERO_AMOUNT, type DecimalAmount } from "@/server/modules/finance/finance.utils";
 import { settingsError } from "../settings.utils";
 import {
+    accountCurrenciesOf,
     accountsExist,
+    accountsKeepCurrency,
     inChunks,
     insertTransactions,
     releaseAttachmentFiles,
@@ -25,7 +27,7 @@ import type {
 // Queries run one after another: they share one database transaction.
 
 const ids = (rows: { id: string }[]) => rows.map((row) => row.id);
-const sum = (rows: { amount: bigint }[]) => rows.reduce((total, row) => total + row.amount, BigInt(0));
+const sum = (rows: { amount: DecimalAmount }[]) => rows.reduce((total, row) => total.plus(row.amount), ZERO_AMOUNT);
 
 /** Links back the rows that lost their link: `update` gets the ids in chunks. */
 const relink = async (rowIds: string[], update: (chunk: string[]) => Promise<unknown>) => {
@@ -199,6 +201,9 @@ export const debtHandler: TrashHandler<DebtSnapshot> = {
         ];
         if (!(await accountsExist(db, userId, accountIds))) {
             settingsError(actor, "trashRestoreDebtAccountMissing", "CONFLICT");
+        }
+        if (!(await accountsKeepCurrency(db, userId, accountCurrenciesOf(transactions)))) {
+            settingsError(actor, "trashRestoreCurrencyChanged", "CONFLICT");
         }
         // A contact deleted since: the debt keeps the person's name, without the link.
         const contact = debt.contactId
@@ -377,18 +382,22 @@ export const debtPaymentHandler: TrashHandler<DebtPaymentSnapshot> = {
         if (!debt) return settingsError(actor, "trashRestorePaymentDebtMissing", "CONFLICT");
         // Same rules as adding a payment: an active debt, never paid beyond its amount.
         if (debt.status !== "ACTIVE") settingsError(actor, "trashRestorePaymentDebtNotActive", "CONFLICT");
-        const paid = await paidOn(db, debt.id);
-        if (paid + payment.amount > debt.principalAmount) {
+        const paid = (await paidOn(db, debt.id)).plus(payment.amount);
+        if (paid.gt(debt.principalAmount)) {
             settingsError(actor, "trashRestorePaymentExceedsDebt", "CONFLICT");
         }
         if (!(await accountsExist(db, userId, [payment.accountId, transaction.transaction.accountId]))) {
             settingsError(actor, "trashRestoreAccountMissing", "CONFLICT");
         }
 
+        if (!(await accountsKeepCurrency(db, userId, accountCurrenciesOf([transaction])))) {
+            settingsError(actor, "trashRestoreCurrencyChanged", "CONFLICT");
+        }
+
         await insertTransactions(db, userId, [transaction]);
         await db.debtPayment.create({ data: payment });
 
-        const status = statusAfterPayments(debt.status, debt.principalAmount, paid + payment.amount);
+        const status = statusAfterPayments(debt.status, debt.principalAmount, paid);
         if (status !== debt.status) await db.debt.update({ where: { id: debt.id }, data: { status } });
     },
 };
@@ -431,8 +440,8 @@ export const savingsContributionHandler: TrashHandler<SavingsContributionSnapsho
         });
         if (!goal) return settingsError(actor, "trashRestoreContributionGoalMissing", "CONFLICT");
         // Same rule as adding a withdrawal: never take out more than the goal holds.
-        const saved = await savedIn(db, goal.id);
-        if (saved + contribution.amount < BigInt(0)) {
+        const saved = (await savedIn(db, goal.id)).plus(contribution.amount);
+        if (saved.lt(0)) {
             settingsError(actor, "trashRestoreContributionExceedsSaved", "CONFLICT");
         }
 
@@ -454,14 +463,14 @@ export const savingsContributionHandler: TrashHandler<SavingsContributionSnapsho
         // Same rule as the savings module: completed once the target is reached.
         await db.savingsGoal.update({
             where: { id: goal.id },
-            data: { isCompleted: saved + contribution.amount >= goal.targetAmount },
+            data: { isCompleted: saved.gte(goal.targetAmount) },
         });
     },
 };
 
 const paidOn = async (db: DbClient, debtId: string) =>
-    (await db.debtPayment.aggregate({ where: { debtId }, _sum: { amount: true } }))._sum.amount ?? BigInt(0);
+    (await db.debtPayment.aggregate({ where: { debtId }, _sum: { amount: true } }))._sum.amount ?? ZERO_AMOUNT;
 
 const savedIn = async (db: DbClient, savingsGoalId: string) =>
     (await db.savingsContribution.aggregate({ where: { savingsGoalId }, _sum: { amount: true } }))._sum.amount ??
-    BigInt(0);
+    ZERO_AMOUNT;

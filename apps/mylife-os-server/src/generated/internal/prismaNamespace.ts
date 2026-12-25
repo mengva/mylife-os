@@ -4619,6 +4619,7 @@ export const MonthlyBudgetScalarFieldEnum = {
   userId: 'userId',
   month: 'month',
   year: 'year',
+  currencyCode: 'currencyCode',
   plannedIncomeAmount: 'plannedIncomeAmount',
   needsRatio: 'needsRatio',
   wantsRatio: 'wantsRatio',
@@ -4685,6 +4686,7 @@ export const RecurringExpenseScalarFieldEnum = {
   title: 'title',
   type: 'type',
   amount: 'amount',
+  currencyCode: 'currencyCode',
   bucket: 'bucket',
   categoryId: 'categoryId',
   accountId: 'accountId',
@@ -4719,6 +4721,7 @@ export const SavingsGoalScalarFieldEnum = {
   userId: 'userId',
   title: 'title',
   description: 'description',
+  currencyCode: 'currencyCode',
   targetAmount: 'targetAmount',
   targetDate: 'targetDate',
   accountId: 'accountId',
@@ -4752,6 +4755,7 @@ export const DebtScalarFieldEnum = {
   contactId: 'contactId',
   title: 'title',
   description: 'description',
+  currencyCode: 'currencyCode',
   principalAmount: 'principalAmount',
   dueDate: 'dueDate',
   status: 'status',
@@ -5209,6 +5213,20 @@ export type ListEnumAccountTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$
 
 
 /**
+ * Reference to a field of type 'Decimal'
+ */
+export type DecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal'>
+    
+
+
+/**
+ * Reference to a field of type 'Decimal[]'
+ */
+export type ListDecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal[]'>
+    
+
+
+/**
  * Reference to a field of type 'CategoryType'
  */
 export type EnumCategoryTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CategoryType'>
@@ -5247,20 +5265,6 @@ export type EnumTransactionTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$
  * Reference to a field of type 'TransactionType[]'
  */
 export type ListEnumTransactionTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TransactionType[]'>
-    
-
-
-/**
- * Reference to a field of type 'Decimal'
- */
-export type DecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal'>
-    
-
-
-/**
- * Reference to a field of type 'Decimal[]'
- */
-export type ListDecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal[]'>
     
 
 

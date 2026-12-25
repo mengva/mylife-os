@@ -1,4 +1,5 @@
 import { prisma } from "@/server/config/config.db";
+import { ZERO_AMOUNT } from "../finance.utils";
 import type { Prisma } from "@/server/generated/client";
 
 type DbClient = Prisma.TransactionClient | typeof prisma;
@@ -54,7 +55,7 @@ export class FinanceSavingsRepository {
 
     static async sumForGoal(savingsGoalId: string, db: DbClient = prisma) {
         const result = await db.savingsContribution.aggregate({ where: { savingsGoalId }, _sum: { amount: true } });
-        return result._sum.amount ?? BigInt(0);
+        return result._sum.amount ?? ZERO_AMOUNT;
     }
 
     static createGoal(data: Prisma.SavingsGoalUncheckedCreateInput) {

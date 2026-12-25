@@ -1,4 +1,5 @@
 import { prisma } from "@/server/config/config.db";
+import { DEFAULT_CURRENCY_CODE } from "@workspace/shared/schema/finance";
 
 // Read-only aggregates for the reports page. Every query is scoped to one user.
 // Finance totals by type and by bucket come from FinanceOverviewRepository.
@@ -20,10 +21,10 @@ export class ReportsRepository {
         });
     }
 
-    /** Monthly budgets for a list of (month, year) pairs. */
+    /** Monthly budgets (in the default currency) for a list of (month, year) pairs. */
     static findBudgets(userId: string, months: { month: number; year: number }[]) {
         return prisma.monthlyBudget.findMany({
-            where: { userId, OR: months.map(({ month, year }) => ({ month, year })) },
+            where: { userId, currencyCode: DEFAULT_CURRENCY_CODE, OR: months.map(({ month, year }) => ({ month, year })) },
             select: {
                 month: true,
                 year: true,

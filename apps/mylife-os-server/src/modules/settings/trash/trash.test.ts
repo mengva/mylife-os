@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import { money } from "@/server/utils/util.testHelpers";
 
 Reflect.set(process.env, "NODE_ENV", "test");
 process.env.DATABASE_URL ??= "postgresql://test:test@localhost:5432/test";
@@ -154,6 +155,8 @@ const fakeDb = {
         },
     },
     financeAccount: {
+        findMany: async ({ where }: { where: { id: { in: string[] }; userId: string } }) =>
+            t("accounts").filter((a) => where.id.in.includes(a.id as string) && a.userId === where.userId),
         findFirst: async ({ where }: { where: { id: string; userId: string } }) =>
             t("accounts").find((a) => a.id === where.id && a.userId === where.userId) ?? null,
         count: async ({ where }: { where: { id: { in: string[] }; userId: string } }) =>
@@ -210,7 +213,7 @@ beforeEach(() => {
         transactions: [
             {
                 id: "t1", userId: USER, accountId: "a1", categoryId: "c1", type: "EXPENSE", bucket: "NEEDS",
-                amount: 9_007_199_254_740_993n, note: "Noodles", totalBillAmount: null, sharedWith: null,
+                amount: money("9007199254740993"), note: "Noodles", totalBillAmount: null, sharedWith: null,
                 isSettled: true, transactionAt: new Date("2026-12-21T12:00:00.000Z"),
                 createdAt: new Date("2026-12-21T12:00:00.000Z"), updatedAt: new Date("2026-12-21T12:00:00.000Z"),
             },
@@ -225,8 +228,8 @@ beforeEach(() => {
         recurringLogs: [],
         transfers: [
             {
-                id: "tr1", userId: USER, fromAccountId: "a1", toAccountId: "a2", amount: 1_000_000n, note: null,
-                toAmount: 1_650n, exchangeRate: decimal("0.00165000"),
+                id: "tr1", userId: USER, fromAccountId: "a1", toAccountId: "a2", amount: money(1_000_000), note: null,
+                toAmount: money(1_650), exchangeRate: decimal("0.00165000"),
                 transferredAt: new Date("2026-12-22T12:00:00.000Z"),
                 createdAt: new Date("2026-12-22T12:00:00.000Z"), updatedAt: new Date("2026-12-22T12:00:00.000Z"),
             },
@@ -286,7 +289,23 @@ const errorOf = async (promise: Promise<unknown>) => {
     }
 };
 
-const clone = <T>(rows: T) => structuredClone(rows);
+/** A copy of the rows. Values (dates, decimals) are kept: nothing changes them in place. */
+const clone = <T extends Record<string, Row[]>>(groups: T) =>
+    Object.fromEntries(Object.entries(groups).map(([name, rows]) => [name, rows.map((row) => ({ ...row }))])) as T;
+
+/**
+ * Rewrites a trash item as the version before decimals stored it: amounts as BigInt, no currencies.
+ * `paths` are the amounts inside the snapshot, for example "transaction.amount".
+ */
+const asVersion1 = (item: Row, paths: string[]) => {
+    const stored = item.snapshot as { json: Row; meta: { values: Record<string, unknown> } };
+    for (const path of paths) {
+        expect(stored.meta.values[path]).toEqual([["custom", "decimal"]]);
+        stored.meta.values[path] = ["bigint"];
+    }
+    for (const key of ["currencyCode", "fromCurrencyCode", "toCurrencyCode"]) delete stored.json[key];
+    item.snapshotVersion = 1;
+};
 
 // ---------------------------------------------------------------------------
 
@@ -362,7 +381,7 @@ describe("trash: journal day", () => {
 });
 
 describe("trash: transaction", () => {
-    it("restores the transaction (BigInt amount, dates), its attachments and its savings link", async () => {
+    it("restores the transaction (exact amount, dates), its attachments and its savings link", async () => {
         const before = clone({ tx: t("transactions"), files: t("attachments") });
 
         const itemId = await TrashServices.trash(USER, "transaction", "t1");
@@ -377,9 +396,45 @@ describe("trash: transaction", () => {
         await TrashServices.restore(actor(), itemId!);
 
         expect(t("transactions")).toEqual(before.tx);
-        expect(t("transactions")[0]!.amount).toBe(9_007_199_254_740_993n); // exact, not rounded
+        expect(t("transactions")[0]!.amount).toEqual(money("9007199254740993")); // exact, not rounded
         expect(t("attachments")).toEqual(before.files);
         expect(t("contributions")[0]!.transactionId).toBe("t1");
+    });
+
+    it("restores cents and a shared bill exactly", async () => {
+        Object.assign(t("transactions")[0]!, { accountId: "a2", amount: money("10.50"), totalBillAmount: money("20.07") });
+        const itemId = await TrashServices.trash(USER, "transaction", "t1");
+        expect(t("trash")[0]!.summary).toMatchObject({ amount: 10.5, currencyCode: "THB" });
+
+        await TrashServices.restore(actor(), itemId!);
+        expect(t("transactions")[0]).toMatchObject({ amount: money("10.5"), totalBillAmount: money("20.07") });
+    });
+
+    it("restores an item trashed before decimals (version 1) with the same amount", async () => {
+        const itemId = await TrashServices.trash(USER, "transaction", "t1");
+        asVersion1(t("trash")[0]!, ["transaction.amount"]);
+
+        await TrashServices.restore(actor(), itemId!);
+        expect(t("transactions")[0]!.amount).toEqual(money("9007199254740993"));
+        expect(t("transactions")[0]!.transactionAt).toEqual(new Date("2026-12-21T12:00:00.000Z"));
+    });
+
+    it("cannot restore an item of an unknown version", async () => {
+        const itemId = await TrashServices.trash(USER, "transaction", "t1");
+        t("trash")[0]!.snapshotVersion = 99;
+        expect((await errorOf(TrashServices.restore(actor(), itemId!)))?.code).toBe("NOT_FOUND");
+        expect(t("trash")).toHaveLength(1);
+    });
+
+    it("stops with a message when the account now uses another currency", async () => {
+        const itemId = await TrashServices.trash(USER, "transaction", "t1");
+        t("accounts")[0]!.currencyCode = "USD";
+
+        const error = await errorOf(TrashServices.restore(actor(USER, "lo"), itemId!));
+        expect(error?.code).toBe("CONFLICT");
+        expect(error?.message).toContain("ສະກຸນເງິນອື່ນ");
+        expect(t("transactions")).toHaveLength(0);
+        expect(t("trash")).toHaveLength(1);
     });
 
     it("releases the attachment files on trash and puts them back to READY on restore", async () => {
@@ -485,8 +540,25 @@ describe("trash: transfer", () => {
 
         const restored = t("transfers")[0]!;
         expect(restored.exchangeRate).toBe("0.00165000");
-        expect(restored.amount).toBe(1_000_000n);
+        expect(restored.amount).toEqual(money(1_000_000));
         expect(restored.transferredAt).toEqual(new Date("2026-12-22T12:00:00.000Z"));
+    });
+
+    it("restores a transfer trashed before decimals (version 1) with the same amounts", async () => {
+        const itemId = await TrashServices.trash(USER, "transfer", "tr1");
+        asVersion1(t("trash")[0]!, ["transfer.amount", "transfer.toAmount"]);
+
+        await TrashServices.restore(actor(), itemId!);
+        expect(t("transfers")[0]).toMatchObject({ amount: money(1_000_000), toAmount: money(1_650), exchangeRate: "0.00165000" });
+    });
+
+    it("stops with a message when an account now uses another currency", async () => {
+        const itemId = await TrashServices.trash(USER, "transfer", "tr1");
+        t("accounts")[1]!.currencyCode = "USD";
+
+        const error = await errorOf(TrashServices.restore(actor(), itemId!));
+        expect(error?.message).toContain("now uses another currency");
+        expect(t("transfers")).toHaveLength(0);
     });
 
     it("stops with a message when one of the accounts no longer exists", async () => {
