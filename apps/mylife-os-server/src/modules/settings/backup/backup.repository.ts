@@ -6,6 +6,9 @@ import { PROFILE_SELECT } from "../profile/profile.repository";
 
 const own = (userId: string) => ({ where: { userId } });
 
+/** Describes an audio file. The file itself and its storage key are not exported. */
+const AUDIO_FILE = { select: { fileName: true, mimeType: true, sizeBytes: true, durationSeconds: true } };
+
 export class BackupRepository {
     static async readProfile(userId: string) {
         const [user, preferences] = await Promise.all([
@@ -29,7 +32,11 @@ export class BackupRepository {
         const [activityCategories, activities, journals, moods] = await Promise.all([
             prisma.activityCategory.findMany(own(userId)),
             prisma.activity.findMany({ ...own(userId), orderBy: { startAt: "asc" } }),
-            prisma.dailyJournal.findMany({ ...own(userId), orderBy: { date: "asc" } }),
+            prisma.dailyJournal.findMany({
+                ...own(userId),
+                include: { journalSongs: { select: { songId: true, createdAt: true } } },
+                orderBy: { date: "asc" },
+            }),
             prisma.dailyMood.findMany({ ...own(userId), orderBy: { date: "asc" } }),
         ]);
         return { activityCategories, activities, journals, moods };
@@ -62,7 +69,7 @@ export class BackupRepository {
 
     static async readMusic(userId: string) {
         const [songs, playlists] = await Promise.all([
-            prisma.song.findMany({ ...own(userId), include: { versions: true } }),
+            prisma.song.findMany({ ...own(userId), include: { versions: true, audios: { include: { asset: AUDIO_FILE } } } }),
             prisma.playlist.findMany({ ...own(userId), include: { items: true } }),
         ]);
         return { songs, playlists };
