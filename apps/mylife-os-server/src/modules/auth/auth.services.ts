@@ -49,7 +49,7 @@ import { getAuthRegisterMessage, type AuthRegisterMessageKey } from "@/server/lo
 import { isPublicRegistrationOpen } from "@/server/config/config.env";
 import { Locale } from "@workspace/shared/locale/common";
 import { UserAuthMiddlewareHelper } from "@/server/utils/util.authMiiddleware";
-import { closeDeviceSockets } from "@/server/utils/util.wsRegistry";
+import { closeDeviceSockets, closeUserSockets } from "@/server/utils/util.wsRegistry";
 
 // ---------------------------------------------------------------------------
 // Small helpers
@@ -68,6 +68,9 @@ const getDummyHash = (): Promise<string> => {
     }
     return dummyHashPromise;
 };
+
+/** Stands in for the user id of an unknown email, so the same queries run as for a real account. */
+const NO_USER_ID = "00000000-0000-0000-0000-000000000000";
 
 export class tRPCAuthServices {
 
@@ -159,18 +162,23 @@ export class tRPCAuthServices {
         return authContext.locale;
     }
 
+    /** Counts one request; true while the key is within its limit for this window. */
+    private static async isWithinRateLimit(key: string, maxRequests: number): Promise<boolean> {
+        const count = await repo.incrementWithTtl(`rl:auth:${key}`, C.RATE_LIMIT_WINDOW_SECONDS);
+        return count <= maxRequests;
+    }
+
+    private static rateLimitError(authContext?: AuthContext): AuthError {
+        return new AuthError(getAuthErrorMessage(authContext?.locale, "accountLocked"), "TOO_MANY_REQUESTS");
+    }
+
     private static async enforceRateLimit(
         key: string,
         maxRequests: number = C.RATE_LIMIT_MAX_REQUESTS,
         authContext?: AuthContext
     ): Promise<void> {
-        const count = await repo.incrementWithTtl(`rl:auth:${key}`, C.RATE_LIMIT_WINDOW_SECONDS);
-        const locale = authContext?.locale;
-        if (count > maxRequests && locale) {
-            throw new AuthError(
-                getAuthErrorMessage(locale, "accountLocked"),
-                "TOO_MANY_REQUESTS"
-            );
+        if (!(await this.isWithinRateLimit(key, maxRequests))) {
+            throw this.rateLimitError(authContext);
         }
     }
 
@@ -178,9 +186,9 @@ export class tRPCAuthServices {
      * Best effort: the password was already correct, so a Redis failure here must not stop
      * the sign-in. The counter that stays behind expires with its window.
      */
-    private static async resetRateLimit(key: string): Promise<void> {
+    private static async resetRateLimit(...keys: string[]): Promise<void> {
         try {
-            await repo.deleteKey(`rl:auth:${key}`);
+            await Promise.all(keys.map((key) => repo.deleteKey(`rl:auth:${key}`)));
         } catch (error) {
             const reason = error instanceof Error ? error.message : String(error);
             console.warn(`[auth] could not reset the sign-in rate limit: ${reason}`);
@@ -291,6 +299,68 @@ export class tRPCAuthServices {
     // Password sign-in (+ trusted device or email OTP)
     // -----------------------------------------------------------------------
 
+    /**
+     * The user's trusted device that signed this sign-in with its private key, or null.
+     * A valid proof uses up its nonce, so call this once per request.
+     */
+    private static async findProvenDevice(
+        authContext: AuthContext,
+        info: ZodValidationSignIn,
+        user: { id: string; email: string } | null
+    ) {
+        // Already validated against the allowlist in the context ("" when not trusted)
+        const loginOrigin = authContext.browserOrigin;
+        if (
+            !info.deviceId ||
+            !info.clientTimestamp ||
+            !info.clientNonce ||
+            !info.deviceSignature ||
+            !loginOrigin
+        ) {
+            return null;
+        }
+
+        // The id may belong to another account of this browser (same key): then use this
+        // user's own device with that key. Without one, this user never verified here.
+        const userId = user?.id ?? NO_USER_ID;
+        const device =
+            (await repo.findTrustedDevice(info.deviceId, userId)) ??
+            (await repo.findTrustedDeviceWithSameKey(info.deviceId, userId));
+
+        if (!user || !device?.publicKey || !DeviceCryptoHelper.isValidTimestamp(info.clientTimestamp)) {
+            return null;
+        }
+
+        // Must be byte-identical to the frontend signLoginProof() payload,
+        // which signs the device id the browser sent.
+        const isSignatureValid = await DeviceCryptoHelper.verifyEcdsaP256Signature({
+            publicKeyBase64: device.publicKey,
+            payload: DeviceCryptoHelper.buildLoginProofPayload({
+                origin: loginOrigin,
+                email: user.email,
+                deviceId: info.deviceId,
+                timestamp: info.clientTimestamp,
+                nonce: info.clientNonce,
+            }),
+            signatureBase64: info.deviceSignature,
+        });
+
+        // Consume the nonce only after a valid signature; it works once.
+        const isFreshProof =
+            isSignatureValid && (await DeviceCryptoHelper.checkAndRecordLoginNonce(device.id, info.clientNonce));
+        return isFreshProof ? device : null;
+    }
+
+    /** Best effort: the password was already correct, so a failure here must not stop the sign-in. */
+    private static async upgradePasswordHash(userId: string, password: string, oldHash: string): Promise<void> {
+        try {
+            await repo.replacePasswordHash(userId, oldHash, await BcryptHelper.bcryptHash(password));
+        } catch (error) {
+            const reason = error instanceof Error ? error.message : String(error);
+            console.warn(`[auth] could not upgrade a password hash: ${reason}`);
+        }
+    }
+
     public static async signIn(
         authContext: AuthContext,
         info: ZodValidationSignIn
@@ -299,8 +369,6 @@ export class tRPCAuthServices {
         try {
             const userAgent = authContext.userAgent || null;
             const deviceFingerprint = authContext.deviceFingerprint || null;
-            // Already validated against the allowlist in the context ("" when not trusted)
-            const loginOrigin = authContext.browserOrigin;
 
             if (!userAgent || !deviceFingerprint) {
                 throw new AuthError(
@@ -309,13 +377,30 @@ export class tRPCAuthServices {
                 );
             }
 
-            // Key on the email (not on the client-supplied fingerprint) and do it BEFORE the lookup.
+            // Two limits, never keyed on the client-supplied fingerprint: one per account AND address,
+            // so a stranger only stops themselves, and a wider one per account for guessing spread
+            // over many addresses (not counted again for an address that is already stopped).
             const normalizedEmail = normalizeEmail(info.email);
+            const addressRateKey = `signin:address:${repo.hash(`${normalizedEmail}|${authContext.ipAddress ?? ""}`)}`;
             const emailRateKey = `signin:email:${repo.hash(normalizedEmail)}`;
-            await this.enforceRateLimit(emailRateKey, C.RATE_LIMIT_MAX_REQUESTS, authContext);
+            const isWithinLimits =
+                (await this.isWithinRateLimit(addressRateKey, C.RATE_LIMIT_MAX_REQUESTS)) &&
+                (await this.isWithinRateLimit(emailRateKey, C.SIGN_IN_MAX_PER_EMAIL));
 
             // 1. Find active user by email (case-insensitive)
             const userInfo = await repo.findActiveUserWithCredentialsByEmail(normalizedEmail);
+
+            // Over the limit, only the user's own trusted device may still try, up to its own limit.
+            let device: Awaited<ReturnType<typeof this.findProvenDevice>> = null;
+            const usedRateKeys = [addressRateKey, emailRateKey];
+            if (!isWithinLimits) {
+                device = await this.findProvenDevice(authContext, info, userInfo);
+                if (!device) throw this.rateLimitError(authContext);
+
+                const deviceRateKey = `signin:device:${device.id}`;
+                usedRateKeys.push(deviceRateKey);
+                await this.enforceRateLimit(deviceRateKey, C.RATE_LIMIT_MAX_REQUESTS, authContext);
+            }
 
             // 2. Verify password. Always run bcrypt (dummy hash if no account) so response time
             //    does not reveal whether the email exists.
@@ -323,74 +408,39 @@ export class tRPCAuthServices {
             const isMatch = await BcryptHelper.bcryptCompare(info.password, passwordHash);
 
             if (!userInfo || !isMatch) {
+                await BcryptHelper.padFailedCompare(info.password, passwordHash);
                 throw new AuthError(
                     getAuthErrorMessage(authContext.locale, "invalidCredentials"),
                     "UNAUTHORIZED"
                 );
             }
 
-            await this.resetRateLimit(emailRateKey);
+            await this.resetRateLimit(...usedRateKeys);
+            if (BcryptHelper.needsRehash(passwordHash)) {
+                await this.upgradePasswordHash(userInfo.id, info.password, passwordHash);
+            }
 
             // 3. Trusted device with proof-of-possession (private key signature).
             //    The fingerprint is NOT required to match here: the signature is the proof.
-            if (
-                info.deviceId &&
-                info.clientTimestamp &&
-                info.clientNonce &&
-                info.deviceSignature &&
-                loginOrigin
-            ) {
-                // The id may belong to another account of this browser (same key): then use this
-                // user's own device with that key. Without one, this user never verified here.
-                const device =
-                    (await repo.findTrustedDevice(info.deviceId, userInfo.id)) ??
-                    (await repo.findTrustedDeviceWithSameKey(info.deviceId, userInfo.id));
+            device ??= await this.findProvenDevice(authContext, info, userInfo);
+            if (device) {
+                // Keep the stored fingerprint fresh so drift never matters.
+                await repo.touchTrustedDevice(device.id, {
+                    deviceFingerprint,
+                    userAgent,
+                    ipAddress: authContext.ipAddress,
+                    deviceName: info.deviceName,
+                });
 
-                if (
-                    device?.publicKey &&
-                    DeviceCryptoHelper.isValidTimestamp(info.clientTimestamp)
-                ) {
-                    // Must be byte-identical to the frontend signLoginProof() payload,
-                    // which signs the device id the browser sent.
-                    const loginPayload = DeviceCryptoHelper.buildLoginProofPayload({
-                        origin: loginOrigin,
-                        email: userInfo.email,
-                        deviceId: info.deviceId,
-                        timestamp: info.clientTimestamp,
-                        nonce: info.clientNonce,
-                    });
+                await this.issueAuthSession(cookies, userInfo.id, device.id, info.rememberMe);
 
-                    const isSignatureValid = await DeviceCryptoHelper.verifyEcdsaP256Signature({
-                        publicKeyBase64: device.publicKey,
-                        payload: loginPayload,
-                        signatureBase64: info.deviceSignature,
-                    });
-
-                    // Consume the nonce only after a valid signature; it works once.
-                    const isFreshProof = isSignatureValid
-                        ? await DeviceCryptoHelper.checkAndRecordLoginNonce(device.id, info.clientNonce)
-                        : false;
-
-                    if (isSignatureValid && isFreshProof) {
-                        // Keep the stored fingerprint fresh so drift never matters.
-                        await repo.touchTrustedDevice(device.id, {
-                            deviceFingerprint,
-                            userAgent,
-                            ipAddress: authContext.ipAddress,
-                            deviceName: info.deviceName,
-                        });
-
-                        await this.issueAuthSession(cookies, userInfo.id, device.id, info.rememberMe);
-
-                        return {
-                            response: HandlerSuccess.success(
-                                getAuthSuccessMessage(authContext.locale, "signIn"),
-                                { deviceId: device.id }
-                            ),
-                            cookies,
-                        };
-                    }
-                }
+                return {
+                    response: HandlerSuccess.success(
+                        getAuthSuccessMessage(authContext.locale, "signIn"),
+                        { deviceId: device.id }
+                    ),
+                    cookies,
+                };
             }
 
             // Scenario B: new, untrusted, or revoked device -> require email OTP.
@@ -1343,6 +1393,7 @@ export class tRPCAuthServices {
 
             const passwordHash = await BcryptHelper.bcryptHash(input.password);
             await repo.updatePasswordAndRevokeSessions(user.id, passwordHash);
+            closeUserSockets(user.id, "Password changed");
 
             await Promise.all([
                 repo.deletePasswordResetAttempts(session.userId),

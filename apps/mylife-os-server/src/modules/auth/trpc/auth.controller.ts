@@ -1,7 +1,8 @@
 import { TRPCError } from "@trpc/server";
 import { MyContext } from "@/server/server/trpc/trpc.context";
 import { ServerResponseDto, UserRoleDto } from "@/server/interfaces/interface.constants";
-import { AuthError } from "@/server/modules/auth/core/error/auth.error";
+import { AuthError, getClientMessage } from "@/server/modules/auth/core/error/auth.error";
+import { getAuthMiddlewareMessage } from "@/server/locales/auth/locale.auth.middleware";
 import {
     type AuthContext,
     buildAuthContextFromTRPC,
@@ -79,15 +80,15 @@ export class tRPCAuthController {
             if (error instanceof AuthError) {
                 throw new TRPCError({
                     code: toTRPCCode(error.code),
-                    message: error.message,
+                    message: getClientMessage(error, ctx.locale),
                     cause: error,
                 });
             }
-            // Unknown error: log it for yourself, never send details to the client.
-            // console.error("[auth] unexpected error", error);
+            // Unknown error: the cause is logged by the tRPC onError handler, never sent to the client.
             throw new TRPCError({
                 code: "INTERNAL_SERVER_ERROR",
-                message: "Internal Server Error",
+                message: getAuthMiddlewareMessage(ctx.locale, "internalError"),
+                cause: error,
             });
         }
     }

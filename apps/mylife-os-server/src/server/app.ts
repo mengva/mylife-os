@@ -12,6 +12,7 @@ import { RateLimiterMiddleware, decodePath } from '@/server/middleware/middlewar
 import { SecurityHeaders } from '@/server/config/config.secureHeader';
 import { getAllowedOrigins } from '@/server/config/config.origins';
 import { DeviceCryptoHelper } from '@/server/utils/util.deviceCrypto';
+import { TRPC_MAX_BATCH_SIZE } from '@workspace/shared/schema/common';
 import { consumeWsTicket, type WsIdentity } from '@/server/utils/util.wsTicket';
 import { WS_CLOSE, MAX_SOCKETS_PER_USER, countUserSockets, isUserOnline, registerSocket, unregisterSocket } from '@/server/utils/util.wsRegistry';
 import { broadcastPresence, handleChatSocketMessage } from '@/server/modules/chat/conversations/conversations.realtime';
@@ -143,6 +144,7 @@ app.use(
     '/trpc/*',
     trpcServer({
         router: appRouter,
+        maxBatchSize: TRPC_MAX_BATCH_SIZE,
         createContext: async (_opts, c) => {
             return createdTRPCContext(c as HonoContext);
         },

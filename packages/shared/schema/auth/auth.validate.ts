@@ -36,7 +36,7 @@ export const getAuthSignInValidation = (locale?: Locale) => {
     return {
         zodValidationSignIn: z.object({
             email: v.zodValidationEmail,
-            password: v.zodValidationPassword,
+            password: v.zodValidationSignInPassword,
             deviceId: getUuidValidation(locale).zodValidationDeviceId.optional(),
             deviceName: v.zodValidationDeviceName,
             clientTimestamp: v.zodValidationClientTimestamp,

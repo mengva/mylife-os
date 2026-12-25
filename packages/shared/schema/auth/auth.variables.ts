@@ -8,7 +8,13 @@ import {
 import { FORBIDDEN_HTML_REGEX, FORBIDDEN_LINK_REGEX } from "../common/common.constants";
 import { zodSanitizeInput } from "../common/common.variables";
 import type { Locale } from "../../locale/common/common.locale.type";
-import { PASSWORD_MAX_BYTES, PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, normalizeLaoMobile } from "./auth.constants";
+import {
+    PASSWORD_MAX_BYTES,
+    PASSWORD_MAX_LENGTH,
+    PASSWORD_MIN_LENGTH,
+    SIGN_IN_PASSWORD_MAX_LENGTH,
+    normalizeLaoMobile,
+} from "./auth.constants";
 
 export const buildCommonValidation = (locale: Locale) => {
     const msg = (key: ValidationMessageKey, params?: Record<string, string | number>) =>
@@ -83,6 +89,13 @@ export const buildCommonValidation = (locale: Locale) => {
     const zodValidationConfirmPassword = createPasswordSchema(lbl("confirmPassword"), {
         requireStrong: false,
     });
+
+    // Signing in checks an existing password, so the rules for new passwords do not apply:
+    // accounts created under the older 6-character rule must still get in.
+    const zodValidationSignInPassword = z
+        .string()
+        .min(1, msg("required", { label: lbl("password") }))
+        .max(SIGN_IN_PASSWORD_MAX_LENGTH, msg("tooLong", { label: lbl("password") }));
 
     const zodValidationGender = z.enum(["MALE", "FEMALE"]).default("MALE");
 
@@ -159,6 +172,7 @@ export const buildCommonValidation = (locale: Locale) => {
         zodValidationEmail,
         zodValidationPassword,
         zodValidationConfirmPassword,
+        zodValidationSignInPassword,
         zodValidationGender,
         zodRegistrationPassword,
         zodValidationBirthday,
@@ -208,6 +222,7 @@ export const zodValidationStr = defaultSchemas.zodValidationStr;
 export const zodValidationEmail = defaultSchemas.zodValidationEmail;
 export const zodValidationPassword = defaultSchemas.zodValidationPassword;
 export const zodValidationConfirmPassword = defaultSchemas.zodValidationConfirmPassword;
+export const zodValidationSignInPassword = defaultSchemas.zodValidationSignInPassword;
 export const zodValidationGender = defaultSchemas.zodValidationGender;
 export const zodRegistrationPassword = defaultSchemas.zodRegistrationPassword;
 export const zodValidationBirthday = defaultSchemas.zodValidationBirthday;

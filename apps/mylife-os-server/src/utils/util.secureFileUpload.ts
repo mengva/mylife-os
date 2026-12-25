@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { env } from '@/server/config/config.env';
 import { v2 as cloudinary, type UploadApiResponse } from 'cloudinary';
+import { AppError } from './util.errors';
 import { tRPCErrorHelper } from './util.handleTRPCError';
 import { FileDto } from '../interfaces/interface.constants';
 import { SecureFileUploadHelper } from '@workspace/shared/utils/util.secureFile';
@@ -84,7 +85,7 @@ export class SecureBackendFileUploadHelper {
         try {
             const validation = SecureFileUploadHelper.validationFile(file);
             if (!validation.valid) {
-                throw new Error(validation.error);
+                throw new AppError(validation.error ?? 'Invalid file', 'BAD_REQUEST');
             }
 
             const result = await uploadHandler(file);

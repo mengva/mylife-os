@@ -93,7 +93,7 @@ const isAuthenticated = t.middleware(async ({ ctx, next }) => {
   } catch (error) {
     // Keep the original code/message of errors we raised on purpose
     if (error instanceof TRPCError) throw error;
-    throw tRPCErrorHelper.tRPCError(error as any);
+    throw tRPCErrorHelper.tRPCError(error, ctx.locale);
   }
 });
 
@@ -104,7 +104,7 @@ const isUnauthenticatedOnly = t.middleware(async ({ ctx, next }) => {
     // Map AuthError (e.g. "already authenticated" -> BAD_REQUEST) to its tRPC code,
     // instead of letting tRPC report it as INTERNAL_SERVER_ERROR.
     if (error instanceof TRPCError) throw error;
-    throw tRPCErrorHelper.tRPCError(error as any);
+    throw tRPCErrorHelper.tRPCError(error, ctx.locale);
   }
   return next();
 });

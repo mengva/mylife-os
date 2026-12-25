@@ -1,6 +1,7 @@
 import { prisma } from "@/server/config/config.db";
 import type { Prisma } from "@/server/generated/client";
 import { BcryptHelper } from "@/server/utils/util.bcrypt";
+import { closeUserSockets } from "@/server/utils/util.wsRegistry";
 import type {
     ZodValidationCreateAdminUser,
     ZodValidationListAdminUsers,
@@ -125,9 +126,9 @@ export class AdminUsersServices {
         }
     }
 
-    /** Deactivating also signs the user out of every device. */
-    static setStatus(actor: AdminActor, input: ZodValidationSetAdminUserStatus): Promise<AdminUserTargetRow> {
-        return prisma.$transaction(async (db) => {
+    /** Deactivating also signs the user out of every device and ends their live connections. */
+    static async setStatus(actor: AdminActor, input: ZodValidationSetAdminUserStatus): Promise<AdminUserTargetRow> {
+        const user = await prisma.$transaction(async (db) => {
             const target = await loadTarget(actor, input.userId, db);
             deny(actor, checkCanManage(actor, target));
             if (target.isActive === input.isActive) return target;
@@ -143,6 +144,8 @@ export class AdminUsersServices {
             );
             return updated;
         });
+        if (!input.isActive) closeUserSockets(user.id, "Account deactivated");
+        return user;
     }
 
     static setRole(actor: AdminActor, input: ZodValidationSetAdminUserRole): Promise<AdminUserTargetRow> {
@@ -163,8 +166,8 @@ export class AdminUsersServices {
         });
     }
 
-    static revokeSessions(actor: AdminActor, userId: string): Promise<{ revokedCount: number }> {
-        return prisma.$transaction(async (db) => {
+    static async revokeSessions(actor: AdminActor, userId: string): Promise<{ revokedCount: number }> {
+        const result = await prisma.$transaction(async (db) => {
             const target = await loadTarget(actor, userId, db);
             deny(actor, checkCanManage(actor, target));
 
@@ -180,5 +183,7 @@ export class AdminUsersServices {
             }
             return { revokedCount };
         });
+        closeUserSockets(userId, "Sessions revoked");
+        return result;
     }
 }
