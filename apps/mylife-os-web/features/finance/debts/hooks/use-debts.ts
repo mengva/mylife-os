@@ -35,7 +35,7 @@ export function useDebts(direction: DebtDirectionFilter, status: DebtStatusFilte
 
   return {
     debts: query.data?.items ?? [],
-    totals: query.data?.totals ?? { iOwe: 0, owedToMe: 0 },
+    totals: query.data?.totals ?? [],
     isLoading: query.isLoading,
     isError: query.isError,
     refetch: query.refetch,

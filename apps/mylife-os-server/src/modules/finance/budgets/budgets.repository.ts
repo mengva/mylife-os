@@ -1,6 +1,5 @@
 import { prisma } from "@/server/config/config.db";
 import type { Prisma } from "@/server/generated/client";
-import { DEFAULT_CURRENCY_CODE } from "@workspace/shared/schema/finance";
 import type { DecimalAmount } from "../finance.utils";
 
 const BUDGET_SELECT = {
@@ -22,60 +21,73 @@ const BUDGET_SELECT = {
 
 export type BudgetRow = Prisma.MonthlyBudgetGetPayload<{ select: typeof BUDGET_SELECT }>;
 
-/** The budget of a month: the one in the default currency. */
-const periodKey = (userId: string, month: number, year: number) => ({
-    userId_month_year_currencyCode: { userId, month, year, currencyCode: DEFAULT_CURRENCY_CODE },
+/** One month in one currency: a month has a budget per currency, and they never mix. */
+export interface BudgetPeriodKey {
+    month: number;
+    year: number;
+    currencyCode: string;
+}
+
+const periodKey = (userId: string, { month, year, currencyCode }: BudgetPeriodKey) => ({
+    userId_month_year_currencyCode: { userId, month, year, currencyCode },
+});
+
+/** Transactions of [start, end) in accounts of one currency. */
+const inCurrency = (userId: string, currencyCode: string, start: Date, end: Date) => ({
+    userId,
+    account: { currencyCode },
+    transactionAt: { gte: start, lt: end },
 });
 
 export class FinanceBudgetsRepository {
-    static findByPeriod(userId: string, month: number, year: number) {
+    static findByPeriod(userId: string, period: BudgetPeriodKey) {
         return prisma.monthlyBudget.findUnique({
-            where: periodKey(userId, month, year),
+            where: periodKey(userId, period),
             select: BUDGET_SELECT,
         });
     }
 
     static findById(userId: string, id: string) {
-        return prisma.monthlyBudget.findFirst({ where: { id, userId }, select: { id: true } });
+        return prisma.monthlyBudget.findFirst({ where: { id, userId }, select: { id: true, currencyCode: true } });
     }
 
-    static upsert(userId: string, month: number, year: number, data: {
+    static upsert(userId: string, period: BudgetPeriodKey, data: {
         plannedIncomeAmount: DecimalAmount;
         needsRatio: number;
         wantsRatio: number;
         savingsRatio: number;
     }) {
         return prisma.monthlyBudget.upsert({
-            where: periodKey(userId, month, year),
-            create: { userId, month, year, currencyCode: DEFAULT_CURRENCY_CODE, ...data },
+            where: periodKey(userId, period),
+            create: { userId, month: period.month, year: period.year, currencyCode: period.currencyCode, ...data },
             update: data,
             select: { id: true },
         });
     }
 
     /** Income/expense totals for the month. */
-    static sumByType(userId: string, start: Date, end: Date) {
+    static sumByType(userId: string, currencyCode: string, start: Date, end: Date) {
         return prisma.transaction.groupBy({
             by: ["type"],
-            where: { userId, transactionAt: { gte: start, lt: end } },
+            where: inCurrency(userId, currencyCode, start, end),
             _sum: { amount: true },
         });
     }
 
     /** Expense per bucket for the month (bucket null = not assigned). */
-    static sumExpenseByBucket(userId: string, start: Date, end: Date) {
+    static sumExpenseByBucket(userId: string, currencyCode: string, start: Date, end: Date) {
         return prisma.transaction.groupBy({
             by: ["bucket"],
-            where: { userId, type: "EXPENSE", transactionAt: { gte: start, lt: end } },
+            where: { ...inCurrency(userId, currencyCode, start, end), type: "EXPENSE" },
             _sum: { amount: true },
         });
     }
 
     /** Expense per category for the month. */
-    static sumExpenseByCategory(userId: string, start: Date, end: Date) {
+    static sumExpenseByCategory(userId: string, currencyCode: string, start: Date, end: Date) {
         return prisma.transaction.groupBy({
             by: ["categoryId"],
-            where: { userId, type: "EXPENSE", transactionAt: { gte: start, lt: end } },
+            where: { ...inCurrency(userId, currencyCode, start, end), type: "EXPENSE" },
             _sum: { amount: true },
         });
     }

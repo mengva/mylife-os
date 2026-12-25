@@ -16,6 +16,7 @@ import {
 } from "@workspace/shared/schema/finance"
 import { BUCKET_COLOR_CLASS } from "@/components/finance/category-color"
 import { FormField } from "@/components/finance/form-field"
+import { moneyInputProps } from "@/lib/finance/money-input"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { COMMON_NS, NS } from "../budgets.constants"
 import type { BudgetPeriod, MonthlyBudget } from "../budgets.types"
@@ -24,6 +25,7 @@ interface Props {
   open: boolean
   onOpenChange: (open: boolean) => void
   period: BudgetPeriod
+  currencyCode: string
   budget: MonthlyBudget | null
   /** Used as the starting planned income for a new budget (e.g. last month's). */
   suggestedIncome: number
@@ -36,7 +38,7 @@ const RATIO_FIELDS = [
   { name: "savingsRatio", bucket: "SAVINGS" },
 ] as const
 
-export function BudgetFormDialog({ open, onOpenChange, period, budget, suggestedIncome, onSave }: Props) {
+export function BudgetFormDialog({ open, onOpenChange, period, currencyCode, budget, suggestedIncome, onSave }: Props) {
   const { t } = useT(NS)
   const { t: tc } = useT(COMMON_NS)
   const locale = useAppLocale()
@@ -54,12 +56,13 @@ export function BudgetFormDialog({ open, onOpenChange, period, budget, suggested
     reset({
       month: period.month,
       year: period.year,
+      currencyCode,
       plannedIncomeAmount: budget?.plannedIncomeAmount ?? suggestedIncome,
       needsRatio: budget?.needsRatio ?? DEFAULT_BUDGET_RATIOS.needsRatio,
       wantsRatio: budget?.wantsRatio ?? DEFAULT_BUDGET_RATIOS.wantsRatio,
       savingsRatio: budget?.savingsRatio ?? DEFAULT_BUDGET_RATIOS.savingsRatio,
     })
-  }, [open, period, budget, suggestedIncome, reset])
+  }, [open, period, currencyCode, budget, suggestedIncome, reset])
 
   const submit = handleSubmit(async (values) => {
     try {
@@ -78,13 +81,11 @@ export function BudgetFormDialog({ open, onOpenChange, period, budget, suggested
         </DialogHeader>
 
         <form onSubmit={submit} className="space-y-4" noValidate>
-          <FormField id="bd-income" required label={t("form.plannedIncome")} error={errors.plannedIncomeAmount?.message}>
+          <FormField id="bd-income" required label={`${t("form.plannedIncome")} (${currencyCode})`} error={errors.plannedIncomeAmount?.message}>
             <Input
               id="bd-income"
-              type="number"
-              inputMode="numeric"
+              {...moneyInputProps(currencyCode)}
               min={0}
-              step={1}
               {...register("plannedIncomeAmount", { valueAsNumber: true })}
             />
           </FormField>

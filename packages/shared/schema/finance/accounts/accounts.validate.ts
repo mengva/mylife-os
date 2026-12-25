@@ -20,6 +20,7 @@ export const getFinanceAccountsValidation = (locale?: Locale) => {
         zodValidationAccountNumber,
         zodValidationOpeningBalance,
         zodValidationTransferAmount,
+        zodValidationReceivedAmount,
         sameAccountMessage,
         missingChannelMessages,
     } = getAccountsValidation(locale);
@@ -92,7 +93,10 @@ export const getFinanceAccountsValidation = (locale?: Locale) => {
         zodValidationCreateTransfer: z.object({
             fromAccountId: zodValidationFromAccountId,
             toAccountId: zodValidationToAccountId,
+            /** Taken out of the first account, in its currency. */
             amount: zodValidationTransferAmount,
+            /** Added to the second account, in its currency. Only needed when the two currencies differ. */
+            toAmount: zodValidationReceivedAmount.optional(),
             note: zodValidationFinanceNote.optional(),
             transferredAt: zodValidationFinancePastDate,
         }).refine((data) => data.fromAccountId !== data.toAccountId, {

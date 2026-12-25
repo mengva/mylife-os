@@ -16,12 +16,15 @@ const {
     monthRange,
     optionalDateOnly,
     requireCurrencyAmounts,
+    requireOtherAmount,
+    roundToCurrency,
     statusAfterPayments,
     sumAmounts,
     toCategoryColorToken,
     toDateOnly,
     toDecimalAmount,
     toNumberAmount,
+    totalsByCurrency,
 } = await import("./finance.utils");
 
 describe("finance amounts", () => {
@@ -47,6 +50,30 @@ describe("finance amounts", () => {
         expect(check("en", "LAK", [100, null, undefined])).not.toThrow();
         expect(check("en", "USD", [10.5])).not.toThrow();
         expect(check("en", "THB", [10.55])).not.toThrow();
+    });
+
+    it("rounds a calculated amount to the decimals of its currency", () => {
+        expect(roundToCurrency(333.335, "LAK")).toBe(333);
+        expect(roundToCurrency(10.126, "USD")).toBe(10.13);
+        expect(Object.is(roundToCurrency(-0.2, "LAK"), 0)).toBe(true);
+    });
+
+    it("needs the second amount only between two currencies", () => {
+        const other = (from: string, amount: number, to: string, toAmount?: number) =>
+            requireOtherAmount({ userId: "u", locale: "en" }, { currencyCode: from, amount }, { currencyCode: to, amount: toAmount }, "second amount please");
+        expect(other("USD", 1.5, "USD")).toBeNull();
+        expect(other("USD", 1.5, "USD", 1.5)).toBeNull();
+        expect(other("USD", 1.5, "LAK", 32_000)).toBe(32_000);
+        expect(() => other("USD", 1.5, "LAK")).toThrow("second amount please");
+        expect(() => other("USD", 1.5, "USD", 2)).toThrow("must be the same");
+    });
+
+    it("groups totals by currency: the offered ones first, then the others by code", () => {
+        const rows = ["VND", "USD", "EUR", "LAK", "USD"].map((currencyCode) => ({ currencyCode }));
+        expect(totalsByCurrency(rows, (same) => ({ count: same.length }))).toEqual([
+            { currencyCode: "LAK", count: 1 }, { currencyCode: "USD", count: 2 }, { currencyCode: "EUR", count: 1 }, { currencyCode: "VND", count: 1 },
+        ]);
+        expect(totalsByCurrency([], () => ({}))).toEqual([]);
     });
 
     it("reads a missing sum as 0", () => {

@@ -9,12 +9,14 @@ import { Loading } from "@/components/common/loading"
 import { FinanceEmptyState } from "@/components/finance/finance-empty-state"
 import { FinancePageHeader } from "@/components/finance/finance-page-header"
 import { FinanceStatCard } from "@/components/finance/finance-stat-card"
-import { formatMoney } from "@/lib/finance/finance-format"
+import { formatMoneyTotals } from "@/lib/finance/finance-format"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
+import { useDefaultCurrency } from "@/features/finance/accounts"
 import { useSavings } from "../hooks/use-savings"
 import { COMMON_NS, NS } from "../savings.constants"
 import type { ContributionMode, SavingsGoal } from "../savings.types"
 import { ContributionDialog } from "./contribution-dialog"
+import { overallProgress } from "../savings.utils"
 import { SavingsGoalCard } from "./savings-goal-card"
 import { SavingsGoalFormDialog } from "./savings-goal-form-dialog"
 import { SavingsHistoryDialog } from "./savings-history-dialog"
@@ -31,9 +33,17 @@ export default function SavingsPage() {
   const [historyGoalId, setHistoryGoalId] = useState<string | null>(null)
   const [pendingDelete, setPendingDelete] = useState<SavingsGoal | null>(null)
 
-  const { goals, totals, isLoading, isError, refetch, create, update, remove, addContribution, removeContribution } = useSavings()
+  const { goals, totals, completedCount, isLoading, isError, refetch, create, update, remove, addContribution, removeContribution } =
+    useSavings()
+  const defaultCurrency = useDefaultCurrency()
   const visible = showCompleted ? goals : goals.filter((g) => !g.isCompleted)
-  const overall = totals.target > 0 ? Math.round((totals.saved / totals.target) * 100) : 0
+  const totalOf = (side: "saved" | "target") =>
+    formatMoneyTotals(totals.map((total) => ({ amount: total[side], currencyCode: total.currencyCode })), locale, defaultCurrency)
+  // Amounts in different currencies are not added, so each currency has its own percentage.
+  const overall =
+    totals.length > 1
+      ? totals.map((total) => `${total.currencyCode} ${overallProgress(total)}%`).join(" · ")
+      : t("stats.overall", { percent: overallProgress(totals[0]) })
 
   const openNew = () => {
     setEditing(null)
@@ -54,9 +64,9 @@ export default function SavingsPage() {
       />
 
       <div className="grid grid-cols-1 gap-3.5 min-[480px]:grid-cols-3">
-        <FinanceStatCard icon={PiggyBank} label={t("stats.saved")} value={formatMoney(totals.saved, locale)} hint={t("stats.overall", { percent: overall })} tone="savings" />
-        <FinanceStatCard icon={Goal} label={t("stats.target")} value={formatMoney(totals.target, locale)} />
-        <FinanceStatCard icon={Trophy} label={t("stats.completed")} value={`${totals.completed} / ${goals.length}`} tone="income" />
+        <FinanceStatCard icon={PiggyBank} label={t("stats.saved")} value={totalOf("saved")} hint={overall} tone="savings" />
+        <FinanceStatCard icon={Goal} label={t("stats.target")} value={totalOf("target")} />
+        <FinanceStatCard icon={Trophy} label={t("stats.completed")} value={`${completedCount} / ${goals.length}`} tone="income" />
       </div>
 
       <label className="flex w-fit items-center gap-2 text-sm text-muted-foreground">

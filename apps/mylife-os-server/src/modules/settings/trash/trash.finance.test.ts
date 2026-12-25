@@ -29,7 +29,7 @@ const account = (id: string, extra: Record<string, unknown> = {}) => ({
 });
 const category = { id: "c1", userId: USER, name: "Food", type: "EXPENSE", bucket: null, icon: null, color: null, isShared: false, isActive: true, createdAt: at, updatedAt: at };
 const debtRow = {
-    id: "d1", userId: USER, direction: "MONEY_I_OWE", personName: "Noy", contactId: "k1", title: null, description: null,
+    id: "d1", userId: USER, direction: "MONEY_I_OWE", personName: "Noy", contactId: "k1", title: null, description: null, currencyCode: "THB",
     principalAmount: money(1000), dueDate: null, status: "ACTIVE", createdAt: at, updatedAt: at,
 };
 const payment = { id: "p1", debtId: "d1", accountId: "a1", transactionId: "t1", amount: money(400), paidAt: at, note: null, createdAt: at };
@@ -154,7 +154,7 @@ describe("trash: debt", () => {
 
         expect(fake.writes()).toEqual(["debt.delete", "transaction.deleteMany"]);
         expect(fake.args("transaction.deleteMany")[0]).toEqual({ where: { id: { in: ["t1", "t2"] } } });
-        expect(captured?.summary).toMatchObject({ principalAmount: 1000, paidAmount: 500, paymentCount: 2 });
+        expect(captured?.summary).toMatchObject({ currencyCode: "THB", principalAmount: 1000, paidAmount: 500, paymentCount: 2 });
     });
 
     it("stops with a message when an account of a payment is gone, and writes nothing", async () => {
@@ -199,7 +199,7 @@ describe("trash: savings goal", () => {
         id, savingsGoalId: "g1", accountId: null, transactionId: null, amount: money(100), note: null, contributedAt: at, createdAt: at, ...extra,
     });
     const goal = {
-        id: "g1", userId: USER, title: "Trip", description: null, targetAmount: money(1000), targetDate: null,
+        id: "g1", userId: USER, title: "Trip", description: null, currencyCode: "USD", targetAmount: money(1000), targetDate: null,
         accountId: "a-gone", isCompleted: false, createdAt: at, updatedAt: at,
     };
 
@@ -208,7 +208,7 @@ describe("trash: savings goal", () => {
             "savingsGoal.findFirst": () => ({ ...goal, contributions: [contribution("s1", { amount: money(300) }), contribution("s2", { amount: money(-50) })] }),
         });
         const captured = await savingsGoalHandler.capture(fake.db, USER, "g1");
-        expect(captured?.summary).toEqual({ title: "Trip", targetAmount: 1000, savedAmount: 250, targetDate: null });
+        expect(captured?.summary).toEqual({ title: "Trip", currencyCode: "USD", targetAmount: 1000, savedAmount: 250, targetDate: null });
         expect(fake.writes()).toEqual(["savingsGoal.delete"]);
     });
 
@@ -249,11 +249,11 @@ describe("trash: budget line", () => {
 
     it("keeps month and category in the summary", async () => {
         const fake = fakeDb({
-            "categoryBudget.findFirst": () => ({ ...budget, monthlyBudget: { month: 12, year: 2026 }, category: { name: "Food" } }),
+            "categoryBudget.findFirst": () => ({ ...budget, monthlyBudget: { month: 12, year: 2026, currencyCode: "THB" }, category: { name: "Food" } }),
         });
         const captured = await categoryBudgetHandler.capture(fake.db, USER, "b1");
         expect(fake.args("categoryBudget.findFirst")[0]).toMatchObject({ where: { id: "b1", monthlyBudget: { userId: USER } } });
-        expect(captured?.summary).toEqual({ categoryName: "Food", month: 12, year: 2026, plannedAmount: 300 });
+        expect(captured?.summary).toEqual({ categoryName: "Food", month: 12, year: 2026, currencyCode: "THB", plannedAmount: 300 });
         expect(fake.writes()).toEqual(["categoryBudget.delete"]);
     });
 
@@ -279,14 +279,14 @@ describe("trash: budget line", () => {
 });
 
 describe("trash: debt payment", () => {
-    const debt = (extra: Record<string, unknown> = {}) => () => ({ id: "d1", status: "ACTIVE", principalAmount: money(1000), ...extra });
+    const debt = (extra: Record<string, unknown> = {}) => () => ({ id: "d1", status: "ACTIVE", currencyCode: "LAK", principalAmount: money(1000), ...extra });
 
     it("deletes the payment before its transaction", async () => {
         const fake = fakeDb({
             "debtPayment.findFirst": () => ({
                 ...payment,
-                debt: { personName: "Noy", direction: "MONEY_I_OWE" },
-                account: { name: "Cash", currencyCode: "LAK" },
+                debt: { personName: "Noy", direction: "MONEY_I_OWE", currencyCode: "THB" },
+                account: { name: "Cash" },
             }),
             "transaction.findFirst": () => ({
                 ...paymentTx.transaction,
@@ -301,8 +301,26 @@ describe("trash: debt payment", () => {
 
         expect(fake.writes()).toEqual(["debtPayment.delete", "transaction.delete"]);
         expect(captured?.summary).toEqual({
-            direction: "MONEY_I_OWE", personName: "Noy", amount: 400, paidAt: "2026-12-01", accountName: "Cash", currencyCode: "LAK",
+            direction: "MONEY_I_OWE", personName: "Noy", amount: 400, paidAt: "2026-12-01", accountName: "Cash", currencyCode: "THB", // the debt's, not the account's
         });
+        expect(captured?.snapshot).toMatchObject({ debtCurrencyCode: "THB", transaction: { currencyCode: "LAK" } });
+    });
+
+    it("stops when the debt changed its currency since, and writes nothing", async () => {
+        const restoreInto = async (now: string, debtCurrencyCode?: string) => {
+            const fake = fakeDb({
+                "debt.findFirst": debt({ currencyCode: now }), "debtPayment.aggregate": sumOf(money(0)), "financeAccount.count": () => 1,
+            });
+            const error = await errorOf(debtPaymentHandler.restore(fake.db, actor(), { payment, debtCurrencyCode, transaction: paymentTx } as never));
+            return { error, writes: fake.writes() };
+        };
+        const changed = await restoreInto("USD", "THB");
+        expect(changed.error).toMatchObject({ code: "CONFLICT", message: expect.stringContaining("debt or savings goal of this item now uses another currency") });
+        expect(changed.writes).toEqual([]);
+        expect((await restoreInto("THB", "THB")).error).toBeNull();
+        // Trashed before debts had a currency: it was kip.
+        expect((await restoreInto("LAK")).error).toBeNull();
+        expect((await restoreInto("USD")).error?.code).toBe("CONFLICT");
     });
 
     it("follows the add-payment rules, and writes nothing when one fails", async () => {
@@ -359,7 +377,21 @@ describe("trash: savings contribution", () => {
         id: "s1", savingsGoalId: "g1", accountId: "a1", transactionId: "t1", amount: money(300), note: null,
         contributedAt: at, createdAt: at, ...extra,
     });
-    const goal = () => ({ id: "g1", targetAmount: money(1000) });
+    const goal = () => ({ id: "g1", currencyCode: "LAK", targetAmount: money(1000) });
+
+    it("keeps the currency of the goal, and stops when the goal changed it since", async () => {
+        const capture = fakeDb({
+            "savingsContribution.findFirst": () => ({ ...contribution(), savingsGoal: { title: "Trip", currencyCode: "USD" } }),
+        });
+        const captured = await savingsContributionHandler.capture(capture.db, USER, "s1");
+        expect(captured?.summary).toMatchObject({ goalTitle: "Trip", currencyCode: "USD", amount: 300 });
+        expect(captured?.snapshot).toMatchObject({ goalCurrencyCode: "USD" });
+
+        const fake = fakeDb({ "savingsGoal.findFirst": goal, "savingsContribution.aggregate": sumOf(money(0)) });
+        const error = await errorOf(savingsContributionHandler.restore(fake.db, actor("lo"), captured?.snapshot as never));
+        expect(error).toMatchObject({ code: "CONFLICT", message: expect.stringContaining("ໜີ້ ຫຼື ເປົ້າໝາຍເງິນອອມ") });
+        expect(fake.writes()).toEqual([]);
+    });
 
     it("stops when the goal is gone, or a withdrawal would take out more than is saved", async () => {
         const cases: [ReturnType<typeof fakeDb>, Record<string, unknown>, string][] = [

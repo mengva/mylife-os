@@ -378,27 +378,87 @@ describe("accounts: transfers", () => {
         const dto = await Accounts.createTransfer(actor, transferInput);
 
         expect(createTransfer.mock.calls[0]?.[0]).toEqual({
-            userId: USER, fromAccountId: "a1", toAccountId: "a2", amount: money(700), note: null,
+            userId: USER, fromAccountId: "a1", toAccountId: "a2", amount: money(700), toAmount: null, note: null,
             transferredAt: new Date("2026-12-10T12:00:00.000Z"),
         });
         expect(dto).toMatchObject({ amount: 700, transferredAt: "2026-12-10", fromAccountName: "A1" });
     });
 
-    it("takes cents only when both accounts can hold them, and tells the currency of each side", async () => {
-        const currencies: Record<string, string> = { usd1: "USD", usd2: "USD", lak: "LAK" };
-        patch(Repo, "findById", async (_user: string, id: string) => account(id, { currencyCode: currencies[id] }));
-        const createTransfer = mock(async (data: Record<string, unknown>) => ({
-            id: "t1", ...data, fromAccount: { name: "A", currencyCode: "USD" }, toAccount: { name: "B", currencyCode: "USD" },
-        }));
-        patch(Repo, "createTransfer", createTransfer);
-        const send = (fromAccountId: string, toAccountId: string) =>
-            Accounts.createTransfer(actor, { ...transferInput, fromAccountId, toAccountId, amount: 10.5 });
+    /** Accounts "usd", "usd2", "thb" and "lak"; saved transfers are kept and summed like the database does. */
+    const currencyAccounts = () => {
+        const currencyOf = (id: string) => (id.startsWith("usd") ? "USD" : id.toUpperCase());
+        const row = (id: string) => account(id, { currencyCode: currencyOf(id), openingBalance: money(1000) });
+        patch(Repo, "findById", async (_user: string, id: string) => row(id));
+        patch(Repo, "findMany", async () => ["usd", "usd2", "thb", "lak"].map(row));
+        patch(Repo, "sumTransactionsByAccount", async () => []);
+        type Money = ReturnType<typeof money>;
+        const saved: { fromAccountId: string; toAccountId: string; amount: Money; toAmount: Money | null }[] = [];
+        patch(prisma, "transfer", {
+            create: async ({ data }: { data: (typeof saved)[number] }) => {
+                saved.push(data);
+                const side = (id: string) => ({ name: id, currencyCode: currencyOf(id) });
+                return { id: "t1", ...data, fromAccount: side(data.fromAccountId), toAccount: side(data.toAccountId) };
+            },
+            groupBy: async ({ by, where, _sum }: { by: ["fromAccountId" | "toAccountId"]; where: { userId: string; toAmount?: unknown }; _sum: object }) => {
+                expect(where.userId).toBe(USER);
+                const field = Object.keys(_sum)[0] as "amount" | "toAmount";
+                const rows = saved.filter((t) => !("toAmount" in where) || (where.toAmount === null) === (t.toAmount === null));
+                return [...new Set(rows.map((t) => t[by[0]]))].map((id) => ({
+                    [by[0]]: id,
+                    _sum: { [field]: rows.filter((t) => t[by[0]] === id).reduce((sum, t) => sum.plus(t[field] ?? 0), money(0)) },
+                }));
+            },
+        });
+        const send = (fromAccountId: string, toAccountId: string, amount: number, toAmount?: number, locale: "en" | "lo" = "en") =>
+            Accounts.createTransfer({ ...actor, locale }, { ...transferInput, fromAccountId, toAccountId, amount, toAmount });
+        const balances = async () =>
+            Object.fromEntries((await Accounts.list(actor, {})).accounts.map((a) => [a.id, a.balance]));
+        return { saved, send, balances };
+    };
 
-        expect(await send("usd1", "usd2")).toMatchObject({ amount: 10.5, fromCurrencyCode: "USD", toCurrencyCode: "USD" });
-        expect(createTransfer.mock.calls[0]?.[0]).toMatchObject({ amount: money("10.5") });
-        expect((await errorOf(send("lak", "usd1")))?.message).toBe("Amounts in LAK cannot have decimals");
-        expect((await errorOf(send("usd1", "lak")))?.message).toBe("Amounts in LAK cannot have decimals");
-        expect(createTransfer).toHaveBeenCalledTimes(1);
+    it("sends 100 dollars and receives 2,150,000 kip: each account moves in its own currency", async () => {
+        const { saved, send, balances } = currencyAccounts();
+
+        const dto = await send("usd", "lak", 100, 2_150_000);
+
+        expect(dto).toMatchObject({ amount: 100, fromCurrencyCode: "USD", toAmount: 2_150_000, toCurrencyCode: "LAK" });
+        expect(saved[0]).toMatchObject({ amount: money(100), toAmount: money(2_150_000) });
+        expect(await balances()).toEqual({ usd: 900, usd2: 1000, thb: 1000, lak: 2_151_000 });
+    });
+
+    it("adds transfers of one currency and of two currencies into the same account", async () => {
+        const { send, balances } = currencyAccounts();
+        await send("lak", "usd", 1000, 0.05);
+        await send("usd2", "usd", 10.5);
+        expect(await balances()).toEqual({ usd: 1010.55, usd2: 989.5, thb: 1000, lak: 0 });
+    });
+
+    it("refuses a transfer between two currencies without the amount received, in the caller's language", async () => {
+        const { saved, send } = currencyAccounts();
+        expect(await errorOf(send("usd", "lak", 100))).toMatchObject({
+            code: "BAD_REQUEST", message: "The two accounts use different currencies. Enter the amount received too",
+        });
+        expect((await errorOf(send("usd", "lak", 100, undefined, "lo")))?.message).toContain("ກະລຸນາໃສ່ຈຳນວນເງິນທີ່ໄດ້ຮັບນຳ");
+        expect(saved).toEqual([]);
+    });
+
+    it("checks the cents of each side against its own currency", async () => {
+        const { saved, send } = currencyAccounts();
+        expect((await errorOf(send("lak", "usd", 10.5, 1)))?.message).toBe("Amounts in LAK cannot have decimals");
+        expect((await errorOf(send("usd", "lak", 10.5, 225_000.5)))?.message).toBe("Amounts in LAK cannot have decimals");
+        expect(saved).toEqual([]);
+        expect(await send("usd", "lak", 10.5, 225_000)).toMatchObject({ amount: 10.5, toAmount: 225_000 });
+        expect(await send("usd", "thb", 10.5, 341.25)).toMatchObject({ amount: 10.5, toAmount: 341.25 });
+    });
+
+    it("keeps one amount between accounts of one currency, and refuses two different ones", async () => {
+        const { saved, send } = currencyAccounts();
+        expect(await send("usd", "usd2", 10.5)).toMatchObject({ amount: 10.5, toAmount: null });
+        expect(await send("usd", "usd2", 10, 10)).toMatchObject({ amount: 10, toAmount: null });
+        expect(await errorOf(send("usd", "usd2", 10, 9))).toMatchObject({
+            code: "BAD_REQUEST", message: "Both sides use the same currency, so the two amounts must be the same",
+        });
+        expect(saved).toHaveLength(2);
     });
 
     it("is NOT_FOUND when deleting a transfer of another user", async () => {

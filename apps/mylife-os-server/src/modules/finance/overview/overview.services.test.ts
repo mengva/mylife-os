@@ -46,6 +46,30 @@ describe("finance overview", () => {
         expect(result.recentTransactions[0]).toMatchObject({ amount: 10.5, currencyCode: "USD" });
     });
 
+    it("shows kip debts and savings only: amounts in other currencies are never added to them", async () => {
+        const none = async () => [];
+        for (const model of ["financeAccount", "transfer", "transaction"]) patch(prisma, model, { findMany: none, groupBy: none });
+        patch(Repo, "findBudget", async () => null);
+        const debt = (id: string, currencyCode: string, principalAmount: number) => ({
+            id, direction: "MONEY_I_OWE", personName: "Noy", title: null, description: null, currencyCode, principalAmount: money(principalAmount),
+            dueDate: null, status: "ACTIVE", createdAt: at, _count: { payments: 0 }, contact: null,
+        });
+        const goal = (id: string, currencyCode: string, targetAmount: number) => ({
+            id, title: "Trip", description: null, currencyCode, targetAmount: money(targetAmount), targetDate: null, isCompleted: false,
+            createdAt: at, _count: { contributions: 1 },
+        });
+        patch(prisma, "debt", { findMany: async () => [debt("d1", "USD", 100), debt("d2", "LAK", 500_000)] });
+        patch(prisma, "debtPayment", { groupBy: none });
+        patch(prisma, "savingsGoal", { findMany: async () => [goal("g1", "THB", 900), goal("g2", "LAK", 1_000_000)] });
+        patch(prisma, "savingsContribution", {
+            groupBy: async () => [{ savingsGoalId: "g1", _sum: { amount: money(90) } }, { savingsGoalId: "g2", _sum: { amount: money(250_000) } }],
+        });
+
+        const result = await Overview.summary(actor);
+        expect(result.debts).toEqual({ iOwe: 500_000, owedToMe: 0 });
+        expect(result.savings).toEqual({ saved: 250_000, target: 1_000_000 });
+    });
+
     it("reads the kip budgets only, in the overview and in the reports", async () => {
         const findUnique = mock(async () => null);
         const findMany = mock(async () => []);

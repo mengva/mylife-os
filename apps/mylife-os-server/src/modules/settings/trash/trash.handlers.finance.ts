@@ -1,3 +1,4 @@
+import { DEFAULT_CURRENCY_CODE } from "@workspace/shared/schema/finance";
 import { statusAfterPayments, ZERO_AMOUNT, type DecimalAmount } from "@/server/modules/finance/finance.utils";
 import { settingsError } from "../settings.utils";
 import {
@@ -185,6 +186,7 @@ export const debtHandler: TrashHandler<DebtSnapshot> = {
                 direction: debt.direction,
                 personName: debt.personName,
                 title: debt.title,
+                currencyCode: debt.currencyCode,
                 principalAmount: Number(debt.principalAmount),
                 paidAmount: Number(sum(payments)),
                 paymentCount: payments.length,
@@ -232,6 +234,7 @@ export const savingsGoalHandler: TrashHandler<SavingsGoalSnapshot> = {
             entityId: goal.id,
             summary: {
                 title: goal.title,
+                currencyCode: goal.currencyCode,
                 targetAmount: Number(goal.targetAmount),
                 savedAmount: Number(sum(contributions)),
                 targetDate: goal.targetDate ? toDateOnly(goal.targetDate) : null,
@@ -294,7 +297,7 @@ export const categoryBudgetHandler: TrashHandler<CategoryBudgetSnapshot> = {
     async capture(db, userId, ref) {
         const found = await db.categoryBudget.findFirst({
             where: { id: ref, monthlyBudget: { userId } },
-            include: { monthlyBudget: { select: { month: true, year: true } }, category: { select: { name: true } } },
+            include: { monthlyBudget: { select: { month: true, year: true, currencyCode: true } }, category: { select: { name: true } } },
         });
         if (!found) return null;
         const { monthlyBudget, category, ...budget } = found;
@@ -307,6 +310,7 @@ export const categoryBudgetHandler: TrashHandler<CategoryBudgetSnapshot> = {
                 categoryName: category.name,
                 month: monthlyBudget.month,
                 year: monthlyBudget.year,
+                currencyCode: monthlyBudget.currencyCode,
                 plannedAmount: Number(budget.plannedAmount),
             },
             snapshot: { budget },
@@ -341,8 +345,8 @@ export const debtPaymentHandler: TrashHandler<DebtPaymentSnapshot> = {
         const found = await db.debtPayment.findFirst({
             where: { id: ref, debt: { userId } },
             include: {
-                debt: { select: { personName: true, direction: true } },
-                account: { select: { name: true, currencyCode: true } },
+                debt: { select: { personName: true, direction: true, currencyCode: true } },
+                account: { select: { name: true } },
             },
         });
         if (!found) return null;
@@ -367,19 +371,21 @@ export const debtPaymentHandler: TrashHandler<DebtPaymentSnapshot> = {
                 amount: Number(payment.amount),
                 paidAt: toDateOnly(payment.paidAt),
                 accountName: account.name,
-                currencyCode: account.currencyCode,
+                currencyCode: debt.currencyCode,
             },
-            snapshot: { payment, transaction: snapshot },
+            snapshot: { payment, debtCurrencyCode: debt.currencyCode, transaction: snapshot },
         };
     },
 
-    async restore(db, actor, { payment, transaction }) {
+    async restore(db, actor, { payment, debtCurrencyCode = DEFAULT_CURRENCY_CODE, transaction }) {
         const userId = actor.userId;
         const debt = await db.debt.findFirst({
             where: { id: payment.debtId, userId },
-            select: { id: true, status: true, principalAmount: true },
+            select: { id: true, status: true, currencyCode: true, principalAmount: true },
         });
         if (!debt) return settingsError(actor, "trashRestorePaymentDebtMissing", "CONFLICT");
+        // A debt without payments can change its currency: this amount would then mean something else.
+        if (debt.currencyCode !== debtCurrencyCode) settingsError(actor, "trashRestoreParentCurrencyChanged", "CONFLICT");
         // Same rules as adding a payment: an active debt, never paid beyond its amount.
         if (debt.status !== "ACTIVE") settingsError(actor, "trashRestorePaymentDebtNotActive", "CONFLICT");
         const paid = (await paidOn(db, debt.id)).plus(payment.amount);
@@ -412,7 +418,7 @@ export const savingsContributionHandler: TrashHandler<SavingsContributionSnapsho
     async capture(db, userId, ref) {
         const found = await db.savingsContribution.findFirst({
             where: { id: ref, savingsGoal: { userId } },
-            include: { savingsGoal: { select: { title: true } } },
+            include: { savingsGoal: { select: { title: true, currencyCode: true } } },
         });
         if (!found) return null;
         const { savingsGoal, ...contribution } = found;
@@ -424,21 +430,24 @@ export const savingsContributionHandler: TrashHandler<SavingsContributionSnapsho
             entityId: contribution.id,
             summary: {
                 goalTitle: savingsGoal.title,
+                currencyCode: savingsGoal.currencyCode,
                 amount: Number(contribution.amount),
                 contributedAt: toDateOnly(contribution.contributedAt),
                 note: contribution.note,
             },
-            snapshot: { contribution },
+            snapshot: { contribution, goalCurrencyCode: savingsGoal.currencyCode },
         };
     },
 
-    async restore(db, actor, { contribution }) {
+    async restore(db, actor, { contribution, goalCurrencyCode = DEFAULT_CURRENCY_CODE }) {
         const userId = actor.userId;
         const goal = await db.savingsGoal.findFirst({
             where: { id: contribution.savingsGoalId, userId },
-            select: { id: true, targetAmount: true },
+            select: { id: true, currencyCode: true, targetAmount: true },
         });
         if (!goal) return settingsError(actor, "trashRestoreContributionGoalMissing", "CONFLICT");
+        // A goal without contributions can change its currency: this amount would then mean something else.
+        if (goal.currencyCode !== goalCurrencyCode) settingsError(actor, "trashRestoreParentCurrencyChanged", "CONFLICT");
         // Same rule as adding a withdrawal: never take out more than the goal holds.
         const saved = (await savedIn(db, goal.id)).plus(contribution.amount);
         if (saved.lt(0)) {

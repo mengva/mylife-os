@@ -8,10 +8,12 @@ const GOAL_SELECT = {
     id: true,
     title: true,
     description: true,
+    currencyCode: true,
     targetAmount: true,
     targetDate: true,
     isCompleted: true,
     createdAt: true,
+    _count: { select: { contributions: true } },
 } satisfies Prisma.SavingsGoalSelect;
 
 export type SavingsGoalRow = Prisma.SavingsGoalGetPayload<{ select: typeof GOAL_SELECT }>;

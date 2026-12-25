@@ -5,12 +5,15 @@ import { ArrowDownLeft, ArrowUpRight, PiggyBank, Settings2, Target } from "lucid
 import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
 import { ConfirmDialog } from "@workspace/ui/components/confirm-dialog"
+import { NativeSelect } from "@workspace/ui/components/native-select"
 import { Loading } from "@/components/common/loading"
+import { CurrencyOptions } from "@/components/finance/currency-options"
 import { FinanceEmptyState } from "@/components/finance/finance-empty-state"
 import { FinancePageHeader } from "@/components/finance/finance-page-header"
 import { FinanceStatCard } from "@/components/finance/finance-stat-card"
-import { formatMoney } from "@/lib/finance/finance-format"
+import { formatMoney, roundAmount } from "@/lib/finance/finance-format"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
+import { useDefaultCurrency } from "@/features/finance/accounts"
 import { useCategories } from "@/features/finance/categories"
 import { useBudget } from "../hooks/use-budget"
 import { COMMON_NS, NS } from "../budgets.constants"
@@ -28,18 +31,23 @@ export default function BudgetsPage() {
   const locale = useAppLocale()
 
   const [period, setPeriod] = useState<BudgetPeriod>(currentPeriod)
+  const defaultCurrency = useDefaultCurrency()
+  const [chosenCurrency, setChosenCurrency] = useState<string | null>(null)
+  const currencyCode = chosenCurrency ?? defaultCurrency
   const [budgetFormOpen, setBudgetFormOpen] = useState(false)
   const [categoryDialogOpen, setCategoryDialogOpen] = useState(false)
   const [editingCategory, setEditingCategory] = useState<CategoryBudget | null>(null)
   const [pendingDelete, setPendingDelete] = useState<CategoryBudget | null>(null)
 
-  const { data, isLoading, isError, refetch, upsert, setCategoryBudget, deleteCategoryBudget } = useBudget(period)
+  const { data, isLoading, isStale, isError, refetch, upsert, setCategoryBudget, deleteCategoryBudget } = useBudget(period, currencyCode)
   const { categories: expenseCategories } = useCategories({ type: "EXPENSE" })
 
   const budget = data?.budget ?? null
   const budgetedIds = new Set(data?.categories.map((c) => c.categoryId))
   const availableCategories = expenseCategories.filter((c) => !budgetedIds.has(c.id))
-  const plannedExpense = data?.categories.reduce((sum, c) => sum + c.plannedAmount, 0) ?? 0
+  const plannedExpense = roundAmount(data?.categories.reduce((sum, c) => sum + c.plannedAmount, 0) ?? 0)
+  // The currency of the amounts on screen (the new one is still loading right after a change).
+  const money = (amount: number) => formatMoney(amount, locale, data?.currencyCode)
 
   return (
     <div className="space-y-5">
@@ -48,9 +56,12 @@ export default function BudgetsPage() {
         subtitle={t("subtitle")}
         actions={
           <>
+            <NativeSelect aria-label={tc("fields.currency")} value={currencyCode} onChange={(e) => setChosenCurrency(e.target.value)}>
+              <CurrencyOptions />
+            </NativeSelect>
             <MonthSwitcher period={period} onChange={setPeriod} />
             {budget && (
-              <Button variant="outline" onClick={() => setBudgetFormOpen(true)}>
+              <Button variant="outline" disabled={isStale} onClick={() => setBudgetFormOpen(true)}>
                 <Settings2 className="size-4" />
                 {t("editBudget")}
               </Button>
@@ -74,15 +85,15 @@ export default function BudgetsPage() {
             <FinanceStatCard
               icon={Target}
               label={t("stats.plannedIncome")}
-              value={budget ? formatMoney(budget.plannedIncomeAmount, locale) : "—"}
+              value={budget ? money(budget.plannedIncomeAmount) : "—"}
             />
-            <FinanceStatCard icon={ArrowDownLeft} label={t("stats.actualIncome")} value={formatMoney(data.actual.income, locale)} tone="income" />
-            <FinanceStatCard icon={ArrowUpRight} label={t("stats.actualExpense")} value={formatMoney(data.actual.expense, locale)} tone="expense" />
+            <FinanceStatCard icon={ArrowDownLeft} label={t("stats.actualIncome")} value={money(data.actual.income)} tone="income" />
+            <FinanceStatCard icon={ArrowUpRight} label={t("stats.actualExpense")} value={money(data.actual.expense)} tone="expense" />
             <FinanceStatCard
               icon={PiggyBank}
               label={t("stats.leftToSpend")}
-              value={budget ? formatMoney(budget.plannedIncomeAmount - data.actual.expense, locale) : "—"}
-              hint={plannedExpense > 0 ? t("stats.categoryPlanned", { amount: formatMoney(plannedExpense, locale) }) : undefined}
+              value={budget ? money(roundAmount(budget.plannedIncomeAmount - data.actual.expense)) : "—"}
+              hint={plannedExpense > 0 ? t("stats.categoryPlanned", { amount: money(plannedExpense) }) : undefined}
               tone="savings"
             />
           </div>
@@ -91,18 +102,20 @@ export default function BudgetsPage() {
             <FinanceEmptyState
               icon={Target}
               title={t("noBudget")}
-              action={<Button onClick={() => setBudgetFormOpen(true)}>{t("createBudget")}</Button>}
+              action={<Button disabled={isStale} onClick={() => setBudgetFormOpen(true)}>{t("createBudget")}</Button>}
             />
           ) : (
             <>
               <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
                 {data.buckets.map((bucket) => (
-                  <BucketCard key={bucket.bucket} bucket={bucket} />
+                  <BucketCard key={bucket.bucket} bucket={bucket} currencyCode={data.currencyCode} />
                 ))}
               </div>
 
               <CategoryBudgetList
                 items={data.categories}
+                currencyCode={data.currencyCode}
+                disabled={isStale}
                 onAdd={() => {
                   setEditingCategory(null)
                   setCategoryDialogOpen(true)
@@ -118,6 +131,7 @@ export default function BudgetsPage() {
                 open={categoryDialogOpen}
                 onOpenChange={setCategoryDialogOpen}
                 monthlyBudgetId={budget.id}
+                currencyCode={data.currencyCode}
                 editing={editingCategory}
                 availableCategories={availableCategories}
                 onSave={setCategoryBudget}
@@ -131,6 +145,7 @@ export default function BudgetsPage() {
         open={budgetFormOpen}
         onOpenChange={setBudgetFormOpen}
         period={period}
+        currencyCode={currencyCode}
         budget={budget}
         suggestedIncome={data?.actual.income ?? 0}
         onSave={upsert}

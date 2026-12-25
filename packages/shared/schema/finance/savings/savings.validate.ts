@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { Locale } from "../../../locale/common/common.locale.type";
 import { getUuidValidation } from "../../common/common.variables";
 import { getFinanceFieldValidation } from "../finance.variables";
+import { getAccountsValidation } from "../accounts/accounts.variables";
 import { getSavingsValidation } from "./savings.variables";
 
 export const getFinanceSavingsValidation = (locale?: Locale) => {
@@ -11,8 +12,13 @@ export const getFinanceSavingsValidation = (locale?: Locale) => {
         zodValidationSavingsTargetDate,
         zodValidationContributionAmount,
     } = getSavingsValidation(locale);
-    const { zodValidationFinanceDescription, zodValidationFinanceNote, zodValidationFinancePastDate } =
-        getFinanceFieldValidation(locale);
+    const { zodValidationCurrencyCode, zodValidationOfferedCurrencyCode } = getAccountsValidation(locale);
+    const {
+        checkCurrencyAmount,
+        zodValidationFinanceDescription,
+        zodValidationFinanceNote,
+        zodValidationFinancePastDate,
+    } = getFinanceFieldValidation(locale);
     const { zodValidationSavingsGoalId, zodValidationSavingsContributionId } = getUuidValidation(locale);
 
     return {
@@ -25,13 +31,17 @@ export const getFinanceSavingsValidation = (locale?: Locale) => {
         zodValidationCreateSavingsGoal: z.object({
             title: zodValidationSavingsGoalTitle,
             description: zodValidationFinanceDescription.optional(),
+            /** Kip when left out. */
+            currencyCode: zodValidationOfferedCurrencyCode.optional(),
             targetAmount: zodValidationSavingsTargetAmount,
             targetDate: zodValidationSavingsTargetDate,
-        }),
+        }).superRefine(checkCurrencyAmount("targetAmount")),
         zodValidationUpdateSavingsGoal: z.object({
             savingsGoalId: zodValidationSavingsGoalId,
             title: zodValidationSavingsGoalTitle.optional(),
             description: zodValidationFinanceDescription.optional(),
+            /** The server refuses another currency once the goal has contributions. */
+            currencyCode: zodValidationCurrencyCode.optional(),
             targetAmount: zodValidationSavingsTargetAmount.optional(),
             targetDate: zodValidationSavingsTargetDate,
             isCompleted: z.boolean().optional(),

@@ -9,12 +9,15 @@ import { Button } from "@workspace/ui/components/button"
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@workspace/ui/components/dialog"
 import { Input } from "@workspace/ui/components/input"
 import {
+  DEFAULT_CURRENCY_CODE,
+  getFinanceFieldValidation,
   getFinanceSavingsValidation,
   type ZodValidationAddSavingsContribution,
 } from "@workspace/shared/schema/finance"
 import { FormField } from "@/components/finance/form-field"
 import { MoneyText } from "@/components/finance/money-text"
 import { todayDateOnly } from "@/lib/finance/finance-format"
+import { moneyInputProps } from "@/lib/finance/money-input"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { COMMON_NS, NS } from "../savings.constants"
 import type { ContributionMode, SavingsGoal } from "../savings.types"
@@ -35,8 +38,10 @@ export function ContributionDialog({ goal, mode, onOpenChange, onSave }: Props) 
   const form = useForm<ZodValidationAddSavingsContribution>({
     resolver: zodResolver(getFinanceSavingsValidation(locale).zodValidationAddSavingsContribution),
   })
-  const { register, handleSubmit, reset, formState } = form
+  const { register, handleSubmit, reset, setError, formState } = form
   const errors = formState.errors
+  const currencyCode = goal?.currencyCode ?? DEFAULT_CURRENCY_CODE
+  const amountInput = moneyInputProps(currencyCode)
 
   useEffect(() => {
     if (!goal) return
@@ -49,6 +54,8 @@ export function ContributionDialog({ goal, mode, onOpenChange, onSave }: Props) 
   }, [goal, mode, reset])
 
   const submit = handleSubmit(async (values) => {
+    const issue = getFinanceFieldValidation(locale).currencyAmountIssue(values.amount, currencyCode)
+    if (issue) return setError("amount", { message: issue }, { shouldFocus: true })
     const amount = Math.abs(values.amount)
     try {
       await onSave({ ...values, amount: mode === "WITHDRAW" ? -amount : amount })
@@ -66,18 +73,17 @@ export function ContributionDialog({ goal, mode, onOpenChange, onSave }: Props) 
         </DialogHeader>
         {goal && (
           <p className="text-sm text-muted-foreground">
-            {goal.title} · {t("contribution.saved")}: <MoneyText amount={goal.savedAmount} className="font-medium text-foreground" />
+            {goal.title} · {t("contribution.saved")}:{" "}
+            <MoneyText amount={goal.savedAmount} currencyCode={currencyCode} className="font-medium text-foreground" />
           </p>
         )}
         <form onSubmit={submit} className="space-y-4" noValidate>
           <div className="grid gap-4 sm:grid-cols-2">
-            <FormField id="sc-amount" required label={tc("fields.amount")} error={errors.amount?.message}>
+            <FormField id="sc-amount" required label={`${tc("fields.amount")} (${currencyCode})`} error={errors.amount?.message}>
               <Input
                 id="sc-amount"
-                type="number"
-                inputMode="numeric"
-                min={1}
-                step={1}
+                {...amountInput}
+                min={amountInput.step}
                 autoFocus
                 aria-invalid={!!errors.amount}
                 {...register("amount", { valueAsNumber: true })}

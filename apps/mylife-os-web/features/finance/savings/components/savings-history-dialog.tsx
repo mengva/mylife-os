@@ -39,7 +39,7 @@ export function SavingsHistoryDialog({ savingsGoalId, onOpenChange, onDeleteCont
               <li key={c.id} className="flex items-center gap-3 py-2.5">
                 <span className="w-28 shrink-0 text-sm text-muted-foreground">{formatDateOnly(c.contributedAt, locale)}</span>
                 <span className="min-w-0 flex-1 truncate text-sm">{c.note}</span>
-                <MoneyText amount={c.amount} tone={c.amount >= 0 ? "income" : "expense"} className="font-semibold" />
+                <MoneyText amount={c.amount} currencyCode={data.currencyCode} tone={c.amount >= 0 ? "income" : "expense"} className="font-semibold" />
                 <Button
                   size="icon-sm"
                   variant="ghost"

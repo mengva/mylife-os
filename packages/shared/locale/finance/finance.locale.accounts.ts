@@ -7,6 +7,7 @@ const en = {
     invalidCurrencyCode: "Use a 3-letter currency code, for example LAK",
     currencyNotOffered: "Choose one of these currencies: {currencies}",
     sameAccount: "Choose two different accounts",
+    receivedAmountRequired: "The two accounts use different currencies. Enter the amount received too",
     channelRequired: "Choose the bank or e-wallet",
     channelNameRequired: "Enter the name of the bank or e-wallet",
     accountNumberDigits: "The account number can only contain digits",
@@ -19,6 +20,7 @@ const lo: Record<ValidationMessageKey, string> = {
     invalidCurrencyCode: "ກະລຸນາໃຊ້ລະຫັດສະກຸນເງິນ 3 ຕົວອັກສອນ ເຊັ່ນ LAK",
     currencyNotOffered: "ກະລຸນາເລືອກສະກຸນເງິນໃດໜຶ່ງນີ້: {currencies}",
     sameAccount: "ກະລຸນາເລືອກສອງບັນຊີທີ່ແຕກຕ່າງກັນ",
+    receivedAmountRequired: "ສອງບັນຊີນີ້ໃຊ້ສະກຸນເງິນຕ່າງກັນ. ກະລຸນາໃສ່ຈຳນວນເງິນທີ່ໄດ້ຮັບນຳ",
     channelRequired: "ກະລຸນາເລືອກທະນາຄານ ຫຼື ກະເປົາເງິນ",
     channelNameRequired: "ກະລຸນາລະບຸຊື່ທະນາຄານ ຫຼື ກະເປົາເງິນ",
     accountNumberDigits: "ເລກບັນຊີຕ້ອງເປັນຕົວເລກເທົ່ານັ້ນ",
@@ -31,6 +33,7 @@ const enLabels = {
     channelName: "Channel name",
     openingBalance: "Opening balance",
     transferAmount: "Transfer amount",
+    receivedAmount: "Amount received",
 };
 
 export type ValidationLabelKey = keyof typeof enLabels;
@@ -41,6 +44,7 @@ const loLabels: Record<ValidationLabelKey, string> = {
     channelName: "ຊື່ຊ່ອງທາງ",
     openingBalance: "ຍອດເງິນເລີ່ມຕົ້ນ",
     transferAmount: "ຈຳນວນເງິນໂອນ",
+    receivedAmount: "ຈຳນວນເງິນທີ່ໄດ້ຮັບ",
 };
 
 export const { getValidationMessage, getValidationLabel } =

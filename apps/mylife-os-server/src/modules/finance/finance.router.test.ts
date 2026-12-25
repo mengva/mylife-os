@@ -56,16 +56,16 @@ describeProcedures(
         { path: "finance.accounts.listTransfers", service: Accounts, method: "listTransfers", input: { page: 1, limit: 20 }, invalid: { page: 0, limit: 20 } },
         {
             path: "finance.accounts.createTransfer", service: Accounts, method: "createTransfer", message: "transferCreated",
-            input: { fromAccountId: ACCOUNT, toAccountId: ACCOUNT_2, amount: 500, transferredAt: PAST },
+            input: { fromAccountId: ACCOUNT, toAccountId: ACCOUNT_2, amount: 100.5, toAmount: 2_150_000, transferredAt: PAST },
             invalid: { fromAccountId: ACCOUNT, toAccountId: ACCOUNT, amount: 500, transferredAt: PAST }, // same account
         },
         { path: "finance.accounts.deleteTransfer", service: Accounts, method: "removeTransfer", message: "transferDeleted", input: { transferId: ID }, invalid: { transferId: "1" } },
 
         // ----- budgets
-        { path: "finance.budgets.get", service: Budgets, method: "get", input: { month: 12, year: 2026 }, invalid: { month: 13, year: 2026 } },
+        { path: "finance.budgets.get", service: Budgets, method: "get", input: { month: 12, year: 2026, currencyCode: "THB" }, invalid: { month: 12, year: 2026, currencyCode: "EUR" } },
         {
             path: "finance.budgets.upsert", service: Budgets, method: "upsert", message: "budgetSaved",
-            input: { month: 12, year: 2026, plannedIncomeAmount: 1_000_000, needsRatio: 50, wantsRatio: 30, savingsRatio: 20 },
+            input: { month: 12, year: 2026, currencyCode: "USD", plannedIncomeAmount: 1000.5, needsRatio: 50, wantsRatio: 30, savingsRatio: 20 },
             invalid: { month: 12, year: 2026, plannedIncomeAmount: 1_000_000, needsRatio: 50, wantsRatio: 30, savingsRatio: 30 }, // 110%
         },
         {
@@ -114,14 +114,15 @@ describeProcedures(
         { path: "finance.debts.get", service: Debts, method: "get", input: { debtId: ID }, invalid: { debtId: "x" } },
         {
             path: "finance.debts.create", service: Debts, method: "create", message: "debtCreated",
-            input: { direction: "MONEY_I_OWE", personName: "Noy", principalAmount: 1000, contactId: ID },
+            input: { direction: "MONEY_I_OWE", personName: "Noy", currencyCode: "THB", principalAmount: 1000.5, contactId: ID },
             invalid: { direction: "MONEY_I_OWE", personName: "Noy", principalAmount: 1000, contactId: "noy" },
         },
-        { path: "finance.debts.update", service: Debts, method: "update", message: "debtUpdated", input: { debtId: ID, personName: "Noy V.", contactId: null }, invalid: { debtId: ID, userId: ID } },
+        { path: "finance.debts.update", service: Debts, method: "update", message: "debtUpdated", input: { debtId: ID, personName: "Noy V.", currencyCode: "USD", contactId: null }, invalid: { debtId: ID, userId: ID } },
         { path: "finance.debts.delete", service: Debts, method: "remove", message: "debtDeleted", input: { debtId: ID }, invalid: {} },
         {
             path: "finance.debts.addPayment", service: Debts, method: "addPayment", message: "paymentAdded",
-            input: { debtId: ID, accountId: ACCOUNT, amount: 100, paidAt: PAST }, invalid: { debtId: ID, accountId: ACCOUNT, amount: 0, paidAt: PAST },
+            input: { debtId: ID, accountId: ACCOUNT, amount: 100.5, accountAmount: 65_000, paidAt: PAST },
+            invalid: { debtId: ID, accountId: ACCOUNT, amount: 100, accountAmount: 0, paidAt: PAST },
         },
         { path: "finance.debts.deletePayment", service: Debts, method: "removePayment", message: "paymentDeleted", input: { debtPaymentId: ID }, invalid: {} },
 
@@ -133,9 +134,9 @@ describeProcedures(
         { path: "finance.savings.get", service: Savings, method: "get", input: { savingsGoalId: ID }, invalid: { savingsGoalId: "x" } },
         {
             path: "finance.savings.create", service: Savings, method: "create", message: "savingsGoalCreated",
-            input: { title: "Laptop", targetAmount: 5000 }, invalid: { title: "Laptop", targetAmount: -5 },
+            input: { title: "Laptop", currencyCode: "USD", targetAmount: 500.5 }, invalid: { title: "Laptop", targetAmount: -5 },
         },
-        { path: "finance.savings.update", service: Savings, method: "update", message: "savingsGoalUpdated", input: { savingsGoalId: ID, title: "New laptop" }, invalid: { savingsGoalId: ID, userId: ID } },
+        { path: "finance.savings.update", service: Savings, method: "update", message: "savingsGoalUpdated", input: { savingsGoalId: ID, title: "New laptop", currencyCode: "THB" }, invalid: { savingsGoalId: ID, userId: ID } },
         { path: "finance.savings.delete", service: Savings, method: "remove", message: "savingsGoalDeleted", input: { savingsGoalId: ID }, invalid: {} },
         {
             path: "finance.savings.addContribution", service: Savings, method: "addContribution", message: "contributionAdded",

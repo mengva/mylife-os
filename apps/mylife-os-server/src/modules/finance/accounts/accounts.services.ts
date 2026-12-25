@@ -4,7 +4,6 @@ import {
     accountTypeHasChannel,
     DEFAULT_CURRENCY_CODE,
     getAccountsValidation,
-    isOfferedCurrency,
     missingChannelField,
     OTHER_CHANNEL_CODE,
     type AccountType,
@@ -18,12 +17,13 @@ import type {
     ZodValidationListTransfers,
     ZodValidationUpdateAccount,
 } from "@workspace/shared/schema/finance";
-import { AppError } from "@/server/utils/util.errors";
 import {
     dateOnlyToTimestamp,
     emptyToNull,
     financeError,
     requireCurrencyAmounts,
+    requireOfferedCurrency,
+    requireOtherAmount,
     sumAmounts,
     toDateOnly,
     toDecimalAmount,
@@ -93,6 +93,7 @@ const toTransferDto = (row: TransferRow): TransferDto => ({
     toAccountName: row.toAccount.name,
     toCurrencyCode: row.toAccount.currencyCode,
     amount: toNumberAmount(row.amount),
+    toAmount: row.toAmount === null ? null : toNumberAmount(row.toAmount),
     note: row.note,
     transferredAt: toDateOnly(row.transferredAt) ?? "",
 });
@@ -174,9 +175,7 @@ export class FinanceAccountsServices {
         // An account saved with a currency that is no longer offered keeps it; a new choice must be offered.
         const currencyCode = input.currencyCode ?? current.currencyCode;
         const currencyChanged = currencyCode !== current.currencyCode;
-        if (currencyChanged && !isOfferedCurrency(currencyCode)) {
-            throw new AppError(getAccountsValidation(actor.locale).currencyNotOfferedMessage, "BAD_REQUEST");
-        }
+        if (currencyChanged) requireOfferedCurrency(actor, currencyCode);
         requireCurrencyAmounts(actor, currencyCode, [input.openingBalance ?? toNumberAmount(current.openingBalance)]);
 
         const row = await prisma.$transaction(async (tx) => {
@@ -252,14 +251,19 @@ export class FinanceAccountsServices {
         // Both accounts must belong to the caller and be active (ids from the client are never trusted).
         const from = await this.requireAccount(actor, input.fromAccountId, { active: true });
         const to = await this.requireAccount(actor, input.toAccountId, { active: true });
-        // The same number is taken out of one account and added to the other.
-        for (const account of [from, to]) requireCurrencyAmounts(actor, account.currencyCode, [input.amount]);
+        const toAmount = requireOtherAmount(
+            actor,
+            { currencyCode: from.currencyCode, amount: input.amount },
+            { currencyCode: to.currencyCode, amount: input.toAmount },
+            getAccountsValidation(actor.locale).receivedAmountRequiredMessage
+        );
 
         const row = await Repo.createTransfer({
             userId: actor.userId,
             fromAccountId: input.fromAccountId,
             toAccountId: input.toAccountId,
             amount: toDecimalAmount(input.amount),
+            toAmount: toAmount === null ? null : toDecimalAmount(toAmount),
             note: emptyToNull(input.note) ?? null,
             transferredAt: dateOnlyToTimestamp(input.transferredAt),
         });

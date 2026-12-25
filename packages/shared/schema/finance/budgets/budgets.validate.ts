@@ -1,6 +1,8 @@
 import { z } from "zod";
 import type { Locale } from "../../../locale/common/common.locale.type";
 import { getUuidValidation } from "../../common/common.variables";
+import { getFinanceFieldValidation } from "../finance.variables";
+import { getAccountsValidation } from "../accounts/accounts.variables";
 import { getBudgetsValidation } from "./budgets.variables";
 
 export const getFinanceBudgetsValidation = (locale?: Locale) => {
@@ -17,7 +19,15 @@ export const getFinanceBudgetsValidation = (locale?: Locale) => {
     const { zodValidationMonthlyBudgetId, zodValidationCategoryId, zodValidationCategoryBudgetId } =
         getUuidValidation(locale);
 
-    const period = { month: zodValidationBudgetMonth, year: zodValidationBudgetYear };
+    const { zodValidationOfferedCurrencyCode } = getAccountsValidation(locale);
+    const { checkCurrencyAmount } = getFinanceFieldValidation(locale);
+
+    /** A month has one budget per currency; kip when no currency is sent. */
+    const period = {
+        month: zodValidationBudgetMonth,
+        year: zodValidationBudgetYear,
+        currencyCode: zodValidationOfferedCurrencyCode.optional(),
+    };
 
     return {
         zodValidationGetBudget: z.object(period),
@@ -30,7 +40,7 @@ export const getFinanceBudgetsValidation = (locale?: Locale) => {
         }).refine((data) => data.needsRatio + data.wantsRatio + data.savingsRatio === 100, {
             message: ratiosMustTotal100Message,
             path: ["savingsRatio"],
-        }),
+        }).superRefine(checkCurrencyAmount("plannedIncomeAmount")),
         zodValidationSetCategoryBudget: z.object({
             monthlyBudgetId: zodValidationMonthlyBudgetId,
             categoryId: zodValidationCategoryId,

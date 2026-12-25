@@ -63,7 +63,7 @@ export const itemTitle = (item: TrashItem, t: TrashTranslate, locale: Locale): s
     case "categoryBudget":
       return t("budgetLine", {
         category: item.summary.categoryName,
-        amount: formatMoney(item.summary.plannedAmount, locale),
+        amount: formatMoney(item.summary.plannedAmount, locale, item.summary.currencyCode),
       })
     case "debtPayment": {
       const { summary } = item
@@ -73,7 +73,7 @@ export const itemTitle = (item: TrashItem, t: TrashTranslate, locale: Locale): s
     case "savingsContribution": {
       const { summary } = item
       const label = t(summary.amount < 0 ? "contributionWithdrawal" : "contributionDeposit", { goal: summary.goalTitle })
-      return `${label} · ${formatMoney(Math.abs(summary.amount), locale)}`
+      return `${label} · ${formatMoney(Math.abs(summary.amount), locale, summary.currencyCode)}`
     }
   }
 }
@@ -117,8 +117,8 @@ export const itemDetails = (item: TrashItem, t: TrashTranslate, locale: Locale):
       const { summary } = item
       return joinParts([
         t("debtPaid", {
-          paid: formatMoney(summary.paidAmount, locale),
-          total: formatMoney(summary.principalAmount, locale),
+          paid: formatMoney(summary.paidAmount, locale, summary.currencyCode),
+          total: formatMoney(summary.principalAmount, locale, summary.currencyCode),
         }),
         summary.paymentCount > 0 && t("debtPayments", { count: summary.paymentCount }),
       ])
@@ -127,8 +127,8 @@ export const itemDetails = (item: TrashItem, t: TrashTranslate, locale: Locale):
       const { summary } = item
       return joinParts([
         t("savingsSaved", {
-          saved: formatMoney(summary.savedAmount, locale),
-          target: formatMoney(summary.targetAmount, locale),
+          saved: formatMoney(summary.savedAmount, locale, summary.currencyCode),
+          target: formatMoney(summary.targetAmount, locale, summary.currencyCode),
         }),
         summary.targetDate && t("savingsTargetDate", { date: formatDateOnly(summary.targetDate, locale) }),
       ])

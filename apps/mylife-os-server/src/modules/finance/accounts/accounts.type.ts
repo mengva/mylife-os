@@ -35,7 +35,10 @@ export interface TransferDto {
     toAccountId: string;
     toAccountName: string;
     toCurrencyCode: string;
+    /** Taken out of the first account, in its currency. */
     amount: number;
+    /** Added to the second account, in its currency. Null when it is the same as `amount` (one currency). */
+    toAmount: number | null;
     note: string | null;
     /** YYYY-MM-DD */
     transferredAt: string;

@@ -1,10 +1,10 @@
 import type { Locale } from "@workspace/shared/locale/common"
-import { currencyDecimals } from "@workspace/shared/schema/finance"
+import { currencyDecimals, FINANCE_AMOUNT_DECIMALS } from "@workspace/shared/schema/finance"
 import { createDateFormat, createNumberFormat } from "@/lib/i18n/intl-format"
 
 // Formatting helpers shared by the finance features.
 
-const NUMBER_LOCALE: Record<Locale, string> = { en: "en-US", lo: "lo-LA" }
+export const NUMBER_LOCALE: Record<Locale, string> = { en: "en-US", lo: "lo-LA" }
 
 /**
  * Currencies whose narrow symbol is the same as another one's: SGD, AUD... are "$" like USD, and JPY
@@ -38,6 +38,22 @@ export function formatMoney(amount: number, locale: Locale, currencyCode = "LAK"
   } catch {
     return `${createNumberFormat(NUMBER_LOCALE[locale]).format(amount)} ${currencyCode}`
   }
+}
+
+/**
+ * One text per currency for a total that covers several ("₭500,000", "$20"), without the empty ones.
+ * Nothing at all is written as 0 in `emptyCurrency`.
+ */
+export function formatMoneyTotals(totals: { amount: number; currencyCode: string }[], locale: Locale, emptyCurrency: string): string[] {
+  const shown = totals.filter((total) => total.amount !== 0)
+  if (shown.length === 0) return [formatMoney(0, locale, emptyCurrency)]
+  return shown.map((total) => formatMoney(total.amount, locale, total.currencyCode))
+}
+
+/** Result of adding or subtracting amounts, without floating-point noise (0.3 - 0.1 = 0.2). */
+export const roundAmount = (value: number): number => {
+  const factor = 10 ** FINANCE_AMOUNT_DECIMALS
+  return Math.round(value * factor) / factor + 0
 }
 
 /** Short money for stat cards, e.g. "₭1.2M". */

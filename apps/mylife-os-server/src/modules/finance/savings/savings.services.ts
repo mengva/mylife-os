@@ -1,23 +1,27 @@
 import { prisma } from "@/server/config/config.db";
 import type { Prisma } from "@/server/generated/client";
-import type {
-    ZodValidationAddSavingsContribution,
-    ZodValidationCreateSavingsGoal,
-    ZodValidationDeleteSavingsContribution,
-    ZodValidationDeleteSavingsGoal,
-    ZodValidationGetSavingsGoal,
-    ZodValidationListSavingsGoals,
-    ZodValidationUpdateSavingsGoal,
+import {
+    DEFAULT_CURRENCY_CODE,
+    type ZodValidationAddSavingsContribution,
+    type ZodValidationCreateSavingsGoal,
+    type ZodValidationDeleteSavingsContribution,
+    type ZodValidationDeleteSavingsGoal,
+    type ZodValidationGetSavingsGoal,
+    type ZodValidationListSavingsGoals,
+    type ZodValidationUpdateSavingsGoal,
 } from "@workspace/shared/schema/finance";
 import {
     dateOnlyToTimestamp,
     emptyToNull,
     financeError,
     optionalDateOnly,
+    requireCurrencyAmounts,
+    requireOfferedCurrency,
     sumAmounts,
     toDateOnly,
     toDecimalAmount,
     toNumberAmount,
+    totalsByCurrency,
     type DecimalAmount,
     type FinanceActor,
 } from "../finance.utils";
@@ -31,10 +35,12 @@ const toGoalDto = (row: SavingsGoalRow, saved: number): SavingsGoalDto => {
         id: row.id,
         title: row.title,
         description: row.description,
+        currencyCode: row.currencyCode,
         targetAmount: target,
         targetDate: toDateOnly(row.targetDate),
         isCompleted: row.isCompleted,
         savedAmount: saved,
+        contributionCount: row._count.contributions,
         progress: target > 0 ? Math.max(0, Math.min(100, Math.round((saved / target) * 100))) : 0,
         createdAt: row.createdAt.toISOString(),
     };
@@ -50,11 +56,11 @@ export class FinanceSavingsServices {
         const goals = rows.map((row) => toGoalDto(row, savedByGoal.get(row.id) ?? 0));
         return {
             goals,
-            totals: {
-                saved: sumAmounts(goals.map((g) => g.savedAmount)),
-                target: sumAmounts(goals.map((g) => g.targetAmount)),
-                completed: goals.filter((g) => g.isCompleted).length,
-            },
+            totals: totalsByCurrency(goals, (rows) => ({
+                saved: sumAmounts(rows.map((g) => g.savedAmount)),
+                target: sumAmounts(rows.map((g) => g.targetAmount)),
+            })),
+            completedCount: goals.filter((g) => g.isCompleted).length,
         };
     }
 
@@ -82,10 +88,13 @@ export class FinanceSavingsServices {
     }
 
     static async create(actor: FinanceActor, input: ZodValidationCreateSavingsGoal): Promise<SavingsGoalDto> {
+        const currencyCode = input.currencyCode ?? DEFAULT_CURRENCY_CODE;
+        requireCurrencyAmounts(actor, currencyCode, [input.targetAmount]);
         const row = await Repo.createGoal({
             userId: actor.userId,
             title: input.title,
             description: emptyToNull(input.description) ?? null,
+            currencyCode,
             targetAmount: toDecimalAmount(input.targetAmount),
             targetDate: optionalDateOnly(input.targetDate) ?? null,
         });
@@ -94,9 +103,17 @@ export class FinanceSavingsServices {
 
     static async update(actor: FinanceActor, input: ZodValidationUpdateSavingsGoal): Promise<SavingsGoalDto> {
         const goal = await this.requireGoal(actor, input.savingsGoalId);
+        const currencyCode = input.currencyCode ?? goal.currencyCode;
+        if (currencyCode !== goal.currencyCode) {
+            requireOfferedCurrency(actor, currencyCode);
+            // Contributions are in the currency of the goal: changing it would change what they are worth.
+            if (goal._count.contributions > 0) return financeError(actor, "savingsCurrencyLocked", "CONFLICT");
+        }
+        requireCurrencyAmounts(actor, currencyCode, [input.targetAmount ?? toNumberAmount(goal.targetAmount)]);
         const row = await Repo.updateGoal(goal.id, {
             title: input.title,
             description: emptyToNull(input.description),
+            currencyCode: input.currencyCode,
             targetAmount: input.targetAmount === undefined ? undefined : toDecimalAmount(input.targetAmount),
             targetDate: optionalDateOnly(input.targetDate),
             isCompleted: input.isCompleted,
@@ -124,6 +141,7 @@ export class FinanceSavingsServices {
     static async addContribution(actor: FinanceActor, input: ZodValidationAddSavingsContribution): Promise<SavingsContributionDto> {
         return prisma.$transaction(async (tx) => {
             const goal = await this.requireGoal(actor, input.savingsGoalId, tx);
+            requireCurrencyAmounts(actor, goal.currencyCode, [input.amount]);
             const amount = toDecimalAmount(input.amount);
             if (amount.lt(0)) {
                 const saved = await Repo.sumForGoal(goal.id, tx);
