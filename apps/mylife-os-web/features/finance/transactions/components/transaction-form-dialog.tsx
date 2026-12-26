@@ -51,7 +51,7 @@ export function TransactionFormDialog({ open, onOpenChange, transaction, account
   const form = useForm<ZodValidationCreateTransaction>({
     resolver: zodResolver(getFinanceTransactionsValidation(locale).zodValidationCreateTransaction),
   })
-  const { register, handleSubmit, reset, setValue, setError, formState, control } = form
+  const { register, handleSubmit, reset, getValues, setValue, setError, formState, control } = form
   const errors = formState.errors
   const type = useWatch({ control, name: "type" })
   const categoryId = useWatch({ control, name: "categoryId" })
@@ -87,7 +87,6 @@ export function TransactionFormDialog({ open, onOpenChange, transaction, account
 
   useEffect(() => {
     if (!open) return
-    const defaultAccount = accounts.find((a) => a.isDefault && a.isActive) ?? accounts.find((a) => a.isActive)
     reset(
       transaction
         ? {
@@ -104,7 +103,7 @@ export function TransactionFormDialog({ open, onOpenChange, transaction, account
         : {
             type: "EXPENSE",
             amount: undefined as unknown as number,
-            accountId: defaultAccount?.id ?? "",
+            accountId: "", // the default account, chosen below
             categoryId: null,
             transactionAt: todayDateOnly(),
             note: "",
@@ -115,6 +114,14 @@ export function TransactionFormDialog({ open, onOpenChange, transaction, account
     )
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reset only when the dialog opens
   }, [open, transaction])
+
+  // The accounts can arrive after the dialog opened. The browser then shows the first one as chosen
+  // while the form has none: choose the default account, or put the chosen one back in the select.
+  useEffect(() => {
+    if (!open || accounts.length === 0) return
+    const defaultAccount = accounts.find((a) => a.isDefault && a.isActive) ?? accounts.find((a) => a.isActive)
+    setValue("accountId", getValues("accountId") || (defaultAccount?.id ?? ""))
+  }, [open, transaction, accounts, getValues, setValue])
 
   // A category of the other type is not allowed: clear it when the type changes.
   useEffect(() => {

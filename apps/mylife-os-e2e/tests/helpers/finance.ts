@@ -18,15 +18,9 @@ export async function createAccount(page: Page, account: { name: string; opening
 export const accountCard = (page: Page, name: string): Locator =>
   page.getByRole("article").filter({ has: page.getByRole("heading", { name, exact: true }) })
 
-/**
- * Opens the form for a new transaction. First waits until the page has read the accounts (they are
- * in the filter): a form opened before that shows an account but does not have one chosen.
- */
+/** Opens the form for a new transaction. */
 export async function openTransactionForm(page: Page): Promise<Locator> {
-  const main = page.getByRole("main")
-  const accountFilter = main.locator("select").filter({ has: page.locator("option", { hasText: "All accounts" }) })
-  await expect(accountFilter.locator("option").nth(1)).toBeAttached()
-  await main.getByRole("button", { name: "New transaction" }).first().click()
+  await page.getByRole("main").getByRole("button", { name: "New transaction" }).first().click()
   return page.getByRole("dialog")
 }
 
