@@ -7,6 +7,9 @@ type TransactionsOutputs = inferRouterOutputs<AppRouter>["app"]["finance"]["tran
 export type Transaction = TransactionsOutputs["list"]["items"][number]
 export type TransactionTotals = TransactionsOutputs["list"]["totals"]
 
+/** Attaching receipts to one transaction: running, or what is left after a failure. */
+export type AttachState = { kind: "busy"; message: string } | { kind: "failed"; message: string; files: File[] }
+
 /** Filters shown above the list (page and limit are handled by the hook). */
 export interface TransactionFilters {
   type: TransactionType | "ALL"

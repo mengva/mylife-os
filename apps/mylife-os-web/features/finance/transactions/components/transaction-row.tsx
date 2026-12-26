@@ -1,6 +1,6 @@
 "use client"
 
-import { Link2, PiggyBank, Trash2, Users } from "lucide-react"
+import { Link2, Paperclip, PiggyBank, Trash2, Users } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
@@ -13,9 +13,10 @@ interface Props {
   transaction: Transaction
   onOpen?: () => void
   onDelete?: () => void
+  onReceipts?: () => void
 }
 
-export function TransactionRow({ transaction: tx, onOpen, onDelete }: Props) {
+export function TransactionRow({ transaction: tx, onOpen, onDelete, onReceipts }: Props) {
   const { t } = useT(NS)
   const { t: tc } = useT(COMMON_NS)
   const color = categoryColorClass(tx.categoryColor ?? (tx.type === "INCOME" ? "income" : "expense"))
@@ -25,6 +26,8 @@ export function TransactionRow({ transaction: tx, onOpen, onDelete }: Props) {
     : tx.isSavingsContribution
       ? { icon: PiggyBank, title: tx.type === "INCOME" ? t("savingsWithdrawal") : t("savingsDeposit"), locked: t("savingsLocked") }
       : null
+  // An editable row without receipts gets them in its form; the others have no form here.
+  const showReceipts = onReceipts && (tx.attachmentCount > 0 || source !== null)
   const title = tx.categoryName ?? source?.title ?? tc("noCategory")
 
   return (
@@ -58,6 +61,21 @@ export function TransactionRow({ transaction: tx, onOpen, onDelete }: Props) {
           className="shrink-0 font-semibold"
         />
       </button>
+      {showReceipts && (
+        <Button
+          size="sm"
+          variant="ghost"
+          className="shrink-0 gap-0.5 px-1.5 text-muted-foreground"
+          onClick={onReceipts}
+          title={tx.attachmentCount > 0 ? t("receipts.view", { number: tx.attachmentCount }) : t("receipts.attach")}
+        >
+          <Paperclip className="size-3.5" aria-hidden="true" />
+          {tx.attachmentCount > 0 && <span aria-hidden="true">{tx.attachmentCount}</span>}
+          <span className="sr-only">
+            {tx.attachmentCount > 0 ? t("receipts.view", { number: tx.attachmentCount }) : t("receipts.attach")}
+          </span>
+        </Button>
+      )}
       {onDelete && (
         <Button
           size="icon-sm"
