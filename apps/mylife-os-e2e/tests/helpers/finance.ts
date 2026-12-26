@@ -50,6 +50,9 @@ export const total = (page: Page, label: "Income" | "Expense" | "Net"): Locator 
 
 export const receiptInput = (dialog: Locator): Locator => dialog.getByLabel("Choose images")
 
+/** The card of a debt or a savings goal. */
+export const card = accountCard
+
 /** Answers "Delete" in the question that is open. */
 export async function confirmDelete(page: Page): Promise<void> {
   await page.getByRole("alertdialog").or(page.getByRole("dialog", { name: /Delete/ })).getByRole("button", { name: "Delete" }).click()

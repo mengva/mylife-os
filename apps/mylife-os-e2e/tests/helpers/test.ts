@@ -4,6 +4,9 @@ import { API_URL, FAKES_URL, WEB_URL } from "../../src/settings"
 const OWN_ORIGINS = [WEB_URL, API_URL]
 const STORAGE_UPLOAD = "https://api.cloudinary.com/**"
 
+/** Forgets how many requests were made: without this, the limits meant for one visitor would add up. */
+export const resetRateLimits = () => fetch(`${FAKES_URL}/reset-rate-limits`)
+
 /** Keeps a browser on this computer: image uploads go to the test storage, anything else outside is refused. */
 async function stayLocal(context: BrowserContext): Promise<void> {
   await context.route(
@@ -37,17 +40,19 @@ const closeGreetings = (page: Page): Promise<void> => {
 
 interface Fixtures {
   prepared: void
+  /** Closes greetings and the mood question; off in the tests of these. */
+  withoutGreetings: boolean
   /** Opens another browser: its own cookies and its own device. */
   newBrowser: () => Promise<Page>
 }
 
 export const test = base.extend<Fixtures>({
+  withoutGreetings: [true, { option: true }],
   prepared: [
-    async ({ context, page }, use) => {
-      // Every test comes from one address: without this, the limits meant for one visitor would add up.
-      await fetch(`${FAKES_URL}/reset-rate-limits`)
+    async ({ context, page, withoutGreetings }, use) => {
+      await resetRateLimits()
       await stayLocal(context)
-      await closeGreetings(page)
+      if (withoutGreetings) await closeGreetings(page)
       await use()
     },
     { auto: true },

@@ -36,5 +36,8 @@ the signature, Upstash itself.
 - Import `test` and `expect` from `tests/helpers/test`, not from `@playwright/test`.
 - Every test registers its own person (`register(page, newUser())`), so tests never depend on each other.
 - Find things by what a person sees: role, label or text.
+- `tests/pages.spec.ts` finds the pages in the web app by itself and opens each one in every language on a
+  phone, so a new page needs no change there. A new language does.
+- Greeting boxes are closed for you; `test.use({ withoutGreetings: false })` keeps them.
 - When a test fails, look in `test-results/`: a screenshot and a trace
   (`bunx playwright show-trace <trace.zip>`). In CI they are the artifact `e2e-report`.
