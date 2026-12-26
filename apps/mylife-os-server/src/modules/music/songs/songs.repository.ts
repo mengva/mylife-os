@@ -101,10 +101,6 @@ export class MusicSongsRepository {
         return db.songVersion.create({ data: { songId, versionNumber, lyrics } });
     }
 
-    static delete(id: string, db: DbClient = prisma) {
-        return db.song.delete({ where: { id } });
-    }
-
     /** `timeoutMs`: an import writes up to SONG_IMPORT_MAX_SONGS songs, more than the default 5 s allows on a slow link. */
     static transaction<T>(handler: (db: Prisma.TransactionClient) => Promise<T>, timeoutMs = 5_000) {
         return prisma.$transaction(handler, { timeout: timeoutMs, maxWait: 5_000 });

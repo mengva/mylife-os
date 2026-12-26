@@ -8,6 +8,7 @@ import type {
 } from "@workspace/shared/schema/finance";
 import { MediaServices } from "@/server/modules/media/media.services";
 import { toContactPhotoUrl } from "@/server/modules/media/media.contactPhotoLink";
+import { TrashServices } from "@/server/modules/settings/trash/trash.services";
 import { emptyToNull, financeError, type FinanceActor } from "../finance.utils";
 import { FinanceContactsRepository as Repo, type ContactRow } from "./contacts.repository";
 import type { ContactDto, ContactListDto } from "./contacts.type";
@@ -90,16 +91,13 @@ export class FinanceContactsServices {
     }
 
     /**
-     * Deletes the contact for good (no trash). Its debts stay, with the person's name; the
-     * photo is released for the media clean-up.
+     * Moves the contact and its photo to the trash (restorable for TRASH_RETENTION_DAYS);
+     * `trashItemId` lets the client offer "Undo". Its debts stay, with the person's name.
      */
-    static remove(actor: FinanceActor, input: ZodValidationDeleteContact): Promise<{ id: string }> {
-        return Repo.transaction(async (db) => {
-            const current = await Repo.findById(actor.userId, input.contactId, db);
-            if (!current) return financeError(actor, "contactNotFound", "NOT_FOUND");
-            if (current.avatarAsset) await MediaServices.release([current.avatarAsset.id], db);
-            return Repo.delete(current.id, db);
-        });
+    static async remove(actor: FinanceActor, { contactId }: ZodValidationDeleteContact): Promise<{ id: string; trashItemId: string }> {
+        const trashItemId = await TrashServices.trash(actor.userId, "contact", contactId);
+        if (!trashItemId) return financeError(actor, "contactNotFound", "NOT_FOUND");
+        return { id: contactId, trashItemId };
     }
 
     /**

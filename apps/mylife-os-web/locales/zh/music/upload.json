@@ -43,7 +43,7 @@
   "deleteAudio": "删除 {{title}}",
   "confirmDelete": {
     "title": "删除此音频文件？",
-    "description": "“{{title}}”将被删除，并从所有播放列表中移除。此操作无法撤销。",
+    "description": "“{{title}}”将从所有播放列表中移除，并移至回收站：您可以在 30 天内从 设置 → 回收站 恢复。",
     "confirm": "删除",
     "cancel": "取消"
   },

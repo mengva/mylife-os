@@ -44,7 +44,7 @@
   },
   "confirmDelete": {
     "title": "删除这首歌曲？",
-    "description": "“{{name}}”及其所有歌词版本都将删除。此操作无法撤销。",
+    "description": "“{{name}}”及其歌词版本、音频文件和收听记录将移至回收站：您可以在 30 天内从 设置 → 回收站 恢复。",
     "confirm": "删除",
     "cancel": "取消"
   },

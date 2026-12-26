@@ -5,6 +5,7 @@ import type {
 } from "@workspace/shared/schema/music";
 import { MediaServices } from "@/server/modules/media/media.services";
 import type { MediaUploadDto } from "@/server/modules/media/media.type";
+import { TrashServices } from "@/server/modules/settings/trash/trash.services";
 import { musicError, toNumberBytes, type MusicActor } from "../music.utils";
 import { toCoverThumbnailUrl } from "../songs/songs.services";
 import { MusicUploadRepository as Repo, type UploadRow } from "./upload.repository";
@@ -64,14 +65,10 @@ export class MusicUploadServices {
         return { items: rows.map(toUploadDto), total, page: input.page, limit: input.limit };
     }
 
-    /** Deletes an audio file of the caller; its stored file is removed later by the media clean-up. */
-    static remove(actor: MusicActor, id: string): Promise<{ id: string }> {
-        return Repo.transaction(async (db) => {
-            const audio = await Repo.findOwnAudio(actor.userId, id, db);
-            if (!audio) return musicError(actor, "audioNotFound", "NOT_FOUND");
-            await Repo.delete(audio.id, db);
-            await MediaServices.release([audio.assetId], db);
-            return { id: audio.id };
-        });
+    /** Moves an audio file to the trash (restorable for TRASH_RETENTION_DAYS); `trashItemId` lets the client offer "Undo". */
+    static async remove(actor: MusicActor, id: string): Promise<{ id: string; trashItemId: string }> {
+        const trashItemId = await TrashServices.trash(actor.userId, "audio", id);
+        if (!trashItemId) return musicError(actor, "audioNotFound", "NOT_FOUND");
+        return { id, trashItemId };
     }
 }

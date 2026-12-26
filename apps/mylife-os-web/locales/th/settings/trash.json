@@ -20,7 +20,11 @@
     "categoryBudget": "รายการงบประมาณ",
     "debtPayment": "การชำระหนี้",
     "savingsContribution": "รายการออม",
-    "recurringExpense": "รายการประจำ"
+    "recurringExpense": "รายการประจำ",
+    "song": "เพลง",
+    "playlist": "เพลย์ลิสต์",
+    "audio": "ไฟล์เสียง",
+    "contact": "ผู้ติดต่อ"
   },
   "type": {
     "INCOME": "รายรับ",
@@ -105,5 +109,13 @@
     "MONEY_OWED_TO_ME": "ได้รับจาก {{name}}"
   },
   "contributionDeposit": "ออมเข้า {{goal}}",
-  "contributionWithdrawal": "ถอนจาก {{goal}}"
+  "contributionWithdrawal": "ถอนจาก {{goal}}",
+  "songVersions": "เนื้อเพลง {{count}} เวอร์ชัน",
+  "songVersions_other": "เนื้อเพลง {{count}} เวอร์ชัน",
+  "songAudios": "{{count}} ไฟล์เสียง",
+  "songAudios_other": "{{count}} ไฟล์เสียง",
+  "playlistTracks": "{{count}} เพลง",
+  "playlistTracks_other": "{{count}} เพลง",
+  "contactDebts": "{{count}} หนี้",
+  "contactDebts_other": "{{count}} หนี้"
 }

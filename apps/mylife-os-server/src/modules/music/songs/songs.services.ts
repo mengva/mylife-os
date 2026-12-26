@@ -7,6 +7,7 @@ import type {
 } from "@workspace/shared/schema/music";
 import { MediaServices } from "@/server/modules/media/media.services";
 import { MediaStorage } from "@/server/modules/media/media.storage";
+import { TrashServices } from "@/server/modules/settings/trash/trash.services";
 import { musicError, type MusicActor } from "../music.utils";
 import { MusicSongsRepository as Repo, type SongRow, type SongWriteData } from "./songs.repository";
 import type { SongCoverDto, SongDetailDto, SongImportDto, SongListDto, SongSummaryDto } from "./songs.type";
@@ -113,19 +114,13 @@ export class MusicSongsServices {
     }
 
     /**
-     * Deletes the song with all its lyrics versions. A song that has audio files is
-     * refused, so uploaded recordings are never removed by accident.
+     * Moves the song, its lyrics versions and its audio files to the trash (restorable for
+     * TRASH_RETENTION_DAYS); `trashItemId` lets the client offer "Undo".
      */
-    static async remove(actor: MusicActor, id: string): Promise<{ id: string }> {
-        return Repo.transaction(async (db) => {
-            const current = await Repo.findById(actor.userId, id, db);
-            if (!current) return musicError(actor, "songNotFound", "NOT_FOUND");
-            if (current._count.audios > 0) return musicError(actor, "songHasAudio", "CONFLICT");
-            // The cover file leaves storage later (media clean-up), not with the row.
-            if (current.coverAsset) await MediaServices.release([current.coverAsset.id], db);
-            await Repo.delete(current.id, db);
-            return { id: current.id };
-        });
+    static async remove(actor: MusicActor, id: string): Promise<{ id: string; trashItemId: string }> {
+        const trashItemId = await TrashServices.trash(actor.userId, "song", id);
+        if (!trashItemId) return musicError(actor, "songNotFound", "NOT_FOUND");
+        return { id, trashItemId };
     }
 
     /**

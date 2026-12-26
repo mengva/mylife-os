@@ -3,6 +3,7 @@ import { formatDateOnly, formatMoney } from "@/lib/finance/finance-format"
 import type { TrashItem, TrashTranslate } from "./trash.types"
 import { formatDateTime, formatMomentDay } from "@/lib/dates/dates"
 import { createDateFormat, intlLocale } from "@/lib/i18n/intl-format"
+import { formatDuration } from "@/lib/music/music-format"
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -71,6 +72,14 @@ export const itemTitle = (item: TrashItem, t: TrashTranslate, locale: Locale): s
     }
     case "recurringExpense":
       return `${item.summary.title} · ${formatMoney(item.summary.amount, locale, item.summary.currencyCode)}`
+    case "song":
+      return item.summary.title
+    case "playlist":
+      return item.summary.name
+    case "audio":
+      return item.summary.title
+    case "contact":
+      return item.summary.name
   }
 }
 
@@ -172,6 +181,28 @@ export const itemDetails = (item: TrashItem, t: TrashTranslate, locale: Locale):
         t(`type.${summary.type}`),
         t(`recurringInterval.${summary.interval}`),
         summary.endDate && t("recurringEndDate", { date: formatDateOnly(summary.endDate) }),
+      ])
+    }
+    case "song": {
+      const { summary } = item
+      return joinParts([
+        summary.genre,
+        t("songVersions", { count: summary.versionCount }),
+        summary.audioCount > 0 && t("songAudios", { count: summary.audioCount }),
+      ])
+    }
+    case "playlist":
+      return t("playlistTracks", { count: item.summary.trackCount })
+    case "audio": {
+      const { summary } = item
+      return joinParts([summary.songTitle, summary.durationSeconds !== null && formatDuration(summary.durationSeconds)])
+    }
+    case "contact": {
+      const { summary } = item
+      return joinParts([
+        summary.nickname,
+        summary.phone,
+        summary.debtCount > 0 && t("contactDebts", { count: summary.debtCount }),
       ])
     }
   }

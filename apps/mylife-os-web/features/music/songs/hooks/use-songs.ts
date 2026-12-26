@@ -3,6 +3,7 @@
 import { useT } from "next-i18next/client"
 import trpc from "@/lib/trpc/client"
 import { runWithToast } from "@/lib/toast/run-with-toast"
+import { useTrashUndo } from "@/features/settings/trash"
 import type { ZodValidationCreateSong } from "@workspace/shared/schema/music"
 import { NS, SONGS_PAGE_SIZE } from "../songs.constants"
 
@@ -31,12 +32,23 @@ export function useSongDetail(id: string | null) {
 export function useSongMutations() {
   const { t } = useT(NS)
   const utils = trpc.useUtils()
+  const runWithUndo = useTrashUndo()
   const refresh = () => utils.app.music.songs.invalidate()
 
   const createMutation = trpc.app.music.songs.create.useMutation({ onSuccess: refresh })
   const updateMutation = trpc.app.music.songs.update.useMutation({ onSuccess: refresh })
-  // Only the list: refetching the deleted song itself would just fail with "not found".
-  const removeMutation = trpc.app.music.songs.remove.useMutation({ onSuccess: () => utils.app.music.songs.list.invalidate() })
+  // Not the open song: refetching the deleted song itself would just fail with "not found".
+  const removeMutation = trpc.app.music.songs.remove.useMutation({
+    onSuccess: () =>
+      Promise.all([
+        utils.app.music.songs.list.invalidate(),
+        // Its audio files and listening history go with it.
+        utils.app.music.library.invalidate(),
+        utils.app.music.playlists.invalidate(),
+        utils.app.music.upload.invalidate(),
+        utils.app.music.history.invalidate(),
+      ]),
+  })
 
   return {
     create: async (input: ZodValidationCreateSong) =>
@@ -44,7 +56,7 @@ export function useSongMutations() {
     update: async (id: string, input: ZodValidationCreateSong) =>
       (await runWithToast(updateMutation.mutateAsync({ id, ...input }), t("error.save"))).data,
     remove: async (id: string) => {
-      await runWithToast(removeMutation.mutateAsync({ id }), t("error.delete"))
+      await runWithUndo(removeMutation.mutateAsync({ id }), t("error.delete"))
     },
   }
 }

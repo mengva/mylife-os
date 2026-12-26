@@ -20,7 +20,11 @@
     "categoryBudget": "预算项",
     "debtPayment": "债务还款",
     "savingsContribution": "储蓄记录",
-    "recurringExpense": "定期项目"
+    "recurringExpense": "定期项目",
+    "song": "歌曲",
+    "playlist": "播放列表",
+    "audio": "音频文件",
+    "contact": "联系人"
   },
   "type": {
     "INCOME": "收入",
@@ -105,5 +109,13 @@
     "MONEY_OWED_TO_ME": "收自 {{name}}"
   },
   "contributionDeposit": "存入 {{goal}}",
-  "contributionWithdrawal": "从 {{goal}} 取出"
+  "contributionWithdrawal": "从 {{goal}} 取出",
+  "songVersions": "{{count}} 个歌词版本",
+  "songVersions_other": "{{count}} 个歌词版本",
+  "songAudios": "{{count}} 个音频文件",
+  "songAudios_other": "{{count}} 个音频文件",
+  "playlistTracks": "{{count}} 首曲目",
+  "playlistTracks_other": "{{count}} 首曲目",
+  "contactDebts": "{{count}} 笔债务",
+  "contactDebts_other": "{{count}} 笔债务"
 }

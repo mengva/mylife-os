@@ -3,16 +3,20 @@
 import type { ReactNode } from "react"
 import {
   ArrowLeftRight,
+  AudioLines,
   BookOpen,
   Calculator,
   CalendarDays,
   CalendarSync,
   Clock,
   Coins,
+  Contact,
   CreditCard,
   GraduationCap,
   HandCoins,
   Landmark,
+  ListMusic,
+  Music,
   PiggyBank,
   Repeat,
   RotateCcw,
@@ -44,6 +48,10 @@ const ENTITY_ICONS: Record<TrashEntity, ReactNode> = {
   debtPayment: <HandCoins className="size-5" aria-hidden="true" />,
   savingsContribution: <Coins className="size-5" aria-hidden="true" />,
   recurringExpense: <CalendarSync className="size-5" aria-hidden="true" />,
+  song: <Music className="size-5" aria-hidden="true" />,
+  playlist: <ListMusic className="size-5" aria-hidden="true" />,
+  audio: <AudioLines className="size-5" aria-hidden="true" />,
+  contact: <Contact className="size-5" aria-hidden="true" />,
 }
 
 interface TrashItemRowProps {

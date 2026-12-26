@@ -46,7 +46,7 @@
   },
   "confirmDelete": {
     "title": "Delete this song?",
-    "description": "\"{{name}}\" and all its lyrics versions will be deleted. This cannot be undone.",
+    "description": "\"{{name}}\" with its lyrics versions, audio files and listening history moves to the trash: you can restore it within 30 days from Settings → Trash.",
     "confirm": "Delete",
     "cancel": "Cancel"
   },

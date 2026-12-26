@@ -49,6 +49,10 @@ const messages = {
       'An account of this item now uses another currency, so its amount no longer fits. It cannot be restored.',
     trashRestoreParentCurrencyChanged:
       'The debt or savings goal of this item now uses another currency, so its amount no longer fits. It cannot be restored.',
+    trashRestorePlaylistExists: 'A playlist with this name already exists. Delete it first, then restore this one.',
+    trashRestoreContactExists: 'A contact with this name already exists. Rename or delete it, then restore this one.',
+    trashRestoreAudioSongMissing: 'The song of this audio file is gone. Restore the song first, then this file.',
+    trashRestoreAudioFileMissing: 'This audio file is no longer in storage, so it cannot be restored.',
     trashRestoreConflict: 'This item could not be restored because related data has changed.',
   },
   lo: {
@@ -84,6 +88,10 @@ const messages = {
     trashRestoreContributionExceedsSaved: 'ຖ້າກູ້ຄືນການຖອນນີ້ຈະຖອນເກີນຈຳນວນທີ່ອອມໄວ້ຕອນນີ້.',
     trashRestoreCurrencyChanged: 'ບັນຊີຂອງລາຍການນີ້ປ່ຽນໄປໃຊ້ສະກຸນເງິນອື່ນແລ້ວ ຈຳນວນເງິນຈຶ່ງບໍ່ກົງກັນ, ກູ້ຄືນບໍ່ໄດ້.',
     trashRestoreParentCurrencyChanged: 'ໜີ້ ຫຼື ເປົ້າໝາຍເງິນອອມຂອງລາຍການນີ້ປ່ຽນໄປໃຊ້ສະກຸນເງິນອື່ນແລ້ວ ຈຳນວນເງິນຈຶ່ງບໍ່ກົງກັນ, ກູ້ຄືນບໍ່ໄດ້.',
+    trashRestorePlaylistExists: 'ມີລາຍການເພງຊື່ນີ້ແລ້ວ. ກະລຸນາລຶບອັນນັ້ນກ່ອນ, ແລ້ວຈຶ່ງກູ້ຄືນອັນນີ້.',
+    trashRestoreContactExists: 'ມີຜູ້ຕິດຕໍ່ຊື່ນີ້ແລ້ວ. ກະລຸນາປ່ຽນຊື່ ຫຼື ລຶບຜູ້ນັ້ນກ່ອນ, ແລ້ວຈຶ່ງກູ້ຄືນຜູ້ນີ້.',
+    trashRestoreAudioSongMissing: 'ເພງຂອງໄຟລ໌ສຽງນີ້ບໍ່ມີແລ້ວ. ກະລຸນາກູ້ຄືນເພງກ່ອນ, ແລ້ວຈຶ່ງກູ້ຄືນໄຟລ໌ນີ້.',
+    trashRestoreAudioFileMissing: 'ໄຟລ໌ສຽງນີ້ບໍ່ມີໃນບ່ອນເກັບແລ້ວ, ຈຶ່ງກູ້ຄືນບໍ່ໄດ້.',
     trashRestoreConflict: 'ກູ້ຄືນລາຍການນີ້ບໍ່ໄດ້ ເພາະຂໍ້ມູນທີ່ກ່ຽວຂ້ອງມີການປ່ຽນແປງ.',
   },
   th: {
@@ -119,6 +127,10 @@ const messages = {
     trashRestoreContributionExceedsSaved: 'หากกู้คืนการถอนนี้จะถอนเกินจำนวนที่ออมไว้ตอนนี้',
     trashRestoreCurrencyChanged: 'บัญชีของรายการนี้เปลี่ยนไปใช้สกุลเงินอื่นแล้ว จำนวนเงินจึงไม่ตรงกันและกู้คืนไม่ได้',
     trashRestoreParentCurrencyChanged: 'หนี้หรือเป้าหมายเงินออมของรายการนี้เปลี่ยนไปใช้สกุลเงินอื่นแล้ว จำนวนเงินจึงไม่ตรงกันและกู้คืนไม่ได้',
+    trashRestorePlaylistExists: 'มีเพลย์ลิสต์ชื่อนี้อยู่แล้ว กรุณาลบอันนั้นก่อน แล้วจึงกู้คืนอันนี้',
+    trashRestoreContactExists: 'มีผู้ติดต่อชื่อนี้อยู่แล้ว กรุณาเปลี่ยนชื่อหรือลบคนนั้นก่อน แล้วจึงกู้คืนคนนี้',
+    trashRestoreAudioSongMissing: 'เพลงของไฟล์เสียงนี้ไม่มีแล้ว กรุณากู้คืนเพลงก่อน แล้วจึงกู้คืนไฟล์นี้',
+    trashRestoreAudioFileMissing: 'ไฟล์เสียงนี้ไม่มีในที่จัดเก็บแล้ว จึงกู้คืนไม่ได้',
     trashRestoreConflict: 'กู้คืนรายการนี้ไม่ได้ เพราะข้อมูลที่เกี่ยวข้องมีการเปลี่ยนแปลง',
   },
   zh: {
@@ -154,6 +166,10 @@ const messages = {
     trashRestoreContributionExceedsSaved: '恢复该笔取出会超过目标当前的储蓄金额。',
     trashRestoreCurrencyChanged: '该项目的账户现在使用另一种货币，金额已不匹配，因此无法恢复。',
     trashRestoreParentCurrencyChanged: '该项目的债务或储蓄目标现在使用另一种货币，金额已不匹配，因此无法恢复。',
+    trashRestorePlaylistExists: '已存在同名的播放列表。请先删除它，再恢复此播放列表。',
+    trashRestoreContactExists: '已存在同名的联系人。请先重命名或删除它，再恢复此联系人。',
+    trashRestoreAudioSongMissing: '此音频文件所属的歌曲已不存在。请先恢复歌曲，再恢复此文件。',
+    trashRestoreAudioFileMissing: '此音频文件已不在存储中，因此无法恢复。',
     trashRestoreConflict: '相关数据已更改，因此无法恢复该项目。',
   },
 } satisfies Record<Locale, Record<string, string>>;
