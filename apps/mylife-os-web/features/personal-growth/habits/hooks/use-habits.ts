@@ -6,7 +6,7 @@ import trpc from "@/lib/trpc/client"
 import { getApiErrorMessage, todayDateOnly } from "@/lib/finance/finance-format"
 import { runWithToast } from "@/lib/finance/finance-toast"
 import { useTrashUndo } from "@/features/settings/trash"
-import type { ZodValidationCreateHabitInput } from "@workspace/shared/schema/personal-growth"
+import type { ZodValidationCreateHabitInput, ZodValidationUpdateHabit } from "@workspace/shared/schema/personal-growth"
 import { NS } from "../habits.constants"
 
 export function useHabits() {
@@ -17,8 +17,15 @@ export function useHabits() {
   const today = todayDateOnly()
   const query = trpc.app.personalGrowth.habits.overview.useQuery({ today }, { placeholderData: (previous) => previous })
 
-  const refresh = () => utils.app.personalGrowth.habits.overview.invalidate()
+  const refresh = () =>
+    Promise.all([
+      utils.app.personalGrowth.habits.overview.invalidate(),
+      // Both show habit rates.
+      utils.app.dashboard.invalidate(),
+      utils.app.reports.invalidate(),
+    ])
   const createMutation = trpc.app.personalGrowth.habits.create.useMutation({ onSuccess: refresh })
+  const updateMutation = trpc.app.personalGrowth.habits.update.useMutation({ onSuccess: refresh })
   const activeMutation = trpc.app.personalGrowth.habits.setActive.useMutation({ onSuccess: refresh })
   const removeMutation = trpc.app.personalGrowth.habits.remove.useMutation({ onSuccess: refresh })
   const toggleMutation = trpc.app.personalGrowth.habits.toggleLog.useMutation({ onSettled: refresh })
@@ -34,6 +41,9 @@ export function useHabits() {
     pendingToggle: toggleMutation.isPending ? toggleMutation.variables : undefined,
     create: async (input: ZodValidationCreateHabitInput) => {
       await runWithToast(createMutation.mutateAsync(input), fallback)
+    },
+    update: async (input: ZodValidationUpdateHabit) => {
+      await runWithToast(updateMutation.mutateAsync(input), fallback)
     },
     setActive: async (id: string, isActive: boolean) => {
       await runWithToast(activeMutation.mutateAsync({ id, isActive }), fallback)

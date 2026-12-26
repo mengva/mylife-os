@@ -4,13 +4,15 @@ import { createPatcher, errorOf } from "@/server/utils/util.testHelpers";
 // Test env comes from the bunfig preload; this loads the shared settings like server.ts does.
 await import("@/server/config/config.env");
 
-const [{ HabitsServices: Habits }, { HabitsRepository: Repo }, { PreferencesRepository }, { TrashServices }, { getPersonalGrowthMessage }] =
+const [{ HabitsServices: Habits }, { HabitsRepository: Repo }, { PreferencesRepository }, { TrashServices }, { getPersonalGrowthMessage }, { prisma }, { getHabitsValidation }] =
     await Promise.all([
         import("./habits.services"),
         import("./habits.repository"),
         import("@/server/modules/settings/preferences/preferences.repository"),
         import("@/server/modules/settings/trash/trash.services"),
         import("@/server/locales/personal-growth/locale.personal-growth"),
+        import("@/server/config/config.db"),
+        import("@workspace/shared/schema/personal-growth"),
     ]);
 
 const USER = "11111111-1111-4111-8111-111111111111";
@@ -145,5 +147,91 @@ describe("habits: changes", () => {
         expect(trash).toHaveBeenCalledWith(USER, "habit", "h1");
         expect((await errorOf(Habits.setActive(other, { id: "h1", isActive: false })))?.code).toBe("NOT_FOUND");
         expect((await errorOf(Habits.remove(other, "h1")))?.code).toBe("NOT_FOUND");
+    });
+});
+
+describe("habits: update", () => {
+    const input = { id: "h1", name: "Read books", icon: "book-open" as const, frequency: "WEEKLY" as const, targetCount: 4, startDate: "2026-01-01" };
+    type Query = { where: Record<string, unknown>; data: Record<string, unknown> };
+
+    /** The database call the update makes; `count` rows match it. */
+    const saves = (count: number) => {
+        const updateMany = mock<(query: Query) => Promise<{ count: number }>>(async () => ({ count }));
+        patch(prisma, "habit", { updateMany });
+        return updateMany;
+    };
+    const found = (value: unknown) => patch(Repo, "findById", async () => value);
+    const refused = async (promise: Promise<unknown>) => {
+        const error = await errorOf(promise);
+        return [error?.code, error?.message];
+    };
+
+    it("saves the new values of the caller's habit and nothing else (ticks, pause and description stay)", async () => {
+        const updateMany = saves(1);
+        expect(await Habits.update(actor, input)).toEqual({ id: "h1" });
+        const query = updateMany.mock.calls[0]?.[0];
+        expect(query?.where).toMatchObject({ id: "h1", userId: USER });
+        expect(query?.data).toEqual({ name: "Read books", icon: "book-open", frequency: "WEEKLY", targetCount: 4, startDate: day("2026-01-01") });
+    });
+
+    it("counts a daily habit once a day whatever target is sent", async () => {
+        const updateMany = saves(1);
+        await Habits.update(actor, { ...input, frequency: "DAILY" });
+        expect(updateMany.mock.calls[0]?.[0].data).toMatchObject({ frequency: "DAILY", targetCount: 1 });
+    });
+
+    it("moves the start later only when no ticked day would fall before it", async () => {
+        const updateMany = saves(0);
+        found(habit());
+        const start = day("2026-12-29");
+        expect(await refused(Habits.update(actor, { ...input, startDate: "2026-12-29" }))).toEqual([
+            "BAD_REQUEST", getPersonalGrowthMessage("en", "habitStartAfterLog"),
+        ]);
+        // The rule is part of the same statement: an earlier or equal start, or no tick before the new one.
+        expect(updateMany.mock.calls[0]?.[0].where.OR).toEqual([
+            { startDate: { gte: start } },
+            { logs: { none: { completed: true, date: { lt: start } } } },
+        ]);
+        expect(updateMany).toHaveBeenCalledTimes(1);
+    });
+
+    it("answers not found for a missing habit and for another user's habit", async () => {
+        const updateMany = saves(0);
+        const find = mock(async () => null);
+        patch(Repo, "findById", find);
+        const notFound = ["NOT_FOUND", getPersonalGrowthMessage("en", "habitNotFound")];
+        expect(await refused(Habits.update({ ...actor, userId: OTHER }, input))).toEqual(notFound);
+        expect(updateMany.mock.calls[0]?.[0].where.userId).toBe(OTHER); // never searched as the owner
+        expect(find.mock.calls).toEqual([[OTHER, "h1"]] as never);
+    });
+
+    it("counts past weeks with the new target", async () => {
+        const done = ["2026-12-21", "2026-12-22", "2026-12-14", "2026-12-15"]; // twice a week, two weeks in a row
+        const streak = async (targetCount: number) => (await overviewWith(done, {}, { targetCount })).habits[0]?.streak;
+        expect([await streak(2), await streak(3)]).toEqual([2, 0]);
+    });
+});
+
+describe("habits: update validation", () => {
+    const id = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
+    const input = { id, name: " Read ", icon: "repeat", frequency: "WEEKLY", targetCount: 7, startDate: "2026-12-01" };
+    const parse = (change: object, locale: "en" | "lo" = "en") =>
+        getHabitsValidation(locale).zodValidationUpdateHabit.safeParse({ ...input, ...change });
+
+    it("accepts a whole habit and needs every field", () => {
+        expect(parse({}).data).toEqual({ ...input, name: "Read" } as never);
+        for (const key of Object.keys(input)) expect([key, parse({ [key]: undefined }).success]).toEqual([key, false]);
+    });
+
+    it("refuses an empty name, 0 or 8 times a week, an unknown icon and a future start", () => {
+        for (const bad of [{ name: "  " }, { targetCount: 0 }, { targetCount: 8 }, { icon: "rocket" }, { startDate: "2999-01-01" }, { id: "x" }]) {
+            expect([bad, parse(bad).success]).toEqual([bad, false]);
+        }
+    });
+
+    it("explains it in Lao", () => {
+        const message = parse({ name: "" }, "lo").error?.issues[0]?.message ?? "";
+        expect(message).toMatch(/[\u0E80-\u0EFF]/);
+        expect(message).not.toBe(parse({ name: "" }).error?.issues[0]?.message ?? "");
     });
 });

@@ -19,39 +19,45 @@ import {
   type HabitFrequencyValue,
   type HabitIcon,
   type ZodValidationCreateHabitInput,
+  type ZodValidationUpdateHabit,
 } from "@workspace/shared/schema/personal-growth"
 import { HABIT_ICON_COMPONENT, NS } from "../habits.constants"
+import type { Habit } from "../habits.types"
 
 interface Props {
   open: boolean
   today: string
   onOpenChange: (open: boolean) => void
-  onSave: (input: ZodValidationCreateHabitInput) => Promise<void>
+  /** The habit to change; without one the form makes a new habit that starts today. */
+  habit?: Habit
+  onCreate: (input: ZodValidationCreateHabitInput) => Promise<void>
+  onUpdate: (input: ZodValidationUpdateHabit) => Promise<void>
 }
 
-type Errors = Partial<Record<"name" | "targetCount", string>>
+type Errors = Partial<Record<"name" | "targetCount" | "startDate", string>>
 
-export function HabitFormDialog({ open, today, onOpenChange, onSave }: Props) {
+export function HabitFormDialog({ open, today, habit, onOpenChange, onCreate, onUpdate }: Props) {
   const { t } = useT(NS)
   const locale = useAppLocale()
-  const [name, setName] = useState("")
-  const [frequency, setFrequency] = useState<HabitFrequencyValue>("DAILY")
-  const [targetCount, setTargetCount] = useState("3")
-  const [icon, setIcon] = useState<HabitIcon>(HABIT_DEFAULT_ICON)
+  const [name, setName] = useState(habit?.name ?? "")
+  const [frequency, setFrequency] = useState<HabitFrequencyValue>(habit?.frequency ?? "DAILY")
+  const [targetCount, setTargetCount] = useState(habit && habit.frequency !== "DAILY" ? String(habit.targetCount) : "3")
+  const [icon, setIcon] = useState<HabitIcon>(habit?.icon ?? HABIT_DEFAULT_ICON)
+  const [startDate, setStartDate] = useState(habit?.startDate ?? today)
   const [errors, setErrors] = useState<Errors>({})
   const [busy, setBusy] = useState(false)
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
-    const input: ZodValidationCreateHabitInput = {
+    const values = {
       name,
       frequency,
       icon,
       targetCount: frequency === "DAILY" ? 1 : Number(targetCount),
-      startDate: today,
+      startDate,
     }
     // Same shared schema as the server, with messages in the current language.
-    const parsed = getHabitsValidation(locale).zodValidationCreateHabit.safeParse(input)
+    const parsed = getHabitsValidation(locale).zodValidationCreateHabit.safeParse(values)
     if (!parsed.success) {
       const next: Errors = {}
       for (const issue of parsed.error.issues) {
@@ -63,7 +69,8 @@ export function HabitFormDialog({ open, today, onOpenChange, onSave }: Props) {
     }
     setBusy(true)
     try {
-      await onSave(input)
+      if (habit) await onUpdate({ id: habit.id, ...values })
+      else await onCreate(values)
       onOpenChange(false)
     } catch {
       // The error toast is already shown; keep the dialog open.
@@ -72,13 +79,15 @@ export function HabitFormDialog({ open, today, onOpenChange, onSave }: Props) {
     }
   }
 
+  const target = frequency === "DAILY" ? 1 : Number(targetCount)
+  const recounted = habit && (frequency !== habit.frequency || target !== habit.targetCount)
   const SelectedIcon = HABIT_ICON_COMPONENT[icon]
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{t("newHabit")}</DialogTitle>
+          <DialogTitle>{t(habit ? "edit" : "newHabit")}</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={submit} className="space-y-4" noValidate>
@@ -112,6 +121,21 @@ export function HabitFormDialog({ open, today, onOpenChange, onSave }: Props) {
                 value={targetCount}
                 onChange={(e) => setTargetCount(e.target.value)}
                 aria-invalid={!!errors.targetCount}
+              />
+            </FormField>
+          )}
+
+          {recounted && <p className="text-xs text-muted-foreground">{t("form.recounted")}</p>}
+
+          {habit && (
+            <FormField id="h-start" required label={t("form.startDate")} error={errors.startDate}>
+              <Input
+                id="h-start"
+                type="date"
+                max={today}
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                aria-invalid={!!errors.startDate}
               />
             </FormField>
           )}

@@ -5,6 +5,7 @@ import type {
     ZodValidationHabitsOverview,
     ZodValidationSetHabitActive,
     ZodValidationToggleHabitLog,
+    ZodValidationUpdateHabit,
 } from "@workspace/shared/schema/personal-growth";
 import { personalGrowthSuccess, runPersonalGrowth, toPersonalGrowthActor } from "../../personal-growth.utils";
 import { HabitsServices as Services } from "../habits.services";
@@ -19,6 +20,13 @@ export class tRPCHabitsController {
         const actor = toPersonalGrowthActor(ctx);
         return runPersonalGrowth(actor, async () =>
             personalGrowthSuccess(actor, "habitCreated", await Services.create(actor, input))
+        );
+    }
+
+    static update(ctx: MyContext, input: ZodValidationUpdateHabit) {
+        const actor = toPersonalGrowthActor(ctx);
+        return runPersonalGrowth(actor, async () =>
+            personalGrowthSuccess(actor, "habitUpdated", await Services.update(actor, input))
         );
     }
 
