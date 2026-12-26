@@ -3,7 +3,12 @@ import { todayDateOnly } from "@/lib/finance/finance-format"
 import type { DashboardPeriod } from "./overview.types"
 import { createDateFormat, createNumberFormat } from "@/lib/i18n/intl-format"
 
-const INTL_LOCALE: Record<Locale, string> = { en: "en-US", lo: "lo-LA" }
+const INTL_LOCALE: Record<Locale, string> = {
+  en: "en-US",
+  lo: "lo-LA",
+  th: "th-TH-u-ca-gregory",
+  zh: "zh-CN",
+}
 
 const utcDate = (dateOnly: string) => new Date(`${dateOnly}T00:00:00.000Z`)
 

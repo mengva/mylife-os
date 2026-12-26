@@ -2,7 +2,7 @@
 // Import it dynamically, after the test has set its env (it loads the whole app router).
 
 import { afterEach, beforeEach, describe, expect, it, mock } from "bun:test";
-import type { Locale } from "@workspace/shared/locale/common";
+import { LOCALES, type Locale } from "@workspace/shared/locale/common";
 import { AuthError } from "@/server/modules/auth/core/error/auth.error";
 import { AppError } from "@/server/utils/util.errors";
 import { UserAuthMiddlewareHelper } from "@/server/utils/util.authMiiddleware";
@@ -92,7 +92,7 @@ export type ModuleMessages = {
 
 /**
  * One block of tests per procedure: auth, input validation, the actor and input the
- * service gets, the response shape in en and lo, and how service errors reach the client.
+ * service gets, the response shape in every language, and how service errors reach the client.
  */
 export const describeProcedures = (title: string, cases: ProcedureCase[], messages: ModuleMessages) => {
     const { patch, restore } = createPatcher();
@@ -131,7 +131,7 @@ export const describeProcedures = (title: string, cases: ProcedureCase[], messag
                     });
                 }
 
-                for (const locale of ["en", "lo"] as const) {
+                for (const locale of LOCALES) {
                     it(`passes the session user and "${locale}" to the service and answers in "${locale}"`, async () => {
                         stubSession(patch);
                         const result = c.result ?? { from: c.path };

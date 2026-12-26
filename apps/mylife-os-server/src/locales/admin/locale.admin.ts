@@ -1,6 +1,6 @@
 import type { Locale } from '@/server/server/trpc/trpc.context';
 
-// Server-side admin messages (success toasts and business-rule errors), en + lo.
+// Server-side admin messages (success toasts and business-rule errors), en + lo + th + zh.
 const messages = {
   en: {
     serverError: 'Something went wrong. Please try again.',
@@ -39,6 +39,44 @@ const messages = {
     auditUserDeactivated: 'ປິດບັນຊີຜູ້ໃຊ້',
     auditUserRoleUpdated: 'ປ່ຽນບົດບາດຜູ້ໃຊ້',
     auditUserSessionsRevoked: 'ໃຫ້ຜູ້ໃຊ້ອອກຈາກລະບົບທຸກອຸປະກອນ',
+  },
+  th: {
+    serverError: 'เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง',
+    userNotFound: 'ไม่พบผู้ใช้นี้',
+    cannotManageSelf: 'คุณเปลี่ยนบัญชีของตัวเองที่นี่ไม่ได้',
+    cannotManageUser: 'คุณไม่มีสิทธิ์จัดการผู้ใช้นี้',
+    cannotAssignRole: 'คุณไม่มีสิทธิ์มอบบทบาทนี้',
+    userCreated: 'สร้างผู้ใช้แล้ว',
+    emailTaken: 'อีเมลนี้ถูกใช้กับบัญชีอื่นแล้ว',
+    phoneTaken: 'เบอร์โทรศัพท์นี้ถูกใช้กับบัญชีอื่นแล้ว',
+    userActivated: 'เปิดใช้งานบัญชีแล้ว',
+    userDeactivated: 'ปิดใช้งานบัญชีและออกจากระบบทุกอุปกรณ์แล้ว',
+    userRoleUpdated: 'เปลี่ยนบทบาทแล้ว',
+    userSessionsRevoked: 'ออกจากระบบทุกอุปกรณ์แล้ว',
+    auditUserCreated: 'สร้างบัญชีผู้ใช้',
+    auditUserActivated: 'เปิดใช้งานบัญชีผู้ใช้',
+    auditUserDeactivated: 'ปิดใช้งานบัญชีผู้ใช้',
+    auditUserRoleUpdated: 'เปลี่ยนบทบาทผู้ใช้',
+    auditUserSessionsRevoked: 'ให้ผู้ใช้ออกจากระบบทุกอุปกรณ์',
+  },
+  zh: {
+    serverError: '出错了，请重试。',
+    userNotFound: '未找到该用户。',
+    cannotManageSelf: '您不能在此更改自己的账户。',
+    cannotManageUser: '您没有权限管理该用户。',
+    cannotAssignRole: '您没有权限授予该角色。',
+    userCreated: '用户已创建。',
+    emailTaken: '该邮箱已被其他账户使用。',
+    phoneTaken: '该电话号码已被其他账户使用。',
+    userActivated: '账户已启用。',
+    userDeactivated: '账户已停用，并已从所有设备登出。',
+    userRoleUpdated: '角色已更新。',
+    userSessionsRevoked: '已从所有设备登出。',
+    auditUserCreated: '创建了用户账户',
+    auditUserActivated: '启用了用户账户',
+    auditUserDeactivated: '停用了用户账户',
+    auditUserRoleUpdated: '更改了用户角色',
+    auditUserSessionsRevoked: '将用户从所有设备登出',
   },
 } satisfies Record<Locale, Record<string, string>>;
 

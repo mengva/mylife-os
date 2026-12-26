@@ -1,4 +1,4 @@
-// Music validation text (en + lo). Getter names are aliased per feature file because every file exports the same names.
+// Music validation text (en + lo + th + zh). Getter names are aliased per feature file because every file exports the same names.
 export {
     getValidationMessage as getHistoryValidationMessage,
     getValidationLabel as getHistoryValidationLabel,

@@ -60,6 +60,50 @@ const lo: Record<ValidationMessageKey, string> = {
     birthdayTooOld: "ອາຍຸຕ້ອງບໍ່ເກີນ 120 ປີ.",
 };
 
+const th: Record<ValidationMessageKey, string> = {
+    required: "กรุณาระบุ{label}",
+    minLength: "{label}ต้องมีอย่างน้อย {min} ตัวอักษร",
+    tooLong: "{label}ยาวเกินไป",
+    lowercase: "{label}ต้องมีตัวพิมพ์เล็ก",
+    uppercase: "{label}ต้องมีตัวพิมพ์ใหญ่",
+    number: "{label}ต้องมีตัวเลข",
+    special: "{label}ต้องมีอักขระพิเศษ",
+    confirmMismatch: "การยืนยันรหัสผ่านต้องตรงกับรหัสผ่าน",
+    invalidEmail: "รูปแบบอีเมลไม่ถูกต้อง",
+    phoneInvalid: "{label}ต้องเป็นเบอร์มือถือลาวที่ถูกต้อง (เช่น +8562012345678 หรือ 02012345678)",
+    noHtml: "{label}ต้องไม่มีแท็ก HTML หรืออักขระสคริปต์ (<, >)",
+    noLinks: "{label}ต้องไม่มีลิงก์ (http://, https://, www.)",
+    otpLength: "OTP ต้องเป็นตัวเลข 6 หลัก",
+    otpDigits: "OTP ต้องเป็นตัวเลขเท่านั้น",
+    birthdayRequired: "กรุณาระบุวันเกิด",
+    birthdayFormat: "รูปแบบวันที่ไม่ถูกต้อง",
+    birthdayCalendar: "วันที่นี้ไม่มีอยู่ในปฏิทิน",
+    birthdayFuture: "วันเกิดต้องไม่เป็นวันที่ในอนาคต",
+    birthdayTooOld: "อายุต้องไม่เกิน 120 ปี",
+};
+
+const zh: Record<ValidationMessageKey, string> = {
+    required: "{label}不能为空",
+    minLength: "{label}至少需要 {min} 个字符",
+    tooLong: "{label}过长",
+    lowercase: "{label}必须包含小写字母",
+    uppercase: "{label}必须包含大写字母",
+    number: "{label}必须包含数字",
+    special: "{label}必须包含特殊字符",
+    confirmMismatch: "两次输入的密码必须一致",
+    invalidEmail: "邮箱格式不正确",
+    phoneInvalid: "{label}必须是有效的老挝手机号码（例如 +8562012345678 或 02012345678）",
+    noHtml: "{label}不能包含 HTML 标签或脚本字符（<、>）。",
+    noLinks: "{label}不能包含链接（http://、https://、www.）。",
+    otpLength: "验证码必须是 6 位数字",
+    otpDigits: "验证码只能包含数字",
+    birthdayRequired: "请填写出生日期。",
+    birthdayFormat: "日期格式不正确。",
+    birthdayCalendar: "该日期不存在。",
+    birthdayFuture: "出生日期不能是将来的日期。",
+    birthdayTooOld: "年龄不能超过 120 岁。",
+};
+
 const enLabels = {
     input: "Input",
     email: "Email",
@@ -100,10 +144,50 @@ const loLabels: Record<ValidationLabelKey, string> = {
     challengeId: "ID ຄຳຂໍຢັ້ງຢືນ",
 };
 
-const MESSAGES: Record<Locale, Record<ValidationMessageKey, string>> = { en, lo };
+const thLabels: Record<ValidationLabelKey, string> = {
+    input: "ข้อมูล",
+    email: "อีเมล",
+    password: "รหัสผ่าน",
+    confirmPassword: "ยืนยันรหัสผ่าน",
+    otp: "รหัส OTP",
+    phoneNumber: "เบอร์โทรศัพท์",
+    whatsAppPhoneNumber: "เบอร์ WhatsApp",
+    searchQuery: "คำค้นหา",
+    fullName: "ชื่อเต็ม",
+    firstName: "ชื่อ",
+    lastName: "นามสกุล",
+    village: "หมู่บ้าน",
+    district: "เมือง",
+    province: "แขวง",
+    deviceName: "ชื่ออุปกรณ์",
+    challengeId: "รหัสคำขอยืนยัน",
+};
+
+const zhLabels: Record<ValidationLabelKey, string> = {
+    input: "输入内容",
+    email: "邮箱",
+    password: "密码",
+    confirmPassword: "确认密码",
+    otp: "验证码",
+    phoneNumber: "电话号码",
+    whatsAppPhoneNumber: "WhatsApp 号码",
+    searchQuery: "搜索内容",
+    fullName: "全名",
+    firstName: "名字",
+    lastName: "姓氏",
+    village: "村",
+    district: "县",
+    province: "省",
+    deviceName: "设备名称",
+    challengeId: "验证请求 ID",
+};
+
+const MESSAGES: Record<Locale, Record<ValidationMessageKey, string>> = { en, lo, th, zh };
 const LABELS: Record<Locale, Record<ValidationLabelKey, string>> = {
     en: enLabels,
     lo: loLabels,
+    th: thLabels,
+    zh: zhLabels,
 };
 
 export const getValidationMessage = (

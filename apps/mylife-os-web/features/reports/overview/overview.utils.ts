@@ -1,7 +1,12 @@
 import type { Locale } from "@workspace/shared/locale/common"
 import { createDateFormat, createNumberFormat } from "@/lib/i18n/intl-format"
 
-const INTL_LOCALE: Record<Locale, string> = { en: "en-US", lo: "lo-LA" }
+const INTL_LOCALE: Record<Locale, string> = {
+  en: "en-US",
+  lo: "lo-LA",
+  th: "th-TH-u-ca-gregory",
+  zh: "zh-CN",
+}
 
 /** "YYYY-MM" -> short month name, e.g. "Dec". */
 export function formatMonthShort(monthKey: string, locale: Locale): string {

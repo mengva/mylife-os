@@ -1,6 +1,6 @@
 import type { Locale } from '@/server/server/trpc/trpc.context';
 
-// Server-side personal-growth messages (success toasts and business-rule errors), en + lo.
+// Server-side personal-growth messages (success toasts and business-rule errors), en + lo + th + zh.
 const messages = {
   en: {
     serverError: 'Something went wrong. Please try again.',
@@ -39,6 +39,44 @@ const messages = {
     learningNotFound: 'ບໍ່ພົບບັນທຶກການຮຽນ.',
     learningCreated: 'ບັນທຶກການຮຽນແລ້ວ.',
     learningDeleted: 'ຍ້າຍບັນທຶກການຮຽນໄປຖັງຂີ້ເຫຍື້ອແລ້ວ.',
+  },
+  th: {
+    serverError: 'เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง',
+    goalNotFound: 'ไม่พบเป้าหมาย',
+    goalCreated: 'สร้างเป้าหมายแล้ว',
+    goalUpdated: 'บันทึกเป้าหมายแล้ว',
+    goalDeleted: 'ย้ายเป้าหมายไปถังขยะแล้ว',
+    goalProgressSaved: 'บันทึกความคืบหน้าแล้ว',
+    habitNotFound: 'ไม่พบนิสัย',
+    habitCreated: 'สร้างนิสัยแล้ว',
+    habitDeleted: 'ย้ายนิสัยไปถังขยะแล้ว',
+    habitPaused: 'หยุดพักนิสัยแล้ว',
+    habitResumed: 'เปิดใช้นิสัยต่อแล้ว',
+    habitPausedLocked: 'กรุณาเปิดใช้นิสัยนี้ต่อก่อนทำเครื่องหมายวัน',
+    habitDateBeforeStart: 'วันนี้อยู่ก่อนวันที่เริ่มนิสัย',
+    habitLogSaved: 'บันทึกแล้ว',
+    learningNotFound: 'ไม่พบบันทึกการเรียนรู้',
+    learningCreated: 'บันทึกการเรียนรู้แล้ว',
+    learningDeleted: 'ย้ายบันทึกการเรียนรู้ไปถังขยะแล้ว',
+  },
+  zh: {
+    serverError: '出错了，请重试。',
+    goalNotFound: '未找到目标。',
+    goalCreated: '目标已创建。',
+    goalUpdated: '目标已保存。',
+    goalDeleted: '目标已移至回收站。',
+    goalProgressSaved: '进度已保存。',
+    habitNotFound: '未找到习惯。',
+    habitCreated: '习惯已创建。',
+    habitDeleted: '习惯已移至回收站。',
+    habitPaused: '习惯已暂停。',
+    habitResumed: '习惯已恢复。',
+    habitPausedLocked: '请先恢复该习惯再打卡。',
+    habitDateBeforeStart: '该日期早于习惯的开始日期。',
+    habitLogSaved: '已保存。',
+    learningNotFound: '未找到学习记录。',
+    learningCreated: '学习记录已保存。',
+    learningDeleted: '学习记录已移至回收站。',
   },
 } satisfies Record<Locale, Record<string, string>>;
 

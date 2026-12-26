@@ -1,4 +1,4 @@
-// Dashboard validation text (en + lo).
+// Dashboard validation text (en + lo + th + zh).
 export {
     getValidationMessage as getDashboardValidationMessage,
     getValidationLabel as getDashboardValidationLabel,

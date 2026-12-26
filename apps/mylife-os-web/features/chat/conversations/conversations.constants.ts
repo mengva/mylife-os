@@ -13,4 +13,9 @@ export const TYPING_SEND_INTERVAL_MS = 3_000
 /** Scroll distance from the bottom (px) under which new messages auto-scroll into view. */
 export const AUTO_SCROLL_THRESHOLD_PX = 120
 
-export const CHAT_DATE_LOCALE: Record<Locale, string> = { en: "en-US", lo: "lo-LA" }
+export const CHAT_DATE_LOCALE: Record<Locale, string> = {
+  en: "en-US",
+  lo: "lo-LA",
+  th: "th-TH-u-ca-gregory",
+  zh: "zh-CN",
+}

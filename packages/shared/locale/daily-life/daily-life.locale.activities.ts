@@ -41,6 +41,42 @@ const lo: Record<ValidationMessageKey, string> = {
     rangeTooLong: "ຊ່ວງເວລາຍາວໄດ້ສູງສຸດ {max} ມື້",
 };
 
+const th: Record<ValidationMessageKey, string> = {
+    required: "กรุณาระบุ{label}",
+    minLength: "{label}ต้องมีอย่างน้อย {min} ตัวอักษร",
+    tooLong: "{label}ต้องไม่เกิน {max} ตัวอักษร",
+    invalidId: "ID ไม่ถูกต้อง",
+    activityRequired: "กรุณาระบุ{label}",
+    activityNameTooLong: "{label}ต้องไม่เกิน {max} ตัวอักษร",
+    activityDescriptionTooLong: "{label}ต้องไม่เกิน {max} ตัวอักษร",
+    invalidDateFormat: "กรุณาใส่วันที่ให้ถูกต้องในรูปแบบ YYYY-MM-DD",
+    dateInFuture: "วันที่ต้องไม่อยู่ในอนาคต",
+    invalidDateTime: "กรุณาใส่วันที่และเวลาให้ถูกต้อง",
+    invalidTime: "กรุณาใส่เวลาให้ถูกต้องในรูปแบบ HH:mm",
+    endBeforeStart: "{label}ต้องอยู่หลังเวลาเริ่ม",
+    invalidColor: "กรุณาเลือกสีจากรายการ",
+    rangeInvalid: "วันสิ้นสุดของช่วงเวลาต้องอยู่หลังวันเริ่ม",
+    rangeTooLong: "ช่วงเวลายาวได้สูงสุด {max} วัน",
+};
+
+const zh: Record<ValidationMessageKey, string> = {
+    required: "{label}不能为空",
+    minLength: "{label}至少需要 {min} 个字符",
+    tooLong: "{label}不能超过 {max} 个字符",
+    invalidId: "ID 无效",
+    activityRequired: "{label}不能为空",
+    activityNameTooLong: "{label}不能超过 {max} 个字符",
+    activityDescriptionTooLong: "{label}不能超过 {max} 个字符",
+    invalidDateFormat: "请输入有效日期，格式为 YYYY-MM-DD",
+    dateInFuture: "日期不能晚于今天",
+    invalidDateTime: "请输入有效的日期和时间",
+    invalidTime: "请输入有效时间，格式为 HH:mm",
+    endBeforeStart: "{label}必须晚于开始时间",
+    invalidColor: "请从列表中选择颜色",
+    rangeInvalid: "日期范围的结束必须晚于开始",
+    rangeTooLong: "日期范围最多为 {max} 天",
+};
+
 const enLabels = {
     input: "Input",
     date: "Date",
@@ -81,8 +117,46 @@ const loLabels: Record<ValidationLabelKey, string> = {
     to: "ຫາ",
 };
 
+const thLabels: Record<ValidationLabelKey, string> = {
+    input: "ข้อมูล",
+    date: "วันที่",
+    activityName: "ชื่อกิจกรรม",
+    activityDescription: "รายละเอียดกิจกรรม",
+    activityCategory: "หมวดหมู่กิจกรรม",
+    tag: "แท็ก",
+    activityTitle: "หัวข้อ",
+    location: "สถานที่",
+    startAt: "เวลาเริ่ม",
+    endAt: "เวลาสิ้นสุด",
+    startTime: "เวลาเริ่ม",
+    endTime: "เวลาสิ้นสุด",
+    categoryName: "ชื่อหมวดหมู่",
+    categoryColor: "สีหมวดหมู่",
+    from: "จาก",
+    to: "ถึง",
+};
+
+const zhLabels: Record<ValidationLabelKey, string> = {
+    input: "输入内容",
+    date: "日期",
+    activityName: "活动名称",
+    activityDescription: "活动描述",
+    activityCategory: "活动分类",
+    tag: "标签",
+    activityTitle: "标题",
+    location: "地点",
+    startAt: "开始时间",
+    endAt: "结束时间",
+    startTime: "开始时间",
+    endTime: "结束时间",
+    categoryName: "分类名称",
+    categoryColor: "分类颜色",
+    from: "从",
+    to: "到",
+};
+
 export const { getValidationMessage, getValidationLabel } =
     createValidationLocale<ValidationMessageKey, ValidationLabelKey>({
-        messages: { en, lo } satisfies Record<Locale, Record<ValidationMessageKey, string>>,
-        labels: { en: enLabels, lo: loLabels },
+        messages: { en, lo, th, zh } satisfies Record<Locale, Record<ValidationMessageKey, string>>,
+        labels: { en: enLabels, lo: loLabels, th: thLabels, zh: zhLabels },
     });

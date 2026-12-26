@@ -22,6 +22,16 @@ const SECURITY_MESSAGES: Record<
         tooManyRequests: "Too many requests.",
         tokenRefreshed: "Token has been extended for another period.",
     },
+    th: {
+        authRateLimited: "พยายามยืนยันตัวตนมากเกินไป กรุณาลองใหม่ในอีก {minutes} นาที",
+        tooManyRequests: "มีการส่งคำขอมากเกินไป",
+        tokenRefreshed: "ต่ออายุโทเค็นออกไปอีกระยะหนึ่งแล้ว",
+    },
+    zh: {
+        authRateLimited: "验证尝试次数过多，请在 {minutes} 分钟后重试。",
+        tooManyRequests: "请求过多。",
+        tokenRefreshed: "令牌有效期已延长。",
+    },
 };
 
 const interpolate = (template: string, params?: Params): string => {

@@ -21,6 +21,8 @@ import type { Locale } from "@workspace/shared/locale/common";
 const registerSchemas = {
     en: getAuthRegisterValidation("en"),
     lo: getAuthRegisterValidation("lo"),
+    th: getAuthRegisterValidation("th"),
+    zh: getAuthRegisterValidation("zh"),
 } satisfies Record<Locale, ReturnType<typeof getAuthRegisterValidation>>;
 
 export const tRPCUserAuthRouter = router({

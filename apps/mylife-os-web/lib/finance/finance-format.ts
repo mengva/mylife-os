@@ -4,7 +4,12 @@ import { createDateFormat, createNumberFormat } from "@/lib/i18n/intl-format"
 
 // Formatting helpers shared by the finance features.
 
-export const NUMBER_LOCALE: Record<Locale, string> = { en: "en-US", lo: "lo-LA" }
+export const NUMBER_LOCALE: Record<Locale, string> = {
+  en: "en-US",
+  lo: "lo-LA",
+  th: "th-TH-u-ca-gregory",
+  zh: "zh-CN",
+}
 
 /**
  * Currencies whose narrow symbol is the same as another one's: SGD, AUD... are "$" like USD, and JPY

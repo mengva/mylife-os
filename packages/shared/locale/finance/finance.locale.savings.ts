@@ -15,6 +15,16 @@ const lo: Record<ValidationMessageKey, string> = {
     accountAmountRequired: "ບັນຊີ ແລະ ເປົ້າໝາຍໃຊ້ສະກຸນເງິນຕ່າງກັນ. ກະລຸນາໃສ່ຈຳນວນເງິນເປັນສະກຸນເງິນຂອງບັນຊີນຳ",
 };
 
+const th: Record<ValidationMessageKey, string> = {
+    contributionNotZero: "จำนวนเงินออมต้องไม่เป็น 0",
+    accountAmountRequired: "บัญชีและเป้าหมายใช้สกุลเงินต่างกัน กรุณาใส่จำนวนเงินในสกุลของบัญชีด้วย",
+};
+
+const zh: Record<ValidationMessageKey, string> = {
+    contributionNotZero: "储蓄金额不能为 0",
+    accountAmountRequired: "账户和目标使用不同的货币，请同时输入以账户货币计算的金额",
+};
+
 const enLabels = {
     goalTitle: "Goal name",
     targetAmount: "Target amount",
@@ -33,8 +43,24 @@ const loLabels: Record<ValidationLabelKey, string> = {
     accountAmount: "ຈຳນວນເງິນໃນບັນຊີ",
 };
 
+const thLabels: Record<ValidationLabelKey, string> = {
+    goalTitle: "ชื่อเป้าหมาย",
+    targetAmount: "จำนวนเงินเป้าหมาย",
+    targetDate: "วันที่เป้าหมาย",
+    contributionAmount: "จำนวนเงินออม",
+    accountAmount: "จำนวนเงินในบัญชี",
+};
+
+const zhLabels: Record<ValidationLabelKey, string> = {
+    goalTitle: "目标名称",
+    targetAmount: "目标金额",
+    targetDate: "目标日期",
+    contributionAmount: "储蓄金额",
+    accountAmount: "账户金额",
+};
+
 export const { getValidationMessage, getValidationLabel } =
     createValidationLocale<ValidationMessageKey, ValidationLabelKey>({
-        messages: { en, lo } satisfies Record<Locale, Record<ValidationMessageKey, string>>,
-        labels: { en: enLabels, lo: loLabels },
+        messages: { en, lo, th, zh } satisfies Record<Locale, Record<ValidationMessageKey, string>>,
+        labels: { en: enLabels, lo: loLabels, th: thLabels, zh: zhLabels },
     });

@@ -1,7 +1,12 @@
 import type { Locale } from "@workspace/shared/locale/common"
 import { createDateFormat } from "@/lib/i18n/intl-format"
 
-const INTL_LOCALE: Record<Locale, string> = { en: "en-GB", lo: "lo-LA" }
+const INTL_LOCALE: Record<Locale, string> = {
+  en: "en-GB",
+  lo: "lo-LA",
+  th: "th-TH-u-ca-gregory",
+  zh: "zh-CN",
+}
 
 /** Minutes -> "3h 20m" / "45m". */
 export function formatMinutes(minutes: number): string {

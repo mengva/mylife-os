@@ -1,4 +1,4 @@
-// Finance validation text (en + lo). Getter names are aliased per file because every file exports the same names.
+// Finance validation text (en + lo + th + zh). Getter names are aliased per file because every file exports the same names.
 export {
     getValidationMessage as getFinanceValidationMessage,
     getValidationLabel as getFinanceValidationLabel,

@@ -30,6 +30,30 @@ const lo: Record<ValidationMessageKey, string> = {
     dateInFuture: "ວັນທີຕ້ອງບໍ່ແມ່ນວັນທີໃນອະນາຄົດ",
 };
 
+const th: Record<ValidationMessageKey, string> = {
+    required: "กรุณาระบุ{label}",
+    minLength: "{label}ต้องมีอย่างน้อย {min} ตัวอักษร",
+    tooLong: "{label}ต้องไม่เกิน {max} ตัวอักษร",
+    invalidId: "ID ไม่ถูกต้อง",
+    journalRequired: "กรุณาระบุ{label}",
+    journalMoodInvalid: "กรุณาเลือก{label}ที่ถูกต้อง",
+    journalEntryTooLong: "{label}ต้องไม่เกิน {max} ตัวอักษร",
+    invalidDateFormat: "กรุณาใส่วันที่ให้ถูกต้องในรูปแบบ YYYY-MM-DD",
+    dateInFuture: "วันที่ต้องไม่อยู่ในอนาคต",
+};
+
+const zh: Record<ValidationMessageKey, string> = {
+    required: "{label}不能为空",
+    minLength: "{label}至少需要 {min} 个字符",
+    tooLong: "{label}不能超过 {max} 个字符",
+    invalidId: "ID 无效",
+    journalRequired: "{label}不能为空",
+    journalMoodInvalid: "请选择有效的{label}",
+    journalEntryTooLong: "{label}不能超过 {max} 个字符",
+    invalidDateFormat: "请输入有效日期，格式为 YYYY-MM-DD",
+    dateInFuture: "日期不能晚于今天",
+};
+
 const enLabels = {
     input: "Input",
     date: "Date",
@@ -58,8 +82,34 @@ const loLabels: Record<ValidationLabelKey, string> = {
     lessons: "ບົດຮຽນ",
 };
 
+const thLabels: Record<ValidationLabelKey, string> = {
+    input: "ข้อมูล",
+    date: "วันที่",
+    journalEntry: "บันทึกประจำวัน",
+    mood: "อารมณ์",
+    tag: "แท็ก",
+    journalTitle: "หัวข้อ",
+    journalContent: "เรื่องราววันนี้",
+    highlights: "เรื่องเด่น",
+    gratitude: "สิ่งที่ขอบคุณ",
+    lessons: "บทเรียน",
+};
+
+const zhLabels: Record<ValidationLabelKey, string> = {
+    input: "输入内容",
+    date: "日期",
+    journalEntry: "日记内容",
+    mood: "心情",
+    tag: "标签",
+    journalTitle: "标题",
+    journalContent: "今天的故事",
+    highlights: "亮点",
+    gratitude: "感恩",
+    lessons: "收获",
+};
+
 export const { getValidationMessage, getValidationLabel } =
     createValidationLocale<ValidationMessageKey, ValidationLabelKey>({
-        messages: { en, lo } satisfies Record<Locale, Record<ValidationMessageKey, string>>,
-        labels: { en: enLabels, lo: loLabels },
+        messages: { en, lo, th, zh } satisfies Record<Locale, Record<ValidationMessageKey, string>>,
+        labels: { en: enLabels, lo: loLabels, th: thLabels, zh: zhLabels },
     });
