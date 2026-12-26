@@ -20,7 +20,7 @@ import {
 } from "@workspace/shared/schema/finance"
 import { CurrencyOptions } from "@/components/finance/currency-options"
 import { FormField } from "@/components/finance/form-field"
-import { todayDateOnly } from "@/lib/finance/finance-format"
+import { timezoneOffset, todayDateOnly } from "@/lib/dates/dates"
 import { moneyInputProps } from "@/lib/finance/money-input"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { useAccountLabel, useDefaultCurrency, type FinanceAccount } from "@/features/finance/accounts"
@@ -76,7 +76,7 @@ export function RecurringFormDialog({ open, onOpenChange, item, accounts, catego
       startDate: item?.startDate ?? todayDateOnly(),
       endDate: item?.endDate ?? "",
       // The server finds the first due date from the user's own today.
-      timezoneOffset: new Date().getTimezoneOffset(),
+      timezoneOffset: timezoneOffset(),
     })
   })
   useEffect(() => {

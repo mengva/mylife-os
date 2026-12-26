@@ -6,7 +6,6 @@ import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 import { MoneyText } from "@/components/finance/money-text"
 import { formatDateOnly, roundAmount } from "@/lib/finance/finance-format"
-import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { COMMON_NS, NS } from "../savings.constants"
 import type { ContributionMode, SavingsGoal } from "../savings.types"
 import { daysUntil } from "../savings.utils"
@@ -22,7 +21,6 @@ interface Props {
 export function SavingsGoalCard({ goal, onContribute, onHistory, onEdit, onDelete }: Props) {
   const { t } = useT(NS)
   const { t: tc } = useT(COMMON_NS)
-  const locale = useAppLocale()
   const days = goal.targetDate ? daysUntil(goal.targetDate) : null
   const remaining = Math.max(0, roundAmount(goal.targetAmount - goal.savedAmount))
 
@@ -66,7 +64,7 @@ export function SavingsGoalCard({ goal, onContribute, onHistory, onEdit, onDelet
           {goal.targetDate && (
             <span className={cn("inline-flex items-center gap-1", days !== null && days < 0 && !goal.isCompleted && "text-expense")}>
               <CalendarClock className="size-3" />
-              {formatDateOnly(goal.targetDate, locale)}
+              {formatDateOnly(goal.targetDate)}
               {!goal.isCompleted && days !== null && (
                 <> · {days >= 0 ? t("daysLeft", { count: days }) : t("daysOverdue", { count: -days })}</>
               )}

@@ -3,15 +3,13 @@
 import { ExternalLink, GraduationCap, Trash2 } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Button, buttonVariants } from "@workspace/ui/components/button"
-import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { NS } from "../learning.constants"
 import type { LearningRecord } from "../learning.types"
-import { formatLongDate } from "../learning.utils"
+import { formatDateOnly } from "@/lib/dates/dates"
 
 export function LearningRow({ record, onDelete }: { record: LearningRecord; onDelete: () => void }) {
   const { t } = useT(NS)
-  const locale = useAppLocale()
-  const meta = [formatLongDate(record.learnedAt, locale), t("minutes", { count: record.durationMinutes }), record.description]
+  const meta = [formatDateOnly(record.learnedAt), t("minutes", { count: record.durationMinutes }), record.description]
     .filter(Boolean)
     .join(" · ")
 

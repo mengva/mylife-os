@@ -12,8 +12,6 @@ import { MusicChip } from "@/components/music/music-chip"
 import { MusicCover } from "@/components/music/music-cover"
 import { MusicLoadError } from "@/components/music/music-load-error"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
-import { createDateFormat, intlLocale } from "@/lib/i18n/intl-format"
-import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { useSaveVersion, useSongVersions, useVersionSongs } from "../hooks/use-versions"
 import { NS, SEARCH_DEBOUNCE_MS, SONGS_HREF } from "../versions.constants"
 import type { VersionViewMode } from "../versions.types"
@@ -23,7 +21,6 @@ import { VersionViewer } from "./version-viewer"
 
 export default function VersionsPage() {
   const { t } = useT(NS)
-  const locale = useAppLocale()
 
   const [searchInput, setSearchInput] = useState("")
   const search = useDebouncedValue(searchInput, SEARCH_DEBOUNCE_MS)
@@ -46,10 +43,6 @@ export default function VersionsPage() {
   const latest = versions[versions.length - 1]
   const current = versions.find((v) => v.versionNumber === pickedVersion) ?? latest
 
-  const dateFormat = useMemo(
-    () => createDateFormat(intlLocale(locale, "en-GB"), { day: "numeric", month: "short", year: "numeric" }),
-    [locale],
-  )
 
   const showVersion = (versionNumber: number | null) => {
     setPickedVersion(versionNumber)
@@ -179,7 +172,6 @@ export default function VersionsPage() {
                 current={current}
                 mode={mode}
                 compareWith={compareWith}
-                dateFormat={dateFormat}
                 onModeChange={setMode}
                 onCompareChange={setCompareWith}
               />

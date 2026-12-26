@@ -20,6 +20,8 @@ export function usePreferences() {
         utils.app.dashboard.invalidate(),
         utils.app.reports.invalidate(),
         utils.app.finance.overview.invalidate(),
+        // Weekly habits start on the chosen day.
+        utils.app.personalGrowth.habits.invalidate(),
       ])
     },
   })

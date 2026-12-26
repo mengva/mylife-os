@@ -20,7 +20,7 @@ import { NS as FRIENDS_NS } from "@/features/chat/friends/friends.constants"
 import { friendsTabHref } from "@/features/chat/friends/friends.utils"
 import { useAcceptedRequestNotifications } from "@/features/chat/friends/hooks/use-accepted-request-notifications"
 import { useFriendRequestNotifications } from "@/features/chat/friends/hooks/use-friend-request-notifications"
-import { createDateFormat } from "@/lib/i18n/intl-format"
+import { formatDateTime } from "@/lib/dates/dates"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 
 const MAX_BADGE_COUNT = 9
@@ -70,7 +70,6 @@ export function TopbarNotifications() {
 
   // Chats, not messages: twenty messages from one person count as one.
   const count = friends.requests.length + accepted.length + chats.unread.length
-  const dateFormat = createDateFormat(locale, { dateStyle: "medium", timeStyle: "short" })
   const previewLabels = { deleted: tChat("deletedMessage"), you: tChat("you") }
 
   const answer = async (friendshipId: string, action: FriendRequestAction) => {
@@ -142,7 +141,7 @@ export function TopbarNotifications() {
                     <p className="truncate font-semibold">{user.displayName}</p>
                     <p className="text-muted-foreground">{t("topbar.friendRequest")}</p>
                     <time dateTime={createdAt} className="text-xs text-muted-foreground">
-                      {dateFormat.format(new Date(createdAt))}
+                      {formatDateTime(createdAt, locale)}
                     </time>
                     <div className="mt-2 flex flex-wrap gap-2">
                       <Button size="sm" disabled={answeringId !== null} onClick={() => void answer(friendshipId, "ACCEPT")}>
@@ -174,7 +173,7 @@ export function TopbarNotifications() {
                     <p className="truncate font-semibold">{user.displayName}</p>
                     <p className="text-muted-foreground">{t("topbar.requestAccepted")}</p>
                     <time dateTime={since} className="text-xs text-muted-foreground">
-                      {dateFormat.format(new Date(since))}
+                      {formatDateTime(since, locale)}
                     </time>
                     <div className="mt-2">
                       <Button size="sm" variant="outline" disabled={isOpening} onClick={() => void message(user.id)}>

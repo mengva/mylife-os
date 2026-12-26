@@ -5,10 +5,11 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@workspace/ui/components/button";
 import { JournalEntry } from "../journal.types";
 import { EMO_MAP } from "../data/mood-items";
-import { formatDate, pad, parseDate } from "../data/mood-catalog";
+import type { Locale } from "@workspace/shared/locale/common";
+import { addDays, formatDayParts, startOfWeek } from "@/lib/dates/dates";
 
 interface JournalCalendarCardProps {
-    locale: string;
+    locale: Locale;
     viewMonth: string;
     selectedDate: string;
     entries: Record<string, JournalEntry>;
@@ -27,26 +28,14 @@ export function JournalCalendarCard({
     onShiftMonth,
 }: JournalCalendarCardProps) {
     const calendarData = useMemo(() => {
-        const first = parseDate(`${viewMonth}-01`);
-        if (!first) return;
-        const lead = (first.getDay() + 6) % 7;
-        const daysInMonth = new Date(
-            first.getFullYear(),
-            first.getMonth() + 1,
-            0
-        ).getDate();
-
-        const mon = parseDate("2026-11-23");
-        if (!mon) return;
-        const weekdays = Array.from({ length: 7 }, (_, i) => {
-            const d = new Date(mon);
-            d.setDate(23 + i);
-            return formatDate(locale, d, { weekday: "short" });
-        });
+        const first = `${viewMonth}-01`;
+        const weekStart = startOfWeek(first);
+        const week = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
+        const lead = week.indexOf(first);
+        const weekdays = week.map((day) => formatDayParts(day, locale, { weekday: "short" }));
 
         const cells: { key: string; day: number; moodEmoji: string }[] = [];
-        for (let n = 1; n <= daysInMonth; n++) {
-            const key = `${viewMonth}-${pad(n)}`;
+        for (let key = first, n = 1; key.startsWith(viewMonth); key = addDays(first, n), n++) {
             const entry = entries[key];
             cells.push({
                 key,
@@ -56,7 +45,7 @@ export function JournalCalendarCard({
         }
 
         return {
-            monthLabel: formatDate(locale, first, {
+            monthLabel: formatDayParts(first, locale, {
                 month: "long",
                 year: "numeric",
             }),

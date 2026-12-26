@@ -10,16 +10,17 @@ import { ActivityFilters } from "./activity-filters"
 import { ActivitySummary } from "./activity-summary"
 import { WeekStrip } from "./week-strip"
 import { useActivities } from "../hooks/use-activities"
-import { NS, WEEK_STARTS_ON } from "../activities.constants"
-import { addDays, categoryColor, dateOf, parseISODate, startOfWeek, toISODate } from "../activities.utils"
+import { NS } from "../activities.constants"
+import { categoryColor } from "../activities.utils"
 import type { Activity, StatusFilter } from "../activities.types"
 import { Loading } from "@/components/common/loading"
+import { addDays, dayKey, startOfWeek, todayDateOnly } from "@/lib/dates/dates"
 
 export default function DailyActivitiesPage() {
   const { t: tNav } = useT("layout/sidebar")
   const { t } = useT(NS)
 
-  const today = toISODate(new Date())
+  const today = todayDateOnly()
   const [selected, setSelected] = useState(today)
   const [search, setSearch] = useState("")
   const [status, setStatus] = useState<StatusFilter>("all")
@@ -27,10 +28,7 @@ export default function DailyActivitiesPage() {
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editing, setEditing] = useState<Activity | null>(null)
 
-  const weekStart = useMemo(() => {
-    const parsed = parseISODate(selected)
-    return startOfWeek(parsed ? parsed : new Date(), WEEK_STARTS_ON)
-  }, [selected])
+  const weekStart = startOfWeek(selected)
   const { activities, categories, loading, error, save, remove, toggle, createCategory } = useActivities(weekStart)
 
   const catById = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories])
@@ -38,7 +36,7 @@ export default function DailyActivitiesPage() {
   const counts = useMemo(() => {
     const m: Record<string, number> = {}
     activities.forEach((a) => {
-      const k = dateOf(a.startAt)
+      const k = dayKey(a.startAt)
       m[k] = (m[k] ?? 0) + 1
     })
     return m
@@ -47,7 +45,7 @@ export default function DailyActivitiesPage() {
   const dayItems = useMemo(
     () =>
       activities
-        .filter((a) => dateOf(a.startAt) === selected)
+        .filter((a) => dayKey(a.startAt) === selected)
         .sort((a, b) => Number(b.isAllDay) - Number(a.isAllDay) || a.startAt.localeCompare(b.startAt)),
     [activities, selected]
   )
@@ -89,22 +87,8 @@ export default function DailyActivitiesPage() {
         today={today}
         counts={counts}
         onSelect={setSelected}
-        onPrev={() => {
-          if (selected) {
-            const date = parseISODate(selected);
-            if (date) {
-              setSelected(toISODate(addDays(date, -7)))
-            }
-          }
-        }}
-        onNext={() => {
-          if (selected) {
-            const date = parseISODate(selected);
-            if (date) {
-              setSelected(toISODate(addDays(date, 7)))
-            }
-          }
-        }}
+        onPrev={() => setSelected(addDays(selected, -7))}
+        onNext={() => setSelected(addDays(selected, 7))}
         onToday={() => setSelected(today)}
       />
 

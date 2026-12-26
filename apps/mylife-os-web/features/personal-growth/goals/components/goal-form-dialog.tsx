@@ -12,6 +12,7 @@ import { Textarea } from "@workspace/ui/components/textarea"
 import { GOAL_PROGRESS_MAX, GOAL_PROGRESS_MIN, GOAL_PROGRESS_STEP } from "@workspace/shared/schema/personal-growth"
 import { RequiredMark } from "@/components/common/required-mark"
 import { NS, STATUSES } from "../goals.constants"
+import { todayDateOnly } from "@/lib/dates/dates"
 import { toDateInput } from "../goals.utils"
 import type { Goal, GoalInput, GoalStatus } from "../goals.types"
 
@@ -41,7 +42,7 @@ export function GoalFormDialog({ open, onOpenChange, goal, onSave }: Props) {
             setTitle(goal?.title ?? "")
             setDescription(goal?.description ?? "")
             setStatus(goal?.status ?? "NOT_STARTED")
-            setStartDate(goal ? toDateInput(goal.startDate) : toDateInput(new Date().toISOString()))
+            setStartDate(goal ? toDateInput(goal.startDate) : todayDateOnly())
             setTargetDate(toDateInput(goal?.targetDate))
             setProgress(goal?.progress ?? 0)
         }

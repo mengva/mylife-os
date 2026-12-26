@@ -1,12 +1,8 @@
+import { todayDateOnly } from "@/lib/dates/dates"
 import type { BackupExport } from "./backup.types"
 
-/** File name such as "mylife-os-backup-2026-12-22.json" (local date). */
-export const backupFileName = (date = new Date()) => {
-  const y = date.getFullYear()
-  const m = String(date.getMonth() + 1).padStart(2, "0")
-  const d = String(date.getDate()).padStart(2, "0")
-  return `mylife-os-backup-${y}-${m}-${d}.json`
-}
+/** File name such as "mylife-os-backup-2026-12-22.json" (the user's today). */
+export const backupFileName = (now = new Date()) => `mylife-os-backup-${todayDateOnly(now)}.json`
 
 /** Saves the export as a JSON file through a temporary object URL. */
 export const downloadBackup = (backup: BackupExport, fileName = backupFileName()) => {

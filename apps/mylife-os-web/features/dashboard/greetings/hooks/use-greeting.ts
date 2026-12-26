@@ -11,7 +11,7 @@ import { useClosedGreetings } from "./use-closed-greetings"
 export function useGreeting() {
   const locale = useAppLocale()
   // Changes at midnight while the page stays open (New Year's Eve).
-  const today = useClock(todayDateOnly)
+  const today = useClock(() => todayDateOnly())
   const { data, isLoading } = trpc.app.settings.profile.get.useQuery()
   const profile = data?.profile
   const { closedIds, close } = useClosedGreetings(profile?.id ?? "")

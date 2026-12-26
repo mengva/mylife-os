@@ -1,6 +1,6 @@
 "use client";
 
-import React, { memo, useEffect, useRef, useState } from "react";
+import React, { Fragment, memo, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import trpc from "@/lib/trpc/client";
 import { UserRoleDto } from "@/types/common.types";
@@ -9,6 +9,7 @@ import {
   type UserData,
   type UserSessionContextValue,
 } from "@/lib/auth/user-auth-context";
+import { useDateSettings } from "@/lib/dates/use-date-settings";
 import { GreetingPopup } from "@/features/dashboard/greetings";
 import { Loading } from "../common/loading";
 import { AppShell } from "./app-shell";
@@ -55,6 +56,7 @@ const DashboardLayout = memo(({ children }: DashboardLayoutProps) => {
   });
 
   const sessionData = sessionResponse?.data as UserData | null;
+  const dateSettingsKey = useDateSettings(Boolean(sessionData?.id));
 
   useEffect(() => {
     if (!sessionData) return;
@@ -107,7 +109,7 @@ const DashboardLayout = memo(({ children }: DashboardLayoutProps) => {
     setIsHydrated(true);
   }, []);
 
-  if (!isHydrated || isSessionLoading || isSessionError || !sessionData?.id || !userId) {
+  if (!isHydrated || isSessionLoading || isSessionError || !sessionData?.id || !userId || dateSettingsKey === null) {
     return <Loading fullScreen />;
   }
 
@@ -124,7 +126,9 @@ const DashboardLayout = memo(({ children }: DashboardLayoutProps) => {
 
   return (
     <UserAuthContext.Provider value={contextValue}>
-      <AppShell userRole={userRole}>{children}</AppShell>
+      <AppShell userRole={userRole}>
+        <Fragment key={dateSettingsKey}>{children}</Fragment>
+      </AppShell>
       <GreetingPopup />
     </UserAuthContext.Provider>
   );

@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useState } from "react"
 import { FileUp, Music2, PenLine, Search } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
@@ -10,7 +10,6 @@ import { Loading } from "@/components/common/loading"
 import { FinanceEmptyState } from "@/components/finance/finance-empty-state"
 import { FinancePageHeader } from "@/components/finance/finance-page-header"
 import { LibraryPager } from "@/features/music/library"
-import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { SONG_SEARCH_MAX_LENGTH } from "@workspace/shared/schema/music"
 import { useSongDetail, useSongMutations, useSongs } from "../hooks/use-songs"
 import { COMMON_NS, NS, SEARCH_DEBOUNCE_MS, SONGS_PAGE_SIZE } from "../songs.constants"
@@ -19,12 +18,10 @@ import { SongCard } from "./song-card"
 import { SongDetailDialog } from "./song-detail-dialog"
 import { SongFormDialog } from "./song-form-dialog"
 import { SongImportDialog } from "./song-import-dialog"
-import { createDateFormat, intlLocale } from "@/lib/i18n/intl-format"
 
 export default function SongsPage() {
   const { t } = useT(NS)
   const { t: tc } = useT(COMMON_NS)
-  const locale = useAppLocale()
 
   const [searchInput, setSearchInput] = useState("")
   const [search, setSearch] = useState("")
@@ -48,10 +45,6 @@ export default function SongsPage() {
   const detail = useSongDetail(detailId)
   const { create, update, remove } = useSongMutations()
 
-  const dateFormat = useMemo(
-    () => createDateFormat(intlLocale(locale, "en-GB"), { day: "numeric", month: "short", year: "numeric" }),
-    [locale],
-  )
 
   const openNew = () => {
     setEditing(null)
@@ -109,7 +102,7 @@ export default function SongsPage() {
         <>
           <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-4">
             {songs.map((song) => (
-              <SongCard key={song.id} song={song} dateFormat={dateFormat} onOpen={() => setDetailId(song.id)} />
+              <SongCard key={song.id} song={song} onOpen={() => setDetailId(song.id)} />
             ))}
           </div>
           <LibraryPager page={page} total={total} pageSize={SONGS_PAGE_SIZE} onPage={setPage} />
@@ -122,7 +115,6 @@ export default function SongsPage() {
         song={detail.song}
         isLoading={detail.isLoading}
         isError={detail.isError}
-        dateFormat={dateFormat}
         onEdit={() => {
           if (!detail.song) return
           setEditing(detail.song)

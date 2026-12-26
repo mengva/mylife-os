@@ -1,12 +1,13 @@
 "use client"
 
+import { timezoneOffset } from "@/lib/dates/dates"
 import trpc from "@/lib/trpc/client"
 import type { DashboardPeriod } from "../overview.types"
 
-/** Dashboard summary for a period, in `currencyCode` or the currency of the user's preferences. The browser's timezone picks the user's calendar day for activities. */
+/** Dashboard summary for a period, in `currencyCode` or the currency of the user's preferences. The user's time zone picks the calendar day for activities. */
 export function useDashboard(period: DashboardPeriod, currencyCode?: string) {
   const query = trpc.app.dashboard.summary.useQuery(
-    { ...period, currencyCode, timezoneOffset: new Date().getTimezoneOffset() },
+    { ...period, currencyCode, timezoneOffset: timezoneOffset() },
     { placeholderData: (previous) => previous },
   )
   return {

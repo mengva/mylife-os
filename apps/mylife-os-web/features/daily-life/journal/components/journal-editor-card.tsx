@@ -17,17 +17,16 @@ import {
     type ZodValidationJournalForm,
 } from "@workspace/shared/schema/daily-life"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
-import { createDateFormat } from "@/lib/i18n/intl-format"
+import { formatDayHeading } from "@/lib/dates/dates"
 import { NS } from "../journal.constants"
 import type { JournalEntry, MoodType } from "../journal.types"
 import { countWords } from "../journal.utils"
 import { EmojiPickerBox } from "./emoji-picker-box"
 import { JournalEmojiButton } from "./journal-emoji-button"
-import { MoodKey, parseDate } from "../data/mood-catalog"
+import { MoodKey } from "../data/mood-catalog"
 import { RequiredMark } from "@/components/common/required-mark"
 
 interface JournalEditorCardProps {
-    locale: string
     selectedDate: string
     entry: JournalEntry | null
     /** The saved mood of the day, which can exist without an entry; undefined when not known (yet). */
@@ -53,7 +52,6 @@ const toFormValues = (entry: JournalEntry | null, dayMood?: MoodType | null): Zo
 })
 
 export function JournalEditorCard({
-    locale,
     selectedDate,
     entry,
     dayMood,
@@ -108,22 +106,11 @@ export function JournalEditorCard({
 
     const wordCount = useMemo(() => countWords(content ?? ""), [content])
 
-    const edDateLabel = useMemo(() => {
-        const d = selectedDate ? parseDate(selectedDate) : new Date();
-        if (!d) return;
-        return createDateFormat(locale, {
-            weekday: "long",
-            day: "numeric",
-            month: "long",
-            year: "numeric",
-        }).format(d)
-    }, [selectedDate, locale])
-
     return (
         <section className="rounded-[18px] bg-[var(--p-surface)] p-5 text-[var(--p-ink)]">
             <div className="mb-5 flex flex-wrap items-start justify-between gap-2">
                 <div>
-                    <h2 className="font-display text-lg font-bold">{edDateLabel}</h2>
+                    <h2 className="font-display text-lg font-bold">{formatDayHeading(selectedDate, appLocale)}</h2>
                     {isFutureDate ? (
                         <p role="status" className="flex items-center gap-1.5 text-sm text-[var(--p-muted)]">
                             <CalendarX2 className="size-4 shrink-0 text-[var(--p-sun)]" aria-hidden="true" />

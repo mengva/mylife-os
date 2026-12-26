@@ -7,7 +7,7 @@ import { NativeSelect, NativeSelectOption } from "@workspace/ui/components/nativ
 import { AudioKindBadge } from "@/components/music/audio-kind-badge"
 import { MusicChip } from "@/components/music/music-chip"
 import { MusicCover } from "@/components/music/music-cover"
-import type { DateFormatter } from "@/lib/i18n/intl-format"
+import { formatMomentDay } from "@/lib/dates/dates"
 import { formatDuration, formatFileSize } from "@/lib/music/music-format"
 import { NS } from "../versions.constants"
 import type { SongVersion, VersionViewMode } from "../versions.types"
@@ -19,7 +19,6 @@ interface Props {
   current: SongVersion
   mode: VersionViewMode
   compareWith: number | null
-  dateFormat: DateFormatter
   onModeChange: (mode: VersionViewMode) => void
   onCompareChange: (versionNumber: number | null) => void
 }
@@ -30,7 +29,7 @@ const DIFF_STYLE = {
   removed: { line: "bg-destructive/15", sign: "−", signClass: "text-destructive" },
 } as const
 
-export function VersionViewer({ songId, versions, current, mode, compareWith, dateFormat, onModeChange, onCompareChange }: Props) {
+export function VersionViewer({ songId, versions, current, mode, compareWith, onModeChange, onCompareChange }: Props) {
   const { t } = useT(NS)
   const other = versions.find((v) => v.versionNumber === compareWith)
   const diff = mode === "compare" && other ? diffLyrics(other.lyrics, current.lyrics) : null
@@ -68,7 +67,7 @@ export function VersionViewer({ songId, versions, current, mode, compareWith, da
       <div className="mb-3.5 flex items-start gap-2.5 rounded-xl bg-brand-soft px-3.5 py-2.5">
         <StickyNote className="mt-0.5 size-4.5 shrink-0" />
         <div>
-          <b>v{current.versionNumber}</b> · {dateFormat.format(new Date(current.createdAt))}
+          <b>v{current.versionNumber}</b> · {formatMomentDay(current.createdAt)}
           <br />
           {current.note || t("noNote")}
         </div>

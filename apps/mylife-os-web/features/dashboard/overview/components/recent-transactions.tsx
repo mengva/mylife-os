@@ -39,7 +39,7 @@ export function RecentTransactions({ transactions }: { transactions: DashboardTr
                 <div className="min-w-0 flex-1 text-sm font-medium">
                   <span className="block truncate">{tx.note?.trim() || category}</span>
                   <small className="mt-0.5 block truncate text-xs font-normal text-muted-foreground">
-                    {category} · {tx.accountName} · {formatDateOnly(tx.date, locale)}
+                    {category} · {tx.accountName} · {formatDateOnly(tx.date)}
                   </small>
                 </div>
                 <b className={cn("shrink-0", positive ? "text-income" : "text-ink")}>

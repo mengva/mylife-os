@@ -112,7 +112,7 @@ export function RecurringRecordDialog({ target, accounts, onOpenChange, onSave }
         {target && (
           <p className="text-sm text-muted-foreground">
             <span className="font-medium text-foreground">{target.item.title}</span> ·{" "}
-            {t("recordDialog.dueDate", { date: formatDateOnly(target.dueDate, locale) })}
+            {t("recordDialog.dueDate", { date: formatDateOnly(target.dueDate) })}
           </p>
         )}
         {!hasAccounts ? (
