@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, mock } from "bun:test";
+import { afterEach, beforeEach, describe, expect, it, mock, setSystemTime } from "bun:test";
 import { createPatcher, errorOf, money } from "@/server/utils/util.testHelpers";
 
 Reflect.set(process.env, "NODE_ENV", "test");
@@ -61,7 +61,10 @@ const paymentWrites = (currencyCode = "LAK") => {
 beforeEach(() => {
     patch(prisma, "$transaction", async (handler: (tx: unknown) => unknown) => handler(TX));
 });
-afterEach(restore);
+afterEach(() => {
+    restore();
+    setSystemTime();
+});
 
 describe("debts: payments", () => {
     it("records money I owe as an EXPENSE from the account, in the same transaction", async () => {
@@ -203,6 +206,35 @@ describe("debts: update and list", () => {
         const { items } = await Debts.list(actor(), {} as never);
 
         expect(items.map((d) => [d.id, d.isOverdue])).toEqual([["late", true], ["paid-late", false]]);
+    });
+
+    it("turns a debt overdue at midnight on the user's clock, in the list and in the detail", async () => {
+        const due25 = debt({ id: "due-25", dueDate: new Date("2026-12-25T00:00:00.000Z") });
+        const due26 = debt({ id: "due-26", dueDate: new Date("2026-12-26T00:00:00.000Z") });
+        patch(Repo, "findMany", async () => [due25, due26]);
+        patch(Repo, "sumPaidByDebt", async () => []);
+        patch(Repo, "findPayments", async () => []);
+        patch(Repo, "findById", async (_userId: string, id: string) => (id === "due-25" ? due25 : due26));
+        const overdue = async (timezoneOffset?: number) => {
+            const { items } = await Debts.list(actor(), { timezoneOffset });
+            for (const item of items) {
+                expect((await Debts.get(actor(), { debtId: item.id, timezoneOffset })).isOverdue).toBe(item.isOverdue);
+            }
+            return items.filter((d) => d.isOverdue).map((d) => d.id);
+        };
+
+        setSystemTime(new Date("2026-12-25T19:00:00.000Z")); // 02:00 on the 26th in Laos
+        expect(await overdue(-420)).toEqual(["due-25"]); // due today is not overdue
+        expect(await overdue()).toEqual([]); // UTC when no time zone is sent, as before
+        setSystemTime(new Date("2026-12-26T02:00:00.000Z")); // still the 25th in New York
+        expect(await overdue(300)).toEqual([]);
+    });
+
+    it("refuses an impossible time zone offset, in Lao too", () => {
+        const { zodValidationListDebts, zodValidationGetDebt } = getFinanceDebtsValidation("lo");
+        const debtId = "22222222-2222-4222-8222-222222222222";
+        expect(zodValidationListDebts.safeParse({ timezoneOffset: 5000 }).error?.issues[0]?.message).toMatch(/[\u0E80-\u0EFF]/);
+        expect(zodValidationGetDebt.safeParse({ debtId, timezoneOffset: 1.5 }).error?.issues[0]?.message).toMatch(/[\u0E80-\u0EFF]/);
     });
 });
 

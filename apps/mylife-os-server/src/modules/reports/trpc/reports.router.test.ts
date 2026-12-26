@@ -16,6 +16,10 @@ describeProcedures(
             path: "reports.summary", service: Services, method: "summary",
             input: { period: "six-months", currencyCode: "USD" }, invalid: { period: "month", currencyCode: "$" },
         },
+        {
+            path: "reports.summary", service: Services, method: "summary",
+            input: { period: "month", timezoneOffset: -420 }, invalid: { period: "month", timezoneOffset: 5000 },
+        },
     ],
     { get: getReportsMessage as never, logTag: "[reports]" }
 );

@@ -9,7 +9,7 @@ import {
 } from "@workspace/shared/schema/reports";
 import { FinanceAccountsServices } from "../finance/accounts/accounts.services";
 import { FinanceBudgetsRepository } from "../finance/budgets/budgets.repository";
-import { roundToCurrency, sumAmounts, toCategoryColorToken, toNumberAmount } from "../finance/finance.utils";
+import { roundToCurrency, sumAmounts, toCategoryColorToken, toNumberAmount, userToday } from "../finance/finance.utils";
 import { ReportsRepository as Repo } from "./reports.repository";
 import type {
     ReportBucketDto,
@@ -29,7 +29,6 @@ import {
     daysBetween,
     monthStart,
     percentChange,
-    startOfUtcDay,
     toDateKey,
     toMonthKey,
     type ReportsActor,
@@ -40,11 +39,18 @@ const GOAL_STATUSES: GoalStatus[] = ["NOT_STARTED", "IN_PROGRESS", "COMPLETED", 
 const SONG_STATUSES: SongStatus[] = ["IDEA", "WRITING", "RECORDING", "FINISHED"];
 /** How far back the journal streak looks. */
 const STREAK_LOOKBACK_DAYS = 400;
+const MINUTE_MS = 60_000;
 
 interface Range {
     start: Date;
     end: Date;
 }
+
+/** The same calendar days as moments on the user's clock, for columns that hold the time something happened. */
+const asMoments = ({ start, end }: Range, timezoneOffset = 0): Range => ({
+    start: new Date(start.getTime() + timezoneOffset * MINUTE_MS),
+    end: new Date(end.getTime() + timezoneOffset * MINUTE_MS),
+});
 
 const minDate = (a: Date, b: Date) => (a < b ? a : b);
 const maxDate = (a: Date, b: Date) => (a > b ? a : b);
@@ -74,23 +80,23 @@ async function savingsMoved(userId: string, currencyCode: string, { start, end }
 }
 
 export class ReportsServices {
-    /** Everything the reports page shows, for the chosen period (calendar months, UTC). */
+    /** Everything the reports page shows, for the chosen period (calendar months of the user). */
     static async summary(actor: ReportsActor, input: ZodValidationReportSummary): Promise<ReportSummaryDto> {
         const now = new Date();
-        const year = now.getUTCFullYear();
-        const month = now.getUTCMonth() + 1;
+        const today = userToday(input.timezoneOffset, now);
+        const year = today.getUTCFullYear();
+        const month = today.getUTCMonth() + 1;
         const months = REPORT_PERIOD_MONTHS[input.period];
 
         const current: Range = { start: monthStart(year, month, -(months - 1)), end: monthStart(year, month, 1) };
         const previous: Range = { start: monthStart(year, month, -(2 * months - 1)), end: current.start };
-        const today = startOfUtcDay(now);
         // Days that have happened so far (future days of the current month do not count).
         const elapsed: Range = { start: current.start, end: minDate(current.end, addDays(today, 1)) };
 
         const [finance, habits, goals, mood, journal, songs, learning] = await Promise.all([
             this.finance(actor.userId, input.currencyCode, current, previous, year, month),
             this.habits(actor.userId, elapsed),
-            this.goals(actor.userId, current),
+            this.goals(actor.userId, asMoments(current, input.timezoneOffset)),
             this.mood(actor.userId, current),
             this.journal(actor.userId, current, today),
             this.songs(actor.userId),
@@ -244,11 +250,11 @@ export class ReportsServices {
         };
     }
 
-    private static async goals(userId: string, current: Range): Promise<ReportGoalsDto> {
+    private static async goals(userId: string, moments: Range): Promise<ReportGoalsDto> {
         const [byStatus, average, completedInPeriod, open] = await Promise.all([
             Repo.countGoalsByStatus(userId),
             Repo.averageGoalProgress(userId),
-            Repo.countGoalsCompletedBetween(userId, current.start, current.end),
+            Repo.countGoalsCompletedBetween(userId, moments.start, moments.end),
             Repo.findOpenGoals(userId, REPORT_TOP_ITEMS),
         ]);
         const counts = Object.fromEntries(
