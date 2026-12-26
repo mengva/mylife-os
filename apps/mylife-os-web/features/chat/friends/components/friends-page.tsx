@@ -10,8 +10,7 @@ import { cn } from "@workspace/ui/lib/utils"
 import { Loading } from "@/components/common/loading"
 import { FinanceEmptyState } from "@/components/finance/finance-empty-state"
 import { FinancePageHeader } from "@/components/finance/finance-page-header"
-import { formatDateOnly } from "@/lib/finance/finance-format"
-import { useAppLocale } from "@/lib/i18n/use-app-locale"
+import { formatMomentDay } from "@/lib/dates/dates"
 import { CONVERSATION_QUERY_PARAM, useOpenDirectConversation } from "@/features/chat/conversations"
 import { useFriends } from "../hooks/use-friends"
 import { FRIEND_TAB_QUERY_PARAM, FRIEND_TABS, NS, type FriendTab } from "../friends.constants"
@@ -33,7 +32,6 @@ export default function FriendsPage() {
 
 function FriendsView() {
   const { t } = useT(NS)
-  const locale = useAppLocale()
   const router = useRouter()
   const pathname = usePathname()
   // In the URL, so the notifications in the top bar can open the requests.
@@ -46,7 +44,7 @@ function FriendsView() {
   const { open: openDirect, isOpening } = useOpenDirectConversation(t("saveError"))
 
   const run = (action: Promise<unknown>) => action.catch(() => undefined)
-  const date = (iso: string) => formatDateOnly(iso.slice(0, 10), locale)
+  const date = (iso: string) => formatMomentDay(iso)
 
   const message = async (userId: string) => {
     const conversationId = await openDirect(userId)

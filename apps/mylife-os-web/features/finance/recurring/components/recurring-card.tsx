@@ -6,7 +6,6 @@ import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 import { MoneyText } from "@/components/finance/money-text"
 import { formatDateOnly } from "@/lib/finance/finance-format"
-import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { COMMON_NS, NS } from "../recurring.constants"
 import type { RecurringItem } from "../recurring.types"
 import { dueState } from "../recurring.utils"
@@ -26,11 +25,10 @@ interface Props {
 export function RecurringCard({ item, disabled, onRecord, onSkip, onPauseChange, onHistory, onEdit, onDelete }: Props) {
   const { t } = useT(NS)
   const { t: tc } = useT(COMMON_NS)
-  const locale = useAppLocale()
   const isIncome = item.type === "INCOME"
   const { status, days } = dueState(item)
   const isRunning = status === "OVERDUE" || status === "TODAY" || status === "UPCOMING"
-  const date = formatDateOnly(status === "ENDED" ? item.endDate : item.nextDueDate, locale)
+  const date = formatDateOnly(status === "ENDED" ? item.endDate : item.nextDueDate)
   const details = [item.category?.name ?? tc("noCategory"), item.account?.name ?? t("noAccount")].join(" · ")
 
   return (
@@ -85,7 +83,7 @@ export function RecurringCard({ item, disabled, onRecord, onSkip, onPauseChange,
           {status === "ENDED" && t("due.ended", { date })}
         </p>
         {status !== "ENDED" && item.endDate && (
-          <p className="text-xs text-muted-foreground">{t("until", { date: formatDateOnly(item.endDate, locale) })}</p>
+          <p className="text-xs text-muted-foreground">{t("until", { date: formatDateOnly(item.endDate) })}</p>
         )}
       </div>
 

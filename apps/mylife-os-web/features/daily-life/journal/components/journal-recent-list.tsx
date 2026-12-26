@@ -7,10 +7,11 @@ import { NS } from "../journal.constants";
 import { Input } from "@workspace/ui/components/input";
 import type { JournalEntry, MoodType } from "../journal.types";
 import { EMO_MAP, MOODS } from "../data/mood-items";
-import { formatDate, parseDate } from "../data/mood-catalog";
+import type { Locale } from "@workspace/shared/locale/common";
+import { formatDayParts } from "@/lib/dates/dates";
 
 interface JournalRecentListProps {
-    locale: string;
+    locale: Locale;
     query: string;
     selectedDate: string;
     entries: Record<string, JournalEntry>;
@@ -93,7 +94,6 @@ export function JournalRecentList({
                 {filteredEntries.length > 0 ? (
                     filteredEntries.map(({ key, entry }) => {
                         const isSelected = key === selectedDate;
-                        const date = parseDate(key);
                         return (
                             <button
                                 key={key}
@@ -113,17 +113,9 @@ export function JournalRecentList({
                                     <b className="block truncate font-semibold">
                                         {entry.title || t("journal.untitled")}
                                     </b>
-                                    {
-                                        date && (
-                                            <small className="block truncate text-[var(--p-muted)]">
-                                                {formatDate(locale, date, {
-                                                    day: "numeric",
-                                                    month: "short",
-                                                })}{" "}
-                                                · {entry.content}
-                                            </small>
-                                        )
-                                    }
+                                    <small className="block truncate text-[var(--p-muted)]">
+                                        {formatDayParts(key, locale, { day: "numeric", month: "short" })} · {entry.content}
+                                    </small>
                                 </span>
                             </button>
                         );

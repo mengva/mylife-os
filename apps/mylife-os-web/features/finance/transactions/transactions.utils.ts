@@ -1,3 +1,4 @@
+import { todayDateOnly } from "@/lib/dates/dates"
 import type { Transaction } from "./transactions.types"
 
 /** Groups transactions (already sorted newest first) by their date. */
@@ -11,8 +12,5 @@ export function groupByDate(items: Transaction[]): { date: string; items: Transa
   return groups
 }
 
-/** First day of the current month as "YYYY-MM-DD" (local time). */
-export function firstDayOfMonth(): string {
-  const now = new Date()
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`
-}
+/** First day of the user's current month as "YYYY-MM-DD". */
+export const firstDayOfMonth = (): string => `${todayDateOnly().slice(0, 7)}-01`

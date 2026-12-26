@@ -6,7 +6,6 @@ import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
 import { ConfirmDialog } from "@workspace/ui/components/confirm-dialog"
 import { Loading } from "@/components/common/loading"
-import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { useMessages } from "../hooks/use-messages"
 import { useTyping } from "../hooks/use-typing"
 import { AUTO_SCROLL_THRESHOLD_PX, NS } from "../conversations.constants"
@@ -23,7 +22,6 @@ interface Props {
 
 export function MessageThread({ conversation, onBack }: Props) {
   const { t } = useT(NS)
-  const locale = useAppLocale()
   const { messages, isLoading, isError, refetch, hasOlder, isLoadingOlder, loadOlder, send, retry, discard, remove, react } =
     useMessages(conversation.id, { send: t("sendError"), delete: t("deleteError"), react: t("reactError") })
   const { typingUserIds, notifyTyping } = useTyping(conversation.id)
@@ -150,7 +148,7 @@ export function MessageThread({ conversation, onBack }: Props) {
                   {newDay && (
                     <div className="my-2 flex justify-center">
                       <span className="rounded-full bg-muted px-3 py-0.5 text-[11px] font-medium text-muted-foreground">
-                        {formatDayLabel(message.createdAt, locale, { today: t("today"), yesterday: t("yesterday") })}
+                        {formatDayLabel(message.createdAt, { today: t("today"), yesterday: t("yesterday") })}
                       </span>
                     </div>
                   )}

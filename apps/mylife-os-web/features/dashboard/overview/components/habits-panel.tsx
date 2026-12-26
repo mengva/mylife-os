@@ -39,8 +39,8 @@ export function HabitsPanel({ habits }: { habits: DashboardHabits }) {
           <span
             key={day.date}
             role="img"
-            aria-label={t("habits.heatmapAria", { date: formatDateOnly(day.date, locale), level: day.level })}
-            title={formatDateOnly(day.date, locale)}
+            aria-label={t("habits.heatmapAria", { date: formatDateOnly(day.date), level: day.level })}
+            title={formatDateOnly(day.date)}
             className={cn(
               "aspect-square rounded-md",
               HEATMAP_LEVEL_CLASS[day.level],

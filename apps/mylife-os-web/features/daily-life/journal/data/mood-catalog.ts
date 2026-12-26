@@ -1,5 +1,5 @@
 import type { Locale } from "@workspace/shared/locale/common"
-import { createDateFormat } from "@/lib/i18n/intl-format"
+
 export type MoodCategoryKey =
     | "ALL"
     | "FACES_HEARTS_FUNNY"
@@ -352,24 +352,3 @@ export interface JournalEntry {
     less: string;
 }
 
-export const TODAY = "2026-11-29";
-
-
-export const pad = (n: number) => String(n).padStart(2, "0");
-
-export const iso = (d: Date) =>
-    `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-
-export const parseDate = (s: string) => {
-    const [y, m, d] = s.split("-").map(Number);
-    if (y && m && d) {
-        return new Date(y, (m || 1) - 1, d || 1);
-    }
-    return;
-};
-
-export const formatDate = (
-    locale: string,
-    d: Date,
-    opts: Intl.DateTimeFormatOptions
-) => createDateFormat(locale, opts).format(d);

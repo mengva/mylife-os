@@ -1,12 +1,6 @@
-import type { Locale } from "@workspace/shared/locale/common"
 import type { Profile, ProfileFormValues } from "./profile.types"
-import { createDateFormat, intlLocale } from "@/lib/i18n/intl-format"
 
-export const formatLongDate = (iso: string, locale: Locale) =>
-  createDateFormat(intlLocale(locale), { dateStyle: "long" }).format(new Date(iso))
-
-export const formatDateTime = (iso: string, locale: Locale) =>
-  createDateFormat(intlLocale(locale), { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso))
+export { formatDateTime, formatMomentDay } from "@/lib/dates/dates"
 
 /** Initials for the avatar (first letter of first and last name). */
 export const initialsOf = (profile: Pick<Profile, "firstName" | "lastName">) =>

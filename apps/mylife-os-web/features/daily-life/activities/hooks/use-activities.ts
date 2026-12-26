@@ -3,25 +3,25 @@
 import { useMemo } from "react"
 import toast from "react-hot-toast"
 import { useT } from "next-i18next/client"
+import { addDays, momentOf } from "@/lib/dates/dates"
 import trpc from "@/lib/trpc/client"
 import { runWithToast } from "@/lib/finance/finance-toast"
 import { useTrashUndo } from "@/features/settings/trash"
 import { getApiErrorMessage } from "@/lib/finance/finance-format"
 import type { ZodValidationCreateActivityCategoryInput } from "@workspace/shared/schema/daily-life"
 import { NS } from "../activities.constants"
-import { addDays } from "../activities.utils"
 import type { Activity, ActivityInput } from "../activities.types"
 
-/** Activities of one week (from `weekStart`, 7 days) plus the user's categories. */
-export function useActivities(weekStart: Date) {
+/** Activities of one week (7 days from `weekStart`, "YYYY-MM-DD") plus the user's categories. */
+export function useActivities(weekStart: string) {
   const { t } = useT(NS)
   const utils = trpc.useUtils()
   const runWithUndo = useTrashUndo()
 
   const range = useMemo(
     () => ({
-      from: weekStart.toISOString(),
-      to: addDays(weekStart, 7).toISOString(),
+      from: momentOf(weekStart),
+      to: momentOf(addDays(weekStart, 7)),
     }),
     [weekStart]
   )

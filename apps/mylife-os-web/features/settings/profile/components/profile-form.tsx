@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@workspace/ui/components/textarea"
 import type { Locale } from "@workspace/shared/locale/common"
 import type { ZodValidationUpdateProfile } from "@workspace/shared/schema/settings"
+import { todayDateOnly } from "@/lib/dates/dates"
 import { useProfileForm } from "../hooks/use-profile-form"
 import { GENDERS, NS } from "../profile.constants"
 import type { Profile, ProfileFormValues } from "../profile.types"
@@ -77,7 +78,7 @@ export function ProfileForm({ profile, locale, saving, onSave }: Props) {
         {textField("lastName", t("form.lastName"))}
         {textField("englishFirstName", t("form.englishFirstName"))}
         {textField("englishLastName", t("form.englishLastName"))}
-        {textField("dateOfBirth", t("form.dateOfBirth"), { type: "date", max: new Date().toISOString().slice(0, 10) })}
+        {textField("dateOfBirth", t("form.dateOfBirth"), { type: "date", max: todayDateOnly() })}
         <ProfileField id="profile-gender" label={t("form.gender")} error={errors.gender?.message}>
           <Controller
             control={control}

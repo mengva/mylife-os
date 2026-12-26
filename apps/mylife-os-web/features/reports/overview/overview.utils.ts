@@ -1,4 +1,5 @@
 import type { Locale } from "@workspace/shared/locale/common"
+import { addDays } from "@/lib/dates/dates"
 import { createDateFormat, createNumberFormat, intlLocale } from "@/lib/i18n/intl-format"
 
 /** "YYYY-MM" -> short month name, e.g. "Dec". */
@@ -16,11 +17,7 @@ export function formatMonthLong(monthKey: string, locale: Locale): string {
 }
 
 /** The day before an exclusive "YYYY-MM-DD" end date. */
-export function inclusiveEnd(endExclusive: string): string {
-  const date = new Date(`${endExclusive}T00:00:00.000Z`)
-  date.setUTCDate(date.getUTCDate() - 1)
-  return date.toISOString().slice(0, 10)
-}
+export const inclusiveEnd = (endExclusive: string): string => addDays(endExclusive, -1)
 
 /** Signed percentage, e.g. "+12.5%" / "−3%". */
 export function formatSignedPercent(value: number, locale: Locale): string {

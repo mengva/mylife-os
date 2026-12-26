@@ -7,7 +7,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@workspace/ui/
 import { Loading } from "@/components/common/loading"
 import { MoneyText } from "@/components/finance/money-text"
 import { formatDateOnly } from "@/lib/finance/finance-format"
-import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { useDebtDetail } from "../hooks/use-debts"
 import { COMMON_NS, NS } from "../debts.constants"
 
@@ -20,7 +19,6 @@ interface Props {
 export function DebtHistoryDialog({ debtId, onOpenChange, onDeletePayment }: Props) {
   const { t } = useT(NS)
   const { t: tc } = useT(COMMON_NS)
-  const locale = useAppLocale()
   const { data, isLoading } = useDebtDetail(debtId)
 
   return (
@@ -38,7 +36,7 @@ export function DebtHistoryDialog({ debtId, onOpenChange, onDeletePayment }: Pro
           <ul className="divide-y divide-border">
             {data.payments.map((p) => (
               <li key={p.id} className="flex items-center gap-3 py-2.5">
-                <span className="w-28 shrink-0 text-sm text-muted-foreground">{formatDateOnly(p.paidAt, locale)}</span>
+                <span className="w-28 shrink-0 text-sm text-muted-foreground">{formatDateOnly(p.paidAt)}</span>
                 <span className="min-w-0 flex-1 truncate text-sm">
                   {p.accountName}
                   {p.accountCurrencyCode !== data.currencyCode && (

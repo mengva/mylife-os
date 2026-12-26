@@ -1,6 +1,7 @@
 import type { Locale } from "@workspace/shared/locale/common"
 import { formatDateOnly, formatMoney } from "@/lib/finance/finance-format"
 import type { TrashItem, TrashTranslate } from "./trash.types"
+import { formatDateTime, formatMomentDay } from "@/lib/dates/dates"
 import { createDateFormat, intlLocale } from "@/lib/i18n/intl-format"
 
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -11,14 +12,7 @@ export const daysLeft = (expiresAt: string, now = Date.now()) => {
   return left < DAY_MS ? 0 : Math.ceil(left / DAY_MS)
 }
 
-export const formatDateTime = (iso: string, locale: Locale) =>
-  createDateFormat(intlLocale(locale), { dateStyle: "medium", timeStyle: "short" }).format(
-    new Date(iso)
-  )
-
-/** A timestamp shown as the local day, e.g. "Dec 24, 2026". */
-export const formatLocalDate = (iso: string, locale: Locale) =>
-  createDateFormat(intlLocale(locale), { dateStyle: "medium" }).format(new Date(iso))
+export { formatDateTime }
 
 /** A budget month, e.g. "December 2026". */
 export const formatMonth = (year: number, month: number, locale: Locale) =>
@@ -84,11 +78,11 @@ export const itemTitle = (item: TrashItem, t: TrashTranslate, locale: Locale): s
 export const itemDetails = (item: TrashItem, t: TrashTranslate, locale: Locale): string => {
   switch (item.entity) {
     case "journalDay":
-      return joinParts([formatDateOnly(item.summary.date, locale), item.summary.excerpt])
+      return joinParts([formatDateOnly(item.summary.date), item.summary.excerpt])
     case "transaction": {
       const { summary } = item
       return joinParts([
-        formatDateOnly(summary.date, locale),
+        formatDateOnly(summary.date),
         summary.accountName,
         summary.categoryName ?? t("noCategory"),
         summary.note,
@@ -97,7 +91,7 @@ export const itemDetails = (item: TrashItem, t: TrashTranslate, locale: Locale):
     case "transfer": {
       const { summary } = item
       return joinParts([
-        formatDateOnly(summary.date, locale),
+        formatDateOnly(summary.date),
         `${summary.fromAccountName} → ${summary.toAccountName}`,
         summary.note,
       ])
@@ -132,14 +126,14 @@ export const itemDetails = (item: TrashItem, t: TrashTranslate, locale: Locale):
           saved: formatMoney(summary.savedAmount, locale, summary.currencyCode),
           target: formatMoney(summary.targetAmount, locale, summary.currencyCode),
         }),
-        summary.targetDate && t("savingsTargetDate", { date: formatDateOnly(summary.targetDate, locale) }),
+        summary.targetDate && t("savingsTargetDate", { date: formatDateOnly(summary.targetDate) }),
       ])
     }
     case "activity": {
       const { summary } = item
       return joinParts([
         summary.isAllDay
-          ? `${formatLocalDate(summary.startAt, locale)} · ${t("allDay")}`
+          ? `${formatMomentDay(summary.startAt)} · ${t("allDay")}`
           : formatDateTime(summary.startAt, locale),
         summary.categoryName,
         summary.location,
@@ -150,7 +144,7 @@ export const itemDetails = (item: TrashItem, t: TrashTranslate, locale: Locale):
       return joinParts([
         t(`goalStatus.${summary.status}`),
         t("goalProgress", { progress: summary.progress }),
-        summary.targetDate && t("goalTargetDate", { date: formatDateOnly(summary.targetDate, locale) }),
+        summary.targetDate && t("goalTargetDate", { date: formatDateOnly(summary.targetDate) }),
       ])
     }
     case "habit":
@@ -161,7 +155,7 @@ export const itemDetails = (item: TrashItem, t: TrashTranslate, locale: Locale):
     case "learning": {
       const { summary } = item
       return joinParts([
-        formatLocalDate(summary.learnedAt, locale),
+        formatMomentDay(summary.learnedAt),
         summary.topic,
         summary.durationMinutes !== null && t("learningMinutes", { count: summary.durationMinutes }),
       ])
@@ -169,15 +163,15 @@ export const itemDetails = (item: TrashItem, t: TrashTranslate, locale: Locale):
     case "categoryBudget":
       return t("budgetMonth", { month: formatMonth(item.summary.year, item.summary.month, locale) })
     case "debtPayment":
-      return joinParts([formatDateOnly(item.summary.paidAt, locale), item.summary.accountName])
+      return joinParts([formatDateOnly(item.summary.paidAt), item.summary.accountName])
     case "savingsContribution":
-      return joinParts([formatDateOnly(item.summary.contributedAt, locale), item.summary.note])
+      return joinParts([formatDateOnly(item.summary.contributedAt), item.summary.note])
     case "recurringExpense": {
       const { summary } = item
       return joinParts([
         t(`type.${summary.type}`),
         t(`recurringInterval.${summary.interval}`),
-        summary.endDate && t("recurringEndDate", { date: formatDateOnly(summary.endDate, locale) }),
+        summary.endDate && t("recurringEndDate", { date: formatDateOnly(summary.endDate) }),
       ])
     }
   }

@@ -122,7 +122,7 @@ export default function TransactionsPage() {
           {groups.map((group) => (
             <section key={group.date} className="rounded-2xl border border-border bg-card px-4 py-2 text-card-foreground">
               <h2 className="border-b border-border py-2 text-sm font-semibold text-muted-foreground">
-                {formatDateOnly(group.date, locale)}
+                {formatDateOnly(group.date)}
               </h2>
               <ul className="divide-y divide-border">
                 {group.items.map((tx) => (

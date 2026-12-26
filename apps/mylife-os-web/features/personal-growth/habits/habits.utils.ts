@@ -8,13 +8,6 @@ export function weekdayShort(date: string, locale: Locale): string {
   )
 }
 
-/** "YYYY-MM-DD" -> e.g. "29 Nov 2026". */
-export function formatDay(date: string, locale: Locale): string {
-  return createDateFormat(intlLocale(locale, "en-GB"), { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(
-    new Date(`${date}T00:00:00.000Z`),
-  )
-}
-
 /**
  * Heatmap cell colour: one hue (the brand colour) mixed into the tint surface,
  * light for few habits done, strong for all of them.

@@ -4,7 +4,7 @@ import React, { useMemo } from "react"
 import { Flame } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { NS } from "../journal.constants"
-import { iso, parseDate } from "../data/mood-catalog"
+import { addDays } from "@/lib/dates/dates"
 import { JournalEntry } from "../journal.types"
 
 interface JournalStreakCardProps {
@@ -16,13 +16,11 @@ export function JournalStreakCard({ entries, today }: JournalStreakCardProps) {
   const { t } = useT(NS)
 
   const streakCount = useMemo(() => {
-    let d = parseDate(today)
-    if (!d) return;
+    let day = entries[today] ? today : addDays(today, -1)
     let count = 0
-    if (!entries[iso(d)]) d.setDate(d.getDate() - 1)
-    while (entries[iso(d)]) {
+    while (entries[day]) {
       count += 1
-      d.setDate(d.getDate() - 1)
+      day = addDays(day, -1)
     }
     return count
   }, [entries, today])

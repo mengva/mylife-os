@@ -1,15 +1,11 @@
 "use client"
 
-import { useT } from "next-i18next/client"
-import { NS } from "../goals.constants"
-import { dateLocale, formatDate } from "../goals.utils"
+import { formatDate } from "../goals.utils"
 import type { Goal } from "../goals.types"
 import { GoalDue } from "./goal-due"
 import { GoalStatusBadge } from "./goal-status-badge"
 
 export function GoalCard({ goal, onOpen }: { goal: Goal; onOpen: () => void }) {
-    const { i18n } = useT(NS)
-
     return (
         <button
             type="button"
@@ -29,7 +25,7 @@ export function GoalCard({ goal, onOpen }: { goal: Goal; onOpen: () => void }) {
                 <span>
                     <GoalDue goal={goal} />
                 </span>
-                <span>{formatDate(goal.targetDate, dateLocale(i18n.language))}</span>
+                <span>{formatDate(goal.targetDate)}</span>
             </div>
         </button>
     )

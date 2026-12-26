@@ -3,7 +3,7 @@
 import React, { useCallback, useMemo, useState } from "react"
 import { Plus } from "lucide-react"
 import { useT } from "next-i18next/client"
-import { intlLocale } from "@/lib/i18n/intl-format"
+import { addDays, todayDateOnly } from "@/lib/dates/dates"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { NS } from "../journal.constants"
 import { Button } from "@workspace/ui/components/button"
@@ -16,13 +16,12 @@ import { JournalEditorCard } from "./journal-editor-card"
 import { Loading } from "@/components/common/loading"
 import type { ZodValidationJournalForm } from "@workspace/shared/schema/daily-life"
 import { useDayMood, useJournal } from "../hooks/use-journal"
-import { iso, parseDate } from "../data/mood-catalog"
 
 export default function DailyJournalPage() {
     const { t } = useT(NS)
-    const locale = intlLocale(useAppLocale(), "en-GB")
+    const locale = useAppLocale()
 
-    const today = useMemo(() => iso(new Date()), [])
+    const today = useMemo(() => todayDateOnly(), [])
     const [selected, setSelected] = useState<string>(today)
     const [month, setMonth] = useState<string>(today.slice(0, 7))
     const [search, setSearch] = useState<string>("")
@@ -45,12 +44,8 @@ export default function DailyJournalPage() {
     }, [today])
 
     const shiftMonth = useCallback((delta: number) => {
-        setMonth(prev => {
-            const d = parseDate(`${prev}-01`)
-            if (!d) return "";
-            d.setMonth(d.getMonth() + delta)
-            return iso(d).slice(0, 7)
-        })
+        // One day before, or 31 days after, the 1st is always in the month next to it.
+        setMonth(prev => addDays(`${prev}-01`, delta < 0 ? -1 : 31).slice(0, 7))
     }, [])
 
     const saveEntry = useCallback(
@@ -121,7 +116,6 @@ export default function DailyJournalPage() {
 
                 <Card className="border-[var(--p-line)] bg-[var(--p-surface)] text-[var(--p-ink)]">
                     <JournalEditorCard
-                        locale={locale}
                         selectedDate={selected}
                         entry={entry}
                         dayMood={dayMood.mood}

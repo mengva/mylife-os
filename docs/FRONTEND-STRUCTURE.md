@@ -62,6 +62,7 @@ apps/mylife-os-web/
 │   ├── security-headers/             # content-security-policy.ts (used by proxy.ts), static-headers.js (+ .d.ts, used by next.config.js)
 │   ├── media/                        # upload-to-storage.ts (send a file to the URL the API signed), use-image-upload.ts (sign + upload)
 │   ├── test-env/                     # test-env-preload.ts: `bun test` never sees the real .env (bunfig.toml)
+│   ├── dates/                        # date-settings.ts, dates.ts (days, clock and texts for the user), use-date-settings.ts
 │   └── i18n/                         # resources.ts, languages.ts (names, cookie), use-app-locale.ts, intl-format.ts (dates, numbers)
 ├── config/
 │   ├── navigation.tsx                # sidebar/topbar menu definition
@@ -191,6 +192,12 @@ names, or double extensions (`.ts.ts`).
 - For a locale type use `Locale` from `@workspace/shared/locale/common`; do not
   write `"lo" | "en"` again. The current one is `useAppLocale()`; the Intl name for
   dates and numbers is `intlLocale(locale)` from `@/lib/i18n/intl-format`.
+- Dates follow the user's **time zone, date format and first day of the week**
+  (Settings > Preferences). Always use `@/lib/dates/dates`: `todayDateOnly()` for today,
+  `dayKey()` / `clockTime()` for a moment, `momentOf()` for a picked day and time,
+  `startOfWeek()` for weeks, `formatDateOnly()` / `formatDateTime()` for texts. Never read the
+  device clock with `getDate()`, `getHours()` or `getTimezoneOffset()`, and never cut a
+  timestamp with `slice(0, 10)`: that is the day in UTC, not the user's.
 
 ---
 

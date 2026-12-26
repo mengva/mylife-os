@@ -8,7 +8,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@workspace/ui/
 import { Loading } from "@/components/common/loading"
 import { MoneyText } from "@/components/finance/money-text"
 import { formatDateOnly } from "@/lib/finance/finance-format"
-import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { useRecurringHistory } from "../hooks/use-recurring"
 import { COMMON_NS, NS } from "../recurring.constants"
 import type { RecurringItem, RecurringLog } from "../recurring.types"
@@ -38,7 +37,6 @@ export function RecurringHistoryDialog({ item, onOpenChange, onRecord }: Props) 
 function HistoryList({ item, onRecord }: { item: RecurringItem; onRecord: (log: RecurringLog) => void }) {
   const { t } = useT(NS)
   const { t: tc } = useT(COMMON_NS)
-  const locale = useAppLocale()
   const [page, setPage] = useState(1)
   const { logs, pages, isLoading, isError, refetch } = useRecurringHistory(item.id, page)
 
@@ -60,13 +58,13 @@ function HistoryList({ item, onRecord }: { item: RecurringItem; onRecord: (log: 
       <ul className="divide-y divide-border">
         {logs.map((log) => (
           <li key={log.id} className="flex items-center gap-3 py-2.5">
-            <span className="w-24 shrink-0 text-sm text-muted-foreground">{formatDateOnly(log.dueDate, locale)}</span>
+            <span className="w-24 shrink-0 text-sm text-muted-foreground">{formatDateOnly(log.dueDate)}</span>
             {log.transaction ? (
               <>
                 <span className="min-w-0 flex-1 text-sm">
                   <span className="block truncate">{log.transaction.accountName}</span>
                   <small className="block truncate text-xs text-muted-foreground">
-                    {t("history.recordedOn", { date: formatDateOnly(log.transaction.transactionAt, locale) })}
+                    {t("history.recordedOn", { date: formatDateOnly(log.transaction.transactionAt) })}
                   </small>
                 </span>
                 <MoneyText

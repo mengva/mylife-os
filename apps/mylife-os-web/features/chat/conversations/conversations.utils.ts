@@ -1,5 +1,6 @@
 import type { Locale } from "@workspace/shared/locale/common"
 import type { ChatMessage, Conversation, PendingMessage, ThreadMessage } from "./conversations.types"
+import { addDays, dayKey, formatDateOnly, todayDateOnly } from "@/lib/dates/dates"
 import { createDateFormat, intlLocale } from "@/lib/i18n/intl-format"
 
 /** Id that makes a retried send idempotent on the server. */
@@ -15,7 +16,7 @@ export function getInitials(name: string): string {
 }
 
 export function isSameDay(a: string, b: string): boolean {
-  return new Date(a).toDateString() === new Date(b).toDateString()
+  return dayKey(a) === dayKey(b)
 }
 
 export function formatMessageTime(iso: string, locale: Locale): string {
@@ -23,22 +24,19 @@ export function formatMessageTime(iso: string, locale: Locale): string {
 }
 
 /** "Today", "Yesterday" or a full date, for the separators between days. */
-export function formatDayLabel(iso: string, locale: Locale, labels: { today: string; yesterday: string }): string {
-  const date = new Date(iso)
-  const today = new Date()
-  const yesterday = new Date(today)
-  yesterday.setDate(today.getDate() - 1)
-  if (date.toDateString() === today.toDateString()) return labels.today
-  if (date.toDateString() === yesterday.toDateString()) return labels.yesterday
-  return createDateFormat(intlLocale(locale), { day: "numeric", month: "long", year: "numeric" }).format(date)
+export function formatDayLabel(iso: string, labels: { today: string; yesterday: string }): string {
+  const day = dayKey(iso)
+  const today = todayDateOnly()
+  if (day === today) return labels.today
+  if (day === addDays(today, -1)) return labels.yesterday
+  return formatDateOnly(day)
 }
 
 /** Time for today's messages, a short date otherwise (conversation list). */
 export function formatListTime(iso: string | null, locale: Locale): string {
   if (!iso) return ""
-  const date = new Date(iso)
-  if (date.toDateString() === new Date().toDateString()) return formatMessageTime(iso, locale)
-  return createDateFormat(intlLocale(locale), { day: "numeric", month: "short" }).format(date)
+  if (dayKey(iso) === todayDateOnly()) return formatMessageTime(iso, locale)
+  return createDateFormat(intlLocale(locale), { day: "numeric", month: "short" }).format(new Date(iso))
 }
 
 /** One line for the last message of a conversation. */

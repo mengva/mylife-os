@@ -53,7 +53,7 @@ export function CashFlowChart({ cashFlow, range, currencyCode }: Props) {
   return (
     <DashboardPanel>
       <DashboardPanelTitle href="/reports">
-        {t("cashFlow.title")} · {formatDateOnly(range.start, locale)} – {formatDateOnly(range.end, locale)}
+        {t("cashFlow.title")} · {formatDateOnly(range.start)} – {formatDateOnly(range.end)}
       </DashboardPanelTitle>
       {!hasData ? (
         <DashboardEmpty>{t("cashFlow.empty")}</DashboardEmpty>
@@ -65,8 +65,8 @@ export function CashFlowChart({ cashFlow, range, currencyCode }: Props) {
             preserveAspectRatio="none"
             role="img"
             aria-label={t("cashFlow.aria", {
-              start: formatDateOnly(range.start, locale),
-              end: formatDateOnly(range.end, locale),
+              start: formatDateOnly(range.start),
+              end: formatDateOnly(range.end),
             })}
           >
             {GRID_LINES.map((gy) => (

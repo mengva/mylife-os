@@ -9,7 +9,8 @@ import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
 import { GOAL_PROGRESS_MAX, GOAL_PROGRESS_MIN, GOAL_PROGRESS_STEP } from "@workspace/shared/schema/personal-growth"
 import { NS } from "../goals.constants"
-import { dateLocale, formatDate } from "../goals.utils"
+import { formatMomentDay } from "@/lib/dates/dates"
+import { formatDate } from "../goals.utils"
 import type { Goal } from "../goals.types"
 import { GoalDue } from "./goal-due"
 import { GoalStatusBadge } from "./goal-status-badge"
@@ -23,8 +24,7 @@ interface Props {
 }
 
 export function GoalDetailDialog({ goal, onClose, onUpdateProgress, onEdit, onDelete }: Props) {
-    const { t, i18n } = useT(NS)
-    const locale = dateLocale(i18n.language)
+    const { t } = useT(NS)
     const [value, setValue] = useState(0)
     const [note, setNote] = useState("")
     const [busy, setBusy] = useState(false)
@@ -81,10 +81,10 @@ export function GoalDetailDialog({ goal, onClose, onUpdateProgress, onEdit, onDe
 
                         <div className="grid grid-cols-1 gap-1 text-[13px] text-muted-foreground sm:grid-cols-2 sm:gap-3">
                             <span>
-                                {t("form.start")}: {formatDate(goal.startDate, locale)}
+                                {t("form.start")}: {formatDate(goal.startDate)}
                             </span>
                             <span>
-                                {t("form.target")}: {formatDate(goal.targetDate, locale)}
+                                {t("form.target")}: {formatDate(goal.targetDate)}
                             </span>
                         </div>
 
@@ -138,7 +138,7 @@ export function GoalDetailDialog({ goal, onClose, onUpdateProgress, onEdit, onDe
                                                     {l.previousProgress}% → {l.progress}%
                                                 </b>
                                                 <small className="block text-muted-foreground">
-                                                    {formatDate(l.createdAt, locale)}
+                                                    {formatMomentDay(l.createdAt)}
                                                     {l.note ? ` · ${l.note}` : ""}
                                                 </small>
                                             </div>

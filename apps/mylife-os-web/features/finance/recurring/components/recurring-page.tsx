@@ -13,6 +13,7 @@ import { FinancePageHeader } from "@/components/finance/finance-page-header"
 import { FinanceStatCard } from "@/components/finance/finance-stat-card"
 import { useAccounts } from "@/features/finance/accounts"
 import { useCategories } from "@/features/finance/categories"
+import { timezoneOffset } from "@/lib/dates/dates"
 import { useRecurring } from "../hooks/use-recurring"
 import { COMMON_NS, DUE_SOON_DAYS, NS } from "../recurring.constants"
 import type { RecordTarget, RecurringItem, RecurringTypeFilter } from "../recurring.types"
@@ -50,7 +51,7 @@ export default function RecurringPage() {
   }
 
   const setActive = (item: RecurringItem, isActive: boolean) =>
-    update({ recurringExpenseId: item.id, isActive, timezoneOffset: new Date().getTimezoneOffset() }).catch(() => undefined)
+    update({ recurringExpenseId: item.id, isActive, timezoneOffset: timezoneOffset() }).catch(() => undefined)
 
   const saveRecord = ({ recurringExpenseId, dueDate, ...values }: ZodValidationRecordRecurring) =>
     recording?.logId

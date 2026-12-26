@@ -63,19 +63,6 @@ export function formatMoneyCompact(amount: number, locale: Locale, currencyCode:
   return formatCurrency(amount, locale, currencyCode, { notation: "compact", minimumFractionDigits: 0, maximumFractionDigits: decimals })
 }
 
-/** "YYYY-MM-DD" -> localized date, e.g. "Dec 22, 2026". */
-export function formatDateOnly(value: string | null | undefined, locale: Locale): string {
-  if (!value) return ""
-  const date = new Date(`${value}T00:00:00.000Z`)
-  if (Number.isNaN(date.getTime())) return value
-  return createDateFormat(intlLocale(locale), {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  }).format(date)
-}
-
 /** Month name + year, e.g. "December 2026". */
 export function formatMonth(year: number, month: number, locale: Locale): string {
   return createDateFormat(intlLocale(locale), { year: "numeric", month: "long", timeZone: "UTC" }).format(
@@ -83,19 +70,6 @@ export function formatMonth(year: number, month: number, locale: Locale): string
   )
 }
 
-/** Today's date in the user's timezone as "YYYY-MM-DD". */
-export function todayDateOnly(): string {
-  const now = new Date()
-  const offset = now.getTimezoneOffset() * 60_000
-  return new Date(now.getTime() - offset).toISOString().slice(0, 10)
-}
-
-/** Whole days from today (local) until a "YYYY-MM-DD" date; negative when the date has passed. */
-export function daysUntil(dateOnly: string, now = new Date()): number {
-  const start = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())
-  const end = new Date(`${dateOnly}T00:00:00.000Z`).getTime()
-  return Math.round((end - start) / 86_400_000)
-}
-
-// Moved to lib/toast; kept so existing imports keep working.
+// Moved to lib/dates and lib/toast; kept so existing imports keep working.
+export { daysUntil, formatDateOnly, todayDateOnly } from "@/lib/dates/dates"
 export { getApiErrorMessage } from "@/lib/toast/run-with-toast"

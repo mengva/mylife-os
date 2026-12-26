@@ -33,9 +33,9 @@ import {
   type ZodValidationActivityForm,
   type ZodValidationCreateActivityCategoryInput,
 } from "@workspace/shared/schema/daily-life"
+import { clockTime, dayKey, momentOf } from "@/lib/dates/dates"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { NS } from "../activities.constants"
-import { combine, dateOf, timeOf } from "../activities.utils"
 import type {
   Activity,
   ActivityCategory,
@@ -65,11 +65,11 @@ const toFormValues = (
 ): ZodValidationActivityForm => ({
   title: activity?.title ?? "",
   categoryId: activity?.categoryId ?? "",
-  date: activity ? dateOf(activity.startAt) : defaultDate,
+  date: activity ? dayKey(activity.startAt) : defaultDate,
   isAllDay: activity?.isAllDay ?? false,
   startTime:
-    activity && !activity.isAllDay ? timeOf(activity.startAt) : DEFAULT_START,
-  endTime: activity?.endAt && !activity.isAllDay ? timeOf(activity.endAt) : "",
+    activity && !activity.isAllDay ? clockTime(activity.startAt) : DEFAULT_START,
+  endTime: activity?.endAt && !activity.isAllDay ? clockTime(activity.endAt) : "",
   location: activity?.location ?? "",
   description: activity?.description ?? "",
 })
@@ -81,10 +81,10 @@ const toActivityInput = (values: ZodValidationActivityForm): ActivityInput => ({
   description: values.description?.trim() || null,
   location: values.location?.trim() || null,
   isAllDay: values.isAllDay,
-  startAt: combine(values.date, values.isAllDay ? "00:00" : values.startTime),
+  startAt: momentOf(values.date, values.isAllDay ? "00:00" : values.startTime),
   endAt:
     !values.isAllDay && values.endTime
-      ? combine(values.date, values.endTime)
+      ? momentOf(values.date, values.endTime)
       : null,
 })
 

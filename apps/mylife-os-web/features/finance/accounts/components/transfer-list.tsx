@@ -40,7 +40,7 @@ export function TransferList({ transfers, total, page, onPage, onDelete }: Props
         <ul className="divide-y divide-border">
           {transfers.map((tr) => (
             <li key={tr.id} className="flex flex-wrap items-center gap-3 py-2.5">
-              <span className="w-28 shrink-0 text-sm text-muted-foreground">{formatDateOnly(tr.transferredAt, locale)}</span>
+              <span className="w-28 shrink-0 text-sm text-muted-foreground">{formatDateOnly(tr.transferredAt)}</span>
               <span className="flex min-w-0 flex-1 items-center gap-1.5 text-sm">
                 <span className="truncate font-medium">{tr.fromAccountName}</span>
                 <ArrowRight className="size-3.5 shrink-0 text-muted-foreground" />

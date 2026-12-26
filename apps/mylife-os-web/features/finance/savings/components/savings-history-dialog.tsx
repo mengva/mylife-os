@@ -7,7 +7,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@workspace/ui/
 import { Loading } from "@/components/common/loading"
 import { MoneyText } from "@/components/finance/money-text"
 import { formatDateOnly } from "@/lib/finance/finance-format"
-import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { useSavingsGoalDetail } from "../hooks/use-savings"
 import { COMMON_NS, NS } from "../savings.constants"
 
@@ -20,7 +19,6 @@ interface Props {
 export function SavingsHistoryDialog({ savingsGoalId, onOpenChange, onDeleteContribution }: Props) {
   const { t } = useT(NS)
   const { t: tc } = useT(COMMON_NS)
-  const locale = useAppLocale()
   const { data, isLoading } = useSavingsGoalDetail(savingsGoalId)
 
   return (
@@ -37,7 +35,7 @@ export function SavingsHistoryDialog({ savingsGoalId, onOpenChange, onDeleteCont
           <ul className="min-w-0 divide-y divide-border">
             {data.contributions.map((c) => (
               <li key={c.id} className="flex items-center gap-3 py-2.5">
-                <span className="w-28 shrink-0 text-sm text-muted-foreground">{formatDateOnly(c.contributedAt, locale)}</span>
+                <span className="w-28 shrink-0 text-sm text-muted-foreground">{formatDateOnly(c.contributedAt)}</span>
                 <span className="min-w-0 flex-1 truncate text-sm">
                   {c.accountName}
                   {c.accountCurrencyCode !== null && c.accountAmount !== null && c.accountCurrencyCode !== data.currencyCode && (
