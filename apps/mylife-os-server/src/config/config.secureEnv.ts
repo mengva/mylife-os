@@ -113,7 +113,7 @@ const NODE_ENVS = ["development", "production", "test"] as const;
 
 /** Optional "true" / "false" switches. Unset means the default given to getBoolean. */
 const OPTIONAL_BOOLEAN_VARS = [
-    // Self-registration on /register. false = only admins can add accounts.
+    // Self-registration on /register. false = only admins can add accounts. Unset = open in development only.
     "PUBLIC_REGISTRATION",
 ] as const;
 
