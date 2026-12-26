@@ -66,6 +66,9 @@ export const VISITOR_QUESTION_ID = "question"
 
 export const REGISTER_PATH = "/register"
 
+/** The only page that asks a signed-in user for their mood: on the others the box would cover their work. */
+export const MOOD_QUESTION_PATH = "/dashboard"
+
 /** How long the popup stays before it closes by itself. */
 export const POPUP_MS = 6_000
 

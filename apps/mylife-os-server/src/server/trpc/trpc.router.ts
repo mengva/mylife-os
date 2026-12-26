@@ -1,5 +1,5 @@
 import { tRPCAdminUsersRouter } from "@/server/modules/admin/users/trpc/users.router";
-import { tRPCUserAuthRouter } from "@/server/modules/auth/trpc/auth.router";
+import { tRPCAuthRouter } from "@/server/modules/auth/trpc/auth.router";
 import { tRPCChatConversationsRouter } from "@/server/modules/chat/conversations/trpc/conversations.router";
 import { tRPCChatFriendsRouter } from "@/server/modules/chat/friends/trpc/friends.router";
 import { tRPCDashboardRouter } from "@/server/modules/dashboard/trpc/dashboard.router";
@@ -34,7 +34,7 @@ import { router } from "./trpc.procedures";
 
 export const appRouter = router({
   app: router({
-    auth: tRPCUserAuthRouter,
+    auth: tRPCAuthRouter,
     dashboard: tRPCDashboardRouter,
     admin: router({
       users: tRPCAdminUsersRouter,
