@@ -5,7 +5,7 @@ import "@workspace/ui/globals.css"
 import { LOCALES, resolveLocale } from "@workspace/shared/locale/common"
 import { cookies, headers } from "next/headers"
 import { I18nProvider } from "next-i18next/client"
-import { Toaster } from "react-hot-toast"
+import { AppToaster } from "@/components/common/app-toaster"
 import { PaletteProvider } from "@/components/theme/palette-provider"
 import { ThemeProvider } from "@/components/theme/theme-provider"
 import { LOCALE_COOKIE } from "@/lib/i18n/languages"
@@ -113,11 +113,9 @@ export default async function RootLayout({
                 id="web"
                 className="fixed inset-0 h-screen w-full overflow-y-auto"
               >
-                <TRPCProvider>
-                  {children}
-                  <Toaster position="bottom-right" />
-                </TRPCProvider>
+                <TRPCProvider>{children}</TRPCProvider>
               </div>
+              <AppToaster />
             </I18nProvider>
           </PaletteProvider>
         </ThemeProvider>

@@ -37,7 +37,7 @@ export function useReceipts(transactionId: string | null) {
 /**
  * Attaches images to a saved transaction, one after the other. The transaction is already saved,
  * so a failure never undoes it: the user is told what failed and can try those images again.
- * Shown as a toast, and as `stateOf` for the receipts dialog, which covers the toasts.
+ * Shown as a toast, and as `stateOf` in the receipts dialog, where it stays after the toast is gone.
  */
 export function useAttachReceipts() {
   const { t } = useT(NS)
