@@ -19,8 +19,13 @@ export const getFinanceTransactionsValidation = (locale?: Locale) => {
         zodValidationFinanceLimit,
         zodValidationTransactionType,
     } = getFinanceFieldValidation(locale);
-    const { zodValidationFinanceAccountId, zodValidationCategoryId, zodValidationTransactionId } =
-        getUuidValidation(locale);
+    const {
+        zodValidationFinanceAccountId,
+        zodValidationCategoryId,
+        zodValidationTransactionId,
+        zodValidationTransactionAttachmentId,
+        zodValidationMediaAssetId,
+    } = getUuidValidation(locale);
 
     /** When a shared bill is given, it cannot be smaller than the user's own share. */
     const billCoversAmount = (data: { amount?: number; totalBillAmount?: number | null }) =>
@@ -66,6 +71,17 @@ export const getFinanceTransactionsValidation = (locale?: Locale) => {
         zodValidationDeleteTransaction: z.object({
             transactionId: zodValidationTransactionId,
         }),
+        zodValidationListTransactionAttachments: z.object({
+            transactionId: zodValidationTransactionId,
+        }),
+        /** `assetId`: an image uploaded for TRANSACTION_RECEIPT. */
+        zodValidationAddTransactionAttachment: z.object({
+            transactionId: zodValidationTransactionId,
+            assetId: zodValidationMediaAssetId,
+        }),
+        zodValidationDeleteTransactionAttachment: z.object({
+            transactionAttachmentId: zodValidationTransactionAttachmentId,
+        }),
     };
 };
 
@@ -75,9 +91,15 @@ export const zodValidationListTransactions = defaults.zodValidationListTransacti
 export const zodValidationCreateTransaction = defaults.zodValidationCreateTransaction;
 export const zodValidationUpdateTransaction = defaults.zodValidationUpdateTransaction;
 export const zodValidationDeleteTransaction = defaults.zodValidationDeleteTransaction;
+export const zodValidationListTransactionAttachments = defaults.zodValidationListTransactionAttachments;
+export const zodValidationAddTransactionAttachment = defaults.zodValidationAddTransactionAttachment;
+export const zodValidationDeleteTransactionAttachment = defaults.zodValidationDeleteTransactionAttachment;
 
 export type ZodValidationListTransactionsInput = z.input<typeof zodValidationListTransactions>;
 export type ZodValidationListTransactions = z.output<typeof zodValidationListTransactions>;
 export type ZodValidationCreateTransaction = z.infer<typeof zodValidationCreateTransaction>;
 export type ZodValidationUpdateTransaction = z.infer<typeof zodValidationUpdateTransaction>;
 export type ZodValidationDeleteTransaction = z.infer<typeof zodValidationDeleteTransaction>;
+export type ZodValidationListTransactionAttachments = z.infer<typeof zodValidationListTransactionAttachments>;
+export type ZodValidationAddTransactionAttachment = z.infer<typeof zodValidationAddTransactionAttachment>;
+export type ZodValidationDeleteTransactionAttachment = z.infer<typeof zodValidationDeleteTransactionAttachment>;

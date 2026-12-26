@@ -47,5 +47,9 @@ describe("trash items: music and contacts", () => {
 
     const contact = item("contact", { name: "Noy", nickname: null, phone: "+8562012345678", debtCount: 2 })
     expect([itemTitle(contact, t, "en"), itemDetails(contact, t, "en")]).toEqual(["Noy", "+8562012345678 · contactDebts 2"])
+
+    const receipt = item("receipt", { fileName: "bill.jpg", type: "EXPENSE", amount: 12.5, currencyCode: "USD", note: "Lunch", date: "2026-12-01" })
+    expect(itemTitle(receipt, t, "en")).toBe("bill.jpg")
+    expect(itemDetails(receipt, t, "en")).toMatch(/^type\.EXPENSE .*12\.5.* · Lunch · .*2026/)
   })
 })

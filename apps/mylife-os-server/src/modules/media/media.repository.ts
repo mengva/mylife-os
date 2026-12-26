@@ -71,6 +71,14 @@ export class MediaRepository {
         });
     }
 
+    /** Where a receipt of one of the user's transactions is stored; null for anything else. */
+    static findReceipt(userId: string, id: string) {
+        return prisma.mediaAsset.findFirst({
+            where: { id, userId, status: "READY", transactionAttachment: { is: { userId } } },
+            select: { storageKey: true, isPrivate: true },
+        });
+    }
+
     /** Confirmed or released images under `prefix` that are still public, by id. */
     static findPublicImages(prefix: string, take: number, afterId?: string) {
         return prisma.mediaAsset.findMany({

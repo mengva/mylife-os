@@ -24,6 +24,8 @@ export interface TransactionDto {
     isDebtPayment: boolean;
     /** True when the row was created by a savings contribution (delete it from Savings). */
     isSavingsContribution: boolean;
+    /** Receipts (finance.transactions.attachments). */
+    attachmentCount: number;
     createdAt: string;
 }
 

@@ -11,6 +11,7 @@ import {
     MEDIA_AUDIO_MAX_BYTES,
     MEDIA_IMAGE_FORMATS,
     MEDIA_IMAGE_MAX_BYTES,
+    MEDIA_RECEIPT_MAX_BYTES,
     type MediaKind,
     type MediaPurpose,
 } from "@workspace/shared/schema/media";
@@ -78,6 +79,15 @@ export const MEDIA_PURPOSE_RULES: Record<MediaPurpose, MediaPurposeRule> = {
         folder: "contacts",
         formats: MEDIA_IMAGE_FORMATS,
         maxBytes: MEDIA_IMAGE_MAX_BYTES,
+        isPrivate: true,
+    },
+    // Receipts show what someone bought: read through GET /media/receipts/:assetId (media.receiptLink).
+    TRANSACTION_RECEIPT: {
+        kind: "IMAGE",
+        resourceType: "image",
+        folder: "receipts",
+        formats: MEDIA_IMAGE_FORMATS,
+        maxBytes: MEDIA_RECEIPT_MAX_BYTES,
         isPrivate: true,
     },
     // Cloudinary keeps audio under "video". Played from its plain URL (toAudioStreamUrl), so not private.

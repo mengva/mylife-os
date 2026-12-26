@@ -13,6 +13,7 @@ const [
     { describeProcedures },
     { getFinanceMessage },
     { FinanceAccountsServices: Accounts },
+    { FinanceAttachmentsServices: Attachments },
     { FinanceBudgetsServices: Budgets },
     { FinanceCategoriesServices: Categories },
     { FinanceContactsServices: Contacts },
@@ -25,6 +26,7 @@ const [
     import("@/server/server/trpc/trpc.test.utils"),
     import("@/server/locales/finance/locale.finance"),
     import("./accounts/accounts.services"),
+    import("./attachments/attachments.services"),
     import("./budgets/budgets.services"),
     import("./categories/categories.services"),
     import("./contacts/contacts.services"),
@@ -195,6 +197,17 @@ describeProcedures(
             input: { transactionId: ID, note: "Lunch" }, invalid: { transactionId: ID, userId: ID },
         },
         { path: "finance.transactions.delete", service: Transactions, method: "remove", message: "transactionDeleted", input: { transactionId: ID }, invalid: {} },
+
+        // ----- receipts of a transaction
+        { path: "finance.transactions.attachments.list", service: Attachments, method: "list", input: { transactionId: ID }, invalid: {} },
+        {
+            path: "finance.transactions.attachments.add", service: Attachments, method: "add", message: "attachmentAdded",
+            input: { transactionId: ID, assetId: ACCOUNT }, invalid: { transactionId: ID, assetId: "https://example.com/a.jpg" },
+        },
+        {
+            path: "finance.transactions.attachments.remove", service: Attachments, method: "remove", message: "attachmentDeleted",
+            input: { transactionAttachmentId: ID }, invalid: { transactionAttachmentId: "x" },
+        },
     ],
     { get: getFinanceMessage as never, logTag: "[finance]" }
 );

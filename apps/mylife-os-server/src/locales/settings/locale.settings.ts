@@ -53,6 +53,9 @@ const messages = {
     trashRestoreContactExists: 'A contact with this name already exists. Rename or delete it, then restore this one.',
     trashRestoreAudioSongMissing: 'The song of this audio file is gone. Restore the song first, then this file.',
     trashRestoreAudioFileMissing: 'This audio file is no longer in storage, so it cannot be restored.',
+    trashRestoreReceiptTransactionMissing: 'The transaction of this receipt is gone. Restore the transaction first, then this receipt.',
+    trashRestoreReceiptLimit: 'This transaction already has as many receipts as it can have. Delete one first, then restore this one.',
+    trashRestoreReceiptFileMissing: 'The image of this receipt is no longer in storage, so it cannot be restored.',
     trashRestoreConflict: 'This item could not be restored because related data has changed.',
   },
   lo: {
@@ -92,6 +95,9 @@ const messages = {
     trashRestoreContactExists: 'ມີຜູ້ຕິດຕໍ່ຊື່ນີ້ແລ້ວ. ກະລຸນາປ່ຽນຊື່ ຫຼື ລຶບຜູ້ນັ້ນກ່ອນ, ແລ້ວຈຶ່ງກູ້ຄືນຜູ້ນີ້.',
     trashRestoreAudioSongMissing: 'ເພງຂອງໄຟລ໌ສຽງນີ້ບໍ່ມີແລ້ວ. ກະລຸນາກູ້ຄືນເພງກ່ອນ, ແລ້ວຈຶ່ງກູ້ຄືນໄຟລ໌ນີ້.',
     trashRestoreAudioFileMissing: 'ໄຟລ໌ສຽງນີ້ບໍ່ມີໃນບ່ອນເກັບແລ້ວ, ຈຶ່ງກູ້ຄືນບໍ່ໄດ້.',
+    trashRestoreReceiptTransactionMissing: 'ລາຍການເງິນຂອງໃບບິນນີ້ບໍ່ມີແລ້ວ. ກະລຸນາກູ້ຄືນລາຍການກ່ອນ, ແລ້ວຈຶ່ງກູ້ຄືນໃບບິນນີ້.',
+    trashRestoreReceiptLimit: 'ລາຍການນີ້ມີໃບບິນເຕັມຈຳນວນແລ້ວ. ກະລຸນາລຶບອອກໜຶ່ງຮູບກ່ອນ, ແລ້ວຈຶ່ງກູ້ຄືນອັນນີ້.',
+    trashRestoreReceiptFileMissing: 'ຮູບຂອງໃບບິນນີ້ບໍ່ມີໃນບ່ອນເກັບແລ້ວ, ຈຶ່ງກູ້ຄືນບໍ່ໄດ້.',
     trashRestoreConflict: 'ກູ້ຄືນລາຍການນີ້ບໍ່ໄດ້ ເພາະຂໍ້ມູນທີ່ກ່ຽວຂ້ອງມີການປ່ຽນແປງ.',
   },
   th: {
@@ -131,6 +137,9 @@ const messages = {
     trashRestoreContactExists: 'มีผู้ติดต่อชื่อนี้อยู่แล้ว กรุณาเปลี่ยนชื่อหรือลบคนนั้นก่อน แล้วจึงกู้คืนคนนี้',
     trashRestoreAudioSongMissing: 'เพลงของไฟล์เสียงนี้ไม่มีแล้ว กรุณากู้คืนเพลงก่อน แล้วจึงกู้คืนไฟล์นี้',
     trashRestoreAudioFileMissing: 'ไฟล์เสียงนี้ไม่มีในที่จัดเก็บแล้ว จึงกู้คืนไม่ได้',
+    trashRestoreReceiptTransactionMissing: 'รายการเงินของใบเสร็จนี้ไม่มีแล้ว กรุณากู้คืนรายการก่อน แล้วจึงกู้คืนใบเสร็จนี้',
+    trashRestoreReceiptLimit: 'รายการนี้มีใบเสร็จครบจำนวนแล้ว กรุณาลบออกหนึ่งรูปก่อน แล้วจึงกู้คืนอันนี้',
+    trashRestoreReceiptFileMissing: 'รูปของใบเสร็จนี้ไม่มีในที่จัดเก็บแล้ว จึงกู้คืนไม่ได้',
     trashRestoreConflict: 'กู้คืนรายการนี้ไม่ได้ เพราะข้อมูลที่เกี่ยวข้องมีการเปลี่ยนแปลง',
   },
   zh: {
@@ -170,6 +179,9 @@ const messages = {
     trashRestoreContactExists: '已存在同名的联系人。请先重命名或删除它，再恢复此联系人。',
     trashRestoreAudioSongMissing: '此音频文件所属的歌曲已不存在。请先恢复歌曲，再恢复此文件。',
     trashRestoreAudioFileMissing: '此音频文件已不在存储中，因此无法恢复。',
+    trashRestoreReceiptTransactionMissing: '此收据所属的交易已不存在。请先恢复交易，再恢复此收据。',
+    trashRestoreReceiptLimit: '该交易的收据数量已达上限。请先删除一张，再恢复此收据。',
+    trashRestoreReceiptFileMissing: '此收据的图片已不在存储中，因此无法恢复。',
     trashRestoreConflict: '相关数据已更改，因此无法恢复该项目。',
   },
 } satisfies Record<Locale, Record<string, string>>;

@@ -7,6 +7,7 @@ import {
     contactHandler,
     debtHandler,
     debtPaymentHandler,
+    receiptHandler,
     recurringExpenseHandler,
     savingsContributionHandler,
     savingsGoalHandler,
@@ -203,4 +204,5 @@ export const TRASH_HANDLERS: Record<TrashEntity, TrashHandler<unknown>> = {
     playlist: playlistHandler,
     audio: audioHandler,
     contact: contactHandler,
+    receipt: receiptHandler,
 };

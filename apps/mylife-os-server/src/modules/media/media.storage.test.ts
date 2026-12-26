@@ -79,6 +79,12 @@ describe("MediaStorage.readImage", () => {
         expect(fetchMock.mock.calls[1]![0]).toContain("/image/upload/c_fill,g_auto,h_192,w_192/");
     });
 
+    it("keeps the whole image when asked, only smaller", async () => {
+        const fetchMock = answer(200);
+        await MediaStorage.readImage("app/receipts/u/a", 1600, true, "whole");
+        expect(fetchMock.mock.calls[0]![0]).toMatch(/\/image\/authenticated\/s--[^/]+--\/c_limit,h_1600,w_1600\/f_webp,q_auto\//);
+    });
+
     it("returns null for a missing image and fails on any other answer", async () => {
         answer(404);
         expect(await MediaStorage.readImage("k", 192, true)).toBeNull();

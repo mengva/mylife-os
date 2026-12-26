@@ -46,7 +46,7 @@ const LIST_MODELS: string[] = Object.values(SECTION_MODELS).flatMap((models) => 
 const CHILDREN: Record<string, string[]> = {
     dailyJournal: ["journalSongs"], goal: ["progressLogs"], habit: ["logs"], monthlyBudget: ["categoryBudgets"],
     recurringExpense: ["logs"], savingsGoal: ["contributions"], debt: ["payments"], song: ["versions", "audios"],
-    playlist: ["items"],
+    playlist: ["items"], transaction: ["attachments"],
 };
 
 /** The date each ordered list is sorted by (oldest first). */
@@ -79,6 +79,12 @@ const seedChild = (child: string, userId: string, index: number): Row => {
     const songId = `song-${userId}-${index}`;
     if (child === "journalSongs") return { journalId: `dailyJournal-${userId}-${index}`, songId, createdAt: EARLY };
     if (child === "items") return { id, audioId: `audios-${userId}-${index}`, position: 0 };
+    if (child === "attachments") {
+        return {
+            id, userId, transactionId: `transaction-${userId}-${index}`, assetId: "PRIVATE-asset", createdAt: EARLY,
+            asset: { fileName: "ໃບບິນ.jpg", mimeType: "image/jpeg", sizeBytes: 2048n, storageKey: "PRIVATE/receipt-key" },
+        };
+    }
     if (child !== "audios") return { id };
     return {
         id, userId, songId, versionId: null, kind: "DEMO", title: null, isPrimary: true, createdAt: EARLY,
@@ -257,6 +263,14 @@ describe("export", () => {
                 }
             }
         }
+    });
+
+    it("lists the receipts of a transaction without the image or its storage key", async () => {
+        const { finance } = (await exportAll()).sections as Sections;
+        expect(finance!.transactions!.find((row) => row.id === `transaction-${USER}-0`)!.attachments).toEqual([{
+            id: `attachments-${USER}-0`, createdAt: EARLY.toISOString(),
+            asset: { fileName: "ໃບບິນ.jpg", mimeType: "image/jpeg", sizeBytes: "2048" },
+        }]);
     });
 
     it("describes the audio files of a song without the file or its storage key", async () => {

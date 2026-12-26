@@ -24,7 +24,8 @@
     "song": "Song",
     "playlist": "Playlist",
     "audio": "Audio file",
-    "contact": "Contact"
+    "contact": "Contact",
+    "receipt": "Receipt"
   },
   "type": {
     "INCOME": "Income",

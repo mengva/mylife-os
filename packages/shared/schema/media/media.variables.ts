@@ -17,6 +17,8 @@ import {
     MEDIA_IMAGE_MIME_TYPES,
     MEDIA_IMAGE_TYPES_LABEL,
     MEDIA_PURPOSES,
+    MEDIA_RECEIPT_MAX_BYTES,
+    MEDIA_RECEIPT_MAX_MB,
 } from "./media.constants";
 
 // ==========================================
@@ -48,13 +50,16 @@ const buildMediaValidation = (locale: Locale) => {
         errorMap: () => ({ message: msg("imageTypeInvalid", { types: MEDIA_IMAGE_TYPES_LABEL }) }),
     });
 
+    /** The size of a file that is not empty; the largest size depends on what the file is for. */
+    const zodValidationMediaFileSize = z
+        .number({ invalid_type_error: msg("required", { label: lbl("fileSize") }) })
+        .int(msg("required", { label: lbl("fileSize") }))
+        .min(1, msg("fileEmpty"));
     const fileSize = (maxBytes: number, maxMb: number) =>
-        z.number({ invalid_type_error: msg("required", { label: lbl("fileSize") }) })
-            .int(msg("required", { label: lbl("fileSize") }))
-            .min(1, msg("fileEmpty"))
-            .max(maxBytes, msg("fileTooLarge", { max: maxMb }));
+        zodValidationMediaFileSize.max(maxBytes, msg("fileTooLarge", { max: maxMb }));
 
     const zodValidationMediaImageSize = fileSize(MEDIA_IMAGE_MAX_BYTES, MEDIA_IMAGE_MAX_MB);
+    const zodValidationMediaReceiptSize = fileSize(MEDIA_RECEIPT_MAX_BYTES, MEDIA_RECEIPT_MAX_MB);
 
     /** A file name with an accepted audio extension. */
     const zodValidationMediaAudioFileName = zodValidationMediaFileName.refine((name) => audioMimeTypeOf(name) !== null, {
@@ -66,7 +71,9 @@ const buildMediaValidation = (locale: Locale) => {
         zodValidationMediaPurpose,
         zodValidationMediaFileName,
         zodValidationMediaImageMimeType,
+        zodValidationMediaFileSize,
         zodValidationMediaImageSize,
+        zodValidationMediaReceiptSize,
         zodValidationMediaAudioFileName,
         zodValidationMediaAudioSize,
     };
@@ -95,6 +102,8 @@ const defaultSchemas = getMediaFieldValidation("en");
 export const zodValidationMediaPurpose = defaultSchemas.zodValidationMediaPurpose;
 export const zodValidationMediaFileName = defaultSchemas.zodValidationMediaFileName;
 export const zodValidationMediaImageMimeType = defaultSchemas.zodValidationMediaImageMimeType;
+export const zodValidationMediaFileSize = defaultSchemas.zodValidationMediaFileSize;
 export const zodValidationMediaImageSize = defaultSchemas.zodValidationMediaImageSize;
+export const zodValidationMediaReceiptSize = defaultSchemas.zodValidationMediaReceiptSize;
 export const zodValidationMediaAudioFileName = defaultSchemas.zodValidationMediaAudioFileName;
 export const zodValidationMediaAudioSize = defaultSchemas.zodValidationMediaAudioSize;
