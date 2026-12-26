@@ -1,0 +1,69 @@
+import { test as base, expect, type BrowserContext, type Page } from "@playwright/test"
+import { API_URL, FAKES_URL, WEB_URL } from "../../src/settings"
+
+const OWN_ORIGINS = [WEB_URL, API_URL]
+const STORAGE_UPLOAD = "https://api.cloudinary.com/**"
+
+/** Keeps a browser on this computer: image uploads go to the test storage, anything else outside is refused. */
+async function stayLocal(context: BrowserContext): Promise<void> {
+  await context.route(
+    (url) => url.protocol.startsWith("http") && !OWN_ORIGINS.includes(url.origin),
+    (route) => route.abort()
+  )
+  await context.route(STORAGE_UPLOAD, async (route) => {
+    const request = route.request()
+    const stored = await fetch(`${FAKES_URL}/upload`, {
+      method: "POST",
+      headers: { "Content-Type": (await request.headerValue("content-type")) ?? "" },
+      body: new Uint8Array(request.postDataBuffer() ?? []),
+    })
+    await route.fulfill({
+      status: stored.status,
+      headers: { "Access-Control-Allow-Origin": "*", "Content-Type": "application/json" },
+      body: await stored.text(),
+    })
+  })
+}
+
+/**
+ * The greeting and the mood question lie over the buttons of a page until they are closed, so they
+ * are closed as soon as they appear. Not with the mouse: an open menu or dialog can lie over them.
+ * The next one can appear at once, so the button need not disappear.
+ */
+const closeGreetings = (page: Page): Promise<void> => {
+  const closeButton = page.getByRole("status").getByRole("button", { name: "Close greeting" })
+  return page.addLocatorHandler(closeButton, () => closeButton.dispatchEvent("click"), { noWaitAfter: true })
+}
+
+interface Fixtures {
+  prepared: void
+  /** Opens another browser: its own cookies and its own device. */
+  newBrowser: () => Promise<Page>
+}
+
+export const test = base.extend<Fixtures>({
+  prepared: [
+    async ({ context, page }, use) => {
+      // Every test comes from one address: without this, the limits meant for one visitor would add up.
+      await fetch(`${FAKES_URL}/reset-rate-limits`)
+      await stayLocal(context)
+      await closeGreetings(page)
+      await use()
+    },
+    { auto: true },
+  ],
+  newBrowser: async ({ browser }, use) => {
+    const opened: BrowserContext[] = []
+    await use(async () => {
+      const context = await browser.newContext()
+      opened.push(context)
+      await stayLocal(context)
+      const page = await context.newPage()
+      await closeGreetings(page)
+      return page
+    })
+    await Promise.all(opened.map((context) => context.close()))
+  },
+})
+
+export { expect }

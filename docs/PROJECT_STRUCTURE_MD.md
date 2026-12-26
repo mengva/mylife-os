@@ -18,7 +18,8 @@ and **Simplified Chinese (`zh`)**. Zod validation messages support all four.
 mylife-os/
 ├── apps/
 │   ├── mylife-os-web/            # Next.js 16 frontend (App Router)
-│   └── mylife-os-server/         # Bun + Hono + tRPC + Prisma backend
+│   ├── mylife-os-server/         # Bun + Hono + tRPC + Prisma backend
+│   └── mylife-os-e2e/            # End-to-end tests of both in Chrome (Playwright)
 ├── packages/
 │   ├── shared/                   # @workspace/shared: schema, locale, utils, env, ...
 │   ├── ui/                       # @workspace/ui — shadcn/ui components
