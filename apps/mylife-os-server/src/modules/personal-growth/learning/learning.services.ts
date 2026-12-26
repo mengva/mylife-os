@@ -4,6 +4,7 @@ import {
     type ZodValidationCreateLearning,
     type ZodValidationLearningOverview,
     type ZodValidationListLearning,
+    type ZodValidationUpdateLearning,
 } from "@workspace/shared/schema/personal-growth";
 import {
     dateOnlyToDate,
@@ -26,6 +27,15 @@ const toRecordDto = (row: LearningRecordRow): LearningRecordDto => ({
     resourceUrl: row.resourceUrl,
     learnedAt: toDateOnly(row.learnedAt),
     durationMinutes: row.durationMinutes ?? 0,
+});
+
+const toRecordData = (input: ZodValidationCreateLearning) => ({
+    title: input.title,
+    topic: emptyToNull(input.topic),
+    description: emptyToNull(input.description),
+    resourceUrl: emptyToNull(input.resourceUrl),
+    durationMinutes: input.durationMinutes,
+    learnedAt: dateOnlyToTimestamp(input.learnedAt),
 });
 
 export class LearningServices {
@@ -69,16 +79,14 @@ export class LearningServices {
     }
 
     static async create(actor: PersonalGrowthActor, input: ZodValidationCreateLearning): Promise<LearningRecordDto> {
-        const row = await Repo.create({
-            userId: actor.userId,
-            title: input.title,
-            topic: emptyToNull(input.topic),
-            description: emptyToNull(input.description),
-            resourceUrl: emptyToNull(input.resourceUrl),
-            durationMinutes: input.durationMinutes,
-            learnedAt: dateOnlyToTimestamp(input.learnedAt),
-        });
+        const row = await Repo.create({ userId: actor.userId, ...toRecordData(input) });
         return toRecordDto(row);
+    }
+
+    static async update(actor: PersonalGrowthActor, input: ZodValidationUpdateLearning) {
+        const { count } = await Repo.update(actor.userId, input.id, toRecordData(input));
+        if (count === 0) return personalGrowthError(actor, "learningNotFound", "NOT_FOUND");
+        return { id: input.id };
     }
 
     /** Moves the learning record to the trash (restorable for TRASH_RETENTION_DAYS); `trashItemId` lets the client offer "Undo". */

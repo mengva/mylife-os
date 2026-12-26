@@ -12,6 +12,7 @@ import { FinanceStatCard } from "@/components/finance/finance-stat-card"
 import { MusicChip } from "@/components/music/music-chip"
 import { useLearning } from "../hooks/use-learning"
 import { ALL_TOPICS, NO_TOPIC, NS, SEARCH_DEBOUNCE_MS } from "../learning.constants"
+import type { LearningRecord } from "../learning.types"
 import { formatMinutes } from "../learning.utils"
 import { LearningFormDialog } from "./learning-form-dialog"
 import { LearningRow } from "./learning-row"
@@ -23,7 +24,7 @@ export default function LearningPage() {
   const [topicFilter, setTopicFilter] = useState(ALL_TOPICS)
   const [searchInput, setSearchInput] = useState("")
   const [search, setSearch] = useState("")
-  const [formOpen, setFormOpen] = useState(false)
+  const [form, setForm] = useState<{ record?: LearningRecord } | null>(null)
 
   // Debounce the search box so every key press does not hit the API.
   useEffect(() => {
@@ -31,7 +32,7 @@ export default function LearningPage() {
     return () => clearTimeout(id)
   }, [searchInput])
 
-  const { today, records, isLoading, isError, refetch, overview, create, remove } = useLearning(topicFilter, search)
+  const { today, records, isLoading, isError, refetch, overview, activeTopic, create, update, remove } = useLearning(topicFilter, search)
 
   const topicNames = useMemo(
     () => (overview?.byTopic ?? []).map((row) => row.topic).filter((topic): topic is string => topic !== null),
@@ -54,7 +55,7 @@ export default function LearningPage() {
         title={t("title")}
         subtitle={t("subtitle")}
         actions={
-          <Button onClick={() => setFormOpen(true)}>
+          <Button onClick={() => setForm({})}>
             <Plus className="size-4" />
             {t("newRecord")}
           </Button>
@@ -97,13 +98,13 @@ export default function LearningPage() {
               </label>
 
               <div className="flex flex-wrap gap-2">
-                <MusicChip active={topicFilter === ALL_TOPICS} onClick={() => setTopicFilter(ALL_TOPICS)}>
+                <MusicChip active={activeTopic === ALL_TOPICS} onClick={() => setTopicFilter(ALL_TOPICS)}>
                   {t("all")} <small>{allSessions}</small>
                 </MusicChip>
                 {overview.byTopic.map((row) => {
                   const value = row.topic ?? NO_TOPIC
                   return (
-                    <MusicChip key={value} active={topicFilter === value} onClick={() => setTopicFilter(value)}>
+                    <MusicChip key={value} active={activeTopic === value} onClick={() => setTopicFilter(value)}>
                       {row.topic ?? t("general")} <small>{row.sessions}</small>
                     </MusicChip>
                   )
@@ -116,7 +117,12 @@ export default function LearningPage() {
                 ) : (
                   <div className="space-y-1">
                     {records.map((record) => (
-                      <LearningRow key={record.id} record={record} onDelete={() => void confirmDelete(record.id)} />
+                      <LearningRow
+                        key={record.id}
+                        record={record}
+                        onEdit={() => setForm({ record })}
+                        onDelete={() => void confirmDelete(record.id)}
+                      />
                     ))}
                   </div>
                 )}
@@ -131,8 +137,17 @@ export default function LearningPage() {
         </>
       )}
 
-      {/* Remounted on every open so the form starts empty */}
-      <LearningFormDialog key={formOpen ? "open" : "closed"} open={formOpen} today={today} topics={topicNames} onOpenChange={setFormOpen} onSave={create} />
+      {/* Remounted on every open so the form starts empty, or with the record to change */}
+      <LearningFormDialog
+        key={form ? (form.record?.id ?? "new") : "closed"}
+        open={form !== null}
+        today={today}
+        topics={topicNames}
+        record={form?.record}
+        onOpenChange={(open) => !open && setForm(null)}
+        onCreate={create}
+        onUpdate={update}
+      />
     </div>
   )
 }

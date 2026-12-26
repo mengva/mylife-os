@@ -36,6 +36,29 @@ export class HabitsRepository {
         return prisma.habit.create({ data, select: HABIT_SELECT });
     }
 
+    /**
+     * Changes the caller's habit. The start date may only move to a later day when no ticked day
+     * would fall before it. One statement, so a tick saved at the same time cannot slip in between.
+     */
+    static update(
+        userId: string,
+        id: string,
+        data: Pick<Prisma.HabitUncheckedUpdateManyInput, "name" | "icon" | "frequency" | "targetCount"> & { startDate: Date }
+    ) {
+        const { startDate } = data;
+        return prisma.habit.updateMany({
+            where: {
+                id,
+                userId,
+                OR: [
+                    { startDate: { gte: startDate } },
+                    { logs: { none: { completed: true, date: { lt: startDate } } } },
+                ],
+            },
+            data,
+        });
+    }
+
     static setActive(userId: string, id: string, isActive: boolean) {
         return prisma.habit.updateMany({ where: { id, userId }, data: { isActive } });
     }

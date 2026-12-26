@@ -1,6 +1,6 @@
 "use client"
 
-import { Check, Circle, Flame, Pause, Play, Trash2 } from "lucide-react"
+import { Check, Circle, Flame, Pause, Pencil, Play, Trash2 } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
@@ -15,10 +15,11 @@ interface Props {
   pending?: { habitId: string; date: string; done: boolean }
   onToggle: (date: string, done: boolean) => void
   onSetActive: (isActive: boolean) => void
+  onEdit: () => void
   onDelete: () => void
 }
 
-export function HabitRow({ habit, weekDates, pending, onToggle, onSetActive, onDelete }: Props) {
+export function HabitRow({ habit, weekDates, pending, onToggle, onSetActive, onEdit, onDelete }: Props) {
   const { t } = useT(NS)
   const Icon = HABIT_ICON_COMPONENT[habit.icon]
   const weekly = habit.frequency !== "DAILY"
@@ -82,6 +83,9 @@ export function HabitRow({ habit, weekDates, pending, onToggle, onSetActive, onD
             title={habit.isActive ? t("pause") : t("resume")}
           >
             {habit.isActive ? <Pause className="size-3.5" /> : <Play className="size-3.5" />}
+          </Button>
+          <Button variant="outline" size="icon-sm" onClick={onEdit} aria-label={t("edit")} title={t("edit")}>
+            <Pencil className="size-3.5" />
           </Button>
           <Button variant="outline" size="icon-sm" onClick={onDelete} aria-label={t("delete")} title={t("delete")}>
             <Trash2 className="size-3.5" />

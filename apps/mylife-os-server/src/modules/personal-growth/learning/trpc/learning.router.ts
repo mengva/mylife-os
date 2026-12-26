@@ -8,6 +8,7 @@ const {
     zodValidationLearningOverview,
     zodValidationLearningById,
     zodValidationCreateLearning,
+    zodValidationUpdateLearning,
 } = getLearningValidation();
 
 export const tRPCLearningRouter = router({
@@ -16,5 +17,6 @@ export const tRPCLearningRouter = router({
         .input(zodValidationLearningOverview)
         .query(({ ctx, input }) => Controller.overview(ctx, input)),
     create: protectedProcedure.input(zodValidationCreateLearning).mutation(({ ctx, input }) => Controller.create(ctx, input)),
+    update: protectedProcedure.input(zodValidationUpdateLearning).mutation(({ ctx, input }) => Controller.update(ctx, input)),
     remove: protectedProcedure.input(zodValidationLearningById).mutation(({ ctx, input }) => Controller.remove(ctx, input)),
 });

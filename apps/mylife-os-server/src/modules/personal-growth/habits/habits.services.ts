@@ -9,6 +9,7 @@ import {
     type ZodValidationHabitsOverview,
     type ZodValidationSetHabitActive,
     type ZodValidationToggleHabitLog,
+    type ZodValidationUpdateHabit,
 } from "@workspace/shared/schema/personal-growth";
 import {
     daysBetweenDateOnly,
@@ -58,6 +59,10 @@ function weeklyStreak(done: Set<string>, firstDayOfWeek: string, target: number)
     }
     return streak;
 }
+
+/** Times per week; a daily habit is ticked once a day. */
+const targetFor = (input: Pick<ZodValidationCreateHabit, "frequency" | "targetCount">) =>
+    input.frequency === "DAILY" ? 1 : input.targetCount;
 
 type HabitWithDone = HabitRow & { done: Set<string>; start: string };
 
@@ -142,10 +147,28 @@ export class HabitsServices {
             description: emptyToNull(input.description),
             icon: input.icon,
             frequency: input.frequency,
-            targetCount: input.frequency === "DAILY" ? 1 : input.targetCount,
+            targetCount: targetFor(input),
             startDate: dateOnlyToDate(input.startDate),
         });
         return { id: row.id };
+    }
+
+    /** Ticked days, the pause state and the description stay as they are. Streaks and rates follow the new target. */
+    static async update(actor: PersonalGrowthActor, input: ZodValidationUpdateHabit) {
+        const { count } = await Repo.update(actor.userId, input.id, {
+            name: input.name,
+            icon: input.icon,
+            frequency: input.frequency,
+            targetCount: targetFor(input),
+            startDate: dateOnlyToDate(input.startDate),
+        });
+        if (count === 0) {
+            const exists = await Repo.findById(actor.userId, input.id);
+            return exists
+                ? personalGrowthError(actor, "habitStartAfterLog", "BAD_REQUEST")
+                : personalGrowthError(actor, "habitNotFound", "NOT_FOUND");
+        }
+        return { id: input.id };
     }
 
     static async setActive(actor: PersonalGrowthActor, input: ZodValidationSetHabitActive) {

@@ -14,8 +14,10 @@ import {
   LEARNING_MIN_MINUTES,
   getLearningValidation,
   type ZodValidationCreateLearningInput,
+  type ZodValidationUpdateLearning,
 } from "@workspace/shared/schema/personal-growth"
 import { DEFAULT_MINUTES, NS } from "../learning.constants"
+import type { LearningRecord } from "../learning.types"
 
 type Field = "title" | "topic" | "durationMinutes" | "learnedAt" | "resourceUrl" | "description"
 type Errors = Partial<Record<Field, string>>
@@ -26,24 +28,27 @@ interface Props {
   /** Existing topics, offered as suggestions. */
   topics: string[]
   onOpenChange: (open: boolean) => void
-  onSave: (input: ZodValidationCreateLearningInput) => Promise<void>
+  /** The record to change; without one the form makes a new record. */
+  record?: LearningRecord
+  onCreate: (input: ZodValidationCreateLearningInput) => Promise<void>
+  onUpdate: (input: ZodValidationUpdateLearning) => Promise<void>
 }
 
-export function LearningFormDialog({ open, today, topics, onOpenChange, onSave }: Props) {
+export function LearningFormDialog({ open, today, topics, record, onOpenChange, onCreate, onUpdate }: Props) {
   const { t } = useT(NS)
   const locale = useAppLocale()
-  const [title, setTitle] = useState("")
-  const [topic, setTopic] = useState("")
-  const [minutes, setMinutes] = useState(String(DEFAULT_MINUTES))
-  const [learnedAt, setLearnedAt] = useState(today)
-  const [resourceUrl, setResourceUrl] = useState("")
-  const [description, setDescription] = useState("")
+  const [title, setTitle] = useState(record?.title ?? "")
+  const [topic, setTopic] = useState(record?.topic ?? "")
+  const [minutes, setMinutes] = useState(String(record ? record.durationMinutes || "" : DEFAULT_MINUTES))
+  const [learnedAt, setLearnedAt] = useState(record?.learnedAt ?? today)
+  const [resourceUrl, setResourceUrl] = useState(record?.resourceUrl ?? "")
+  const [description, setDescription] = useState(record?.description ?? "")
   const [errors, setErrors] = useState<Errors>({})
   const [busy, setBusy] = useState(false)
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
-    const input: ZodValidationCreateLearningInput = {
+    const values = {
       title,
       topic: topic.trim() || null,
       durationMinutes: minutes === "" ? Number.NaN : Number(minutes),
@@ -52,7 +57,7 @@ export function LearningFormDialog({ open, today, topics, onOpenChange, onSave }
       description: description.trim() || null,
     }
     // Same shared schema as the server, with messages in the current language.
-    const parsed = getLearningValidation(locale).zodValidationCreateLearning.safeParse(input)
+    const parsed = getLearningValidation(locale).zodValidationCreateLearning.safeParse(values)
     if (!parsed.success) {
       const next: Errors = {}
       for (const issue of parsed.error.issues) {
@@ -64,7 +69,8 @@ export function LearningFormDialog({ open, today, topics, onOpenChange, onSave }
     }
     setBusy(true)
     try {
-      await onSave(input)
+      if (record) await onUpdate({ id: record.id, ...values })
+      else await onCreate(values)
       onOpenChange(false)
     } catch {
       // The error toast is already shown; keep the dialog open.
@@ -77,7 +83,7 @@ export function LearningFormDialog({ open, today, topics, onOpenChange, onSave }
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{t("newRecord")}</DialogTitle>
+          <DialogTitle>{t(record ? "edit" : "newRecord")}</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={submit} className="space-y-4" noValidate>

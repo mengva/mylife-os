@@ -20,6 +20,15 @@ export const getHabitsValidation = (locale?: Locale) => {
             targetCount: v.zodValidationHabitTarget.default(1),
             startDate: v.zodValidationHabitStartDate,
         }),
+        /** Every field is sent; there are no defaults, so nothing is reset by leaving it out. */
+        zodValidationUpdateHabit: z.object({
+            id: zodValidationHabitId,
+            name: v.zodValidationHabitName,
+            icon: v.zodValidationHabitIcon,
+            frequency: v.zodValidationHabitFrequency,
+            targetCount: v.zodValidationHabitTarget,
+            startDate: v.zodValidationHabitStartDate,
+        }),
         zodValidationSetHabitActive: z.object({ id: zodValidationHabitId, isActive: v.zodValidationHabitActive }),
         zodValidationToggleHabitLog: z.object({
             habitId: zodValidationHabitId,
@@ -34,6 +43,7 @@ const defaults = getHabitsValidation("en");
 export const zodValidationHabitsOverview = defaults.zodValidationHabitsOverview;
 export const zodValidationHabitById = defaults.zodValidationHabitById;
 export const zodValidationCreateHabit = defaults.zodValidationCreateHabit;
+export const zodValidationUpdateHabit = defaults.zodValidationUpdateHabit;
 export const zodValidationSetHabitActive = defaults.zodValidationSetHabitActive;
 export const zodValidationToggleHabitLog = defaults.zodValidationToggleHabitLog;
 
@@ -41,5 +51,6 @@ export type ZodValidationHabitsOverview = z.output<typeof zodValidationHabitsOve
 export type ZodValidationHabitById = z.output<typeof zodValidationHabitById>;
 export type ZodValidationCreateHabitInput = z.input<typeof zodValidationCreateHabit>;
 export type ZodValidationCreateHabit = z.output<typeof zodValidationCreateHabit>;
+export type ZodValidationUpdateHabit = z.output<typeof zodValidationUpdateHabit>;
 export type ZodValidationSetHabitActive = z.output<typeof zodValidationSetHabitActive>;
 export type ZodValidationToggleHabitLog = z.output<typeof zodValidationToggleHabitLog>;

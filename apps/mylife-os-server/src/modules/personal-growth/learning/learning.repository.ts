@@ -74,4 +74,8 @@ export class LearningRepository {
         return prisma.learningRecord.create({ data, select: RECORD_SELECT });
     }
 
+    /** Changes the record only when it belongs to the user. */
+    static update(userId: string, id: string, data: Prisma.LearningRecordUncheckedUpdateManyInput) {
+        return prisma.learningRecord.updateMany({ where: { id, userId }, data });
+    }
 }

@@ -7,6 +7,7 @@ const {
     zodValidationHabitsOverview,
     zodValidationHabitById,
     zodValidationCreateHabit,
+    zodValidationUpdateHabit,
     zodValidationSetHabitActive,
     zodValidationToggleHabitLog,
 } = getHabitsValidation();
@@ -16,6 +17,7 @@ export const tRPCHabitsRouter = router({
         .input(zodValidationHabitsOverview)
         .query(({ ctx, input }) => Controller.overview(ctx, input)),
     create: protectedProcedure.input(zodValidationCreateHabit).mutation(({ ctx, input }) => Controller.create(ctx, input)),
+    update: protectedProcedure.input(zodValidationUpdateHabit).mutation(({ ctx, input }) => Controller.update(ctx, input)),
     setActive: protectedProcedure
         .input(zodValidationSetHabitActive)
         .mutation(({ ctx, input }) => Controller.setActive(ctx, input)),

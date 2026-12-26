@@ -11,6 +11,7 @@ import { FinanceStatCard } from "@/components/finance/finance-stat-card"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { useHabits } from "../hooks/use-habits"
 import { NS } from "../habits.constants"
+import type { Habit } from "../habits.types"
 import { weekdayShort } from "../habits.utils"
 import { HabitFormDialog } from "./habit-form-dialog"
 import { HabitHeatmap } from "./habit-heatmap"
@@ -19,8 +20,8 @@ import { HabitRow } from "./habit-row"
 export default function HabitsPage() {
   const { t } = useT(NS)
   const locale = useAppLocale()
-  const { today, overview, isLoading, isError, refetch, pendingToggle, create, setActive, remove, toggle } = useHabits()
-  const [formOpen, setFormOpen] = useState(false)
+  const { today, overview, isLoading, isError, refetch, pendingToggle, create, update, setActive, remove, toggle } = useHabits()
+  const [form, setForm] = useState<{ habit?: Habit } | null>(null)
 
   const confirmDelete = async (id: string) => {
     if (!window.confirm(t("confirmDelete"))) return
@@ -45,7 +46,7 @@ export default function HabitsPage() {
         title={t("title")}
         subtitle={t("subtitle")}
         actions={
-          <Button onClick={() => setFormOpen(true)}>
+          <Button onClick={() => setForm({})}>
             <Plus className="size-4" />
             {t("newHabit")}
           </Button>
@@ -81,7 +82,7 @@ export default function HabitsPage() {
               ) : (
                 <>
                   {/* Day headings above the tick boxes */}
-                  <div className="mb-1 hidden justify-end gap-1.5 pr-[76px] text-xs font-semibold text-muted-foreground sm:flex" aria-hidden>
+                  <div className="mb-1 hidden justify-end gap-1.5 pr-[114px] text-xs font-semibold text-muted-foreground sm:flex" aria-hidden>
                     {overview.weekDates.map((date) => (
                       <span key={date} className={date === today ? "w-8.5 text-center text-primary" : "w-8.5 text-center"}>
                         {weekdayShort(date, locale)}
@@ -97,6 +98,7 @@ export default function HabitsPage() {
                         pending={pendingToggle}
                         onToggle={(date, done) => toggle(habit.id, date, done)}
                         onSetActive={(isActive) => void changeActive(habit.id, isActive)}
+                        onEdit={() => setForm({ habit })}
                         onDelete={() => void confirmDelete(habit.id)}
                       />
                     ))}
@@ -109,8 +111,16 @@ export default function HabitsPage() {
         </>
       )}
 
-      {/* Remounted on every open so the form starts empty */}
-      <HabitFormDialog key={formOpen ? "open" : "closed"} open={formOpen} today={today} onOpenChange={setFormOpen} onSave={create} />
+      {/* Remounted on every open so the form starts empty, or with the habit to change */}
+      <HabitFormDialog
+        key={form ? (form.habit?.id ?? "new") : "closed"}
+        open={form !== null}
+        today={today}
+        habit={form?.habit}
+        onOpenChange={(open) => !open && setForm(null)}
+        onCreate={create}
+        onUpdate={update}
+      />
     </div>
   )
 }

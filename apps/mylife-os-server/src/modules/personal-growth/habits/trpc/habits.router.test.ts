@@ -24,6 +24,12 @@ describeProcedures(
             invalid: { name: "Read", frequency: "WEEKLY", targetCount: 8, startDate: "2026-12-01" }, // a week has 7 days
         },
         {
+            path: "personalGrowth.habits.update", service: Habits, method: "update", message: "habitUpdated",
+            input: { id: HABIT, name: "Read", icon: "repeat", frequency: "WEEKLY", targetCount: 3, startDate: "2026-12-01" },
+            // Nothing has a default: a missing target is refused, not reset to 1.
+            invalid: { id: HABIT, name: "Read", icon: "repeat", frequency: "WEEKLY", startDate: "2026-12-01" },
+        },
+        {
             path: "personalGrowth.habits.setActive", service: Habits, method: "setActive",
             message: (_result, input) => (input.isActive ? "habitResumed" : "habitPaused"),
             input: { id: HABIT, isActive: false }, invalid: { id: HABIT },

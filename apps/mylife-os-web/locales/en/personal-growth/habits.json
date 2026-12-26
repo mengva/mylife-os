@@ -5,6 +5,7 @@
     "empty": "No habits yet. Create your first one.",
     "save": "Save",
     "cancel": "Cancel",
+    "edit": "Edit habit",
     "delete": "Delete habit",
     "confirmDelete": "Delete this habit and all its check-ins? It moves to the trash: you can restore it within 30 days from Settings → Trash.",
     "retry": "Try again",
@@ -37,6 +38,8 @@
         "more": "More"
     },
     "form": {
+        "startDate": "Start date",
+        "recounted": "Streaks and rates are counted again with this target, also for past weeks.",
         "name": "Habit name",
         "frequency": "Frequency",
         "target": "Times per week",

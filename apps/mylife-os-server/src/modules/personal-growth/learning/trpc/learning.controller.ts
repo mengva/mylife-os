@@ -4,6 +4,7 @@ import type {
     ZodValidationLearningById,
     ZodValidationLearningOverview,
     ZodValidationListLearning,
+    ZodValidationUpdateLearning,
 } from "@workspace/shared/schema/personal-growth";
 import { personalGrowthSuccess, runPersonalGrowth, toPersonalGrowthActor } from "../../personal-growth.utils";
 import { LearningServices as Services } from "../learning.services";
@@ -23,6 +24,13 @@ export class tRPCLearningController {
         const actor = toPersonalGrowthActor(ctx);
         return runPersonalGrowth(actor, async () =>
             personalGrowthSuccess(actor, "learningCreated", await Services.create(actor, input))
+        );
+    }
+
+    static update(ctx: MyContext, input: ZodValidationUpdateLearning) {
+        const actor = toPersonalGrowthActor(ctx);
+        return runPersonalGrowth(actor, async () =>
+            personalGrowthSuccess(actor, "learningUpdated", await Services.update(actor, input))
         );
     }
 
