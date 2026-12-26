@@ -17,6 +17,7 @@ import {
   Landmark,
   ListMusic,
   Music,
+  Receipt,
   PiggyBank,
   Repeat,
   RotateCcw,
@@ -52,6 +53,7 @@ const ENTITY_ICONS: Record<TrashEntity, ReactNode> = {
   playlist: <ListMusic className="size-5" aria-hidden="true" />,
   audio: <AudioLines className="size-5" aria-hidden="true" />,
   contact: <Contact className="size-5" aria-hidden="true" />,
+  receipt: <Receipt className="size-5" aria-hidden="true" />,
 }
 
 interface TrashItemRowProps {

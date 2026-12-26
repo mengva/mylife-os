@@ -128,17 +128,18 @@ export class MediaStorage {
     }
 
     /**
-     * Reads an image from storage as WebP, cropped to a square of `size` px, to send it on
-     * ourselves. Null when it is not stored. The error never contains the URL (it is signed).
+     * Reads an image from storage as WebP, to send it on ourselves: "square" crops it to
+     * `size` px, "whole" keeps all of it, at most `size` px wide and high. Null when it is not
+     * stored. The error never contains the URL (it is signed).
      */
-    static async readImage(publicId: string, size: number, isPrivate: boolean): Promise<ArrayBuffer | null> {
+    static async readImage(publicId: string, size: number, isPrivate: boolean, fit: "square" | "whole" = "square"): Promise<ArrayBuffer | null> {
         const url = cloudinary.url(publicId, {
             secure: true,
             ...credentials(),
             type: deliveryType(isPrivate),
             sign_url: isPrivate,
             transformation: [
-                { width: size, height: size, crop: "fill", gravity: "auto" },
+                { width: size, height: size, ...(fit === "square" ? { crop: "fill", gravity: "auto" } : { crop: "limit" }) },
                 { fetch_format: "webp", quality: "auto" },
             ],
         });

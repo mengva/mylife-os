@@ -4,6 +4,9 @@ import { MediaStorage } from "./media.storage";
 export const PROFILE_AVATAR_SIZE = 256;
 export const CHAT_AVATAR_SIZE = 128;
 export const CONTACT_AVATAR_SIZE = 192;
+/** Receipts: a square for lists, and the whole image large enough to read. */
+export const RECEIPT_THUMBNAIL_SIZE = 192;
+export const RECEIPT_SIZE = 1600;
 
 /** The avatar field of a row with a photo (user_profiles, contacts, conversations), as selected. */
 export interface AvatarSource {

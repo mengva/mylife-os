@@ -1,4 +1,6 @@
 import { DEFAULT_CURRENCY_CODE } from "@workspace/shared/schema/finance";
+import { TRANSACTION_MAX_ATTACHMENTS } from "@workspace/shared/schema/finance";
+import { FinanceAttachmentsRepository as Attachments } from "@/server/modules/finance/attachments/attachments.repository";
 import { MediaRepository } from "@/server/modules/media/media.repository";
 import { statusAfterPayments, ZERO_AMOUNT, type DecimalAmount } from "@/server/modules/finance/finance.utils";
 import { settingsError } from "../settings.utils";
@@ -19,6 +21,7 @@ import type {
     CategoryBudgetSnapshot,
     CategorySnapshot,
     ContactSnapshot,
+    ReceiptSnapshot,
     DbClient,
     DebtPaymentSnapshot,
     DebtSnapshot,
@@ -28,7 +31,7 @@ import type {
     TrashHandler,
 } from "./trash.type";
 
-// Finance setup data: accounts, categories, debts, savings goals, contacts.
+// Finance data: accounts, categories, debts, savings goals, contacts, receipts.
 // Queries run one after another: they share one database transaction.
 
 const ids = (rows: { id: string }[]) => rows.map((row) => row.id);
@@ -258,6 +261,54 @@ export const contactHandler: TrashHandler<ContactSnapshot> = {
         await relink(debtIds, (chunk) =>
             db.debt.updateMany({ where: { id: { in: chunk }, userId, contactId: null }, data: { contactId: contact.id } })
         );
+    },
+};
+
+/** A receipt (`ref` = its transaction_attachments id). Its transaction stays. */
+export const receiptHandler: TrashHandler<ReceiptSnapshot> = {
+    entity: "receipt",
+
+    async capture(db, userId, ref) {
+        const found = await db.transactionAttachment.findFirst({
+            where: { id: ref, userId },
+            include: {
+                asset: { select: { fileName: true } },
+                transaction: { select: { type: true, amount: true, note: true, transactionAt: true, account: { select: { currencyCode: true } } } },
+            },
+        });
+        if (!found) return null;
+        const { asset, transaction, ...attachment } = found;
+
+        await db.transactionAttachment.delete({ where: { id: attachment.id } });
+        await MediaRepository.markDeleted([attachment.assetId], db);
+
+        return {
+            entityId: attachment.id,
+            summary: {
+                fileName: asset.fileName,
+                type: transaction.type,
+                amount: Number(transaction.amount),
+                currencyCode: transaction.account.currencyCode,
+                note: transaction.note,
+                date: toDateOnly(transaction.transactionAt),
+            },
+            snapshot: { attachment },
+        };
+    },
+
+    async restore(db, actor, { attachment }) {
+        const { transactionId, assetId } = attachment;
+        const userId = actor.userId;
+        // Same lock as adding a receipt, so the limit holds.
+        if (!(await Attachments.lockTransaction(userId, transactionId, db))) {
+            settingsError(actor, "trashRestoreReceiptTransactionMissing", "CONFLICT");
+        }
+        if ((await Attachments.count(transactionId, db)) >= TRANSACTION_MAX_ATTACHMENTS) {
+            settingsError(actor, "trashRestoreReceiptLimit", "CONFLICT");
+        }
+        const [file] = await MediaRepository.reclaim(userId, [assetId], db);
+        if (!file) settingsError(actor, "trashRestoreReceiptFileMissing", "CONFLICT");
+        await db.transactionAttachment.create({ data: { ...attachment, userId } });
     },
 };
 

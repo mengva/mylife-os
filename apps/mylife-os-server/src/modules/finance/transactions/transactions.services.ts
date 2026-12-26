@@ -47,6 +47,7 @@ export const toTransactionDto = (row: TransactionRow): TransactionDto => ({
     transactionAt: toDateOnly(row.transactionAt) ?? "",
     isDebtPayment: row.debtPayment !== null,
     isSavingsContribution: row.savingsContribution !== null,
+    attachmentCount: row._count.attachments,
     createdAt: row.createdAt.toISOString(),
 });
 

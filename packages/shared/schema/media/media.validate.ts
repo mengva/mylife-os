@@ -7,7 +7,9 @@ export const getMediaValidation = (locale?: Locale) => {
         zodValidationMediaPurpose,
         zodValidationMediaFileName,
         zodValidationMediaImageMimeType,
+        zodValidationMediaFileSize,
         zodValidationMediaImageSize,
+        zodValidationMediaReceiptSize,
     } = getMediaFieldValidation(locale);
 
     return {
@@ -19,7 +21,10 @@ export const getMediaValidation = (locale?: Locale) => {
             purpose: zodValidationMediaPurpose,
             fileName: zodValidationMediaFileName,
             mimeType: zodValidationMediaImageMimeType,
-            sizeBytes: zodValidationMediaImageSize,
+            sizeBytes: zodValidationMediaFileSize,
+        }).superRefine((data, ctx) => {
+            const size = data.purpose === "TRANSACTION_RECEIPT" ? zodValidationMediaReceiptSize : zodValidationMediaImageSize;
+            for (const issue of size.safeParse(data.sizeBytes).error?.issues ?? []) ctx.addIssue({ ...issue, path: ["sizeBytes"] });
         }),
     };
 };

@@ -78,6 +78,19 @@ describe("MediaRepository", () => {
         expect(findFirst.mock.calls[0]![0].where).toEqual({ id: "a", userId: USER, status: "READY", contactAvatar: { is: { userId: USER } } });
     });
 
+    it("finds a receipt only when it is on a transaction of the user", async () => {
+        const { prisma } = await import("@/server/config/config.db");
+        const findFirst = mock<(args: { where: unknown }) => Promise<null>>(async () => null);
+        const { patch, restore } = createPatcher();
+        patch(prisma.mediaAsset, "findFirst", findFirst);
+        try {
+            await Repo.findReceipt(USER, "a");
+        } finally {
+            restore();
+        }
+        expect(findFirst.mock.calls[0]![0].where).toEqual({ id: "a", userId: USER, status: "READY", transactionAttachment: { is: { userId: USER } } });
+    });
+
     it("lists only public, uploaded images under the prefix, after the last id", async () => {
         const { prisma } = await import("@/server/config/config.db");
         const findMany = mock<(args: Record<string, unknown>) => Promise<unknown[]>>(async () => []);

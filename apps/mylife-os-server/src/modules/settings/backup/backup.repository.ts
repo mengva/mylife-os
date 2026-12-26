@@ -9,6 +9,12 @@ const own = (userId: string) => ({ where: { userId } });
 /** Describes an audio file. The file itself and its storage key are not exported. */
 const AUDIO_FILE = { select: { fileName: true, mimeType: true, sizeBytes: true, durationSeconds: true } };
 
+/** Describes a receipt; like audio, without the file. */
+const RECEIPTS = {
+    select: { id: true, createdAt: true, asset: { select: { fileName: true, mimeType: true, sizeBytes: true } } },
+    orderBy: { createdAt: "asc" as const },
+};
+
 export class BackupRepository {
     static async readProfile(userId: string) {
         const [user, preferences] = await Promise.all([
@@ -57,7 +63,7 @@ export class BackupRepository {
                 prisma.financeAccount.findMany(own(userId)),
                 prisma.category.findMany(own(userId)),
                 prisma.monthlyBudget.findMany({ ...own(userId), include: { categoryBudgets: true } }),
-                prisma.transaction.findMany({ ...own(userId), orderBy: { transactionAt: "asc" } }),
+                prisma.transaction.findMany({ ...own(userId), include: { attachments: RECEIPTS }, orderBy: { transactionAt: "asc" } }),
                 prisma.transfer.findMany({ ...own(userId), orderBy: { transferredAt: "asc" } }),
                 prisma.recurringExpense.findMany({ ...own(userId), include: { logs: true } }),
                 prisma.savingsGoal.findMany({ ...own(userId), include: { contributions: true } }),

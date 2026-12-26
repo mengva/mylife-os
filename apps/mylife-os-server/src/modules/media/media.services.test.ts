@@ -99,6 +99,18 @@ describe("song audio uploads", () => {
     const AUDIO_KEY = `${BASE}/song-audios/${USER}/${ASSET}`;
     const audioAsset = () => asset({ kind: "AUDIO", resourceType: "video", storageKey: AUDIO_KEY });
 
+    it("stores a receipt privately in its own folder", async () => {
+        patch(Repo, "countPendingSince", async () => 0);
+        const create = mock<(data: Record<string, unknown>) => Promise<unknown>>(async () => ({}));
+        patch(Repo, "create", create);
+        const sign = mock(() => ({ url: "u", fields: {} }));
+        patch(MediaStorage, "signUpload", sign);
+        const { assetId } = await Media.createImageUpload(actor, { purpose: "TRANSACTION_RECEIPT", fileName: "bill.jpg", mimeType: "image/jpeg", sizeBytes: 9_000_000 });
+        const key = `${BASE}/receipts/${USER}/${assetId}`;
+        expect(create.mock.calls[0]![0]).toMatchObject({ storageKey: key, isPrivate: true });
+        expect(sign.mock.calls[0]).toEqual([key, "image", ["jpg", "jpeg", "png", "webp"], true] as never);
+    });
+
     it("signs an audio upload in its own folder, with the type taken from the file name", async () => {
         patch(Repo, "countPendingSince", async () => 0);
         const create = mock<(data: Record<string, unknown>) => Promise<unknown>>(async () => ({}));

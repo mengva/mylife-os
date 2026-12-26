@@ -54,7 +54,7 @@ describe("finance overview", () => {
             {
                 id: "t1", accountId: "a1", account: { name: "Dollars", currencyCode: "USD" }, categoryId: null, category: null, type: "EXPENSE",
                 bucket: null, amount: money("10.50"), note: null, totalBillAmount: null, sharedWith: null, isSettled: true,
-                transactionAt: at, createdAt: at, debtPayment: null,
+                transactionAt: at, createdAt: at, debtPayment: null, savingsContribution: null, _count: { attachments: 2 },
             },
         ]);
 
@@ -62,7 +62,7 @@ describe("finance overview", () => {
 
         expect(result.currencyCode).toBe("USD");
         expect(result.month).toMatchObject({ income: 0.3, expense: 0.1, net: 0.2, plannedIncome: 1000.5, byBucket: [{ bucket: "NEEDS", amount: 0.1 }] });
-        expect(result.recentTransactions[0]).toMatchObject({ amount: 10.5, currencyCode: "USD" });
+        expect(result.recentTransactions[0]).toMatchObject({ amount: 10.5, currencyCode: "USD", attachmentCount: 2 });
     });
 
     it("counts only the caller's transactions and budget in the chosen currency", async () => {

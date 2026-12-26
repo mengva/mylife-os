@@ -37,7 +37,7 @@ const category = (id: string, extra: Record<string, unknown> = {}) => ({
 const transaction = (extra: Record<string, unknown> = {}) => ({
     id: "t1", userId: USER, accountId: "a1", account: { name: "a1", currencyCode: "LAK" }, categoryId: "c1", category: { name: "c1", icon: null, color: null },
     type: "EXPENSE", bucket: "WANTS", amount: money(500), note: null, totalBillAmount: null, sharedWith: null, isSettled: true,
-    transactionAt: at, debtPayment: null, savingsContribution: null, createdAt: at, ...extra,
+    transactionAt: at, debtPayment: null, savingsContribution: null, _count: { attachments: 0 }, createdAt: at, ...extra,
 });
 
 const { patch, restore } = createPatcher();

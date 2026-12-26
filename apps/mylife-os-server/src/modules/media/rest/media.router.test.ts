@@ -10,6 +10,7 @@ const [
     { MediaRepository: Repo },
     { MediaStorage },
     { toContactPhotoUrl },
+    { toReceiptThumbnailUrl, toReceiptUrl },
     { getMediaMessage },
 ] = await Promise.all([
     import("@/server/server/app"),
@@ -18,12 +19,14 @@ const [
     import("../media.repository"),
     import("../media.storage"),
     import("../media.contactPhotoLink"),
+    import("../media.receiptLink"),
     import("@/server/locales/media/locale.media"),
 ]);
 
 const OWNER = "11111111-1111-4111-8111-111111111111";
 const OTHER = "22222222-2222-4222-8222-222222222222";
 const PHOTO = "66666666-6666-4666-8666-666666666666";
+const RECEIPT = "77777777-7777-4777-8777-777777777777";
 const BYTES = new Uint8Array([1, 2, 3]);
 
 const { patch, restore } = createPatcher();
@@ -44,6 +47,8 @@ beforeEach(() => {
     patch(SessionHelper, "findActiveSessionByToken", async (token: string) => sessions[token] ?? null);
     patch(Repo, "findContactPhoto", async (userId: string, id: string) =>
         userId === OWNER && id === PHOTO ? { storageKey: "app/contacts/u/a", isPrivate: true } : null);
+    patch(Repo, "findReceipt", async (userId: string, id: string) =>
+        userId === OWNER && id === RECEIPT ? { storageKey: "app/receipts/u/a", isPrivate: true } : null);
     readImage = mock<(...args: unknown[]) => Promise<ArrayBuffer | null>>(async () => BYTES.buffer);
     patch(MediaStorage, "readImage", readImage);
     log = mock<(...args: unknown[]) => void>(() => undefined);
@@ -123,5 +128,47 @@ describe("GET /media/contacts/:assetId", () => {
         await open(link, "owner");
         expect(limiterKeys).toHaveLength(1);
         expect(limiterKeys[0]).toStartWith("ratelimit:media:");
+    });
+});
+
+describe("GET /media/receipts/:assetId", () => {
+    const receipt = toReceiptUrl(OWNER, RECEIPT);
+
+    it("sends the whole receipt, or a small square, to its owner", async () => {
+        const response = await open(receipt, "owner");
+        expect(response.status).toBe(200);
+        expect(new Uint8Array(await response.arrayBuffer())).toEqual(BYTES);
+        expect(response.headers.get("content-type")).toBe("image/webp");
+        expect(response.headers.get("cache-control")).toBe("private, max-age=3600");
+        expect(response.headers.get("vary")).toContain("Cookie");
+        expect((await open(toReceiptThumbnailUrl(OWNER, RECEIPT), "owner")).status).toBe(200);
+        expect(readImage.mock.calls).toEqual([["app/receipts/u/a", 1600, true, "whole"], ["app/receipts/u/a", 192, true]]);
+    });
+
+    it("refuses a visitor who is not signed in", async () => {
+        await expectRefused(await open(receipt), 401);
+        await expectRefused(await open(receipt, "ended"), 401);
+    });
+
+    it("refuses another signed-in user, with the owner's link or their own", async () => {
+        await expectRefused(await open(receipt, "other"), 404);
+        await expectRefused(await open(toReceiptUrl(OTHER, RECEIPT), "other"), 404);
+    });
+
+    it("refuses an expired, changed or missing signature, a contact photo's link and an id that is not a UUID", async () => {
+        await expectRefused(await open(toReceiptUrl(OWNER, RECEIPT, Date.now() - 3 * 60 * 60 * 1000), "owner"), 404);
+        await expectRefused(await open(`${receipt}x`, "owner"), 404);
+        await expectRefused(await open(`/media/receipts/${RECEIPT}`, "owner"), 404);
+        await expectRefused(await open(toContactPhotoUrl(OWNER, RECEIPT).replace("/contacts/", "/receipts/"), "owner"), 404);
+        await expectRefused(await open(toReceiptUrl(OWNER, "not-a-uuid"), "owner"), 404);
+    });
+
+    it("answers 404 when the file is gone and 503 when storage fails, without saying why", async () => {
+        readImage.mockImplementation(async () => null);
+        expect((await open(receipt, "owner")).status).toBe(404);
+        readImage.mockImplementation(async () => { throw new Error("Storage answered 500 for an image"); });
+        const response = await open(receipt, "owner", "lo");
+        expect(response.status).toBe(503);
+        expect(await response.json()).toEqual({ success: false, message: getMediaMessage("lo", "storageUnavailable") });
     });
 });

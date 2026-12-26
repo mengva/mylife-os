@@ -202,6 +202,17 @@ export interface ContactSummary {
     debtCount: number;
 }
 
+export interface ReceiptSummary {
+    fileName: string;
+    /** Its transaction. */
+    type: string;
+    amount: number;
+    currencyCode: string;
+    note: string | null;
+    /** YYYY-MM-DD */
+    date: string;
+}
+
 export type TrashSummary =
     | JournalDaySummary
     | TransactionSummary
@@ -221,7 +232,8 @@ export type TrashSummary =
     | SongSummary
     | PlaylistSummary
     | AudioSummary
-    | ContactSummary;
+    | ContactSummary
+    | ReceiptSummary;
 
 // ---------------------------------------------------------------------------
 // Snapshots: every row needed to restore, stored with superjson (BigInt, Decimal and Date survive)
@@ -371,6 +383,10 @@ export interface ContactSnapshot {
     debtIds: string[];
 }
 
+export interface ReceiptSnapshot {
+    attachment: TransactionAttachment;
+}
+
 /** Result of moving one delete action into the trash, before the trash row is written. */
 export interface TrashCapture<S> {
     entityId: string;
@@ -418,6 +434,7 @@ export interface TrashSummaryByEntity {
     playlist: PlaylistSummary;
     audio: AudioSummary;
     contact: ContactSummary;
+    receipt: ReceiptSummary;
 }
 
 /** One trash item; checking `entity` tells the client which summary it carries. */
