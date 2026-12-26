@@ -10,12 +10,16 @@ const [
     { MediaServices },
     { toContactPhotoUrl },
     { getFinanceContactsValidation },
+    { TrashServices },
+    { getFinanceMessage },
 ] = await Promise.all([
     import("./contacts.services"),
     import("./contacts.repository"),
     import("@/server/modules/media/media.services"),
     import("@/server/modules/media/media.contactPhotoLink"),
     import("@workspace/shared/schema/finance"),
+    import("@/server/modules/settings/trash/trash.services"),
+    import("@/server/locales/finance/locale.finance"),
 ]);
 
 const USER = "11111111-1111-4111-8111-111111111111";
@@ -157,31 +161,16 @@ describe("update", () => {
 });
 
 describe("remove", () => {
-    const removing = (current: Row | null) => {
-        patch(Repo, "transaction", async (handler: (db: unknown) => unknown) => handler(DB));
-        patch(Repo, "findById", async () => current);
-        const release = mock<(ids: string[], db?: unknown) => Promise<void>>(async () => undefined);
-        const remove = mock<(id: string, db?: unknown) => Promise<{ id: string }>>(async (id) => ({ id }));
-        patch(MediaServices, "release", release);
-        patch(Repo, "delete", remove);
-        return { release, remove };
-    };
-
-    it("deletes the contact for good and releases its photo in the same transaction", async () => {
-        const { release, remove } = removing(row({ avatarAsset: { id: OLD_ASSET } }));
-        expect(await Contacts.remove(actor, { contactId: CONTACT })).toEqual({ id: CONTACT });
-        expect(release.mock.calls[0]).toEqual([[OLD_ASSET], DB] as never);
-        expect(remove.mock.calls[0]).toEqual([CONTACT, DB] as never);
+    it("moves the caller's contact to the trash and hands back the item for Undo", async () => {
+        const trash = mock(async () => "trash-1" as string | null);
+        patch(TrashServices, "trash", trash);
+        expect(await Contacts.remove(actor, { contactId: CONTACT })).toEqual({ id: CONTACT, trashItemId: "trash-1" });
+        expect(trash.mock.calls).toEqual([[USER, "contact", CONTACT]] as never);
     });
 
-    it("releases nothing for a contact without a photo, and refuses another user's contact", async () => {
-        const { release } = removing(row());
-        await Contacts.remove(actor, { contactId: CONTACT });
-        expect(release).not.toHaveBeenCalled();
-
-        const second = removing(null);
-        expect((await errorOf(Contacts.remove(actor, { contactId: CONTACT })))?.code).toBe("NOT_FOUND");
-        expect(second.remove).not.toHaveBeenCalled();
+    it("answers NOT_FOUND, in the user's language, when the trash finds nothing of this user", async () => {
+        patch(TrashServices, "trash", async () => null);
+        expect(await errorOf(Contacts.remove({ ...actor, locale: "lo" }, { contactId: CONTACT }))).toMatchObject({ code: "NOT_FOUND", message: getFinanceMessage("lo", "contactNotFound") });
     });
 });
 

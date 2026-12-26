@@ -49,6 +49,11 @@ export default function TrashPage() {
     }
   }
 
+  const entityItems = [
+    { value: ALL, label: t("filters.all") },
+    ...ENTITIES.map((value) => ({ value, label: t(`entity.${value}`) })),
+  ]
+
   let content: ReactNode
   if (trash.loading) {
     content = <Loading />
@@ -98,15 +103,14 @@ export default function TrashPage() {
       </header>
 
       <div className="max-w-xs">
-        <Select value={entity} onValueChange={changeEntity}>
+        <Select items={entityItems} value={entity} onValueChange={changeEntity}>
           <SelectTrigger className="w-full" aria-label={t("filters.label")}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL}>{t("filters.all")}</SelectItem>
-            {ENTITIES.map((value) => (
-              <SelectItem key={value} value={value}>
-                {t(`entity.${value}`)}
+            {entityItems.map((item) => (
+              <SelectItem key={item.value} value={item.value}>
+                {item.label}
               </SelectItem>
             ))}
           </SelectContent>

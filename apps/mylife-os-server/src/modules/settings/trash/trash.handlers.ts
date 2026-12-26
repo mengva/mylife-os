@@ -4,6 +4,7 @@ import {
     accountHandler,
     categoryBudgetHandler,
     categoryHandler,
+    contactHandler,
     debtHandler,
     debtPaymentHandler,
     recurringExpenseHandler,
@@ -11,6 +12,7 @@ import {
     savingsGoalHandler,
 } from "./trash.handlers.finance";
 import { activityHandler, goalHandler, habitHandler, learningHandler } from "./trash.handlers.life";
+import { audioHandler, playlistHandler, songHandler } from "./trash.handlers.music";
 import {
     accountCurrenciesOf,
     accountsExist,
@@ -197,4 +199,8 @@ export const TRASH_HANDLERS: Record<TrashEntity, TrashHandler<unknown>> = {
     debtPayment: debtPaymentHandler,
     savingsContribution: savingsContributionHandler,
     recurringExpense: recurringExpenseHandler,
+    song: songHandler,
+    playlist: playlistHandler,
+    audio: audioHandler,
+    contact: contactHandler,
 };

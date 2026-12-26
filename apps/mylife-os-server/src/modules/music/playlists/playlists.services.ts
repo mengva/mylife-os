@@ -5,6 +5,7 @@ import {
     type ZodValidationMovePlaylistAudio,
     type ZodValidationPlaylistAudio,
 } from "@workspace/shared/schema/music";
+import { TrashServices } from "@/server/modules/settings/trash/trash.services";
 import { isUniqueViolation, musicError, type MusicActor } from "../music.utils";
 import { toCoverThumbnailUrl } from "../songs/songs.services";
 import { MusicPlaylistsRepository as Repo, type PlaylistRow } from "./playlists.repository";
@@ -63,10 +64,11 @@ export class MusicPlaylistsServices {
         }
     }
 
-    static async remove(actor: MusicActor, id: string): Promise<{ id: string }> {
-        const { count } = await Repo.delete(actor.userId, id);
-        if (count === 0) return musicError(actor, "playlistNotFound", "NOT_FOUND");
-        return { id };
+    /** Moves the playlist to the trash (restorable for TRASH_RETENTION_DAYS); `trashItemId` lets the client offer "Undo". The audio files stay. */
+    static async remove(actor: MusicActor, id: string): Promise<{ id: string; trashItemId: string }> {
+        const trashItemId = await TrashServices.trash(actor.userId, "playlist", id);
+        if (!trashItemId) return musicError(actor, "playlistNotFound", "NOT_FOUND");
+        return { id, trashItemId };
     }
 
     /** Runs a change to the items of the caller's playlist, one at a time per playlist. */

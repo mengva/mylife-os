@@ -24,7 +24,7 @@
   "noAudio": "No audio to add. Upload audio first, or try another search.",
   "confirmDelete": {
     "title": "Delete this playlist?",
-    "description": "“{{name}}” will be deleted. Your audio files are kept.",
+    "description": "“{{name}}” moves to the trash: you can restore it within 30 days from Settings → Trash. Your audio files are kept.",
     "confirm": "Delete",
     "cancel": "Cancel"
   },

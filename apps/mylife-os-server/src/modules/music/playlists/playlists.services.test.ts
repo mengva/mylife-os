@@ -4,10 +4,11 @@ import { createPatcher, errorOf } from "@/server/utils/util.testHelpers";
 // Test env comes from the bunfig preload; this loads the shared settings like server.ts does.
 await import("@/server/config/config.env");
 
-const [{ MusicPlaylistsServices: Playlists }, { MusicPlaylistsRepository: Repo }, { PLAYLIST_MAX_AUDIOS }] = await Promise.all([
+const [{ MusicPlaylistsServices: Playlists }, { MusicPlaylistsRepository: Repo }, { PLAYLIST_MAX_AUDIOS }, { TrashServices }] = await Promise.all([
     import("./playlists.services"),
     import("./playlists.repository"),
     import("@workspace/shared/schema/music"),
+    import("@/server/modules/settings/trash/trash.services"),
 ]);
 
 const { patch, restore } = createPatcher();
@@ -52,8 +53,20 @@ describe("reading playlists", () => {
     it("answers not found for someone else's playlist", async () => {
         patch(Repo, "findById", async () => null);
         expect(await errorOf(Playlists.get(actor, "p"))).toMatchObject({ code: "NOT_FOUND" });
-        patch(Repo, "delete", async () => ({ count: 0 }));
-        expect(await errorOf(Playlists.remove(actor, "p"))).toMatchObject({ code: "NOT_FOUND" });
+    });
+});
+
+describe("remove", () => {
+    it("moves the caller's playlist to the trash and hands back the item for Undo", async () => {
+        const trash = mock(async () => "trash-1" as string | null);
+        patch(TrashServices, "trash", trash);
+        expect(await Playlists.remove(actor, "p")).toEqual({ id: "p", trashItemId: "trash-1" });
+        expect(trash.mock.calls).toEqual([["u", "playlist", "p"]] as never);
+    });
+
+    it("answers NOT_FOUND, in the user's language, when the trash finds nothing of this user", async () => {
+        patch(TrashServices, "trash", async () => null);
+        expect(await errorOf(Playlists.remove({ ...actor, locale: "lo" }, "p"))).toMatchObject({ code: "NOT_FOUND", message: "ບໍ່ພົບລາຍການເພງ." });
     });
 });
 

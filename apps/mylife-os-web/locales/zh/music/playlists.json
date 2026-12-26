@@ -24,7 +24,7 @@
   "noAudio": "没有可添加的音频。请先上传音频，或尝试其他搜索。",
   "confirmDelete": {
     "title": "删除此播放列表？",
-    "description": "“{{name}}”将被删除，您的音频文件会保留。",
+    "description": "“{{name}}”将移至回收站：您可以在 30 天内从 设置 → 回收站 恢复。您的音频文件会保留。",
     "confirm": "删除",
     "cancel": "取消"
   },

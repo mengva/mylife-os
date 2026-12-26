@@ -1,4 +1,5 @@
 import { DEFAULT_CURRENCY_CODE } from "@workspace/shared/schema/finance";
+import { MediaRepository } from "@/server/modules/media/media.repository";
 import { statusAfterPayments, ZERO_AMOUNT, type DecimalAmount } from "@/server/modules/finance/finance.utils";
 import { settingsError } from "../settings.utils";
 import {
@@ -17,6 +18,7 @@ import type {
     AccountSnapshot,
     CategoryBudgetSnapshot,
     CategorySnapshot,
+    ContactSnapshot,
     DbClient,
     DebtPaymentSnapshot,
     DebtSnapshot,
@@ -26,7 +28,7 @@ import type {
     TrashHandler,
 } from "./trash.type";
 
-// Finance setup data: accounts, categories, debts, savings goals.
+// Finance setup data: accounts, categories, debts, savings goals, contacts.
 // Queries run one after another: they share one database transaction.
 
 const ids = (rows: { id: string }[]) => rows.map((row) => row.id);
@@ -217,6 +219,45 @@ export const debtHandler: TrashHandler<DebtSnapshot> = {
         await db.debt.create({ data: { ...debt, userId, contactId: contact?.id ?? null } });
         await insertTransactions(db, userId, transactions);
         if (payments.length > 0) await db.debtPayment.createMany({ data: payments });
+    },
+};
+
+/** A contact (`ref` = its id) with its photo. Its debts stay, with the person's name. */
+export const contactHandler: TrashHandler<ContactSnapshot> = {
+    entity: "contact",
+
+    async capture(db, userId, ref) {
+        const contact = await db.contact.findFirst({ where: { id: ref, userId } });
+        if (!contact) return null;
+        const debtIds = ids(await db.debt.findMany({ where: { contactId: contact.id, userId }, select: { id: true } }));
+
+        // Same as before: the link of its debts is cleared by SetNull, and the photo is released.
+        await db.contact.delete({ where: { id: contact.id } });
+        if (contact.avatarAssetId) await MediaRepository.markDeleted([contact.avatarAssetId], db);
+
+        return {
+            entityId: contact.id,
+            summary: { name: contact.name, nickname: contact.nickname, phone: contact.phone, debtCount: debtIds.length },
+            snapshot: { contact, debtIds },
+        };
+    },
+
+    async restore(db, actor, { contact, debtIds }) {
+        const userId = actor.userId;
+        // Same rule as creating a contact: one name, whatever the letter case.
+        const taken = await db.contact.findFirst({
+            where: { userId, name: { equals: contact.name, mode: "insensitive" } },
+            select: { id: true },
+        });
+        if (taken) settingsError(actor, "trashRestoreContactExists", "CONFLICT");
+
+        // A photo already removed from storage is left out.
+        const [avatarAssetId = null] = contact.avatarAssetId ? await MediaRepository.reclaim(userId, [contact.avatarAssetId], db) : [];
+        await db.contact.create({ data: { ...contact, userId, avatarAssetId } });
+        // Only debts not linked to someone else since.
+        await relink(debtIds, (chunk) =>
+            db.debt.updateMany({ where: { id: { in: chunk }, userId, contactId: null }, data: { contactId: contact.id } })
+        );
     },
 };
 

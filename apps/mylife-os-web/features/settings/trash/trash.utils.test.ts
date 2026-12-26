@@ -30,3 +30,22 @@ describe("trash items: money", () => {
     expect(itemTitle(item("categoryBudget", { categoryName: "Food", plannedAmount: 300 }), t, "en")).toBe("budgetLine Food ₭300")
   })
 })
+
+describe("trash items: music and contacts", () => {
+  it("names the item and lists what comes back with it", () => {
+    const song = item("song", { title: "Champa", genre: "Ballad", versionCount: 2, audioCount: 1 })
+    expect(itemTitle(song, t, "en")).toBe("Champa")
+    expect(itemDetails(song, t, "en")).toBe("Ballad · songVersions 2 · songAudios 1")
+    expect(itemDetails(item("song", { title: "x", genre: null, versionCount: 1, audioCount: 0 }), t, "en")).toBe("songVersions 1")
+
+    const playlist = item("playlist", { name: "Run", trackCount: 3 })
+    expect([itemTitle(playlist, t, "en"), itemDetails(playlist, t, "en")]).toEqual(["Run", "playlistTracks 3"])
+
+    const audio = item("audio", { title: "demo.mp3", songTitle: "Champa", durationSeconds: 61 })
+    expect([itemTitle(audio, t, "en"), itemDetails(audio, t, "en")]).toEqual(["demo.mp3", "Champa · 1:01"])
+    expect(itemDetails(item("audio", { title: "a", songTitle: "Champa", durationSeconds: null }), t, "en")).toBe("Champa")
+
+    const contact = item("contact", { name: "Noy", nickname: null, phone: "+8562012345678", debtCount: 2 })
+    expect([itemTitle(contact, t, "en"), itemDetails(contact, t, "en")]).toEqual(["Noy", "+8562012345678 · contactDebts 2"])
+  })
+})

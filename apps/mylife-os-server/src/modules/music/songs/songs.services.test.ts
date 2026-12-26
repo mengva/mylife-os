@@ -9,11 +9,13 @@ const [
     { MusicSongsRepository: Repo },
     { MediaServices },
     { MediaStorage },
+    { TrashServices },
 ] = await Promise.all([
     import("./songs.services"),
     import("./songs.repository"),
     import("@/server/modules/media/media.services"),
     import("@/server/modules/media/media.storage"),
+    import("@/server/modules/settings/trash/trash.services"),
 ]);
 
 const USER = "11111111-1111-4111-8111-111111111111";
@@ -167,41 +169,16 @@ describe("update", () => {
 });
 
 describe("remove", () => {
-    const deletes = (current: Row | null) => {
-        inTransaction();
-        patch(Repo, "findById", async () => current);
-        const remove = mock(async () => ({}));
-        patch(Repo, "delete", remove);
-        return remove;
-    };
-
-    it("deletes the caller's song with its versions", async () => {
-        const remove = deletes(row());
-        expect(await Songs.remove(actor, SONG)).toEqual({ id: SONG });
-        expect(remove.mock.calls[0]).toEqual([SONG, DB] as never);
+    it("moves the caller's song (also one with audio files) to the trash and hands back the item for Undo", async () => {
+        const trash = mock(async () => "trash-1" as string | null);
+        patch(TrashServices, "trash", trash);
+        expect(await Songs.remove(actor, SONG)).toEqual({ id: SONG, trashItemId: "trash-1" });
+        expect(trash.mock.calls).toEqual([[USER, "song", SONG]] as never);
     });
 
-    it("releases the cover image in the same transaction (its file is removed later)", async () => {
-        deletes(row({ coverAsset: { id: ASSET, storageKey: "k" } }));
-        const release = mock<(ids: string[], db?: unknown) => Promise<void>>(async () => undefined);
-        patch(MediaServices, "release", release);
-        await Songs.remove(actor, SONG);
-        expect(release.mock.calls[0]).toEqual([[ASSET], DB] as never);
-    });
-
-    it("refuses a song with audio files, so recordings are not lost", async () => {
-        const remove = deletes(row({ _count: { versions: 2, audios: 1 } }));
-        expect(await errorOf(Songs.remove({ ...actor, locale: "lo" }, SONG))).toMatchObject({
-            code: "CONFLICT",
-            message: "ເພງນີ້ມີໄຟລ໌ສຽງ. ກະລຸນາລຶບໄຟລ໌ສຽງອອກກ່ອນຈຶ່ງລຶບເພງໄດ້.",
-        });
-        expect(remove).not.toHaveBeenCalled();
-    });
-
-    it("answers NOT_FOUND for a song that is not the caller's", async () => {
-        const remove = deletes(null);
-        expect(await errorOf(Songs.remove(actor, SONG))).toMatchObject({ code: "NOT_FOUND" });
-        expect(remove).not.toHaveBeenCalled();
+    it("answers NOT_FOUND, in the user's language, when the trash finds nothing of this user", async () => {
+        patch(TrashServices, "trash", async () => null);
+        expect(await errorOf(Songs.remove({ ...actor, locale: "lo" }, SONG))).toMatchObject({ code: "NOT_FOUND", message: "ບໍ່ພົບເພງ." });
     });
 });
 

@@ -49,15 +49,6 @@ export class MusicUploadRepository {
         return db.songAudio.create({ data, select: UPLOAD_SELECT });
     }
 
-    static findOwnAudio(userId: string, id: string, db: DbClient = prisma) {
-        return db.songAudio.findFirst({ where: { id, userId }, select: { id: true, assetId: true } });
-    }
-
-    /** Also takes the audio out of every playlist (cascade); listening history belongs to the song and stays. */
-    static delete(id: string, db: DbClient = prisma) {
-        return db.songAudio.delete({ where: { id }, select: { id: true } });
-    }
-
     static transaction<T>(handler: (db: Prisma.TransactionClient) => Promise<T>) {
         return prisma.$transaction(handler);
     }

@@ -96,11 +96,6 @@ export class FinanceContactsRepository {
         return db.contact.update({ where: { id }, data: { avatarAssetId }, select: CONTACT_SELECT });
     }
 
-    /** Linked debts keep the person's name; the database clears their contact link. */
-    static delete(id: string, db: DbClient = prisma) {
-        return db.contact.delete({ where: { id }, select: { id: true } });
-    }
-
     static transaction<T>(handler: (db: Prisma.TransactionClient) => Promise<T>) {
         return prisma.$transaction(handler, { timeout: 5_000, maxWait: 5_000 });
     }

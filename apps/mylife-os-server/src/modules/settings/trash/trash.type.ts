@@ -2,6 +2,7 @@ import type {
     Activity,
     Category,
     CategoryBudget,
+    Contact,
     DailyJournal,
     DailyMood,
     Debt,
@@ -11,12 +12,19 @@ import type {
     GoalProgressLog,
     Habit,
     HabitLog,
+    JournalSong,
     LearningRecord,
+    ListeningHistory,
+    Playlist,
+    PlaylistItem,
     Prisma,
     RecurringExpense,
     RecurringExpenseLog,
     SavingsContribution,
     SavingsGoal,
+    Song,
+    SongAudio,
+    SongVersion,
     Transaction,
     TransactionAttachment,
     Transfer,
@@ -166,6 +174,34 @@ export interface RecurringExpenseSummary {
     endDate: string | null;
 }
 
+export interface SongSummary {
+    title: string;
+    /** The styles on one line. */
+    genre: string | null;
+    versionCount: number;
+    audioCount: number;
+}
+
+export interface PlaylistSummary {
+    name: string;
+    trackCount: number;
+}
+
+export interface AudioSummary {
+    /** Its own title, or the file name. */
+    title: string;
+    songTitle: string;
+    durationSeconds: number | null;
+}
+
+export interface ContactSummary {
+    name: string;
+    nickname: string | null;
+    phone: string | null;
+    /** Debts that lost the link with the delete (they get it back on restore). */
+    debtCount: number;
+}
+
 export type TrashSummary =
     | JournalDaySummary
     | TransactionSummary
@@ -181,7 +217,11 @@ export type TrashSummary =
     | CategoryBudgetSummary
     | DebtPaymentSummary
     | SavingsContributionSummary
-    | RecurringExpenseSummary;
+    | RecurringExpenseSummary
+    | SongSummary
+    | PlaylistSummary
+    | AudioSummary
+    | ContactSummary;
 
 // ---------------------------------------------------------------------------
 // Snapshots: every row needed to restore, stored with superjson (BigInt, Decimal and Date survive)
@@ -305,6 +345,32 @@ export interface RecurringExpenseSnapshot {
     logs: RecurringExpenseLog[];
 }
 
+/** Everything below the song was deleted with it by cascade. Stored files are released, see TransactionSnapshot. */
+export interface SongSnapshot {
+    song: Song;
+    versions: SongVersion[];
+    audios: SongAudio[];
+    /** Places of those audio files in playlists. */
+    playlistItems: PlaylistItem[];
+    journals: JournalSong[];
+    listeningHistories: ListeningHistory[];
+}
+
+export interface PlaylistSnapshot {
+    playlist: Playlist;
+    items: PlaylistItem[];
+}
+
+export interface AudioSnapshot {
+    audio: SongAudio;
+    playlistItems: PlaylistItem[];
+}
+
+export interface ContactSnapshot {
+    contact: Contact;
+    debtIds: string[];
+}
+
 /** Result of moving one delete action into the trash, before the trash row is written. */
 export interface TrashCapture<S> {
     entityId: string;
@@ -348,6 +414,10 @@ export interface TrashSummaryByEntity {
     debtPayment: DebtPaymentSummary;
     savingsContribution: SavingsContributionSummary;
     recurringExpense: RecurringExpenseSummary;
+    song: SongSummary;
+    playlist: PlaylistSummary;
+    audio: AudioSummary;
+    contact: ContactSummary;
 }
 
 /** One trash item; checking `entity` tells the client which summary it carries. */

@@ -50,11 +50,6 @@ export class MusicPlaylistsRepository {
         return prisma.playlist.create({ data, select: { id: true, name: true } });
     }
 
-    /** Deletes the caller's playlist with its items (the audio files stay). */
-    static delete(userId: string, id: string) {
-        return prisma.playlist.deleteMany({ where: { id, userId } });
-    }
-
     /**
      * First step of every change to the items: checks the owner, moves updatedAt and locks the
      * playlist row, so changes to one playlist run one after the other and positions stay unique.
