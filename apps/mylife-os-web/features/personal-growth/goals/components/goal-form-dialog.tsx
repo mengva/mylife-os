@@ -25,6 +25,7 @@ interface Props {
 
 export function GoalFormDialog({ open, onOpenChange, goal, onSave }: Props) {
     const { t } = useT(NS)
+    const statusItems = STATUSES.map((value) => ({ value, label: t(`status.${value}`) }))
     const [title, setTitle] = useState("")
     const [description, setDescription] = useState("")
     const [status, setStatus] = useState<GoalStatus>("NOT_STARTED")
@@ -92,14 +93,14 @@ export function GoalFormDialog({ open, onOpenChange, goal, onSave }: Props) {
 
                     <div className="space-y-1.5">
                         <Label>{t("form.status")}</Label>
-                        <Select value={status} onValueChange={(v) => setStatus(v as GoalStatus)}>
+                        <Select items={statusItems} value={status} onValueChange={(v) => setStatus(v as GoalStatus)}>
                             <SelectTrigger>
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
-                                {STATUSES.map((s) => (
-                                    <SelectItem key={s} value={s}>
-                                        {t(`status.${s}`)}
+                                {statusItems.map((item) => (
+                                    <SelectItem key={item.value} value={item.value}>
+                                        {item.label}
                                     </SelectItem>
                                 ))}
                             </SelectContent>

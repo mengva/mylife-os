@@ -139,14 +139,7 @@ export function ReceiptsDialog({ open, onOpenChange, transaction, onAttach, atta
         cancelLabel={tc("actions.cancel")}
         variant="destructive"
         onConfirm={async () => {
-          if (!pendingRemove) return
-          try {
-            await remove(pendingRemove)
-            // The "Undo" toast lies under an open dialog.
-            onOpenChange(false)
-          } catch {
-            // Error toast already shown.
-          }
+          if (pendingRemove) await remove(pendingRemove).catch(() => undefined)
         }}
       />
     </>
