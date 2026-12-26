@@ -5,6 +5,7 @@ import {
     type TrashEntity,
     type ZodValidationListTrash,
 } from "@workspace/shared/schema/settings";
+import { isCheckViolation } from "@/server/utils/util.prismaErrors";
 import { settingsError, type SettingsActor } from "../settings.utils";
 import { TRASH_HANDLERS } from "./trash.handlers";
 import { TrashRepository as Repo, type TrashListRow } from "./trash.repository";
@@ -16,10 +17,10 @@ const RETENTION_MS = TRASH_RETENTION_DAYS * DAY_MS;
 
 const isTrashEntity = (value: string): value is TrashEntity => (TRASH_ENTITIES as readonly string[]).includes(value);
 
-/** Prisma unique (P2002) or foreign-key (P2003) violation: the data around the item changed. */
+/** Unique (P2002) or foreign-key (P2003): the data around the item changed. CHECK: a value saved before that rule existed. */
 const isConstraintViolation = (error: unknown): boolean => {
     const code = (error as { code?: string } | null)?.code;
-    return code === "P2002" || code === "P2003";
+    return code === "P2002" || code === "P2003" || isCheckViolation(error);
 };
 
 // The summary was written by the handler of the same entity (see moveToTrash).

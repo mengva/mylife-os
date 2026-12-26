@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { money } from "@/server/utils/util.testHelpers";
+import { getSettingsMessage } from "@/server/locales/settings/locale.settings";
 
 Reflect.set(process.env, "NODE_ENV", "test");
 process.env.DATABASE_URL ??= "postgresql://test:test@localhost:5432/test";
@@ -527,6 +528,18 @@ describe("trash: transaction", () => {
         const error = await errorOf(TrashServices.restore(actor(), itemId!));
         expect(error?.code).toBe("CONFLICT");
         expect(t("trash")).toHaveLength(1); // rolled back
+    });
+
+    it("does the same for a value saved before a database rule refused it, and keeps the item", async () => {
+        const itemId = await TrashServices.trash(USER, "transaction", "t1");
+        replace(fakeDb.transaction, "create", async () => {
+            // What Prisma throws when a CHECK rule refuses a row.
+            throw Object.assign(dbError("P2039"), { meta: { driverAdapterError: { cause: { originalCode: "23514" } } } });
+        });
+
+        const error = await errorOf(TrashServices.restore(actor(USER, "lo"), itemId!));
+        expect(error).toMatchObject({ code: "CONFLICT", message: getSettingsMessage("lo", "trashRestoreConflict") });
+        expect(t("trash")).toHaveLength(1);
     });
 });
 

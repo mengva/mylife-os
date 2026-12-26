@@ -36,6 +36,7 @@
         "zod": "^3.25.76",
       },
       "devDependencies": {
+        "@electric-sql/pglite": "0.4.3",
         "@types/bun": "latest",
         "@types/jsonwebtoken": "^9.0.10",
         "@workspace/eslint-config": "*",
