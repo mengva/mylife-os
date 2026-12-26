@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, mock } from "bun:test";
 import { createPatcher, errorOf, money } from "@/server/utils/util.testHelpers";
-import { firstDueFrom, userToday } from "./recurring.utils";
+import { userToday } from "../finance.utils";
+import { firstDueFrom } from "./recurring.utils";
 
 Reflect.set(process.env, "NODE_ENV", "test");
 process.env.DATABASE_URL ??= "postgresql://test:test@localhost:5432/test";

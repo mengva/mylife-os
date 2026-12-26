@@ -55,10 +55,6 @@ export const daysBetween = (start: Date, end: Date): number =>
 
 export const addDays = (value: Date, days: number): Date => new Date(value.getTime() + days * DAY_MS);
 
-/** 00:00 UTC of the given instant's calendar day. */
-export const startOfUtcDay = (value: Date): Date =>
-    new Date(Date.UTC(value.getUTCFullYear(), value.getUTCMonth(), value.getUTCDate()));
-
 /** Percentage change from `previous` to `current`; null when there is nothing to compare with. */
 export const percentChange = (current: number, previous: number): number | null =>
     previous === 0 ? null : Math.round(((current - previous) / Math.abs(previous)) * 1000) / 10;

@@ -28,6 +28,7 @@ import {
     totalsByCurrency,
     type FinanceActor,
     statusAfterPayments,
+    userToday,
 } from "../finance.utils";
 import { FinanceAccountsServices } from "../accounts/accounts.services";
 import { FinanceContactsRepository } from "../contacts/contacts.repository";
@@ -36,9 +37,8 @@ import { TrashServices } from "@/server/modules/settings/trash/trash.services";
 import { FinanceDebtsRepository as Repo, type DebtPaymentRow, type DebtRow } from "./debts.repository";
 import type { DebtDetailDto, DebtDto, DebtListDto, DebtPaymentDto } from "./debts.type";
 
-const todayDateOnly = () => new Date().toISOString().slice(0, 10);
-
-const toDebtDto = (actor: FinanceActor, row: DebtRow, paid: number): DebtDto => {
+/** `timezoneOffset` decides the user's "today"; without it a debt turns overdue at midnight UTC. */
+const toDebtDto = (actor: FinanceActor, row: DebtRow, paid: number, timezoneOffset?: number): DebtDto => {
     const principal = toNumberAmount(row.principalAmount);
     const dueDate = toDateOnly(row.dueDate);
     return {
@@ -60,7 +60,7 @@ const toDebtDto = (actor: FinanceActor, row: DebtRow, paid: number): DebtDto => 
         remainingAmount: Math.max(0, sumAmounts([principal, -paid])),
         dueDate,
         status: row.status,
-        isOverdue: row.status === "ACTIVE" && dueDate !== null && dueDate < todayDateOnly(),
+        isOverdue: row.status === "ACTIVE" && row.dueDate !== null && row.dueDate < userToday(timezoneOffset),
         paymentCount: row._count.payments,
         createdAt: row.createdAt.toISOString(),
     };
@@ -89,7 +89,7 @@ export class FinanceDebtsServices {
             Repo.sumPaidByDebt(actor.userId),
         ]);
         const paidByDebt = new Map(sums.map((s) => [s.debtId, toNumberAmount(s._sum.amount)]));
-        const items = rows.map((row) => toDebtDto(actor, row, paidByDebt.get(row.id) ?? 0));
+        const items = rows.map((row) => toDebtDto(actor, row, paidByDebt.get(row.id) ?? 0, input.timezoneOffset));
         const active = items.filter((d) => d.status === "ACTIVE");
         return {
             items,
@@ -117,7 +117,7 @@ export class FinanceDebtsServices {
         const debt = await this.requireDebt(actor, input.debtId);
         const payments = await Repo.findPayments(debt.id);
         const paid = sumAmounts(payments.map((p) => toNumberAmount(p.amount)));
-        return { ...toDebtDto(actor, debt, paid), payments: payments.map(toPaymentDto) };
+        return { ...toDebtDto(actor, debt, paid, input.timezoneOffset), payments: payments.map(toPaymentDto) };
     }
 
     static async create(actor: FinanceActor, input: ZodValidationCreateDebt): Promise<DebtDto> {

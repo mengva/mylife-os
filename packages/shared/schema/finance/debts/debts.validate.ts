@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { Locale } from "../../../locale/common/common.locale.type";
 import { getUuidValidation } from "../../common/common.variables";
+import { getDashboardFieldValidation } from "../../dashboard/dashboard.variables";
 import { getFinanceFieldValidation } from "../finance.variables";
 import { getAccountsValidation } from "../accounts/accounts.variables";
 import { getDebtsValidation } from "./debts.variables";
@@ -25,6 +26,8 @@ export const getFinanceDebtsValidation = (locale?: Locale) => {
     } = getFinanceFieldValidation(locale);
     const { zodValidationContactId, zodValidationDebtId, zodValidationDebtPaymentId, zodValidationFinanceAccountId } =
         getUuidValidation(locale);
+    /** Minutes, as returned by `Date.getTimezoneOffset()`; decides since which day a debt is overdue. UTC when left out. */
+    const timezoneOffset = getDashboardFieldValidation(locale).zodValidationDashboardTimezoneOffset.optional();
 
     return {
         zodValidationListDebts: z.object({
@@ -32,9 +35,11 @@ export const getFinanceDebtsValidation = (locale?: Locale) => {
             status: zodValidationDebtStatus.optional(),
             /** Only the debts with this contact (the totals follow). */
             contactId: zodValidationContactId.optional(),
+            timezoneOffset,
         }),
         zodValidationGetDebt: z.object({
             debtId: zodValidationDebtId,
+            timezoneOffset,
         }),
         zodValidationCreateDebt: z.object({
             direction: zodValidationDebtDirection,

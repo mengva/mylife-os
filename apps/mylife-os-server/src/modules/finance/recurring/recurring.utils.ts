@@ -47,7 +47,3 @@ export const firstDueFrom = (start: Date, interval: RecurrenceInterval, from: Da
     while (occurrence(start, interval, index) < from) index += 1;
     return occurrence(start, interval, index);
 };
-
-/** The user's calendar day. `timezoneOffset` has the sign of `Date.getTimezoneOffset()` (Laos = -420). */
-export const userToday = (timezoneOffset: number, now = new Date()): Date =>
-    new Date(`${new Date(now.getTime() - timezoneOffset * 60_000).toISOString().slice(0, 10)}T00:00:00.000Z`);

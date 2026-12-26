@@ -1,11 +1,12 @@
-import { afterEach, describe, expect, it, mock } from "bun:test";
+import { afterEach, describe, expect, it, mock, setSystemTime } from "bun:test";
 import { createPatcher, money } from "@/server/utils/util.testHelpers";
 
 // Test env comes from the bunfig preload; this loads the shared settings like server.ts does.
 await import("@/server/config/config.env");
 
-const [{ ReportsServices: Reports }, { PreferencesRepository }, { prisma }, { getReportsValidation }] = await Promise.all([
+const [{ ReportsServices: Reports }, { ReportsRepository }, { PreferencesRepository }, { prisma }, { getReportsValidation }] = await Promise.all([
     import("./reports.services"),
+    import("./reports.repository"),
     import("@/server/modules/settings/preferences/preferences.repository"),
     import("@/server/config/config.db"),
     import("@workspace/shared/schema/reports"),
@@ -15,7 +16,10 @@ const USER = "11111111-1111-4111-8111-111111111111";
 const actor = { userId: USER, locale: "en" as const };
 
 const { patch, restore } = createPatcher();
-afterEach(restore);
+afterEach(() => {
+    restore();
+    setSystemTime();
+});
 
 type SumQuery = { by: string[]; where: { userId: string; account?: { currencyCode?: string }; savingsContribution?: unknown } };
 
@@ -103,6 +107,53 @@ describe("reports: one currency at a time", () => {
 
     it("refuses a wrong currency code in Lao", () => {
         const result = getReportsValidation("lo").zodValidationReportSummary.safeParse({ currencyCode: "$" });
+        expect(result.error?.issues[0]?.message).toMatch(/[\u0E80-\u0EFF]/);
+    });
+});
+
+describe("reports: the user's calendar", () => {
+    const day = (value: string) => new Date(`${value}T00:00:00.000Z`);
+
+    it("starts the new month at midnight in Laos, not 7 hours later", async () => {
+        setUp();
+        setSystemTime(new Date("2026-12-31T19:00:00.000Z")); // 02:00 on 1 January in Laos
+
+        const laos = await Reports.summary(actor, { period: "month", timezoneOffset: -420 });
+        expect(laos.range).toEqual({ start: "2027-01-01", end: "2027-02-01" });
+        expect(laos.previousRange).toEqual({ start: "2026-12-01", end: "2027-01-01" });
+        expect(laos.finance.trend.at(-1)?.month).toBe("2027-01");
+        expect(laos.habits.days).toBe(1); // only the 1st has happened so far
+
+        // UTC when no time zone is sent, as before
+        const utc = await Reports.summary(actor, { period: "month" });
+        expect(utc.range).toEqual({ start: "2026-12-01", end: "2027-01-01" });
+        expect(utc.habits.days).toBe(31);
+    });
+
+    it("counts today's journal entry in the streak as soon as the day starts", async () => {
+        setUp();
+        patch(ReportsRepository, "findJournalDatesSince", async () => [{ date: day("2027-01-01") }, { date: day("2026-12-31") }]);
+        setSystemTime(new Date("2026-12-31T19:00:00.000Z"));
+        expect((await Reports.summary(actor, { period: "month", timezoneOffset: -420 })).journal.streak).toBe(2);
+    });
+
+    it("counts a goal in the month it was finished in on the user's clock", async () => {
+        setUp();
+        const count = mock<(userId: string, start: Date, end: Date) => Promise<number>>(async () => 0);
+        patch(ReportsRepository, "countGoalsCompletedBetween", count);
+        setSystemTime(new Date("2027-01-15T05:00:00.000Z"));
+
+        await Reports.summary(actor, { period: "month", timezoneOffset: -420 });
+        await Reports.summary(actor, { period: "month" });
+
+        expect(count.mock.calls).toEqual([
+            [USER, new Date("2026-12-31T17:00:00.000Z"), new Date("2027-01-31T17:00:00.000Z")],
+            [USER, day("2027-01-01"), day("2027-02-01")],
+        ]);
+    });
+
+    it("refuses an impossible time zone offset in Lao", () => {
+        const result = getReportsValidation("lo").zodValidationReportSummary.safeParse({ timezoneOffset: -5000 });
         expect(result.error?.issues[0]?.message).toMatch(/[\u0E80-\u0EFF]/);
     });
 });

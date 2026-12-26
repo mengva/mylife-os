@@ -1,5 +1,5 @@
 import type { ZodValidationFinanceOverview } from "@workspace/shared/schema/finance";
-import { monthRange, sumAmounts, toNumberAmount, type FinanceActor } from "../finance.utils";
+import { monthRange, sumAmounts, toNumberAmount, userToday, type FinanceActor } from "../finance.utils";
 import { FinanceAccountsServices } from "../accounts/accounts.services";
 import { FinanceBudgetsRepository } from "../budgets/budgets.repository";
 import { FinanceDebtsServices } from "../debts/debts.services";
@@ -12,11 +12,11 @@ import type { FinanceOverviewDto } from "./overview.type";
 const RECENT_TRANSACTIONS = 6;
 
 export class FinanceOverviewServices {
-    /** Everything the finance overview page needs, for the current calendar month (UTC). */
+    /** Everything the finance overview page needs, for the user's current calendar month. */
     static async summary(actor: FinanceActor, input: ZodValidationFinanceOverview): Promise<FinanceOverviewDto> {
-        const now = new Date();
-        const month = now.getUTCMonth() + 1;
-        const year = now.getUTCFullYear();
+        const today = userToday(input.timezoneOffset);
+        const month = today.getUTCMonth() + 1;
+        const year = today.getUTCFullYear();
         const { start, end } = monthRange(year, month);
 
         const choice = await FinanceAccountsServices.chooseCurrency(actor.userId, input.currencyCode);
@@ -28,7 +28,7 @@ export class FinanceOverviewServices {
             FinanceBudgetsRepository.sumExpenseByBucket(actor.userId, currencyCode, start, end),
             Repo.findBudget(actor.userId, { month, year, currencyCode }),
             FinanceTransactionsRepository.findRecent(actor.userId, RECENT_TRANSACTIONS),
-            FinanceDebtsServices.list(actor, { status: "ACTIVE" }),
+            FinanceDebtsServices.list(actor, { status: "ACTIVE", timezoneOffset: input.timezoneOffset }),
             FinanceSavingsServices.list(actor, { includeCompleted: true }),
         ]);
 

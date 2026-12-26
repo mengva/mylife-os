@@ -29,11 +29,12 @@ import {
     toDateOnly,
     toDecimalAmount,
     toNumberAmount,
+    userToday,
     type FinanceActor,
 } from "../finance.utils";
 import { FinanceRecurringRepository as Repo, type RecurringLogRow, type RecurringRow } from "./recurring.repository";
 import type { RecurringDto, RecurringHistoryDto, RecurringLogDto, RecurringRecordedDto } from "./recurring.type";
-import { addDays, firstDueFrom, userToday } from "./recurring.utils";
+import { addDays, firstDueFrom } from "./recurring.utils";
 
 const dateKey = (value: Date): string => value.toISOString().slice(0, 10);
 /** The calendar day of a due date (stored at 12:00 UTC). */

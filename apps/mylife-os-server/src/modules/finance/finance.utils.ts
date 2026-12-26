@@ -186,6 +186,13 @@ export const emptyToNull = (value: string | null | undefined): string | null | u
     return trimmed === "" ? null : trimmed;
 };
 
+/**
+ * The user's calendar day, as 00:00 UTC of that day. `timezoneOffset` has the sign of
+ * `Date.getTimezoneOffset()` (Laos = -420); without it the day is the UTC one.
+ */
+export const userToday = (timezoneOffset = 0, now = new Date()): Date =>
+    new Date(`${new Date(now.getTime() - timezoneOffset * 60_000).toISOString().slice(0, 10)}T00:00:00.000Z`);
+
 /** [start, end) of a calendar month in UTC. */
 export const monthRange = (year: number, month: number) => ({
     start: new Date(Date.UTC(year, month - 1, 1)),

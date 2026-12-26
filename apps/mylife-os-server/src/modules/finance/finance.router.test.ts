@@ -112,8 +112,8 @@ describeProcedures(
         },
 
         // ----- debts
-        { path: "finance.debts.list", service: Debts, method: "list", input: { status: "ACTIVE", contactId: ID }, invalid: { contactId: "noy" } },
-        { path: "finance.debts.get", service: Debts, method: "get", input: { debtId: ID }, invalid: { debtId: "x" } },
+        { path: "finance.debts.list", service: Debts, method: "list", input: { status: "ACTIVE", contactId: ID, timezoneOffset: -420 }, invalid: { contactId: "noy" } },
+        { path: "finance.debts.get", service: Debts, method: "get", input: { debtId: ID, timezoneOffset: -420 }, invalid: { debtId: "x" } },
         {
             path: "finance.debts.create", service: Debts, method: "create", message: "debtCreated",
             input: { direction: "MONEY_I_OWE", personName: "Noy", currencyCode: "THB", principalAmount: 1000.5, contactId: ID },
@@ -129,7 +129,7 @@ describeProcedures(
         { path: "finance.debts.deletePayment", service: Debts, method: "removePayment", message: "paymentDeleted", input: { debtPaymentId: ID }, invalid: {} },
 
         // ----- overview
-        { path: "finance.overview.summary", service: Overview, method: "summary", input: { currencyCode: "USD" }, invalid: { currencyCode: "dollars" } },
+        { path: "finance.overview.summary", service: Overview, method: "summary", input: { currencyCode: "USD", timezoneOffset: -420 }, invalid: { currencyCode: "dollars" } },
 
         // ----- recurring items
         { path: "finance.recurring.list", service: Recurring, method: "list", input: { includeInactive: false }, invalid: { includeInactive: "no" } },

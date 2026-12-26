@@ -99,6 +99,16 @@ describe("update", () => {
     });
 });
 
+describe("weekStartsOn", () => {
+    it("is the caller's saved day, or Monday without a valid one", async () => {
+        saved({ [USER]: row({ weekStartsOn: 0 }), [OTHER]: row({ weekStartsOn: 6 }), old: row({ weekStartsOn: 3 }) });
+        expect(await Preferences.weekStartsOn(USER)).toBe(0); // Sunday is 0, not "nothing saved"
+        expect(await Preferences.weekStartsOn(OTHER)).toBe(6);
+        expect(await Preferences.weekStartsOn("old")).toBe(1);
+        expect(await Preferences.weekStartsOn("nobody")).toBe(1);
+    });
+});
+
 describe("defaultCurrency", () => {
     it("is the saved currency, or kip without one", async () => {
         saved({ [USER]: row({ currencyCode: "THB" }), [OTHER]: row({ currencyCode: "XYZ" }) });
