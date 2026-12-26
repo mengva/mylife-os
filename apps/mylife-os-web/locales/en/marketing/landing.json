@@ -8,7 +8,7 @@
   "hero": {
     "eyebrow": "Personal life operating system",
     "title": "Money, daily life and personal growth in one place",
-    "subtitle": "myLife OS brings your finances, daily activities, journal, goals, habits and music together in one private workspace, in English and Lao.",
+    "subtitle": "myLife OS brings your finances, daily activities, journal, goals, habits and music together in one private workspace, in Lao, English, Thai and Chinese.",
     "primaryCta": "Get started",
     "secondaryCta": "See what's inside"
   },
@@ -43,8 +43,8 @@
   "highlights": {
     "title": "Built for you",
     "bilingual": {
-      "title": "English and Lao",
-      "description": "Switch the whole app between English and Lao at any time."
+      "title": "Four languages",
+      "description": "Switch the whole app between Lao, English, Thai and Chinese at any time."
     },
     "secure": {
       "title": "Private by design",
@@ -64,7 +64,7 @@
       },
       {
         "question": "Which languages does myLife OS support?",
-        "answer": "English and Lao. You can switch languages at any time from the language menu."
+        "answer": "Lao, English, Thai and Chinese. You can switch languages at any time from the language menu."
       },
       {
         "question": "Who can see my data?",

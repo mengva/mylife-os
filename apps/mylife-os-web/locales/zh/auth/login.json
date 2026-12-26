@@ -1,0 +1,40 @@
+{
+  "page": {
+    "documentTitle": "MyLife OS · 登录",
+    "tagline": "您的生活和财务，尽在一处",
+    "intro": "在一个宁静的空间里规划每一天、培养好习惯、记录每一笔基普。",
+    "language": "语言",
+    "paletteTitle": "配色",
+    "paletteGroup": "配色",
+    "theme": {
+      "label": "主题",
+      "light": "浅色",
+      "dark": "深色",
+      "system": "自动"
+    }
+  },
+  "form": {
+    "title": "登录",
+    "subtitle": "欢迎回来。请输入您的信息以继续。",
+    "userLabel": "邮箱",
+    "userPlaceholder": "you@example.com",
+    "passLabel": "密码",
+    "passPlaceholder": "您的密码",
+    "keep": "保持登录状态",
+    "forgot": "忘记密码？",
+    "emailCode": "改用邮箱验证码登录",
+    "noAccount": "第一次使用 MyLife OS？",
+    "register": "创建账户",
+    "submit": "登录",
+    "error": "无法登录。请检查您的信息后重试。",
+    "showPassword": "显示密码",
+    "hidePassword": "隐藏密码"
+  },
+  "toast": {
+    "signedIn": "登录成功。"
+  },
+  "error": {
+    "signInFailed": "登录失败",
+    "requestFailed": "请求失败"
+  }
+}

@@ -27,7 +27,6 @@ import { MoodKey, parseDate } from "../data/mood-catalog"
 import { RequiredMark } from "@/components/common/required-mark"
 
 interface JournalEditorCardProps {
-    lang?: "lo" | "en"
     locale: string
     selectedDate: string
     entry: JournalEntry | null
@@ -54,7 +53,6 @@ const toFormValues = (entry: JournalEntry | null, dayMood?: MoodType | null): Zo
 })
 
 export function JournalEditorCard({
-    lang = "lo",
     locale,
     selectedDate,
     entry,
@@ -64,12 +62,8 @@ export function JournalEditorCard({
     onSave,
     onRequestDelete,
 }: JournalEditorCardProps) {
-    const { t, i18n } = useT(NS)
+    const { t } = useT(NS)
     const appLocale = useAppLocale()
-    const activeLang: "lo" | "en" =
-        i18n.language?.startsWith("lo") || i18n.language?.startsWith("en")
-            ? (i18n.language.slice(0, 2) as "lo" | "en")
-            : lang
 
     // The day just saved: the "Saved" notice shows only while that day is open.
     const [savedFor, setSavedFor] = useState<string | null>(null)
@@ -154,7 +148,7 @@ export function JournalEditorCard({
                             <FormItem className="mb-5 space-y-1.5">
                                 <FormLabel className="block text-sm font-medium">{t("journal.mood")}</FormLabel>
                                 <EmojiPickerBox
-                                    lang={activeLang}
+                                    lang={appLocale}
                                     value={(field.value as MoodKey | null) ?? null}
                                     onChange={(m) => field.onChange(field.value === m ? null : m)}
                                 />
@@ -172,7 +166,7 @@ export function JournalEditorCard({
                                     <div className="flex items-center justify-between gap-2">
                                         <FormLabel>{t("journal.title")}</FormLabel>
                                         <JournalEmojiButton
-                                            lang={activeLang}
+                                            lang={appLocale}
                                             label={t("journal.title")}
                                             value={field.value ?? ""}
                                             maxLength={JOURNAL_TITLE_MAX_LENGTH}
@@ -203,7 +197,7 @@ export function JournalEditorCard({
                                             <RequiredMark />
                                         </FormLabel>
                                         <JournalEmojiButton
-                                            lang={activeLang}
+                                            lang={appLocale}
                                             label={t("journal.content")}
                                             value={field.value ?? ""}
                                             maxLength={JOURNAL_CONTENT_MAX_LENGTH}
@@ -230,7 +224,7 @@ export function JournalEditorCard({
                                     <div className="flex items-center justify-between gap-2">
                                         <FormLabel>{t("journal.high")}</FormLabel>
                                         <JournalEmojiButton
-                                            lang={activeLang}
+                                            lang={appLocale}
                                             label={t("journal.high")}
                                             value={field.value ?? ""}
                                             maxLength={JOURNAL_SECTION_MAX_LENGTH}
@@ -259,7 +253,7 @@ export function JournalEditorCard({
                                         <div className="flex items-center justify-between gap-2">
                                             <FormLabel>{t("journal.grat")}</FormLabel>
                                             <JournalEmojiButton
-                                                lang={activeLang}
+                                                lang={appLocale}
                                                 label={t("journal.grat")}
                                                 value={field.value ?? ""}
                                                 maxLength={JOURNAL_SECTION_MAX_LENGTH}
@@ -287,7 +281,7 @@ export function JournalEditorCard({
                                         <div className="flex items-center justify-between gap-2">
                                             <FormLabel>{t("journal.less")}</FormLabel>
                                             <JournalEmojiButton
-                                                lang={activeLang}
+                                                lang={appLocale}
                                                 label={t("journal.less")}
                                                 value={field.value ?? ""}
                                                 maxLength={JOURNAL_SECTION_MAX_LENGTH}

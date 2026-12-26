@@ -1,12 +1,19 @@
 import enLanding from "@/locales/en/marketing/landing.json"
 import loLanding from "@/locales/lo/marketing/landing.json"
-import type { AppLocale } from "@/lib/i18n/use-app-locale"
+import thLanding from "@/locales/th/marketing/landing.json"
+import zhLanding from "@/locales/zh/marketing/landing.json"
+import type { Locale } from "@workspace/shared/locale/common"
 import { GreetingPopup } from "@/features/dashboard/greetings"
 import { JsonLd, buildSiteJsonLd } from "@/lib/seo/json-ld"
 import { getRequestLocale } from "@/lib/seo/metadata"
 import LandingContent from "./landing-content"
 
-const LANDING_TEXT: Record<AppLocale, typeof enLanding> = { en: enLanding, lo: loLanding }
+const LANDING_TEXT: Record<Locale, typeof enLanding> = {
+  en: enLanding,
+  lo: loLanding,
+  th: thLanding,
+  zh: zhLanding,
+}
 
 /**
  * Server part of the landing page: structured data (WebSite, Organization, WebApplication,

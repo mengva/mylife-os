@@ -1,5 +1,5 @@
 {
-  "locales": ["en", "lo"],
+  "locales": ["lo", "en", "th", "zh"],
   "defaultLocale": "en",
   "strategies": {
     "routing": "prefix_except_default",

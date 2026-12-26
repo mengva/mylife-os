@@ -7,6 +7,19 @@
 // other languages keep using Intl. Lao numbers use "," for thousands and "." for decimals
 // ("₭1,250,000", "12.5"), as Chrome shows them, so every browser shows the same.
 
+import type { Locale } from "@workspace/shared/locale/common"
+
+/** Thai dates use the Gregorian year (2027), like the other languages, not the Buddhist one (2570). */
+const INTL_LOCALES: Record<Exclude<Locale, "en">, string> = {
+  lo: "lo-LA",
+  th: "th-TH-u-ca-gregory",
+  zh: "zh-CN",
+}
+
+/** The Intl name of a UI language. English is "en-US" (Jan 15, 2027) unless "en-GB" (15 Jan 2027) is asked. */
+export const intlLocale = (locale: Locale, english: "en-US" | "en-GB" = "en-US"): string =>
+  locale === "en" ? english : INTL_LOCALES[locale]
+
 /** The subset of Intl.DateTimeFormat that the app uses. */
 export interface DateFormatter {
   format(date?: Date | number): string

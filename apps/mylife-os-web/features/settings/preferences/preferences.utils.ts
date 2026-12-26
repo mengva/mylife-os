@@ -2,7 +2,7 @@ import { DEFAULT_PREFERENCES } from "@workspace/shared/schema/settings"
 import type { Locale } from "@workspace/shared/locale/common"
 import { CURRENCIES, DATE_FORMATS, LOCALES, THEMES, TIMEZONES, WEEK_STARTS } from "./preferences.constants"
 import type { Preferences, PreferencesFormValues } from "./preferences.types"
-import { createDateFormat } from "@/lib/i18n/intl-format"
+import { createDateFormat, intlLocale } from "@/lib/i18n/intl-format"
 
 /** Keeps a stored value only if it is still one of the options; otherwise the default. */
 const pick = <T extends string | number>(options: readonly T[], value: unknown, fallback: T): T =>
@@ -27,6 +27,6 @@ export const formatDateExample = (format: string | undefined, date = new Date())
 }
 
 export const formatDateTime = (iso: string, locale: Locale) =>
-  createDateFormat(locale === "lo" ? "lo-LA" : "en-US", { dateStyle: "medium", timeStyle: "short" }).format(
+  createDateFormat(intlLocale(locale), { dateStyle: "medium", timeStyle: "short" }).format(
     new Date(iso)
   )

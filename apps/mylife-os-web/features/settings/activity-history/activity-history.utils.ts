@@ -1,6 +1,6 @@
 import type { Locale } from "@workspace/shared/locale/common"
 import type { ActivityHistoryFilters, AuditAction } from "./activity-history.types"
-import { createDateFormat } from "@/lib/i18n/intl-format"
+import { createDateFormat, intlLocale } from "@/lib/i18n/intl-format"
 
 export const EMPTY_FILTERS: ActivityHistoryFilters = { search: "", action: "", entity: "", from: "", to: "" }
 
@@ -16,7 +16,7 @@ export const actionVariant = (action: AuditAction) => {
 }
 
 export const formatDateTime = (iso: string, locale: Locale) =>
-  createDateFormat(locale === "lo" ? "lo-LA" : "en-US", { dateStyle: "medium", timeStyle: "short" }).format(
+  createDateFormat(intlLocale(locale), { dateStyle: "medium", timeStyle: "short" }).format(
     new Date(iso)
   )
 

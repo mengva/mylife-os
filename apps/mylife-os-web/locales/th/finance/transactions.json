@@ -1,0 +1,38 @@
+{
+  "title": "รายการเงิน",
+  "subtitle": "รายรับและรายจ่ายทั้งหมด กรองได้ตามต้องการ",
+  "newTransaction": "รายการใหม่",
+  "empty": "ไม่มีรายการตรงกับตัวกรองนี้",
+  "debtPayment": "ชำระหนี้",
+  "debtPaymentLocked": "สร้างจากการชำระหนี้ จัดการได้ที่หน้าหนี้สิน",
+  "savingsDeposit": "เงินออม",
+  "savingsWithdrawal": "ถอนเงินออม",
+  "savingsLocked": "สร้างจากเป้าหมายเงินออม จัดการได้ที่หน้าเงินออม",
+  "unsettled": "ยังไม่เคลียร์",
+  "stats": {
+    "income": "รายรับ",
+    "expense": "รายจ่าย",
+    "net": "สุทธิ",
+    "count_one": "{{count}} รายการ",
+    "count_other": "{{count}} รายการ"
+  },
+  "filters": {
+    "search": "ค้นหาหมายเหตุ หมวดหมู่ หรือบุคคล…",
+    "allTypes": "ทุกประเภท",
+    "allAccounts": "ทุกบัญชี",
+    "allCategories": "ทุกหมวดหมู่",
+    "from": "ตั้งแต่วันที่",
+    "to": "ถึงวันที่",
+    "reset": "ล้างตัวกรอง"
+  },
+  "form": {
+    "newTitle": "รายการใหม่",
+    "editTitle": "แก้ไขรายการ",
+    "noAccounts": "กรุณาสร้างบัญชีก่อน",
+    "splitTitle": "บิลที่หารกัน (ไม่บังคับ)",
+    "sharedWith": "หารกับ",
+    "sharedWithPlaceholder": "เช่น น้อย คำ",
+    "totalBill": "ยอดบิลทั้งหมด",
+    "isSettled": "ทุกคนจ่ายส่วนของตนแล้ว"
+  }
+}

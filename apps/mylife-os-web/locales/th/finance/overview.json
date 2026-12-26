@@ -1,0 +1,33 @@
+{
+  "title": "ภาพรวมการเงิน",
+  "addTransaction": "เพิ่มรายการ",
+  "hero": {
+    "totalBalance_one": "ยอดรวมจาก {{count}} บัญชี",
+    "totalBalance_other": "ยอดรวมจาก {{count}} บัญชี",
+    "income": "รายรับ",
+    "expense": "รายจ่าย",
+    "net": "สุทธิ",
+    "split": "รายจ่ายแบ่งตามกลุ่มงบประมาณ"
+  },
+  "stats": {
+    "plannedIncome": "รายรับที่วางแผน",
+    "noBudget": "ไม่มีงบประมาณ",
+    "savings": "ออมเพื่อเป้าหมาย",
+    "savingsHint": "{{percent}}% ของเป้าหมาย",
+    "iOwe": "ฉันเป็นหนี้",
+    "owedToMe": "เขาเป็นหนี้ฉัน"
+  },
+  "recent": "รายการล่าสุด",
+  "noTransactions": "ยังไม่มีรายการ",
+  "shortcuts": "ทางลัด",
+  "links": {
+    "transactions": "รายการเงิน",
+    "accounts": "บัญชี",
+    "categories": "หมวดหมู่",
+    "budgets": "งบประมาณ",
+    "savings": "เงินออม",
+    "recurring": "รายการประจำ",
+    "debts": "หนี้สิน",
+    "contacts": "ผู้ติดต่อ"
+  }
+}

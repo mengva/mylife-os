@@ -1,15 +1,8 @@
 import type { Locale } from "@workspace/shared/locale/common"
 import { currencyDecimals, FINANCE_AMOUNT_DECIMALS } from "@workspace/shared/schema/finance"
-import { createDateFormat, createNumberFormat } from "@/lib/i18n/intl-format"
+import { createDateFormat, createNumberFormat, intlLocale } from "@/lib/i18n/intl-format"
 
 // Formatting helpers shared by the finance features.
-
-export const NUMBER_LOCALE: Record<Locale, string> = {
-  en: "en-US",
-  lo: "lo-LA",
-  th: "th-TH-u-ca-gregory",
-  zh: "zh-CN",
-}
 
 /**
  * Currencies whose narrow symbol is the same as another one's: SGD, AUD... are "$" like USD, and JPY
@@ -37,14 +30,14 @@ export function formatMoney(amount: number, locale: Locale, currencyCode = "LAK"
 
 function formatCurrency(amount: number, locale: Locale, currencyCode: string, options: Intl.NumberFormatOptions): string {
   try {
-    return createNumberFormat(NUMBER_LOCALE[locale], {
+    return createNumberFormat(intlLocale(locale), {
       style: "currency",
       currency: currencyCode,
       currencyDisplay: CURRENCY_DISPLAY[currencyCode] ?? "narrowSymbol",
       ...options,
     }).format(amount)
   } catch {
-    return `${createNumberFormat(NUMBER_LOCALE[locale]).format(amount)} ${currencyCode}`
+    return `${createNumberFormat(intlLocale(locale)).format(amount)} ${currencyCode}`
   }
 }
 
@@ -75,7 +68,7 @@ export function formatDateOnly(value: string | null | undefined, locale: Locale)
   if (!value) return ""
   const date = new Date(`${value}T00:00:00.000Z`)
   if (Number.isNaN(date.getTime())) return value
-  return createDateFormat(NUMBER_LOCALE[locale], {
+  return createDateFormat(intlLocale(locale), {
     year: "numeric",
     month: "short",
     day: "numeric",
@@ -85,7 +78,7 @@ export function formatDateOnly(value: string | null | undefined, locale: Locale)
 
 /** Month name + year, e.g. "December 2026". */
 export function formatMonth(year: number, month: number, locale: Locale): string {
-  return createDateFormat(NUMBER_LOCALE[locale], { year: "numeric", month: "long", timeZone: "UTC" }).format(
+  return createDateFormat(intlLocale(locale), { year: "numeric", month: "long", timeZone: "UTC" }).format(
     new Date(Date.UTC(year, month - 1, 1))
   )
 }

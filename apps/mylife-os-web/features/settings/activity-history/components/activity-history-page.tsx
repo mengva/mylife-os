@@ -5,7 +5,7 @@ import { Activity, ChevronLeft, ChevronRight } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
 import { Loading } from "@/components/common/loading"
-import type { Locale } from "@workspace/shared/locale/common"
+import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { useActivityHistory } from "../hooks/use-activity-history"
 import { NS } from "../activity-history.constants"
 import type { ActivityHistoryFilters, AuditEvent } from "../activity-history.types"
@@ -15,8 +15,8 @@ import { ActivityHistoryFiltersBar } from "./activity-history-filters"
 import { ActivityHistoryTable } from "./activity-history-table"
 
 export default function ActivityHistoryPage() {
-  const { t, i18n } = useT(NS)
-  const locale: Locale = i18n.language?.startsWith("lo") ? "lo" : "en"
+  const { t } = useT(NS)
+  const locale = useAppLocale()
   const [filters, setFilters] = useState<ActivityHistoryFilters>(EMPTY_FILTERS)
   const [page, setPage] = useState(1)
   const [selected, setSelected] = useState<AuditEvent | null>(null)

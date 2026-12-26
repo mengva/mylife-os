@@ -43,25 +43,25 @@ const buildActivitiesValidation = (locale: Locale) => {
     const optionalText = (label: string, max: number) =>
         zodSanitizeInput(label, locale)(z.string().trim().max(max, msg("tooLong", { label, max }))).nullish();
 
-    const zodValidationActivityName = zodSanitizeInput("activity name", locale)(
+    const zodValidationActivityName = zodSanitizeInput(lbl("activityName"), locale)(
         z.string().min(1, msg("required", { label: lbl("activityName") }))
             .max(ACTIVITY_NAME_MAX_LENGTH, msg("tooLong", { label: lbl("activityName"), max: ACTIVITY_NAME_MAX_LENGTH }))
     );
 
-    const zodValidationActivityDescription = zodSanitizeInput("activity description", locale)(
+    const zodValidationActivityDescription = zodSanitizeInput(lbl("activityDescription"), locale)(
         z.string()
             .trim()
             .max(ACTIVITY_DESCRIPTION_MAX_LENGTH, msg("activityDescriptionTooLong", { label: lbl("activityDescription"), max: ACTIVITY_DESCRIPTION_MAX_LENGTH }))
     );
 
-    const zodValidationActivityCategory = zodSanitizeInput("activity category", locale)(
+    const zodValidationActivityCategory = zodSanitizeInput(lbl("activityCategory"), locale)(
         z.string()
             .trim()
             .min(1, msg("required", { label: lbl("activityCategory") }))
             .max(ACTIVITY_CATEGORY_MAX_LENGTH, msg("tooLong", { label: lbl("activityCategory"), max: ACTIVITY_CATEGORY_MAX_LENGTH }))
     );
 
-    const zodValidationTag = zodSanitizeInput("activity tag", locale)(
+    const zodValidationTag = zodSanitizeInput(lbl("tag"), locale)(
         z.string()
             .trim()
             .min(1, msg("required", { label: lbl("tag") }))

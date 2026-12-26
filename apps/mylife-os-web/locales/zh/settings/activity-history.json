@@ -1,0 +1,52 @@
+{
+  "title": "活动历史",
+  "subtitle": "查看对您账户和记录所做的更改。",
+  "filters": {
+    "label": "活动筛选",
+    "search": "搜索活动",
+    "action": "按操作筛选",
+    "allActions": "所有操作",
+    "entity": "按类型筛选",
+    "allEntities": "所有类型",
+    "from": "开始日期",
+    "to": "结束日期",
+    "clear": "清除筛选"
+  },
+  "action": {
+    "CREATE": "创建",
+    "UPDATE": "更新",
+    "DELETE": "删除"
+  },
+  "table": {
+    "action": "操作",
+    "entity": "类型",
+    "record": "记录",
+    "description": "描述",
+    "date": "日期和时间",
+    "changed": "更改了 {{count}} 个字段",
+    "changed_other": "更改了 {{count}} 个字段"
+  },
+  "empty": "没有符合筛选条件的活动。",
+  "emptyAll": "还没有活动。您对个人资料和偏好设置所做的更改会显示在这里。",
+  "events": "{{count}} 条记录",
+  "events_other": "{{count}} 条记录",
+  "page": "第 {{page}} 页，共 {{pages}} 页",
+  "previous": "上一页",
+  "next": "下一页",
+  "details": {
+    "fallbackDescription": "记录活动",
+    "changedFields": "更改的字段",
+    "field": "字段",
+    "before": "之前",
+    "after": "之后",
+    "previousData": "之前的数据",
+    "updatedData": "更新后的数据",
+    "device": "设备",
+    "ipAddress": "IP 地址",
+    "noValue": "—"
+  },
+  "error": {
+    "load": "无法加载活动历史。",
+    "range": "开始日期不能晚于结束日期。"
+  }
+}

@@ -5,7 +5,7 @@ import { Trash2 } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
 import { MusicCover } from "@/components/music/music-cover"
-import { createDateFormat } from "@/lib/i18n/intl-format"
+import { createDateFormat, intlLocale } from "@/lib/i18n/intl-format"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { formatDuration } from "@/lib/music/music-format"
 import { COMMON_NS, KNOWN_SOURCES, NS } from "../history.constants"
@@ -26,7 +26,7 @@ export function HistoryList({ entries, onRemove }: Props) {
 
   const days = useMemo(() => groupByDay(entries), [entries])
   const { dayFormat, timeFormat } = useMemo(() => {
-    const tag = locale === "lo" ? "lo-LA" : "en-GB"
+    const tag = intlLocale(locale, "en-GB")
     return {
       dayFormat: createDateFormat(tag, { dateStyle: "full" }),
       timeFormat: createDateFormat(tag, { hour: "2-digit", minute: "2-digit" }),

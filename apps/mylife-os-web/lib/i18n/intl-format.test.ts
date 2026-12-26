@@ -1,5 +1,23 @@
 import { describe, expect, it } from "bun:test"
-import { createDateFormat, createNumberFormat } from "./intl-format"
+import { createDateFormat, createNumberFormat, intlLocale } from "./intl-format"
+
+describe("intlLocale", () => {
+  const date = new Date("2027-01-15T00:00:00.000Z")
+  const written = (locale: "lo" | "en" | "th" | "zh", english?: "en-US" | "en-GB") =>
+    createDateFormat(intlLocale(locale, english), { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(date)
+
+  it("writes a date in each language with the same year (Thai too, not 2570)", () => {
+    expect(written("lo")).toBe("15 ມ.ກ. 2027")
+    expect(written("en")).toBe("Jan 15, 2027")
+    expect(written("th")).toBe("15 ม.ค. 2027")
+    expect(written("zh")).toBe("2027年1月15日")
+  })
+
+  it("only changes English when British English is asked", () => {
+    expect(written("en", "en-GB")).toBe("15 Jan 2027")
+    for (const locale of ["lo", "th", "zh"] as const) expect(written(locale, "en-GB")).toBe(written(locale))
+  })
+})
 
 // Bun (like Node, Safari and Firefox) has the CLDR Lao data, so the Lao text can be checked
 // against the real Intl. In Chrome, which has none, createDateFormat still gives this text.

@@ -1,0 +1,37 @@
+{
+  "title": "数据备份",
+  "subtitle": "下载您在 MyLife OS 中保存的所有内容的副本。",
+  "export": {
+    "title": "导出您的数据",
+    "hint": "选择要包含的内容。备份是一个 JSON 文件，您可以保存在自己的设备上。",
+    "selectAll": "全选",
+    "records": "{{count}} 条记录",
+    "records_other": "{{count}} 条记录",
+    "download": "下载备份",
+    "downloading": "正在准备备份…",
+    "selectOne": "请至少选择一个部分。"
+  },
+  "section": {
+    "profile": "个人资料和偏好设置",
+    "profileHint": "您的个人信息和设置。",
+    "dailyLife": "日常生活",
+    "dailyLifeHint": "活动、日记和心情。",
+    "personalGrowth": "个人成长",
+    "personalGrowthHint": "目标、习惯和学习记录。",
+    "finance": "财务",
+    "financeHint": "账户、交易、预算、储蓄和债务。",
+    "music": "音乐",
+    "musicHint": "歌曲、版本和播放列表（不含音频文件）。"
+  },
+  "security": {
+    "title": "关于您的备份",
+    "excluded": "绝不包含密码、登录会话和设备。",
+    "ownOnly": "仅导出您自己的记录。",
+    "notEncrypted": "该文件未加密。请妥善保存，不要分享。",
+    "amounts": "金额以文本形式保存，以确保大数值准确无误。"
+  },
+  "error": {
+    "load": "无法加载您的数据摘要。",
+    "export": "无法创建备份。"
+  }
+}

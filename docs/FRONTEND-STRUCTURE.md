@@ -53,7 +53,7 @@ apps/mylife-os-web/
 │   ├── common/                       # loading, my-life-os-logo, not-found
 │   ├── layout/                       # dashboard-layout, app-shell, app-sidebar, app-topbar
 │   ├── theme/                        # palette-provider, theme-provider, palette-picker, theme-switch
-│   └── language/                     # language-switcher
+│   └── language/                     # language-select (used by AppearanceControls and the landing page)
 ├── lib/                              # technical infrastructure
 │   ├── trpc/                         # client.ts, provider.tsx, index.ts
 │   ├── device/                       # device-crypto.ts, fingerprint.ts
@@ -62,13 +62,13 @@ apps/mylife-os-web/
 │   ├── security-headers/             # content-security-policy.ts (used by proxy.ts), static-headers.js (+ .d.ts, used by next.config.js)
 │   ├── media/                        # upload-to-storage.ts (send a file to the URL the API signed), use-image-upload.ts (sign + upload)
 │   ├── test-env/                     # test-env-preload.ts: `bun test` never sees the real .env (bunfig.toml)
-│   └── i18n/                         # resources.ts, index.ts
+│   └── i18n/                         # resources.ts, languages.ts (names, cookie), use-app-locale.ts, intl-format.ts (dates, numbers)
 ├── config/
 │   ├── navigation.tsx                # sidebar/topbar menu definition
 │   └── constants.ts                  # app constants (AUTH_TOKEN_NAME, ...)
 ├── types/
 │   └── common.types.ts               # shared frontend types (inferred from shared Zod where possible)
-├── locales/<en|lo>/                  # UI translation JSON (see section 6)
+├── locales/<lo|en|th|zh>/            # UI translation JSON (see section 6)
 ├── theme/palettes.ts                 # palette definitions (do not change without approval)
 ├── hooks/                            # shadcn hooks alias (@/hooks)
 └── proxy.ts                          # locale + auth route protection, visitor IP, Content-Security-Policy
@@ -160,7 +160,7 @@ names, or double extensions (`.ts.ts`).
 
 ---
 
-## 7. Translations (en + lo)
+## 7. Translations (lo + en + th + zh)
 
 - The namespace name is the JSON path under `locales/<locale>/` (matches `i18n.json`):
 
@@ -175,8 +175,12 @@ names, or double extensions (`.ts.ts`).
 | `daily-life/journal` | `locales/<locale>/daily-life/journal.json` |
 | `personal-growth/goals` | `locales/<locale>/personal-growth/goals.json` |
 
-- Adding a namespace: create the file in **both** `en/` and `lo/` with the same
-  keys, then register it in `lib/i18n/resources.ts`.
+- Adding a namespace: create the file in **all four** of `lo/`, `en/`, `th/` and `zh/`
+  (Simplified Chinese) with the same keys, then register it in `lib/i18n/resources.ts`.
+  `lib/i18n/resources.test.ts` fails when a file, key or placeholder is missing.
+- A page carries only the texts of the current language (`app/layout.tsx`). To change the
+  language use `useChangeLanguage(LOCALE_COOKIE)`, never `i18n.changeLanguage` alone: it
+  also loads the texts of the new language.
 - Use it: `const { t } = useT("daily-life/activities")`. Keep the namespace in
   `<feature>.constants.ts` (e.g. `export const NS = "daily-life/activities"`).
 - Never keep `copy = { en: {...}, lo: {...} }` objects or `language === "lo" ? ... : ...`
@@ -185,7 +189,8 @@ names, or double extensions (`.ts.ts`).
 - UI text goes in `locales/`. **Validation messages** go in
   `packages/shared/locale/` (see `docs/SHARED-SCHEMA-LOCALE.md`). Do not mix them.
 - For a locale type use `Locale` from `@workspace/shared/locale/common`; do not
-  write `"lo" | "en"` again.
+  write `"lo" | "en"` again. The current one is `useAppLocale()`; the Intl name for
+  dates and numbers is `intlLocale(locale)` from `@/lib/i18n/intl-format`.
 
 ---
 
@@ -204,7 +209,8 @@ names, or double extensions (`.ts.ts`).
 ## 9. UI
 
 Follow `docs/DYNAMIC-PALETTE-THEME.md`: semantic Tailwind classes and `--p-*`
-variables, light/dark mode, palette switching, Lao/English fonts. Do not change
+variables, light/dark mode, palette switching, Lao/English fonts
+(Thai and Chinese use the fonts of the device). Do not change
 `globals.css`, `PaletteProvider` or `theme/palettes.ts` without approval.
 
 ---
@@ -231,7 +237,7 @@ variables, light/dark mode, palette switching, Lao/English fonts. Do not change
 - [ ] Feature code in `features/<module>/<feature>/` with the same names as `packages/shared/schema`.
 - [ ] kebab-case files, `hooks/` plural, `<feature>.<role>.ts` names.
 - [ ] Imports: relative inside the feature, `@/` across folders, barrel from routes.
-- [ ] Translations in both `en` and `lo`, namespace = file path, registered in `lib/i18n/resources.ts`.
+- [ ] Translations in `lo`, `en`, `th` and `zh`, namespace = file path, registered in `lib/i18n/resources.ts`.
 - [ ] Types inferred from shared Zod / tRPC where possible; `Locale` from shared locale.
 - [ ] Dynamic palette + light/dark compliance.
 - [ ] `npx tsc --noEmit`, `npx eslint .`, `npx next build` pass in `apps/mylife-os-web`.

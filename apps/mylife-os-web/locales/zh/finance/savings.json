@@ -1,0 +1,50 @@
+{
+  "title": "储蓄",
+  "subtitle": "为重要的事情储蓄，看着进度不断增长。",
+  "newGoal": "新储蓄目标",
+  "showCompleted": "显示已完成的目标",
+  "empty": "还没有储蓄目标。",
+  "completed": "已完成",
+  "of": "/",
+  "remaining": "剩余",
+  "daysLeft_one": "还剩 {{count}} 天",
+  "daysLeft_other": "还剩 {{count}} 天",
+  "daysOverdue_one": "逾期 {{count}} 天",
+  "daysOverdue_other": "逾期 {{count}} 天",
+  "deposit": "存入",
+  "withdraw": "取出",
+  "history": "历史",
+  "historyTitle": "历史 · {{name}}",
+  "historyEmpty": "还没有储蓄记录。",
+  "stats": {
+    "saved": "储蓄总额",
+    "overall": "所有目标的 {{percent}}%",
+    "target": "目标总额",
+    "completed": "已完成的目标"
+  },
+  "form": {
+    "newTitle": "新储蓄目标",
+    "editTitle": "编辑储蓄目标",
+    "title": "目标名称",
+    "titlePlaceholder": "例如：新笔记本电脑",
+    "targetAmount": "目标金额",
+    "targetDate": "目标日期（可选）",
+    "currencyLocked": "该目标已有储蓄记录，因此无法更改货币。"
+  },
+  "contribution": {
+    "depositTitle": "向目标存入",
+    "withdrawTitle": "从目标取出",
+    "saved": "已储蓄",
+    "fromAccount": "从账户转出（可选）",
+    "toAccount": "退回账户（可选）",
+    "noAccount": "不更改任何账户",
+    "noAccountHint": "仅储蓄目标会改变，账户余额保持不变。",
+    "expenseHint": "余额会减少，并添加一笔支出交易。",
+    "incomeHint": "余额会增加，并添加一笔收入交易。",
+    "goalAmount": "目标金额变动",
+    "takenAmount": "从账户扣除",
+    "addedAmount": "存入账户"
+  },
+  "deleteTitle": "删除“{{name}}”？",
+  "deleteDescription": "该目标、其储蓄记录以及由此产生的交易将一起删除，因此账户余额会恢复原状。如果您已花掉这笔储蓄，请保留该目标。它会移至回收站：您可以在 30 天内从 设置 → 回收站 恢复。"
+}

@@ -1,8 +1,8 @@
 {
   "siteName": "myLife OS",
   "tagline": "Your personal life operating system",
-  "imageSubtitle": "Finance · Daily life · Goals & habits · Music — in English and Lao",
-  "description": "myLife OS is a personal life management app in English and Lao. Track your finances, budgets and savings, plan daily activities, keep a journal, and build goals, habits and learning in one place.",
+  "imageSubtitle": "Finance · Daily life · Goals & habits · Music — in four languages",
+  "description": "myLife OS is a personal life management app in Lao, English, Thai and Chinese. Track your finances, budgets and savings, plan daily activities, keep a journal, and build goals, habits and learning in one place.",
   "keywords": [
     "myLife OS",
     "personal life management",
@@ -20,7 +20,7 @@
   "pages": {
     "home": {
       "title": "myLife OS – Personal finance, journal, goals and habits in one app",
-      "description": "Manage money, daily life and personal growth in one place. myLife OS tracks budgets, savings and debts, plans activities, keeps your journal and builds habits, in English and Lao."
+      "description": "Manage money, daily life and personal growth in one place. myLife OS tracks budgets, savings and debts, plans activities, keeps your journal and builds habits, in Lao, English, Thai and Chinese."
     },
     "login": {
       "title": "Sign in",

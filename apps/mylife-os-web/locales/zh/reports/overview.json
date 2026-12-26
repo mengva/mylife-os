@@ -1,0 +1,108 @@
+{
+  "title": "报告",
+  "subtitle": "您的财务、习惯和项目进展",
+  "rangeLabel": "{{start}} – {{end}}",
+  "exportPdf": "导出 PDF",
+  "generatedAt": "生成于 {{date}}",
+  "retry": "重试",
+  "period": {
+    "label": "报告周期",
+    "month": "本月",
+    "sixMonths": "最近 6 个月"
+  },
+  "error": {
+    "load": "无法加载报告。"
+  },
+  "cards": {
+    "income": "收入",
+    "expense": "支出",
+    "net": "净结余",
+    "journalStreak": "日记连续天数",
+    "vsPrevious": "较上一时间段 {{value}}",
+    "noPrevious": "没有可比较的早期数据",
+    "savingsRate": "留存了收入的 {{value}}%",
+    "days_one": "{{count}} 天",
+    "days_other": "{{count}} 天",
+    "journalEntries_one": "该时间段 {{count}} 篇日记",
+    "journalEntries_other": "该时间段 {{count}} 篇日记"
+  },
+  "trend": {
+    "title": "收入与支出",
+    "subtitle": "最近 6 个月",
+    "income": "收入",
+    "expense": "支出",
+    "net": "净额",
+    "month": "月份",
+    "showTable": "以表格显示",
+    "ariaLabel": "最近 6 个月每月收入和支出的柱状图",
+    "empty": "最近 6 个月没有交易。"
+  },
+  "categories": {
+    "title": "按分类的支出",
+    "subtitle": "从大到小",
+    "other": "其他",
+    "uncategorised": "未分类",
+    "empty": "该时间段没有支出。"
+  },
+  "budget": {
+    "title": "预算",
+    "plannedIncome": "计划收入 {{amount}}",
+    "noBudget": "该时间段未设置预算",
+    "ofPlan": "计划 {{planned}} 的 {{percent}}%",
+    "over": "超出计划 {{planned}} 共 {{amount}}",
+    "unassigned": "{{amount}} 的支出没有预算分组。",
+    "buckets": {
+      "NEEDS": "必要",
+      "WANTS": "想要",
+      "SAVINGS": "储蓄"
+    }
+  },
+  "habits": {
+    "title": "习惯",
+    "activeDays": "{{days}} 天中有 {{active}} 天至少完成一个习惯",
+    "checkins": "打卡 {{done}} / {{expected}} 次",
+    "empty": "没有进行中的习惯。"
+  },
+  "goals": {
+    "title": "目标",
+    "average": "平均进度",
+    "completedInPeriod_one": "该时间段完成 {{count}} 个目标",
+    "completedInPeriod_other": "该时间段完成 {{count}} 个目标",
+    "due": "{{date}} 到期",
+    "noDeadline": "无截止日期",
+    "empty": "还没有目标。",
+    "status": {
+      "NOT_STARTED": "未开始",
+      "IN_PROGRESS": "进行中",
+      "COMPLETED": "已完成",
+      "CANCELLED": "已取消"
+    }
+  },
+  "mood": {
+    "title": "心情",
+    "entries_one": "已记录 {{count}} 天",
+    "entries_other": "已记录 {{count}} 天",
+    "days_one": "{{count}} 天",
+    "days_other": "{{count}} 天",
+    "empty": "该时间段没有心情记录。"
+  },
+  "songs": {
+    "title": "歌曲",
+    "total_one": "{{count}} 首歌曲",
+    "total_other": "{{count}} 首歌曲",
+    "empty": "还没有歌曲。",
+    "status": {
+      "IDEA": "灵感",
+      "WRITING": "创作中",
+      "RECORDING": "录制中",
+      "FINISHED": "已完成"
+    }
+  },
+  "learning": {
+    "title": "学习",
+    "sessions_one": "{{count}} 次",
+    "sessions_other": "{{count}} 次",
+    "general": "通用",
+    "empty": "该时间段没有学习记录。"
+  }
+}

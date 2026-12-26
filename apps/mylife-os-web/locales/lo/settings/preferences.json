@@ -24,7 +24,9 @@
   },
   "language": {
     "lo": "ລາວ",
-    "en": "English (ອັງກິດ)"
+    "en": "English (ອັງກິດ)",
+    "th": "ไทย (ໄທ)",
+    "zh": "中文 (ຈີນ)"
   },
   "currency": {
     "LAK": "LAK · ກີບລາວ",

@@ -1,0 +1,105 @@
+{
+  "nav": {
+    "label": "主导航",
+    "features": "功能",
+    "faq": "常见问题",
+    "signIn": "登录"
+  },
+  "hero": {
+    "eyebrow": "个人生活操作系统",
+    "title": "财务、日常生活和个人成长，尽在一处",
+    "subtitle": "myLife OS 将您的财务、日常活动、日记、目标、习惯和音乐汇集在一个私密空间中，支持老挝语、英语、泰语和中文。",
+    "primaryCta": "开始使用",
+    "secondaryCta": "看看有什么功能"
+  },
+  "features": {
+    "title": "管理生活所需的一切",
+    "subtitle": "四个模块协同工作，您无需为生活的每个方面使用不同的应用。",
+    "finance": {
+      "title": "财务",
+      "description": "看清钱花在哪里，并规划它该去哪里。",
+      "items": [
+        "账户和交易",
+        "收入和支出分类",
+        "月度预算",
+        "储蓄目标",
+        "债务跟踪"
+      ]
+    },
+    "dailyLife": {
+      "title": "日常生活",
+      "description": "规划您的每一天，记住重要的事。",
+      "items": [
+        "日常活动和日程",
+        "个人日记",
+        "心情跟踪"
+      ]
+    },
+    "personalGrowth": {
+      "title": "个人成长",
+      "description": "把意愿变成可以衡量的进步。",
+      "items": [
+        "带里程碑的目标",
+        "习惯跟踪",
+        "学习进度"
+      ]
+    },
+    "music": {
+      "title": "音乐",
+      "description": "整理您自己的歌曲和录音。",
+      "items": [
+        "音乐库",
+        "播放列表",
+        "上传音频",
+        "歌曲版本"
+      ]
+    },
+    "reports": {
+      "title": "报告",
+      "description": "跨模块的汇总，展示您这个月的情况。"
+    }
+  },
+  "highlights": {
+    "title": "为您打造",
+    "bilingual": {
+      "title": "四种语言",
+      "description": "随时在老挝语、英语、泰语和中文之间切换整个应用。"
+    },
+    "secure": {
+      "title": "隐私为本",
+      "description": "您的空间只有您能看到。登录使用一次性验证码和受信任设备检查。"
+    },
+    "personal": {
+      "title": "打造您的风格",
+      "description": "选择配色以及浅色或深色模式。"
+    }
+  },
+  "faq": {
+    "title": "常见问题",
+    "items": [
+      {
+        "question": "什么是 myLife OS？",
+        "answer": "myLife OS 是一款管理个人生活的网页应用：财务、日常活动、日记、目标、习惯、学习和音乐，尽在一个空间。"
+      },
+      {
+        "question": "myLife OS 支持哪些语言？",
+        "answer": "老挝语、英语、泰语和中文（简体）。您可以随时通过语言菜单切换语言。"
+      },
+      {
+        "question": "谁能看到我的数据？",
+        "answer": "只有您。您空间的每个页面都需要登录，登录受一次性验证码和受信任设备检查保护。"
+      },
+      {
+        "question": "需要安装什么吗？",
+        "answer": "不需要。myLife OS 在电脑和手机的网页浏览器中运行。"
+      }
+    ]
+  },
+  "cta": {
+    "title": "今天就开始整理您的生活",
+    "button": "登录 myLife OS"
+  },
+  "footer": {
+    "rights": "保留所有权利。"
+  }
+}

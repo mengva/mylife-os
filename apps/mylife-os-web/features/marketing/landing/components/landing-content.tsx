@@ -5,7 +5,7 @@ import { ArrowRight, Check } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { buttonVariants } from "@workspace/ui/components/button"
 import { MyLifeOsLogo } from "@/components/common/my-life-os-logo"
-import { LanguageSwitcher } from "@/components/language/language-switcher"
+import { LanguageSelect } from "@/components/language/language-select"
 import { SITE_NAME } from "@/lib/seo/site"
 import {
   LANDING_HIGHLIGHTS,
@@ -44,7 +44,7 @@ export default function LandingContent() {
             >
               {t("nav.faq")}
             </Link>
-            <LanguageSwitcher />
+            <LanguageSelect compact />
             <Link href={SIGN_IN_PATH} className={buttonVariants({ size: "sm" })}>{t("nav.signIn")}</Link>
           </nav>
         </div>

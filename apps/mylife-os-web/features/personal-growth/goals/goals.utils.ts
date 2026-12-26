@@ -1,7 +1,8 @@
+import { resolveLocale } from "@workspace/shared/locale/common"
 import { Goal } from "./goals.types"
-import { createDateFormat } from "@/lib/i18n/intl-format"
+import { createDateFormat, intlLocale } from "@/lib/i18n/intl-format"
 
-export const dateLocale = (lng?: string) => (lng?.startsWith("lo") ? "lo-LA" : "en-GB")
+export const dateLocale = (lng?: string) => intlLocale(resolveLocale(lng), "en-GB")
 
 // "2026-11-29T00:00:00.000Z" -> "2026-11-29" (value for <input type="date">)
 export const toDateInput = (v?: string | null) => (v ? v.slice(0, 10) : "")

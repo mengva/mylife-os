@@ -2,13 +2,14 @@
 
 import { Check } from "lucide-react"
 import { DEFAULT_PALETTE, PALETTES, isPaletteId, type PaletteId } from "@/theme/palettes"
-import type { AppLocale } from "@/lib/i18n/use-app-locale"
+import { paletteName } from "@/theme/palette-names"
+import type { Locale } from "@workspace/shared/locale/common"
 
 const PALETTE_IDS = Object.keys(PALETTES) as PaletteId[]
 
 interface Props {
   palette: PaletteId
-  locale: AppLocale
+  locale: Locale
   labelId: string
   onChange: (palette: PaletteId) => void
 }
@@ -52,7 +53,7 @@ export function PaletteGrid({ palette, locale, labelId, onChange }: Props) {
           >
             {selected && <Check className="absolute top-2 right-2 size-4 text-primary" aria-hidden="true" />}
             <PaletteSwatches id={id} />
-            {PALETTES[id].names[locale]}
+            {paletteName(id, locale)}
           </button>
         )
       })}

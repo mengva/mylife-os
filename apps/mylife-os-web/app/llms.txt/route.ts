@@ -1,5 +1,7 @@
 import enSeo from "@/locales/en/seo.json"
 import loSeo from "@/locales/lo/seo.json"
+import thSeo from "@/locales/th/seo.json"
+import zhSeo from "@/locales/zh/seo.json"
 import enLanding from "@/locales/en/marketing/landing.json"
 import { PUBLIC_PAGES, absoluteUrl } from "@/lib/seo/site"
 
@@ -24,6 +26,8 @@ export function GET() {
     `# ${enSeo.siteName}`,
     `> ${enSeo.description}`,
     `Lao (ພາສາລາວ): ${loSeo.description}`,
+    `Thai (ภาษาไทย): ${thSeo.description}`,
+    `Chinese (中文): ${zhSeo.description}`,
     `## Modules`,
     modules.join("\n"),
     `## Public pages`,
@@ -31,7 +35,7 @@ export function GET() {
     `## Notes for agents`,
     [
       "- The workspace (dashboard, finance, daily life, personal growth, music, reports, settings) is private: every page requires sign-in and is blocked in robots.txt.",
-      "- The interface is available in English and Lao; the language is chosen with a cookie, so every page has a single URL.",
+      "- The interface is available in Lao, English, Thai and Chinese (Simplified); the language is chosen with a cookie, so every page has a single URL.",
     ].join("\n"),
     `## FAQ`,
     faq.join("\n\n"),

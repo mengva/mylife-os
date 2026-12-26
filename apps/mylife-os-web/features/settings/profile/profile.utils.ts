@@ -1,8 +1,6 @@
 import type { Locale } from "@workspace/shared/locale/common"
 import type { Profile, ProfileFormValues } from "./profile.types"
-import { createDateFormat } from "@/lib/i18n/intl-format"
-
-const intlLocale = (locale: Locale) => (locale === "lo" ? "lo-LA" : "en-US")
+import { createDateFormat, intlLocale } from "@/lib/i18n/intl-format"
 
 export const formatLongDate = (iso: string, locale: Locale) =>
   createDateFormat(intlLocale(locale), { dateStyle: "long" }).format(new Date(iso))

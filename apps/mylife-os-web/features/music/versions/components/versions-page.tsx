@@ -12,7 +12,7 @@ import { MusicChip } from "@/components/music/music-chip"
 import { MusicCover } from "@/components/music/music-cover"
 import { MusicLoadError } from "@/components/music/music-load-error"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
-import { createDateFormat } from "@/lib/i18n/intl-format"
+import { createDateFormat, intlLocale } from "@/lib/i18n/intl-format"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { useSaveVersion, useSongVersions, useVersionSongs } from "../hooks/use-versions"
 import { NS, SEARCH_DEBOUNCE_MS, SONGS_HREF } from "../versions.constants"
@@ -47,7 +47,7 @@ export default function VersionsPage() {
   const current = versions.find((v) => v.versionNumber === pickedVersion) ?? latest
 
   const dateFormat = useMemo(
-    () => createDateFormat(locale === "lo" ? "lo-LA" : "en-GB", { day: "numeric", month: "short", year: "numeric" }),
+    () => createDateFormat(intlLocale(locale, "en-GB"), { day: "numeric", month: "short", year: "numeric" }),
     [locale],
   )
 
