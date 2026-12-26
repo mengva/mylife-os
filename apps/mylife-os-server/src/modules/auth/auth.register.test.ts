@@ -410,7 +410,7 @@ describe("self-registration", () => {
         expect(createdUsers).toHaveLength(0);
     });
 
-    it("is closed by default", () => {
+    it("is closed by default outside development", () => {
         delete process.env.PUBLIC_REGISTRATION;
         expect(tRPCAuthServices.registrationStatus()).toEqual({ open: false });
     });
