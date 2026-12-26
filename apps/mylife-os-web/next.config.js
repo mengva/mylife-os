@@ -33,6 +33,8 @@ const apiBaseUrl = resolveApiBaseUrl(
 );
 
 export default {
+  // The e2e tests build into a folder of their own (apps/mylife-os-e2e).
+  distDir: process.env.NEXT_DIST_DIR || '.next',
   devIndicators: false,
   poweredByHeader: false,
   env: Object.fromEntries(sharedEnvKeys.map((key) => [key, process.env[key] ?? ''])),

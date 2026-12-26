@@ -13,6 +13,7 @@ myLifeOS is a full-stack application consisting of:
 
 - `apps/mylife-os-server` - Backend API server
 - `apps/mylife-os-web` - Frontend web application
+- `apps/mylife-os-e2e` - End-to-end tests (`bun run e2e`)
 - `packages/ui` - UI component library using shadcn/ui
 
 ## Backend API (mylife-os-server)
