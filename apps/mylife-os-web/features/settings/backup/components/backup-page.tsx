@@ -4,15 +4,15 @@ import { Database, Download, Loader2 } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
 import { Checkbox } from "@workspace/ui/components/checkbox"
-import type { Locale } from "@workspace/shared/locale/common"
+import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { useBackup } from "../hooks/use-backup"
 import { NS, SECTIONS } from "../backup.constants"
 import { BackupSectionOption } from "./backup-section-option"
 import { BackupSecurityCard } from "./backup-security-card"
 
 export default function BackupPage() {
-  const { t, i18n } = useT(NS)
-  const locale: Locale = i18n.language?.startsWith("lo") ? "lo" : "en"
+  const { t } = useT(NS)
+  const locale = useAppLocale()
   const { summary, summaryError, selected, toggle, toggleAll, exporting, validationError, exportBackup } =
     useBackup(locale)
 

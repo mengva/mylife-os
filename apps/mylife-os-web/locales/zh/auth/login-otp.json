@@ -1,0 +1,23 @@
+{
+  "page": {
+    "documentTitle": "MyLife OS · 登录验证码",
+    "tagline": "您的生活和财务，尽在一处",
+    "intro": "一个宁静的空间，用来规划每一天、培养好习惯、记录每一笔基普。",
+    "language": "语言"
+  },
+  "form": {
+    "title": "验证您的设备",
+    "subtitle": "请输入发送到您邮箱的 6 位验证码以继续。",
+    "codeLabel": "6 位验证码",
+    "submit": "验证并继续",
+    "resend": "重新发送验证码",
+    "resendWait": "{{seconds}} 秒后可重新发送",
+    "back": "返回登录",
+    "invalid": "请输入邮件中的 6 位验证码。",
+    "sent": "新的验证码已发送。",
+    "deviceSecurityUnavailable": "此浏览器无法访问安全的设备存储。请启用网站存储后重试。"
+  },
+  "toast": {
+    "signedIn": "登录成功。"
+  }
+}

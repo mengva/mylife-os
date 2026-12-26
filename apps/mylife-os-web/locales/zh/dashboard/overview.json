@@ -1,0 +1,86 @@
+{
+  "title": "仪表盘",
+  "retry": "重试",
+  "viewAll": "查看全部",
+  "error": {
+    "load": "无法加载仪表盘。"
+  },
+  "period": {
+    "label": "时间段",
+    "start": "开始日期",
+    "end": "结束日期",
+    "placeholder": "YYYY/MM/DD",
+    "openPicker": "选择日期",
+    "apply": "应用",
+    "thisMonth": "本月",
+    "last30Days": "最近 30 天",
+    "range": "{{start}} – {{end}}"
+  },
+  "hero": {
+    "greeting": "{{name}}，您好",
+    "greetingNoName": "您好",
+    "balanceAcross_one": "{{count}} 个账户的总余额",
+    "balanceAcross_other": "{{count}} 个账户的总余额",
+    "netChange": "净额较上一时间段 {{value}}",
+    "noPrevious": "没有可比较的上一时间段",
+    "income": "收入",
+    "expenses": "支出",
+    "saved": "已储蓄",
+    "bucketsAria": "必要 {{needs}}%，想要 {{wants}}%，储蓄 {{savings}}%",
+    "bucketWithPlan": "{{label}} {{percent}}%（计划 {{plan}}%）",
+    "bucketNoPlan": "{{label}} {{percent}}%"
+  },
+  "buckets": {
+    "NEEDS": "必要",
+    "WANTS": "想要",
+    "SAVINGS": "储蓄"
+  },
+  "cashFlow": {
+    "title": "现金流",
+    "income": "收入",
+    "expenses": "支出",
+    "aria": "{{start}} 至 {{end}} 的收入和支出",
+    "empty": "该时间段没有交易"
+  },
+  "categories": {
+    "title": "钱花在哪里",
+    "other": "其他",
+    "uncategorized": "未分类",
+    "empty": "该时间段没有支出"
+  },
+  "activities": {
+    "today": "今天",
+    "allDay": "全天",
+    "done": "已完成",
+    "more_one": "还有 {{count}} 个活动",
+    "more_other": "还有 {{count}} 个活动",
+    "empty": "这一天没有活动"
+  },
+  "habits": {
+    "title": "习惯",
+    "streak_one": "天连续",
+    "streak_other": "天连续",
+    "doneOf": "已完成 {{done}} / {{total}}",
+    "empty": "还没有进行中的习惯",
+    "heatmapAria": "{{date}}：等级 {{level}}（共 3 级）"
+  },
+  "upcoming": {
+    "title": "即将到来",
+    "empty": "未来 30 天内没有到期项目",
+    "MONEY_I_OWE": "债务 · 我欠的",
+    "MONEY_OWED_TO_ME": "债务 · 欠我的",
+    "overdue": "已逾期",
+    "recurring": "定期 · {{interval}}",
+    "interval": {
+      "DAILY": "每天",
+      "WEEKLY": "每周",
+      "MONTHLY": "每月",
+      "YEARLY": "每年"
+    }
+  },
+  "transactions": {
+    "title": "最近交易",
+    "uncategorized": "未分类",
+    "empty": "该时间段没有交易"
+  }
+}

@@ -3,6 +3,8 @@
 import React, { useCallback, useMemo, useState } from "react"
 import { Plus } from "lucide-react"
 import { useT } from "next-i18next/client"
+import { intlLocale } from "@/lib/i18n/intl-format"
+import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { NS } from "../journal.constants"
 import { Button } from "@workspace/ui/components/button"
 import { Card } from "@workspace/ui/components/card"
@@ -17,9 +19,8 @@ import { useDayMood, useJournal } from "../hooks/use-journal"
 import { iso, parseDate } from "../data/mood-catalog"
 
 export default function DailyJournalPage() {
-    const { t, i18n } = useT(NS)
-    const lang: "lo" | "en" = i18n.language?.startsWith("en") ? "en" : "lo"
-    const locale = lang === "lo" ? "lo-LA" : "en-GB"
+    const { t } = useT(NS)
+    const locale = intlLocale(useAppLocale(), "en-GB")
 
     const today = useMemo(() => iso(new Date()), [])
     const [selected, setSelected] = useState<string>(today)
@@ -120,7 +121,6 @@ export default function DailyJournalPage() {
 
                 <Card className="border-[var(--p-line)] bg-[var(--p-surface)] text-[var(--p-ink)]">
                     <JournalEditorCard
-                        lang={lang}
                         locale={locale}
                         selectedDate={selected}
                         entry={entry}

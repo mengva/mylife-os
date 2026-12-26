@@ -1,0 +1,36 @@
+{
+  "title": "播放列表",
+  "subtitle": "将音频分组，用于跑步、跳舞或深夜聆听。",
+  "new": "新播放列表",
+  "namePlaceholder": "播放列表名称…",
+  "create": "创建",
+  "mine": "您的播放列表",
+  "trackCount_one": "{{count}} 首曲目",
+  "trackCount_other": "{{count}} 首曲目",
+  "totalTime": "共 {{time}}",
+  "noDescription": "暂无描述",
+  "pick": "选择一个播放列表",
+  "empty": "此播放列表是空的",
+  "delete": "删除播放列表",
+  "remove": "从播放列表移除",
+  "moveUp": "上移",
+  "moveDown": "下移",
+  "addPlaceholder": "添加音频…",
+  "add": "添加",
+  "none": "还没有播放列表。创建一个来整理您的音频。",
+  "descriptionPlaceholder": "描述（可选）",
+  "cancel": "取消",
+  "searchAudio": "搜索要添加的音频…",
+  "noAudio": "没有可添加的音频。请先上传音频，或尝试其他搜索。",
+  "confirmDelete": {
+    "title": "删除此播放列表？",
+    "description": "“{{name}}”将被删除，您的音频文件会保留。",
+    "confirm": "删除",
+    "cancel": "取消"
+  },
+  "error": {
+    "create": "无法创建播放列表，请重试。",
+    "delete": "无法删除播放列表，请重试。",
+    "change": "无法更改播放列表，请重试。"
+  }
+}

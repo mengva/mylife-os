@@ -1,0 +1,61 @@
+{
+  "title": "账户",
+  "subtitle": "您的现金、银行和电子钱包余额，尽在一处。",
+  "newAccount": "新账户",
+  "showArchived": "显示已归档账户",
+  "empty": "还没有账户。添加您的第一个账户，开始记录资金。",
+  "stats": {
+    "totalBalance": "总余额",
+    "activeAccounts": "使用中的账户",
+    "defaultAccount": "默认账户"
+  },
+  "badge": {
+    "default": "默认",
+    "archived": "已归档"
+  },
+  "card": {
+    "balance": "当前余额",
+    "opening": "初始余额",
+    "setDefault": "设为默认",
+    "accountNumber": "账号",
+    "showNumber": "显示账号",
+    "hideNumber": "隐藏账号",
+    "copyNumber": "复制账号",
+    "numberCopied": "账号已复制",
+    "copyError": "无法复制账号。"
+  },
+  "form": {
+    "newTitle": "新账户",
+    "editTitle": "编辑账户",
+    "name": "账户名称",
+    "namePlaceholder": "例如：BCEL 储蓄",
+    "channel": "银行 / 电子钱包",
+    "channelNone": "未设置",
+    "channelChoose": "选择银行或电子钱包",
+    "channelBanks": "银行",
+    "channelWallets": "电子钱包",
+    "channelName": "银行或电子钱包名称",
+    "accountNumber": "账号",
+    "accountNumberPlaceholder": "仅限数字（可选）",
+    "accountNumberHint": "切勿在此填写 PIN 或密码。",
+    "currency": "货币",
+    "openingBalance": "初始余额",
+    "openingBalanceHint": "开始记录之前该账户中的金额。",
+    "isDefault": "设为默认账户"
+  },
+  "transfer": {
+    "button": "转账",
+    "title": "账户间转账",
+    "from": "转出账户",
+    "to": "转入账户",
+    "sent": "转出金额",
+    "received": "收到金额",
+    "receivedHint": "请输入实际到账的金额，以该账户的货币计算。",
+    "submit": "转账",
+    "needTwoAccounts": "至少需要两个使用中的账户才能转账。",
+    "history": "最近转账",
+    "empty": "还没有转账。"
+  },
+  "deleteAccountTitle": "删除“{{name}}”？",
+  "deleteAccountDescription": "只能删除没有交易、转账或还款记录的账户。如需保留历史记录，请改为归档。它会移至回收站：您可以在 30 天内从 设置 → 回收站 恢复。"
+}

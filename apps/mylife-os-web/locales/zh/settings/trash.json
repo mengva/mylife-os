@@ -1,0 +1,109 @@
+{
+  "title": "回收站",
+  "subtitle": "已删除的项目会在此保留 {{days}} 天。您可以恢复或永久删除它们。",
+  "filters": {
+    "label": "按类型筛选",
+    "all": "全部"
+  },
+  "entity": {
+    "journalDay": "日记",
+    "transaction": "交易",
+    "transfer": "转账",
+    "account": "账户",
+    "category": "分类",
+    "debt": "债务",
+    "savingsGoal": "储蓄目标",
+    "activity": "活动",
+    "goal": "目标",
+    "habit": "习惯",
+    "learning": "学习",
+    "categoryBudget": "预算项",
+    "debtPayment": "债务还款",
+    "savingsContribution": "储蓄记录",
+    "recurringExpense": "定期项目"
+  },
+  "type": {
+    "INCOME": "收入",
+    "EXPENSE": "支出"
+  },
+  "untitled": "无标题日记",
+  "noCategory": "无分类",
+  "deletedAt": "删除于 {{date}}",
+  "expiresIn": "{{count}} 天后移除",
+  "expiresIn_other": "{{count}} 天后移除",
+  "expiresToday": "今天移除",
+  "restore": "恢复",
+  "deleteForever": "永久删除",
+  "emptyTrash": "清空回收站",
+  "emptyList": "回收站是空的。您删除的项目会在此保留 {{days}} 天。",
+  "emptyFiltered": "没有此类型的已删除项目。",
+  "items": "{{count}} 个项目",
+  "items_other": "{{count}} 个项目",
+  "page": "第 {{page}} 页，共 {{pages}} 页",
+  "previous": "上一页",
+  "next": "下一页",
+  "undo": "撤销",
+  "error": {
+    "load": "无法加载回收站。",
+    "action": "出错了，请重试。"
+  },
+  "confirm": {
+    "deleteForeverTitle": "永久删除？",
+    "deleteForeverDescription": "“{{name}}”将被永久删除。此操作无法撤销。",
+    "emptyTitle": "清空回收站？",
+    "emptyDescription": "回收站中的所有项目都将被永久删除。此操作无法撤销。",
+    "cancel": "取消"
+  },
+  "accountType": {
+    "CASH": "现金",
+    "BANK": "银行",
+    "E_WALLET": "电子钱包",
+    "SAVINGS": "储蓄",
+    "OTHER": "其他"
+  },
+  "debtDirection": {
+    "MONEY_I_OWE": "我欠 {{name}}",
+    "MONEY_OWED_TO_ME": "{{name}} 欠我"
+  },
+  "openingBalance": "初始余额 {{amount}}",
+  "categoryTransactions": "{{count}} 笔交易",
+  "categoryTransactions_other": "{{count}} 笔交易",
+  "debtPaid": "已还 {{paid}} / {{total}}",
+  "debtPayments": "{{count}} 次还款",
+  "debtPayments_other": "{{count}} 次还款",
+  "savingsSaved": "已储蓄 {{saved}} / {{target}}",
+  "savingsTargetDate": "目标日期 {{date}}",
+  "recurringInterval": {
+    "DAILY": "每天",
+    "WEEKLY": "每周",
+    "MONTHLY": "每月",
+    "YEARLY": "每年"
+  },
+  "recurringEndDate": "至 {{date}}",
+  "allDay": "全天",
+  "goalStatus": {
+    "NOT_STARTED": "未开始",
+    "IN_PROGRESS": "进行中",
+    "COMPLETED": "已完成",
+    "CANCELLED": "已取消"
+  },
+  "goalProgress": "已完成 {{progress}}%",
+  "goalTargetDate": "目标日期 {{date}}",
+  "habitFrequency": {
+    "DAILY": "每天",
+    "WEEKLY": "每周",
+    "CUSTOM": "自定义"
+  },
+  "habitDays": "已打卡 {{count}} 天",
+  "habitDays_other": "已打卡 {{count}} 天",
+  "learningMinutes": "{{count}} 分钟",
+  "learningMinutes_other": "{{count}} 分钟",
+  "budgetLine": "{{category}} · {{amount}}",
+  "budgetMonth": "{{month}}的预算",
+  "paymentTo": {
+    "MONEY_I_OWE": "还给 {{name}}",
+    "MONEY_OWED_TO_ME": "收自 {{name}}"
+  },
+  "contributionDeposit": "存入 {{goal}}",
+  "contributionWithdrawal": "从 {{goal}} 取出"
+}

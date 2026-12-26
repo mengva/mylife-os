@@ -2,13 +2,13 @@
 
 myLifeOS is a full-stack personal life operating system, built as a monorepo
 with one Next.js frontend, one Bun + Hono + tRPC backend, and shared packages.
-The whole project supports two languages: **English (`en`)** and **Lao (`lo`)**.
-Zod validation messages support both languages.
+The whole project supports four languages: **Lao (`lo`)**, **English (`en`)**, **Thai (`th`)**
+and **Simplified Chinese (`zh`)**. Zod validation messages support all four.
 
 > Before changing anything, read `AGENTS.md`. For UI work also read
 > `docs/DYNAMIC-PALETTE-THEME.md`. For any work in `packages/shared/schema` or
 > `packages/shared/locale`, follow **`docs/SHARED-SCHEMA-LOCALE.md`** (the only
-> guide for shared Zod validation and en/lo validation text).
+> guide for shared Zod validation and its translated text).
 
 ---
 
@@ -88,7 +88,7 @@ import type { Locale } from "@workspace/shared/locale/common";
 
 ```text
 packages/shared/
-├── locale/                 # ONLY en + lo validation text (no Zod)
+├── locale/                 # ONLY validation text in lo, en, th, zh (no Zod)
 │   ├── common/             # Locale type, getter helpers, uuid / sanitize / file text
 │   ├── auth/               # auth.locale.validate.ts, index.ts
 │   └── daily-life/         # daily-life.locale.activities.ts, daily-life.locale.journal.ts, index.ts
@@ -119,10 +119,10 @@ File roles, templates for new modules, and the checklist are in
 
 ---
 
-## 3. Zod validation flow (en + lo)
+## 3. Zod validation flow (lo + en + th + zh)
 
 ```text
-locale/<module>/        en + lo text  →  typed getters
+locale/<module>/        translated text  →  typed getters
         ↓
 schema/<module>/        <module>.variables.ts (fields, per locale, cached)
                         <module>.validate.ts  (request schemas + types)
@@ -201,7 +201,7 @@ apps/mylife-os-server/
     ├── config/            # config.db, config.env, config.origins, config.secureEnv, config.secureHeader
     ├── middleware/        # authREST, authtRPC, rateLimiter, refreshToken
     ├── modules/           # feature modules (below)
-    ├── locales/           # server RESPONSE messages (en/lo), e.g. auth/, daily-life/
+    ├── locales/           # server RESPONSE messages (lo/en/th/zh), e.g. auth/, daily-life/
     ├── generated/         # Prisma client output
     ├── interfaces/, lib/, utils/, script/
 ```

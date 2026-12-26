@@ -11,7 +11,7 @@ import { FinanceEmptyState } from "@/components/finance/finance-empty-state"
 import { FinancePageHeader } from "@/components/finance/finance-page-header"
 import { formatDateOnly } from "@/lib/finance/finance-format"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
-import { createDateFormat } from "@/lib/i18n/intl-format"
+import { createDateFormat, intlLocale } from "@/lib/i18n/intl-format"
 import { REPORT_PERIODS, type ReportPeriod } from "@workspace/shared/schema/reports"
 import { useReport } from "../hooks/use-report"
 import { NS } from "../overview.constants"
@@ -118,7 +118,7 @@ export default function ReportsPage() {
           </div>
 
           <p className="hidden text-xs text-muted-foreground print:block">
-            {t("generatedAt", { date: createDateFormat(locale === "lo" ? "lo-LA" : "en-US", GENERATED_AT_FORMAT).format(new Date(report.generatedAt)) })}
+            {t("generatedAt", { date: createDateFormat(intlLocale(locale), GENERATED_AT_FORMAT).format(new Date(report.generatedAt)) })}
           </p>
         </div>
       )}

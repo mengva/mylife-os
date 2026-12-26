@@ -1,0 +1,46 @@
+{
+  "title": "学习",
+  "subtitle": "记录您学了什么、学了多久、来自哪里。",
+  "newRecord": "记录学习",
+  "searchPlaceholder": "搜索标题、主题、备注…",
+  "all": "全部",
+  "general": "通用",
+  "empty": "没有学习记录",
+  "save": "保存",
+  "cancel": "取消",
+  "delete": "删除",
+  "confirmDelete": "删除此学习记录？它会移至回收站：您可以在 30 天内从 设置 → 回收站 恢复。",
+  "openResource": "打开学习资源",
+  "retry": "重试",
+  "minutes_one": "{{count}} 分钟",
+  "minutes_other": "{{count}} 分钟",
+  "stats": {
+    "hours": "总时长",
+    "sessions": "学习次数",
+    "topics": "主题",
+    "average": "平均每次"
+  },
+  "weekly": {
+    "title": "每周分钟数",
+    "week": "周",
+    "minutes": "分钟",
+    "empty": "最近 8 周没有记录。"
+  },
+  "topics": {
+    "title": "按主题的时长",
+    "empty": "还没有主题。"
+  },
+  "form": {
+    "title": "您学到了什么？",
+    "topic": "主题",
+    "topicHint": "留空则归为“通用”。",
+    "minutes": "时长（分钟）",
+    "date": "日期",
+    "url": "学习资源链接（可选）",
+    "notes": "备注"
+  },
+  "error": {
+    "load": "无法加载学习记录。",
+    "save": "无法保存，请重试。"
+  }
+}

@@ -15,10 +15,11 @@ import {
   isPaletteId,
   type PaletteId,
 } from "@/theme/palettes"
-import type { AppLocale } from "@/lib/i18n/use-app-locale"
+import type { Locale } from "@workspace/shared/locale/common"
+import { paletteName } from "@/theme/palette-names"
 import { APPEARANCE_LABEL_CLASSES, type AppearanceLabelsFrom } from "@/components/theme/appearance-labels"
 
-type PaletteLanguage = AppLocale
+type PaletteLanguage = Locale
 
 /** Compact trigger padding: tighter until the name shows. */
 const COMPACT_TRIGGER: Record<AppearanceLabelsFrom, string> = {
@@ -89,7 +90,7 @@ export function PalettePicker({
             type="button"
             variant="outline"
             title={title}
-            aria-label={`${groupLabel}: ${PALETTES[currentPalette].names[language]}`}
+            aria-label={`${groupLabel}: ${paletteName(currentPalette, language)}`}
             className={cn(
               "w-fit h-9 justify-between gap-2 whitespace-nowrap border-border bg-card text-sm font-medium text-foreground shadow-none transition-colors hover:border-primary focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
               compact && COMPACT_TRIGGER[labelsFrom],
@@ -104,7 +105,7 @@ export function PalettePicker({
             aria-hidden="true"
           />
           <PaletteDots id={currentPalette} />
-          <span className={cn(compact && labelClasses.inline)}>{PALETTES[currentPalette].names[language]}</span>
+          <span className={cn(compact && labelClasses.inline)}>{paletteName(currentPalette, language)}</span>
         </span>
         <ChevronDown
           className={cn("size-4 shrink-0 opacity-60", compact && labelClasses.block)}
@@ -130,7 +131,7 @@ export function PalettePicker({
             >
               <span className="flex items-center gap-2.5">
                 <PaletteDots id={id} />
-                <span>{PALETTES[id].names[language]}</span>
+                <span>{paletteName(id, language)}</span>
               </span>
               {isSelected && (
                 <Check

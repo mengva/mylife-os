@@ -1,0 +1,86 @@
+{
+  "actions": {
+    "save": "保存",
+    "cancel": "取消",
+    "edit": "编辑",
+    "delete": "删除",
+    "add": "添加",
+    "archive": "归档",
+    "restore": "恢复",
+    "close": "关闭",
+    "confirm": "确认",
+    "retry": "重试",
+    "viewAll": "查看全部"
+  },
+  "fields": {
+    "amount": "金额",
+    "note": "备注",
+    "date": "日期",
+    "description": "描述",
+    "account": "账户",
+    "category": "分类",
+    "type": "类型",
+    "bucket": "预算分组",
+    "notePlaceholder": "备注（可选）",
+    "currency": "货币",
+    "rate": "汇率：{{rate}}"
+  },
+  "accountType": {
+    "CASH": "现金",
+    "BANK": "银行",
+    "E_WALLET": "电子钱包",
+    "SAVINGS": "储蓄",
+    "OTHER": "其他"
+  },
+  "accountChannel": {
+    "BCEL_ONE": "BCEL One",
+    "JDB": "JDB",
+    "STBANK": "ST Bank",
+    "LDB": "LDB",
+    "APB": "APB",
+    "LAOVIETBANK": "LaoVietBank",
+    "U_MONEY": "U-Money",
+    "M_MONEY": "M-Money",
+    "OTHER": "其他"
+  },
+  "transactionType": {
+    "INCOME": "收入",
+    "EXPENSE": "支出"
+  },
+  "bucket": {
+    "NEEDS": "必要",
+    "WANTS": "想要",
+    "SAVINGS": "储蓄",
+    "UNASSIGNED": "未分配",
+    "none": "无分组"
+  },
+  "color": {
+    "brand": "主色",
+    "needs": "必要",
+    "wants": "想要",
+    "savings": "储蓄",
+    "income": "收入",
+    "expense": "支出",
+    "accent-2": "强调色",
+    "health": "阳光"
+  },
+  "debtDirection": {
+    "MONEY_I_OWE": "我欠的",
+    "MONEY_OWED_TO_ME": "欠我的"
+  },
+  "debtStatus": {
+    "ACTIVE": "未结清",
+    "PAID": "已结清",
+    "CANCELLED": "已取消"
+  },
+  "noCategory": "无分类",
+  "loadError": "无法加载数据，请重试。",
+  "saveError": "无法保存，请重试。",
+  "deleteTitle": "删除此项目？",
+  "deleteDescription": "它会移至回收站。您可以在 30 天内从 设置 → 回收站 恢复。",
+  "pagination": {
+    "previous": "上一页",
+    "next": "下一页",
+    "page": "第 {{page}} 页，共 {{pages}} 页"
+  }
+}

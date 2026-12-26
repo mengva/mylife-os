@@ -1,0 +1,34 @@
+{
+  "page": {
+    "documentTitle": "MyLife OS · 邮箱验证码登录",
+    "tagline": "您的生活和财务，尽在一处",
+    "intro": "无需密码，我们会通过邮件发送一次性验证码。",
+    "language": "语言"
+  },
+  "email": {
+    "title": "使用邮箱验证码登录",
+    "subtitle": "输入您的邮箱，我们会发送 6 位验证码。",
+    "label": "邮箱",
+    "placeholder": "you@example.com",
+    "keep": "保持登录状态",
+    "submit": "发送验证码",
+    "usePassword": "改用密码登录"
+  },
+  "code": {
+    "title": "请查看您的邮箱",
+    "subtitle": "请输入我们发送的 6 位验证码，收件邮箱：",
+    "label": "6 位验证码",
+    "submit": "登录",
+    "resend": "重新发送验证码",
+    "resendWait": "{{seconds}} 秒后可重新发送",
+    "sent": "新的验证码已发送。",
+    "changeEmail": "使用其他邮箱"
+  },
+  "error": {
+    "requestFailed": "出错了，请重试。",
+    "deviceSecurityUnavailable": "此浏览器无法访问安全的设备存储。请启用网站存储后重试。"
+  },
+  "toast": {
+    "signedIn": "登录成功。"
+  }
+}

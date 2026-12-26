@@ -1,0 +1,55 @@
+{
+  "title": "目标",
+  "subtitle": "设定目标，每天跟踪进度。",
+  "newGoal": "新目标",
+  "searchPlaceholder": "搜索目标…",
+  "empty": "未找到目标",
+  "save": "保存",
+  "cancel": "取消",
+  "edit": "编辑",
+  "delete": "删除",
+  "confirmDelete": "删除此目标？它会移至回收站：您可以在 30 天内从 设置 → 回收站 恢复。",
+  "filter": {
+    "all": "全部"
+  },
+  "status": {
+    "NOT_STARTED": "未开始",
+    "IN_PROGRESS": "进行中",
+    "COMPLETED": "已完成",
+    "CANCELLED": "已取消"
+  },
+  "stats": {
+    "total": "目标总数",
+    "average": "平均进度",
+    "completed": "已完成",
+    "overdue": "已逾期"
+  },
+  "due": {
+    "left": "还剩 {{count}} 天",
+    "overdue": "逾期 {{count}} 天",
+    "noDeadline": "无截止日期",
+    "doneOn": "{{date}} 完成"
+  },
+  "form": {
+    "title": "标题",
+    "description": "描述",
+    "status": "状态",
+    "start": "开始日期",
+    "target": "目标日期",
+    "progress": "进度"
+  },
+  "detail": {
+    "updateProgress": "更新进度",
+    "notePlaceholder": "简短备注（可选）",
+    "history": "进度历史",
+    "noHistory": "还没有历史记录"
+  },
+  "toast": {
+    "saved": "已保存",
+    "deleted": "已删除"
+  },
+  "error": {
+    "load": "无法加载目标。",
+    "save": "无法保存目标，请重试。"
+  }
+}

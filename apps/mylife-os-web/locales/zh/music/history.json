@@ -1,0 +1,52 @@
+{
+  "title": "收听记录",
+  "subtitle": "您听了什么、什么时候听的、听了多久。",
+  "search": "搜索歌曲名称…",
+  "empty": "还没有播放记录。您听过的歌曲会显示在这里。",
+  "noMatch": "没有符合搜索或筛选条件的收听记录。",
+  "openLibrary": "打开音乐库",
+  "clearAll": "全部清除",
+  "today": "今天",
+  "yesterday": "昨天",
+  "progress": "曲目的 {{percent}}%",
+  "remove": "从收听记录中移除 {{title}}",
+  "range": {
+    "label": "时间段",
+    "ALL": "全部时间",
+    "TODAY": "今天",
+    "WEEK": "7 天",
+    "MONTH": "30 天"
+  },
+  "status": {
+    "label": "状态",
+    "ALL": "所有状态",
+    "PLAYING": "正在播放",
+    "COMPLETED": "已听完",
+    "SKIPPED": "已跳过",
+    "STOPPED": "已停止",
+    "PAUSED": "已暂停"
+  },
+  "stats": {
+    "listens": "播放次数",
+    "time": "收听时长",
+    "timeValue": "{{hours}} 小时 {{minutes}} 分钟",
+    "songs": "播放的歌曲",
+    "completed": "完整听完"
+  },
+  "confirmRemove": {
+    "title": "移除这条收听记录？",
+    "description": "“{{name}}”将从您的收听记录中移除，歌曲本身会保留。",
+    "confirm": "移除",
+    "cancel": "取消"
+  },
+  "confirmClear": {
+    "title": "清除所有收听记录？",
+    "description": "所有收听记录都将删除，包括被当前筛选隐藏的记录。此操作无法撤销。您的歌曲会保留。",
+    "confirm": "全部清除",
+    "cancel": "取消"
+  },
+  "error": {
+    "remove": "无法移除这条收听记录，请重试。",
+    "clear": "无法清除您的收听记录，请重试。"
+  }
+}

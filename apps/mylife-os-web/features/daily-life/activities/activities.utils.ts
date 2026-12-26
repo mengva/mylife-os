@@ -1,4 +1,6 @@
+import { resolveLocale } from "@workspace/shared/locale/common"
 import { ACTIVITY_CATEGORY_COLORS } from "@workspace/shared/schema/daily-life"
+import { intlLocale } from "@/lib/i18n/intl-format"
 
 export const pad = (n: number) => String(n).padStart(2, "0")
 
@@ -22,7 +24,7 @@ export const addDays = (d: Date, n: number) => {
 export const startOfWeek = (d: Date, weekStartsOn = 1) =>
   addDays(d, -((d.getDay() - weekStartsOn + 7) % 7))
 
-export const dateLocale = (lng?: string) => (lng?.startsWith("lo") ? "lo-LA" : "en-GB")
+export const dateLocale = (lng?: string) => intlLocale(resolveLocale(lng), "en-GB")
 
 export const timeOf = (iso: string) => {
   const d = new Date(iso)

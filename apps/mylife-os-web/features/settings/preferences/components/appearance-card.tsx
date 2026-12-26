@@ -4,7 +4,7 @@ import { Monitor, Moon, Palette, Sun } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { usePalette } from "@/components/theme/palette-provider"
-import type { AppLocale } from "@/lib/i18n/use-app-locale"
+import type { Locale } from "@workspace/shared/locale/common"
 import type { PreferenceThemeValue } from "@workspace/shared/schema/settings"
 import { NS, THEMES } from "../preferences.constants"
 import { PaletteGrid } from "./palette-grid"
@@ -13,7 +13,7 @@ const THEME_ICON: Record<PreferenceThemeValue, LucideIcon> = { LIGHT: Sun, DARK:
 
 interface Props {
   theme: PreferenceThemeValue
-  locale: AppLocale
+  locale: Locale
   onThemeChange: (theme: PreferenceThemeValue) => void
 }
 

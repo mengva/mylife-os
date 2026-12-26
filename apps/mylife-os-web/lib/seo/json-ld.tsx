@@ -1,4 +1,4 @@
-import type { AppLocale } from "@/lib/i18n/use-app-locale"
+import { LOCALES, type Locale } from "@workspace/shared/locale/common"
 import { SEO_TEXT, SITE_NAME, absoluteUrl } from "./site"
 
 type JsonLdValue = Record<string, unknown>
@@ -24,7 +24,7 @@ type FaqItem = { question: string; answer: string }
  * WebSite + Organization + WebApplication (+ FAQPage): tells search engines and AI
  * agents what the site is, who runs it and what the app does.
  */
-export function buildSiteJsonLd(locale: AppLocale, faq: FaqItem[] = []): JsonLdValue {
+export function buildSiteJsonLd(locale: Locale, faq: FaqItem[] = []): JsonLdValue {
   const text = SEO_TEXT[locale]
   const siteUrl = absoluteUrl("/")
   const organizationId = `${siteUrl}#organization`
@@ -44,7 +44,7 @@ export function buildSiteJsonLd(locale: AppLocale, faq: FaqItem[] = []): JsonLdV
       name: SITE_NAME,
       url: siteUrl,
       description: text.description,
-      inLanguage: ["en", "lo"],
+      inLanguage: [...LOCALES],
       publisher: { "@id": organizationId },
     },
     {
@@ -57,7 +57,7 @@ export function buildSiteJsonLd(locale: AppLocale, faq: FaqItem[] = []): JsonLdV
       applicationSubCategory: "Personal finance and productivity",
       operatingSystem: "Web browser",
       browserRequirements: "Requires JavaScript",
-      inLanguage: ["en", "lo"],
+      inLanguage: [...LOCALES],
       keywords: text.keywords.join(", "),
       publisher: { "@id": organizationId },
     },

@@ -1,0 +1,73 @@
+{
+  "title": "个人资料",
+  "subtitle": "您的个人信息和账户概览。",
+  "memberSince": "{{date}} 加入",
+  "avatar": {
+    "add": "添加照片",
+    "change": "更换照片",
+    "remove": "移除照片",
+    "saving": "正在保存…",
+    "cancel": "取消",
+    "hint": "{{types}}，最大 {{max}} MB。好友可在聊天中看到。",
+    "confirmTitle": "移除您的头像？",
+    "confirmDescription": "将改为显示您的姓名首字母。",
+    "uploadError": "照片无法上传，请重试。",
+    "saveError": "头像无法保存。"
+  },
+  "role": {
+    "SUPER_ADMIN": "超级管理员",
+    "ADMIN": "管理员",
+    "USER": "成员"
+  },
+  "account": {
+    "title": "账户",
+    "email": "邮箱",
+    "phone": "电话",
+    "readOnlyNote": "更改邮箱和电话需要验证，因此无法在此编辑。"
+  },
+  "security": {
+    "title": "登录与安全",
+    "activeSessions": "活跃会话",
+    "trustedDevices": "受信任的设备",
+    "lastSignIn": "上次登录",
+    "never": "尚未登录"
+  },
+  "sections": {
+    "personal": "个人信息",
+    "personalHint": "您在 MyLife OS 中显示的姓名。",
+    "background": "背景",
+    "backgroundHint": "关于您的可选信息。",
+    "address": "地址",
+    "addressHint": "您的居住地。所有字段均为可选。"
+  },
+  "form": {
+    "firstName": "名字",
+    "lastName": "姓氏",
+    "englishFirstName": "名字（英文）",
+    "englishLastName": "姓氏（英文）",
+    "dateOfBirth": "出生日期",
+    "gender": "性别",
+    "genderNone": "不愿透露",
+    "bio": "个人简介",
+    "bioPlaceholder": "简单介绍一下自己",
+    "nationality": "国籍",
+    "ethnicGroup": "民族",
+    "religion": "宗教",
+    "country": "国家",
+    "province": "省",
+    "district": "县",
+    "village": "村"
+  },
+  "gender": {
+    "MALE": "男",
+    "FEMALE": "女",
+    "OTHER": "其他"
+  },
+  "save": "保存更改",
+  "reset": "放弃更改",
+  "unsaved": "您有未保存的更改。",
+  "error": {
+    "load": "无法加载您的个人资料。",
+    "save": "无法保存您的个人资料。"
+  }
+}

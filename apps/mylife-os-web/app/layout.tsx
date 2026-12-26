@@ -2,11 +2,13 @@ import type { CSSProperties } from "react"
 import localFont from "next/font/local"
 import { Noto_Sans_Lao, Outfit } from "next/font/google"
 import "@workspace/ui/globals.css"
+import { LOCALES, resolveLocale } from "@workspace/shared/locale/common"
 import { cookies, headers } from "next/headers"
 import { I18nProvider } from "next-i18next/client"
 import { Toaster } from "react-hot-toast"
 import { PaletteProvider } from "@/components/theme/palette-provider"
 import { ThemeProvider } from "@/components/theme/theme-provider"
+import { LOCALE_COOKIE } from "@/lib/i18n/languages"
 import { i18nResources } from "@/lib/i18n/resources"
 import {
   createPaletteBootstrapScript,
@@ -67,7 +69,7 @@ export default async function RootLayout({
 }>) {
   const cookieStore = await cookies()
   const nonce = (await headers()).get(NONCE_HEADER) ?? undefined
-  const language = cookieStore.get("NEXT_LOCALE")?.value === "lo" ? "lo" : "en"
+  const language = resolveLocale(cookieStore.get(LOCALE_COOKIE)?.value)
   const paletteCookie = cookieStore.get("palette")?.value ?? null
   const initialPalette: PaletteId = isPaletteId(paletteCookie)
     ? paletteCookie
@@ -100,8 +102,10 @@ export default async function RootLayout({
           <PaletteProvider initialPalette={initialPalette}>
             <I18nProvider
               language={language}
-              resources={i18nResources}
-              supportedLngs={["en", "lo"]}
+              // Only this language: the page would carry every text of the app four times.
+              // Changing it refreshes the page data, which brings the other one (useChangeLanguage).
+              resources={{ [language]: i18nResources[language] }}
+              supportedLngs={[...LOCALES]}
               defaultNS="translation"
               fallbackLng="en"
             >

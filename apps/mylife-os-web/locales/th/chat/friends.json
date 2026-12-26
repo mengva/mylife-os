@@ -1,0 +1,49 @@
+{
+  "title": "เพื่อน",
+  "subtitle": "เพิ่มเพื่อนเพื่อเริ่มแชต",
+  "searchTitle": "ค้นหาเพื่อน",
+  "searchPlaceholder": "อีเมลหรือเบอร์โทรศัพท์",
+  "search": "ค้นหา",
+  "searchHint": "ใส่อีเมลหรือเบอร์โทรศัพท์ที่ตรงกับคนที่คุณต้องการเพิ่ม",
+  "noResult": "ไม่พบผู้ใช้",
+  "tabs": {
+    "friends": "เพื่อน ({{count}})",
+    "requests": "คำขอ ({{count}})",
+    "blocked": "บล็อก ({{count}})"
+  },
+  "incoming": "ที่ได้รับ",
+  "outgoing": "ที่ส่ง",
+  "emptyFriends": "ยังไม่มีเพื่อน ค้นหาด้านบนเพื่อเพิ่ม",
+  "emptyIncoming": "ยังไม่มีคำขอที่ได้รับ",
+  "emptyOutgoing": "ยังไม่มีคำขอที่ส่ง",
+  "emptyBlocked": "คุณยังไม่ได้บล็อกใคร",
+  "friendsSince": "เป็นเพื่อนตั้งแต่ {{date}}",
+  "requestedAt": "ส่งคำขอเมื่อ {{date}}",
+  "actions": {
+    "addFriend": "เพิ่มเพื่อน",
+    "accept": "ยอมรับ",
+    "decline": "ปฏิเสธ",
+    "cancelRequest": "ยกเลิกคำขอ",
+    "message": "ส่งข้อความ",
+    "removeFriend": "ลบเพื่อน",
+    "block": "บล็อก",
+    "unblock": "เลิกบล็อก",
+    "more": "การจัดการเพิ่มเติม"
+  },
+  "relation": {
+    "FRIEND": "เพื่อน",
+    "REQUEST_SENT": "ส่งคำขอแล้ว",
+    "REQUEST_RECEIVED": "ส่งคำขอถึงคุณ",
+    "BLOCKED": "บล็อกแล้ว"
+  },
+  "removeTitle": "ลบ {{name}} ออกจากเพื่อน?",
+  "removeDescription": "คุณจะส่งข้อความถึงกันไม่ได้อีก",
+  "blockTitle": "บล็อก {{name}}?",
+  "blockDescription": "เขาจะถูกลบออกจากเพื่อน และส่งคำขอหรือข้อความถึงคุณไม่ได้",
+  "cancel": "ยกเลิก",
+  "online": "ออนไลน์",
+  "offline": "ออฟไลน์",
+  "loadError": "โหลดรายชื่อเพื่อนไม่ได้",
+  "retry": "ลองใหม่",
+  "saveError": "เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง"
+}

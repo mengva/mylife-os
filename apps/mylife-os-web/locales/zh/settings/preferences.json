@@ -1,0 +1,73 @@
+{
+  "title": "偏好设置",
+  "subtitle": "选择 MyLife OS 的外观以及日期和金额的显示方式。",
+  "appearance": {
+    "title": "外观",
+    "hint": "主题模式保存到您的账户，配色保存在此设备上。",
+    "theme": "主题模式",
+    "palette": "配色",
+    "paletteGroup": "配色"
+  },
+  "theme": {
+    "LIGHT": "浅色",
+    "DARK": "深色",
+    "SYSTEM": "跟随系统"
+  },
+  "region": {
+    "title": "语言和地区",
+    "hint": "用于文本、日期、货币和日历。",
+    "language": "语言",
+    "currency": "默认货币",
+    "timezone": "时区",
+    "dateFormat": "日期格式",
+    "weekStartsOn": "每周第一天"
+  },
+  "language": {
+    "lo": "ລາວ（老挝语）",
+    "en": "English（英语）",
+    "th": "ไทย（泰语）",
+    "zh": "中文"
+  },
+  "currency": {
+    "LAK": "LAK · 老挝基普",
+    "THB": "THB · 泰铢",
+    "USD": "USD · 美元",
+    "CNY": "CNY · 人民币",
+    "VND": "VND · 越南盾",
+    "EUR": "EUR · 欧元",
+    "KHR": "KHR · 柬埔寨瑞尔",
+    "MMK": "MMK · 缅甸元",
+    "MYR": "MYR · 马来西亚林吉特",
+    "SGD": "SGD · 新加坡元",
+    "IDR": "IDR · 印度尼西亚盾",
+    "PHP": "PHP · 菲律宾比索",
+    "BND": "BND · 文莱元",
+    "JPY": "JPY · 日元",
+    "KRW": "KRW · 韩元",
+    "HKD": "HKD · 港元",
+    "TWD": "TWD · 新台币",
+    "INR": "INR · 印度卢比",
+    "AUD": "AUD · 澳大利亚元",
+    "NZD": "NZD · 新西兰元",
+    "GBP": "GBP · 英镑",
+    "CHF": "CHF · 瑞士法郎",
+    "CAD": "CAD · 加拿大元",
+    "RUB": "RUB · 俄罗斯卢布",
+    "AED": "AED · 阿联酋迪拉姆",
+    "SAR": "SAR · 沙特里亚尔"
+  },
+  "weekday": {
+    "0": "星期日",
+    "1": "星期一",
+    "6": "星期六"
+  },
+  "dateExample": "示例：{{example}}",
+  "lastSaved": "上次保存于 {{date}}",
+  "notSavedYet": "正在使用默认偏好设置",
+  "save": "保存偏好设置",
+  "reset": "放弃更改",
+  "error": {
+    "load": "无法加载您的偏好设置。",
+    "save": "无法保存您的偏好设置。"
+  }
+}

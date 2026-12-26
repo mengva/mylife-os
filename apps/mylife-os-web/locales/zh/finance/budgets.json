@@ -1,0 +1,44 @@
+{
+  "title": "预算",
+  "subtitle": "规划每个月，并将收入分为必要、想要和储蓄。",
+  "editBudget": "编辑预算",
+  "createBudget": "创建本月预算",
+  "noBudget": "本月还没有该货币的预算。",
+  "month": {
+    "previous": "上个月",
+    "next": "下个月",
+    "current": "本月"
+  },
+  "stats": {
+    "plannedIncome": "计划收入",
+    "actualIncome": "已收收入",
+    "actualExpense": "已支出",
+    "leftToSpend": "本月剩余",
+    "categoryPlanned": "分类预算：{{amount}}"
+  },
+  "bucket": {
+    "of": "/",
+    "left": "剩余",
+    "over": "超出预算",
+    "unassignedHint": "没有预算分组的支出"
+  },
+  "form": {
+    "newTitle": "创建月度预算",
+    "editTitle": "编辑月度预算",
+    "plannedIncome": "计划收入",
+    "ratioTotal": "合计：{{total}}%（必须为 100%）"
+  },
+  "categories": {
+    "title": "分类预算",
+    "add": "添加分类",
+    "empty": "还没有分类预算。添加一个来跟踪支出上限。",
+    "deleteTitle": "移除“{{name}}”的预算？",
+    "deleteDescription": "分类及其交易不会改变。预算项会移至回收站：您可以在 30 天内从 设置 → 回收站 恢复。"
+  },
+  "categoryForm": {
+    "newTitle": "添加分类预算",
+    "editTitle": "{{name}} 的预算",
+    "plannedAmount": "计划金额",
+    "noCategories": "本月每个支出分类都已有预算。请先创建新的支出分类。"
+  }
+}

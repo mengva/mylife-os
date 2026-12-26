@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { LOCALES, type Locale } from "@workspace/shared/locale/common";
 import { AUTH_TOKEN_NAME, PROTECTED_ROUTE_PREFIXES } from "./config/constants";
 import { resolveApiBaseUrl } from "./lib/api-url/api-url.js";
 import { withClientIp } from "./lib/client-ip/client-ip";
+import { LOCALE_COOKIE } from "./lib/i18n/languages";
 import {
   NONCE_HEADER,
   buildContentSecurityPolicy,
@@ -10,11 +12,7 @@ import {
   createNonce,
 } from "./lib/security-headers/content-security-policy";
 
-const LOCALES = ["en", "lo"] as const;
 const DEFAULT_LOCALE = "en";
-const LOCALE_COOKIE = "NEXT_LOCALE";
-
-type Locale = (typeof LOCALES)[number];
 
 const isLocale = (value: string): value is Locale =>
   LOCALES.includes(value as Locale);
@@ -105,7 +103,7 @@ export async function proxy(request: NextRequest) {
   const { locale: pathLocale, pathWithoutLocale } = stripLocalePrefix(pathname);
   const activeLocale = pathLocale ?? getLocale(request);
 
-  // if /en/... or /lo/... ຕິດມາ ໃຫ້ strip ອອກແລ້ວ redirect ໄປ path ປົກກະຕິ
+  // if /en/..., /lo/..., /th/... or /zh/... ຕິດມາ ໃຫ້ strip ອອກແລ້ວ redirect ໄປ path ປົກກະຕິ
   if (pathLocale) {
     const url = new URL(pathWithoutLocale, request.url);
     url.search = request.nextUrl.search;

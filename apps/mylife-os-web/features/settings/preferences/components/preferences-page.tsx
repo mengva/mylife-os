@@ -4,7 +4,7 @@ import { Check, RotateCcw } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
 import { Loading } from "@/components/common/loading"
-import type { AppLocale } from "@/lib/i18n/use-app-locale"
+import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { usePreferences } from "../hooks/use-preferences"
 import { usePreferencesForm } from "../hooks/use-preferences-form"
 import { NS } from "../preferences.constants"
@@ -13,8 +13,8 @@ import { AppearanceCard } from "./appearance-card"
 import { RegionCard } from "./region-card"
 
 export default function PreferencesPage() {
-  const { t, i18n } = useT(NS)
-  const locale: AppLocale = i18n.language?.startsWith("lo") ? "lo" : "en"
+  const { t } = useT(NS)
+  const locale = useAppLocale()
   const { preferences, loading, error, saving, update } = usePreferences()
   const { form, submit, reset, previewTheme } = usePreferencesForm(preferences, locale, update)
   const {

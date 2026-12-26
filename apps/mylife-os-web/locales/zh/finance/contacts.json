@@ -1,0 +1,40 @@
+{
+  "title": "联系人",
+  "subtitle": "您借出、借入或付款的对象，配有照片便于辨认。",
+  "newContact": "新联系人",
+  "empty": "还没有联系人。",
+  "emptySearch": "没有符合搜索条件的联系人。",
+  "search": "搜索姓名、昵称、电话或邮箱…",
+  "showArchived": "显示已归档联系人",
+  "badge": {
+    "archived": "已归档"
+  },
+  "debts_one": "{{count}} 笔债务",
+  "debts_other": "{{count}} 笔债务",
+  "call": "致电 {{name}}",
+  "email": "给 {{name}} 发邮件",
+  "form": {
+    "newTitle": "新联系人",
+    "editTitle": "编辑联系人",
+    "name": "姓名",
+    "namePlaceholder": "例如：Noy",
+    "nickname": "昵称（可选）",
+    "phone": "电话（可选）",
+    "phoneHint": "老挝手机号码，例如 020 1234 5678。",
+    "email": "邮箱（可选）",
+    "note": "备注（可选）",
+    "photo": "照片",
+    "photoChoose": "选择照片",
+    "photoReplace": "更换照片",
+    "photoRemove": "移除",
+    "photoUndo": "撤销",
+    "photoHint": "{{types}}，最大 {{max}} MB。随联系人一起保存。"
+  },
+  "error": {
+    "photo": "照片无法保存，联系人已保存。",
+    "photoUpload": "照片无法上传，联系人已保存；请重新尝试添加照片。"
+  },
+  "deleteTitle": "删除 {{name}}？",
+  "deleteDescription": "该联系人及其照片将被永久删除，无法撤销。与此人的债务会保留，并保留其姓名。如果只想隐藏联系人，请改为归档。",
+  "viewDebts": "查看债务"
+}

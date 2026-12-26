@@ -2,7 +2,7 @@
 
 import { useT } from "next-i18next/client"
 import { cn } from "@workspace/ui/lib/utils"
-import { LanguageToggle } from "@/components/language/language-toggle"
+import { LanguageSelect } from "@/components/language/language-select"
 import { usePalette } from "@/components/theme/palette-provider"
 import { PalettePicker } from "@/components/theme/palette-picker"
 import { ThemeModeSelect } from "@/components/theme/theme-mode-select"
@@ -18,7 +18,7 @@ type AppearanceControlsProps = {
   hidePaletteOnMobile?: boolean
   /** Show the light / dark / auto dropdown. Default true. */
   theme?: boolean
-  /** Show the ລາວ / EN switch. Default true. */
+  /** Show the language dropdown. Default true. */
   language?: boolean
   /**
    * Icons only on small screens (below `labelsFrom`), labels from there up, kept on one line.
@@ -81,7 +81,7 @@ export function AppearanceControls({
         />
       )}
       {showTheme && <ThemeModeSelect compact={compact} labelsFrom={labelsFrom} />}
-      {showLanguage && <LanguageToggle compact={compact} labelsFrom={labelsFrom} />}
+      {showLanguage && <LanguageSelect compact={compact} labelsFrom={labelsFrom} />}
     </div>
   )
 }

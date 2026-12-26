@@ -45,9 +45,18 @@ describe("proxy", () => {
   });
 
   it("still removes the language from the address and keeps it in a cookie", async () => {
-    const response = await visit("/lo/login?next=1");
-    expect(response.headers.get("location")).toBe("https://app.test/login?next=1");
-    expect(response.headers.get("set-cookie")).toContain("NEXT_LOCALE=lo");
+    for (const locale of ["lo", "en", "th", "zh"]) {
+      const response = await visit(`/${locale}/login?next=1`);
+      expect(response.headers.get("location")).toBe("https://app.test/login?next=1");
+      expect(response.headers.get("set-cookie")).toContain(`NEXT_LOCALE=${locale}`);
+    }
+  });
+
+  it("keeps the chosen language, and uses English for one the app does not have", async () => {
+    for (const [cookie, expected] of [["th", "th"], ["zh", "zh"], ["lo", "lo"], ["fr", "en"]]) {
+      const response = await visit("/login", { cookie: `NEXT_LOCALE=${cookie}` });
+      expect(response.headers.get("set-cookie")).toContain(`NEXT_LOCALE=${expected}`);
+    }
   });
 });
 

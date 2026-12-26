@@ -1,6 +1,5 @@
 import type { Locale } from "@workspace/shared/locale/common"
-import { createNumberFormat } from "@/lib/i18n/intl-format"
-import { NUMBER_LOCALE } from "./finance-format"
+import { createNumberFormat, intlLocale } from "@/lib/i18n/intl-format"
 
 interface Side {
   amount: number | null | undefined
@@ -14,6 +13,6 @@ interface Side {
 export function formatExchangeRate(a: Side, b: Side, locale: Locale): string | null {
   if (a.currencyCode === b.currencyCode || !((a.amount ?? 0) > 0) || !((b.amount ?? 0) > 0)) return null
   const [strong, weak] = b.amount! >= a.amount! ? [a, b] : [b, a]
-  const rate = createNumberFormat(NUMBER_LOCALE[locale], { maximumSignificantDigits: 6 }).format(weak.amount! / strong.amount!)
+  const rate = createNumberFormat(intlLocale(locale), { maximumSignificantDigits: 6 }).format(weak.amount! / strong.amount!)
   return `1 ${strong.currencyCode} = ${rate} ${weak.currencyCode}`
 }

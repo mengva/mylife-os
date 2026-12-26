@@ -42,6 +42,8 @@ import enSettingsActivityHistory from "@/locales/en/settings/activity-history.js
 import enSettingsBackup from "@/locales/en/settings/backup.json"
 import enSettingsTrash from "@/locales/en/settings/trash.json"
 import enAdminUsers from "@/locales/en/admin/users.json"
+import enErrorsNotFound from "@/locales/en/errors/not-found.json"
+import enErrorsServerError from "@/locales/en/errors/server-error.json"
 import loTranslation from "@/locales/lo/translation.json"
 import loSidebar from "@/locales/lo/layout/sidebar.json"
 import loTopbar from "@/locales/lo/layout/topbar.json"
@@ -85,6 +87,98 @@ import loSettingsActivityHistory from "@/locales/lo/settings/activity-history.js
 import loSettingsBackup from "@/locales/lo/settings/backup.json"
 import loSettingsTrash from "@/locales/lo/settings/trash.json"
 import loAdminUsers from "@/locales/lo/admin/users.json"
+import loErrorsNotFound from "@/locales/lo/errors/not-found.json"
+import loErrorsServerError from "@/locales/lo/errors/server-error.json"
+import thTranslation from "@/locales/th/translation.json"
+import thSidebar from "@/locales/th/layout/sidebar.json"
+import thTopbar from "@/locales/th/layout/topbar.json"
+import thLogin from "@/locales/th/auth/login.json"
+import thLoginOtp from "@/locales/th/auth/login-otp.json"
+import thLoginEmailCode from "@/locales/th/auth/login-email-code.json"
+import thResetPassword from "@/locales/th/auth/reset-password.json"
+import thRegister from "@/locales/th/auth/register.json"
+import thActivities from "@/locales/th/daily-life/activities.json"
+import thJournal from "@/locales/th/daily-life/journal.json"
+import thGoals from "@/locales/th/personal-growth/goals.json"
+import thHabits from "@/locales/th/personal-growth/habits.json"
+import thLearning from "@/locales/th/personal-growth/learning.json"
+import thFinanceCommon from "@/locales/th/finance/common.json"
+import thFinanceAccounts from "@/locales/th/finance/accounts.json"
+import thFinanceCategories from "@/locales/th/finance/categories.json"
+import thFinanceTransactions from "@/locales/th/finance/transactions.json"
+import thFinanceBudgets from "@/locales/th/finance/budgets.json"
+import thFinanceSavings from "@/locales/th/finance/savings.json"
+import thFinanceRecurring from "@/locales/th/finance/recurring.json"
+import thFinanceDebts from "@/locales/th/finance/debts.json"
+import thFinanceContacts from "@/locales/th/finance/contacts.json"
+import thFinanceOverview from "@/locales/th/finance/overview.json"
+import thMusicCommon from "@/locales/th/music/common.json"
+import thMusicHistory from "@/locales/th/music/history.json"
+import thMusicLibrary from "@/locales/th/music/library.json"
+import thMusicPlaylists from "@/locales/th/music/playlists.json"
+import thMusicVersions from "@/locales/th/music/versions.json"
+import thMusicUpload from "@/locales/th/music/upload.json"
+import thMusicSongs from "@/locales/th/music/songs.json"
+import thReportsOverview from "@/locales/th/reports/overview.json"
+import thDashboardOverview from "@/locales/th/dashboard/overview.json"
+import thDashboardGreetings from "@/locales/th/dashboard/greetings.json"
+import thChatConversations from "@/locales/th/chat/conversations.json"
+import thChatFriends from "@/locales/th/chat/friends.json"
+import thSeo from "@/locales/th/seo.json"
+import thMarketingLanding from "@/locales/th/marketing/landing.json"
+import thSettingsProfile from "@/locales/th/settings/profile.json"
+import thSettingsPreferences from "@/locales/th/settings/preferences.json"
+import thSettingsActivityHistory from "@/locales/th/settings/activity-history.json"
+import thSettingsBackup from "@/locales/th/settings/backup.json"
+import thSettingsTrash from "@/locales/th/settings/trash.json"
+import thAdminUsers from "@/locales/th/admin/users.json"
+import thErrorsNotFound from "@/locales/th/errors/not-found.json"
+import thErrorsServerError from "@/locales/th/errors/server-error.json"
+import zhTranslation from "@/locales/zh/translation.json"
+import zhSidebar from "@/locales/zh/layout/sidebar.json"
+import zhTopbar from "@/locales/zh/layout/topbar.json"
+import zhLogin from "@/locales/zh/auth/login.json"
+import zhLoginOtp from "@/locales/zh/auth/login-otp.json"
+import zhLoginEmailCode from "@/locales/zh/auth/login-email-code.json"
+import zhResetPassword from "@/locales/zh/auth/reset-password.json"
+import zhRegister from "@/locales/zh/auth/register.json"
+import zhActivities from "@/locales/zh/daily-life/activities.json"
+import zhJournal from "@/locales/zh/daily-life/journal.json"
+import zhGoals from "@/locales/zh/personal-growth/goals.json"
+import zhHabits from "@/locales/zh/personal-growth/habits.json"
+import zhLearning from "@/locales/zh/personal-growth/learning.json"
+import zhFinanceCommon from "@/locales/zh/finance/common.json"
+import zhFinanceAccounts from "@/locales/zh/finance/accounts.json"
+import zhFinanceCategories from "@/locales/zh/finance/categories.json"
+import zhFinanceTransactions from "@/locales/zh/finance/transactions.json"
+import zhFinanceBudgets from "@/locales/zh/finance/budgets.json"
+import zhFinanceSavings from "@/locales/zh/finance/savings.json"
+import zhFinanceRecurring from "@/locales/zh/finance/recurring.json"
+import zhFinanceDebts from "@/locales/zh/finance/debts.json"
+import zhFinanceContacts from "@/locales/zh/finance/contacts.json"
+import zhFinanceOverview from "@/locales/zh/finance/overview.json"
+import zhMusicCommon from "@/locales/zh/music/common.json"
+import zhMusicHistory from "@/locales/zh/music/history.json"
+import zhMusicLibrary from "@/locales/zh/music/library.json"
+import zhMusicPlaylists from "@/locales/zh/music/playlists.json"
+import zhMusicVersions from "@/locales/zh/music/versions.json"
+import zhMusicUpload from "@/locales/zh/music/upload.json"
+import zhMusicSongs from "@/locales/zh/music/songs.json"
+import zhReportsOverview from "@/locales/zh/reports/overview.json"
+import zhDashboardOverview from "@/locales/zh/dashboard/overview.json"
+import zhDashboardGreetings from "@/locales/zh/dashboard/greetings.json"
+import zhChatConversations from "@/locales/zh/chat/conversations.json"
+import zhChatFriends from "@/locales/zh/chat/friends.json"
+import zhSeo from "@/locales/zh/seo.json"
+import zhMarketingLanding from "@/locales/zh/marketing/landing.json"
+import zhSettingsProfile from "@/locales/zh/settings/profile.json"
+import zhSettingsPreferences from "@/locales/zh/settings/preferences.json"
+import zhSettingsActivityHistory from "@/locales/zh/settings/activity-history.json"
+import zhSettingsBackup from "@/locales/zh/settings/backup.json"
+import zhSettingsTrash from "@/locales/zh/settings/trash.json"
+import zhAdminUsers from "@/locales/zh/admin/users.json"
+import zhErrorsNotFound from "@/locales/zh/errors/not-found.json"
+import zhErrorsServerError from "@/locales/zh/errors/server-error.json"
 
 export const i18nResources = {
   en: {
@@ -131,6 +225,8 @@ export const i18nResources = {
     "settings/backup": enSettingsBackup,
     "settings/trash": enSettingsTrash,
     "admin/users": enAdminUsers,
+    "errors/not-found": enErrorsNotFound,
+    "errors/server-error": enErrorsServerError,
   },
   lo: {
     "translation": loTranslation,
@@ -176,5 +272,101 @@ export const i18nResources = {
     "settings/backup": loSettingsBackup,
     "settings/trash": loSettingsTrash,
     "admin/users": loAdminUsers,
+    "errors/not-found": loErrorsNotFound,
+    "errors/server-error": loErrorsServerError,
+  },
+  th: {
+    "translation": thTranslation,
+    "layout/sidebar": thSidebar,
+    "layout/topbar": thTopbar,
+    "auth/login": thLogin,
+    "auth/login-otp": thLoginOtp,
+    "auth/login-email-code": thLoginEmailCode,
+    "auth/reset-password": thResetPassword,
+    "auth/register": thRegister,
+    "daily-life/activities": thActivities,
+    "daily-life/journal": thJournal,
+    "personal-growth/goals": thGoals,
+    "personal-growth/habits": thHabits,
+    "personal-growth/learning": thLearning,
+    "finance/common": thFinanceCommon,
+    "finance/accounts": thFinanceAccounts,
+    "finance/categories": thFinanceCategories,
+    "finance/transactions": thFinanceTransactions,
+    "finance/budgets": thFinanceBudgets,
+    "finance/savings": thFinanceSavings,
+    "finance/recurring": thFinanceRecurring,
+    "finance/debts": thFinanceDebts,
+    "finance/contacts": thFinanceContacts,
+    "finance/overview": thFinanceOverview,
+    "music/common": thMusicCommon,
+    "music/history": thMusicHistory,
+    "music/library": thMusicLibrary,
+    "music/playlists": thMusicPlaylists,
+    "music/versions": thMusicVersions,
+    "music/upload": thMusicUpload,
+    "music/songs": thMusicSongs,
+    "reports/overview": thReportsOverview,
+    "dashboard/overview": thDashboardOverview,
+    "dashboard/greetings": thDashboardGreetings,
+    "chat/conversations": thChatConversations,
+    "chat/friends": thChatFriends,
+    "seo": thSeo,
+    "marketing/landing": thMarketingLanding,
+    "settings/profile": thSettingsProfile,
+    "settings/preferences": thSettingsPreferences,
+    "settings/activity-history": thSettingsActivityHistory,
+    "settings/backup": thSettingsBackup,
+    "settings/trash": thSettingsTrash,
+    "admin/users": thAdminUsers,
+    "errors/not-found": thErrorsNotFound,
+    "errors/server-error": thErrorsServerError,
+  },
+  zh: {
+    "translation": zhTranslation,
+    "layout/sidebar": zhSidebar,
+    "layout/topbar": zhTopbar,
+    "auth/login": zhLogin,
+    "auth/login-otp": zhLoginOtp,
+    "auth/login-email-code": zhLoginEmailCode,
+    "auth/reset-password": zhResetPassword,
+    "auth/register": zhRegister,
+    "daily-life/activities": zhActivities,
+    "daily-life/journal": zhJournal,
+    "personal-growth/goals": zhGoals,
+    "personal-growth/habits": zhHabits,
+    "personal-growth/learning": zhLearning,
+    "finance/common": zhFinanceCommon,
+    "finance/accounts": zhFinanceAccounts,
+    "finance/categories": zhFinanceCategories,
+    "finance/transactions": zhFinanceTransactions,
+    "finance/budgets": zhFinanceBudgets,
+    "finance/savings": zhFinanceSavings,
+    "finance/recurring": zhFinanceRecurring,
+    "finance/debts": zhFinanceDebts,
+    "finance/contacts": zhFinanceContacts,
+    "finance/overview": zhFinanceOverview,
+    "music/common": zhMusicCommon,
+    "music/history": zhMusicHistory,
+    "music/library": zhMusicLibrary,
+    "music/playlists": zhMusicPlaylists,
+    "music/versions": zhMusicVersions,
+    "music/upload": zhMusicUpload,
+    "music/songs": zhMusicSongs,
+    "reports/overview": zhReportsOverview,
+    "dashboard/overview": zhDashboardOverview,
+    "dashboard/greetings": zhDashboardGreetings,
+    "chat/conversations": zhChatConversations,
+    "chat/friends": zhChatFriends,
+    "seo": zhSeo,
+    "marketing/landing": zhMarketingLanding,
+    "settings/profile": zhSettingsProfile,
+    "settings/preferences": zhSettingsPreferences,
+    "settings/activity-history": zhSettingsActivityHistory,
+    "settings/backup": zhSettingsBackup,
+    "settings/trash": zhSettingsTrash,
+    "admin/users": zhAdminUsers,
+    "errors/not-found": zhErrorsNotFound,
+    "errors/server-error": zhErrorsServerError,
   },
 }

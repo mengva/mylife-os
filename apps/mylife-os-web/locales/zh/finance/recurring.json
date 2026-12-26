@@ -1,0 +1,79 @@
+{
+  "title": "定期项目",
+  "subtitle": "房租、工资、订阅：到期时记录。",
+  "newItem": "新定期项目",
+  "empty": "还没有定期项目。",
+  "emptyFiltered": "没有符合筛选条件的定期项目。",
+  "noAccount": "未选择账户",
+  "record": "记录",
+  "skip": "跳过",
+  "pause": "暂停",
+  "resume": "恢复",
+  "until": "至 {{date}}",
+  "interval": {
+    "DAILY": "每天",
+    "WEEKLY": "每周",
+    "MONTHLY": "每月",
+    "YEARLY": "每年"
+  },
+  "status": {
+    "PAUSED": "已暂停",
+    "ENDED": "已结束"
+  },
+  "due": {
+    "overdue_one": "已逾期 {{count}} 天 · {{date}}",
+    "overdue_other": "已逾期 {{count}} 天 · {{date}}",
+    "today": "今天到期",
+    "upcoming_one": "{{date}} 到期 · 还有 {{count}} 天",
+    "upcoming_other": "{{date}} 到期 · 还有 {{count}} 天",
+    "paused": "恢复之前不会提醒",
+    "ended": "{{date}} 已结束"
+  },
+  "stats": {
+    "overdue": "已逾期",
+    "soon_one": "{{count}} 天内到期",
+    "soon_other": "{{count}} 天内到期",
+    "running": "进行中"
+  },
+  "filters": {
+    "all": "全部",
+    "showStopped": "显示已暂停和已结束的项目"
+  },
+  "form": {
+    "newTitle": "新定期项目",
+    "editTitle": "编辑定期项目",
+    "title": "名称",
+    "titlePlaceholder": "例如：房租、工资、网费",
+    "interval": "重复",
+    "startDate": "开始日期",
+    "endDate": "结束日期（可选）",
+    "startHint": "开始日期决定每次重复的日子。今天之前的日期不会添加。如果是 31 日，较短的月份使用当月最后一天。",
+    "editHint": "更改将应用于之后的到期日。已记录的交易保持不变。",
+    "account": "常用账户（可选）",
+    "chooseLater": "记录时再选择",
+    "accountHint": "每次都可以选择其他账户。",
+    "otherCurrency": "该账户使用 {{currency}}，因此记录时需要输入两个金额。"
+  },
+  "recordDialog": {
+    "expenseTitle": "记录支出",
+    "incomeTitle": "记录收入",
+    "dueDate": "{{date}} 到期",
+    "fromAccount": "付款账户",
+    "toAccount": "收款账户",
+    "amountHint": "在此更改仅影响本次。",
+    "takenAmount": "从账户扣除",
+    "addedAmount": "存入账户",
+    "paidOn": "付款日期",
+    "receivedOn": "收款日期",
+    "noAccounts": "请先创建一个使用中的账户。"
+  },
+  "history": {
+    "open": "历史",
+    "title": "历史 · {{name}}",
+    "empty": "还没有记录或跳过。",
+    "recordedOn": "已记录 {{date}}",
+    "noTransaction": "无交易"
+  },
+  "deleteTitle": "删除“{{name}}”？",
+  "deleteDescription": "该项目及其历史会移至回收站：您可以在 30 天内从 设置 → 回收站 恢复。已记录的交易会保留。"
+}

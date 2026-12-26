@@ -1,8 +1,8 @@
 import type { Metadata } from "next"
 import { cookies } from "next/headers"
-import type { AppLocale } from "@/lib/i18n/use-app-locale"
+import { LOCALES, resolveLocale, type Locale } from "@workspace/shared/locale/common"
+import { LOCALE_COOKIE } from "@/lib/i18n/languages"
 import {
-  LOCALE_COOKIE,
   OG_LOCALES,
   SEO_TEXT,
   SITE_NAME,
@@ -11,22 +11,20 @@ import {
 } from "./site"
 
 /** The UI language of this request (same cookie the root layout and proxy.ts use). */
-export async function getRequestLocale(): Promise<AppLocale> {
+export async function getRequestLocale(): Promise<Locale> {
   const cookieStore = await cookies()
-  return cookieStore.get(LOCALE_COOKIE)?.value === "lo" ? "lo" : "en"
+  return resolveLocale(cookieStore.get(LOCALE_COOKIE)?.value)
 }
-
-const otherLocale = (locale: AppLocale): AppLocale => (locale === "lo" ? "en" : "lo")
 
 /**
  * Open Graph fields shared by every page. A page's `openGraph` replaces the parent's
  * object instead of merging with it, so every page must spread this.
  */
-const baseOpenGraph = (locale: AppLocale) => ({
+const baseOpenGraph = (locale: Locale) => ({
   type: "website" as const,
   siteName: SITE_NAME,
   locale: OG_LOCALES[locale],
-  alternateLocale: [OG_LOCALES[otherLocale(locale)]],
+  alternateLocale: LOCALES.filter((other) => other !== locale).map((other) => OG_LOCALES[other]),
 })
 
 /** Site-wide defaults, used by app/layout.tsx. */

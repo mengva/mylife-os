@@ -1,0 +1,109 @@
+{
+  "title": "ถังขยะ",
+  "subtitle": "รายการที่ลบจะอยู่ที่นี่ {{days}} วัน กู้คืนหรือลบถาวรได้",
+  "filters": {
+    "label": "กรองตามประเภท",
+    "all": "ทั้งหมด"
+  },
+  "entity": {
+    "journalDay": "บันทึกประจำวัน",
+    "transaction": "รายการเงิน",
+    "transfer": "การโอน",
+    "account": "บัญชี",
+    "category": "หมวดหมู่",
+    "debt": "หนี้",
+    "savingsGoal": "เป้าหมายเงินออม",
+    "activity": "กิจกรรม",
+    "goal": "เป้าหมาย",
+    "habit": "นิสัย",
+    "learning": "การเรียนรู้",
+    "categoryBudget": "รายการงบประมาณ",
+    "debtPayment": "การชำระหนี้",
+    "savingsContribution": "รายการออม",
+    "recurringExpense": "รายการประจำ"
+  },
+  "type": {
+    "INCOME": "รายรับ",
+    "EXPENSE": "รายจ่าย"
+  },
+  "untitled": "บันทึกไม่มีหัวข้อ",
+  "noCategory": "ไม่มีหมวดหมู่",
+  "deletedAt": "ลบเมื่อ {{date}}",
+  "expiresIn": "จะถูกลบถาวรในอีก {{count}} วัน",
+  "expiresIn_other": "จะถูกลบถาวรในอีก {{count}} วัน",
+  "expiresToday": "จะถูกลบถาวรวันนี้",
+  "restore": "กู้คืน",
+  "deleteForever": "ลบถาวร",
+  "emptyTrash": "ล้างถังขยะ",
+  "emptyList": "ถังขยะว่างอยู่ รายการที่คุณลบจะอยู่ที่นี่ {{days}} วัน",
+  "emptyFiltered": "ไม่มีรายการประเภทนี้ที่ถูกลบ",
+  "items": "{{count}} รายการ",
+  "items_other": "{{count}} รายการ",
+  "page": "หน้า {{page}} จาก {{pages}}",
+  "previous": "หน้าก่อนหน้า",
+  "next": "หน้าถัดไป",
+  "undo": "เลิกทำ",
+  "error": {
+    "load": "โหลดถังขยะไม่ได้",
+    "action": "เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง"
+  },
+  "confirm": {
+    "deleteForeverTitle": "ลบถาวร?",
+    "deleteForeverDescription": "\"{{name}}\" จะถูกลบถาวร กู้คืนไม่ได้",
+    "emptyTitle": "ล้างถังขยะ?",
+    "emptyDescription": "ทุกรายการในถังขยะจะถูกลบถาวร กู้คืนไม่ได้",
+    "cancel": "ยกเลิก"
+  },
+  "accountType": {
+    "CASH": "เงินสด",
+    "BANK": "ธนาคาร",
+    "E_WALLET": "กระเป๋าเงินอิเล็กทรอนิกส์",
+    "SAVINGS": "เงินออม",
+    "OTHER": "อื่นๆ"
+  },
+  "debtDirection": {
+    "MONEY_I_OWE": "ฉันเป็นหนี้ {{name}}",
+    "MONEY_OWED_TO_ME": "{{name}} เป็นหนี้ฉัน"
+  },
+  "openingBalance": "ยอดเงินเริ่มต้น {{amount}}",
+  "categoryTransactions": "{{count}} รายการ",
+  "categoryTransactions_other": "{{count}} รายการ",
+  "debtPaid": "ชำระแล้ว {{paid}} จาก {{total}}",
+  "debtPayments": "ชำระ {{count}} ครั้ง",
+  "debtPayments_other": "ชำระ {{count}} ครั้ง",
+  "savingsSaved": "ออมแล้ว {{saved}} จาก {{target}}",
+  "savingsTargetDate": "เป้าหมาย {{date}}",
+  "recurringInterval": {
+    "DAILY": "ทุกวัน",
+    "WEEKLY": "ทุกสัปดาห์",
+    "MONTHLY": "ทุกเดือน",
+    "YEARLY": "ทุกปี"
+  },
+  "recurringEndDate": "ถึง {{date}}",
+  "allDay": "ทั้งวัน",
+  "goalStatus": {
+    "NOT_STARTED": "ยังไม่เริ่ม",
+    "IN_PROGRESS": "กำลังทำ",
+    "COMPLETED": "สำเร็จแล้ว",
+    "CANCELLED": "ยกเลิก"
+  },
+  "goalProgress": "เสร็จ {{progress}}%",
+  "goalTargetDate": "เป้าหมาย {{date}}",
+  "habitFrequency": {
+    "DAILY": "ทุกวัน",
+    "WEEKLY": "ทุกสัปดาห์",
+    "CUSTOM": "กำหนดเอง"
+  },
+  "habitDays": "ทำแล้ว {{count}} วัน",
+  "habitDays_other": "ทำแล้ว {{count}} วัน",
+  "learningMinutes": "{{count}} นาที",
+  "learningMinutes_other": "{{count}} นาที",
+  "budgetLine": "{{category}} · {{amount}}",
+  "budgetMonth": "งบประมาณของ {{month}}",
+  "paymentTo": {
+    "MONEY_I_OWE": "ชำระให้ {{name}}",
+    "MONEY_OWED_TO_ME": "ได้รับจาก {{name}}"
+  },
+  "contributionDeposit": "ออมเข้า {{goal}}",
+  "contributionWithdrawal": "ถอนจาก {{goal}}"
+}

@@ -12,7 +12,7 @@ import {
   type ZodValidationClientResetPassword,
   type ZodValidationSendOTPToEmail,
 } from "@workspace/shared/schema/auth"
-import type { Locale } from "@workspace/shared/locale/common"
+import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { RESET_PASSWORD_NS, RESEND_COOLDOWN_SECONDS } from "../reset-password.constants"
 
 export type ResetPasswordStep = "email" | "reset" | "done"
@@ -25,8 +25,8 @@ const errorMessage = (error: unknown, fallback: string) => {
 }
 
 export const useResetPasswordForm = () => {
-  const { t, i18n } = useT(RESET_PASSWORD_NS)
-  const locale: Locale = i18n.language?.startsWith("lo") ? "lo" : "en"
+  const { t } = useT(RESET_PASSWORD_NS)
+  const locale = useAppLocale()
   const cooldown = useCountdown()
 
   const [step, setStep] = useState<ResetPasswordStep>("email")

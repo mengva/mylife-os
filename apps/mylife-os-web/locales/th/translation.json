@@ -1,0 +1,25 @@
+{
+  "appName": "myLife OS",
+  "welcome": "ยินดีต้อนรับ",
+  "login": "เข้าสู่ระบบ",
+  "logout": "ออกจากระบบ",
+  "dashboard": "แดชบอร์ด",
+  "settings": "การตั้งค่า",
+  "profile": "โปรไฟล์",
+  "language": "ภาษา",
+  "english": "อังกฤษ",
+  "lao": "ลาว",
+  "signout": "ออกจากระบบ",
+  "sure_signout": "คุณแน่ใจหรือไม่ว่าต้องการออกจากระบบ?",
+  "buttonCancelDialogLogOut": "ยกเลิก",
+  "buttonConfirmDialogLogOut": "ยืนยัน",
+  "required": "จำเป็น",
+  "appearance": {
+    "palette": "ชุดสี",
+    "theme": "ธีม",
+    "light": "สว่าง",
+    "dark": "มืด",
+    "system": "อัตโนมัติ",
+    "language": "ภาษา"
+  }
+}
