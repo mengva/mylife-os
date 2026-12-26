@@ -25,6 +25,7 @@ import { useAccountLabel, type FinanceAccount } from "@/features/finance/account
 import type { FinanceCategory } from "@/features/finance/categories"
 import { COMMON_NS, NS } from "../transactions.constants"
 import type { Transaction } from "../transactions.types"
+import { ReceiptsField } from "./receipts-field"
 
 interface Props {
   open: boolean
@@ -32,7 +33,8 @@ interface Props {
   transaction: Transaction | null
   accounts: FinanceAccount[]
   categories: FinanceCategory[]
-  onSave: (values: ZodValidationCreateTransaction) => Promise<unknown>
+  /** `receipts`: chosen images, to attach once the transaction is saved. */
+  onSave: (values: ZodValidationCreateTransaction, receipts: File[]) => Promise<unknown>
 }
 
 const toNullableNumber = (value: unknown) => (value === "" || value == null ? null : Number(value))
@@ -44,6 +46,7 @@ export function TransactionFormDialog({ open, onOpenChange, transaction, account
   const locale = useAppLocale()
   const { accountLabel } = useAccountLabel()
   const [splitOpen, setSplitOpen] = useState(false)
+  const [receipts, setReceipts] = useState<File[]>([])
 
   const form = useForm<ZodValidationCreateTransaction>({
     resolver: zodResolver(getFinanceTransactionsValidation(locale).zodValidationCreateTransaction),
@@ -78,6 +81,7 @@ export function TransactionFormDialog({ open, onOpenChange, transaction, account
   const [syncedWith, setSyncedWith] = useState<{ open: boolean; transaction: Transaction | null } | null>(null)
   if (!syncedWith || syncedWith.open !== open || syncedWith.transaction !== transaction) {
     setSyncedWith({ open, transaction })
+    setReceipts([])
     if (open) setSplitOpen(Boolean(transaction?.sharedWith || transaction?.totalBillAmount))
   }
 
@@ -124,7 +128,7 @@ export function TransactionFormDialog({ open, onOpenChange, transaction, account
       if (issue) return setError(name, { message: issue }, { shouldFocus: true })
     }
     try {
-      await onSave(values)
+      await onSave(values, receipts)
       onOpenChange(false)
     } catch {
       // Error toast already shown.
@@ -235,6 +239,8 @@ export function TransactionFormDialog({ open, onOpenChange, transaction, account
               </div>
             )}
           </div>
+
+          <ReceiptsField transaction={transaction} files={receipts} onChange={setReceipts} disabled={formState.isSubmitting} />
 
           <DialogFooter className="gap-2">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={formState.isSubmitting}>
