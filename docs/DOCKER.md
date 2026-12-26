@@ -117,6 +117,15 @@ docker compose down
 
 Migrations do **not** run on start. Run the `migrate` service on purpose.
 
+### Migrations that add rules on values
+
+A rule (CHECK) is refused when a saved row breaks it, and the migration stops. Back up the database,
+then count such rows first. This only reads:
+
+```bash
+docker compose --profile tools run --rm --build migrate bun run db:check-rules
+```
+
 ### Contact photos: make old ones private (once)
 
 Contact photos are stored private and shown only to their owner, through `/media` on the
