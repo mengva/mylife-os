@@ -23,6 +23,29 @@ test("income and expenses change the totals and the account's balance", async ({
   await expect(accountCard(page, "Wallet")).toContainText("₭1,380,000")
 })
 
+test("a form opened before the accounts are loaded takes the default account and keeps what was typed", async ({ page }) => {
+  await createAccount(page, { name: "Second", opening: 0 })
+  let letAccountsLoad = () => {}
+  const accountsMayLoad = new Promise<void>((resolve) => (letAccountsLoad = resolve))
+  await page.route(/finance\.accounts\.list/, async (route) => {
+    await accountsMayLoad
+    await route.continue()
+  })
+  await page.goto("/finance/transactions")
+
+  const form = await openTransactionForm(page)
+  await form.locator("#tx-amount").fill("45000")
+  await form.locator("#tx-note").fill("Taxi")
+  await expect(form.locator("#tx-account")).toContainText("Create an account first")
+  letAccountsLoad()
+  await expect(form.locator("#tx-account option:checked")).toContainText("Wallet")
+  await expect(form.locator("#tx-amount")).toHaveValue("45000")
+  await form.getByRole("button", { name: "Save" }).click()
+
+  await expect(transactionRow(page, "Taxi")).toContainText("−₭45,000")
+  await expect(transactionRow(page, "Taxi")).toContainText("Wallet")
+})
+
 test("a changed transaction is still changed after a reload", async ({ page }) => {
   await addTransaction(page, { amount: 120_000, note: "Market" })
   await transactionRow(page, "Market").getByRole("button", { name: /Market/ }).click()
