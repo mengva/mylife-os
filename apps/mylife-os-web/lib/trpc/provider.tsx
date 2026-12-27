@@ -1,10 +1,11 @@
 'use client';
 
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { httpBatchLink, loggerLink } from '@trpc/client';
 import { useState, type ReactNode } from 'react';
 import superjson from 'superjson';
 import trpc from './client';
+import { createQueryClient } from './query-client';
 import { getBrowserFingerprint } from '../device/fingerprint';
 import { signCanonicalRequest } from '../device/device-crypto';
 import { resolveApiBaseUrl } from '../api-url/api-url.js';
@@ -67,24 +68,7 @@ const toUrlString = (input: RequestInfo | URL): string => {
 
 export function TRPCProvider({ children }: { children: ReactNode }) {
   // Create the QueryClient once per component instance.
-  const [queryClient] = useState(
-    () =>
-      new QueryClient({
-        defaultOptions: {
-          queries: {
-            // Treat fetched data as fresh for 1 minute.
-            staleTime: 60 * 1000,
-            // Do not retry on auth errors: retrying will just return
-            // 401/403 again. Otherwise retry up to 3 times.
-            retry: (failureCount, error) => {
-              const code = (error as { data?: { code?: string } } | null)?.data?.code;
-              if (code === 'UNAUTHORIZED' || code === 'FORBIDDEN') return false;
-              return failureCount < 3;
-            },
-          },
-        },
-      }),
-  );
+  const [queryClient] = useState(createQueryClient);
 
   // Create the tRPC client once per component instance.
   const [trpcClient] = useState(() =>

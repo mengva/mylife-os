@@ -55,7 +55,7 @@ apps/mylife-os-web/
 │   ├── theme/                        # palette-provider, theme-provider, palette-picker, theme-switch
 │   └── language/                     # language-select (used by AppearanceControls and the landing page)
 ├── lib/                              # technical infrastructure
-│   ├── trpc/                         # client.ts, provider.tsx, index.ts
+│   ├── trpc/                         # client.ts, provider.tsx, query-client.ts (loading again after a save), index.ts
 │   ├── device/                       # device-crypto.ts, fingerprint.ts
 │   ├── api-url/                      # api-url.js (+ .d.ts, test) — also used by next.config.js
 │   ├── client-ip/                    # client-ip.ts: sends the visitor's IP to the API, used by proxy.ts
