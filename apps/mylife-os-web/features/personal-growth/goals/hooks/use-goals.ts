@@ -18,7 +18,8 @@ export function useGoals() {
     const createMutation = trpc.app.personalGrowth.goals.create.useMutation({ onSuccess: refresh })
     const updateMutation = trpc.app.personalGrowth.goals.update.useMutation({ onSuccess: refresh })
     const progressMutation = trpc.app.personalGrowth.goals.updateProgress.useMutation({ onSuccess: refresh })
-    const removeMutation = trpc.app.personalGrowth.goals.remove.useMutation({ onSuccess: refresh })
+    // Not waited for: the goal that is open would be asked for again too, several times, and it is gone.
+    const removeMutation = trpc.app.personalGrowth.goals.remove.useMutation({ onSuccess: () => void refresh() })
 
     const fallback = t("error.save")
 
@@ -26,6 +27,7 @@ export function useGoals() {
         goals: query.data ?? [],
         loading: query.isLoading,
         error: query.isError,
+        refetch: query.refetch,
         create: async (input: GoalInput) => {
             await runWithToast(createMutation.mutateAsync(input), fallback)
         },

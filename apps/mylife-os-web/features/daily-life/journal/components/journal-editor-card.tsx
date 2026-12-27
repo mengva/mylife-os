@@ -31,12 +31,14 @@ interface JournalEditorCardProps {
     entry: JournalEntry | null
     /** The saved mood of the day, which can exist without an entry; undefined when not known (yet). */
     dayMood?: MoodType | null
-    /** Saving waits for the mood: saving without it would remove it. */
-    moodLoading?: boolean
+    /** False while it is not sure what the day has: saving would replace it. */
+    canSave: boolean
     /** A day after today: nothing can be written or saved for it yet. */
     isFutureDate?: boolean
     onSave: (values: ZodValidationJournalForm) => Promise<void>
     onRequestDelete: () => void
+    /** Tells whether the form holds something that is not saved. */
+    onDirtyChange: (dirty: boolean) => void
 }
 
 const FIELD_CLASS =
@@ -55,10 +57,11 @@ export function JournalEditorCard({
     selectedDate,
     entry,
     dayMood,
-    moodLoading = false,
+    canSave,
     isFutureDate = false,
     onSave,
     onRequestDelete,
+    onDirtyChange,
 }: JournalEditorCardProps) {
     const { t } = useT(NS)
     const appLocale = useAppLocale()
@@ -75,6 +78,11 @@ export function JournalEditorCard({
     const isMoodDirty = Boolean(dirtyFields.mood)
     const content = useWatch({ control: form.control, name: "content" })
 
+    useEffect(() => {
+        onDirtyChange(isDirty)
+        return () => onDirtyChange(false)
+    }, [isDirty, onDirtyChange])
+
     // Load the day's entry (also after a save, when the list is refetched).
     const loadedKey = useRef<string | null>(null)
     useEffect(() => {
@@ -90,7 +98,7 @@ export function JournalEditorCard({
     }, [selectedDate, entry, dayMood, isDirty, isMoodDirty, form])
 
     const onSubmit = async (values: ZodValidationJournalForm) => {
-        if (isFutureDate) return
+        if (isFutureDate || !canSave) return
         const written = JSON.stringify(form.getValues())
         try {
             await onSave(values)
@@ -317,7 +325,7 @@ export function JournalEditorCard({
                         </Button>
                         <Button
                             type="submit"
-                            disabled={isLoading || isFutureDate || moodLoading}
+                            disabled={isLoading || isFutureDate || !canSave}
                             className="bg-[var(--p-brand)] text-[var(--p-brand-foreground)] hover:opacity-90 focus-visible:border-[var(--p-brand)] focus-visible:ring-[var(--p-brand)]/30"
                         >
                             {isLoading ? (

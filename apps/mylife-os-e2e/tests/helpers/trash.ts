@@ -8,6 +8,3 @@ export async function restoreFromTrash(page: Page, title: string): Promise<void>
   await row.getByRole("button", { name: "Restore" }).click()
   await expect(row).toHaveCount(0)
 }
-
-/** Some pages ask with the browser's own question before they delete: answer yes. */
-export const acceptQuestions = (page: Page) => page.on("dialog", (dialog) => dialog.accept())

@@ -1,9 +1,10 @@
+import { confirmDelete } from "./helpers/finance"
+import { breakRequests } from "./helpers/network"
 import { expect, test } from "./helpers/test"
-import { acceptQuestions, restoreFromTrash } from "./helpers/trash"
+import { restoreFromTrash } from "./helpers/trash"
 import { newUser, register } from "./helpers/users"
 
 test.beforeEach(async ({ page }) => {
-  acceptQuestions(page)
   await register(page, newUser())
 })
 
@@ -28,6 +29,7 @@ test("a habit is ticked today, and keeps its streak when it is deleted and resto
   await expect(today).toHaveAttribute("aria-pressed", "true")
 
   await main.getByRole("button", { name: "Delete habit" }).click()
+  await confirmDelete(page)
   await expect(main).toContainText("No habits yet.")
   await restoreFromTrash(page, "Read")
   await page.goto("/personal-growth/habits")
@@ -56,9 +58,63 @@ test("a goal's progress is saved with its history, and survives the trash", asyn
   await expect(goal).toContainText("40%")
   await goal.click()
   await dialog.getByRole("button", { name: "Delete" }).click()
+  await confirmDelete(page)
+  await expect(dialog).toBeHidden()
   await expect(goal).toHaveCount(0)
   await restoreFromTrash(page, "Learn to swim")
   await page.goto("/personal-growth/goals")
   await goal.click()
   await expect(dialog).toContainText("0% → 40%")
+})
+
+test("a habit without a start date says what is wrong", async ({ page }) => {
+  const form = page.getByRole("dialog")
+  await page.goto("/personal-growth/habits")
+  await page.getByRole("button", { name: "New habit" }).click()
+  await form.locator("#h-name").fill("Read")
+  await form.getByRole("button", { name: "Save" }).click()
+  await expect(form).toBeHidden()
+
+  await page.getByRole("main").getByRole("button", { name: "Edit habit" }).click()
+  await form.locator("#h-start").fill("")
+  await form.getByRole("button", { name: "Save" }).click()
+  await expect(form.getByRole("alert")).toBeVisible()
+  await expect(form.locator("#h-start")).toHaveAttribute("aria-invalid", "true")
+})
+
+test("a goal is checked before it is sent", async ({ page }) => {
+  const form = page.getByRole("dialog")
+  let sent = 0
+  page.on("request", (request) => {
+    if (request.url().includes("goals.create")) sent += 1
+  })
+  await page.goto("/personal-growth/goals")
+  await page.getByRole("button", { name: "New goal" }).click()
+  await form.locator("#g-start").fill("2026-05-02")
+  await form.locator("#g-target").fill("2026-05-01")
+  await form.getByRole("button", { name: "Save" }).click()
+  await expect(form.locator("#g-title")).toHaveAttribute("aria-invalid", "true")
+
+  // The order of the dates is checked once every field is right.
+  await form.locator("#g-title").fill("Learn to swim")
+  await form.getByRole("button", { name: "Save" }).click()
+  await expect(form.locator("#g-target")).toHaveAttribute("aria-invalid", "true")
+  expect(sent).toBe(0)
+
+  await form.locator("#g-target").fill("2026-06-01")
+  await form.locator("#g-progress").fill("25")
+  await form.getByRole("button", { name: "Save" }).click()
+  await expect(form).toBeHidden()
+  await expect(page.getByRole("main").getByRole("button", { name: /Learn to swim/ })).toContainText("25%")
+})
+
+test("goals that cannot be loaded can be asked for again", async ({ page }) => {
+  const repair = await breakRequests(page, "goals.list")
+  await page.goto("/personal-growth/goals")
+  await expect(page.getByText("Could not load goals.")).toBeVisible()
+  await expect(page.getByText("No goals found")).toHaveCount(0)
+  repair()
+  await page.getByRole("button", { name: "Try again" }).click()
+  await expect(page.getByText("No goals found")).toBeVisible()
+  await expect(page.getByText("Could not load goals.")).toHaveCount(0)
 })

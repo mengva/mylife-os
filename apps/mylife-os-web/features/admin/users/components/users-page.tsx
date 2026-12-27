@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight, UserPlus, Users } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
 import { ConfirmDialog } from "@workspace/ui/components/confirm-dialog"
+import { LoadError } from "@/components/common/load-error"
 import { Loading } from "@/components/common/loading"
 import { UserAuthContext } from "@/lib/auth/user-auth-context"
 import { useCan } from "@/lib/auth/use-can"
@@ -31,7 +32,7 @@ export default function AdminUsersPage() {
   const [page, setPage] = useState(1)
   const [pending, setPending] = useState<PendingUserAction | null>(null)
   const [creating, setCreating] = useState(false)
-  const { users, meta, loading, fetching, error } = useAdminUsers(filters, page, canRead)
+  const { users, meta, loading, fetching, error, refetch } = useAdminUsers(filters, page, canRead)
   const actions = useAdminUserActions()
 
   if (!canRead) return <UsersForbidden />
@@ -74,7 +75,7 @@ export default function AdminUsersPage() {
   if (loading) {
     content = <Loading />
   } else if (error) {
-    content = <p className="p-8 text-center text-destructive">{t("error.load")}</p>
+    content = <LoadError message={t("error.load")} onRetry={() => void refetch()} className="border-0 p-8" />
   } else if (users.length === 0) {
     content = (
       <p className="p-8 text-center text-muted-foreground">{hasFilters(filters) ? t("empty") : t("emptyAll")}</p>

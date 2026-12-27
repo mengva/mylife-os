@@ -13,6 +13,7 @@ import { useActivities } from "../hooks/use-activities"
 import { NS } from "../activities.constants"
 import { categoryColor } from "../activities.utils"
 import type { Activity, StatusFilter } from "../activities.types"
+import { LoadError } from "@/components/common/load-error"
 import { Loading } from "@/components/common/loading"
 import { addDays, dayKey, startOfWeek, todayDateOnly } from "@/lib/dates/dates"
 
@@ -29,7 +30,7 @@ export default function DailyActivitiesPage() {
   const [editing, setEditing] = useState<Activity | null>(null)
 
   const weekStart = startOfWeek(selected)
-  const { activities, categories, loading, error, save, remove, toggle, createCategory } = useActivities(weekStart)
+  const { activities, categories, loading, error, refetch, save, remove, toggle, createCategory } = useActivities(weekStart)
 
   const catById = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories])
 
@@ -102,13 +103,13 @@ export default function DailyActivitiesPage() {
         onCategory={setCategoryId}
       />
 
-      {error && <p className="text-sm text-destructive">{t("error.load")}</p>}
+      {error && <LoadError message={t("error.load")} onRetry={refetch} />}
 
       <div className="grid gap-5 lg:grid-cols-[1fr_300px] lg:items-start">
         <div className="space-y-2.5">
           {loading ? (
             <Loading />
-          ) : visible.length === 0 ? (
+          ) : error && activities.length === 0 ? null : visible.length === 0 ? (
             <div className="rounded-2xl bg-card p-12 text-center text-muted-foreground">
               <b className="mb-1 block text-lg text-foreground">{t("empty.title")}</b>
               {t("empty.description")}

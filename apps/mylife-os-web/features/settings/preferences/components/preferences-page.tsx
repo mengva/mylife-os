@@ -3,6 +3,7 @@
 import { Check, RotateCcw } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
+import { LoadError } from "@/components/common/load-error"
 import { Loading } from "@/components/common/loading"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { usePreferences } from "../hooks/use-preferences"
@@ -15,7 +16,7 @@ import { RegionCard } from "./region-card"
 export default function PreferencesPage() {
   const { t } = useT(NS)
   const locale = useAppLocale()
-  const { preferences, loading, error, saving, update } = usePreferences()
+  const { preferences, loading, error, refetch, saving, update } = usePreferences()
   const { form, submit, reset, previewTheme } = usePreferencesForm(preferences, locale, update)
   const {
     control,
@@ -33,7 +34,7 @@ export default function PreferencesPage() {
       {loading ? (
         <Loading />
       ) : error || !preferences ? (
-        <p className="rounded-2xl border border-border bg-card p-10 text-center text-destructive">{t("error.load")}</p>
+        <LoadError message={t("error.load")} onRetry={() => void refetch()} className="p-10" />
       ) : (
         <form onSubmit={submit} noValidate className="space-y-5">
           <div className="grid items-start gap-5 xl:grid-cols-2">

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react"
 import { BookOpen, Clock, GraduationCap, Layers, Plus, Search, Timer } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
+import { ConfirmDialog } from "@workspace/ui/components/confirm-dialog"
 import { Input } from "@workspace/ui/components/input"
 import { Loading } from "@/components/common/loading"
 import { EmptyState } from "@/components/common/empty-state"
@@ -26,6 +27,7 @@ export default function LearningPage() {
   const [searchInput, setSearchInput] = useState("")
   const [search, setSearch] = useState("")
   const [form, setForm] = useState<{ record?: LearningRecord } | null>(null)
+  const [deletingId, setDeletingId] = useState<string | null>(null)
 
   // Debounce the search box so every key press does not hit the API.
   useEffect(() => {
@@ -40,15 +42,6 @@ export default function LearningPage() {
     [overview],
   )
   const allSessions = overview?.stats.sessions ?? 0
-
-  const confirmDelete = async (id: string) => {
-    if (!window.confirm(t("confirmDelete"))) return
-    try {
-      await remove(id)
-    } catch {
-      // The error toast is already shown.
-    }
-  }
 
   return (
     <div className="space-y-5">
@@ -122,7 +115,7 @@ export default function LearningPage() {
                         key={record.id}
                         record={record}
                         onEdit={() => setForm({ record })}
-                        onDelete={() => void confirmDelete(record.id)}
+                        onDelete={() => setDeletingId(record.id)}
                       />
                     ))}
                   </div>
@@ -148,6 +141,20 @@ export default function LearningPage() {
         onOpenChange={(open) => !open && setForm(null)}
         onCreate={create}
         onUpdate={update}
+      />
+
+      {/* When deleting fails the error toast is already shown, and the question stays open. */}
+      <ConfirmDialog
+        open={deletingId !== null}
+        onOpenChange={(open) => !open && setDeletingId(null)}
+        title={t("confirmDelete")}
+        description={t("confirmTrash")}
+        confirmLabel={t("delete")}
+        cancelLabel={t("cancel")}
+        variant="destructive"
+        onConfirm={async () => {
+          if (deletingId) await remove(deletingId)
+        }}
       />
     </div>
   )

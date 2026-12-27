@@ -4,6 +4,7 @@ import { Database, Download, Loader2 } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
 import { Checkbox } from "@workspace/ui/components/checkbox"
+import { LoadError } from "@/components/common/load-error"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { useBackup } from "../hooks/use-backup"
 import { NS, SECTIONS } from "../backup.constants"
@@ -13,7 +14,7 @@ import { BackupSecurityCard } from "./backup-security-card"
 export default function BackupPage() {
   const { t } = useT(NS)
   const locale = useAppLocale()
-  const { summary, summaryError, selected, toggle, toggleAll, exporting, validationError, exportBackup } =
+  const { summary, summaryError, refetchSummary, selected, toggle, toggleAll, exporting, validationError, exportBackup } =
     useBackup(locale)
 
   const allSelected = selected.length === SECTIONS.length
@@ -60,7 +61,7 @@ export default function BackupPage() {
             ))}
           </div>
 
-          {summaryError && <p className="text-sm text-destructive">{t("error.load")}</p>}
+          {summaryError && <LoadError message={t("error.load")} onRetry={() => void refetchSummary()} />}
           {validationError && (
             <p role="alert" className="text-sm text-destructive">
               {validationError}

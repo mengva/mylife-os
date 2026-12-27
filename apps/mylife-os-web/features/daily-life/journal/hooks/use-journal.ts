@@ -9,6 +9,7 @@ import { useTrashUndo } from "@/features/settings/trash"
 import type { ZodValidationJournalForm } from "@workspace/shared/schema/daily-life"
 import { NS } from "../journal.constants"
 import type { JournalDto, JournalEntry } from "../journal.types"
+import { journalDayState } from "../journal.utils"
 
 const toEntry = (dto: JournalDto): JournalEntry => ({
     id: dto.id,
@@ -21,23 +22,61 @@ const toEntry = (dto: JournalDto): JournalEntry => ({
 })
 
 /**
- * The mood of a day, also when it has no entry yet (picked in the mood question).
- * `mood` is undefined while it is loading.
+ * The entry and the mood of the day that is open. The day is asked for by itself: the list has only the
+ * newest entries, so a day that is missing there can have one, and saving would replace it.
+ * `listed` is the entry from the list, shown until the answer is there.
  */
-export function useDayMood(date: string, enabled: boolean) {
-    const query = trpc.app.dailyLife.journal.getMood.useQuery({ date }, { enabled })
-    return { mood: query.data?.mood, loading: query.isLoading }
+export function useJournalDay(date: string, enabled: boolean, listed: JournalEntry | undefined) {
+    const entryQuery = trpc.app.dailyLife.journal.getByDate.useQuery({ date }, { enabled })
+    // A day can have a mood without an entry (picked in the mood question).
+    const moodQuery = trpc.app.dailyLife.journal.getMood.useQuery({ date }, { enabled })
+
+    const dto = entryQuery.data
+    const entry = useMemo(() => {
+        if (!enabled) return listed ?? null
+        return dto === undefined ? listed : dto && toEntry(dto)
+    }, [enabled, dto, listed])
+    const mood = moodQuery.data?.mood
+
+    return {
+        /** null: the day has no entry; undefined: not known (yet). */
+        entry,
+        /** undefined while it is not known (yet). */
+        mood,
+        ...journalDayState({
+            entry,
+            mood,
+            moodLoading: moodQuery.isLoading,
+            fetching: entryQuery.isFetching || moodQuery.isFetching,
+            failed: entryQuery.isError || moodQuery.isError,
+        }),
+        refetch: () => {
+            void entryQuery.refetch()
+            void moodQuery.refetch()
+        },
+    }
 }
 
 /** The user's recent journal entries, keyed by day ("YYYY-MM-DD"). */
 export function useJournal() {
     const { t } = useT(NS)
+    const utils = trpc.useUtils()
     const runWithUndo = useTrashUndo()
     const query = trpc.app.dailyLife.journal.list.useQuery()
 
     const { dailyLife: refresh } = useRefresh()
-    const saveMutation = trpc.app.dailyLife.journal.save.useMutation({ onSuccess: refresh })
-    const removeMutation = trpc.app.dailyLife.journal.remove.useMutation({ onSuccess: refresh })
+    const saveMutation = trpc.app.dailyLife.journal.save.useMutation({
+        onSuccess: ({ data }) => {
+            utils.app.dailyLife.journal.getByDate.setData({ date: data.date }, data)
+            return refresh()
+        },
+    })
+    const removeMutation = trpc.app.dailyLife.journal.remove.useMutation({
+        onSuccess: ({ data }) => {
+            utils.app.dailyLife.journal.getByDate.setData({ date: data.date }, null)
+            return refresh()
+        },
+    })
 
     const entries = useMemo<Record<string, JournalEntry>>(
         () => Object.fromEntries((query.data ?? []).map((dto) => [dto.date, toEntry(dto)])),
@@ -50,6 +89,7 @@ export function useJournal() {
         entries,
         loading: query.isLoading,
         error: query.isError,
+        refetch: query.refetch,
         save: async (date: string, values: ZodValidationJournalForm) => {
             await runWithToast(saveMutation.mutateAsync({ date, ...values }), fallback)
         },

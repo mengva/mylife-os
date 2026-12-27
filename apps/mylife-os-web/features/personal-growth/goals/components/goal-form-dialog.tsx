@@ -1,16 +1,26 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect } from "react"
+import { zodResolver } from "@hookform/resolvers/zod"
 import { Check, X } from "lucide-react"
 import { useT } from "next-i18next/client"
+import { Controller, useForm, useWatch } from "react-hook-form"
 import { Button } from "@workspace/ui/components/button"
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@workspace/ui/components/dialog"
 import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui/components/select"
 import { Textarea } from "@workspace/ui/components/textarea"
-import { GOAL_PROGRESS_MAX, GOAL_PROGRESS_MIN, GOAL_PROGRESS_STEP } from "@workspace/shared/schema/personal-growth"
-import { RequiredMark } from "@/components/common/required-mark"
+import {
+    GOAL_PROGRESS_MAX,
+    GOAL_PROGRESS_MIN,
+    GOAL_PROGRESS_STEP,
+    getGoalsValidation,
+    type ZodValidationCreateGoal,
+    type ZodValidationCreateGoalInput,
+} from "@workspace/shared/schema/personal-growth"
+import { FormField } from "@/components/common/form-field"
+import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { NS, STATUSES } from "../goals.constants"
 import { todayDateOnly } from "@/lib/dates/dates"
 import { toDateInput } from "../goals.utils"
@@ -23,52 +33,46 @@ interface Props {
     onSave: (input: GoalInput) => Promise<void>
 }
 
+const toFormValues = (goal: Goal | null): ZodValidationCreateGoalInput => ({
+    title: goal?.title ?? "",
+    description: goal?.description ?? "",
+    status: goal?.status ?? "NOT_STARTED",
+    startDate: goal ? toDateInput(goal.startDate) : todayDateOnly(),
+    targetDate: toDateInput(goal?.targetDate),
+    progress: goal?.progress ?? 0,
+})
+
 export function GoalFormDialog({ open, onOpenChange, goal, onSave }: Props) {
     const { t } = useT(NS)
     const statusItems = STATUSES.map((value) => ({ value, label: t(`status.${value}`) }))
-    const [title, setTitle] = useState("")
-    const [description, setDescription] = useState("")
-    const [status, setStatus] = useState<GoalStatus>("NOT_STARTED")
-    const [startDate, setStartDate] = useState("")
-    const [targetDate, setTargetDate] = useState("")
-    const [progress, setProgress] = useState(0)
-    const [busy, setBusy] = useState(false)
+    const locale = useAppLocale()
 
-    // Fill the fields each time the dialog opens or gets another goal. Set during render:
-    // React's "adjust state when a prop changes" pattern.
-    const [syncedWith, setSyncedWith] = useState<{ open: boolean; goal: Goal | null } | null>(null)
-    if (!syncedWith || syncedWith.open !== open || syncedWith.goal !== goal) {
-        setSyncedWith({ open, goal })
-        if (open) {
-            setTitle(goal?.title ?? "")
-            setDescription(goal?.description ?? "")
-            setStatus(goal?.status ?? "NOT_STARTED")
-            setStartDate(goal ? toDateInput(goal.startDate) : todayDateOnly())
-            setTargetDate(toDateInput(goal?.targetDate))
-            setProgress(goal?.progress ?? 0)
-        }
-    }
+    // Same shared schema as the server, with messages in the current language.
+    const form = useForm<ZodValidationCreateGoalInput, unknown, ZodValidationCreateGoal>({
+        resolver: zodResolver(getGoalsValidation(locale).zodValidationCreateGoal),
+        defaultValues: toFormValues(goal),
+    })
+    const { errors, isSubmitting: busy } = form.formState
+    const progress = useWatch({ control: form.control, name: "progress" })
 
-    const submit = async (e: React.FormEvent) => {
-        e.preventDefault()
-        if (!title.trim()) return
-        setBusy(true)
+    // Fill the fields each time the dialog opens or gets another goal.
+    useEffect(() => {
+        if (open) form.reset(toFormValues(goal))
+    }, [open, goal, form])
+
+    const submit = form.handleSubmit(async (values) => {
         try {
             await onSave({
-                title: title.trim(),
-                description: description.trim() || null,
-                status,
-                startDate: startDate || null,
-                targetDate: targetDate || null,
-                progress,
+                ...values,
+                description: values.description || null,
+                startDate: values.startDate || null,
+                targetDate: values.targetDate || null,
             })
             onOpenChange(false)
         } catch {
             // The error toast is already shown; keep the dialog open.
-        } finally {
-            setBusy(false)
         }
-    }
+    })
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
@@ -77,45 +81,43 @@ export function GoalFormDialog({ open, onOpenChange, goal, onSave }: Props) {
                     <DialogTitle>{goal ? t("edit") : t("newGoal")}</DialogTitle>
                 </DialogHeader>
 
-                <form onSubmit={submit} className="space-y-4">
-                    <div className="space-y-1.5">
-                        <Label htmlFor="g-title" className="gap-0">
-                            {t("form.title")}
-                            <RequiredMark />
-                        </Label>
-                        <Input id="g-title" value={title} onChange={(e) => setTitle(e.target.value)} required />
-                    </div>
+                <form onSubmit={submit} className="space-y-4" noValidate>
+                    <FormField id="g-title" required label={t("form.title")} error={errors.title?.message}>
+                        <Input id="g-title" {...form.register("title")} aria-invalid={!!errors.title} />
+                    </FormField>
 
-                    <div className="space-y-1.5">
-                        <Label htmlFor="g-desc">{t("form.description")}</Label>
-                        <Textarea id="g-desc" value={description} onChange={(e) => setDescription(e.target.value)} rows={3} />
-                    </div>
+                    <FormField id="g-desc" label={t("form.description")} error={errors.description?.message}>
+                        <Textarea id="g-desc" {...form.register("description")} aria-invalid={!!errors.description} rows={3} />
+                    </FormField>
 
-                    <div className="space-y-1.5">
-                        <Label>{t("form.status")}</Label>
-                        <Select items={statusItems} value={status} onValueChange={(v) => setStatus(v as GoalStatus)}>
-                            <SelectTrigger>
-                                <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {statusItems.map((item) => (
-                                    <SelectItem key={item.value} value={item.value}>
-                                        {item.label}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                    </div>
+                    <FormField id="g-status" label={t("form.status")} error={errors.status?.message}>
+                        <Controller
+                            control={form.control}
+                            name="status"
+                            render={({ field }) => (
+                                <Select items={statusItems} value={field.value} onValueChange={(v) => field.onChange(v as GoalStatus)}>
+                                    <SelectTrigger id="g-status">
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {statusItems.map((item) => (
+                                            <SelectItem key={item.value} value={item.value}>
+                                                {item.label}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            )}
+                        />
+                    </FormField>
 
                     <div className="grid gap-4 sm:grid-cols-2">
-                        <div className="space-y-1.5">
-                            <Label htmlFor="g-start">{t("form.start")}</Label>
-                            <Input id="g-start" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
-                        </div>
-                        <div className="space-y-1.5">
-                            <Label htmlFor="g-target">{t("form.target")}</Label>
-                            <Input id="g-target" type="date" value={targetDate} onChange={(e) => setTargetDate(e.target.value)} />
-                        </div>
+                        <FormField id="g-start" label={t("form.start")} error={errors.startDate?.message}>
+                            <Input id="g-start" type="date" {...form.register("startDate")} aria-invalid={!!errors.startDate} />
+                        </FormField>
+                        <FormField id="g-target" label={t("form.target")} error={errors.targetDate?.message}>
+                            <Input id="g-target" type="date" {...form.register("targetDate")} aria-invalid={!!errors.targetDate} />
+                        </FormField>
                     </div>
 
                     <div className="space-y-2">
@@ -128,8 +130,7 @@ export function GoalFormDialog({ open, onOpenChange, goal, onSave }: Props) {
                             min={GOAL_PROGRESS_MIN}
                             max={GOAL_PROGRESS_MAX}
                             step={GOAL_PROGRESS_STEP}
-                            value={progress}
-                            onChange={(e) => setProgress(Number(e.target.value))}
+                            {...form.register("progress", { valueAsNumber: true })}
                             className="h-7 w-full cursor-pointer accent-primary"
                         />
                     </div>

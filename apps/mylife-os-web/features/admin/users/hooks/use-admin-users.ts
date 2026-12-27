@@ -30,6 +30,7 @@ export function useAdminUsers(filters: AdminUsersFilters, page: number, enabled:
     loading: query.isLoading && enabled,
     fetching: query.isFetching,
     error: query.isError,
+    refetch: query.refetch,
   }
 }
 

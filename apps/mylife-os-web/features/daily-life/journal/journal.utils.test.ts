@@ -1,6 +1,7 @@
 import { describe, expect, it } from "bun:test"
 import { MOODS } from "./data/mood-items"
-import { countWords } from "./journal.utils"
+import type { JournalEntry } from "./journal.types"
+import { countWords, journalDayState } from "./journal.utils"
 
 describe("countWords", () => {
     it("counts words separated by spaces and new lines", () => {
@@ -23,5 +24,34 @@ describe("countWords", () => {
 
     it("does not count any emoji of the picker", () => {
         for (const { emoji } of MOODS) expect(countWords(emoji)).toBe(0)
+    })
+})
+
+describe("journalDayState", () => {
+    const entry: JournalEntry = { id: "1", mood: null, title: "", content: "A day", high: "", grat: "", less: "" }
+    const empty = { entry: null, mood: null, moodLoading: false, fetching: false, failed: false }
+
+    it("lets a new entry be saved when the server said that the day is empty", () => {
+        expect(journalDayState(empty)).toEqual({ failed: false, canSave: true })
+        expect(journalDayState({ ...empty, mood: "VERY_HAPPY" }).canSave).toBe(true)
+    })
+
+    it("does not save over a day that is not known", () => {
+        expect(journalDayState({ ...empty, entry: undefined, fetching: true }).canSave).toBe(false)
+        expect(journalDayState({ ...empty, entry: undefined, failed: true })).toEqual({ failed: true, canSave: false })
+    })
+
+    it("does not trust an old answer that the day is empty", () => {
+        expect(journalDayState({ ...empty, fetching: true }).canSave).toBe(false)
+        expect(journalDayState({ ...empty, failed: true })).toEqual({ failed: true, canSave: false })
+    })
+
+    it("does not remove a mood that is not known", () => {
+        expect(journalDayState({ ...empty, mood: undefined }).canSave).toBe(false)
+        expect(journalDayState({ ...empty, entry, mood: undefined, moodLoading: true }).canSave).toBe(false)
+    })
+
+    it("keeps an entry that is there editable when loading it again fails", () => {
+        expect(journalDayState({ ...empty, entry, fetching: true, failed: true })).toEqual({ failed: false, canSave: true })
     })
 })

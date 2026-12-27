@@ -7,6 +7,7 @@ import { Check, Loader2, Plus, Trash2, X } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
 import { Checkbox } from "@workspace/ui/components/checkbox"
+import { ConfirmDialog } from "@workspace/ui/components/confirm-dialog"
 import {
   Dialog,
   DialogContent,
@@ -100,7 +101,7 @@ export function ActivityDialog({
 }: Props) {
   const { t } = useT(NS)
   const locale = useAppLocale()
-  const [deleting, setDeleting] = useState(false)
+  const [confirming, setConfirming] = useState(false)
   const [categoryDialogOpen, setCategoryDialogOpen] = useState(false)
 
   const form = useForm<ZodValidationActivityForm>({
@@ -110,7 +111,7 @@ export function ActivityDialog({
     defaultValues: toFormValues(activity, defaultDate),
   })
   const isAllDay = useWatch({ control: form.control, name: "isAllDay" })
-  const isLoading = form.formState.isSubmitting || deleting
+  const isLoading = form.formState.isSubmitting
 
   useEffect(() => {
     if (open) form.reset(toFormValues(activity, defaultDate))
@@ -126,16 +127,9 @@ export function ActivityDialog({
   }
 
   const remove = async () => {
-    if (!window.confirm(t("dialog.confirmDelete"))) return
-    setDeleting(true)
-    try {
-      await onDelete()
-      onOpenChange(false)
-    } catch {
-      // The error toast is already shown.
-    } finally {
-      setDeleting(false)
-    }
+    // When it fails the error toast is already shown, and the question stays open.
+    await onDelete()
+    onOpenChange(false)
   }
 
   return (
@@ -333,17 +327,10 @@ export function ActivityDialog({
                     type="button"
                     variant="outline"
                     className="text-destructive sm:mr-auto"
-                    onClick={remove}
+                    onClick={() => setConfirming(true)}
                     disabled={isLoading}
                   >
-                    {deleting ? (
-                      <Loader2
-                        className="size-4 animate-spin"
-                        aria-hidden="true"
-                      />
-                    ) : (
-                      <Trash2 className="size-4" />
-                    )}
+                    <Trash2 className="size-4" />
                     <span>{t("dialog.delete")}</span>
                   </Button>
                 )}
@@ -372,6 +359,17 @@ export function ActivityDialog({
           </Form>
         </DialogContent>
       </Dialog>
+
+      <ConfirmDialog
+        open={confirming}
+        onOpenChange={setConfirming}
+        title={t("dialog.confirmDelete")}
+        description={t("dialog.confirmTrash")}
+        confirmLabel={t("dialog.delete")}
+        cancelLabel={t("dialog.cancel")}
+        variant="destructive"
+        onConfirm={remove}
+      />
 
       <ActivityCategoryDialog
         open={categoryDialogOpen}
