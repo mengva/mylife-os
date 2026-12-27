@@ -146,19 +146,18 @@ react-hook-form + `@hookform/resolvers/zod`, next-themes, next-i18next.
 ```text
 apps/mylife-os-web/
 ├── app/                   # ROUTES ONLY: page.tsx (thin), loading.tsx, layout.tsx, error.tsx
-│   ├── (auth)/            # login, login-otp, register, reset-password, verify-otp
-│   └── (protected)/       # dashboard, daily-life, finance, personal-growth,
-│                          # reports, settings, user (+ layout.tsx)
-├── features/<module>/<feature>/   # components/, hooks/, <feature>.api|constants|types|utils.ts, index.ts
-│                          # auth/*, daily-life/{activities,journal}, personal-growth/goals,
-│                          # settings/activity-history
-├── components/            # common/, layout/, theme/, language/
-├── lib/                   # trpc/, device/, api-url/, i18n/
+│   ├── (auth)/            # login, login-email-code, login-otp, register, reset-password
+│   └── (protected)/       # admin, chat, daily-life, dashboard, finance, music, personal-growth,
+│                          # reports, settings (+ layout.tsx, error.tsx)
+├── features/<module>/<feature>/   # components/, hooks/, <feature>.constants|types|utils.ts, index.ts
+│                          # other features import only from its index.ts (ESLint checks it)
+├── components/            # common/, finance/, music/, layout/, theme/, language/
+├── lib/                   # trpc/, auth/, dates/, toast/, i18n/, realtime/, media/, device/, ...
 ├── config/                # navigation.tsx, constants.ts
 ├── types/                 # common.types.ts (inferred from shared Zod)
-├── locales/<en|lo>/       # namespace = path, e.g. daily-life/activities.json
+├── locales/<lo|en|th|zh>/ # namespace = path, e.g. daily-life/activities.json
 ├── theme/palettes.ts
-├── hooks/                 # shadcn alias
+├── hooks/                 # shared hooks
 ├── proxy.ts               # Locale cookie (NEXT_LOCALE) + auth route protection
 ├── i18n.json
 └── tsconfig.json          # aliases: @/*, @workspace/ui/*, @/server/*, @workspace/shared/*
@@ -169,7 +168,7 @@ Full rules (structure, naming, imports, translations, checklist):
 
 - **tRPC client** (`lib/trpc/`): typed by the server `AppRouter`; the provider
   adds device fingerprint, locale, canonical request signing, and SuperJSON.
-- **UI translations** live in `apps/mylife-os-web/locales/{en,lo}/` (JSON).
+- **UI translations** live in `apps/mylife-os-web/locales/{lo,en,th,zh}/` (JSON).
   **Validation messages** live in `packages/shared/locale/`. Do not mix them.
 - **UI theme:** follow `docs/DYNAMIC-PALETTE-THEME.md` (palette tokens
   `--p-*`, semantic Tailwind classes, light/dark mode).

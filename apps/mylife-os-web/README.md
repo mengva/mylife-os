@@ -23,18 +23,18 @@ Full rules: [`docs/FRONTEND-STRUCTURE.md`](../../docs/FRONTEND-STRUCTURE.md).
 
 ```text
 app/                         # ROUTES ONLY (page.tsx renders a feature component)
-├── (auth)/                  # login, login-otp, register, reset-password, verify-otp
-├── (protected)/             # dashboard, daily-life, finance, personal-growth, reports, settings, user
+├── (auth)/                  # login, login-email-code, login-otp, register, reset-password
+├── (protected)/             # admin, chat, daily-life, dashboard, finance, music, personal-growth, reports, settings
 ├── layout.tsx, page.tsx, error.tsx, not-found.tsx
 
-features/<module>/<feature>/ # components/, hooks/, <feature>.api|constants|types|utils.ts, index.ts
-components/                  # common/, layout/, theme/, language/
-lib/                         # trpc/, device/, api-url/, i18n/
+features/<module>/<feature>/ # components/, hooks/, <feature>.constants|types|utils.ts, index.ts
+components/                  # common/, finance/, music/, layout/, theme/, language/
+lib/                         # trpc/, auth/, dates/, toast/, i18n/, realtime/, media/, device/, ...
 config/                      # navigation.tsx, constants.ts
 types/                       # common.types.ts
-locales/<en|lo>/             # translation JSON, namespace = path
+locales/<lo|en|th|zh>/       # translation JSON, namespace = path
 theme/                       # palettes.ts
-hooks/                       # shadcn hooks alias
+hooks/                       # shared hooks
 proxy.ts                     # locale + auth route protection
 next.config.js               # Next.js configuration
 ```
@@ -133,15 +133,19 @@ The `@workspace/ui` package contains the following component categories:
 
 ## API Routes (tRPC)
 
-The frontend integrates with the backend via tRPC. Type-safe API calls can be made:
+The frontend integrates with the backend via tRPC. The calls of a feature are in its `hooks/`:
 
 ```tsx
-import { trpc } from '@/trpc/client';
+import trpc from "@/lib/trpc/client"
+import { useRefresh } from "@/lib/trpc/use-refresh"
 
-// Example: Fetch user data
-const { data, isLoading } = trpc.user.get.useQuery();
-
-return isLoading ? <Loading /> : <div>{data.name}</div>;
+export function useCategories() {
+  // After a save: loads the finance lists, the dashboard and the reports again.
+  const { finance: onSuccess } = useRefresh()
+  const query = trpc.app.finance.categories.list.useQuery({})
+  const createMutation = trpc.app.finance.categories.create.useMutation({ onSuccess })
+  return { categories: query.data ?? [], isLoading: query.isLoading, create: createMutation.mutateAsync }
+}
 ```
 
 ## Environment Variables
