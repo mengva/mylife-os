@@ -2,12 +2,14 @@
 
 import { PieChart } from "lucide-react"
 import { useT } from "next-i18next/client"
+import { formatMinutes } from "@/lib/i18n/format-minutes"
 import { NS } from "../learning.constants"
 import type { LearningTopicTotal } from "../learning.types"
-import { formatMinutes, share } from "../learning.utils"
+import { share } from "../learning.utils"
 
 export function LearningTopics({ topics }: { topics: LearningTopicTotal[] }) {
   const { t } = useT(NS)
+  const { t: tCommon } = useT("translation")
   const total = topics.reduce((sum, row) => sum + row.minutes, 0)
 
   return (
@@ -27,7 +29,7 @@ export function LearningTopics({ topics }: { topics: LearningTopicTotal[] }) {
                 <div className="flex justify-between gap-3 text-[13px]">
                   <span className="truncate text-muted-foreground">{row.topic ?? t("general")}</span>
                   <b className="shrink-0 tabular-nums">
-                    {formatMinutes(row.minutes)} · {percent}%
+                    {formatMinutes(row.minutes, tCommon)} · {percent}%
                   </b>
                 </div>
                 <div className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden>

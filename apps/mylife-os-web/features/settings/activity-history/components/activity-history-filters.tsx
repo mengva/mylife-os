@@ -7,7 +7,7 @@ import { Input } from "@workspace/ui/components/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@workspace/ui/components/select"
 import { ACTIONS, ALL, NS } from "../activity-history.constants"
 import type { ActivityHistoryFilters, AuditAction } from "../activity-history.types"
-import { EMPTY_FILTERS, hasFilters } from "../activity-history.utils"
+import { EMPTY_FILTERS, entityName, hasFilters } from "../activity-history.utils"
 
 interface Props {
   filters: ActivityHistoryFilters
@@ -24,7 +24,10 @@ export function ActivityHistoryFiltersBar({ filters, entities, rangeInvalid, onC
     { value: ALL, label: t("filters.allActions") },
     ...ACTIONS.map((value) => ({ value, label: t(`action.${value}`) })),
   ]
-  const entityItems = [{ value: ALL, label: t("filters.allEntities") }, ...entities.map((value) => ({ value, label: value }))]
+  const entityItems = [
+    { value: ALL, label: t("filters.allEntities") },
+    ...entities.map((value) => ({ value, label: entityName(value, t) })),
+  ]
 
   return (
     <section

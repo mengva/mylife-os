@@ -21,5 +21,9 @@
     "dark": "ມືດ",
     "system": "ອັດຕະໂນມັດ",
     "language": "ພາສາ"
+  },
+  "duration": {
+    "hoursMinutes": "{{hours}} ຊມ {{minutes}} ນທ",
+    "minutes": "{{minutes}} ນາທີ"
   }
 }

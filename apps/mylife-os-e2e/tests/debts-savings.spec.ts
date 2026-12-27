@@ -3,6 +3,9 @@ import { expect, test } from "./helpers/test"
 import { restoreFromTrash } from "./helpers/trash"
 import { newUser, register } from "./helpers/users"
 
+// These two follow the money through many pages, which takes a slow computer about a minute.
+test.describe.configure({ timeout: 120_000 })
+
 test.beforeEach(async ({ page }) => {
   await register(page, newUser())
   await createAccount(page, { name: "Wallet", opening: 1_000_000 })

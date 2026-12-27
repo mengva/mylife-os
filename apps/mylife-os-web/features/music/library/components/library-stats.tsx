@@ -13,7 +13,7 @@ export function LibraryStats({ stats }: { stats: LibraryStatsData | undefined })
   const show = (value: number | undefined) => (value === undefined ? "—" : String(value))
 
   return (
-    <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+    <div className="grid grid-cols-1 gap-3.5 min-[480px]:grid-cols-2 lg:grid-cols-4">
       <FinanceStatCard icon={Disc3} label={t("stats.audios")} value={show(stats?.totalAudios)} />
       <FinanceStatCard icon={Music2} label={t("stats.songs")} value={show(stats?.songsWithAudio)} tone="needs" />
       <FinanceStatCard

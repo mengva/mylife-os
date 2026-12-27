@@ -37,6 +37,13 @@ const findProblems = (page: Page): Promise<string[]> =>
       const extra = box.scrollWidth - box.clientWidth
       if (extra > 0 && box.clientWidth > 0) problems.push(`<${box.tagName.toLowerCase()}> is ${extra} px too wide`)
     }
+    for (const input of document.querySelectorAll<HTMLInputElement>("input[type=search], input[placeholder]")) {
+      const { width } = input.getBoundingClientRect()
+      if (width > 0 && width < 120) problems.push(`the field "${input.placeholder}" is only ${Math.round(width)} px wide`)
+    }
+    for (const figure of document.querySelectorAll<HTMLElement>("b.truncate")) {
+      if (figure.scrollWidth > figure.clientWidth) problems.push(`cuts off "${figure.innerText}"`)
+    }
     // A text that is missing shows its key, e.g. "stats.income".
     const keys = document.body.innerText.match(/^[a-z][a-zA-Z]*(\.[a-zA-Z][\w-]*)+$/gm)
     if (keys) problems.push(`shows text keys: ${keys.join(", ")}`)

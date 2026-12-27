@@ -21,5 +21,9 @@
     "dark": "Dark",
     "system": "Auto",
     "language": "Language"
+  },
+  "duration": {
+    "hoursMinutes": "{{hours}}h {{minutes}}m",
+    "minutes": "{{minutes}}m"
   }
 }
