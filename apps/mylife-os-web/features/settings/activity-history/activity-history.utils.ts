@@ -1,4 +1,4 @@
-import type { ActivityHistoryFilters, AuditAction } from "./activity-history.types"
+import type { ActivityHistoryFilters, ActivityHistoryTranslate, AuditAction } from "./activity-history.types"
 import { addDays, momentOf } from "@/lib/dates/dates"
 
 export const EMPTY_FILTERS: ActivityHistoryFilters = { search: "", action: "", entity: "", from: "", to: "" }
@@ -13,6 +13,9 @@ export const actionVariant = (action: AuditAction) => {
       return "default" as const
   }
 }
+
+/** The kind of record in words. The server may record a kind that has no text here yet: that shows its own name. */
+export const entityName = (entity: string, t: ActivityHistoryTranslate) => t(`entityName.${entity}`, { defaultValue: entity })
 
 export { formatDateTime } from "@/lib/dates/dates"
 

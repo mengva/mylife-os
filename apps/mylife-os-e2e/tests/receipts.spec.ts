@@ -45,6 +45,21 @@ test("a deleted receipt is gone, and Undo brings it back", async ({ page }) => {
   await expectShown(dialog.getByAltText(TALL_RECEIPT.name), TALL_RECEIPT_WIDTH)
 })
 
+test("Escape closes the question first and the receipts only when it is pressed again", async ({ page }) => {
+  await receiptsButton(page, 1).click()
+  const dialog = receiptsDialog(page)
+  await dialog.getByRole("button", { name: "Delete" }).click()
+  const question = page.getByRole("dialog", { name: /^Delete/ })
+  await expect(question).toBeVisible()
+
+  await page.keyboard.press("Escape")
+  await expect(question).toBeHidden()
+  await expect(dialog.getByRole("button", { name: "Delete" })).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect(dialog).toBeHidden()
+  await expect(receiptsButton(page, 1)).toBeVisible()
+})
+
 test("only the owner can open the link of a receipt", async ({ page, newBrowser }) => {
   await receiptsButton(page, 1).click()
   const link = (await receiptsDialog(page).getByRole("link", { name: "Open image" }).getAttribute("href")) ?? ""

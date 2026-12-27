@@ -32,7 +32,7 @@ const isOnToast = (event: Event) => event.target instanceof Element && event.tar
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
->(({ className, children, onInteractOutside, ...props }, ref) => (
+>(({ className, children, onInteractOutside, onEscapeKeyDown, ...props }, ref) => (
   <DialogPortal>
     <DialogOverlay />
     <DialogPrimitive.Content
@@ -40,6 +40,11 @@ const DialogContent = React.forwardRef<
       onInteractOutside={(event) => {
         if (isOnToast(event)) event.preventDefault()
         onInteractOutside?.(event)
+      }}
+      // This dialog can lie over one of the other library (dialog.tsx), which would close as well.
+      onEscapeKeyDown={(event) => {
+        event.stopPropagation()
+        onEscapeKeyDown?.(event)
       }}
       className={cn(
         "fixed left-1/2 top-1/2 z-50 grid w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 gap-4 rounded-2xl border border-border bg-popover p-6 text-popover-foreground shadow-2xl duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",

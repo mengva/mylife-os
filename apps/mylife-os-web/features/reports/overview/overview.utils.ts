@@ -29,12 +29,5 @@ export function formatNumber(value: number, locale: Locale): string {
   return createNumberFormat(intlLocale(locale)).format(value)
 }
 
-/** Minutes -> "3h 20m" / "45m". */
-export function formatMinutes(minutes: number): string {
-  const h = Math.floor(minutes / 60)
-  const m = minutes % 60
-  return h > 0 ? `${h}h ${m}m` : `${m}m`
-}
-
 /** Share of a total as a whole percentage (0 when the total is 0). */
 export const share = (value: number, total: number) => (total > 0 ? Math.round((value / total) * 100) : 0)

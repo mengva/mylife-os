@@ -8,7 +8,7 @@ import type { Locale } from "@workspace/shared/locale/common"
 import { useActivityHistoryDetail } from "../hooks/use-activity-history"
 import { NS } from "../activity-history.constants"
 import type { AuditEvent, AuditEventDetail } from "../activity-history.types"
-import { actionVariant, displayValue, formatDateTime } from "../activity-history.utils"
+import { actionVariant, displayValue, entityName, formatDateTime } from "../activity-history.utils"
 
 /** Fields that differ between the old and new data (falls back to the stored list). */
 const getChangedFields = (event: AuditEventDetail) => {
@@ -109,7 +109,7 @@ export default function ActivityHistoryDetails({ event, locale, onClose }: Props
         <DialogHeader>
           <DialogTitle className="flex flex-wrap items-center gap-2">
             <Badge variant={actionVariant(event.action)}>{t(`action.${event.action}`)}</Badge>
-            <span>{event.entity}</span>
+            <span>{entityName(event.entity, t)}</span>
             <span className="font-mono text-xs text-muted-foreground">#{event.entityId}</span>
           </DialogTitle>
           <DialogDescription>

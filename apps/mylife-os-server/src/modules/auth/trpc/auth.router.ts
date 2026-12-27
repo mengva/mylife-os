@@ -25,7 +25,7 @@ const registerSchemas = {
     zh: getAuthRegisterValidation("zh"),
 } satisfies Record<Locale, ReturnType<typeof getAuthRegisterValidation>>;
 
-export const tRPCUserAuthRouter = router({
+export const tRPCAuthRouter = router({
     getSession: protectedProcedure
         .query(({ ctx }) => tRPCAuthController.session(ctx)),
 

@@ -12,7 +12,7 @@ export function HistoryStats({ summary }: { summary: HistorySummary | undefined 
   const time = splitHoursMinutes(summary?.totalListenedSeconds ?? 0)
 
   return (
-    <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+    <div className="grid grid-cols-1 gap-3.5 min-[480px]:grid-cols-2 lg:grid-cols-4">
       <FinanceStatCard icon={Headphones} label={t("stats.listens")} value={summary ? String(summary.totalListens) : "—"} />
       <FinanceStatCard
         icon={Clock}

@@ -17,6 +17,11 @@
     "UPDATE": "Update",
     "DELETE": "Delete"
   },
+  "entityName": {
+    "user": "Account",
+    "profile": "Profile",
+    "preferences": "Preferences"
+  },
   "table": {
     "action": "Action",
     "entity": "Type",

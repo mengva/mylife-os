@@ -63,7 +63,7 @@ apps/mylife-os-web/
 │   ├── media/                        # upload-to-storage.ts (send a file to the URL the API signed), use-image-upload.ts (sign + upload)
 │   ├── test-env/                     # test-env-preload.ts: `bun test` never sees the real .env (bunfig.toml)
 │   ├── dates/                        # date-settings.ts, dates.ts (days, clock and texts for the user), use-date-settings.ts
-│   └── i18n/                         # resources.ts, languages.ts (names, cookie), use-app-locale.ts, intl-format.ts (dates, numbers)
+│   └── i18n/                         # resources.ts, languages.ts (names, cookie), use-app-locale.ts, intl-format.ts (dates, numbers), format-minutes.ts ("3h 20m")
 ├── config/
 │   ├── navigation.tsx                # sidebar/topbar menu definition
 │   └── constants.ts                  # app constants (AUTH_TOKEN_NAME, ...)

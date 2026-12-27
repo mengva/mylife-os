@@ -6,8 +6,9 @@ const isCI = Boolean(process.env.CI)
 export default defineConfig({
   testDir: "./tests",
   outputDir: "./test-results",
-  // One at a time: every test shares the rate limits of one address (see tests/helpers/test.ts).
-  workers: 1,
+  // Every test has its own person, so two can run at the same time.
+  fullyParallel: true,
+  workers: 2,
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,
   timeout: 60_000,

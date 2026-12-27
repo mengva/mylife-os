@@ -21,5 +21,9 @@
     "dark": "มืด",
     "system": "อัตโนมัติ",
     "language": "ภาษา"
+  },
+  "duration": {
+    "hoursMinutes": "{{hours}} ชม. {{minutes}} นาที",
+    "minutes": "{{minutes}} นาที"
   }
 }
