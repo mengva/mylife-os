@@ -4,6 +4,7 @@ import { type ReactNode, useState } from "react"
 import { Activity, ChevronLeft, ChevronRight } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
+import { LoadError } from "@/components/common/load-error"
 import { Loading } from "@/components/common/loading"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { useActivityHistory } from "../hooks/use-activity-history"
@@ -20,7 +21,7 @@ export default function ActivityHistoryPage() {
   const [filters, setFilters] = useState<ActivityHistoryFilters>(EMPTY_FILTERS)
   const [page, setPage] = useState(1)
   const [selected, setSelected] = useState<AuditEvent | null>(null)
-  const { events, meta, loading, fetching, error, rangeInvalid, entities } = useActivityHistory(filters, page)
+  const { events, meta, loading, fetching, error, refetch, rangeInvalid, entities } = useActivityHistory(filters, page)
 
   const changeFilters = (next: ActivityHistoryFilters) => {
     setPage(1)
@@ -31,7 +32,7 @@ export default function ActivityHistoryPage() {
   if (loading) {
     content = <Loading />
   } else if (error) {
-    content = <p className="p-8 text-center text-destructive">{t("error.load")}</p>
+    content = <LoadError message={t("error.load")} onRetry={() => void refetch()} className="border-0 p-8" />
   } else if (events.length === 0) {
     content = (
       <p className="p-8 text-center text-muted-foreground">{hasFilters(filters) ? t("empty") : t("emptyAll")}</p>

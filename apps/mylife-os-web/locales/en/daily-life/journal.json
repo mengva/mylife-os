@@ -31,6 +31,13 @@
         "words": "words",
         "untitled": "Untitled",
         "errorLoad": "Could not load journal entries.",
+        "errorLoadDay": "Could not load this day. You can save again once it is loaded.",
+        "leave": {
+            "title": "Leave without saving?",
+            "text": "What you wrote for this day is not saved yet and will be lost.",
+            "confirm": "Leave without saving",
+            "stay": "Keep writing"
+        },
         "errorSave": "Could not save. Please try again."
     }
 }

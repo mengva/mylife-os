@@ -32,6 +32,7 @@ export function useActivityHistory(filters: ActivityHistoryFilters, page: number
     loading: query.isLoading && !rangeInvalid,
     fetching: query.isFetching,
     error: query.isError,
+    refetch: query.refetch,
     rangeInvalid,
     entities: entitiesQuery.data ?? [],
   }

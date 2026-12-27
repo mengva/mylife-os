@@ -1,6 +1,8 @@
+import type { Page } from "@playwright/test"
 import { confirmDelete } from "./helpers/finance"
+import { breakRequests, emptyList } from "./helpers/network"
 import { expect, test } from "./helpers/test"
-import { acceptQuestions, restoreFromTrash } from "./helpers/trash"
+import { restoreFromTrash } from "./helpers/trash"
 import { newUser, register } from "./helpers/users"
 
 test.beforeEach(async ({ page }) => {
@@ -8,7 +10,6 @@ test.beforeEach(async ({ page }) => {
 })
 
 test("an activity is planned, done, changed, deleted and restored", async ({ page }) => {
-  acceptQuestions(page)
   const activity = (title: string) => page.getByRole("article").filter({ has: page.getByRole("heading", { name: title }) })
   await page.goto("/daily-life/activities")
   await page.getByRole("button", { name: "New activity" }).click()
@@ -30,6 +31,8 @@ test("an activity is planned, done, changed, deleted and restored", async ({ pag
 
   await activity("Evening run").getByRole("button", { name: "Edit" }).click()
   await form.getByRole("button", { name: "Delete" }).click()
+  await confirmDelete(page)
+  await expect(form).toBeHidden()
   await expect(activity("Evening run")).toHaveCount(0)
   await restoreFromTrash(page, "Evening run")
   await page.goto("/daily-life/activities")
@@ -57,4 +60,56 @@ test("a journal entry is written, found again, deleted and restored", async ({ p
   await restoreFromTrash(page, "A good day")
   await page.goto("/daily-life/journal")
   await expect(content).toHaveValue("We ate noodles by the river.")
+})
+
+const writeEntry = async (page: Page, text: string) => {
+  await page.goto("/daily-life/journal")
+  await page.locator('textarea[name="content"]').fill(text)
+  await page.getByRole("button", { name: "Save" }).click()
+  await expect(page.getByText("Editing entry")).toBeVisible()
+}
+
+test("a journal day that cannot be loaded offers no empty form, and is there after trying again", async ({ page }) => {
+  const content = page.locator('textarea[name="content"]')
+  await writeEntry(page, "Written before.")
+  const repair = await breakRequests(page, "journal.getByDate")
+  await page.reload()
+  await expect(page.getByText("Could not load this day.")).toBeVisible()
+  await expect(content).toHaveCount(0)
+
+  repair()
+  await page.getByRole("button", { name: "Try again" }).last().click()
+  await expect(content).toHaveValue("Written before.")
+  await expect(page.getByText("Could not load")).toHaveCount(0)
+})
+
+test("a journal entry that is too old for the list is opened, not replaced", async ({ page }) => {
+  await writeEntry(page, "Written long ago.")
+  await emptyList(page, "app.dailyLife.journal.list")
+  await page.reload()
+  await expect(page.getByText("No entries found")).toBeVisible()
+  await expect(page.locator('textarea[name="content"]')).toHaveValue("Written long ago.")
+  await expect(page.getByText("Editing entry")).toBeVisible()
+})
+
+test("the journal asks before another day replaces what is not saved", async ({ page }) => {
+  const content = page.locator('textarea[name="content"]')
+  const question = page.getByRole("dialog", { name: "Leave without saving?" })
+  const today = new Intl.DateTimeFormat("en", { timeZone: "Asia/Vientiane", day: "numeric" }).format(new Date())
+  const otherDay = page.getByRole("main").getByRole("button", { name: today === "15" ? "16" : "15", exact: true })
+  await page.goto("/daily-life/journal")
+  await content.fill("Not saved yet.")
+
+  await otherDay.click()
+  await question.getByRole("button", { name: "Keep writing" }).click()
+  await expect(question).toBeHidden()
+  await expect(content).toHaveValue("Not saved yet.")
+
+  await otherDay.click()
+  await question.getByRole("button", { name: "Leave without saving" }).click()
+  await expect(content).toHaveValue("")
+  // Nothing is written now, so nothing is asked.
+  await page.getByRole("button", { name: "Write today" }).click()
+  await expect(question).toBeHidden()
+  await expect(content).toHaveValue("")
 })

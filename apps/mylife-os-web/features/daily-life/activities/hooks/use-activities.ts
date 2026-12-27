@@ -82,6 +82,10 @@ export function useActivities(weekStart: string) {
     categories: categoriesQuery.data ?? [],
     loading: listQuery.isLoading,
     error: listQuery.isError || categoriesQuery.isError,
+    refetch: () => {
+      if (listQuery.isError) void listQuery.refetch()
+      if (categoriesQuery.isError) void categoriesQuery.refetch()
+    },
     save: async (id: string | null, input: ActivityInput) => {
       if (id)
         await runWithToast(

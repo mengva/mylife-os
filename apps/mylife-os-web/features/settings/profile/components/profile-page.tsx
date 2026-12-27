@@ -1,6 +1,7 @@
 "use client"
 
 import { useT } from "next-i18next/client"
+import { LoadError } from "@/components/common/load-error"
 import { Loading } from "@/components/common/loading"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { useProfile } from "../hooks/use-profile"
@@ -12,7 +13,7 @@ import { ProfileSummaryCard } from "./profile-summary-card"
 export default function ProfilePage() {
   const { t } = useT(NS)
   const locale = useAppLocale()
-  const { overview, loading, error, saving, update } = useProfile()
+  const { overview, loading, error, refetch, saving, update } = useProfile()
 
   return (
     <div className="space-y-5">
@@ -24,7 +25,7 @@ export default function ProfilePage() {
       {loading ? (
         <Loading />
       ) : error || !overview ? (
-        <p className="rounded-2xl border border-border bg-card p-10 text-center text-destructive">{t("error.load")}</p>
+        <LoadError message={t("error.load")} onRetry={() => void refetch()} className="p-10" />
       ) : (
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
           <div className="space-y-5">

@@ -4,6 +4,7 @@ import { useState } from "react"
 import { CheckCircle2, Flame, Gauge, Plus, Repeat } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
+import { ConfirmDialog } from "@workspace/ui/components/confirm-dialog"
 import { Loading } from "@/components/common/loading"
 import { EmptyState } from "@/components/common/empty-state"
 import { PageHeader } from "@/components/common/page-header"
@@ -22,15 +23,7 @@ export default function HabitsPage() {
   const locale = useAppLocale()
   const { today, overview, isLoading, isError, refetch, pendingToggle, create, update, setActive, remove, toggle } = useHabits()
   const [form, setForm] = useState<{ habit?: Habit } | null>(null)
-
-  const confirmDelete = async (id: string) => {
-    if (!window.confirm(t("confirmDelete"))) return
-    try {
-      await remove(id)
-    } catch {
-      // The error toast is already shown.
-    }
-  }
+  const [deletingId, setDeletingId] = useState<string | null>(null)
 
   const changeActive = async (id: string, isActive: boolean) => {
     try {
@@ -99,7 +92,7 @@ export default function HabitsPage() {
                         onToggle={(date, done) => toggle(habit.id, date, done)}
                         onSetActive={(isActive) => void changeActive(habit.id, isActive)}
                         onEdit={() => setForm({ habit })}
-                        onDelete={() => void confirmDelete(habit.id)}
+                        onDelete={() => setDeletingId(habit.id)}
                       />
                     ))}
                   </div>
@@ -120,6 +113,20 @@ export default function HabitsPage() {
         onOpenChange={(open) => !open && setForm(null)}
         onCreate={create}
         onUpdate={update}
+      />
+
+      {/* When deleting fails the error toast is already shown, and the question stays open. */}
+      <ConfirmDialog
+        open={deletingId !== null}
+        onOpenChange={(open) => !open && setDeletingId(null)}
+        title={t("confirmDelete")}
+        description={t("confirmTrash")}
+        confirmLabel={t("delete")}
+        cancelLabel={t("cancel")}
+        variant="destructive"
+        onConfirm={async () => {
+          if (deletingId) await remove(deletingId)
+        }}
       />
     </div>
   )

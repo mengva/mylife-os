@@ -12,11 +12,12 @@ import { GoalStats } from "./goal-stats"
 import { useGoalDetail, useGoals } from "../hooks/use-goals"
 import { NS, STATUSES } from "../goals.constants"
 import type { Goal, GoalFilter, GoalInput } from "../goals.types"
+import { LoadError } from "@/components/common/load-error"
 import { Loading } from "@/components/common/loading"
 
 export default function GoalsPage() {
   const { t } = useT(NS)
-  const { goals, loading, error, create, update, updateProgress, remove } = useGoals()
+  const { goals, loading, error, refetch, create, update, updateProgress, remove } = useGoals()
 
   const [filter, setFilter] = useState<GoalFilter>("ALL")
   const [search, setSearch] = useState("")
@@ -72,12 +73,12 @@ export default function GoalsPage() {
 
       <GoalFilters filter={filter} onFilter={setFilter} counts={counts} search={search} onSearch={setSearch} />
 
-      {error && <p className="text-sm text-destructive">{t("error.load")}</p>}
+      {error && <LoadError message={t("error.load")} onRetry={() => void refetch()} />}
 
       <div className="grid gap-4 grid-cols-[repeat(auto-fill,minmax(min(100%,320px),1fr))]">
         {loading ? (
           <Loading />
-        ) : visible.length === 0 ? (
+        ) : error && goals.length === 0 ? null : visible.length === 0 ? (
           <p className="col-span-full rounded-2xl bg-card p-10 text-center text-muted-foreground">{t("empty")}</p>
         ) : (
           visible.map((g) => <GoalCard key={g.id} goal={g} onOpen={() => setDetailId(g.id)} />)

@@ -50,6 +50,7 @@ export function useBackup(locale: Locale) {
     summary: summaryQuery.data,
     summaryLoading: summaryQuery.isLoading,
     summaryError: summaryQuery.isError,
+    refetchSummary: summaryQuery.refetch,
     selected,
     toggle,
     toggleAll,

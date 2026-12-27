@@ -44,7 +44,8 @@
     "save": "保存",
     "cancel": "取消",
     "delete": "删除",
-    "confirmDelete": "删除此活动？它会移至回收站：您可以在 30 天内从 设置 → 回收站 恢复。",
+    "confirmDelete": "删除此活动？",
+    "confirmTrash": "它会移至回收站：您可以在 30 天内从 设置 → 回收站 恢复。",
     "titlePlaceholder": "例如：晨跑",
     "locationPlaceholder": "例如：家"
   },

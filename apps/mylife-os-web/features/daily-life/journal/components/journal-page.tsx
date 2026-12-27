@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useCallback, useMemo, useState } from "react"
+import React, { useCallback, useEffect, useMemo, useState } from "react"
 import { Plus } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { addDays, todayDateOnly } from "@/lib/dates/dates"
@@ -13,9 +13,10 @@ import { JournalStreakCard } from "./journal-streak-card"
 import { JournalCalendarCard } from "./journal-calendar-card"
 import { JournalRecentList } from "./journal-recent-list"
 import { JournalEditorCard } from "./journal-editor-card"
+import { LoadError } from "@/components/common/load-error"
 import { Loading } from "@/components/common/loading"
 import type { ZodValidationJournalForm } from "@workspace/shared/schema/daily-life"
-import { useDayMood, useJournal } from "../hooks/use-journal"
+import { useJournal, useJournalDay } from "../hooks/use-journal"
 
 export default function DailyJournalPage() {
     const { t } = useT(NS)
@@ -25,23 +26,42 @@ export default function DailyJournalPage() {
     const [selected, setSelected] = useState<string>(today)
     const [month, setMonth] = useState<string>(today.slice(0, 7))
     const [search, setSearch] = useState<string>("")
-    const { entries, loading, error, save, remove } = useJournal()
+    const { entries, loading, error, refetch, save, remove } = useJournal()
     const [confirmOpen, setConfirmOpen] = useState<boolean>(false)
 
-    const entry = entries[selected] ?? null
     // "YYYY-MM-DD" strings compare in date order. A future day cannot have an entry yet.
     const isFutureDate = selected > today
-    const dayMood = useDayMood(selected, !isFutureDate)
+    const day = useJournalDay(selected, !isFutureDate, entries[selected])
+    const entry = day.entry
 
-    const selectDate = useCallback((k: string) => {
+    const [dirty, setDirty] = useState<boolean>(false)
+    /** The day to open when the user agrees to lose what is not saved. */
+    const [leaveFor, setLeaveFor] = useState<string | null>(null)
+
+    const openDay = useCallback((k: string) => {
         setSelected(k)
         setMonth(k.slice(0, 7))
     }, [])
 
-    const writeToday = useCallback(() => {
-        setSelected(today)
-        setMonth(today.slice(0, 7))
-    }, [today])
+    const selectDate = useCallback((k: string) => {
+        if (dirty && k !== selected) setLeaveFor(k)
+        else openDay(k)
+    }, [dirty, selected, openDay])
+
+    const writeToday = useCallback(() => selectDate(today), [selectDate, today])
+
+    // Closing or reloading the tab: the browser asks with its own text.
+    useEffect(() => {
+        if (!dirty) return
+        const ask = (event: BeforeUnloadEvent) => event.preventDefault()
+        window.addEventListener("beforeunload", ask)
+        return () => window.removeEventListener("beforeunload", ask)
+    }, [dirty])
+
+    const retry = () => {
+        void refetch()
+        if (!isFutureDate) day.refetch()
+    }
 
     const shiftMonth = useCallback((delta: number) => {
         // One day before, or 31 days after, the 1st is always in the month next to it.
@@ -59,14 +79,13 @@ export default function DailyJournalPage() {
     const handleDelete = useCallback(async () => {
         try {
             await remove(selected)
-            setSelected(today)
-            setMonth(today.slice(0, 7))
+            openDay(today)
         } catch {
             // The error toast is already shown.
         } finally {
             setConfirmOpen(false)
         }
-    }, [remove, selected, today])
+    }, [remove, selected, today, openDay])
 
     return (
         <div className="font-body space-y-6">
@@ -87,7 +106,7 @@ export default function DailyJournalPage() {
                 </Button>
             </div>
 
-            {error && <p className="text-sm text-destructive">{t("journal.errorLoad")}</p>}
+            {error && <LoadError message={t("journal.errorLoad")} onRetry={retry} />}
 
             {loading ? (
                 <Loading />
@@ -115,15 +134,23 @@ export default function DailyJournalPage() {
                 </div>
 
                 <Card className="border-[var(--p-line)] bg-[var(--p-surface)] text-[var(--p-ink)]">
-                    <JournalEditorCard
-                        selectedDate={selected}
-                        entry={entry}
-                        dayMood={dayMood.mood}
-                        moodLoading={dayMood.loading}
-                        isFutureDate={isFutureDate}
-                        onSave={saveEntry}
-                        onRequestDelete={() => setConfirmOpen(true)}
-                    />
+                    {day.failed && (
+                        <LoadError message={t("journal.errorLoadDay")} onRetry={retry} className="border-0" />
+                    )}
+                    {entry !== undefined ? (
+                        <JournalEditorCard
+                            selectedDate={selected}
+                            entry={entry}
+                            dayMood={day.mood}
+                            canSave={day.canSave}
+                            isFutureDate={isFutureDate}
+                            onSave={saveEntry}
+                            onRequestDelete={() => setConfirmOpen(true)}
+                            onDirtyChange={setDirty}
+                        />
+                    ) : (
+                        !day.failed && <Loading />
+                    )}
                 </Card>
             </div>
             )}
@@ -142,6 +169,19 @@ export default function DailyJournalPage() {
                 cancelLabel={t("journal.cancel")}
                 variant="destructive"
                 onConfirm={handleDelete}
+            />
+
+            <ConfirmDialog
+                open={leaveFor !== null}
+                onOpenChange={(open) => !open && setLeaveFor(null)}
+                title={t("journal.leave.title")}
+                description={t("journal.leave.text")}
+                confirmLabel={t("journal.leave.confirm")}
+                cancelLabel={t("journal.leave.stay")}
+                variant="destructive"
+                onConfirm={() => {
+                    if (leaveFor) openDay(leaveFor)
+                }}
             />
         </div>
     )

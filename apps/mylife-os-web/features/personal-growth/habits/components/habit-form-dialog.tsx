@@ -34,7 +34,8 @@ interface Props {
   onUpdate: (input: ZodValidationUpdateHabit) => Promise<void>
 }
 
-type Errors = Partial<Record<"name" | "targetCount" | "startDate", string>>
+type Field = "name" | "frequency" | "targetCount" | "icon" | "startDate"
+type Errors = Partial<Record<Field, string>>
 
 export function HabitFormDialog({ open, today, habit, onOpenChange, onCreate, onUpdate }: Props) {
   const { t } = useT(NS)
@@ -61,8 +62,8 @@ export function HabitFormDialog({ open, today, habit, onOpenChange, onCreate, on
     if (!parsed.success) {
       const next: Errors = {}
       for (const issue of parsed.error.issues) {
-        const key = issue.path[0]
-        if ((key === "name" || key === "targetCount") && !next[key]) next[key] = issue.message
+        const key = issue.path[0] as Field
+        if (!next[key]) next[key] = issue.message
       }
       setErrors(next)
       return

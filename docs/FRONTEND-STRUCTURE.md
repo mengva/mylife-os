@@ -53,7 +53,7 @@ apps/mylife-os-web/
 │   ├── reports/                      # overview/
 │   └── settings/                     # activity-history/, backup/, preferences/, profile/, trash/
 ├── components/                       # shared components (not tied to one feature)
-│   ├── common/                       # page-header, stat-card, empty-state, form-field, loading, not-found, error-page, section-error, ...
+│   ├── common/                       # page-header, stat-card, empty-state, form-field, loading, load-error, not-found, error-page, section-error, ...
 │   ├── finance/                      # everything that shows money: money-text, currency-select, category-color, ...
 │   ├── music/                        # shared by the music features: music-cover, music-chip, ...
 │   ├── layout/                       # dashboard-layout, guest-layout, auth-shell, app-shell, app-sidebar, app-topbar, module-hub-page
@@ -147,6 +147,9 @@ Other files of `app/`:
   page appears there and in the sidebar at once.
 - **`error.tsx`** gets `{ error, retry }` from Next.js and passes both on. `app/(protected)/error.tsx`
   replaces only the page, so the menu stays; `app/error.tsx` replaces the whole screen.
+- **Data that could not be loaded** is `<LoadError message={t("error.load")} onRetry={...} />` from
+  `components/common/load-error.tsx`, or `EmptyState` with a retry button: never a message alone, and never
+  an empty form that would replace what is saved.
 - **Links are typed** (`typedRoutes`): `<Link href>` and `router.push()` to a page that does not
   exist fail the typecheck. Give a variable or property with a link the type `Route` from `next`.
 - Do not add empty placeholder pages.
@@ -259,15 +262,14 @@ build relies on it to leave out what a page does not use of a barrel, so do not 
 
 Follow `docs/DYNAMIC-PALETTE-THEME.md`: semantic Tailwind classes and `--p-*`
 variables, light/dark mode, palette switching, Lao/English fonts
-(Thai and Chinese use the fonts of the device). Do not change
+(Thai and Chinese use the fonts of the device). Ask before a delete with `ConfirmDialog` from
+`@workspace/ui/components/confirm-dialog`, never with `window.confirm`. Do not change
 `globals.css`, `PaletteProvider` or `theme/palettes.ts` without approval.
 
 ---
 
 ## 10. Known issues (not fixed yet — do not copy these patterns)
 
-- The goals form (`features/personal-growth/goals/components/goal-form-dialog.tsx`) does
-  not validate with the shared goals schema before sending; only the backend does.
 - `features/daily-life/journal/data/mood-catalog.ts` still exports old, hand-written
   `MoodType` (8 values) and `JournalEntry` types. Use the ones in `journal.types.ts`,
   which follow the shared `MOOD_TYPES` and the tRPC output.

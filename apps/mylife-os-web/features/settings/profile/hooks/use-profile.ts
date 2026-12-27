@@ -24,6 +24,7 @@ export function useProfile() {
     overview: query.data,
     loading: query.isLoading,
     error: query.isError,
+    refetch: query.refetch,
     saving: updateMutation.isPending,
     update: async (input: ZodValidationUpdateProfile) => {
       const result = await runWithToast(updateMutation.mutateAsync(input), t("error.save"))
