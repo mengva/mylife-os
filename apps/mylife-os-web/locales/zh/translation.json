@@ -21,5 +21,9 @@
     "dark": "深色",
     "system": "自动",
     "language": "语言"
+  },
+  "duration": {
+    "hoursMinutes": "{{hours}} 小时 {{minutes}} 分钟",
+    "minutes": "{{minutes}} 分钟"
   }
 }

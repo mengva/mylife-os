@@ -20,8 +20,8 @@ export function GoalFilters({ filter, onFilter, counts, search, onSearch }: Prop
     const filters: GoalFilter[] = ["ALL", ...STATUSES]
 
     return (
-        <div className="flex flex-wrap items-center gap-2.5">
-            <div className="flex flex-1 gap-1.5 overflow-x-auto">
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+            <div className="flex gap-1.5 overflow-x-auto sm:flex-1">
                 {filters.map((f) => (
                     <button
                         key={f}

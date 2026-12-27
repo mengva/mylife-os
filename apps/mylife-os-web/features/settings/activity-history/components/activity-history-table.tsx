@@ -6,7 +6,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import type { Locale } from "@workspace/shared/locale/common"
 import { NS } from "../activity-history.constants"
 import type { AuditEvent } from "../activity-history.types"
-import { actionVariant, formatDateTime } from "../activity-history.utils"
+import { actionVariant, entityName, formatDateTime } from "../activity-history.utils"
 
 interface Props {
   events: AuditEvent[]
@@ -45,7 +45,7 @@ export function ActivityHistoryTable({ events, locale, onSelect }: Props) {
             <TableCell>
               <Badge variant={actionVariant(event.action)}>{t(`action.${event.action}`)}</Badge>
             </TableCell>
-            <TableCell className="font-medium">{event.entity}</TableCell>
+            <TableCell className="font-medium">{entityName(event.entity, t)}</TableCell>
             <TableCell className="hidden max-w-40 truncate font-mono text-xs text-muted-foreground md:table-cell">
               {event.entityId}
             </TableCell>

@@ -17,6 +17,11 @@
     "UPDATE": "แก้ไข",
     "DELETE": "ลบ"
   },
+  "entityName": {
+    "user": "บัญชีผู้ใช้",
+    "profile": "โปรไฟล์",
+    "preferences": "การตั้งค่า"
+  },
   "table": {
     "action": "การกระทำ",
     "entity": "ประเภท",

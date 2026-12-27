@@ -17,6 +17,11 @@
     "UPDATE": "更新",
     "DELETE": "删除"
   },
+  "entityName": {
+    "user": "用户账号",
+    "profile": "个人资料",
+    "preferences": "偏好设置"
+  },
   "table": {
     "action": "操作",
     "entity": "类型",
