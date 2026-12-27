@@ -1,3 +1,4 @@
+import type { Route } from "next";
 import type { ReactNode } from "react";
 import type { Permission } from "@workspace/shared/schema/auth";
 import {
@@ -35,7 +36,7 @@ export interface NavLink {
   title: string;
   subject?: string;
   label?: string;
-  href: string;
+  href: Route;
   icon: ReactNode;
   /** Shown only to roles with this permission (the backend checks it again). */
   permission?: Permission;

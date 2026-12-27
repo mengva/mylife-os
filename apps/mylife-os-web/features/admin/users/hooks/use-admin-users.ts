@@ -2,7 +2,7 @@
 
 import { keepPreviousData } from "@tanstack/react-query"
 import { useT } from "next-i18next/client"
-import { useDebounce } from "use-debounce"
+import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import trpc from "@/lib/trpc/client"
 import type { ZodValidationCreateAdminUser } from "@workspace/shared/schema/admin"
 import { runWithToast } from "@/lib/toast/run-with-toast"
@@ -11,7 +11,7 @@ import type { AdminUsersFilters, AssignableRole } from "../users.types"
 
 /** One page of users, filtered on the server. Only runs when `enabled` (the role may read users). */
 export function useAdminUsers(filters: AdminUsersFilters, page: number, enabled: boolean) {
-  const [search] = useDebounce(filters.search.trim(), SEARCH_DEBOUNCE_MS)
+  const search = useDebouncedValue(filters.search.trim(), SEARCH_DEBOUNCE_MS)
 
   const query = trpc.app.admin.users.list.useQuery(
     {

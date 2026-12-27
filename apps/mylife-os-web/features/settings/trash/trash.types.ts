@@ -1,10 +1,9 @@
-import type { inferRouterOutputs } from "@trpc/server"
-import type { AppRouter } from "@/server/server/trpc/trpc.router"
+import type { RouterOutputs } from "@/lib/trpc/types"
 import type { TrashEntity } from "@workspace/shared/schema/settings"
 import type { useT } from "next-i18next/client"
 import type { ALL, NS } from "./trash.constants"
 
-type TrashOutputs = inferRouterOutputs<AppRouter>["app"]["settings"]["trash"]
+type TrashOutputs = RouterOutputs["app"]["settings"]["trash"]
 
 export type TrashPageResult = TrashOutputs["list"]
 /** One item; checking `entity` narrows `summary`. */

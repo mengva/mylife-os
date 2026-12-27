@@ -6,8 +6,8 @@ import { GitBranchPlus, Music2 } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Button, buttonVariants } from "@workspace/ui/components/button"
 import { Loading } from "@/components/common/loading"
-import { FinanceEmptyState } from "@/components/finance/finance-empty-state"
-import { FinancePageHeader } from "@/components/finance/finance-page-header"
+import { EmptyState } from "@/components/common/empty-state"
+import { PageHeader } from "@/components/common/page-header"
 import { MusicChip } from "@/components/music/music-chip"
 import { MusicCover } from "@/components/music/music-cover"
 import { MusicLoadError } from "@/components/music/music-load-error"
@@ -62,7 +62,7 @@ export default function VersionsPage() {
   }
 
   const header = (
-    <FinancePageHeader
+    <PageHeader
       title={t("title")}
       subtitle={t("subtitle")}
       actions={
@@ -83,7 +83,7 @@ export default function VersionsPage() {
         ) : list.isLoading ? (
           <Loading />
         ) : (
-          <FinanceEmptyState
+          <EmptyState
             icon={Music2}
             title={t("noSongs")}
             action={

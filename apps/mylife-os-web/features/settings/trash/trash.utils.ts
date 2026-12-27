@@ -1,7 +1,7 @@
 import type { Locale } from "@workspace/shared/locale/common"
-import { formatDateOnly, formatMoney } from "@/lib/finance/finance-format"
+import { formatMoney } from "@/lib/finance/finance-format"
 import type { TrashItem, TrashTranslate } from "./trash.types"
-import { formatDateTime, formatMomentDay } from "@/lib/dates/dates"
+import { formatDateTime, formatMomentDay, formatDateOnly } from "@/lib/dates/dates"
 import { createDateFormat, intlLocale } from "@/lib/i18n/intl-format"
 import { formatDuration } from "@/lib/music/music-format"
 

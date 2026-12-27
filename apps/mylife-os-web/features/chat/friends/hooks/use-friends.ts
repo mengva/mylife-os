@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { useT } from "next-i18next/client"
 import trpc from "@/lib/trpc/client"
-import { runWithToast } from "@/lib/finance/finance-toast"
+import { runWithToast } from "@/lib/toast/run-with-toast"
 import { MARK_ACCEPTANCES_MAX, type FriendRequestAction } from "@workspace/shared/schema/chat"
 import { NS } from "../friends.constants"
 

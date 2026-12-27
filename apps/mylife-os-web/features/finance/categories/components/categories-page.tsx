@@ -8,8 +8,8 @@ import { ConfirmDialog } from "@workspace/ui/components/confirm-dialog"
 import { cn } from "@workspace/ui/lib/utils"
 import { CATEGORY_TYPES, type CategoryType } from "@workspace/shared/schema/finance"
 import { Loading } from "@/components/common/loading"
-import { FinanceEmptyState } from "@/components/finance/finance-empty-state"
-import { FinancePageHeader } from "@/components/finance/finance-page-header"
+import { EmptyState } from "@/components/common/empty-state"
+import { PageHeader } from "@/components/common/page-header"
 import { useCategories } from "../hooks/use-categories"
 import { COMMON_NS, NS } from "../categories.constants"
 import type { FinanceCategory } from "../categories.types"
@@ -44,7 +44,7 @@ export default function CategoriesPage() {
 
   return (
     <div className="space-y-5">
-      <FinancePageHeader
+      <PageHeader
         title={t("title")}
         subtitle={t("subtitle")}
         actions={
@@ -103,7 +103,7 @@ export default function CategoriesPage() {
       ) : (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-3">
           {visible.length === 0 ? (
-            <FinanceEmptyState icon={Tags} title={t("empty")} />
+            <EmptyState icon={Tags} title={t("empty")} />
           ) : (
             visible.map((category) => (
               <CategoryCard

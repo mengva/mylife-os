@@ -9,8 +9,8 @@ import { setDateSettings, toDateSettings } from "./date-settings"
  * every date on the screen is written again after a change. When the preferences cannot be
  * loaded, the pages open with the defaults.
  */
-export function useDateSettings(enabled: boolean): string | null {
-  const { data, failureCount } = trpc.app.settings.preferences.get.useQuery(undefined, { enabled })
+export function useDateSettings(): string | null {
+  const { data, failureCount } = trpc.app.settings.preferences.get.useQuery()
   if (!data && failureCount === 0) return null
 
   const settings = toDateSettings(data)

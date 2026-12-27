@@ -42,10 +42,6 @@
       "title": "重置密码",
       "description": "重置您的 myLife OS 账户密码。"
     },
-    "verifyOtp": {
-      "title": "验证验证码",
-      "description": "输入 myLife OS 发送给您的验证码。"
-    },
     "app": {
       "title": "我的空间",
       "description": "您的私人 myLife OS 空间。"

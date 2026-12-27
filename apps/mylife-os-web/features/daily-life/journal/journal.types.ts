@@ -1,5 +1,4 @@
-import type { inferRouterOutputs } from "@trpc/server"
-import type { AppRouter } from "@/server/server/trpc/trpc.router"
+import type { RouterOutputs } from "@/lib/trpc/types"
 import type { Locale } from "@workspace/shared/locale/common"
 import type { MoodTypeValue } from "@workspace/shared/emoji/mood.constants"
 
@@ -11,7 +10,7 @@ export type LangCode = Locale;
 export const JOURNAL_NS = "daily-life/journal";
 
 // The API entry, inferred from the tRPC router output.
-export type JournalDto = inferRouterOutputs<AppRouter>["app"]["dailyLife"]["journal"]["list"][number]
+export type JournalDto = RouterOutputs["app"]["dailyLife"]["journal"]["list"][number]
 
 /** One day's entry as the journal components show it. */
 export interface JournalEntry {

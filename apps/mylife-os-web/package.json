@@ -3,6 +3,7 @@
   "version": "0.0.1",
   "type": "module",
   "private": true,
+  "sideEffects": ["*.css"],
   "scripts": {
     "dev": "bun --no-env-file run lib/dev/dev-server.ts",
     "build": "next build",
@@ -10,7 +11,7 @@
     "lint": "eslint --max-warnings 0",
     "test": "bun test",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.10",
@@ -32,7 +33,6 @@
     "react-hot-toast": "^2.6.1",
     "read-excel-file": "^9.3.32",
     "superjson": "^2.2.7",
-    "use-debounce": "^10.1.1",
     "zod": "^3.25.76"
   },
   "devDependencies": {

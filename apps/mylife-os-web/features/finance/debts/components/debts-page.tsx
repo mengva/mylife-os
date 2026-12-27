@@ -1,7 +1,7 @@
 "use client"
 
 import { Suspense, useState } from "react"
-import { usePathname, useRouter, useSearchParams } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { AlarmClock, ArrowDownLeft, ArrowUpRight, HandCoins, Plus, X } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
@@ -11,9 +11,9 @@ import { cn } from "@workspace/ui/lib/utils"
 import { DEBT_DIRECTIONS, DEBT_STATUSES } from "@workspace/shared/schema/finance"
 import { zodValidationContactId } from "@workspace/shared/schema/common"
 import { Loading } from "@/components/common/loading"
-import { FinanceEmptyState } from "@/components/finance/finance-empty-state"
-import { FinancePageHeader } from "@/components/finance/finance-page-header"
-import { FinanceStatCard } from "@/components/finance/finance-stat-card"
+import { EmptyState } from "@/components/common/empty-state"
+import { PageHeader } from "@/components/common/page-header"
+import { StatCard } from "@/components/common/stat-card"
 import { formatMoneyTotals } from "@/lib/finance/finance-format"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { useAccounts, useDefaultCurrency } from "@/features/finance/accounts"
@@ -41,7 +41,6 @@ function DebtsView() {
   const { t: tc } = useT(COMMON_NS)
   const locale = useAppLocale()
   const router = useRouter()
-  const pathname = usePathname()
   const searchParams = useSearchParams()
   // ?contact=<id> from a contact card. A malformed id is ignored (all debts are shown).
   const contactParam = searchParams.get(DEBTS_CONTACT_PARAM)
@@ -67,7 +66,7 @@ function DebtsView() {
     const params = new URLSearchParams(searchParams.toString())
     params.delete(DEBTS_CONTACT_PARAM)
     const query = params.toString()
-    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false })
+    router.replace(query ? `/finance/debts?${query}` : "/finance/debts", { scroll: false })
   }
   const { accounts } = useAccounts(false)
   const defaultCurrency = useDefaultCurrency()
@@ -82,7 +81,7 @@ function DebtsView() {
 
   return (
     <div className="space-y-5">
-      <FinancePageHeader
+      <PageHeader
         title={t("title")}
         subtitle={t("subtitle")}
         actions={
@@ -120,9 +119,9 @@ function DebtsView() {
       )}
 
       <div className="grid grid-cols-1 gap-3.5 min-[480px]:grid-cols-3">
-        <FinanceStatCard icon={ArrowUpRight} label={t("stats.iOwe")} value={totalOf("iOwe")} tone="expense" />
-        <FinanceStatCard icon={ArrowDownLeft} label={t("stats.owedToMe")} value={totalOf("owedToMe")} tone="income" />
-        <FinanceStatCard icon={AlarmClock} label={t("stats.overdue")} value={String(overdue)} tone="wants" />
+        <StatCard icon={ArrowUpRight} label={t("stats.iOwe")} value={totalOf("iOwe")} tone="expense" />
+        <StatCard icon={ArrowDownLeft} label={t("stats.owedToMe")} value={totalOf("owedToMe")} tone="income" />
+        <StatCard icon={AlarmClock} label={t("stats.overdue")} value={String(overdue)} tone="wants" />
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
@@ -165,7 +164,7 @@ function DebtsView() {
       ) : (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,320px),1fr))] gap-4">
           {debts.length === 0 ? (
-            <FinanceEmptyState icon={HandCoins} title={t("empty")} />
+            <EmptyState icon={HandCoins} title={t("empty")} />
           ) : (
             debts.map((debt) => (
               <DebtCard

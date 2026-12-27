@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react"
 import { useT } from "next-i18next/client"
 import trpc from "@/lib/trpc/client"
-import { runWithToast } from "@/lib/finance/finance-toast"
+import { runWithToast } from "@/lib/toast/run-with-toast"
 import { getSettingsBackupValidation } from "@workspace/shared/schema/settings"
 import type { Locale } from "@workspace/shared/locale/common"
 import { NS, SECTIONS } from "../backup.constants"

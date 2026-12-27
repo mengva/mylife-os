@@ -8,8 +8,8 @@ import { Button, buttonVariants } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { NativeSelect, NativeSelectOption } from "@workspace/ui/components/native-select"
 import { Loading } from "@/components/common/loading"
-import { FinanceEmptyState } from "@/components/finance/finance-empty-state"
-import { FinancePageHeader } from "@/components/finance/finance-page-header"
+import { EmptyState } from "@/components/common/empty-state"
+import { PageHeader } from "@/components/common/page-header"
 import { MusicChip } from "@/components/music/music-chip"
 import { AUDIO_KINDS, LIBRARY_SORTS, type AudioKind, type LibrarySort } from "@workspace/shared/schema/music"
 import { useAudioPlayer } from "../hooks/use-audio-player"
@@ -57,7 +57,7 @@ export default function LibraryPage() {
 
   return (
     <div className="space-y-5">
-      <FinancePageHeader
+      <PageHeader
         title={t("title")}
         subtitle={t("subtitle")}
         actions={
@@ -143,7 +143,7 @@ export default function LibraryPage() {
           <Loading />
         ) : tracks.length === 0 ? (
           libraryEmpty && !hasFilter ? (
-            <FinanceEmptyState
+            <EmptyState
               icon={Disc3}
               title={t("empty")}
               action={

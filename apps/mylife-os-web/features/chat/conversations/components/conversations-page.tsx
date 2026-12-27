@@ -2,14 +2,14 @@
 
 import { Suspense, useState } from "react"
 import { MessagesSquare, WifiOff } from "lucide-react"
-import { usePathname, useRouter, useSearchParams } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { useT } from "next-i18next/client"
 import { cn } from "@workspace/ui/lib/utils"
 import { Loading } from "@/components/common/loading"
 import { useRealtimeStatus } from "@/lib/realtime"
 import { useConversation, useConversations } from "../hooks/use-conversations"
 import { NS } from "../conversations.constants"
-import { CONVERSATION_QUERY_PARAM } from "../conversations.links"
+import { CONVERSATION_QUERY_PARAM, CONVERSATIONS_PATH } from "../conversations.links"
 import { ConversationList } from "./conversation-list"
 import { MessageThread } from "./message-thread"
 import { NewChatDialog } from "./new-chat-dialog"
@@ -26,7 +26,6 @@ export default function ConversationsPage() {
 function ConversationsView() {
   const { t } = useT(NS)
   const router = useRouter()
-  const pathname = usePathname()
   const searchParams = useSearchParams()
   const selectedId = searchParams.get(CONVERSATION_QUERY_PARAM)
   const [newChatOpen, setNewChatOpen] = useState(false)
@@ -43,7 +42,7 @@ function ConversationsView() {
     if (conversationId) params.set(CONVERSATION_QUERY_PARAM, conversationId)
     else params.delete(CONVERSATION_QUERY_PARAM)
     const query = params.toString()
-    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false })
+    router.replace(query ? `${CONVERSATIONS_PATH}?${query}` : CONVERSATIONS_PATH, { scroll: false })
   }
 
   return (

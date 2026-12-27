@@ -7,7 +7,7 @@ import { Button } from "@workspace/ui/components/button"
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@workspace/ui/components/dialog"
 import { Input } from "@workspace/ui/components/input"
 import { Textarea } from "@workspace/ui/components/textarea"
-import { FormField } from "@/components/finance/form-field"
+import { FormField } from "@/components/common/form-field"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import {
   LEARNING_MAX_MINUTES,

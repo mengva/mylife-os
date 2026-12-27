@@ -1,9 +1,8 @@
-import type { inferRouterOutputs } from "@trpc/server"
-import type { AppRouter } from "@/server/server/trpc/trpc.router"
+import type { RouterOutputs } from "@/lib/trpc/types"
 import type { HistoryRange, ListenEndStatus } from "@workspace/shared/schema/music"
 
 // Types inferred from the tRPC router outputs (single source of truth: the backend).
-type HistoryOutputs = inferRouterOutputs<AppRouter>["app"]["music"]["history"]
+type HistoryOutputs = RouterOutputs["app"]["music"]["history"]
 
 export type HistoryEntry = HistoryOutputs["list"]["items"][number]
 export type HistorySummary = HistoryOutputs["summary"]

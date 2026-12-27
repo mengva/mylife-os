@@ -2,6 +2,8 @@
 
 import React, { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import { forgetEarlierUser } from "@/lib/auth/forget-earlier-user";
 import trpc from "@/lib/trpc/client";
 
 interface GuestLayoutProps {
@@ -9,7 +11,7 @@ interface GuestLayoutProps {
 }
 
 /**
- * Wraps the sign-in pages (login, login-otp, register, verify-otp, reset-password).
+ * Wraps the sign-in pages (login, login-otp, register, reset-password).
  *
  * If the browser already holds a valid session, it goes to /dashboard.
  * The check must happen here, not in proxy.ts: the proxy only sees that a cookie
@@ -20,6 +22,7 @@ interface GuestLayoutProps {
  */
 export default function GuestLayout({ children }: GuestLayoutProps) {
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   const sessionQuery = trpc.app.auth.getSession.useQuery(undefined, {
     retry: false,
@@ -39,9 +42,11 @@ export default function GuestLayout({ children }: GuestLayoutProps) {
 
   useEffect(() => {
     if (hasValidSession) {
+      // Someone may have signed in from another tab, as another user.
+      forgetEarlierUser(queryClient);
       router.replace("/dashboard");
     }
-  }, [hasValidSession, router]);
+  }, [hasValidSession, queryClient, router]);
 
   return <>{children}</>;
 }

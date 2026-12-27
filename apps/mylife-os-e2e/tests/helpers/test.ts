@@ -31,11 +31,12 @@ async function stayLocal(context: BrowserContext): Promise<void> {
 /**
  * The greeting and the mood question lie over the buttons of a page until they are closed, so they
  * are closed as soon as they appear. Not with the mouse: an open menu or dialog can lie over them.
- * The next one can appear at once, so the button need not disappear.
+ * The next one can appear at once, so the button need not disappear. A greeting also closes by itself,
+ * and then there is nothing left to click.
  */
 const closeGreetings = (page: Page): Promise<void> => {
   const closeButton = page.getByRole("status").getByRole("button", { name: "Close greeting" })
-  return page.addLocatorHandler(closeButton, () => closeButton.dispatchEvent("click"), { noWaitAfter: true })
+  return page.addLocatorHandler(closeButton, () => closeButton.dispatchEvent("click", undefined, { timeout: 1_000 }).catch(() => undefined), { noWaitAfter: true })
 }
 
 interface Fixtures {

@@ -5,9 +5,9 @@ import { CheckCircle2, Flame, Gauge, Plus, Repeat } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
 import { Loading } from "@/components/common/loading"
-import { FinanceEmptyState } from "@/components/finance/finance-empty-state"
-import { FinancePageHeader } from "@/components/finance/finance-page-header"
-import { FinanceStatCard } from "@/components/finance/finance-stat-card"
+import { EmptyState } from "@/components/common/empty-state"
+import { PageHeader } from "@/components/common/page-header"
+import { StatCard } from "@/components/common/stat-card"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { useHabits } from "../hooks/use-habits"
 import { NS } from "../habits.constants"
@@ -42,7 +42,7 @@ export default function HabitsPage() {
 
   return (
     <div className="space-y-5">
-      <FinancePageHeader
+      <PageHeader
         title={t("title")}
         subtitle={t("subtitle")}
         actions={
@@ -56,7 +56,7 @@ export default function HabitsPage() {
       {isLoading ? (
         <Loading />
       ) : isError || !overview ? (
-        <FinanceEmptyState
+        <EmptyState
           icon={Repeat}
           title={t("error.load")}
           action={<Button variant="outline" onClick={() => void refetch()}>{t("retry")}</Button>}
@@ -64,15 +64,15 @@ export default function HabitsPage() {
       ) : (
         <>
           <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 xl:grid-cols-4">
-            <FinanceStatCard icon={Repeat} label={t("stats.active")} value={String(overview.stats.activeHabits)} />
-            <FinanceStatCard
+            <StatCard icon={Repeat} label={t("stats.active")} value={String(overview.stats.activeHabits)} />
+            <StatCard
               icon={CheckCircle2}
               tone="needs"
               label={t("stats.today")}
               value={`${overview.stats.doneToday} / ${overview.stats.activeHabits}`}
             />
-            <FinanceStatCard icon={Flame} tone="wants" label={t("stats.bestStreak")} value={String(overview.stats.bestStreak)} />
-            <FinanceStatCard icon={Gauge} tone="savings" label={t("stats.rate")} value={`${overview.stats.averageRate}%`} />
+            <StatCard icon={Flame} tone="wants" label={t("stats.bestStreak")} value={String(overview.stats.bestStreak)} />
+            <StatCard icon={Gauge} tone="savings" label={t("stats.rate")} value={`${overview.stats.averageRate}%`} />
           </div>
 
           <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">

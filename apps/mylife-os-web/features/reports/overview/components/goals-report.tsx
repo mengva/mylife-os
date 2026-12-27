@@ -2,7 +2,7 @@
 
 import { Target } from "lucide-react"
 import { useT } from "next-i18next/client"
-import { formatDateOnly } from "@/lib/finance/finance-format"
+import { formatDateOnly } from "@/lib/dates/dates"
 import { NS } from "../overview.constants"
 import type { ReportGoals } from "../overview.types"
 import { ReportBarRow } from "./report-bar-row"

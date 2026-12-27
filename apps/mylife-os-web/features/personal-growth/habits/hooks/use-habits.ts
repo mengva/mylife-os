@@ -3,27 +3,21 @@
 import { useT } from "next-i18next/client"
 import toast from "react-hot-toast"
 import trpc from "@/lib/trpc/client"
-import { getApiErrorMessage, todayDateOnly } from "@/lib/finance/finance-format"
-import { runWithToast } from "@/lib/finance/finance-toast"
+import { useRefresh } from "@/lib/trpc/use-refresh"
+import { getApiErrorMessage, runWithToast } from "@/lib/toast/run-with-toast"
+import { todayDateOnly } from "@/lib/dates/dates"
 import { useTrashUndo } from "@/features/settings/trash"
 import type { ZodValidationCreateHabitInput, ZodValidationUpdateHabit } from "@workspace/shared/schema/personal-growth"
 import { NS } from "../habits.constants"
 
 export function useHabits() {
   const { t } = useT(NS)
-  const utils = trpc.useUtils()
   const runWithUndo = useTrashUndo()
   // "Today" comes from the browser so days and streaks follow the user's own calendar.
   const today = todayDateOnly()
   const query = trpc.app.personalGrowth.habits.overview.useQuery({ today }, { placeholderData: (previous) => previous })
 
-  const refresh = () =>
-    Promise.all([
-      utils.app.personalGrowth.habits.overview.invalidate(),
-      // Both show habit rates.
-      utils.app.dashboard.invalidate(),
-      utils.app.reports.invalidate(),
-    ])
+  const { personalGrowth: refresh } = useRefresh()
   const createMutation = trpc.app.personalGrowth.habits.create.useMutation({ onSuccess: refresh })
   const updateMutation = trpc.app.personalGrowth.habits.update.useMutation({ onSuccess: refresh })
   const activeMutation = trpc.app.personalGrowth.habits.setActive.useMutation({ onSuccess: refresh })

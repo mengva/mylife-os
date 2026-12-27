@@ -7,9 +7,9 @@ import { Button } from "@workspace/ui/components/button"
 import { ConfirmDialog } from "@workspace/ui/components/confirm-dialog"
 import { Loading } from "@/components/common/loading"
 import { CurrencySelect } from "@/components/finance/currency-select"
-import { FinanceEmptyState } from "@/components/finance/finance-empty-state"
-import { FinancePageHeader } from "@/components/finance/finance-page-header"
-import { FinanceStatCard } from "@/components/finance/finance-stat-card"
+import { EmptyState } from "@/components/common/empty-state"
+import { PageHeader } from "@/components/common/page-header"
+import { StatCard } from "@/components/common/stat-card"
 import { formatMoney, roundAmount } from "@/lib/finance/finance-format"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { useDefaultCurrency } from "@/features/finance/accounts"
@@ -50,7 +50,7 @@ export default function BudgetsPage() {
 
   return (
     <div className="space-y-5">
-      <FinancePageHeader
+      <PageHeader
         title={t("title")}
         subtitle={t("subtitle")}
         actions={
@@ -79,14 +79,14 @@ export default function BudgetsPage() {
       ) : (
         <>
           <div className="grid grid-cols-1 gap-3.5 min-[480px]:grid-cols-2 lg:grid-cols-4">
-            <FinanceStatCard
+            <StatCard
               icon={Target}
               label={t("stats.plannedIncome")}
               value={budget ? money(budget.plannedIncomeAmount) : "—"}
             />
-            <FinanceStatCard icon={ArrowDownLeft} label={t("stats.actualIncome")} value={money(data.actual.income)} tone="income" />
-            <FinanceStatCard icon={ArrowUpRight} label={t("stats.actualExpense")} value={money(data.actual.expense)} tone="expense" />
-            <FinanceStatCard
+            <StatCard icon={ArrowDownLeft} label={t("stats.actualIncome")} value={money(data.actual.income)} tone="income" />
+            <StatCard icon={ArrowUpRight} label={t("stats.actualExpense")} value={money(data.actual.expense)} tone="expense" />
+            <StatCard
               icon={PiggyBank}
               label={t("stats.leftToSpend")}
               value={budget ? money(roundAmount(budget.plannedIncomeAmount - data.actual.expense)) : "—"}
@@ -96,7 +96,7 @@ export default function BudgetsPage() {
           </div>
 
           {!budget ? (
-            <FinanceEmptyState
+            <EmptyState
               icon={Target}
               title={t("noBudget")}
               action={<Button disabled={isStale} onClick={() => setBudgetFormOpen(true)}>{t("createBudget")}</Button>}

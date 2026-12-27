@@ -69,7 +69,3 @@ export function formatMonth(year: number, month: number, locale: Locale): string
     new Date(Date.UTC(year, month - 1, 1))
   )
 }
-
-// Moved to lib/dates and lib/toast; kept so existing imports keep working.
-export { daysUntil, formatDateOnly, todayDateOnly } from "@/lib/dates/dates"
-export { getApiErrorMessage } from "@/lib/toast/run-with-toast"

@@ -3,7 +3,8 @@
 import { useT } from "next-i18next/client"
 import { timezoneOffset } from "@/lib/dates/dates"
 import trpc from "@/lib/trpc/client"
-import { runWithToast } from "@/lib/finance/finance-toast"
+import { useRefresh } from "@/lib/trpc/use-refresh"
+import { runWithToast } from "@/lib/toast/run-with-toast"
 import { useTrashUndo } from "@/features/settings/trash"
 import type {
   ZodValidationAddDebtPayment,
@@ -16,10 +17,9 @@ import type { DebtDirectionFilter, DebtStatusFilter } from "../debts.types"
 /** `contactId`: only the debts with this contact (null = all). */
 export function useDebts(direction: DebtDirectionFilter, status: DebtStatusFilter, contactId: string | null = null) {
   const { t } = useT(COMMON_NS)
-  const utils = trpc.useUtils()
   const runWithUndo = useTrashUndo()
   // Payments create transactions, so balances and reports change too.
-  const onSuccess = () => utils.app.finance.invalidate()
+  const { finance: onSuccess } = useRefresh()
 
   const query = trpc.app.finance.debts.list.useQuery({
     direction: direction === "ALL" ? undefined : direction,

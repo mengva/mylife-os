@@ -5,7 +5,7 @@ import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 import { MoneyText } from "@/components/finance/money-text"
-import { formatDateOnly } from "@/lib/finance/finance-format"
+import { formatDateOnly } from "@/lib/dates/dates"
 import { COMMON_NS, DEBT_STATUS_CLASS, NS } from "../debts.constants"
 import type { Debt } from "../debts.types"
 

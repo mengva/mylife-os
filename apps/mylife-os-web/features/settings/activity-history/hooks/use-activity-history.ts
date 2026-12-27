@@ -5,7 +5,7 @@ import trpc from "@/lib/trpc/client"
 import { PAGE_SIZE, SEARCH_DEBOUNCE_MS } from "../activity-history.constants"
 import type { ActivityHistoryFilters } from "../activity-history.types"
 import { dayBoundaryToIso, isRangeInvalid } from "../activity-history.utils"
-import { useDebouncedValue } from "./use-debounced-value"
+import { useDebouncedValue } from "@/hooks/use-debounced-value"
 
 /** One page of the user's audit entries, filtered on the server. */
 export function useActivityHistory(filters: ActivityHistoryFilters, page: number) {

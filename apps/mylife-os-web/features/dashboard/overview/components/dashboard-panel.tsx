@@ -1,5 +1,6 @@
 "use client"
 
+import type { Route } from "next"
 import type { ReactNode } from "react"
 import Link from "next/link"
 import { useT } from "next-i18next/client"
@@ -21,7 +22,7 @@ export function DashboardPanel({ children, className }: { children: ReactNode; c
 }
 
 /** Section title with a "View all" link. */
-export function DashboardPanelTitle({ children, href, aside }: { children: ReactNode; href: string; aside?: ReactNode }) {
+export function DashboardPanelTitle({ children, href, aside }: { children: ReactNode; href: Route; aside?: ReactNode }) {
   const { t } = useT(NS)
   return (
     <h2 className="mb-4 flex items-center justify-between gap-2 text-sm font-semibold tracking-tight text-ink">

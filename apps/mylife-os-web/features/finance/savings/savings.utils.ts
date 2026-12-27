@@ -10,6 +10,3 @@ export const contributionAccount = <T extends { isActive: boolean; isDefault: bo
   const usable = accounts.filter((account) => account.isActive && account.currencyCode === currencyCode)
   return usable.find((account) => account.isDefault) ?? usable[0]
 }
-
-// Moved to lib/finance; kept so existing imports keep working.
-export { daysUntil } from "@/lib/finance/finance-format"

@@ -2,7 +2,7 @@
 
 import { useT } from "next-i18next/client"
 import trpc from "@/lib/trpc/client"
-import { runWithToast } from "@/lib/finance/finance-toast"
+import { runWithToast } from "@/lib/toast/run-with-toast"
 import type { ZodValidationUpdatePreferences } from "@workspace/shared/schema/settings"
 import { NS } from "../preferences.constants"
 

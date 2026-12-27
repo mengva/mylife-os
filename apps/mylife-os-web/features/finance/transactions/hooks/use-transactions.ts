@@ -2,7 +2,8 @@
 
 import { useT } from "next-i18next/client"
 import trpc from "@/lib/trpc/client"
-import { runWithToast } from "@/lib/finance/finance-toast"
+import { useRefresh } from "@/lib/trpc/use-refresh"
+import { runWithToast } from "@/lib/toast/run-with-toast"
 import { useTrashUndo } from "@/features/settings/trash"
 import type {
   ZodValidationCreateTransaction,
@@ -13,9 +14,8 @@ import type { TransactionFilters } from "../transactions.types"
 
 export function useTransactions(filters: TransactionFilters, page: number) {
   const { t } = useT(COMMON_NS)
-  const utils = trpc.useUtils()
   const runWithUndo = useTrashUndo()
-  const onSuccess = () => utils.app.finance.invalidate()
+  const { finance: onSuccess } = useRefresh()
 
   // Empty filter values are left out, so the server receives only real filters.
   const query = trpc.app.finance.transactions.list.useQuery(

@@ -1,7 +1,8 @@
 "use client"
 
 import { useT } from "next-i18next/client"
-import { formatDateOnly, formatMoney } from "@/lib/finance/finance-format"
+import { formatDateOnly } from "@/lib/dates/dates"
+import { formatMoney } from "@/lib/finance/finance-format"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { NS } from "../overview.constants"
 import type { DashboardCashFlow } from "../overview.types"

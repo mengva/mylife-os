@@ -20,8 +20,8 @@ const pagesIn = (group: string): string[] =>
 
 /** Pages for an administrator send everybody else away. */
 const MEMBER_PAGES = pagesIn("(protected)").filter((path) => !path.startsWith("/admin"))
-/** These two follow a step on another page. */
-const GUEST_PAGES = ["/", ...pagesIn("(auth)").filter((path) => !["/login-otp", "/verify-otp"].includes(path))]
+/** The code page follows a step on the sign-in page. */
+const GUEST_PAGES = ["/", ...pagesIn("(auth)").filter((path) => path !== "/login-otp")]
 
 /** A letter that only this language uses here; English has none to look for. */
 const LANGUAGES = { lo: /[\u0E80-\u0EFF]/, en: null, th: /[\u0E00-\u0E7F]/, zh: /[\u4E00-\u9FFF]/ }

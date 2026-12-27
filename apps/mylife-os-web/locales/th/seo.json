@@ -42,10 +42,6 @@
       "title": "ตั้งรหัสผ่านใหม่",
       "description": "ตั้งรหัสผ่านใหม่สำหรับบัญชี myLife OS ของคุณ"
     },
-    "verifyOtp": {
-      "title": "ยืนยันรหัส",
-      "description": "ใส่รหัสยืนยันที่ myLife OS ส่งให้คุณ"
-    },
     "app": {
       "title": "พื้นที่ของฉัน",
       "description": "พื้นที่ myLife OS ส่วนตัวของคุณ"

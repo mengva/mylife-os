@@ -19,7 +19,7 @@ import {
   type ZodValidationCreateCategory,
 } from "@workspace/shared/schema/finance"
 import { CATEGORY_COLOR_CLASS } from "@/components/finance/category-color"
-import { FormField } from "@/components/finance/form-field"
+import { FormField } from "@/components/common/form-field"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { COMMON_NS, NS } from "../categories.constants"
 import type { FinanceCategory } from "../categories.types"

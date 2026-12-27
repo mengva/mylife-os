@@ -37,6 +37,8 @@ export default {
   distDir: process.env.NEXT_DIST_DIR || '.next',
   devIndicators: false,
   poweredByHeader: false,
+  // A link to a page that does not exist fails the typecheck.
+  typedRoutes: true,
   env: Object.fromEntries(sharedEnvKeys.map((key) => [key, process.env[key] ?? ''])),
   async headers() {
     return [{ source: '/:path*', headers: getStaticSecurityHeaders(process.env.NODE_ENV === 'production') }];

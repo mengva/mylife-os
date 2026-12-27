@@ -1,8 +1,7 @@
-import type { inferRouterOutputs } from "@trpc/server"
-import type { AppRouter } from "@/server/server/trpc/trpc.router"
+import type { RouterOutputs } from "@/lib/trpc/types"
 import type { TransactionType } from "@workspace/shared/schema/finance"
 
-type TransactionsOutputs = inferRouterOutputs<AppRouter>["app"]["finance"]["transactions"]
+type TransactionsOutputs = RouterOutputs["app"]["finance"]["transactions"]
 
 export type Transaction = TransactionsOutputs["list"]["items"][number]
 export type TransactionTotals = TransactionsOutputs["list"]["totals"]

@@ -2,7 +2,8 @@
 
 import { useT } from "next-i18next/client"
 import trpc from "@/lib/trpc/client"
-import { runWithToast } from "@/lib/finance/finance-toast"
+import { useRefresh } from "@/lib/trpc/use-refresh"
+import { runWithToast } from "@/lib/toast/run-with-toast"
 import { useTrashUndo } from "@/features/settings/trash"
 import type {
   ZodValidationCreateAccount,
@@ -13,10 +14,9 @@ import { COMMON_NS, TRANSFERS_PAGE_SIZE } from "../accounts.constants"
 
 export function useAccounts(includeInactive: boolean) {
   const { t } = useT(COMMON_NS)
-  const utils = trpc.useUtils()
   const runWithUndo = useTrashUndo()
-  // Balances also change other finance pages, so refresh the whole finance cache.
-  const onSuccess = () => utils.app.finance.invalidate()
+  // Balances also change other finance pages, so refresh all of them.
+  const { finance: onSuccess } = useRefresh()
 
   const query = trpc.app.finance.accounts.list.useQuery({ includeInactive })
   const createMutation = trpc.app.finance.accounts.create.useMutation({ onSuccess })
@@ -39,9 +39,8 @@ export function useAccounts(includeInactive: boolean) {
 
 export function useTransfers(page: number) {
   const { t } = useT(COMMON_NS)
-  const utils = trpc.useUtils()
   const runWithUndo = useTrashUndo()
-  const onSuccess = () => utils.app.finance.invalidate()
+  const { finance: onSuccess } = useRefresh()
 
   const query = trpc.app.finance.accounts.listTransfers.useQuery({ page, limit: TRANSFERS_PAGE_SIZE })
   const createMutation = trpc.app.finance.accounts.createTransfer.useMutation({ onSuccess })

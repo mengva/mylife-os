@@ -4,7 +4,7 @@ import { useState } from "react"
 import { useT } from "next-i18next/client"
 import toast from "react-hot-toast"
 import { Loading } from "@/components/common/loading"
-import { FinancePageHeader } from "@/components/finance/finance-page-header"
+import { PageHeader } from "@/components/common/page-header"
 import { MusicLoadError } from "@/components/music/music-load-error"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
@@ -57,7 +57,7 @@ export default function UploadPage() {
 
   return (
     <div className="space-y-5">
-      <FinancePageHeader title={t("title")} subtitle={t("subtitle")} />
+      <PageHeader title={t("title")} subtitle={t("subtitle")} />
 
       <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[340px_1fr]">
         {isError ? (

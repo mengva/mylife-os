@@ -1,21 +1,21 @@
 "use client"
 
 import { Suspense, useState } from "react"
-import { usePathname, useRouter, useSearchParams } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { Ban, Check, MessageCircle, UserMinus, Users, X } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
 import { ConfirmDialog } from "@workspace/ui/components/confirm-dialog"
 import { cn } from "@workspace/ui/lib/utils"
 import { Loading } from "@/components/common/loading"
-import { FinanceEmptyState } from "@/components/finance/finance-empty-state"
-import { FinancePageHeader } from "@/components/finance/finance-page-header"
+import { EmptyState } from "@/components/common/empty-state"
+import { PageHeader } from "@/components/common/page-header"
 import { formatMomentDay } from "@/lib/dates/dates"
 import { CONVERSATION_QUERY_PARAM, useOpenDirectConversation } from "@/features/chat/conversations"
 import { useFriends } from "../hooks/use-friends"
 import { FRIEND_TAB_QUERY_PARAM, FRIEND_TABS, NS, type FriendTab } from "../friends.constants"
 import type { FriendUser } from "../friends.types"
-import { toFriendTab } from "../friends.utils"
+import { friendsTabHref, toFriendTab } from "../friends.utils"
 import { FriendRow } from "./friend-row"
 import { FriendSearchCard } from "./friend-search-card"
 
@@ -33,11 +33,10 @@ export default function FriendsPage() {
 function FriendsView() {
   const { t } = useT(NS)
   const router = useRouter()
-  const pathname = usePathname()
   // In the URL, so the notifications in the top bar can open the requests.
   const tab = toFriendTab(useSearchParams().get(FRIEND_TAB_QUERY_PARAM))
   const setTab = (value: FriendTab) =>
-    router.replace(`${pathname}?${FRIEND_TAB_QUERY_PARAM}=${value}`, { scroll: false })
+    router.replace(friendsTabHref(value), { scroll: false })
 
   const [confirm, setConfirm] = useState<PendingConfirm>(null)
   const { overview, isLoading, isError, refetch, sendRequest, respond, cancel, remove, block, unblock } = useFriends()
@@ -59,7 +58,7 @@ function FriendsView() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
-      <FinancePageHeader title={t("title")} subtitle={t("subtitle")} />
+      <PageHeader title={t("title")} subtitle={t("subtitle")} />
 
       <FriendSearchCard
         onAdd={sendRequest}
@@ -102,7 +101,7 @@ function FriendsView() {
         <Loading />
       ) : tab === "friends" ? (
         overview.friends.length === 0 ? (
-          <FinanceEmptyState icon={Users} title={t("emptyFriends")} />
+          <EmptyState icon={Users} title={t("emptyFriends")} />
         ) : (
           <ul className="divide-y divide-border rounded-2xl border border-border bg-card px-4">
             {overview.friends.map((friend) => (
@@ -199,7 +198,7 @@ function FriendsView() {
           </section>
         </div>
       ) : overview.blocked.length === 0 ? (
-        <FinanceEmptyState icon={Ban} title={t("emptyBlocked")} />
+        <EmptyState icon={Ban} title={t("emptyBlocked")} />
       ) : (
         <ul className="divide-y divide-border rounded-2xl border border-border bg-card px-4">
           {overview.blocked.map((user) => (

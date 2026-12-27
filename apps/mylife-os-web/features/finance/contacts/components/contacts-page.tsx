@@ -3,13 +3,13 @@
 import { useState } from "react"
 import { BookUser, Plus } from "lucide-react"
 import { useT } from "next-i18next/client"
-import { useDebounce } from "use-debounce"
+import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { Button } from "@workspace/ui/components/button"
 import { ConfirmDialog } from "@workspace/ui/components/confirm-dialog"
 import { Input } from "@workspace/ui/components/input"
 import { Loading } from "@/components/common/loading"
-import { FinanceEmptyState } from "@/components/finance/finance-empty-state"
-import { FinancePageHeader } from "@/components/finance/finance-page-header"
+import { EmptyState } from "@/components/common/empty-state"
+import { PageHeader } from "@/components/common/page-header"
 import { COMMON_NS, CONTACTS_PAGE_SIZE, NS, SEARCH_DEBOUNCE_MS } from "../contacts.constants"
 import type { Contact } from "../contacts.types"
 import { useContacts } from "../hooks/use-contacts"
@@ -26,7 +26,7 @@ export default function ContactsPage() {
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<Contact | null>(null)
   const [pendingDelete, setPendingDelete] = useState<Contact | null>(null)
-  const [debouncedSearch] = useDebounce(search, SEARCH_DEBOUNCE_MS)
+  const debouncedSearch = useDebouncedValue(search, SEARCH_DEBOUNCE_MS)
 
   const { contacts, total, isLoading, isError, refetch, create, update, remove } = useContacts(
     { search: debouncedSearch, includeInactive },
@@ -43,7 +43,7 @@ export default function ContactsPage() {
 
   return (
     <div className="space-y-5">
-      <FinancePageHeader
+      <PageHeader
         title={t("title")}
         subtitle={t("subtitle")}
         actions={
@@ -93,7 +93,7 @@ export default function ContactsPage() {
         <div className="space-y-4">
           <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-4">
             {contacts.length === 0 ? (
-              <FinanceEmptyState
+              <EmptyState
                 icon={BookUser}
                 title={debouncedSearch.trim() ? t("emptySearch") : t("empty")}
                 action={

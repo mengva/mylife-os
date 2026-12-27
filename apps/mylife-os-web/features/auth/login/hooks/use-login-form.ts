@@ -15,6 +15,7 @@ import {
   signLoginProof,
 } from "@/lib/device/device-crypto";
 import { clearPendingRememberMe, savePendingRememberMe } from "@/lib/auth/remember-me";
+import { useStartSession } from "@/lib/auth/use-start-session";
 import { useAppLocale } from "@/lib/i18n/use-app-locale";
 import {
   getAuthSignInValidation,
@@ -38,6 +39,7 @@ export const useLoginForm = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const router = useRouter();
   const utils = trpc.useUtils();
+  const startSession = useStartSession();
   const locale = useAppLocale();
   // Same rules the server checks; only the messages follow the page language.
   const schema = useMemo(() => getAuthSignInValidation(locale).zodValidationSignIn, [locale]);
@@ -102,7 +104,7 @@ export const useLoginForm = () => {
         await setStoredDeviceId(result.data.deviceId);
       }
 
-      await utils.app.auth.getSession.invalidate();
+      await startSession();
 
       toast.success(t("toast.signedIn"));
       router.replace("/dashboard");
@@ -115,6 +117,7 @@ export const useLoginForm = () => {
           .fetch(undefined, { staleTime: 0 })
           .catch(() => null);
         if (session?.success) {
+          await startSession();
           router.replace("/dashboard");
           return;
         }

@@ -145,7 +145,7 @@ export function useSongImport(locale: Locale) {
       return false
     } finally {
       setSaving(false)
-      if (saved > 0) await utils.app.music.songs.invalidate()
+      if (saved > 0) await Promise.all([utils.app.music.songs.invalidate(), utils.app.reports.invalidate()])
     }
   }
 
