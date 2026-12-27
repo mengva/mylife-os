@@ -3,14 +3,15 @@
 import { useState } from "react"
 import { ArrowDownLeft, ArrowUpRight, Plus, Receipt, Scale } from "lucide-react"
 import { useT } from "next-i18next/client"
-import { useDebounce } from "use-debounce"
+import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { Button } from "@workspace/ui/components/button"
 import { ConfirmDialog } from "@workspace/ui/components/confirm-dialog"
 import { Loading } from "@/components/common/loading"
-import { FinanceEmptyState } from "@/components/finance/finance-empty-state"
-import { FinancePageHeader } from "@/components/finance/finance-page-header"
-import { FinanceStatCard } from "@/components/finance/finance-stat-card"
-import { formatDateOnly, formatMoneyTotals } from "@/lib/finance/finance-format"
+import { EmptyState } from "@/components/common/empty-state"
+import { PageHeader } from "@/components/common/page-header"
+import { StatCard } from "@/components/common/stat-card"
+import { formatDateOnly } from "@/lib/dates/dates"
+import { formatMoneyTotals } from "@/lib/finance/finance-format"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { useAccounts, useDefaultCurrency } from "@/features/finance/accounts"
 import { useCategories } from "@/features/finance/categories"
@@ -46,7 +47,7 @@ export default function TransactionsPage() {
   const [receiptsOpen, setReceiptsOpen] = useState(false)
   const [receiptsOf, setReceiptsOf] = useState<Transaction | null>(null)
   const { attach, stateOf } = useAttachReceipts()
-  const [debouncedSearch] = useDebounce(filters.search, SEARCH_DEBOUNCE_MS)
+  const debouncedSearch = useDebouncedValue(filters.search, SEARCH_DEBOUNCE_MS)
 
   const { accounts } = useAccounts(true)
   const { categories } = useCategories({ includeInactive: true })
@@ -74,7 +75,7 @@ export default function TransactionsPage() {
 
   return (
     <div className="space-y-5">
-      <FinancePageHeader
+      <PageHeader
         title={t("title")}
         subtitle={t("subtitle")}
         actions={
@@ -86,9 +87,9 @@ export default function TransactionsPage() {
       />
 
       <div className="grid grid-cols-1 gap-3.5 min-[480px]:grid-cols-3">
-        <FinanceStatCard icon={ArrowDownLeft} label={t("stats.income")} value={totalOf("income")} tone="income" />
-        <FinanceStatCard icon={ArrowUpRight} label={t("stats.expense")} value={totalOf("expense")} tone="expense" />
-        <FinanceStatCard icon={Scale} label={t("stats.net")} value={totalOf("net")} hint={t("stats.count", { count: total })} />
+        <StatCard icon={ArrowDownLeft} label={t("stats.income")} value={totalOf("income")} tone="income" />
+        <StatCard icon={ArrowUpRight} label={t("stats.expense")} value={totalOf("expense")} tone="expense" />
+        <StatCard icon={Scale} label={t("stats.net")} value={totalOf("net")} hint={t("stats.count", { count: total })} />
       </div>
 
       <TransactionFilters
@@ -112,7 +113,7 @@ export default function TransactionsPage() {
       ) : isLoading ? (
         <Loading />
       ) : items.length === 0 ? (
-        <FinanceEmptyState
+        <EmptyState
           icon={Receipt}
           title={t("empty")}
           action={

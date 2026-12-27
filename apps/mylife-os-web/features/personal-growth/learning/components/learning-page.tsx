@@ -6,9 +6,9 @@ import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { Loading } from "@/components/common/loading"
-import { FinanceEmptyState } from "@/components/finance/finance-empty-state"
-import { FinancePageHeader } from "@/components/finance/finance-page-header"
-import { FinanceStatCard } from "@/components/finance/finance-stat-card"
+import { EmptyState } from "@/components/common/empty-state"
+import { PageHeader } from "@/components/common/page-header"
+import { StatCard } from "@/components/common/stat-card"
 import { MusicChip } from "@/components/music/music-chip"
 import { formatMinutes } from "@/lib/i18n/format-minutes"
 import { useLearning } from "../hooks/use-learning"
@@ -52,7 +52,7 @@ export default function LearningPage() {
 
   return (
     <div className="space-y-5">
-      <FinancePageHeader
+      <PageHeader
         title={t("title")}
         subtitle={t("subtitle")}
         actions={
@@ -66,7 +66,7 @@ export default function LearningPage() {
       {isLoading ? (
         <Loading />
       ) : isError || !overview ? (
-        <FinanceEmptyState
+        <EmptyState
           icon={GraduationCap}
           title={t("error.load")}
           action={<Button variant="outline" onClick={refetch}>{t("retry")}</Button>}
@@ -74,10 +74,10 @@ export default function LearningPage() {
       ) : (
         <>
           <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 xl:grid-cols-4">
-            <FinanceStatCard icon={Clock} label={t("stats.hours")} value={formatMinutes(overview.stats.totalMinutes, tCommon)} />
-            <FinanceStatCard icon={BookOpen} tone="needs" label={t("stats.sessions")} value={String(overview.stats.sessions)} />
-            <FinanceStatCard icon={Layers} tone="wants" label={t("stats.topics")} value={String(overview.stats.topics)} />
-            <FinanceStatCard
+            <StatCard icon={Clock} label={t("stats.hours")} value={formatMinutes(overview.stats.totalMinutes, tCommon)} />
+            <StatCard icon={BookOpen} tone="needs" label={t("stats.sessions")} value={String(overview.stats.sessions)} />
+            <StatCard icon={Layers} tone="wants" label={t("stats.topics")} value={String(overview.stats.topics)} />
+            <StatCard
               icon={Timer}
               tone="savings"
               label={t("stats.average")}

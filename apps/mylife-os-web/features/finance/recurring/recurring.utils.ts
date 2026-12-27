@@ -1,4 +1,4 @@
-import { daysUntil } from "@/lib/finance/finance-format"
+import { daysUntil } from "@/lib/dates/dates"
 import { DUE_SOON_DAYS } from "./recurring.constants"
 import type { RecurringItem, RecurringStatus } from "./recurring.types"
 

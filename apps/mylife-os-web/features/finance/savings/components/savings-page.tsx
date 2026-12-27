@@ -6,9 +6,9 @@ import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
 import { ConfirmDialog } from "@workspace/ui/components/confirm-dialog"
 import { Loading } from "@/components/common/loading"
-import { FinanceEmptyState } from "@/components/finance/finance-empty-state"
-import { FinancePageHeader } from "@/components/finance/finance-page-header"
-import { FinanceStatCard } from "@/components/finance/finance-stat-card"
+import { EmptyState } from "@/components/common/empty-state"
+import { PageHeader } from "@/components/common/page-header"
+import { StatCard } from "@/components/common/stat-card"
 import { formatMoneyTotals } from "@/lib/finance/finance-format"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { useAccounts, useDefaultCurrency } from "@/features/finance/accounts"
@@ -53,7 +53,7 @@ export default function SavingsPage() {
 
   return (
     <div className="space-y-5">
-      <FinancePageHeader
+      <PageHeader
         title={t("title")}
         subtitle={t("subtitle")}
         actions={
@@ -65,9 +65,9 @@ export default function SavingsPage() {
       />
 
       <div className="grid grid-cols-1 gap-3.5 min-[480px]:grid-cols-3">
-        <FinanceStatCard icon={PiggyBank} label={t("stats.saved")} value={totalOf("saved")} hint={overall} tone="savings" />
-        <FinanceStatCard icon={Goal} label={t("stats.target")} value={totalOf("target")} />
-        <FinanceStatCard icon={Trophy} label={t("stats.completed")} value={`${completedCount} / ${goals.length}`} tone="income" />
+        <StatCard icon={PiggyBank} label={t("stats.saved")} value={totalOf("saved")} hint={overall} tone="savings" />
+        <StatCard icon={Goal} label={t("stats.target")} value={totalOf("target")} />
+        <StatCard icon={Trophy} label={t("stats.completed")} value={`${completedCount} / ${goals.length}`} tone="income" />
       </div>
 
       <label className="flex w-fit items-center gap-2 text-sm text-muted-foreground">
@@ -87,7 +87,7 @@ export default function SavingsPage() {
       ) : (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,320px),1fr))] gap-4">
           {visible.length === 0 ? (
-            <FinanceEmptyState
+            <EmptyState
               icon={PiggyBank}
               title={t("empty")}
               action={

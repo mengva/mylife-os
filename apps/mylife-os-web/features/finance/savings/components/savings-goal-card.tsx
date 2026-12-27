@@ -5,10 +5,10 @@ import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 import { MoneyText } from "@/components/finance/money-text"
-import { formatDateOnly, roundAmount } from "@/lib/finance/finance-format"
+import { daysUntil, formatDateOnly } from "@/lib/dates/dates"
+import { roundAmount } from "@/lib/finance/finance-format"
 import { COMMON_NS, NS } from "../savings.constants"
 import type { ContributionMode, SavingsGoal } from "../savings.types"
-import { daysUntil } from "../savings.utils"
 
 interface Props {
   goal: SavingsGoal

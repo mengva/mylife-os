@@ -3,7 +3,8 @@
 import { useMemo } from "react"
 import { useT } from "next-i18next/client"
 import trpc from "@/lib/trpc/client"
-import { runWithToast } from "@/lib/finance/finance-toast"
+import { useRefresh } from "@/lib/trpc/use-refresh"
+import { runWithToast } from "@/lib/toast/run-with-toast"
 import { useTrashUndo } from "@/features/settings/trash"
 import type { ZodValidationJournalForm } from "@workspace/shared/schema/daily-life"
 import { NS } from "../journal.constants"
@@ -31,11 +32,10 @@ export function useDayMood(date: string, enabled: boolean) {
 /** The user's recent journal entries, keyed by day ("YYYY-MM-DD"). */
 export function useJournal() {
     const { t } = useT(NS)
-    const utils = trpc.useUtils()
     const runWithUndo = useTrashUndo()
     const query = trpc.app.dailyLife.journal.list.useQuery()
 
-    const refresh = () => utils.app.dailyLife.journal.invalidate()
+    const { dailyLife: refresh } = useRefresh()
     const saveMutation = trpc.app.dailyLife.journal.save.useMutation({ onSuccess: refresh })
     const removeMutation = trpc.app.dailyLife.journal.remove.useMutation({ onSuccess: refresh })
 

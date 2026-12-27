@@ -16,10 +16,10 @@ import {
   getFinanceFieldValidation,
   type ZodValidationAddDebtPayment,
 } from "@workspace/shared/schema/finance"
-import { FormField } from "@/components/finance/form-field"
+import { FormField } from "@/components/common/form-field"
 import { MoneyText } from "@/components/finance/money-text"
 import { formatExchangeRate } from "@/lib/finance/exchange-rate"
-import { todayDateOnly } from "@/lib/finance/finance-format"
+import { todayDateOnly } from "@/lib/dates/dates"
 import { moneyInputProps } from "@/lib/finance/money-input"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { useAccountLabel, type FinanceAccount } from "@/features/finance/accounts"

@@ -1,7 +1,6 @@
-import type { inferRouterOutputs } from "@trpc/server"
-import type { AppRouter } from "@/server/server/trpc/trpc.router"
+import type { RouterOutputs } from "@/lib/trpc/types"
 
-type BudgetsOutputs = inferRouterOutputs<AppRouter>["app"]["finance"]["budgets"]
+type BudgetsOutputs = RouterOutputs["app"]["finance"]["budgets"]
 
 export type BudgetMonth = BudgetsOutputs["get"]
 export type MonthlyBudget = NonNullable<BudgetMonth["budget"]>

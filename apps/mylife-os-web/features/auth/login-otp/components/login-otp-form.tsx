@@ -19,6 +19,7 @@ import {
   FormMessage,
 } from "@workspace/ui/components/form"
 import { Input } from "@workspace/ui/components/input"
+import { useStartSession } from "@/lib/auth/use-start-session"
 import trpc from "@/lib/trpc/client"
 import {
   getBrowserDeviceName,
@@ -44,7 +45,7 @@ const OTP_LENGTH = 6
 export function LoginOtpForm() {
   const { t } = useT(LOGIN_OTP_NS)
   const router = useRouter()
-  const utils = trpc.useUtils()
+  const startSession = useStartSession()
   const [cooldownSeconds, setCooldownSeconds] = useState(OTP_RESEND_COOLDOWN_SECONDS)
   const [resendMessage, setResendMessage] = useState("")
   const lastSubmittedOtpRef = useRef<string | null>(null)
@@ -106,7 +107,7 @@ export function LoginOtpForm() {
         await setStoredDeviceId(responseData.deviceId)
       }
 
-      await utils.app.auth.getSession.invalidate()
+      await startSession()
       toast.success(t("toast.signedIn"))
       router.replace("/dashboard")
       router.refresh()

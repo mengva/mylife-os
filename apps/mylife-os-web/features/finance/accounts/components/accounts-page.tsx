@@ -6,9 +6,9 @@ import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
 import { ConfirmDialog } from "@workspace/ui/components/confirm-dialog"
 import { Loading } from "@/components/common/loading"
-import { FinanceEmptyState } from "@/components/finance/finance-empty-state"
-import { FinancePageHeader } from "@/components/finance/finance-page-header"
-import { FinanceStatCard } from "@/components/finance/finance-stat-card"
+import { EmptyState } from "@/components/common/empty-state"
+import { PageHeader } from "@/components/common/page-header"
+import { StatCard } from "@/components/common/stat-card"
 import { formatMoneyTotals } from "@/lib/finance/finance-format"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { useAccounts, useTransfers } from "../hooks/use-accounts"
@@ -58,7 +58,7 @@ export default function AccountsPage() {
 
   return (
     <div className="space-y-5">
-      <FinancePageHeader
+      <PageHeader
         title={t("title")}
         subtitle={t("subtitle")}
         actions={
@@ -76,13 +76,13 @@ export default function AccountsPage() {
       />
 
       <div className="grid grid-cols-1 gap-3.5 min-[480px]:grid-cols-3">
-        <FinanceStatCard
+        <StatCard
           icon={Wallet}
           label={t("stats.totalBalance")}
           value={formatMoneyTotals(totals.map((total) => ({ amount: total.balance, currencyCode: total.currencyCode })), locale, defaultCurrency)}
         />
-        <FinanceStatCard icon={Landmark} label={t("stats.activeAccounts")} value={String(activeAccounts.length)} tone="needs" />
-        <FinanceStatCard icon={Star} label={t("stats.defaultAccount")} value={defaultAccount?.name ?? "—"} tone="savings" />
+        <StatCard icon={Landmark} label={t("stats.activeAccounts")} value={String(activeAccounts.length)} tone="needs" />
+        <StatCard icon={Star} label={t("stats.defaultAccount")} value={defaultAccount?.name ?? "—"} tone="savings" />
       </div>
 
       <label className="flex w-fit items-center gap-2 text-sm text-muted-foreground">
@@ -107,7 +107,7 @@ export default function AccountsPage() {
       ) : (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-4">
           {accounts.length === 0 ? (
-            <FinanceEmptyState
+            <EmptyState
               icon={Wallet}
               title={t("empty")}
               action={

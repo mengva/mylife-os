@@ -38,25 +38,38 @@ apps/mylife-os-web/
 ├── features/                         # feature code (same names as packages/shared/schema)
 │   ├── auth/
 │   │   ├── login/                    # components/, hooks/, index.ts
+│   │   ├── login-email-code/
 │   │   ├── login-otp/
-│   │   ├── register/                 # hooks/ (placeholder)
-│   │   ├── reset-password/           # hooks/ (placeholder)
-│   │   └── verify-otp/               # hooks/ (placeholder)
-│   ├── daily-life/
-│   │   ├── activities/
-│   │   └── journal/
-│   ├── personal-growth/
-│   │   └── goals/
-│   └── settings/
-│       └── activity-history/
+│   │   ├── register/
+│   │   └── reset-password/
+│   ├── admin/                        # users/
+│   ├── chat/                         # conversations/, friends/
+│   ├── daily-life/                   # activities/, journal/
+│   ├── dashboard/                    # greetings/, overview/
+│   ├── finance/                      # accounts/, budgets/, categories/, contacts/, debts/, overview/, recurring/, savings/, transactions/
+│   ├── marketing/                    # landing/
+│   ├── music/                        # history/, library/, playlists/, songs/, upload/, versions/
+│   ├── personal-growth/              # goals/, habits/, learning/
+│   ├── reports/                      # overview/
+│   └── settings/                     # activity-history/, backup/, preferences/, profile/, trash/
 ├── components/                       # shared components (not tied to one feature)
-│   ├── common/                       # loading, my-life-os-logo, not-found
-│   ├── layout/                       # dashboard-layout, app-shell, app-sidebar, app-topbar
-│   ├── theme/                        # palette-provider, theme-provider, palette-picker, theme-switch
+│   ├── common/                       # page-header, stat-card, empty-state, form-field, loading, not-found, error-page, section-error, ...
+│   ├── finance/                      # everything that shows money: money-text, currency-select, category-color, ...
+│   ├── music/                        # shared by the music features: music-cover, music-chip, ...
+│   ├── layout/                       # dashboard-layout, guest-layout, auth-shell, app-shell, app-sidebar, app-topbar, module-hub-page
+│   ├── theme/                        # palette-provider, theme-provider, palette-picker, theme-switch, appearance-controls
 │   └── language/                     # language-select (used by AppearanceControls and the landing page)
 ├── lib/                              # technical infrastructure
-│   ├── trpc/                         # client.ts, provider.tsx, query-client.ts (loading again after a save), index.ts
+│   ├── trpc/                         # client.ts, provider.tsx, query-client.ts (loading again after a save), use-refresh.ts, types.ts (RouterOutputs), index.ts
 │   ├── device/                       # device-crypto.ts, fingerprint.ts
+│   ├── auth/                         # use-can.ts (permissions), user-auth-context.ts, session-state.ts, use-start-session.ts (after every sign-in), remember-me.ts
+│   ├── emoji/                        # insert-emoji.ts
+│   ├── realtime/                     # realtime-client.ts, use-realtime.ts (live updates)
+│   ├── toast/                        # run-with-toast.ts, action-toast.tsx
+│   ├── finance/                      # finance-format.ts, exchange-rate.ts, money-input.ts, ...
+│   ├── music/                        # music-format.ts
+│   ├── seo/                          # metadata.ts, site.ts, json-ld.tsx, brand-image.tsx
+│   ├── dev/                          # dev-server.ts
 │   ├── api-url/                      # api-url.js (+ .d.ts, test) — also used by next.config.js
 │   ├── client-ip/                    # client-ip.ts: sends the visitor's IP to the API, used by proxy.ts
 │   ├── security-headers/             # content-security-policy.ts (used by proxy.ts), static-headers.js (+ .d.ts, used by next.config.js)
@@ -71,7 +84,7 @@ apps/mylife-os-web/
 │   └── common.types.ts               # shared frontend types (inferred from shared Zod where possible)
 ├── locales/<lo|en|th|zh>/            # UI translation JSON (see section 6)
 ├── theme/palettes.ts                 # palette definitions (do not change without approval)
-├── hooks/                            # shadcn hooks alias (@/hooks)
+├── hooks/                            # shared hooks (@/hooks): use-countdown, use-debounced-value, use-error-id, use-mounted
 └── proxy.ts                          # locale + auth route protection, visitor IP, Content-Security-Policy
 ```
 
@@ -85,9 +98,8 @@ features/<module>/<feature>/
 │   ├── <feature>-page.tsx        # the page body ("use client" if needed)
 │   └── <thing>.tsx               # other components, kebab-case
 ├── hooks/
-│   └── use-<thing>.ts
+│   └── use-<thing>.ts            # state and API calls (tRPC, see section 8)
 ├── data/                         # optional: large static data (e.g. mood catalog)
-├── <feature>.api.ts              # API calls for this feature
 ├── <feature>.constants.ts        # constants, translation namespace
 ├── <feature>.types.ts            # types for this feature
 ├── <feature>.utils.ts            # pure helpers
@@ -97,10 +109,10 @@ features/<module>/<feature>/
 Example (real): `features/daily-life/activities/`
 
 ```text
-components/activities-page.tsx, activity-card.tsx, activity-dialog.tsx,
-           activity-filters.tsx, activity-summary.tsx, week-strip.tsx
+components/activities-page.tsx, activity-card.tsx, activity-category-dialog.tsx,
+           activity-dialog.tsx, activity-filters.tsx, activity-summary.tsx, week-strip.tsx
 hooks/use-activities.ts
-activities.api.ts, activities.constants.ts, activities.types.ts, activities.utils.ts
+activities.constants.ts, activities.types.ts, activities.utils.ts
 index.ts
 ```
 
@@ -128,8 +140,16 @@ export { default as ActivitiesPage } from "./components/activities-page"
 export * from "./activities.types"
 ```
 
-Small placeholder pages (e.g. finance stubs) may stay in `app/` until the
-feature gets real components; when it does, move it to `features/`.
+Other files of `app/`:
+
+- **The page of a menu group** (`/finance`, `/music`, ...) is
+  `<ModuleHubPage href="/finance" />`. Its cards come from `config/navigation.tsx`, so a new
+  page appears there and in the sidebar at once.
+- **`error.tsx`** gets `{ error, retry }` from Next.js and passes both on. `app/(protected)/error.tsx`
+  replaces only the page, so the menu stays; `app/error.tsx` replaces the whole screen.
+- **Links are typed** (`typedRoutes`): `<Link href>` and `router.push()` to a page that does not
+  exist fail the typecheck. Give a variable or property with a link the type `Route` from `next`.
+- Do not add empty placeholder pages.
 
 ---
 
@@ -140,7 +160,7 @@ feature gets real components; when it does, move it to `features/`.
 | Files and folders | kebab-case | `journal-editor-card.tsx` |
 | Hooks folder | always `hooks/` (plural) | `hooks/use-goals.ts` |
 | Hook files | `use-<name>.ts` | `use-login-form.ts` |
-| Feature files | `<feature>.<role>.ts` | `goals.api.ts`, `goals.types.ts` |
+| Feature files | `<feature>.<role>.ts` | `goals.constants.ts`, `goals.types.ts` |
 | Page component file | `<feature>-page.tsx` | `goals-page.tsx` |
 | Components (exports) | PascalCase | `export function GoalCard()` |
 
@@ -154,16 +174,32 @@ names, or double extensions (`.ts.ts`).
 | From | Use |
 |---|---|
 | Inside the same feature | relative: `../goals.types`, `./goal-card` |
-| Another feature / shared code | alias `@/`: `@/components/common/loading`, `@/lib/trpc/client` |
-| A feature from a route | the feature barrel: `@/features/<module>/<feature>` |
+| Shared code | alias `@/`: `@/components/common/loading`, `@/lib/trpc/client` |
+| A feature from a route or from another feature | the feature barrel: `@/features/<module>/<feature>` |
 | Shared validation / locale | `@workspace/shared/schema/<module>`, `@workspace/shared/locale/common` |
 | Root config files (`next.config.js`, `proxy.ts`) | relative paths (Node does not know `@/`) |
+
+ESLint (`eslint.config.js`) refuses:
+
+- a file inside another feature (`@/features/chat/conversations/conversations.links`): export it from
+  the `index.ts` of that feature;
+- a feature in `lib/`, `hooks/`, `config/` or `components/` (only `components/layout` may use features):
+  move what both need to `lib/` or `components/`;
+- anything from `app/`, and anything but types from the server (`@/server/...`).
+
+Code for one module (`components/finance`, `lib/finance`) is for what belongs to that module. Something
+every module can use goes to `components/common` or to `lib/` under its own name. Do not leave a file
+behind that only exports from the new place.
+
+`package.json` says that no file of the app does something just by being imported (`sideEffects`). The
+build relies on it to leave out what a page does not use of a barrel, so do not write such files.
 
 ---
 
 ## 7. Translations (lo + en + th + zh)
 
-- The namespace name is the JSON path under `locales/<locale>/` (matches `i18n.json`):
+- The namespace name is the JSON path under `locales/<locale>/` (matches `i18n.json`).
+  Examples (the full list is in `lib/i18n/resources.ts`):
 
 | Namespace | File |
 |---|---|
@@ -208,6 +244,12 @@ names, or double extensions (`.ts.ts`).
 - Forms validate with the shared schema:
   `zodResolver(get<Feature>Validation(locale).zodValidation<Action>)` from
   `@workspace/shared/schema/<module>`.
+- Types of API answers: `RouterOutputs["app"]["finance"]["accounts"]["list"]` from `@/lib/trpc/types`.
+- After a save, use `useRefresh()` from `@/lib/trpc/use-refresh`:
+  `const { finance: onSuccess } = useRefresh()`. It also refreshes the dashboard and the reports, which
+  add up the other modules. A module without an entry there refreshes itself, and those two when they show it.
+- Every way to sign in calls `useStartSession()` before it opens the dashboard, so that the next person
+  in the same tab never sees the data of the one before.
 - API calls go through tRPC (`@/lib/trpc/client`), which adds the device
   signature, locale and SuperJSON. Do not call `fetch` directly in new code.
 
@@ -224,17 +266,11 @@ variables, light/dark mode, palette switching, Lao/English fonts
 
 ## 10. Known issues (not fixed yet — do not copy these patterns)
 
-- `features/daily-life/activities/activities.api.ts` and
-  `features/personal-growth/goals/goals.api.ts` use `fetch` directly (TODO),
-  bypassing the tRPC client (device signature, locale, SuperJSON).
-- `features/daily-life/journal/journal.types.ts` `MoodType` has 25 values, but
-  21 of them do not exist in the shared `MOOD_TYPES` / Prisma `MoodType` enum.
-  The backend will reject those moods.
-- `Activity`, `Goal`, `JournalEntry` types are written by hand; they should be
-  inferred from tRPC router outputs once the backend procedures exist.
-- Activities / journal / goals forms do not use the shared daily-life schemas yet.
-- `features/auth/register`, `reset-password`, `verify-otp` only contain empty hook
-  placeholders; their pages are stubs.
+- The goals form (`features/personal-growth/goals/components/goal-form-dialog.tsx`) does
+  not validate with the shared goals schema before sending; only the backend does.
+- `features/daily-life/journal/data/mood-catalog.ts` still exports old, hand-written
+  `MoodType` (8 values) and `JournalEntry` types. Use the ones in `journal.types.ts`,
+  which follow the shared `MOOD_TYPES` and the tRPC output.
 
 ---
 
@@ -243,8 +279,9 @@ variables, light/dark mode, palette switching, Lao/English fonts
 - [ ] New route: only `page.tsx` / `loading.tsx` in `app/`, page renders a feature component.
 - [ ] Feature code in `features/<module>/<feature>/` with the same names as `packages/shared/schema`.
 - [ ] kebab-case files, `hooks/` plural, `<feature>.<role>.ts` names.
-- [ ] Imports: relative inside the feature, `@/` across folders, barrel from routes.
+- [ ] Imports: relative inside the feature, `@/` across folders, barrel from routes and other features.
+- [ ] After a save: `useRefresh()`.
 - [ ] Translations in `lo`, `en`, `th` and `zh`, namespace = file path, registered in `lib/i18n/resources.ts`.
 - [ ] Types inferred from shared Zod / tRPC where possible; `Locale` from shared locale.
 - [ ] Dynamic palette + light/dark compliance.
-- [ ] `npx tsc --noEmit`, `npx eslint .`, `npx next build` pass in `apps/mylife-os-web`.
+- [ ] `bun run typecheck`, `bun run lint`, `bun test`, `bun run build` pass in `apps/mylife-os-web`.

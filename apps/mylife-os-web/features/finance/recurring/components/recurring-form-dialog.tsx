@@ -19,7 +19,7 @@ import {
   type ZodValidationCreateRecurringInput,
 } from "@workspace/shared/schema/finance"
 import { CurrencyOptions } from "@/components/finance/currency-options"
-import { FormField } from "@/components/finance/form-field"
+import { FormField } from "@/components/common/form-field"
 import { timezoneOffset, todayDateOnly } from "@/lib/dates/dates"
 import { moneyInputProps } from "@/lib/finance/money-input"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"

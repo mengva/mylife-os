@@ -3,7 +3,8 @@
 import { keepPreviousData } from "@tanstack/react-query"
 import { useT } from "next-i18next/client"
 import trpc from "@/lib/trpc/client"
-import { runWithToast } from "@/lib/finance/finance-toast"
+import { useRefresh } from "@/lib/trpc/use-refresh"
+import { runWithToast } from "@/lib/toast/run-with-toast"
 import { useTrashUndo } from "@/features/settings/trash"
 import type {
   ZodValidationCreateRecurring,
@@ -19,7 +20,7 @@ export function useRecurring() {
   const utils = trpc.useUtils()
   const runWithUndo = useTrashUndo()
   // Recording creates a transaction, and the dashboard lists what is due.
-  const onSuccess = () => Promise.all([utils.app.finance.invalidate(), utils.app.dashboard.invalidate()])
+  const { finance: onSuccess } = useRefresh()
   // Refused because the date was handled in another tab: show the next one.
   const onError = () => utils.app.finance.recurring.invalidate()
 

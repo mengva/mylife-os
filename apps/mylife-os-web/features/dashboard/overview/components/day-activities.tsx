@@ -3,7 +3,7 @@
 import { CheckCircle2 } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { cn } from "@workspace/ui/lib/utils"
-import { formatDateOnly, todayDateOnly } from "@/lib/finance/finance-format"
+import { formatDateOnly, todayDateOnly } from "@/lib/dates/dates"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { NS } from "../overview.constants"
 import type { DashboardActivities } from "../overview.types"

@@ -14,7 +14,7 @@ import {
   getFinanceFieldValidation,
   type ZodValidationSetCategoryBudget,
 } from "@workspace/shared/schema/finance"
-import { FormField } from "@/components/finance/form-field"
+import { FormField } from "@/components/common/form-field"
 import { moneyInputProps } from "@/lib/finance/money-input"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import type { FinanceCategory } from "@/features/finance/categories"

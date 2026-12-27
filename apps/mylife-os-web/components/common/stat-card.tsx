@@ -1,9 +1,9 @@
 import type { LucideIcon } from "lucide-react"
 import { cn } from "@workspace/ui/lib/utils"
 
-export type FinanceTone = "brand" | "income" | "expense" | "savings" | "needs" | "wants"
+export type StatTone = "brand" | "income" | "expense" | "savings" | "needs" | "wants"
 
-const TONE_CLASS: Record<FinanceTone, string> = {
+const TONE_CLASS: Record<StatTone, string> = {
   brand: "bg-primary/10 text-primary",
   income: "bg-income/15 text-income",
   expense: "bg-expense/15 text-expense",
@@ -18,10 +18,10 @@ interface Props {
   /** Several values (a total per currency) are written under each other. */
   value: string | string[]
   hint?: string
-  tone?: FinanceTone
+  tone?: StatTone
 }
 
-export function FinanceStatCard({ icon: Icon, label, value, hint, tone = "brand" }: Props) {
+export function StatCard({ icon: Icon, label, value, hint, tone = "brand" }: Props) {
   return (
     <div className="flex items-center gap-3 rounded-2xl bg-card p-4 text-card-foreground">
       <div className={cn("grid size-10 shrink-0 place-items-center rounded-xl", TONE_CLASS[tone])}>

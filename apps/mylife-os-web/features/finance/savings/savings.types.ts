@@ -1,7 +1,6 @@
-import type { inferRouterOutputs } from "@trpc/server"
-import type { AppRouter } from "@/server/server/trpc/trpc.router"
+import type { RouterOutputs } from "@/lib/trpc/types"
 
-type SavingsOutputs = inferRouterOutputs<AppRouter>["app"]["finance"]["savings"]
+type SavingsOutputs = RouterOutputs["app"]["finance"]["savings"]
 
 export type SavingsGoal = SavingsOutputs["list"]["goals"][number]
 export type SavingsTotals = SavingsOutputs["list"]["totals"]

@@ -75,12 +75,11 @@ export function TRPCProvider({ children }: { children: ReactNode }) {
     trpc.createClient({
       links: [
         loggerLink({
-          // Log everything in development; in other environments
-          // only log errors coming back from the server.
-          // enabled: (op) =>
-          //   process.env.NODE_ENV === 'development' ||
-          //   (op.direction === 'down' && op.result instanceof Error),
-          enabled: () => false
+          // Only failed calls, and only while developing: the log holds what was sent.
+          enabled: (op) =>
+            process.env.NODE_ENV === 'development' &&
+            op.direction === 'down' &&
+            op.result instanceof Error,
         }),
         httpBatchLink({
           // superjson lets us send Date, Map, Set, etc. over the wire.

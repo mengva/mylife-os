@@ -1,7 +1,7 @@
 "use client"
 
 import trpc from "@/lib/trpc/client"
-import { getApiErrorMessage } from "@/lib/finance/finance-format"
+import { getApiErrorMessage } from "@/lib/toast/run-with-toast"
 import toast from "react-hot-toast"
 
 export function useConversations() {

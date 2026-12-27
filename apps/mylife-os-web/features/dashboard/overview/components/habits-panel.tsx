@@ -3,7 +3,7 @@
 import { Flame } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { cn } from "@workspace/ui/lib/utils"
-import { formatDateOnly } from "@/lib/finance/finance-format"
+import { formatDateOnly } from "@/lib/dates/dates"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { HEATMAP_LEVEL_CLASS, NS } from "../overview.constants"
 import type { DashboardHabits } from "../overview.types"

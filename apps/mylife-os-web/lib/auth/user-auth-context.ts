@@ -1,6 +1,5 @@
 "use client";
 
-import type React from "react";
 import { createContext } from "react";
 import type { UserRoleDto } from "@/types/common.types";
 
@@ -35,12 +34,10 @@ export interface UserData {
 export interface UserSessionContextValue {
   userId: string;
   userRole: UserRoleDto;
-  userData: UserData | {};
+  userData: UserData;
   isSessionLoading: boolean;
   isSessionRefetching: boolean;
   refreshSession: () => void;
-  setUserRole: React.Dispatch<React.SetStateAction<UserRoleDto>>;
-  setUserId: React.Dispatch<React.SetStateAction<string>>;
 }
 
 export const UserAuthContext = createContext<UserSessionContextValue | undefined>(

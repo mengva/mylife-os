@@ -16,9 +16,9 @@ import {
   getRecurringValidation,
   type ZodValidationRecordRecurring,
 } from "@workspace/shared/schema/finance"
-import { FormField } from "@/components/finance/form-field"
+import { FormField } from "@/components/common/form-field"
 import { formatExchangeRate } from "@/lib/finance/exchange-rate"
-import { formatDateOnly, todayDateOnly } from "@/lib/finance/finance-format"
+import { formatDateOnly, todayDateOnly } from "@/lib/dates/dates"
 import { moneyInputProps } from "@/lib/finance/money-input"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { useAccountLabel, type FinanceAccount } from "@/features/finance/accounts"

@@ -2,7 +2,7 @@
 
 import { BookOpen, PiggyBank, TrendingDown, TrendingUp } from "lucide-react"
 import { useT } from "next-i18next/client"
-import { FinanceStatCard } from "@/components/finance/finance-stat-card"
+import { StatCard } from "@/components/common/stat-card"
 import { formatMoney } from "@/lib/finance/finance-format"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { NS } from "../overview.constants"
@@ -19,16 +19,16 @@ export function ReportStatCards({ report }: { report: ReportSummary }) {
 
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4 print:grid-cols-4">
-      <FinanceStatCard icon={TrendingUp} tone="income" label={t("cards.income")} value={formatMoney(current.income, locale, currencyCode)} hint={vsPrevious(change.income)} />
-      <FinanceStatCard icon={TrendingDown} tone="expense" label={t("cards.expense")} value={formatMoney(current.expense, locale, currencyCode)} hint={vsPrevious(change.expense)} />
-      <FinanceStatCard
+      <StatCard icon={TrendingUp} tone="income" label={t("cards.income")} value={formatMoney(current.income, locale, currencyCode)} hint={vsPrevious(change.income)} />
+      <StatCard icon={TrendingDown} tone="expense" label={t("cards.expense")} value={formatMoney(current.expense, locale, currencyCode)} hint={vsPrevious(change.expense)} />
+      <StatCard
         icon={PiggyBank}
         tone="savings"
         label={t("cards.net")}
         value={formatMoney(current.net, locale, currencyCode)}
         hint={savingsRate === null ? vsPrevious(change.net) : t("cards.savingsRate", { value: savingsRate })}
       />
-      <FinanceStatCard
+      <StatCard
         icon={BookOpen}
         tone="brand"
         label={t("cards.journalStreak")}

@@ -9,7 +9,7 @@ import { cn } from "@workspace/ui/lib/utils"
 import { Loading } from "@/components/common/loading"
 import { BUCKET_COLOR_CLASS } from "@/components/finance/category-color"
 import { CurrencySelect } from "@/components/finance/currency-select"
-import { FinanceStatCard } from "@/components/finance/finance-stat-card"
+import { StatCard } from "@/components/common/stat-card"
 import { HeroBalance } from "@/components/finance/hero-balance"
 import { formatMoney, formatMoneyTotals, formatMonth } from "@/lib/finance/finance-format"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
@@ -124,25 +124,25 @@ export default function FinanceOverviewPage() {
       </section>
 
       <div className="grid grid-cols-1 gap-3.5 min-[480px]:grid-cols-2 lg:grid-cols-4">
-        <FinanceStatCard
+        <StatCard
           icon={Target}
           label={t("stats.plannedIncome")}
           value={month.plannedIncome === null ? t("stats.noBudget") : formatMoney(month.plannedIncome, locale, currencyCode)}
         />
-        <FinanceStatCard
+        <StatCard
           icon={PiggyBank}
           label={t("stats.savings")}
           value={totalsText(data.savings.map((total) => ({ amount: total.saved, currencyCode: total.currencyCode })))}
           hint={savingsHint}
           tone="savings"
         />
-        <FinanceStatCard
+        <StatCard
           icon={HandCoins}
           label={t("stats.iOwe")}
           value={totalsText(data.debts.map((total) => ({ amount: total.iOwe, currencyCode: total.currencyCode })))}
           tone="expense"
         />
-        <FinanceStatCard
+        <StatCard
           icon={HandCoins}
           label={t("stats.owedToMe")}
           value={totalsText(data.debts.map((total) => ({ amount: total.owedToMe, currencyCode: total.currencyCode })))}

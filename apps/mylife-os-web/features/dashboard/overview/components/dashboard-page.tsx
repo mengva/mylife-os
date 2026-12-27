@@ -7,7 +7,7 @@ import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 import { Loading } from "@/components/common/loading"
 import { CurrencySelect } from "@/components/finance/currency-select"
-import { FinanceEmptyState } from "@/components/finance/finance-empty-state"
+import { EmptyState } from "@/components/common/empty-state"
 import { GreetingCard } from "@/features/dashboard/greetings"
 import { useDashboard } from "../hooks/use-dashboard"
 import { NS } from "../overview.constants"
@@ -45,7 +45,7 @@ export default function DashboardPage() {
       {isLoading ? (
         <Loading />
       ) : isError || !summary ? (
-        <FinanceEmptyState
+        <EmptyState
           icon={LayoutDashboard}
           title={t("error.load")}
           action={

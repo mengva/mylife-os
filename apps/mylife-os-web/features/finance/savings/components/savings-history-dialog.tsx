@@ -6,7 +6,7 @@ import { Button } from "@workspace/ui/components/button"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@workspace/ui/components/dialog"
 import { Loading } from "@/components/common/loading"
 import { MoneyText } from "@/components/finance/money-text"
-import { formatDateOnly } from "@/lib/finance/finance-format"
+import { formatDateOnly } from "@/lib/dates/dates"
 import { useSavingsGoalDetail } from "../hooks/use-savings"
 import { COMMON_NS, NS } from "../savings.constants"
 

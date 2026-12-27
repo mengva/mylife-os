@@ -42,10 +42,6 @@
       "title": "Reset password",
       "description": "Reset the password of your myLife OS account."
     },
-    "verifyOtp": {
-      "title": "Verify code",
-      "description": "Enter the verification code sent to you by myLife OS."
-    },
     "app": {
       "title": "My workspace",
       "description": "Your private myLife OS workspace."

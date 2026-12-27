@@ -5,9 +5,9 @@ import toast from "react-hot-toast"
 import { useT } from "next-i18next/client"
 import { addDays, momentOf } from "@/lib/dates/dates"
 import trpc from "@/lib/trpc/client"
-import { runWithToast } from "@/lib/finance/finance-toast"
+import { useRefresh } from "@/lib/trpc/use-refresh"
+import { runWithToast, getApiErrorMessage } from "@/lib/toast/run-with-toast"
 import { useTrashUndo } from "@/features/settings/trash"
-import { getApiErrorMessage } from "@/lib/finance/finance-format"
 import type { ZodValidationCreateActivityCategoryInput } from "@workspace/shared/schema/daily-life"
 import { NS } from "../activities.constants"
 import type { Activity, ActivityInput } from "../activities.types"
@@ -30,7 +30,7 @@ export function useActivities(weekStart: string) {
   const categoriesQuery =
     trpc.app.dailyLife.activities.categories.list.useQuery()
 
-  const refresh = () => utils.app.dailyLife.activities.list.invalidate()
+  const { dailyLife: refresh } = useRefresh()
 
   const createMutation = trpc.app.dailyLife.activities.create.useMutation({
     onSuccess: refresh,
@@ -69,6 +69,8 @@ export function useActivities(weekStart: string) {
     setCompleted(next)
     try {
       await toggleMutation.mutateAsync({ id: activity.id, isCompleted: next })
+      // The dashboard shows today's activities.
+      void utils.app.dashboard.invalidate()
     } catch (error) {
       setCompleted(!next)
       toast.error(getApiErrorMessage(error, fallback))

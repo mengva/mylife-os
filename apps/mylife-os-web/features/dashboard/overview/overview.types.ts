@@ -1,8 +1,7 @@
-import type { inferRouterOutputs } from "@trpc/server"
-import type { AppRouter } from "@/server/server/trpc/trpc.router"
+import type { RouterOutputs } from "@/lib/trpc/types"
 
 // Types inferred from the tRPC router output (single source of truth: the backend).
-export type DashboardSummary = inferRouterOutputs<AppRouter>["app"]["dashboard"]["summary"]
+export type DashboardSummary = RouterOutputs["app"]["dashboard"]["summary"]
 
 export type DashboardBucket = DashboardSummary["buckets"][number]
 export type DashboardCashFlow = DashboardSummary["cashFlow"]

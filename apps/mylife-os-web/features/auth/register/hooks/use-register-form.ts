@@ -7,6 +7,7 @@ import { useT } from "next-i18next/client"
 import { useRouter } from "next/navigation"
 import { useForm, useWatch } from "react-hook-form"
 import toast from "react-hot-toast"
+import { useStartSession } from "@/lib/auth/use-start-session"
 import trpc from "@/lib/trpc/client"
 import {
   getBrowserDeviceName,
@@ -61,7 +62,7 @@ export const useRegisterForm = () => {
   const { t } = useT(REGISTER_NS)
   const locale = useAppLocale()
   const router = useRouter()
-  const utils = trpc.useUtils()
+  const startSession = useStartSession()
   const cooldown = useCountdown()
 
   const [step, setStep] = useState<RegisterStep>("details")
@@ -183,7 +184,7 @@ export const useRegisterForm = () => {
         await setStoredDeviceId(responseData.deviceId)
       }
 
-      await utils.app.auth.getSession.invalidate()
+      await startSession()
       toast.success(result.message || t("toast.registered"))
       router.replace("/dashboard")
       router.refresh()

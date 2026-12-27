@@ -1,5 +1,4 @@
-import type { inferRouterOutputs } from "@trpc/server"
-import type { AppRouter } from "@/server/server/trpc/trpc.router"
+import type { RouterOutputs } from "@/lib/trpc/types"
 
 export type {
   MessageDeletedEventDto,
@@ -9,7 +8,7 @@ export type {
   TypingEventDto,
 } from "@/server/modules/chat/conversations/conversations.type"
 
-type ConversationsOutputs = inferRouterOutputs<AppRouter>["app"]["chat"]["conversations"]
+type ConversationsOutputs = RouterOutputs["app"]["chat"]["conversations"]
 
 export type Conversation = ConversationsOutputs["get"]
 export type ChatMessage = ConversationsOutputs["sendMessage"]

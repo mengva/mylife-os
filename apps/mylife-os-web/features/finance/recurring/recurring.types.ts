@@ -1,8 +1,7 @@
-import type { inferRouterOutputs } from "@trpc/server"
-import type { AppRouter } from "@/server/server/trpc/trpc.router"
+import type { RouterOutputs } from "@/lib/trpc/types"
 import type { TransactionType } from "@workspace/shared/schema/finance"
 
-type RecurringOutputs = inferRouterOutputs<AppRouter>["app"]["finance"]["recurring"]
+type RecurringOutputs = RouterOutputs["app"]["finance"]["recurring"]
 
 export type RecurringItem = RecurringOutputs["list"][number]
 export type RecurringLog = RecurringOutputs["history"]["items"][number]

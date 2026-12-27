@@ -1,7 +1,6 @@
-import type { inferRouterOutputs } from "@trpc/server"
-import type { AppRouter } from "@/server/server/trpc/trpc.router"
+import type { RouterOutputs } from "@/lib/trpc/types"
 
-type BackupOutputs = inferRouterOutputs<AppRouter>["app"]["settings"]["backup"]
+type BackupOutputs = RouterOutputs["app"]["settings"]["backup"]
 
 export type BackupSummary = BackupOutputs["summary"]
 export type BackupExport = BackupOutputs["export"]["data"]

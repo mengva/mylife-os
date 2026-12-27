@@ -7,8 +7,8 @@ import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 import { Loading } from "@/components/common/loading"
 import { CurrencySelect } from "@/components/finance/currency-select"
-import { FinanceEmptyState } from "@/components/finance/finance-empty-state"
-import { FinancePageHeader } from "@/components/finance/finance-page-header"
+import { EmptyState } from "@/components/common/empty-state"
+import { PageHeader } from "@/components/common/page-header"
 import { formatDateOnly, formatDateTime } from "@/lib/dates/dates"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { REPORT_PERIODS, type ReportPeriod } from "@workspace/shared/schema/reports"
@@ -46,7 +46,7 @@ export default function ReportsPage() {
   return (
     // Keep theme backgrounds when printing (browsers drop them by default).
     <div className="space-y-5 print:space-y-4 print:p-0 [print-color-adjust:exact]">
-      <FinancePageHeader
+      <PageHeader
         title={t("title")}
         subtitle={rangeText ? `${t("subtitle")} · ${rangeText}` : t("subtitle")}
         actions={
@@ -81,7 +81,7 @@ export default function ReportsPage() {
       {isLoading ? (
         <Loading />
       ) : isError || !report ? (
-        <FinanceEmptyState
+        <EmptyState
           icon={BarChart3}
           title={t("error.load")}
           action={<Button variant="outline" onClick={() => void refetch()}>{t("retry")}</Button>}

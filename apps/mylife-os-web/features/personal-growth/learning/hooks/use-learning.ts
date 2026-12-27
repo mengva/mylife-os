@@ -2,15 +2,15 @@
 
 import { useT } from "next-i18next/client"
 import trpc from "@/lib/trpc/client"
-import { todayDateOnly } from "@/lib/finance/finance-format"
-import { runWithToast } from "@/lib/finance/finance-toast"
+import { useRefresh } from "@/lib/trpc/use-refresh"
+import { todayDateOnly } from "@/lib/dates/dates"
+import { runWithToast } from "@/lib/toast/run-with-toast"
 import { useTrashUndo } from "@/features/settings/trash"
 import type { ZodValidationCreateLearningInput, ZodValidationUpdateLearning } from "@workspace/shared/schema/personal-growth"
 import { ALL_TOPICS, NO_TOPIC, NS } from "../learning.constants"
 
 export function useLearning(topicFilter: string, search: string) {
   const { t } = useT(NS)
-  const utils = trpc.useUtils()
   const runWithUndo = useTrashUndo()
   const today = todayDateOnly()
 
@@ -25,14 +25,7 @@ export function useLearning(topicFilter: string, search: string) {
     { placeholderData: (previous) => previous },
   )
 
-  const refresh = async () => {
-    await Promise.all([
-      utils.app.personalGrowth.learning.list.invalidate(),
-      utils.app.personalGrowth.learning.overview.invalidate(),
-      // Shows learning minutes.
-      utils.app.reports.invalidate(),
-    ])
-  }
+  const { personalGrowth: refresh } = useRefresh()
   const createMutation = trpc.app.personalGrowth.learning.create.useMutation({ onSuccess: refresh })
   const updateMutation = trpc.app.personalGrowth.learning.update.useMutation({ onSuccess: refresh })
   const removeMutation = trpc.app.personalGrowth.learning.remove.useMutation({ onSuccess: refresh })

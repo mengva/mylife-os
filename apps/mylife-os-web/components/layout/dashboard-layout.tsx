@@ -1,9 +1,9 @@
 "use client";
 
-import React, { Fragment, memo, useEffect, useRef, useState } from "react";
+import React, { Fragment, memo, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import trpc from "@/lib/trpc/client";
-import { UserRoleDto } from "@/types/common.types";
+import { getSessionState, isSessionRejected } from "@/lib/auth/session-state";
 import {
   UserAuthContext,
   type UserData,
@@ -14,26 +14,12 @@ import { GreetingPopup } from "@/features/dashboard/greetings";
 import { Loading } from "../common/loading";
 import { AppShell } from "./app-shell";
 
-// The context lives in lib/auth/user-auth-context.ts (the sidebar and topbar import it there,
-// which avoids an import cycle). Re-exported so existing imports from this file keep working.
-export { UserAuthContext };
-export type { UserData };
-
 interface DashboardLayoutProps {
   children: React.ReactNode;
 }
 
-const AUTH_REJECTED_CODES = new Set(["UNAUTHORIZED", "NOT_FOUND"]);
-
-const isAuthRejectedCode = (code: string | undefined): boolean =>
-  code !== undefined && AUTH_REJECTED_CODES.has(code);
-
 const DashboardLayout = memo(({ children }: DashboardLayoutProps) => {
   const router = useRouter();
-  const [isHydrated, setIsHydrated] = useState(false);
-  const [userRole, setUserRole] = useState("" as UserRoleDto);
-  const [userId, setUserId] = useState("");
-  const [userData, setUserData] = useState<UserData | {}>({});
   const hasHandledInvalidSession = useRef(false);
 
   const signOutMutation = trpc.app.auth.signOut.useMutation();
@@ -41,8 +27,7 @@ const DashboardLayout = memo(({ children }: DashboardLayoutProps) => {
   const {
     data: sessionResponse,
     isLoading: isSessionLoading,
-    isSuccess: isSessionSuccess,
-    isError: isSessionError,
+    isSuccess,
     error: sessionError,
     refetch: refreshSession,
     isRefetching: isSessionRefetching,
@@ -51,82 +36,51 @@ const DashboardLayout = memo(({ children }: DashboardLayoutProps) => {
     // Retry only temporary failures (server reload, network, 5xx).
     // A rejected session (UNAUTHORIZED / NOT_FOUND) is final: do not retry it.
     retry: (failureCount, error) =>
-      !isAuthRejectedCode(error?.data?.code) && failureCount < 5,
+      !isSessionRejected(error?.data?.code) && failureCount < 5,
     retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 8000),
   });
+  // Asked together with the session, so both come in one request.
+  const dateSettingsKey = useDateSettings();
 
-  const sessionData = sessionResponse?.data as UserData | null;
-  const dateSettingsKey = useDateSettings(Boolean(sessionData?.id));
+  const sessionData = sessionResponse?.success
+    ? (sessionResponse.data as UserData | null)
+    : null;
+  const sessionState = getSessionState({
+    userId: sessionData?.id,
+    isSuccess,
+    errorCode: sessionError?.data?.code,
+  });
 
+  // Sign out only when the server really rejected the session. A temporary failure
+  // (server reload while editing code, network error, 5xx) must not revoke it.
   useEffect(() => {
-    if (!sessionData) return;
+    if (sessionState !== "rejected" || hasHandledInvalidSession.current) return;
 
-    const { role, id } = sessionData;
-    if (!role || !id) return;
+    hasHandledInvalidSession.current = true;
+    void signOutMutation
+      .mutateAsync()
+      .catch(() => undefined)
+      .finally(() => {
+        router.replace("/login");
+      });
+  }, [sessionState, signOutMutation, router]);
 
-    setUserData(sessionData as UserData);
-    setUserRole(role);
-    setUserId(id);
-  }, [sessionData]);
-
-  useEffect(() => {
-    if (!isHydrated || isSessionLoading) return;
-
-    // Sign out only when the server really rejected the session. A temporary
-    // failure (server reload while editing code, network error, 5xx) must not
-    // revoke the session and clear the cookie.
-    const isRejectedByServer =
-      isSessionError && isAuthRejectedCode(sessionError?.data?.code);
-    // Only a request that really succeeded can prove the session is empty.
-    // While a retry is paused (browser tab not focused, e.g. while editing code)
-    // the query is still pending with no data: that is not an empty session.
-    const isEmptySession =
-      isSessionSuccess && (!sessionResponse?.success || !sessionData?.id);
-    const isInvalidSession = isRejectedByServer || isEmptySession;
-
-    if (isInvalidSession && !hasHandledInvalidSession.current) {
-      hasHandledInvalidSession.current = true;
-      void signOutMutation
-        .mutateAsync()
-        .catch(() => undefined)
-        .finally(() => {
-          router.replace("/login");
-        });
-    }
-  }, [
-    isHydrated,
-    isSessionLoading,
-    isSessionSuccess,
-    isSessionError,
-    sessionError,
-    sessionResponse,
-    sessionData,
-    signOutMutation,
-    router,
-  ]);
-
-  useEffect(() => {
-    setIsHydrated(true);
-  }, []);
-
-  if (!isHydrated || isSessionLoading || isSessionError || !sessionData?.id || !userId || dateSettingsKey === null) {
+  if (sessionState !== "ready" || !sessionData || dateSettingsKey === null) {
     return <Loading fullScreen />;
   }
 
   const contextValue: UserSessionContextValue = {
-    userId,
-    userRole,
-    userData,
+    userId: sessionData.id,
+    userRole: sessionData.role,
+    userData: sessionData,
     isSessionLoading,
     isSessionRefetching,
     refreshSession,
-    setUserId,
-    setUserRole,
   };
 
   return (
     <UserAuthContext.Provider value={contextValue}>
-      <AppShell userRole={userRole}>
+      <AppShell userRole={sessionData.role}>
         <Fragment key={dateSettingsKey}>{children}</Fragment>
       </AppShell>
       <GreetingPopup />

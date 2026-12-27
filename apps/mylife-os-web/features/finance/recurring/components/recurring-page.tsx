@@ -8,9 +8,9 @@ import { ConfirmDialog } from "@workspace/ui/components/confirm-dialog"
 import { cn } from "@workspace/ui/lib/utils"
 import { TRANSACTION_TYPES, type ZodValidationRecordRecurring } from "@workspace/shared/schema/finance"
 import { Loading } from "@/components/common/loading"
-import { FinanceEmptyState } from "@/components/finance/finance-empty-state"
-import { FinancePageHeader } from "@/components/finance/finance-page-header"
-import { FinanceStatCard } from "@/components/finance/finance-stat-card"
+import { EmptyState } from "@/components/common/empty-state"
+import { PageHeader } from "@/components/common/page-header"
+import { StatCard } from "@/components/common/stat-card"
 import { useAccounts } from "@/features/finance/accounts"
 import { useCategories } from "@/features/finance/categories"
 import { timezoneOffset } from "@/lib/dates/dates"
@@ -60,7 +60,7 @@ export default function RecurringPage() {
 
   return (
     <div className="space-y-5">
-      <FinancePageHeader
+      <PageHeader
         title={t("title")}
         subtitle={t("subtitle")}
         actions={
@@ -72,9 +72,9 @@ export default function RecurringPage() {
       />
 
       <div className="grid grid-cols-1 gap-3.5 min-[480px]:grid-cols-3">
-        <FinanceStatCard icon={AlarmClock} label={t("stats.overdue")} value={String(counts.overdue)} tone="expense" />
-        <FinanceStatCard icon={CalendarClock} label={t("stats.soon", { count: DUE_SOON_DAYS })} value={String(counts.soon)} tone="wants" />
-        <FinanceStatCard icon={CalendarSync} label={t("stats.running")} value={`${counts.running} / ${items.length}`} />
+        <StatCard icon={AlarmClock} label={t("stats.overdue")} value={String(counts.overdue)} tone="expense" />
+        <StatCard icon={CalendarClock} label={t("stats.soon", { count: DUE_SOON_DAYS })} value={String(counts.soon)} tone="wants" />
+        <StatCard icon={CalendarSync} label={t("stats.running")} value={`${counts.running} / ${items.length}`} />
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
@@ -113,7 +113,7 @@ export default function RecurringPage() {
       ) : (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,320px),1fr))] gap-4">
           {visible.length === 0 ? (
-            <FinanceEmptyState
+            <EmptyState
               icon={CalendarSync}
               title={items.length === 0 ? t("empty") : t("emptyFiltered")}
               action={

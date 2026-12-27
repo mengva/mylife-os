@@ -8,7 +8,7 @@ import { Textarea } from "@workspace/ui/components/textarea"
 import { getConversationsValidation, MESSAGE_CONTENT_MAX_LENGTH } from "@workspace/shared/schema/chat"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { NS } from "../conversations.constants"
-import { insertEmoji } from "../conversations.emoji"
+import { insertEmoji } from "@/lib/emoji/insert-emoji"
 import type { MessageReply } from "../conversations.types"
 import { EmojiPicker } from "./emoji-picker"
 

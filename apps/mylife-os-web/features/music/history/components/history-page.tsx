@@ -9,8 +9,8 @@ import { ConfirmDialog } from "@workspace/ui/components/confirm-dialog"
 import { Input } from "@workspace/ui/components/input"
 import { NativeSelect, NativeSelectOption } from "@workspace/ui/components/native-select"
 import { Loading } from "@/components/common/loading"
-import { FinanceEmptyState } from "@/components/finance/finance-empty-state"
-import { FinancePageHeader } from "@/components/finance/finance-page-header"
+import { EmptyState } from "@/components/common/empty-state"
+import { PageHeader } from "@/components/common/page-header"
 import { MusicChip } from "@/components/music/music-chip"
 import { LibraryPager } from "@/features/music/library"
 import {
@@ -54,7 +54,7 @@ export default function HistoryPage() {
 
   return (
     <div className="space-y-5">
-      <FinancePageHeader
+      <PageHeader
         title={t("title")}
         subtitle={t("subtitle")}
         actions={
@@ -128,7 +128,7 @@ export default function HistoryPage() {
         hasFilter ? (
           <p className="rounded-2xl bg-card p-10 text-center text-muted-foreground">{t("noMatch")}</p>
         ) : (
-          <FinanceEmptyState
+          <EmptyState
             icon={History}
             title={t("empty")}
             action={

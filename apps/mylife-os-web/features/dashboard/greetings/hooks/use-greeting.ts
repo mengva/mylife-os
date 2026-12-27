@@ -1,7 +1,7 @@
 "use client"
 
 import trpc from "@/lib/trpc/client"
-import { todayDateOnly } from "@/lib/finance/finance-format"
+import { todayDateOnly } from "@/lib/dates/dates"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { findGreeting } from "../greetings.utils"
 import { useClock } from "./use-clock"

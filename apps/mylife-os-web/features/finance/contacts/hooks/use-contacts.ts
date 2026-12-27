@@ -2,6 +2,7 @@
 
 import { useT } from "next-i18next/client"
 import trpc from "@/lib/trpc/client"
+import { useRefresh } from "@/lib/trpc/use-refresh"
 import { runWithToast } from "@/lib/toast/run-with-toast"
 import { useTrashUndo } from "@/features/settings/trash"
 import type { ZodValidationCreateContact, ZodValidationUpdateContact } from "@workspace/shared/schema/finance"
@@ -14,10 +15,9 @@ export interface ContactFilters {
 
 export function useContacts(filters: ContactFilters, page: number) {
   const { t } = useT(COMMON_NS)
-  const utils = trpc.useUtils()
   const runWithUndo = useTrashUndo()
   // Debts show the contact's name, and deleting a contact clears their link.
-  const onSuccess = () => utils.app.finance.invalidate()
+  const { finance: onSuccess } = useRefresh()
 
   const query = trpc.app.finance.contacts.list.useQuery(
     {

@@ -2,7 +2,8 @@
 
 import { useT } from "next-i18next/client"
 import trpc from "@/lib/trpc/client"
-import { runWithToast } from "@/lib/finance/finance-toast"
+import { useRefresh } from "@/lib/trpc/use-refresh"
+import { runWithToast } from "@/lib/toast/run-with-toast"
 import { useTrashUndo } from "@/features/settings/trash"
 import type {
   ZodValidationAddSavingsContribution,
@@ -13,10 +14,9 @@ import { COMMON_NS } from "../savings.constants"
 
 export function useSavings() {
   const { t } = useT(COMMON_NS)
-  const utils = trpc.useUtils()
   const runWithUndo = useTrashUndo()
   // Contributions with an account create transactions, so balances and reports change too.
-  const onSuccess = () => utils.app.finance.invalidate()
+  const { finance: onSuccess } = useRefresh()
 
   const query = trpc.app.finance.savings.list.useQuery({ includeCompleted: true })
   const createMutation = trpc.app.finance.savings.create.useMutation({ onSuccess })

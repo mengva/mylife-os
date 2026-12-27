@@ -7,8 +7,8 @@ import { Button } from "@workspace/ui/components/button"
 import { ConfirmDialog } from "@workspace/ui/components/confirm-dialog"
 import { Input } from "@workspace/ui/components/input"
 import { Loading } from "@/components/common/loading"
-import { FinanceEmptyState } from "@/components/finance/finance-empty-state"
-import { FinancePageHeader } from "@/components/finance/finance-page-header"
+import { EmptyState } from "@/components/common/empty-state"
+import { PageHeader } from "@/components/common/page-header"
 import { LibraryPager } from "@/features/music/library"
 import { SONG_SEARCH_MAX_LENGTH } from "@workspace/shared/schema/music"
 import { useSongDetail, useSongMutations, useSongs } from "../hooks/use-songs"
@@ -66,7 +66,7 @@ export default function SongsPage() {
 
   return (
     <div className="space-y-5">
-      <FinancePageHeader title={t("title")} subtitle={t("subtitle")} actions={actions} />
+      <PageHeader title={t("title")} subtitle={t("subtitle")} actions={actions} />
 
       <div className="flex flex-wrap items-center gap-3">
         <label className="relative min-w-44 flex-1">
@@ -96,7 +96,7 @@ export default function SongsPage() {
         search.trim() ? (
           <p className="rounded-2xl bg-card p-10 text-center text-muted-foreground">{t("noMatch")}</p>
         ) : (
-          <FinanceEmptyState icon={Music2} title={t("empty")} action={<div className="flex flex-wrap justify-center gap-2">{actions}</div>} />
+          <EmptyState icon={Music2} title={t("empty")} action={<div className="flex flex-wrap justify-center gap-2">{actions}</div>} />
         )
       ) : (
         <>

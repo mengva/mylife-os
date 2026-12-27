@@ -2,7 +2,8 @@
 
 import { useT } from "next-i18next/client"
 import trpc from "@/lib/trpc/client"
-import { runWithToast } from "@/lib/finance/finance-toast"
+import { useRefresh } from "@/lib/trpc/use-refresh"
+import { runWithToast } from "@/lib/toast/run-with-toast"
 import { useTrashUndo } from "@/features/settings/trash"
 import { NS } from "../goals.constants"
 import type { GoalInput } from "../goals.types"
@@ -10,13 +11,10 @@ import type { GoalInput } from "../goals.types"
 /** All goals of the user; filtering and search happen on the page so the chip counts stay complete. */
 export function useGoals() {
     const { t } = useT(NS)
-    const utils = trpc.useUtils()
     const runWithUndo = useTrashUndo()
     const query = trpc.app.personalGrowth.goals.list.useQuery({})
 
-    const refresh = async () => {
-        await Promise.all([utils.app.personalGrowth.goals.list.invalidate(), utils.app.personalGrowth.goals.get.invalidate()])
-    }
+    const { personalGrowth: refresh } = useRefresh()
     const createMutation = trpc.app.personalGrowth.goals.create.useMutation({ onSuccess: refresh })
     const updateMutation = trpc.app.personalGrowth.goals.update.useMutation({ onSuccess: refresh })
     const progressMutation = trpc.app.personalGrowth.goals.updateProgress.useMutation({ onSuccess: refresh })

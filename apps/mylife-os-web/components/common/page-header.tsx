@@ -6,7 +6,7 @@ interface Props {
   actions?: ReactNode
 }
 
-export function FinancePageHeader({ title, subtitle, actions }: Props) {
+export function PageHeader({ title, subtitle, actions }: Props) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div>

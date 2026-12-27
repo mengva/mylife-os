@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, type ReactNode } from "react"
+import type { Route } from "next"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { Bell, Check, MessageCircle, UserCheck, X } from "lucide-react"
@@ -10,16 +11,17 @@ import { Button, buttonVariants } from "@workspace/ui/components/button"
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@workspace/ui/components/popover"
 import { cn } from "@workspace/ui/lib/utils"
 import type { FriendRequestAction } from "@workspace/shared/schema/chat"
-import { ChatAvatar } from "@/features/chat/conversations/components/chat-avatar"
-import { NS as CHAT_NS } from "@/features/chat/conversations/conversations.constants"
-import { conversationHref, CONVERSATIONS_PATH } from "@/features/chat/conversations/conversations.links"
-import { formatListTime, getMessagePreview } from "@/features/chat/conversations/conversations.utils"
-import { useOpenDirectConversation } from "@/features/chat/conversations/hooks/use-conversations"
-import { useMessageNotifications } from "@/features/chat/conversations/hooks/use-message-notifications"
-import { NS as FRIENDS_NS } from "@/features/chat/friends/friends.constants"
-import { friendsTabHref } from "@/features/chat/friends/friends.utils"
-import { useAcceptedRequestNotifications } from "@/features/chat/friends/hooks/use-accepted-request-notifications"
-import { useFriendRequestNotifications } from "@/features/chat/friends/hooks/use-friend-request-notifications"
+import {
+  ChatAvatar,
+  CONVERSATIONS_NS as CHAT_NS,
+  CONVERSATIONS_PATH,
+  conversationHref,
+  formatListTime,
+  getMessagePreview,
+  useMessageNotifications,
+  useOpenDirectConversation,
+} from "@/features/chat/conversations"
+import { FRIENDS_NS, friendsTabHref, useAcceptedRequestNotifications, useFriendRequestNotifications } from "@/features/chat/friends"
 import { formatDateTime } from "@/lib/dates/dates"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 
@@ -241,7 +243,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
-function FooterLink({ href, onClick, children }: { href: string; onClick: () => void; children: ReactNode }) {
+function FooterLink({ href, onClick, children }: { href: Route; onClick: () => void; children: ReactNode }) {
   return (
     <Link href={href} onClick={onClick} className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "flex-1")}>
       {children}

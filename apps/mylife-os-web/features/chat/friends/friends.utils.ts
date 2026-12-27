@@ -1,7 +1,8 @@
+import type { Route } from "next"
 import { FRIEND_TAB_QUERY_PARAM, FRIEND_TABS, type FriendTab } from "./friends.constants"
 
 /** Link to a tab of the friends page. */
-export const friendsTabHref = (tab: FriendTab) => `/chat/friends?${FRIEND_TAB_QUERY_PARAM}=${tab}`
+export const friendsTabHref = (tab: FriendTab): Route => `/chat/friends?${FRIEND_TAB_QUERY_PARAM}=${tab}`
 
 /** The tab named in the URL, or the first one. */
 export const toFriendTab = (value: string | null): FriendTab => FRIEND_TABS.find((tab) => tab === value) ?? FRIEND_TABS[0]

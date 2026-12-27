@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test"
-import { MOODS } from "@/features/daily-life/journal/data/mood-items"
+import { MOODS } from "@/features/daily-life/journal"
 import en from "@/locales/en/dashboard/greetings.json"
 import lo from "@/locales/lo/dashboard/greetings.json"
 import { DAY_PARTS, HOLIDAYS, MAX_CLOSED_GREETINGS, MEALS, MOOD_OPTIONS, VISITOR_OPTIONS } from "./greetings.constants"

@@ -33,7 +33,8 @@ export function useSongMutations() {
   const { t } = useT(NS)
   const utils = trpc.useUtils()
   const runWithUndo = useTrashUndo()
-  const refresh = () => utils.app.music.songs.invalidate()
+  // The reports count the songs.
+  const refresh = () => Promise.all([utils.app.music.songs.invalidate(), utils.app.reports.invalidate()])
 
   const createMutation = trpc.app.music.songs.create.useMutation({ onSuccess: refresh })
   const updateMutation = trpc.app.music.songs.update.useMutation({ onSuccess: refresh })
@@ -47,6 +48,7 @@ export function useSongMutations() {
         utils.app.music.playlists.invalidate(),
         utils.app.music.upload.invalidate(),
         utils.app.music.history.invalidate(),
+        utils.app.reports.invalidate(),
       ]),
   })
 

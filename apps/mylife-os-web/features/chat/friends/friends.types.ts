@@ -1,7 +1,6 @@
-import type { inferRouterOutputs } from "@trpc/server"
-import type { AppRouter } from "@/server/server/trpc/trpc.router"
+import type { RouterOutputs } from "@/lib/trpc/types"
 
-type FriendsOutputs = inferRouterOutputs<AppRouter>["app"]["chat"]["friends"]
+type FriendsOutputs = RouterOutputs["app"]["chat"]["friends"]
 
 export type FriendsOverview = FriendsOutputs["overview"]
 export type Friend = FriendsOverview["friends"][number]

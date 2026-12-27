@@ -6,7 +6,7 @@ import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
 import { ConfirmDialog } from "@workspace/ui/components/confirm-dialog"
 import { Loading } from "@/components/common/loading"
-import { FinancePageHeader } from "@/components/finance/finance-page-header"
+import { PageHeader } from "@/components/common/page-header"
 import { MusicLoadError } from "@/components/music/music-load-error"
 import { usePlaylist, usePlaylistMutations, usePlaylists } from "../hooks/use-playlists"
 import { NS } from "../playlists.constants"
@@ -31,7 +31,7 @@ export default function PlaylistsPage() {
 
   return (
     <div className="space-y-5">
-      <FinancePageHeader
+      <PageHeader
         title={t("title")}
         subtitle={t("subtitle")}
         actions={
