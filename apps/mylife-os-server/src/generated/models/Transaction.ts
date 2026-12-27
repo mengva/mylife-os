@@ -27,13 +27,13 @@ export type AggregateTransaction = {
 }
 
 export type TransactionAvgAggregateOutputType = {
-  amount: number | null
-  totalBillAmount: number | null
+  amount: runtime.Decimal | null
+  totalBillAmount: runtime.Decimal | null
 }
 
 export type TransactionSumAggregateOutputType = {
-  amount: bigint | null
-  totalBillAmount: bigint | null
+  amount: runtime.Decimal | null
+  totalBillAmount: runtime.Decimal | null
 }
 
 export type TransactionMinAggregateOutputType = {
@@ -43,9 +43,9 @@ export type TransactionMinAggregateOutputType = {
   categoryId: string | null
   type: $Enums.TransactionType | null
   bucket: $Enums.BudgetBucket | null
-  amount: bigint | null
+  amount: runtime.Decimal | null
   note: string | null
-  totalBillAmount: bigint | null
+  totalBillAmount: runtime.Decimal | null
   sharedWith: string | null
   isSettled: boolean | null
   transactionAt: Date | null
@@ -60,9 +60,9 @@ export type TransactionMaxAggregateOutputType = {
   categoryId: string | null
   type: $Enums.TransactionType | null
   bucket: $Enums.BudgetBucket | null
-  amount: bigint | null
+  amount: runtime.Decimal | null
   note: string | null
-  totalBillAmount: bigint | null
+  totalBillAmount: runtime.Decimal | null
   sharedWith: string | null
   isSettled: boolean | null
   transactionAt: Date | null
@@ -244,9 +244,9 @@ export type TransactionGroupByOutputType = {
   categoryId: string | null
   type: $Enums.TransactionType
   bucket: $Enums.BudgetBucket | null
-  amount: bigint
+  amount: runtime.Decimal
   note: string | null
-  totalBillAmount: bigint | null
+  totalBillAmount: runtime.Decimal | null
   sharedWith: string | null
   isSettled: boolean
   transactionAt: Date
@@ -284,9 +284,9 @@ export type TransactionWhereInput = {
   categoryId?: Prisma.UuidNullableFilter<"Transaction"> | string | null
   type?: Prisma.EnumTransactionTypeFilter<"Transaction"> | $Enums.TransactionType
   bucket?: Prisma.EnumBudgetBucketNullableFilter<"Transaction"> | $Enums.BudgetBucket | null
-  amount?: Prisma.BigIntFilter<"Transaction"> | bigint | number
+  amount?: Prisma.DecimalFilter<"Transaction"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.StringNullableFilter<"Transaction"> | string | null
-  totalBillAmount?: Prisma.BigIntNullableFilter<"Transaction"> | bigint | number | null
+  totalBillAmount?: Prisma.DecimalNullableFilter<"Transaction"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   sharedWith?: Prisma.StringNullableFilter<"Transaction"> | string | null
   isSettled?: Prisma.BoolFilter<"Transaction"> | boolean
   transactionAt?: Prisma.DateTimeFilter<"Transaction"> | Date | string
@@ -335,9 +335,9 @@ export type TransactionWhereUniqueInput = Prisma.AtLeast<{
   categoryId?: Prisma.UuidNullableFilter<"Transaction"> | string | null
   type?: Prisma.EnumTransactionTypeFilter<"Transaction"> | $Enums.TransactionType
   bucket?: Prisma.EnumBudgetBucketNullableFilter<"Transaction"> | $Enums.BudgetBucket | null
-  amount?: Prisma.BigIntFilter<"Transaction"> | bigint | number
+  amount?: Prisma.DecimalFilter<"Transaction"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.StringNullableFilter<"Transaction"> | string | null
-  totalBillAmount?: Prisma.BigIntNullableFilter<"Transaction"> | bigint | number | null
+  totalBillAmount?: Prisma.DecimalNullableFilter<"Transaction"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   sharedWith?: Prisma.StringNullableFilter<"Transaction"> | string | null
   isSettled?: Prisma.BoolFilter<"Transaction"> | boolean
   transactionAt?: Prisma.DateTimeFilter<"Transaction"> | Date | string
@@ -384,9 +384,9 @@ export type TransactionScalarWhereWithAggregatesInput = {
   categoryId?: Prisma.UuidNullableWithAggregatesFilter<"Transaction"> | string | null
   type?: Prisma.EnumTransactionTypeWithAggregatesFilter<"Transaction"> | $Enums.TransactionType
   bucket?: Prisma.EnumBudgetBucketNullableWithAggregatesFilter<"Transaction"> | $Enums.BudgetBucket | null
-  amount?: Prisma.BigIntWithAggregatesFilter<"Transaction"> | bigint | number
+  amount?: Prisma.DecimalWithAggregatesFilter<"Transaction"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.StringNullableWithAggregatesFilter<"Transaction"> | string | null
-  totalBillAmount?: Prisma.BigIntNullableWithAggregatesFilter<"Transaction"> | bigint | number | null
+  totalBillAmount?: Prisma.DecimalNullableWithAggregatesFilter<"Transaction"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   sharedWith?: Prisma.StringNullableWithAggregatesFilter<"Transaction"> | string | null
   isSettled?: Prisma.BoolWithAggregatesFilter<"Transaction"> | boolean
   transactionAt?: Prisma.DateTimeWithAggregatesFilter<"Transaction"> | Date | string
@@ -398,9 +398,9 @@ export type TransactionCreateInput = {
   id?: string
   type: $Enums.TransactionType
   bucket?: $Enums.BudgetBucket | null
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
-  totalBillAmount?: bigint | number | null
+  totalBillAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   sharedWith?: string | null
   isSettled?: boolean
   transactionAt?: Date | string
@@ -422,9 +422,9 @@ export type TransactionUncheckedCreateInput = {
   categoryId?: string | null
   type: $Enums.TransactionType
   bucket?: $Enums.BudgetBucket | null
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
-  totalBillAmount?: bigint | number | null
+  totalBillAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   sharedWith?: string | null
   isSettled?: boolean
   transactionAt?: Date | string
@@ -440,9 +440,9 @@ export type TransactionUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
   bucket?: Prisma.NullableEnumBudgetBucketFieldUpdateOperationsInput | $Enums.BudgetBucket | null
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  totalBillAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  totalBillAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   sharedWith?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isSettled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   transactionAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -464,9 +464,9 @@ export type TransactionUncheckedUpdateInput = {
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
   bucket?: Prisma.NullableEnumBudgetBucketFieldUpdateOperationsInput | $Enums.BudgetBucket | null
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  totalBillAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  totalBillAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   sharedWith?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isSettled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   transactionAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -485,9 +485,9 @@ export type TransactionCreateManyInput = {
   categoryId?: string | null
   type: $Enums.TransactionType
   bucket?: $Enums.BudgetBucket | null
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
-  totalBillAmount?: bigint | number | null
+  totalBillAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   sharedWith?: string | null
   isSettled?: boolean
   transactionAt?: Date | string
@@ -499,9 +499,9 @@ export type TransactionUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
   bucket?: Prisma.NullableEnumBudgetBucketFieldUpdateOperationsInput | $Enums.BudgetBucket | null
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  totalBillAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  totalBillAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   sharedWith?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isSettled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   transactionAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -516,9 +516,9 @@ export type TransactionUncheckedUpdateManyInput = {
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
   bucket?: Prisma.NullableEnumBudgetBucketFieldUpdateOperationsInput | $Enums.BudgetBucket | null
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  totalBillAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  totalBillAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   sharedWith?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isSettled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   transactionAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -737,12 +737,12 @@ export type EnumTransactionTypeFieldUpdateOperationsInput = {
   set?: $Enums.TransactionType
 }
 
-export type NullableBigIntFieldUpdateOperationsInput = {
-  set?: bigint | number | null
-  increment?: bigint | number
-  decrement?: bigint | number
-  multiply?: bigint | number
-  divide?: bigint | number
+export type NullableDecimalFieldUpdateOperationsInput = {
+  set?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  increment?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  decrement?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  multiply?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
 export type TransactionCreateNestedOneWithoutRecurringLogInput = {
@@ -809,9 +809,9 @@ export type TransactionCreateWithoutUserInput = {
   id?: string
   type: $Enums.TransactionType
   bucket?: $Enums.BudgetBucket | null
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
-  totalBillAmount?: bigint | number | null
+  totalBillAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   sharedWith?: string | null
   isSettled?: boolean
   transactionAt?: Date | string
@@ -831,9 +831,9 @@ export type TransactionUncheckedCreateWithoutUserInput = {
   categoryId?: string | null
   type: $Enums.TransactionType
   bucket?: $Enums.BudgetBucket | null
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
-  totalBillAmount?: bigint | number | null
+  totalBillAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   sharedWith?: string | null
   isSettled?: boolean
   transactionAt?: Date | string
@@ -881,9 +881,9 @@ export type TransactionScalarWhereInput = {
   categoryId?: Prisma.UuidNullableFilter<"Transaction"> | string | null
   type?: Prisma.EnumTransactionTypeFilter<"Transaction"> | $Enums.TransactionType
   bucket?: Prisma.EnumBudgetBucketNullableFilter<"Transaction"> | $Enums.BudgetBucket | null
-  amount?: Prisma.BigIntFilter<"Transaction"> | bigint | number
+  amount?: Prisma.DecimalFilter<"Transaction"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.StringNullableFilter<"Transaction"> | string | null
-  totalBillAmount?: Prisma.BigIntNullableFilter<"Transaction"> | bigint | number | null
+  totalBillAmount?: Prisma.DecimalNullableFilter<"Transaction"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   sharedWith?: Prisma.StringNullableFilter<"Transaction"> | string | null
   isSettled?: Prisma.BoolFilter<"Transaction"> | boolean
   transactionAt?: Prisma.DateTimeFilter<"Transaction"> | Date | string
@@ -895,9 +895,9 @@ export type TransactionCreateWithoutAccountInput = {
   id?: string
   type: $Enums.TransactionType
   bucket?: $Enums.BudgetBucket | null
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
-  totalBillAmount?: bigint | number | null
+  totalBillAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   sharedWith?: string | null
   isSettled?: boolean
   transactionAt?: Date | string
@@ -917,9 +917,9 @@ export type TransactionUncheckedCreateWithoutAccountInput = {
   categoryId?: string | null
   type: $Enums.TransactionType
   bucket?: $Enums.BudgetBucket | null
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
-  totalBillAmount?: bigint | number | null
+  totalBillAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   sharedWith?: string | null
   isSettled?: boolean
   transactionAt?: Date | string
@@ -961,9 +961,9 @@ export type TransactionCreateWithoutCategoryInput = {
   id?: string
   type: $Enums.TransactionType
   bucket?: $Enums.BudgetBucket | null
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
-  totalBillAmount?: bigint | number | null
+  totalBillAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   sharedWith?: string | null
   isSettled?: boolean
   transactionAt?: Date | string
@@ -983,9 +983,9 @@ export type TransactionUncheckedCreateWithoutCategoryInput = {
   accountId: string
   type: $Enums.TransactionType
   bucket?: $Enums.BudgetBucket | null
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
-  totalBillAmount?: bigint | number | null
+  totalBillAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   sharedWith?: string | null
   isSettled?: boolean
   transactionAt?: Date | string
@@ -1027,9 +1027,9 @@ export type TransactionCreateWithoutRecurringLogInput = {
   id?: string
   type: $Enums.TransactionType
   bucket?: $Enums.BudgetBucket | null
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
-  totalBillAmount?: bigint | number | null
+  totalBillAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   sharedWith?: string | null
   isSettled?: boolean
   transactionAt?: Date | string
@@ -1050,9 +1050,9 @@ export type TransactionUncheckedCreateWithoutRecurringLogInput = {
   categoryId?: string | null
   type: $Enums.TransactionType
   bucket?: $Enums.BudgetBucket | null
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
-  totalBillAmount?: bigint | number | null
+  totalBillAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   sharedWith?: string | null
   isSettled?: boolean
   transactionAt?: Date | string
@@ -1083,9 +1083,9 @@ export type TransactionUpdateWithoutRecurringLogInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
   bucket?: Prisma.NullableEnumBudgetBucketFieldUpdateOperationsInput | $Enums.BudgetBucket | null
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  totalBillAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  totalBillAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   sharedWith?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isSettled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   transactionAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1106,9 +1106,9 @@ export type TransactionUncheckedUpdateWithoutRecurringLogInput = {
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
   bucket?: Prisma.NullableEnumBudgetBucketFieldUpdateOperationsInput | $Enums.BudgetBucket | null
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  totalBillAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  totalBillAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   sharedWith?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isSettled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   transactionAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1123,9 +1123,9 @@ export type TransactionCreateWithoutSavingsContributionInput = {
   id?: string
   type: $Enums.TransactionType
   bucket?: $Enums.BudgetBucket | null
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
-  totalBillAmount?: bigint | number | null
+  totalBillAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   sharedWith?: string | null
   isSettled?: boolean
   transactionAt?: Date | string
@@ -1146,9 +1146,9 @@ export type TransactionUncheckedCreateWithoutSavingsContributionInput = {
   categoryId?: string | null
   type: $Enums.TransactionType
   bucket?: $Enums.BudgetBucket | null
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
-  totalBillAmount?: bigint | number | null
+  totalBillAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   sharedWith?: string | null
   isSettled?: boolean
   transactionAt?: Date | string
@@ -1179,9 +1179,9 @@ export type TransactionUpdateWithoutSavingsContributionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
   bucket?: Prisma.NullableEnumBudgetBucketFieldUpdateOperationsInput | $Enums.BudgetBucket | null
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  totalBillAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  totalBillAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   sharedWith?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isSettled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   transactionAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1202,9 +1202,9 @@ export type TransactionUncheckedUpdateWithoutSavingsContributionInput = {
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
   bucket?: Prisma.NullableEnumBudgetBucketFieldUpdateOperationsInput | $Enums.BudgetBucket | null
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  totalBillAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  totalBillAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   sharedWith?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isSettled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   transactionAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1219,9 +1219,9 @@ export type TransactionCreateWithoutDebtPaymentInput = {
   id?: string
   type: $Enums.TransactionType
   bucket?: $Enums.BudgetBucket | null
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
-  totalBillAmount?: bigint | number | null
+  totalBillAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   sharedWith?: string | null
   isSettled?: boolean
   transactionAt?: Date | string
@@ -1242,9 +1242,9 @@ export type TransactionUncheckedCreateWithoutDebtPaymentInput = {
   categoryId?: string | null
   type: $Enums.TransactionType
   bucket?: $Enums.BudgetBucket | null
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
-  totalBillAmount?: bigint | number | null
+  totalBillAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   sharedWith?: string | null
   isSettled?: boolean
   transactionAt?: Date | string
@@ -1275,9 +1275,9 @@ export type TransactionUpdateWithoutDebtPaymentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
   bucket?: Prisma.NullableEnumBudgetBucketFieldUpdateOperationsInput | $Enums.BudgetBucket | null
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  totalBillAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  totalBillAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   sharedWith?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isSettled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   transactionAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1298,9 +1298,9 @@ export type TransactionUncheckedUpdateWithoutDebtPaymentInput = {
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
   bucket?: Prisma.NullableEnumBudgetBucketFieldUpdateOperationsInput | $Enums.BudgetBucket | null
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  totalBillAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  totalBillAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   sharedWith?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isSettled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   transactionAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1315,9 +1315,9 @@ export type TransactionCreateWithoutAttachmentsInput = {
   id?: string
   type: $Enums.TransactionType
   bucket?: $Enums.BudgetBucket | null
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
-  totalBillAmount?: bigint | number | null
+  totalBillAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   sharedWith?: string | null
   isSettled?: boolean
   transactionAt?: Date | string
@@ -1338,9 +1338,9 @@ export type TransactionUncheckedCreateWithoutAttachmentsInput = {
   categoryId?: string | null
   type: $Enums.TransactionType
   bucket?: $Enums.BudgetBucket | null
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
-  totalBillAmount?: bigint | number | null
+  totalBillAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   sharedWith?: string | null
   isSettled?: boolean
   transactionAt?: Date | string
@@ -1371,9 +1371,9 @@ export type TransactionUpdateWithoutAttachmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
   bucket?: Prisma.NullableEnumBudgetBucketFieldUpdateOperationsInput | $Enums.BudgetBucket | null
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  totalBillAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  totalBillAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   sharedWith?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isSettled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   transactionAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1394,9 +1394,9 @@ export type TransactionUncheckedUpdateWithoutAttachmentsInput = {
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
   bucket?: Prisma.NullableEnumBudgetBucketFieldUpdateOperationsInput | $Enums.BudgetBucket | null
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  totalBillAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  totalBillAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   sharedWith?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isSettled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   transactionAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1413,9 +1413,9 @@ export type TransactionCreateManyUserInput = {
   categoryId?: string | null
   type: $Enums.TransactionType
   bucket?: $Enums.BudgetBucket | null
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
-  totalBillAmount?: bigint | number | null
+  totalBillAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   sharedWith?: string | null
   isSettled?: boolean
   transactionAt?: Date | string
@@ -1427,9 +1427,9 @@ export type TransactionUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
   bucket?: Prisma.NullableEnumBudgetBucketFieldUpdateOperationsInput | $Enums.BudgetBucket | null
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  totalBillAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  totalBillAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   sharedWith?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isSettled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   transactionAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1449,9 +1449,9 @@ export type TransactionUncheckedUpdateWithoutUserInput = {
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
   bucket?: Prisma.NullableEnumBudgetBucketFieldUpdateOperationsInput | $Enums.BudgetBucket | null
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  totalBillAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  totalBillAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   sharedWith?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isSettled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   transactionAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1469,9 +1469,9 @@ export type TransactionUncheckedUpdateManyWithoutUserInput = {
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
   bucket?: Prisma.NullableEnumBudgetBucketFieldUpdateOperationsInput | $Enums.BudgetBucket | null
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  totalBillAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  totalBillAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   sharedWith?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isSettled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   transactionAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1485,9 +1485,9 @@ export type TransactionCreateManyAccountInput = {
   categoryId?: string | null
   type: $Enums.TransactionType
   bucket?: $Enums.BudgetBucket | null
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
-  totalBillAmount?: bigint | number | null
+  totalBillAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   sharedWith?: string | null
   isSettled?: boolean
   transactionAt?: Date | string
@@ -1499,9 +1499,9 @@ export type TransactionUpdateWithoutAccountInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
   bucket?: Prisma.NullableEnumBudgetBucketFieldUpdateOperationsInput | $Enums.BudgetBucket | null
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  totalBillAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  totalBillAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   sharedWith?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isSettled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   transactionAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1521,9 +1521,9 @@ export type TransactionUncheckedUpdateWithoutAccountInput = {
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
   bucket?: Prisma.NullableEnumBudgetBucketFieldUpdateOperationsInput | $Enums.BudgetBucket | null
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  totalBillAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  totalBillAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   sharedWith?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isSettled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   transactionAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1541,9 +1541,9 @@ export type TransactionUncheckedUpdateManyWithoutAccountInput = {
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
   bucket?: Prisma.NullableEnumBudgetBucketFieldUpdateOperationsInput | $Enums.BudgetBucket | null
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  totalBillAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  totalBillAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   sharedWith?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isSettled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   transactionAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1557,9 +1557,9 @@ export type TransactionCreateManyCategoryInput = {
   accountId: string
   type: $Enums.TransactionType
   bucket?: $Enums.BudgetBucket | null
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
-  totalBillAmount?: bigint | number | null
+  totalBillAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   sharedWith?: string | null
   isSettled?: boolean
   transactionAt?: Date | string
@@ -1571,9 +1571,9 @@ export type TransactionUpdateWithoutCategoryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
   bucket?: Prisma.NullableEnumBudgetBucketFieldUpdateOperationsInput | $Enums.BudgetBucket | null
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  totalBillAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  totalBillAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   sharedWith?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isSettled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   transactionAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1593,9 +1593,9 @@ export type TransactionUncheckedUpdateWithoutCategoryInput = {
   accountId?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
   bucket?: Prisma.NullableEnumBudgetBucketFieldUpdateOperationsInput | $Enums.BudgetBucket | null
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  totalBillAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  totalBillAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   sharedWith?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isSettled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   transactionAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1613,9 +1613,9 @@ export type TransactionUncheckedUpdateManyWithoutCategoryInput = {
   accountId?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumTransactionTypeFieldUpdateOperationsInput | $Enums.TransactionType
   bucket?: Prisma.NullableEnumBudgetBucketFieldUpdateOperationsInput | $Enums.BudgetBucket | null
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  totalBillAmount?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  totalBillAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   sharedWith?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isSettled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   transactionAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1776,9 +1776,12 @@ export type $TransactionPayload<ExtArgs extends runtime.Types.Extensions.Interna
     categoryId: string | null
     type: $Enums.TransactionType
     bucket: $Enums.BudgetBucket | null
-    amount: bigint
+    /**
+     * In the currency of the account.
+     */
+    amount: runtime.Decimal
     note: string | null
-    totalBillAmount: bigint | null
+    totalBillAmount: runtime.Decimal | null
     sharedWith: string | null
     isSettled: boolean
     transactionAt: Date
@@ -2220,9 +2223,9 @@ export interface TransactionFieldRefs {
   readonly categoryId: Prisma.FieldRef<"Transaction", 'String'>
   readonly type: Prisma.FieldRef<"Transaction", 'TransactionType'>
   readonly bucket: Prisma.FieldRef<"Transaction", 'BudgetBucket'>
-  readonly amount: Prisma.FieldRef<"Transaction", 'BigInt'>
+  readonly amount: Prisma.FieldRef<"Transaction", 'Decimal'>
   readonly note: Prisma.FieldRef<"Transaction", 'String'>
-  readonly totalBillAmount: Prisma.FieldRef<"Transaction", 'BigInt'>
+  readonly totalBillAmount: Prisma.FieldRef<"Transaction", 'Decimal'>
   readonly sharedWith: Prisma.FieldRef<"Transaction", 'String'>
   readonly isSettled: Prisma.FieldRef<"Transaction", 'Boolean'>
   readonly transactionAt: Prisma.FieldRef<"Transaction", 'DateTime'>

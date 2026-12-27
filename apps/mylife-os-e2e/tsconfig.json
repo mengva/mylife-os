@@ -1,0 +1,5 @@
+{
+  // Same options and aliases as the server: api-preload.ts imports the server's code.
+  "extends": "../mylife-os-server/tsconfig.json",
+  "include": ["./src", "./tests", "./playwright.config.ts"]
+}

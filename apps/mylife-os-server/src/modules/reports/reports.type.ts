@@ -1,8 +1,9 @@
 import type { BudgetBucket, GoalStatus, MoodType, SongStatus } from "@/server/generated/client";
 import type { CategoryColorToken } from "@workspace/shared/schema/finance";
+import type { CurrencyChoiceDto } from "../finance/accounts/accounts.type";
 import type { ReportPeriod } from "@workspace/shared/schema/reports";
 
-// Report DTOs. Dates are "YYYY-MM-DD" strings, months "YYYY-MM", money whole LAK numbers.
+// Report DTOs. Dates are "YYYY-MM-DD" strings, months "YYYY-MM", money numbers.
 
 export interface ReportRangeDto {
     /** First day of the period (inclusive). */
@@ -39,11 +40,15 @@ export interface ReportBucketDto {
     planned: number | null;
 }
 
-export interface ReportFinanceDto {
+/** Every amount is in `currencyCode`: amounts in different currencies are never added. */
+export interface ReportFinanceDto extends CurrencyChoiceDto {
     current: ReportFinanceTotalsDto;
     previous: ReportFinanceTotalsDto;
     change: { income: number | null; expense: number | null; net: number | null };
-    /** Share of income kept (net / income), as a percentage; null without income. */
+    /**
+     * Share of income kept, as a percentage; null without income. Money moved to a savings goal is kept,
+     * and money taken back out of one is not new income.
+     */
     savingsRate: number | null;
     trend: ReportTrendPointDto[];
     categories: ReportCategorySpendDto[];

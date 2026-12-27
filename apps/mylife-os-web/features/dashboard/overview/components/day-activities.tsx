@@ -14,7 +14,7 @@ import { DashboardEmpty, DashboardPanel, DashboardPanelTitle } from "./dashboard
 export function DayActivities({ activities }: { activities: DashboardActivities }) {
   const { t } = useT(NS)
   const locale = useAppLocale()
-  const title = activities.date === todayDateOnly() ? t("activities.today") : formatDateOnly(activities.date, locale)
+  const title = activities.date === todayDateOnly() ? t("activities.today") : formatDateOnly(activities.date)
   const more = activities.total - activities.items.length
 
   return (

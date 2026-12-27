@@ -17,7 +17,7 @@ const readers: Record<BackupSectionValue, (userId: string) => Promise<unknown>> 
 };
 
 /**
- * Plain JSON copy: BigInt (finance amounts) -> string; Date and Decimal use their toJSON.
+ * Plain JSON copy: BigInt (file sizes) -> string; Date and Decimal (finance amounts) use their toJSON, a string.
  * Keeps the download file valid JSON and avoids transformer-specific types on the wire.
  */
 const toJsonSafe = (value: unknown): unknown =>

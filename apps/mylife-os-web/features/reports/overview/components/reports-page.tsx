@@ -6,11 +6,11 @@ import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 import { Loading } from "@/components/common/loading"
+import { CurrencySelect } from "@/components/finance/currency-select"
 import { FinanceEmptyState } from "@/components/finance/finance-empty-state"
 import { FinancePageHeader } from "@/components/finance/finance-page-header"
-import { formatDateOnly } from "@/lib/finance/finance-format"
+import { formatDateOnly, formatDateTime } from "@/lib/dates/dates"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
-import { createDateFormat } from "@/lib/i18n/intl-format"
 import { REPORT_PERIODS, type ReportPeriod } from "@workspace/shared/schema/reports"
 import { useReport } from "../hooks/use-report"
 import { NS } from "../overview.constants"
@@ -27,26 +27,19 @@ import { SongsReport } from "./songs-report"
 
 const PERIOD_KEY: Record<ReportPeriod, string> = { month: "period.month", "six-months": "period.sixMonths" }
 
-/** The fields of Date.toLocaleString(), which this label used before. */
-const GENERATED_AT_FORMAT: Intl.DateTimeFormatOptions = {
-  year: "numeric",
-  month: "numeric",
-  day: "numeric",
-  hour: "numeric",
-  minute: "numeric",
-  second: "numeric",
-}
-
 export default function ReportsPage() {
   const { t } = useT(NS)
   const locale = useAppLocale()
   const [period, setPeriod] = useState<ReportPeriod>("month")
-  const { report, isLoading, isFetching, isError, refetch } = useReport(period)
+  const [chosenCurrency, setChosenCurrency] = useState<string>()
+  const { report, isLoading, isFetching, isError, refetch } = useReport(period, chosenCurrency)
+  // A new choice shows at once in the selector, while its amounts are still loading.
+  const selectedCurrency = chosenCurrency ?? report?.finance.currencyCode
 
   const rangeText = report
     ? t("rangeLabel", {
-      start: formatDateOnly(report.range.start, locale),
-      end: formatDateOnly(inclusiveEnd(report.range.end), locale),
+      start: formatDateOnly(report.range.start),
+      end: formatDateOnly(inclusiveEnd(report.range.end)),
     })
     : undefined
 
@@ -58,6 +51,9 @@ export default function ReportsPage() {
         subtitle={rangeText ? `${t("subtitle")} · ${rangeText}` : t("subtitle")}
         actions={
           <div className="flex flex-wrap items-center gap-2 print:hidden">
+            {selectedCurrency && (
+              <CurrencySelect value={selectedCurrency} onChange={setChosenCurrency} saved={report?.finance.currencies} />
+            )}
             <div role="group" aria-label={t("period.label")} className="inline-flex rounded-xl border border-border bg-card p-1">
               {REPORT_PERIODS.map((value) => (
                 <button
@@ -96,9 +92,9 @@ export default function ReportsPage() {
 
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-3 print:grid-cols-3">
             <div className="lg:col-span-2 print:col-span-2">
-              <IncomeExpenseChart trend={report.finance.trend} />
+              <IncomeExpenseChart trend={report.finance.trend} currencyCode={report.finance.currencyCode} />
             </div>
-            <CategorySpending categories={report.finance.categories} />
+            <CategorySpending categories={report.finance.categories} currencyCode={report.finance.currencyCode} />
           </div>
 
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3 print:grid-cols-2">
@@ -111,7 +107,7 @@ export default function ReportsPage() {
           </div>
 
           <p className="hidden text-xs text-muted-foreground print:block">
-            {t("generatedAt", { date: createDateFormat(locale === "lo" ? "lo-LA" : "en-US", GENERATED_AT_FORMAT).format(new Date(report.generatedAt)) })}
+            {t("generatedAt", { date: formatDateTime(report.generatedAt, locale) })}
           </p>
         </div>
       )}

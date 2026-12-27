@@ -1,17 +1,21 @@
 "use client"
 
-import { ExternalLink, GraduationCap, Trash2 } from "lucide-react"
+import { ExternalLink, GraduationCap, Pencil, Trash2 } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Button, buttonVariants } from "@workspace/ui/components/button"
-import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { NS } from "../learning.constants"
 import type { LearningRecord } from "../learning.types"
-import { formatLongDate } from "../learning.utils"
+import { formatDateOnly } from "@/lib/dates/dates"
 
-export function LearningRow({ record, onDelete }: { record: LearningRecord; onDelete: () => void }) {
+interface Props {
+  record: LearningRecord
+  onEdit: () => void
+  onDelete: () => void
+}
+
+export function LearningRow({ record, onEdit, onDelete }: Props) {
   const { t } = useT(NS)
-  const locale = useAppLocale()
-  const meta = [formatLongDate(record.learnedAt, locale), t("minutes", { count: record.durationMinutes }), record.description]
+  const meta = [formatDateOnly(record.learnedAt), t("minutes", { count: record.durationMinutes }), record.description]
     .filter(Boolean)
     .join(" · ")
 
@@ -39,6 +43,9 @@ export function LearningRow({ record, onDelete }: { record: LearningRecord; onDe
           <ExternalLink className="size-3.5" />
         </a>
       )}
+      <Button variant="outline" size="icon-sm" onClick={onEdit} aria-label={t("edit")} title={t("edit")}>
+        <Pencil className="size-3.5" />
+      </Button>
       <Button variant="outline" size="icon-sm" onClick={onDelete} aria-label={t("delete")} title={t("delete")}>
         <Trash2 className="size-3.5" />
       </Button>

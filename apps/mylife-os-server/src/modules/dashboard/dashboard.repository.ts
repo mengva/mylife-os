@@ -1,8 +1,8 @@
 import { prisma } from "@/server/config/config.db";
 
 // Read-only queries for the dashboard. Every query is scoped to one user.
-// Totals by type / bucket come from FinanceOverviewRepository; spending by
-// category and budgets come from ReportsRepository; balances from FinanceAccountsServices.
+// Totals by type / bucket / category come from FinanceBudgetsRepository; category names and
+// budgets from ReportsRepository; balances from FinanceAccountsServices.
 
 export class DashboardRepository {
     static findUserName(userId: string) {
@@ -15,14 +15,14 @@ export class DashboardRepository {
     static findActiveAccounts(userId: string) {
         return prisma.financeAccount.findMany({
             where: { userId, isActive: true },
-            select: { id: true, openingBalance: true },
+            select: { id: true, currencyCode: true, openingBalance: true },
         });
     }
 
-    /** Type, amount and time of every transaction in [start, end) (for the cash-flow chart). */
-    static findTransactionFlow(userId: string, start: Date, end: Date) {
+    /** Type, amount and time of every transaction in [start, end) in one currency (for the cash-flow chart). */
+    static findTransactionFlow(userId: string, currencyCode: string, start: Date, end: Date) {
         return prisma.transaction.findMany({
-            where: { userId, transactionAt: { gte: start, lt: end } },
+            where: { userId, account: { currencyCode }, transactionAt: { gte: start, lt: end } },
             select: { type: true, amount: true, transactionAt: true },
         });
     }
@@ -39,7 +39,7 @@ export class DashboardRepository {
                 note: true,
                 transactionAt: true,
                 category: { select: { name: true, color: true } },
-                account: { select: { name: true } },
+                account: { select: { name: true, currencyCode: true } },
             },
         });
     }
@@ -99,6 +99,7 @@ export class DashboardRepository {
                 direction: true,
                 dueDate: true,
                 principalAmount: true,
+                currencyCode: true,
             },
         });
         if (debts.length === 0) return { debts, paid: [] };
@@ -110,18 +111,15 @@ export class DashboardRepository {
         return { debts, paid };
     }
 
-    /** Active recurring items due in [start, end), soonest first. */
-    static findRecurringDue(userId: string, start: Date, end: Date, take: number) {
+    /**
+     * Active recurring items whose next due date is before `end`, overdue ones too, soonest first.
+     * An item that has ended keeps a next due date after its end date: the caller leaves it out.
+     */
+    static findRecurringDue(userId: string, end: Date) {
         return prisma.recurringExpense.findMany({
-            where: {
-                userId,
-                isActive: true,
-                nextDueAt: { gte: start, lt: end },
-                OR: [{ endDate: null }, { endDate: { gte: start } }],
-            },
+            where: { userId, isActive: true, nextDueAt: { lt: end } },
             orderBy: { nextDueAt: "asc" },
-            take,
-            select: { id: true, title: true, type: true, interval: true, amount: true, nextDueAt: true },
+            select: { id: true, title: true, type: true, interval: true, amount: true, currencyCode: true, nextDueAt: true, endDate: true },
         });
     }
 }

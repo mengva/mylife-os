@@ -7,6 +7,20 @@
 // other languages keep using Intl. Lao numbers use "," for thousands and "." for decimals
 // ("₭1,250,000", "12.5"), as Chrome shows them, so every browser shows the same.
 
+import type { Locale } from "@workspace/shared/locale/common"
+import { getDateSettings } from "@/lib/dates/date-settings"
+
+/** Thai dates use the Gregorian year (2027), like the other languages, not the Buddhist one (2570). */
+const INTL_LOCALES: Record<Exclude<Locale, "en">, string> = {
+  lo: "lo-LA",
+  th: "th-TH-u-ca-gregory",
+  zh: "zh-CN",
+}
+
+/** The Intl name of a UI language. English is "en-US" (Jan 15, 2027) unless "en-GB" (15 Jan 2027) is asked. */
+export const intlLocale = (locale: Locale, english: "en-US" | "en-GB" = "en-US"): string =>
+  locale === "en" ? english : INTL_LOCALES[locale]
+
 /** The subset of Intl.DateTimeFormat that the app uses. */
 export interface DateFormatter {
   format(date?: Date | number): string
@@ -60,7 +74,7 @@ const expandStyles = (options: Intl.DateTimeFormatOptions): Intl.DateTimeFormatO
 const pad2 = (value: number) => String(value).padStart(2, "0")
 
 /** Calendar and clock fields of a moment in a time zone (the browser's when none is given). */
-const fieldsOf = (date: Date, timeZone: string | undefined) => {
+export const dateFieldsOf = (date: Date, timeZone: string | undefined) => {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone,
     year: "numeric",
@@ -97,7 +111,7 @@ const laoDateFormat = (options: Intl.DateTimeFormatOptions): DateFormatter => {
     format(input = Date.now()) {
       const date = typeof input === "number" ? new Date(input) : input
       if (Number.isNaN(date.getTime())) throw new RangeError("Invalid time value")
-      const f = fieldsOf(date, fields.timeZone)
+      const f = dateFieldsOf(date, fields.timeZone)
 
       let datePart: string
       if (fields.month === "numeric" || fields.month === "2-digit") {
@@ -131,9 +145,11 @@ const laoDateFormat = (options: Intl.DateTimeFormatOptions): DateFormatter => {
 /**
  * Like `new Intl.DateTimeFormat(locale, options)`, but Lao ("lo", "lo-LA") gives the same text
  * on the server and in every browser. Other locales are passed to Intl unchanged.
+ * Without a `timeZone` the time zone of the user's preferences is used.
  */
 export function createDateFormat(locale: string, options: Intl.DateTimeFormatOptions = {}): DateFormatter {
-  return isLao(locale) ? laoDateFormat(options) : new Intl.DateTimeFormat(locale, options)
+  const zoned = { timeZone: getDateSettings().timeZone, ...options }
+  return isLao(locale) ? laoDateFormat(zoned) : new Intl.DateTimeFormat(locale, zoned)
 }
 
 /** Lao words for the compact suffixes ("₭1.3 ລ້ານ"). */

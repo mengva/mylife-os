@@ -4,10 +4,11 @@ import { createPatcher, errorOf } from "@/server/utils/util.testHelpers";
 // Test env comes from the bunfig preload; this loads the shared settings like server.ts does.
 await import("@/server/config/config.env");
 
-const [{ MusicUploadServices: Upload }, { MusicUploadRepository: Repo }, { MediaServices: Media }] = await Promise.all([
+const [{ MusicUploadServices: Upload }, { MusicUploadRepository: Repo }, { MediaServices: Media }, { TrashServices }] = await Promise.all([
     import("./upload.services"),
     import("./upload.repository"),
     import("@/server/modules/media/media.services"),
+    import("@/server/modules/settings/trash/trash.services"),
 ]);
 
 const { patch, restore } = createPatcher();
@@ -36,7 +37,6 @@ const stub = () => {
     patch(Repo, "findVersion", async () => ({ id: "v" }));
     patch(Repo, "clearPrimary", step("clearPrimary", { count: 1 }));
     patch(Repo, "create", create);
-    patch(Repo, "delete", step("delete", { id: "a" }));
     patch(Media, "verifyUpload", verify);
     patch(Media, "markReady", markReady);
     patch(Media, "release", release);
@@ -71,19 +71,16 @@ describe("confirming an upload", () => {
     });
 });
 
-describe("deleting an audio file", () => {
-    it("deletes the row first, then releases its stored file", async () => {
-        const { calls, release } = stub();
-        patch(Repo, "findOwnAudio", async () => ({ id: "a", assetId: "f" }));
-        expect(await Upload.remove(actor, "a")).toEqual({ id: "a" });
-        expect(calls).toEqual(["delete", "release"]);
-        expect(release.mock.calls[0] as unknown).toEqual([["f"], "db"]);
+describe("remove", () => {
+    it("moves the caller's audio file to the trash and hands back the item for Undo", async () => {
+        const trash = mock(async () => "trash-1" as string | null);
+        patch(TrashServices, "trash", trash);
+        expect(await Upload.remove(actor, "a")).toEqual({ id: "a", trashItemId: "trash-1" });
+        expect(trash.mock.calls).toEqual([["u", "audio", "a"]] as never);
     });
 
-    it("answers not found for someone else's audio", async () => {
-        const { calls } = stub();
-        patch(Repo, "findOwnAudio", async () => null);
-        expect(await errorOf(Upload.remove(actor, "a"))).toMatchObject({ code: "NOT_FOUND" });
-        expect(calls).toEqual([]);
+    it("answers NOT_FOUND, in the user's language, when the trash finds nothing of this user", async () => {
+        patch(TrashServices, "trash", async () => null);
+        expect(await errorOf(Upload.remove({ ...actor, locale: "lo" }, "a"))).toMatchObject({ code: "NOT_FOUND", message: "ບໍ່ພົບໄຟລ໌ສຽງ." });
     });
 });

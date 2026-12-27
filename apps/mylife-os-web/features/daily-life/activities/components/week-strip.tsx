@@ -4,13 +4,12 @@ import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
 import { NS } from "../activities.constants"
-import { addDays, dateLocale } from "../activities.utils"
-import { toISODate } from "../activities.utils"
 import { cn } from "@workspace/ui/lib/utils"
-import { createDateFormat } from "@/lib/i18n/intl-format"
+import { addDays, formatDateOnly, formatDayParts } from "@/lib/dates/dates"
+import { useAppLocale } from "@/lib/i18n/use-app-locale"
 
 interface Props {
-  weekStart: Date
+  weekStart: string
   selected: string
   today: string
   counts: Record<string, number>
@@ -21,17 +20,15 @@ interface Props {
 }
 
 export function WeekStrip({ weekStart, selected, today, counts, onSelect, onPrev, onNext, onToday }: Props) {
-  const { t, i18n } = useT(NS)
-  const locale = dateLocale(i18n.language)
+  const { t } = useT(NS)
+  const locale = useAppLocale()
   const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i))
-  const weekday = createDateFormat(locale, { weekday: "short" })
-  const dm = createDateFormat(locale, { day: "numeric", month: "short" })
 
   return (
     <section className="rounded-2xl bg-card p-4 md:p-5">
       <div className="mb-4 flex items-center gap-2">
         <h2 className="mr-auto text-base font-semibold">
-          {dm.format(days[0])} – {dm.format(days[6])} {days[6] ? days[6].getFullYear() : ""}
+          {formatDateOnly(days[0])} – {formatDateOnly(days[6])}
         </h2>
         <Button variant="outline" size="icon" onClick={onPrev} aria-label={t("week.prev")}>
           <ChevronLeft className="size-4" />
@@ -46,8 +43,7 @@ export function WeekStrip({ weekStart, selected, today, counts, onSelect, onPrev
       </div>
 
       <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
-        {days.map((d) => {
-          const key = toISODate(d)
+        {days.map((key) => {
           const isSel = key === selected
           return (
             <button
@@ -63,10 +59,10 @@ export function WeekStrip({ weekStart, selected, today, counts, onSelect, onPrev
               )}
             >
               <small className={cn("block text-xs", !isSel && "text-muted-foreground")}>
-                {weekday.format(d)}
+                {formatDayParts(key, locale, { weekday: "short" })}
               </small>
               <b className={cn("my-0.5 block text-lg", key === today && !isSel && "text-primary")}>
-                {d.getDate()}
+                {Number(key.slice(8))}
               </b>
               <span className={cn("text-xs", !isSel && "text-muted-foreground")}>{counts[key] || "·"}</span>
             </button>

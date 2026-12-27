@@ -1,4 +1,4 @@
-// Media validation text (en + lo).
+// Media validation text (en + lo + th + zh).
 export {
     getValidationMessage as getMediaValidationMessage,
     getValidationLabel as getMediaValidationLabel,

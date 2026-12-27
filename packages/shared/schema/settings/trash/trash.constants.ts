@@ -16,6 +16,12 @@
  * - categoryBudget:      one budget line of a month
  * - debtPayment:         one payment of a debt, with its transaction
  * - savingsContribution: one contribution to (or withdrawal from) a savings goal
+ * - recurringExpense:    a recurring item with its history (its transactions stay)
+ * - song:     a song with its lyrics versions, audio files, journal links and listening history
+ * - playlist: a playlist with the order of its tracks (the audio files stay)
+ * - audio:    one audio file of a song, with its places in playlists
+ * - receipt:  one receipt of a transaction
+ * - contact:  a contact with its photo and the links to its debts (the debts stay)
  */
 export const TRASH_ENTITIES = [
     "journalDay",
@@ -32,6 +38,12 @@ export const TRASH_ENTITIES = [
     "categoryBudget",
     "debtPayment",
     "savingsContribution",
+    "recurringExpense",
+    "song",
+    "playlist",
+    "audio",
+    "contact",
+    "receipt",
 ] as const;
 export type TrashEntity = (typeof TRASH_ENTITIES)[number];
 

@@ -1,6 +1,5 @@
-import type { Locale } from "@workspace/shared/locale/common"
-import type { ActivityHistoryFilters, AuditAction } from "./activity-history.types"
-import { createDateFormat } from "@/lib/i18n/intl-format"
+import type { ActivityHistoryFilters, ActivityHistoryTranslate, AuditAction } from "./activity-history.types"
+import { addDays, momentOf } from "@/lib/dates/dates"
 
 export const EMPTY_FILTERS: ActivityHistoryFilters = { search: "", action: "", entity: "", from: "", to: "" }
 
@@ -15,14 +14,14 @@ export const actionVariant = (action: AuditAction) => {
   }
 }
 
-export const formatDateTime = (iso: string, locale: Locale) =>
-  createDateFormat(locale === "lo" ? "lo-LA" : "en-US", { dateStyle: "medium", timeStyle: "short" }).format(
-    new Date(iso)
-  )
+/** The kind of record in words. The server may record a kind that has no text here yet: that shows its own name. */
+export const entityName = (entity: string, t: ActivityHistoryTranslate) => t(`entityName.${entity}`, { defaultValue: entity })
 
-/** Local "YYYY-MM-DD" -> ISO timestamp at the start or end of that local day. */
+export { formatDateTime } from "@/lib/dates/dates"
+
+/** "YYYY-MM-DD" -> the first or last moment of that day for the user. */
 export const dayBoundaryToIso = (value: string, edge: "start" | "end") =>
-  new Date(`${value}T${edge === "start" ? "00:00:00" : "23:59:59.999"}`).toISOString()
+  edge === "start" ? momentOf(value) : new Date(Date.parse(momentOf(addDays(value, 1))) - 1).toISOString()
 
 /** Both dates set and the start after the end. */
 export const isRangeInvalid = (filters: Pick<ActivityHistoryFilters, "from" | "to">) =>

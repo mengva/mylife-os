@@ -8,14 +8,16 @@ import trpc from './client';
 import { getBrowserFingerprint } from '../device/fingerprint';
 import { signCanonicalRequest } from '../device/device-crypto';
 import { resolveApiBaseUrl } from '../api-url/api-url.js';
+import { resolveLocale, type Locale } from '@workspace/shared/locale/common';
+import { LOCALE_COOKIE } from '../i18n/languages';
 import { TRPC_MAX_BATCH_SIZE } from '@workspace/shared/schema/common';
 
 // Read the user's locale from the NEXT_LOCALE cookie.
 // Falls back to 'en' on the server or when the cookie is missing/invalid.
-const getCurrentLocale = (): 'lo' | 'en' => {
+const getCurrentLocale = (): Locale => {
   if (typeof document === 'undefined') return 'en';
-  const match = document.cookie.match(/(?:^|;\s*)NEXT_LOCALE=(lo|en)/);
-  return match?.[1] === 'lo' ? 'lo' : 'en';
+  const cookie = document.cookie.split('; ').find((entry) => entry.startsWith(`${LOCALE_COOKIE}=`));
+  return resolveLocale(cookie?.slice(LOCALE_COOKIE.length + 1));
 };
 
 // Resolve the API base URL.

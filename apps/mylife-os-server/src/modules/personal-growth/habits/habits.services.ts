@@ -9,17 +9,19 @@ import {
     type ZodValidationHabitsOverview,
     type ZodValidationSetHabitActive,
     type ZodValidationToggleHabitLog,
+    type ZodValidationUpdateHabit,
 } from "@workspace/shared/schema/personal-growth";
 import {
     daysBetweenDateOnly,
     dateOnlyToDate,
     emptyToNull,
-    mondayOf,
     personalGrowthError,
     shiftDateOnly,
+    startOfWeek,
     toDateOnly,
     type PersonalGrowthActor,
 } from "../personal-growth.utils";
+import { PreferencesServices } from "@/server/modules/settings/preferences/preferences.services";
 import { TrashServices } from "@/server/modules/settings/trash/trash.services";
 import { HabitsRepository as Repo, type HabitRow } from "./habits.repository";
 import type { HabitDto, HabitHeatmapDayDto, HabitLogToggleDto, HabitsOverviewDto } from "./habits.type";
@@ -42,25 +44,29 @@ function dailyStreak(done: Set<string>, today: string): number {
 }
 
 /** Weekly habits: weeks in a row that met the target (the current week counts once it is met). */
-function weeklyStreak(done: Set<string>, today: string, target: number): number {
-    const countWeek = (monday: string) => {
+function weeklyStreak(done: Set<string>, firstDayOfWeek: string, target: number): number {
+    const countWeek = (firstDay: string) => {
         let count = 0;
-        for (let i = 0; i < 7; i++) if (done.has(shiftDateOnly(monday, i))) count += 1;
+        for (let i = 0; i < 7; i++) if (done.has(shiftDateOnly(firstDay, i))) count += 1;
         return count;
     };
-    let monday = mondayOf(today);
-    if (countWeek(monday) < target) monday = shiftDateOnly(monday, -7);
+    let week = firstDayOfWeek;
+    if (countWeek(week) < target) week = shiftDateOnly(week, -7);
     let streak = 0;
-    while (countWeek(monday) >= target && streak * 7 < LOOKBACK_DAYS) {
+    while (countWeek(week) >= target && streak * 7 < LOOKBACK_DAYS) {
         streak += 1;
-        monday = shiftDateOnly(monday, -7);
+        week = shiftDateOnly(week, -7);
     }
     return streak;
 }
 
+/** Times per week; a daily habit is ticked once a day. */
+const targetFor = (input: Pick<ZodValidationCreateHabit, "frequency" | "targetCount">) =>
+    input.frequency === "DAILY" ? 1 : input.targetCount;
+
 type HabitWithDone = HabitRow & { done: Set<string>; start: string };
 
-function toHabitDto(habit: HabitWithDone, today: string, weekDates: string[]): HabitDto {
+function toHabitDto(habit: HabitWithDone, today: string, firstDayOfWeek: string, weekDates: string[]): HabitDto {
     const weekly = habit.frequency !== "DAILY";
     const target = weekly ? Math.max(1, habit.targetCount) : 1;
 
@@ -70,9 +76,8 @@ function toHabitDto(habit: HabitWithDone, today: string, weekDates: string[]): H
     for (let i = 0; i < tracked; i++) if (habit.done.has(shiftDateOnly(today, -i))) doneInWindow += 1;
     const expected = weekly ? (target * tracked) / 7 : tracked;
 
-    const monday = mondayOf(today);
     let thisWeekCount = 0;
-    for (let d = monday; d <= today; d = shiftDateOnly(d, 1)) if (habit.done.has(d)) thisWeekCount += 1;
+    for (let d = firstDayOfWeek; d <= today; d = shiftDateOnly(d, 1)) if (habit.done.has(d)) thisWeekCount += 1;
 
     return {
         id: habit.id,
@@ -85,7 +90,7 @@ function toHabitDto(habit: HabitWithDone, today: string, weekDates: string[]): H
         startDate: habit.start,
         week: weekDates.map((date) => habit.done.has(date)),
         thisWeekCount,
-        streak: weekly ? weeklyStreak(habit.done, today, target) : dailyStreak(habit.done, today),
+        streak: weekly ? weeklyStreak(habit.done, firstDayOfWeek, target) : dailyStreak(habit.done, today),
         rate: Math.min(100, Math.round((doneInWindow / Math.max(expected, 1)) * 100)),
     };
 }
@@ -93,7 +98,11 @@ function toHabitDto(habit: HabitWithDone, today: string, weekDates: string[]): H
 export class HabitsServices {
     static async overview(actor: PersonalGrowthActor, input: ZodValidationHabitsOverview): Promise<HabitsOverviewDto> {
         const today = input.today;
-        const rows = await Repo.findWithLogsSince(actor.userId, dateOnlyToDate(shiftDateOnly(today, -LOOKBACK_DAYS)));
+        const [rows, weekStartsOn] = await Promise.all([
+            Repo.findWithLogsSince(actor.userId, dateOnlyToDate(shiftDateOnly(today, -LOOKBACK_DAYS))),
+            PreferencesServices.weekStartsOn(actor.userId),
+        ]);
+        const firstDayOfWeek = startOfWeek(today, weekStartsOn);
         const habits: HabitWithDone[] = rows.map((row) => ({
             ...row,
             start: toDateOnly(row.startDate),
@@ -101,12 +110,12 @@ export class HabitsServices {
         }));
 
         const weekDates = Array.from({ length: HABIT_WEEK_DAYS }, (_, i) => shiftDateOnly(today, i - (HABIT_WEEK_DAYS - 1)));
-        const dtos = habits.map((habit) => toHabitDto(habit, today, weekDates));
+        const dtos = habits.map((habit) => toHabitDto(habit, today, firstDayOfWeek, weekDates));
         const active = habits.filter((h) => h.isActive);
         const activeDtos = dtos.filter((h) => h.isActive);
 
-        // Heatmap: Monday-first weeks; each day = share of the habits that were active and started by then.
-        const firstDay = shiftDateOnly(mondayOf(today), -7 * (HABIT_HEATMAP_WEEKS - 1));
+        // Heatmap: weeks start on the user's first day; each day = share of the habits that were active and started by then.
+        const firstDay = shiftDateOnly(firstDayOfWeek, -7 * (HABIT_HEATMAP_WEEKS - 1));
         const heatmap: HabitHeatmapDayDto[] = Array.from({ length: HABIT_HEATMAP_WEEKS * 7 }, (_, i) => {
             const date = shiftDateOnly(firstDay, i);
             if (date > today) return { date, ratio: null, done: 0, total: 0 };
@@ -138,10 +147,28 @@ export class HabitsServices {
             description: emptyToNull(input.description),
             icon: input.icon,
             frequency: input.frequency,
-            targetCount: input.frequency === "DAILY" ? 1 : input.targetCount,
+            targetCount: targetFor(input),
             startDate: dateOnlyToDate(input.startDate),
         });
         return { id: row.id };
+    }
+
+    /** Ticked days, the pause state and the description stay as they are. Streaks and rates follow the new target. */
+    static async update(actor: PersonalGrowthActor, input: ZodValidationUpdateHabit) {
+        const { count } = await Repo.update(actor.userId, input.id, {
+            name: input.name,
+            icon: input.icon,
+            frequency: input.frequency,
+            targetCount: targetFor(input),
+            startDate: dateOnlyToDate(input.startDate),
+        });
+        if (count === 0) {
+            const exists = await Repo.findById(actor.userId, input.id);
+            return exists
+                ? personalGrowthError(actor, "habitStartAfterLog", "BAD_REQUEST")
+                : personalGrowthError(actor, "habitNotFound", "NOT_FOUND");
+        }
+        return { id: input.id };
     }
 
     static async setActive(actor: PersonalGrowthActor, input: ZodValidationSetHabitActive) {

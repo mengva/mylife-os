@@ -23,6 +23,8 @@ export function ActivityFilters({ search, onSearch, status, onStatus, categories
   const { t } = useT(NS)
   const chip = "flex h-8 items-center gap-2 rounded-full border px-3.5 text-sm font-medium transition-colors"
 
+  const statusItems = (["all", "pending", "done"] as const).map((value) => ({ value, label: t(`status.${value}`) }))
+
   return (
     <div className="flex flex-wrap items-center gap-3">
       <div className="relative min-w-52 max-w-80 flex-1">
@@ -30,14 +32,16 @@ export function ActivityFilters({ search, onSearch, status, onStatus, categories
         <Input value={search} onChange={(e) => onSearch(e.target.value)} placeholder={t("searchPlaceholder")} className="pl-9" />
       </div>
 
-      <Select value={status} onValueChange={(v) => onStatus(v as StatusFilter)}>
+      <Select items={statusItems} value={status} onValueChange={(v) => onStatus(v as StatusFilter)}>
         <SelectTrigger className="w-44">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="all">{t("status.all")}</SelectItem>
-          <SelectItem value="pending">{t("status.pending")}</SelectItem>
-          <SelectItem value="done">{t("status.done")}</SelectItem>
+          {statusItems.map((item) => (
+            <SelectItem key={item.value} value={item.value}>
+              {item.label}
+            </SelectItem>
+          ))}
         </SelectContent>
       </Select>
 

@@ -3,6 +3,7 @@
 import { useT } from "next-i18next/client"
 import trpc from "@/lib/trpc/client"
 import { runWithToast } from "@/lib/toast/run-with-toast"
+import { useTrashUndo } from "@/features/settings/trash"
 import type {
   PlaylistMoveDirection,
   ZodValidationCreatePlaylist,
@@ -39,6 +40,7 @@ export function useAudioOptions(search: string) {
 export function usePlaylistMutations() {
   const { t } = useT(NS)
   const utils = trpc.useUtils()
+  const runWithUndo = useTrashUndo()
   const refresh = () => utils.app.music.playlists.invalidate()
 
   const createMutation = trpc.app.music.playlists.create.useMutation({ onSuccess: refresh })
@@ -54,7 +56,7 @@ export function usePlaylistMutations() {
     create: async (input: ZodValidationCreatePlaylist) =>
       (await runWithToast(createMutation.mutateAsync(input), t("error.create"))).data,
     remove: async (id: string) => {
-      await runWithToast(removeMutation.mutateAsync({ id }), t("error.delete"))
+      await runWithUndo(removeMutation.mutateAsync({ id }), t("error.delete"))
     },
     addAudio: async (input: ZodValidationPlaylistAudio) => {
       await runWithToast(addMutation.mutateAsync(input), t("error.change"))

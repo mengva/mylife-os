@@ -1,0 +1,19 @@
+{
+  "title": "Something went wrong",
+  "description": "We hit a temporary problem on our side. Your data is safe. Please try again.",
+  "errorId": "Error ID",
+  "copy": "Copy",
+  "copied": "Copied",
+  "retry": "Try again",
+  "retrying": "Retrying…",
+  "dashboard": "Back to dashboard",
+  "details": "Technical details",
+  "tip": "If it keeps happening, send this error ID to support.",
+  "theme": "Toggle theme",
+  "labels": {
+    "status": "Status",
+    "time": "Time",
+    "path": "Path",
+    "message": "Message"
+  }
+}

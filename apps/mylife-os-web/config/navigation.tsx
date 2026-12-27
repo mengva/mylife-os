@@ -28,6 +28,7 @@ import {
   MessageCircle,
   Users,
   BookUser,
+  CalendarSync,
 } from "lucide-react";
 
 export interface NavLink {
@@ -200,6 +201,12 @@ export const resources: IResources[] = [
         subject: "savings",
         href: "/finance/savings",
         icon: <PiggyBank size={18} />,
+      },
+      {
+        title: "nav.recurring",
+        subject: "recurring",
+        href: "/finance/recurring",
+        icon: <CalendarSync size={18} />,
       },
       {
         title: "nav.debts",

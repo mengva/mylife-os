@@ -1,4 +1,4 @@
-// Shared locale infrastructure and cross-module validation text (en + lo).
+// Shared locale infrastructure and cross-module validation text (en + lo + th + zh).
 export type { Locale } from "./common.locale.type";
 export * from "./common.locale.constants";
 export { getFileValidationMessage, type FileValidationMessageKey } from "./common.locale.file";

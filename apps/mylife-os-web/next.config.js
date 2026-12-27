@@ -33,6 +33,8 @@ const apiBaseUrl = resolveApiBaseUrl(
 );
 
 export default {
+  // The e2e tests build into a folder of their own (apps/mylife-os-e2e).
+  distDir: process.env.NEXT_DIST_DIR || '.next',
   devIndicators: false,
   poweredByHeader: false,
   env: Object.fromEntries(sharedEnvKeys.map((key) => [key, process.env[key] ?? ''])),
@@ -40,11 +42,11 @@ export default {
     return [{ source: '/:path*', headers: getStaticSecurityHeaders(process.env.NODE_ENV === 'production') }];
   },
   async rewrites() {
+    const apiOrigin = apiBaseUrl.replace(/\/$/, "");
     return [
-      {
-        source: "/trpc/:path*",
-        destination: `${apiBaseUrl.replace(/\/$/, "")}/trpc/:path*`,
-      },
+      { source: "/trpc/:path*", destination: `${apiOrigin}/trpc/:path*` },
+      // Private photos: on this origin, so the browser sends the session cookie.
+      { source: "/media/:path*", destination: `${apiOrigin}/media/:path*` },
     ];
   },
 };

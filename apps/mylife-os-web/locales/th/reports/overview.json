@@ -1,0 +1,108 @@
+{
+  "title": "รายงาน",
+  "subtitle": "การเงิน นิสัย และโปรเจกต์ของคุณเป็นอย่างไร",
+  "rangeLabel": "{{start}} – {{end}}",
+  "exportPdf": "ส่งออก PDF",
+  "generatedAt": "สร้างเมื่อ {{date}}",
+  "retry": "ลองใหม่",
+  "period": {
+    "label": "ช่วงเวลารายงาน",
+    "month": "เดือนนี้",
+    "sixMonths": "6 เดือนล่าสุด"
+  },
+  "error": {
+    "load": "โหลดรายงานไม่ได้"
+  },
+  "cards": {
+    "income": "รายรับ",
+    "expense": "รายจ่าย",
+    "net": "เงินคงเหลือสุทธิ",
+    "journalStreak": "บันทึกประจำวันต่อเนื่อง",
+    "vsPrevious": "{{value}} เทียบกับช่วงก่อน",
+    "noPrevious": "ไม่มีข้อมูลก่อนหน้าให้เปรียบเทียบ",
+    "savingsRate": "เก็บไว้ {{value}}% ของรายรับ",
+    "days_one": "{{count}} วัน",
+    "days_other": "{{count}} วัน",
+    "journalEntries_one": "{{count}} บันทึกในช่วงนี้",
+    "journalEntries_other": "{{count}} บันทึกในช่วงนี้"
+  },
+  "trend": {
+    "title": "รายรับเทียบกับรายจ่าย",
+    "subtitle": "6 เดือนล่าสุด",
+    "income": "รายรับ",
+    "expense": "รายจ่าย",
+    "net": "สุทธิ",
+    "month": "เดือน",
+    "showTable": "แสดงเป็นตาราง",
+    "ariaLabel": "กราฟแท่งรายรับและรายจ่ายรายเดือนของ 6 เดือนล่าสุด",
+    "empty": "ไม่มีรายการใน 6 เดือนล่าสุด"
+  },
+  "categories": {
+    "title": "รายจ่ายตามหมวดหมู่",
+    "subtitle": "มากที่สุดก่อน",
+    "other": "อื่นๆ",
+    "uncategorised": "ไม่มีหมวดหมู่",
+    "empty": "ไม่มีรายจ่ายในช่วงเวลานี้"
+  },
+  "budget": {
+    "title": "งบประมาณ",
+    "plannedIncome": "รายรับที่วางแผน {{amount}}",
+    "noBudget": "ยังไม่ได้ตั้งงบประมาณของช่วงนี้",
+    "ofPlan": "{{percent}}% ของแผน {{planned}}",
+    "over": "เกินแผน {{planned}} ไป {{amount}}",
+    "unassigned": "รายจ่าย {{amount}} ไม่มีกลุ่มงบประมาณ",
+    "buckets": {
+      "NEEDS": "จำเป็น",
+      "WANTS": "อยากได้",
+      "SAVINGS": "เงินออม"
+    }
+  },
+  "habits": {
+    "title": "นิสัย",
+    "activeDays": "ทำอย่างน้อยหนึ่งนิสัยใน {{active}} จาก {{days}} วัน",
+    "checkins": "เช็กแล้ว {{done}} จาก {{expected}} ครั้ง",
+    "empty": "ไม่มีนิสัยที่ใช้งานอยู่"
+  },
+  "goals": {
+    "title": "เป้าหมาย",
+    "average": "ความคืบหน้าเฉลี่ย",
+    "completedInPeriod_one": "สำเร็จ {{count}} เป้าหมายในช่วงนี้",
+    "completedInPeriod_other": "สำเร็จ {{count}} เป้าหมายในช่วงนี้",
+    "due": "ครบกำหนด {{date}}",
+    "noDeadline": "ไม่มีกำหนด",
+    "empty": "ยังไม่มีเป้าหมาย",
+    "status": {
+      "NOT_STARTED": "ยังไม่เริ่ม",
+      "IN_PROGRESS": "กำลังทำ",
+      "COMPLETED": "สำเร็จแล้ว",
+      "CANCELLED": "ยกเลิก"
+    }
+  },
+  "mood": {
+    "title": "อารมณ์",
+    "entries_one": "บันทึก {{count}} วัน",
+    "entries_other": "บันทึก {{count}} วัน",
+    "days_one": "{{count}} วัน",
+    "days_other": "{{count}} วัน",
+    "empty": "ไม่มีการบันทึกอารมณ์ในช่วงเวลานี้"
+  },
+  "songs": {
+    "title": "เพลง",
+    "total_one": "{{count}} เพลง",
+    "total_other": "{{count}} เพลง",
+    "empty": "ยังไม่มีเพลง",
+    "status": {
+      "IDEA": "ไอเดีย",
+      "WRITING": "กำลังเขียน",
+      "RECORDING": "กำลังบันทึกเสียง",
+      "FINISHED": "เสร็จแล้ว"
+    }
+  },
+  "learning": {
+    "title": "การเรียนรู้",
+    "sessions_one": "{{count}} ครั้ง",
+    "sessions_other": "{{count}} ครั้ง",
+    "general": "ทั่วไป",
+    "empty": "ไม่มีบันทึกการเรียนรู้ในช่วงเวลานี้"
+  }
+}

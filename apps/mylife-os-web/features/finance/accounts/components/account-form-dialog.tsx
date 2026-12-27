@@ -16,15 +16,16 @@ import {
   accountTypeHasChannel,
   accountTypeNeedsChannel,
   BANK_CHANNEL_CODES,
-  CURRENCY_CODES,
   getFinanceAccountsValidation,
   OTHER_CHANNEL_CODE,
   WALLET_CHANNEL_CODES,
   type ZodValidationCreateAccount,
 } from "@workspace/shared/schema/finance"
+import { CurrencyOptions } from "@/components/finance/currency-options"
 import { FormField } from "@/components/finance/form-field"
+import { moneyInputProps } from "@/lib/finance/money-input"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
-import { COMMON_NS, CURRENCY_NS, NS } from "../accounts.constants"
+import { COMMON_NS, NS } from "../accounts.constants"
 import type { FinanceAccount } from "../accounts.types"
 import { useDefaultCurrency } from "../hooks/use-default-currency"
 
@@ -50,18 +51,19 @@ const emptyValues = (currencyCode: string): ZodValidationCreateAccount => ({
 export function AccountFormDialog({ open, onOpenChange, account, onSave }: Props) {
   const { t } = useT(NS)
   const { t: tc } = useT(COMMON_NS)
-  const { t: tCurrency } = useT(CURRENCY_NS)
   const locale = useAppLocale()
   const defaultCurrency = useDefaultCurrency()
 
+  const schemas = getFinanceAccountsValidation(locale)
   const form = useForm<ZodValidationCreateAccount>({
-    resolver: zodResolver(getFinanceAccountsValidation(locale).zodValidationCreateAccount),
+    resolver: zodResolver(account ? schemas.zodValidationEditAccountForm : schemas.zodValidationCreateAccount),
     defaultValues: emptyValues(defaultCurrency),
   })
   const { register, handleSubmit, reset, resetField, setValue, control, formState } = form
   const errors = formState.errors
   const type = useWatch({ control, name: "type" })
   const channelCode = useWatch({ control, name: "channelCode" })
+  const currencyCode = useWatch({ control, name: "currencyCode" })
   const channelRequired = accountTypeNeedsChannel(type)
 
   // A hidden field is emptied, so a value the user no longer sees is not saved and cannot block the form.
@@ -71,9 +73,6 @@ export function AccountFormDialog({ open, onOpenChange, account, onSave }: Props
     setValue("accountNumber", "")
     clearChannelName()
   }
-
-  // An account saved with a code outside the list keeps it.
-  const isListed = !account || (CURRENCY_CODES as readonly string[]).includes(account.currencyCode)
 
   const fillForm = useEffectEvent(() => {
     reset(
@@ -147,12 +146,7 @@ export function AccountFormDialog({ open, onOpenChange, account, onSave }: Props
             </FormField>
             <FormField id="acc-currency" required label={t("form.currency")} error={errors.currencyCode?.message}>
               <NativeSelect id="acc-currency" className="w-full" aria-invalid={!!errors.currencyCode} {...register("currencyCode")}>
-                {!isListed && <NativeSelectOption value={account.currencyCode}>{account.currencyCode}</NativeSelectOption>}
-                {CURRENCY_CODES.map((code) => (
-                  <NativeSelectOption key={code} value={code}>
-                    {tCurrency(`currency.${code}`)}
-                  </NativeSelectOption>
-                ))}
+                <CurrencyOptions saved={account?.currencyCode} />
               </NativeSelect>
             </FormField>
           </div>
@@ -227,9 +221,7 @@ export function AccountFormDialog({ open, onOpenChange, account, onSave }: Props
           >
             <Input
               id="acc-opening"
-              type="number"
-              inputMode="numeric"
-              step={1}
+              {...moneyInputProps(currencyCode)}
               aria-invalid={!!errors.openingBalance}
               {...register("openingBalance", { valueAsNumber: true })}
             />

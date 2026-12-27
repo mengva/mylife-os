@@ -1,0 +1,49 @@
+{
+  "title": "好友",
+  "subtitle": "添加好友，开始聊天",
+  "searchTitle": "查找好友",
+  "searchPlaceholder": "邮箱或电话号码",
+  "search": "搜索",
+  "searchHint": "请输入您想添加的人的准确邮箱或电话号码。",
+  "noResult": "未找到用户。",
+  "tabs": {
+    "friends": "好友（{{count}}）",
+    "requests": "请求（{{count}}）",
+    "blocked": "已屏蔽（{{count}}）"
+  },
+  "incoming": "收到的",
+  "outgoing": "发出的",
+  "emptyFriends": "还没有好友。在上方搜索并添加。",
+  "emptyIncoming": "没有收到请求。",
+  "emptyOutgoing": "没有发出请求。",
+  "emptyBlocked": "您没有屏蔽任何人。",
+  "friendsSince": "{{date}} 成为好友",
+  "requestedAt": "{{date}} 发送请求",
+  "actions": {
+    "addFriend": "添加好友",
+    "accept": "接受",
+    "decline": "拒绝",
+    "cancelRequest": "取消请求",
+    "message": "发消息",
+    "removeFriend": "删除好友",
+    "block": "屏蔽",
+    "unblock": "取消屏蔽",
+    "more": "更多操作"
+  },
+  "relation": {
+    "FRIEND": "好友",
+    "REQUEST_SENT": "已发送请求",
+    "REQUEST_RECEIVED": "向您发送了请求",
+    "BLOCKED": "已屏蔽"
+  },
+  "removeTitle": "将 {{name}} 从好友中删除？",
+  "removeDescription": "你们将无法再互发消息。",
+  "blockTitle": "屏蔽 {{name}}？",
+  "blockDescription": "对方将从您的好友中删除，且无法向您发送请求或消息。",
+  "cancel": "取消",
+  "online": "在线",
+  "offline": "离线",
+  "loadError": "无法加载您的好友。",
+  "retry": "重试",
+  "saveError": "出错了，请重试。"
+}

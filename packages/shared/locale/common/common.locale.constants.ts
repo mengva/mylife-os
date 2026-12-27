@@ -1,5 +1,8 @@
 import type { Locale } from "./common.locale.type";
 
+/** Every supported language: Lao, English, Thai and Chinese (Simplified). */
+export const LOCALES = ["lo", "en", "th", "zh"] as const;
+
 export type ValidationMessageParams = Record<string, string | number>;
 
 export const interpolateValidationMessage = (
@@ -13,6 +16,20 @@ export const interpolateValidationMessage = (
 };
 
 const DEFAULT_LOCALE: Locale = "en";
+
+/**
+ * The first supported language in a locale or Accept-Language value ("zh-CN,zh;q=0.9" -> "zh").
+ * Only the language part counts, so a region never matches ("fr-TH" is not Thai).
+ * Falls back to English.
+ */
+export const resolveLocale = (value?: string | null): Locale => {
+    for (const tag of (value ?? "").toLowerCase().split(",")) {
+        const language = tag.trim().split(/[-_;]/)[0];
+        const locale = LOCALES.find((supported) => supported === language);
+        if (locale) return locale;
+    }
+    return DEFAULT_LOCALE;
+};
 
 export type LocaleTable<K extends string> = Record<Locale, Record<K, string>>;
 

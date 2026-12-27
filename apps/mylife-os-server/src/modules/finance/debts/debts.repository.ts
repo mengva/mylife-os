@@ -1,4 +1,5 @@
 import { prisma } from "@/server/config/config.db";
+import { ZERO_AMOUNT } from "../finance.utils";
 import type { Prisma } from "@/server/generated/client";
 
 type DbClient = Prisma.TransactionClient | typeof prisma;
@@ -9,12 +10,13 @@ const DEBT_SELECT = {
     personName: true,
     title: true,
     description: true,
+    currencyCode: true,
     principalAmount: true,
     dueDate: true,
     status: true,
     createdAt: true,
     _count: { select: { payments: true } },
-    contact: { select: { id: true, name: true, avatarAsset: { select: { storageKey: true } } } },
+    contact: { select: { id: true, name: true, avatarAsset: { select: { id: true } } } },
 } satisfies Prisma.DebtSelect;
 
 export type DebtRow = Prisma.DebtGetPayload<{ select: typeof DEBT_SELECT }>;
@@ -26,7 +28,8 @@ const PAYMENT_SELECT = {
     amount: true,
     paidAt: true,
     note: true,
-    account: { select: { name: true } },
+    account: { select: { name: true, currencyCode: true } },
+    transaction: { select: { amount: true } },
 } satisfies Prisma.DebtPaymentSelect;
 
 export type DebtPaymentRow = Prisma.DebtPaymentGetPayload<{ select: typeof PAYMENT_SELECT }>;
@@ -63,7 +66,7 @@ export class FinanceDebtsRepository {
 
     static async sumPaid(debtId: string, db: DbClient = prisma) {
         const result = await db.debtPayment.aggregate({ where: { debtId }, _sum: { amount: true } });
-        return result._sum.amount ?? BigInt(0);
+        return result._sum.amount ?? ZERO_AMOUNT;
     }
 
     static create(data: Prisma.DebtUncheckedCreateInput) {

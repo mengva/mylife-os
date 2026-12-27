@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from "react";
 import { Search, X } from "lucide-react";
 import { useT } from "next-i18next/client";
+import type { Locale } from "@workspace/shared/locale/common";
 import { Input } from "@workspace/ui/components/input";
 import { cn } from "@workspace/ui/lib/utils";
 import {
@@ -14,7 +15,7 @@ import { MOODS } from "../data/mood-items";
 import { NS } from "../journal.constants";
 
 interface EmojiPickerBoxProps {
-    lang: "lo" | "en";
+    lang: Locale;
     /** The selected emoji; leave it out when the picker only adds emoji to a text. */
     value?: MoodKey | null;
     /** Small emoji without names and frame, for a popover. */
@@ -43,8 +44,7 @@ export function EmojiPickerBox({
             return (
                 item.emoji.includes(q) ||
                 item.key.toLowerCase().includes(q) ||
-                item.label.lo.toLowerCase().includes(q) ||
-                item.label.en.toLowerCase().includes(q) ||
+                Object.values(item.label).some((label) => label.toLowerCase().includes(q)) ||
                 item.keywords.some((kw) => kw.toLowerCase().includes(q))
             );
         });

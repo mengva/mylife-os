@@ -86,10 +86,10 @@ export const toOptionalDateOnly = (value: Date | null | undefined): string | nul
 export const shiftDateOnly = (value: string, days: number): string =>
     toDateOnly(new Date(dateOnlyToDate(value).getTime() + days * DAY_MS));
 
-/** Monday of the week that contains the date ("YYYY-MM-DD"). */
-export const mondayOf = (value: string): string => {
+/** First day of the week that contains the date ("YYYY-MM-DD"). `weekStartsOn`: 0 = Sunday, 1 = Monday, 6 = Saturday. */
+export const startOfWeek = (value: string, weekStartsOn: number): string => {
     const weekday = dateOnlyToDate(value).getUTCDay(); // 0 = Sunday
-    return shiftDateOnly(value, -((weekday + 6) % 7));
+    return shiftDateOnly(value, -((weekday - weekStartsOn + 7) % 7));
 };
 
 /** Whole days from `from` to `to` (both "YYYY-MM-DD"). */

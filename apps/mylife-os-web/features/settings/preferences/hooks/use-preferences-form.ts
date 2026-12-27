@@ -12,6 +12,7 @@ import {
   type ZodValidationUpdatePreferences,
 } from "@workspace/shared/schema/settings"
 import type { Locale } from "@workspace/shared/locale/common"
+import { LOCALE_COOKIE } from "@/lib/i18n/languages"
 import { THEME_TO_LOCAL } from "../preferences.constants"
 import type { Preferences, PreferencesFormValues } from "../preferences.types"
 import { toFormValues } from "../preferences.utils"
@@ -29,7 +30,7 @@ export function usePreferencesForm(
   onSave: (input: ZodValidationUpdatePreferences) => Promise<Preferences>
 ) {
   const { theme: activeTheme, setTheme } = useTheme()
-  const changeLanguage = useChangeLanguage("NEXT_LOCALE")
+  const changeLanguage = useChangeLanguage(LOCALE_COOKIE)
   const schema = useMemo(() => getSettingsPreferencesValidation(locale).zodValidationUpdatePreferences, [locale])
 
   const form = useForm<PreferencesFormValues, unknown, ZodValidationUpdatePreferences>({

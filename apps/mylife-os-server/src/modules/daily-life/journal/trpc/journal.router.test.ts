@@ -37,7 +37,9 @@ describeProcedures(
 
 // The rules of the mood question's schema, and the mood list both apps share.
 const { describe, expect, it } = await import("bun:test");
-const { getDailyLifeJournalValidation } = await import("@workspace/shared/schema/daily-life");
+const { getActivitiesValidation, getDailyLifeJournalValidation, getJournalValidation } = await import("@workspace/shared/schema/daily-life");
+const { getJournalValidationLabel, getValidationLabel } = await import("@workspace/shared/locale/daily-life");
+const { LOCALES } = await import("@workspace/shared/locale/common");
 const { MOOD_TYPES } = await import("@workspace/shared/emoji/mood.constants");
 const { MoodType } = await import("@/server/generated/client");
 
@@ -61,6 +63,24 @@ describe("zodValidationSaveMood", () => {
         expect(firstMessage(lo.safeParse({ date: DAY, mood: "HAPPY" }))).toBe("ກະລຸນາເລືອກ ອາລົມ ທີ່ຖືກຕ້ອງ");
         expect(firstMessage(lo.safeParse({ date: "2999-01-01", mood: "CRYING" }))).toBe("ວັນທີຕ້ອງບໍ່ແມ່ນວັນທີໃນອະນາຄົດ");
     });
+});
+
+describe("a text with HTML", () => {
+    const messageOf = (schema: { safeParse: (value: string) => { error?: { issues: { message: string }[] } } }) =>
+        schema.safeParse("<b>x</b>").error?.issues[0]?.message;
+
+    for (const locale of LOCALES) {
+        it(`is refused with the name of the field in the user's language (${locale})`, () => {
+            const journal = getJournalValidation(locale);
+            const activity = getActivitiesValidation(locale);
+            expect(messageOf(journal.zodValidationJournalEntry)).toContain(getJournalValidationLabel(locale, "journalEntry"));
+            expect(messageOf(journal.zodValidationJournalTag)).toContain(getJournalValidationLabel(locale, "tag"));
+            expect(messageOf(activity.zodValidationActivityName)).toContain(getValidationLabel(locale, "activityName"));
+            expect(messageOf(activity.zodValidationActivityDescription)).toContain(getValidationLabel(locale, "activityDescription"));
+            expect(messageOf(activity.zodValidationActivityCategory)).toContain(getValidationLabel(locale, "activityCategory"));
+            expect(messageOf(activity.zodValidationTag)).toContain(getValidationLabel(locale, "tag"));
+        });
+    }
 });
 
 describe("MOOD_TYPES", () => {

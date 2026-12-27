@@ -9,7 +9,8 @@ import { parse } from "dotenv"
  * process.env. Every key of the app's env files is replaced here: keys that
  * packages/.env also defines get the shared, non-secret value from there, the
  * rest become "" (NODE_ENV becomes "test"). Only key names are read from the
- * real files; their values are dropped.
+ * real files; their values are dropped. The other shared values are set too: the
+ * shared schemas read them when they load (next.config.js does the same).
  */
 
 const APP_DIR = fileURLToPath(new URL("../../", import.meta.url))
@@ -33,6 +34,6 @@ const keysOf = (file: string): string[] => (existsSync(file) ? Object.keys(parse
 
 const shared = existsSync(SHARED_ENV_FILE) ? parse(readFileSync(SHARED_ENV_FILE)) : {}
 
-for (const key of new Set([...APP_ENV_FILES.flatMap(keysOf), ...Object.keys(TEST_ENV)])) {
+for (const key of new Set([...APP_ENV_FILES.flatMap(keysOf), ...Object.keys(shared), ...Object.keys(TEST_ENV)])) {
   process.env[key] = TEST_ENV[key] ?? shared[key] ?? ""
 }

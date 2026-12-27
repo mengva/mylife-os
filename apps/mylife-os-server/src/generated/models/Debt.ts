@@ -27,11 +27,11 @@ export type AggregateDebt = {
 }
 
 export type DebtAvgAggregateOutputType = {
-  principalAmount: number | null
+  principalAmount: runtime.Decimal | null
 }
 
 export type DebtSumAggregateOutputType = {
-  principalAmount: bigint | null
+  principalAmount: runtime.Decimal | null
 }
 
 export type DebtMinAggregateOutputType = {
@@ -42,7 +42,8 @@ export type DebtMinAggregateOutputType = {
   contactId: string | null
   title: string | null
   description: string | null
-  principalAmount: bigint | null
+  currencyCode: string | null
+  principalAmount: runtime.Decimal | null
   dueDate: Date | null
   status: $Enums.DebtStatus | null
   createdAt: Date | null
@@ -57,7 +58,8 @@ export type DebtMaxAggregateOutputType = {
   contactId: string | null
   title: string | null
   description: string | null
-  principalAmount: bigint | null
+  currencyCode: string | null
+  principalAmount: runtime.Decimal | null
   dueDate: Date | null
   status: $Enums.DebtStatus | null
   createdAt: Date | null
@@ -72,6 +74,7 @@ export type DebtCountAggregateOutputType = {
   contactId: number
   title: number
   description: number
+  currencyCode: number
   principalAmount: number
   dueDate: number
   status: number
@@ -97,6 +100,7 @@ export type DebtMinAggregateInputType = {
   contactId?: true
   title?: true
   description?: true
+  currencyCode?: true
   principalAmount?: true
   dueDate?: true
   status?: true
@@ -112,6 +116,7 @@ export type DebtMaxAggregateInputType = {
   contactId?: true
   title?: true
   description?: true
+  currencyCode?: true
   principalAmount?: true
   dueDate?: true
   status?: true
@@ -127,6 +132,7 @@ export type DebtCountAggregateInputType = {
   contactId?: true
   title?: true
   description?: true
+  currencyCode?: true
   principalAmount?: true
   dueDate?: true
   status?: true
@@ -229,7 +235,8 @@ export type DebtGroupByOutputType = {
   contactId: string | null
   title: string | null
   description: string | null
-  principalAmount: bigint
+  currencyCode: string
+  principalAmount: runtime.Decimal
   dueDate: Date | null
   status: $Enums.DebtStatus
   createdAt: Date
@@ -267,7 +274,8 @@ export type DebtWhereInput = {
   contactId?: Prisma.UuidNullableFilter<"Debt"> | string | null
   title?: Prisma.StringNullableFilter<"Debt"> | string | null
   description?: Prisma.StringNullableFilter<"Debt"> | string | null
-  principalAmount?: Prisma.BigIntFilter<"Debt"> | bigint | number
+  currencyCode?: Prisma.StringFilter<"Debt"> | string
+  principalAmount?: Prisma.DecimalFilter<"Debt"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   dueDate?: Prisma.DateTimeNullableFilter<"Debt"> | Date | string | null
   status?: Prisma.EnumDebtStatusFilter<"Debt"> | $Enums.DebtStatus
   createdAt?: Prisma.DateTimeFilter<"Debt"> | Date | string
@@ -285,6 +293,7 @@ export type DebtOrderByWithRelationInput = {
   contactId?: Prisma.SortOrderInput | Prisma.SortOrder
   title?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
+  currencyCode?: Prisma.SortOrder
   principalAmount?: Prisma.SortOrder
   dueDate?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -306,7 +315,8 @@ export type DebtWhereUniqueInput = Prisma.AtLeast<{
   contactId?: Prisma.UuidNullableFilter<"Debt"> | string | null
   title?: Prisma.StringNullableFilter<"Debt"> | string | null
   description?: Prisma.StringNullableFilter<"Debt"> | string | null
-  principalAmount?: Prisma.BigIntFilter<"Debt"> | bigint | number
+  currencyCode?: Prisma.StringFilter<"Debt"> | string
+  principalAmount?: Prisma.DecimalFilter<"Debt"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   dueDate?: Prisma.DateTimeNullableFilter<"Debt"> | Date | string | null
   status?: Prisma.EnumDebtStatusFilter<"Debt"> | $Enums.DebtStatus
   createdAt?: Prisma.DateTimeFilter<"Debt"> | Date | string
@@ -324,6 +334,7 @@ export type DebtOrderByWithAggregationInput = {
   contactId?: Prisma.SortOrderInput | Prisma.SortOrder
   title?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
+  currencyCode?: Prisma.SortOrder
   principalAmount?: Prisma.SortOrder
   dueDate?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -347,7 +358,8 @@ export type DebtScalarWhereWithAggregatesInput = {
   contactId?: Prisma.UuidNullableWithAggregatesFilter<"Debt"> | string | null
   title?: Prisma.StringNullableWithAggregatesFilter<"Debt"> | string | null
   description?: Prisma.StringNullableWithAggregatesFilter<"Debt"> | string | null
-  principalAmount?: Prisma.BigIntWithAggregatesFilter<"Debt"> | bigint | number
+  currencyCode?: Prisma.StringWithAggregatesFilter<"Debt"> | string
+  principalAmount?: Prisma.DecimalWithAggregatesFilter<"Debt"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   dueDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Debt"> | Date | string | null
   status?: Prisma.EnumDebtStatusWithAggregatesFilter<"Debt"> | $Enums.DebtStatus
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Debt"> | Date | string
@@ -360,7 +372,8 @@ export type DebtCreateInput = {
   personName: string
   title?: string | null
   description?: string | null
-  principalAmount: bigint | number
+  currencyCode?: string
+  principalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   dueDate?: Date | string | null
   status?: $Enums.DebtStatus
   createdAt?: Date | string
@@ -378,7 +391,8 @@ export type DebtUncheckedCreateInput = {
   contactId?: string | null
   title?: string | null
   description?: string | null
-  principalAmount: bigint | number
+  currencyCode?: string
+  principalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   dueDate?: Date | string | null
   status?: $Enums.DebtStatus
   createdAt?: Date | string
@@ -392,7 +406,8 @@ export type DebtUpdateInput = {
   personName?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  principalAmount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  principalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumDebtStatusFieldUpdateOperationsInput | $Enums.DebtStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -410,7 +425,8 @@ export type DebtUncheckedUpdateInput = {
   contactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  principalAmount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  principalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumDebtStatusFieldUpdateOperationsInput | $Enums.DebtStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -426,7 +442,8 @@ export type DebtCreateManyInput = {
   contactId?: string | null
   title?: string | null
   description?: string | null
-  principalAmount: bigint | number
+  currencyCode?: string
+  principalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   dueDate?: Date | string | null
   status?: $Enums.DebtStatus
   createdAt?: Date | string
@@ -439,7 +456,8 @@ export type DebtUpdateManyMutationInput = {
   personName?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  principalAmount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  principalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumDebtStatusFieldUpdateOperationsInput | $Enums.DebtStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -454,7 +472,8 @@ export type DebtUncheckedUpdateManyInput = {
   contactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  principalAmount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  principalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumDebtStatusFieldUpdateOperationsInput | $Enums.DebtStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -479,6 +498,7 @@ export type DebtCountOrderByAggregateInput = {
   contactId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  currencyCode?: Prisma.SortOrder
   principalAmount?: Prisma.SortOrder
   dueDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -498,6 +518,7 @@ export type DebtMaxOrderByAggregateInput = {
   contactId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  currencyCode?: Prisma.SortOrder
   principalAmount?: Prisma.SortOrder
   dueDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -513,6 +534,7 @@ export type DebtMinOrderByAggregateInput = {
   contactId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  currencyCode?: Prisma.SortOrder
   principalAmount?: Prisma.SortOrder
   dueDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -641,7 +663,8 @@ export type DebtCreateWithoutUserInput = {
   personName: string
   title?: string | null
   description?: string | null
-  principalAmount: bigint | number
+  currencyCode?: string
+  principalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   dueDate?: Date | string | null
   status?: $Enums.DebtStatus
   createdAt?: Date | string
@@ -657,7 +680,8 @@ export type DebtUncheckedCreateWithoutUserInput = {
   contactId?: string | null
   title?: string | null
   description?: string | null
-  principalAmount: bigint | number
+  currencyCode?: string
+  principalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   dueDate?: Date | string | null
   status?: $Enums.DebtStatus
   createdAt?: Date | string
@@ -702,7 +726,8 @@ export type DebtScalarWhereInput = {
   contactId?: Prisma.UuidNullableFilter<"Debt"> | string | null
   title?: Prisma.StringNullableFilter<"Debt"> | string | null
   description?: Prisma.StringNullableFilter<"Debt"> | string | null
-  principalAmount?: Prisma.BigIntFilter<"Debt"> | bigint | number
+  currencyCode?: Prisma.StringFilter<"Debt"> | string
+  principalAmount?: Prisma.DecimalFilter<"Debt"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   dueDate?: Prisma.DateTimeNullableFilter<"Debt"> | Date | string | null
   status?: Prisma.EnumDebtStatusFilter<"Debt"> | $Enums.DebtStatus
   createdAt?: Prisma.DateTimeFilter<"Debt"> | Date | string
@@ -715,7 +740,8 @@ export type DebtCreateWithoutPaymentsInput = {
   personName: string
   title?: string | null
   description?: string | null
-  principalAmount: bigint | number
+  currencyCode?: string
+  principalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   dueDate?: Date | string | null
   status?: $Enums.DebtStatus
   createdAt?: Date | string
@@ -732,7 +758,8 @@ export type DebtUncheckedCreateWithoutPaymentsInput = {
   contactId?: string | null
   title?: string | null
   description?: string | null
-  principalAmount: bigint | number
+  currencyCode?: string
+  principalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   dueDate?: Date | string | null
   status?: $Enums.DebtStatus
   createdAt?: Date | string
@@ -761,7 +788,8 @@ export type DebtUpdateWithoutPaymentsInput = {
   personName?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  principalAmount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  principalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumDebtStatusFieldUpdateOperationsInput | $Enums.DebtStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -778,7 +806,8 @@ export type DebtUncheckedUpdateWithoutPaymentsInput = {
   contactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  principalAmount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  principalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumDebtStatusFieldUpdateOperationsInput | $Enums.DebtStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -791,7 +820,8 @@ export type DebtCreateWithoutContactInput = {
   personName: string
   title?: string | null
   description?: string | null
-  principalAmount: bigint | number
+  currencyCode?: string
+  principalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   dueDate?: Date | string | null
   status?: $Enums.DebtStatus
   createdAt?: Date | string
@@ -807,7 +837,8 @@ export type DebtUncheckedCreateWithoutContactInput = {
   personName: string
   title?: string | null
   description?: string | null
-  principalAmount: bigint | number
+  currencyCode?: string
+  principalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   dueDate?: Date | string | null
   status?: $Enums.DebtStatus
   createdAt?: Date | string
@@ -848,7 +879,8 @@ export type DebtCreateManyUserInput = {
   contactId?: string | null
   title?: string | null
   description?: string | null
-  principalAmount: bigint | number
+  currencyCode?: string
+  principalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   dueDate?: Date | string | null
   status?: $Enums.DebtStatus
   createdAt?: Date | string
@@ -861,7 +893,8 @@ export type DebtUpdateWithoutUserInput = {
   personName?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  principalAmount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  principalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumDebtStatusFieldUpdateOperationsInput | $Enums.DebtStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -877,7 +910,8 @@ export type DebtUncheckedUpdateWithoutUserInput = {
   contactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  principalAmount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  principalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumDebtStatusFieldUpdateOperationsInput | $Enums.DebtStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -892,7 +926,8 @@ export type DebtUncheckedUpdateManyWithoutUserInput = {
   contactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  principalAmount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  principalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumDebtStatusFieldUpdateOperationsInput | $Enums.DebtStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -906,7 +941,8 @@ export type DebtCreateManyContactInput = {
   personName: string
   title?: string | null
   description?: string | null
-  principalAmount: bigint | number
+  currencyCode?: string
+  principalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   dueDate?: Date | string | null
   status?: $Enums.DebtStatus
   createdAt?: Date | string
@@ -919,7 +955,8 @@ export type DebtUpdateWithoutContactInput = {
   personName?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  principalAmount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  principalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumDebtStatusFieldUpdateOperationsInput | $Enums.DebtStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -935,7 +972,8 @@ export type DebtUncheckedUpdateWithoutContactInput = {
   personName?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  principalAmount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  principalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumDebtStatusFieldUpdateOperationsInput | $Enums.DebtStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -950,7 +988,8 @@ export type DebtUncheckedUpdateManyWithoutContactInput = {
   personName?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  principalAmount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  currencyCode?: Prisma.StringFieldUpdateOperationsInput | string
+  principalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumDebtStatusFieldUpdateOperationsInput | $Enums.DebtStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -996,6 +1035,7 @@ export type DebtSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   contactId?: boolean
   title?: boolean
   description?: boolean
+  currencyCode?: boolean
   principalAmount?: boolean
   dueDate?: boolean
   status?: boolean
@@ -1015,6 +1055,7 @@ export type DebtSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   contactId?: boolean
   title?: boolean
   description?: boolean
+  currencyCode?: boolean
   principalAmount?: boolean
   dueDate?: boolean
   status?: boolean
@@ -1032,6 +1073,7 @@ export type DebtSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   contactId?: boolean
   title?: boolean
   description?: boolean
+  currencyCode?: boolean
   principalAmount?: boolean
   dueDate?: boolean
   status?: boolean
@@ -1049,6 +1091,7 @@ export type DebtSelectScalar = {
   contactId?: boolean
   title?: boolean
   description?: boolean
+  currencyCode?: boolean
   principalAmount?: boolean
   dueDate?: boolean
   status?: boolean
@@ -1056,7 +1099,7 @@ export type DebtSelectScalar = {
   updatedAt?: boolean
 }
 
-export type DebtOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "direction" | "personName" | "contactId" | "title" | "description" | "principalAmount" | "dueDate" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["debt"]>
+export type DebtOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "direction" | "personName" | "contactId" | "title" | "description" | "currencyCode" | "principalAmount" | "dueDate" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["debt"]>
 export type DebtInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
   contact?: boolean | Prisma.Debt$contactArgs<ExtArgs>
@@ -1087,7 +1130,11 @@ export type $DebtPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     contactId: string | null
     title: string | null
     description: string | null
-    principalAmount: bigint
+    /**
+     * Of the principal and of every payment.
+     */
+    currencyCode: string
+    principalAmount: runtime.Decimal
     dueDate: Date | null
     status: $Enums.DebtStatus
     createdAt: Date
@@ -1525,7 +1572,8 @@ export interface DebtFieldRefs {
   readonly contactId: Prisma.FieldRef<"Debt", 'String'>
   readonly title: Prisma.FieldRef<"Debt", 'String'>
   readonly description: Prisma.FieldRef<"Debt", 'String'>
-  readonly principalAmount: Prisma.FieldRef<"Debt", 'BigInt'>
+  readonly currencyCode: Prisma.FieldRef<"Debt", 'String'>
+  readonly principalAmount: Prisma.FieldRef<"Debt", 'Decimal'>
   readonly dueDate: Prisma.FieldRef<"Debt", 'DateTime'>
   readonly status: Prisma.FieldRef<"Debt", 'DebtStatus'>
   readonly createdAt: Prisma.FieldRef<"Debt", 'DateTime'>

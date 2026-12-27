@@ -11,7 +11,7 @@ import { share } from "../overview.utils"
 import { DashboardEmpty, DashboardPanel, DashboardPanelTitle } from "./dashboard-panel"
 
 /** Largest spending categories in the period. */
-export function CategoryBreakdown({ categories }: { categories: DashboardCategory[] }) {
+export function CategoryBreakdown({ categories, currencyCode }: { categories: DashboardCategory[]; currencyCode: string }) {
   const { t } = useT(NS)
   const locale = useAppLocale()
   const total = categories.reduce((sum, c) => sum + c.amount, 0)
@@ -36,7 +36,7 @@ export function CategoryBreakdown({ categories }: { categories: DashboardCategor
               <div key={category.id ?? (category.isOther ? "other" : `none-${index}`)}>
                 <div className="mb-1.5 flex justify-between gap-3 text-sm">
                   <span className="min-w-0 truncate">{label}</span>
-                  <b className="shrink-0 font-semibold">{formatMoney(category.amount, locale)}</b>
+                  <b className="shrink-0 font-semibold">{formatMoney(category.amount, locale, currencyCode)}</b>
                 </div>
                 <div className="h-2 overflow-hidden rounded-full bg-border">
                   <span

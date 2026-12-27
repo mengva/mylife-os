@@ -21,7 +21,9 @@
     "category": "ໝວດໝູ່",
     "type": "ປະເພດ",
     "bucket": "ກຸ່ມງົບປະມານ",
-    "notePlaceholder": "ໝາຍເຫດ (ບໍ່ບັງຄັບ)"
+    "notePlaceholder": "ໝາຍເຫດ (ບໍ່ບັງຄັບ)",
+    "currency": "ສະກຸນເງິນ",
+    "rate": "ອັດຕາແລກປ່ຽນ: {{rate}}"
   },
   "accountType": {
     "CASH": "ເງິນສົດ",

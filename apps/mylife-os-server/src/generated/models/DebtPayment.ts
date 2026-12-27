@@ -27,11 +27,11 @@ export type AggregateDebtPayment = {
 }
 
 export type DebtPaymentAvgAggregateOutputType = {
-  amount: number | null
+  amount: runtime.Decimal | null
 }
 
 export type DebtPaymentSumAggregateOutputType = {
-  amount: bigint | null
+  amount: runtime.Decimal | null
 }
 
 export type DebtPaymentMinAggregateOutputType = {
@@ -39,7 +39,7 @@ export type DebtPaymentMinAggregateOutputType = {
   debtId: string | null
   accountId: string | null
   transactionId: string | null
-  amount: bigint | null
+  amount: runtime.Decimal | null
   paidAt: Date | null
   note: string | null
   createdAt: Date | null
@@ -50,7 +50,7 @@ export type DebtPaymentMaxAggregateOutputType = {
   debtId: string | null
   accountId: string | null
   transactionId: string | null
-  amount: bigint | null
+  amount: runtime.Decimal | null
   paidAt: Date | null
   note: string | null
   createdAt: Date | null
@@ -202,7 +202,7 @@ export type DebtPaymentGroupByOutputType = {
   debtId: string
   accountId: string
   transactionId: string
-  amount: bigint
+  amount: runtime.Decimal
   paidAt: Date
   note: string | null
   createdAt: Date
@@ -236,7 +236,7 @@ export type DebtPaymentWhereInput = {
   debtId?: Prisma.UuidFilter<"DebtPayment"> | string
   accountId?: Prisma.UuidFilter<"DebtPayment"> | string
   transactionId?: Prisma.UuidFilter<"DebtPayment"> | string
-  amount?: Prisma.BigIntFilter<"DebtPayment"> | bigint | number
+  amount?: Prisma.DecimalFilter<"DebtPayment"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAt?: Prisma.DateTimeFilter<"DebtPayment"> | Date | string
   note?: Prisma.StringNullableFilter<"DebtPayment"> | string | null
   createdAt?: Prisma.DateTimeFilter<"DebtPayment"> | Date | string
@@ -267,7 +267,7 @@ export type DebtPaymentWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.DebtPaymentWhereInput | Prisma.DebtPaymentWhereInput[]
   debtId?: Prisma.UuidFilter<"DebtPayment"> | string
   accountId?: Prisma.UuidFilter<"DebtPayment"> | string
-  amount?: Prisma.BigIntFilter<"DebtPayment"> | bigint | number
+  amount?: Prisma.DecimalFilter<"DebtPayment"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAt?: Prisma.DateTimeFilter<"DebtPayment"> | Date | string
   note?: Prisma.StringNullableFilter<"DebtPayment"> | string | null
   createdAt?: Prisma.DateTimeFilter<"DebtPayment"> | Date | string
@@ -300,7 +300,7 @@ export type DebtPaymentScalarWhereWithAggregatesInput = {
   debtId?: Prisma.UuidWithAggregatesFilter<"DebtPayment"> | string
   accountId?: Prisma.UuidWithAggregatesFilter<"DebtPayment"> | string
   transactionId?: Prisma.UuidWithAggregatesFilter<"DebtPayment"> | string
-  amount?: Prisma.BigIntWithAggregatesFilter<"DebtPayment"> | bigint | number
+  amount?: Prisma.DecimalWithAggregatesFilter<"DebtPayment"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAt?: Prisma.DateTimeWithAggregatesFilter<"DebtPayment"> | Date | string
   note?: Prisma.StringNullableWithAggregatesFilter<"DebtPayment"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"DebtPayment"> | Date | string
@@ -308,7 +308,7 @@ export type DebtPaymentScalarWhereWithAggregatesInput = {
 
 export type DebtPaymentCreateInput = {
   id?: string
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAt?: Date | string
   note?: string | null
   createdAt?: Date | string
@@ -322,7 +322,7 @@ export type DebtPaymentUncheckedCreateInput = {
   debtId: string
   accountId: string
   transactionId: string
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAt?: Date | string
   note?: string | null
   createdAt?: Date | string
@@ -330,7 +330,7 @@ export type DebtPaymentUncheckedCreateInput = {
 
 export type DebtPaymentUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -344,7 +344,7 @@ export type DebtPaymentUncheckedUpdateInput = {
   debtId?: Prisma.StringFieldUpdateOperationsInput | string
   accountId?: Prisma.StringFieldUpdateOperationsInput | string
   transactionId?: Prisma.StringFieldUpdateOperationsInput | string
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -355,7 +355,7 @@ export type DebtPaymentCreateManyInput = {
   debtId: string
   accountId: string
   transactionId: string
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAt?: Date | string
   note?: string | null
   createdAt?: Date | string
@@ -363,7 +363,7 @@ export type DebtPaymentCreateManyInput = {
 
 export type DebtPaymentUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -374,7 +374,7 @@ export type DebtPaymentUncheckedUpdateManyInput = {
   debtId?: Prisma.StringFieldUpdateOperationsInput | string
   accountId?: Prisma.StringFieldUpdateOperationsInput | string
   transactionId?: Prisma.StringFieldUpdateOperationsInput | string
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -554,7 +554,7 @@ export type DebtPaymentUncheckedUpdateManyWithoutDebtNestedInput = {
 
 export type DebtPaymentCreateWithoutAccountInput = {
   id?: string
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAt?: Date | string
   note?: string | null
   createdAt?: Date | string
@@ -566,7 +566,7 @@ export type DebtPaymentUncheckedCreateWithoutAccountInput = {
   id?: string
   debtId: string
   transactionId: string
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAt?: Date | string
   note?: string | null
   createdAt?: Date | string
@@ -606,7 +606,7 @@ export type DebtPaymentScalarWhereInput = {
   debtId?: Prisma.UuidFilter<"DebtPayment"> | string
   accountId?: Prisma.UuidFilter<"DebtPayment"> | string
   transactionId?: Prisma.UuidFilter<"DebtPayment"> | string
-  amount?: Prisma.BigIntFilter<"DebtPayment"> | bigint | number
+  amount?: Prisma.DecimalFilter<"DebtPayment"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAt?: Prisma.DateTimeFilter<"DebtPayment"> | Date | string
   note?: Prisma.StringNullableFilter<"DebtPayment"> | string | null
   createdAt?: Prisma.DateTimeFilter<"DebtPayment"> | Date | string
@@ -614,7 +614,7 @@ export type DebtPaymentScalarWhereInput = {
 
 export type DebtPaymentCreateWithoutTransactionInput = {
   id?: string
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAt?: Date | string
   note?: string | null
   createdAt?: Date | string
@@ -626,7 +626,7 @@ export type DebtPaymentUncheckedCreateWithoutTransactionInput = {
   id?: string
   debtId: string
   accountId: string
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAt?: Date | string
   note?: string | null
   createdAt?: Date | string
@@ -650,7 +650,7 @@ export type DebtPaymentUpdateToOneWithWhereWithoutTransactionInput = {
 
 export type DebtPaymentUpdateWithoutTransactionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -662,7 +662,7 @@ export type DebtPaymentUncheckedUpdateWithoutTransactionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   debtId?: Prisma.StringFieldUpdateOperationsInput | string
   accountId?: Prisma.StringFieldUpdateOperationsInput | string
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -670,7 +670,7 @@ export type DebtPaymentUncheckedUpdateWithoutTransactionInput = {
 
 export type DebtPaymentCreateWithoutDebtInput = {
   id?: string
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAt?: Date | string
   note?: string | null
   createdAt?: Date | string
@@ -682,7 +682,7 @@ export type DebtPaymentUncheckedCreateWithoutDebtInput = {
   id?: string
   accountId: string
   transactionId: string
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAt?: Date | string
   note?: string | null
   createdAt?: Date | string
@@ -718,7 +718,7 @@ export type DebtPaymentCreateManyAccountInput = {
   id?: string
   debtId: string
   transactionId: string
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAt?: Date | string
   note?: string | null
   createdAt?: Date | string
@@ -726,7 +726,7 @@ export type DebtPaymentCreateManyAccountInput = {
 
 export type DebtPaymentUpdateWithoutAccountInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -738,7 +738,7 @@ export type DebtPaymentUncheckedUpdateWithoutAccountInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   debtId?: Prisma.StringFieldUpdateOperationsInput | string
   transactionId?: Prisma.StringFieldUpdateOperationsInput | string
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -748,7 +748,7 @@ export type DebtPaymentUncheckedUpdateManyWithoutAccountInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   debtId?: Prisma.StringFieldUpdateOperationsInput | string
   transactionId?: Prisma.StringFieldUpdateOperationsInput | string
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -758,7 +758,7 @@ export type DebtPaymentCreateManyDebtInput = {
   id?: string
   accountId: string
   transactionId: string
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAt?: Date | string
   note?: string | null
   createdAt?: Date | string
@@ -766,7 +766,7 @@ export type DebtPaymentCreateManyDebtInput = {
 
 export type DebtPaymentUpdateWithoutDebtInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -778,7 +778,7 @@ export type DebtPaymentUncheckedUpdateWithoutDebtInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   accountId?: Prisma.StringFieldUpdateOperationsInput | string
   transactionId?: Prisma.StringFieldUpdateOperationsInput | string
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -788,7 +788,7 @@ export type DebtPaymentUncheckedUpdateManyWithoutDebtInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   accountId?: Prisma.StringFieldUpdateOperationsInput | string
   transactionId?: Prisma.StringFieldUpdateOperationsInput | string
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -878,7 +878,10 @@ export type $DebtPaymentPayload<ExtArgs extends runtime.Types.Extensions.Interna
     debtId: string
     accountId: string
     transactionId: string
-    amount: bigint
+    /**
+     * In the currency of the debt. The linked transaction has the amount in the currency of the account.
+     */
+    amount: runtime.Decimal
     paidAt: Date
     note: string | null
     createdAt: Date
@@ -1312,7 +1315,7 @@ export interface DebtPaymentFieldRefs {
   readonly debtId: Prisma.FieldRef<"DebtPayment", 'String'>
   readonly accountId: Prisma.FieldRef<"DebtPayment", 'String'>
   readonly transactionId: Prisma.FieldRef<"DebtPayment", 'String'>
-  readonly amount: Prisma.FieldRef<"DebtPayment", 'BigInt'>
+  readonly amount: Prisma.FieldRef<"DebtPayment", 'Decimal'>
   readonly paidAt: Prisma.FieldRef<"DebtPayment", 'DateTime'>
   readonly note: Prisma.FieldRef<"DebtPayment", 'String'>
   readonly createdAt: Prisma.FieldRef<"DebtPayment", 'DateTime'>

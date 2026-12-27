@@ -25,7 +25,7 @@ const buildJournalValidation = (locale: Locale) => {
         getJournalValidationMessage(locale, key, params);
     const lbl = (key: JournalValidationLabelKey) => getJournalValidationLabel(locale, key);
 
-    const zodValidationJournalEntry = zodSanitizeInput("journal entry", locale)(
+    const zodValidationJournalEntry = zodSanitizeInput(lbl("journalEntry"), locale)(
         z.string()
             .trim()
             .min(1, msg("required", { label: lbl("journalEntry") }))
@@ -41,7 +41,7 @@ const buildJournalValidation = (locale: Locale) => {
 
     const zodValidationJournalMood = zodValidationJournalRequiredMood.default(DEFAULT_MOOD);
 
-    const zodValidationJournalTag = zodSanitizeInput("journal tag", locale)(
+    const zodValidationJournalTag = zodSanitizeInput(lbl("tag"), locale)(
         z.string()
             .trim()
             .min(1, msg("required", { label: lbl("tag") }))

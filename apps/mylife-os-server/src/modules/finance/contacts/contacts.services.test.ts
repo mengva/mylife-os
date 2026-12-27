@@ -8,16 +8,18 @@ const [
     { FinanceContactsServices: Contacts },
     { FinanceContactsRepository: Repo },
     { MediaServices },
-    { MediaStorage },
-    { CONTACT_AVATAR_SIZE },
+    { toContactPhotoUrl },
     { getFinanceContactsValidation },
+    { TrashServices },
+    { getFinanceMessage },
 ] = await Promise.all([
     import("./contacts.services"),
     import("./contacts.repository"),
     import("@/server/modules/media/media.services"),
-    import("@/server/modules/media/media.storage"),
-    import("@/server/modules/media/media.avatar"),
+    import("@/server/modules/media/media.contactPhotoLink"),
     import("@workspace/shared/schema/finance"),
+    import("@/server/modules/settings/trash/trash.services"),
+    import("@/server/locales/finance/locale.finance"),
 ]);
 
 const USER = "11111111-1111-4111-8111-111111111111";
@@ -32,7 +34,7 @@ const at = new Date("2026-12-01T00:00:00.000Z");
 type Row = {
     id: string; name: string; nickname: string | null; phone: string | null; email: string | null; note: string | null;
     isActive: boolean; createdAt: Date; updatedAt: Date;
-    avatarAsset: { id: string; storageKey: string } | null;
+    avatarAsset: { id: string } | null;
     _count: { debts: number };
 };
 
@@ -83,18 +85,17 @@ describe("shared contact rules", () => {
 });
 
 describe("list and get", () => {
-    it("pages the caller's contacts and sizes the photo", async () => {
+    it("pages the caller's contacts, with a photo link only for the caller", async () => {
         const findPage = mock<(...args: unknown[]) => Promise<[Row[], number]>>(async () => [
-            [row({ avatarAsset: { id: ASSET, storageKey: "k" } })], 41,
+            [row({ avatarAsset: { id: ASSET } })], 41,
         ]);
         patch(Repo, "findPage", findPage);
-        patch(MediaStorage, "imageUrl", (key: string, size: number) => `img:${key}:${size}`);
 
         const result = await Contacts.list(actor, { search: "no", includeInactive: true, page: 3, limit: 20 });
         expect(findPage.mock.calls[0]).toEqual([USER, { search: "no", includeInactive: true }, 40, 20] as never);
         expect(result).toMatchObject({ total: 41, page: 3, limit: 20 });
         expect(result.items[0]).toMatchObject({
-            id: CONTACT, avatar: { assetId: ASSET, url: `img:k:${CONTACT_AVATAR_SIZE}` }, debtCount: 2, createdAt: at.toISOString(),
+            id: CONTACT, avatar: { assetId: ASSET, url: toContactPhotoUrl(USER, ASSET) }, debtCount: 2, createdAt: at.toISOString(),
         });
     });
 
@@ -160,31 +161,16 @@ describe("update", () => {
 });
 
 describe("remove", () => {
-    const removing = (current: Row | null) => {
-        patch(Repo, "transaction", async (handler: (db: unknown) => unknown) => handler(DB));
-        patch(Repo, "findById", async () => current);
-        const release = mock<(ids: string[], db?: unknown) => Promise<void>>(async () => undefined);
-        const remove = mock<(id: string, db?: unknown) => Promise<{ id: string }>>(async (id) => ({ id }));
-        patch(MediaServices, "release", release);
-        patch(Repo, "delete", remove);
-        return { release, remove };
-    };
-
-    it("deletes the contact for good and releases its photo in the same transaction", async () => {
-        const { release, remove } = removing(row({ avatarAsset: { id: OLD_ASSET, storageKey: "k" } }));
-        expect(await Contacts.remove(actor, { contactId: CONTACT })).toEqual({ id: CONTACT });
-        expect(release.mock.calls[0]).toEqual([[OLD_ASSET], DB] as never);
-        expect(remove.mock.calls[0]).toEqual([CONTACT, DB] as never);
+    it("moves the caller's contact to the trash and hands back the item for Undo", async () => {
+        const trash = mock(async () => "trash-1" as string | null);
+        patch(TrashServices, "trash", trash);
+        expect(await Contacts.remove(actor, { contactId: CONTACT })).toEqual({ id: CONTACT, trashItemId: "trash-1" });
+        expect(trash.mock.calls).toEqual([[USER, "contact", CONTACT]] as never);
     });
 
-    it("releases nothing for a contact without a photo, and refuses another user's contact", async () => {
-        const { release } = removing(row());
-        await Contacts.remove(actor, { contactId: CONTACT });
-        expect(release).not.toHaveBeenCalled();
-
-        const second = removing(null);
-        expect((await errorOf(Contacts.remove(actor, { contactId: CONTACT })))?.code).toBe("NOT_FOUND");
-        expect(second.remove).not.toHaveBeenCalled();
+    it("answers NOT_FOUND, in the user's language, when the trash finds nothing of this user", async () => {
+        patch(TrashServices, "trash", async () => null);
+        expect(await errorOf(Contacts.remove({ ...actor, locale: "lo" }, { contactId: CONTACT }))).toMatchObject({ code: "NOT_FOUND", message: getFinanceMessage("lo", "contactNotFound") });
     });
 });
 
@@ -222,11 +208,11 @@ describe("setAvatar", () => {
     });
 
     it("releases the previous photo when it is replaced or removed", async () => {
-        const replaced = photos(row({ avatarAsset: { id: OLD_ASSET, storageKey: "k" } }));
+        const replaced = photos(row({ avatarAsset: { id: OLD_ASSET } }));
         await Contacts.setAvatar(actor, { contactId: CONTACT, assetId: ASSET });
         expect(replaced.release.mock.calls[0]).toEqual([[OLD_ASSET], DB] as never);
 
-        const removed = photos(row({ avatarAsset: { id: OLD_ASSET, storageKey: "k" } }));
+        const removed = photos(row({ avatarAsset: { id: OLD_ASSET } }));
         await Contacts.setAvatar(actor, { contactId: CONTACT, assetId: null });
         expect(removed.verifyUpload).not.toHaveBeenCalled();
         expect(removed.release.mock.calls[0]).toEqual([[OLD_ASSET], DB] as never);
@@ -234,7 +220,7 @@ describe("setAvatar", () => {
     });
 
     it("does nothing when the photo is already that image", async () => {
-        const { verifyUpload, transaction } = photos(row({ avatarAsset: { id: ASSET, storageKey: "k" } }));
+        const { verifyUpload, transaction } = photos(row({ avatarAsset: { id: ASSET } }));
         await Contacts.setAvatar(actor, { contactId: CONTACT, assetId: ASSET });
         expect(verifyUpload).not.toHaveBeenCalled();
         expect(transaction).not.toHaveBeenCalled();

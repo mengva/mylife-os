@@ -14,9 +14,9 @@ import { Loading } from "@/components/common/loading"
 import { FinanceEmptyState } from "@/components/finance/finance-empty-state"
 import { FinancePageHeader } from "@/components/finance/finance-page-header"
 import { FinanceStatCard } from "@/components/finance/finance-stat-card"
-import { formatMoney } from "@/lib/finance/finance-format"
+import { formatMoneyTotals } from "@/lib/finance/finance-format"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
-import { useAccounts } from "@/features/finance/accounts"
+import { useAccounts, useDefaultCurrency } from "@/features/finance/accounts"
 import { ContactAvatar, useContact } from "@/features/finance/contacts"
 import { DEBTS_CONTACT_PARAM } from "@/lib/finance/finance-links"
 import { useDebts } from "../hooks/use-debts"
@@ -70,6 +70,9 @@ function DebtsView() {
     router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false })
   }
   const { accounts } = useAccounts(false)
+  const defaultCurrency = useDefaultCurrency()
+  const totalOf = (side: "iOwe" | "owedToMe") =>
+    formatMoneyTotals(totals.map((total) => ({ amount: total[side], currencyCode: total.currencyCode })), locale, defaultCurrency)
   const overdue = debts.filter((d) => d.isOverdue).length
 
   const openNew = () => {
@@ -117,8 +120,8 @@ function DebtsView() {
       )}
 
       <div className="grid grid-cols-1 gap-3.5 min-[480px]:grid-cols-3">
-        <FinanceStatCard icon={ArrowUpRight} label={t("stats.iOwe")} value={formatMoney(totals.iOwe, locale)} tone="expense" />
-        <FinanceStatCard icon={ArrowDownLeft} label={t("stats.owedToMe")} value={formatMoney(totals.owedToMe, locale)} tone="income" />
+        <FinanceStatCard icon={ArrowUpRight} label={t("stats.iOwe")} value={totalOf("iOwe")} tone="expense" />
+        <FinanceStatCard icon={ArrowDownLeft} label={t("stats.owedToMe")} value={totalOf("owedToMe")} tone="income" />
         <FinanceStatCard icon={AlarmClock} label={t("stats.overdue")} value={String(overdue)} tone="wants" />
       </div>
 

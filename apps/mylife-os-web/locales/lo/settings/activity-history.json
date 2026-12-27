@@ -17,6 +17,11 @@
     "UPDATE": "ແກ້ໄຂ",
     "DELETE": "ລຶບ"
   },
+  "entityName": {
+    "user": "ບັນຊີຜູ້ໃຊ້",
+    "profile": "ໂປຣໄຟລ໌",
+    "preferences": "ການຕັ້ງຄ່າ"
+  },
   "table": {
     "action": "ການກະທຳ",
     "entity": "ປະເພດ",

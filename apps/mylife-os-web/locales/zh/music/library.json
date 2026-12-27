@@ -1,0 +1,49 @@
+{
+  "title": "音乐库",
+  "subtitle": "您所有歌曲的小样、录音和母带。",
+  "upload": "上传音频",
+  "search": "搜索标题或歌曲…",
+  "empty": "您的音乐库是空的。上传第一个小样或录音即可开始收听。",
+  "noMatch": "没有符合搜索或筛选条件的音频。",
+  "sort": {
+    "label": "排序",
+    "newest": "最新优先",
+    "title": "标题 A–Z",
+    "longest": "最长优先"
+  },
+  "stats": {
+    "audios": "音频文件",
+    "songs": "有音频的歌曲",
+    "time": "总时长",
+    "timeValue": "{{hours}} 小时 {{minutes}} 分钟",
+    "plays": "播放次数"
+  },
+  "player": {
+    "label": "音频播放器",
+    "nowPlaying": "正在播放",
+    "nothing": "选择一首曲目开始",
+    "seek": "播放位置",
+    "play": "播放",
+    "pause": "暂停",
+    "previous": "上一首",
+    "next": "下一首",
+    "error": "无法播放此音频文件。"
+  },
+  "tracks": {
+    "title": "音频文件",
+    "play": "播放",
+    "cover": "封面",
+    "track": "曲目",
+    "type": "类型",
+    "length": "时长",
+    "size": "大小",
+    "primary": "主要音频",
+    "playTrack": "播放 {{title}}",
+    "pauseTrack": "暂停 {{title}}"
+  },
+  "history": {
+    "title": "收听记录",
+    "empty": "还没有播放记录。您听过的歌曲会显示在这里。",
+    "completed": "已听 {{percent}}%"
+  }
+}

@@ -1,0 +1,155 @@
+{
+  "close": "关闭问候",
+  "countdown": {
+    "title_other": "距离{{occasion}}还有 {{count}} 天！",
+    "message": "{{name}}，您好，祝您使用 myLife OS 愉快！",
+    "messageNoName": "您好，祝您使用 myLife OS 愉快！"
+  },
+  "occasions": {
+    "newYear": {
+      "name": "{{year}} 年元旦",
+      "title": "{{year}} 新年快乐！",
+      "message": "祝您身体健康，账户满满，哈哈！"
+    },
+    "valentinesDay": {
+      "name": "情人节",
+      "title": "情人节快乐！",
+      "message": "恋爱中？愿你们长长久久。单身？您还有 myLife OS，哈哈！"
+    },
+    "womensDay": {
+      "name": "国际妇女节",
+      "title": "国际妇女节快乐！",
+      "message": "感谢每一位让生活更美好的女性。今天就向您爱的人表达爱意吧！"
+    },
+    "laoNewYear": {
+      "name": "老挝新年",
+      "title": "老挝新年快乐！",
+      "message": "清凉一夏，尽情泼水，出行平安！"
+    },
+    "labourDay": {
+      "name": "国际劳动节",
+      "title": "国际劳动节快乐！",
+      "message": "您辛苦了，今天好好休息吧！"
+    },
+    "childrensDay": {
+      "name": "国际儿童节",
+      "title": "国际儿童节快乐！",
+      "message": "愿每个孩子都快乐，也包括您心里的那个孩子！"
+    },
+    "teachersDay": {
+      "name": "老挝教师节",
+      "title": "老挝教师节快乐！",
+      "message": "感谢每一位老师。何不给想念的老师发条消息？"
+    },
+    "nationalDay": {
+      "name": "老挝国庆节",
+      "title": "老挝国庆节快乐！",
+      "message": "和您爱的人一起享受假期吧。"
+    },
+    "birthday": {
+      "title": "{{name}}，生日快乐！",
+      "titleNoName": "生日快乐！",
+      "message": "今天是您的日子。祝您身体健康，心想事成！"
+    }
+  },
+  "dayParts": {
+    "morning": {
+      "title": "{{name}}，早上好！",
+      "titleNoName": "早上好！",
+      "message": "祝您今天愉快！"
+    },
+    "afternoon": {
+      "title": "{{name}}，下午好！",
+      "titleNoName": "下午好！",
+      "message": "继续加油，一天已经过半！"
+    },
+    "evening": {
+      "title": "{{name}}，晚上好！",
+      "titleNoName": "晚上好！",
+      "message": "您今天做得很好，休息一下吧！"
+    },
+    "night": {
+      "title": "{{name}}，晚上好！",
+      "titleNoName": "晚上好！",
+      "message": "别熬夜太晚哦！"
+    }
+  },
+  "meals": {
+    "breakfast": {
+      "title": "快到早餐时间了！",
+      "message": "早餐时间是 {{time}}。吃好，元气满满地开始一天！"
+    },
+    "lunch": {
+      "title": "快到午餐时间了！",
+      "message": "午餐时间是 {{time}}。先放下手头的工作吧！"
+    },
+    "dinner": {
+      "title": "快到晚餐时间了！",
+      "message": "晚餐时间是 {{time}}。今晚吃什么？"
+    },
+    "supper": {
+      "title": "快到夜宵时间了！",
+      "message": "夜宵时间是 {{time}}。饿了吗？少吃一点哦，哈哈！"
+    }
+  },
+  "visitor": {
+    "title": "您好！您觉得 myLife OS 怎么样？",
+    "message": "喜欢吗？",
+    "options": {
+      "love": {
+        "label": "很喜欢",
+        "reply": "很高兴您喜欢！"
+      },
+      "good": {
+        "label": "还不错",
+        "reply": "谢谢！试用之后您可能会更喜欢。"
+      },
+      "unsure": {
+        "label": "还不确定",
+        "reply": "没关系，您可以先试试。"
+      }
+    },
+    "thanks": "谢谢您的反馈！",
+    "signUp": "现在创建账户吗？",
+    "yes": "注册",
+    "later": "以后再说"
+  },
+  "mood": {
+    "title": "{{name}}，今天过得怎么样？",
+    "titleNoName": "今天过得怎么样？",
+    "message": "您感觉如何？",
+    "errorSave": "无法保存您的心情，请重试。",
+    "options": {
+      "happy": {
+        "label": "开心",
+        "replyTitle": "真为您高兴！",
+        "reply": "保持笑容！"
+      },
+      "loved": {
+        "label": "恋爱中",
+        "replyTitle": "哇，好甜蜜！",
+        "reply": "也分我们一点吧，哈哈！"
+      },
+      "calm": {
+        "label": "平静",
+        "replyTitle": "真好！",
+        "reply": "平静的一天也是美好的一天。"
+      },
+      "sad": {
+        "label": "难过",
+        "replyTitle": "没关系，抱抱 🤗",
+        "reply": "明天会更好，风雨过后见彩虹。"
+      },
+      "angry": {
+        "label": "生气",
+        "replyTitle": "深呼吸",
+        "reply": "先喝杯凉水吧。"
+      },
+      "tired": {
+        "label": "疲惫",
+        "replyTitle": "您做得很棒！",
+        "reply": "休息一下吧。"
+      }
+    }
+  }
+}

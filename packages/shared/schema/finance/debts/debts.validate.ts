@@ -1,7 +1,9 @@
 import { z } from "zod";
 import type { Locale } from "../../../locale/common/common.locale.type";
 import { getUuidValidation } from "../../common/common.variables";
+import { getDashboardFieldValidation } from "../../dashboard/dashboard.variables";
 import { getFinanceFieldValidation } from "../finance.variables";
+import { getAccountsValidation } from "../accounts/accounts.variables";
 import { getDebtsValidation } from "./debts.variables";
 
 export const getFinanceDebtsValidation = (locale?: Locale) => {
@@ -11,8 +13,11 @@ export const getFinanceDebtsValidation = (locale?: Locale) => {
         zodValidationDebtPrincipalAmount,
         zodValidationDebtDueDate,
         zodValidationDebtPaymentAmount,
+        zodValidationDebtAccountAmount,
     } = getDebtsValidation(locale);
+    const { zodValidationCurrencyCode, zodValidationOfferedCurrencyCode } = getAccountsValidation(locale);
     const {
+        checkCurrencyAmount,
         zodValidationDebtDirection,
         zodValidationDebtStatus,
         zodValidationFinanceDescription,
@@ -21,6 +26,8 @@ export const getFinanceDebtsValidation = (locale?: Locale) => {
     } = getFinanceFieldValidation(locale);
     const { zodValidationContactId, zodValidationDebtId, zodValidationDebtPaymentId, zodValidationFinanceAccountId } =
         getUuidValidation(locale);
+    /** Minutes, as returned by `Date.getTimezoneOffset()`; decides since which day a debt is overdue. UTC when left out. */
+    const timezoneOffset = getDashboardFieldValidation(locale).zodValidationDashboardTimezoneOffset.optional();
 
     return {
         zodValidationListDebts: z.object({
@@ -28,9 +35,11 @@ export const getFinanceDebtsValidation = (locale?: Locale) => {
             status: zodValidationDebtStatus.optional(),
             /** Only the debts with this contact (the totals follow). */
             contactId: zodValidationContactId.optional(),
+            timezoneOffset,
         }),
         zodValidationGetDebt: z.object({
             debtId: zodValidationDebtId,
+            timezoneOffset,
         }),
         zodValidationCreateDebt: z.object({
             direction: zodValidationDebtDirection,
@@ -39,9 +48,11 @@ export const getFinanceDebtsValidation = (locale?: Locale) => {
             personName: zodValidationDebtPersonName,
             title: zodValidationDebtTitle.optional(),
             description: zodValidationFinanceDescription.optional(),
+            /** Kip when left out. */
+            currencyCode: zodValidationOfferedCurrencyCode.optional(),
             principalAmount: zodValidationDebtPrincipalAmount,
             dueDate: zodValidationDebtDueDate,
-        }),
+        }).superRefine(checkCurrencyAmount("principalAmount")),
         zodValidationUpdateDebt: z.object({
             debtId: zodValidationDebtId,
             /** Left out = unchanged; null = no contact. */
@@ -49,6 +60,8 @@ export const getFinanceDebtsValidation = (locale?: Locale) => {
             personName: zodValidationDebtPersonName.optional(),
             title: zodValidationDebtTitle.optional(),
             description: zodValidationFinanceDescription.optional(),
+            /** The server refuses another currency once the debt has payments. */
+            currencyCode: zodValidationCurrencyCode.optional(),
             principalAmount: zodValidationDebtPrincipalAmount.optional(),
             dueDate: zodValidationDebtDueDate,
             status: zodValidationDebtStatus.optional(),
@@ -59,7 +72,10 @@ export const getFinanceDebtsValidation = (locale?: Locale) => {
         zodValidationAddDebtPayment: z.object({
             debtId: zodValidationDebtId,
             accountId: zodValidationFinanceAccountId,
+            /** Paid off the debt, in the currency of the debt. */
             amount: zodValidationDebtPaymentAmount,
+            /** Taken from (or added to) the account, in its currency. Only needed when the two currencies differ. */
+            accountAmount: zodValidationDebtAccountAmount.optional(),
             paidAt: zodValidationFinancePastDate,
             note: zodValidationFinanceNote.optional(),
         }),

@@ -1,8 +1,9 @@
+import { todayDateOnly } from "@/lib/dates/dates"
 import type { BudgetPeriod } from "./budgets.types"
 
 export function currentPeriod(): BudgetPeriod {
-  const now = new Date()
-  return { month: now.getMonth() + 1, year: now.getFullYear() }
+  const today = todayDateOnly()
+  return { month: Number(today.slice(5, 7)), year: Number(today.slice(0, 4)) }
 }
 
 export function shiftPeriod({ month, year }: BudgetPeriod, delta: number): BudgetPeriod {

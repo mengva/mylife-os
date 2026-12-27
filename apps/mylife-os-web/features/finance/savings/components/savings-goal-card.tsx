@@ -5,8 +5,7 @@ import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 import { MoneyText } from "@/components/finance/money-text"
-import { formatDateOnly } from "@/lib/finance/finance-format"
-import { useAppLocale } from "@/lib/i18n/use-app-locale"
+import { formatDateOnly, roundAmount } from "@/lib/finance/finance-format"
 import { COMMON_NS, NS } from "../savings.constants"
 import type { ContributionMode, SavingsGoal } from "../savings.types"
 import { daysUntil } from "../savings.utils"
@@ -22,9 +21,8 @@ interface Props {
 export function SavingsGoalCard({ goal, onContribute, onHistory, onEdit, onDelete }: Props) {
   const { t } = useT(NS)
   const { t: tc } = useT(COMMON_NS)
-  const locale = useAppLocale()
   const days = goal.targetDate ? daysUntil(goal.targetDate) : null
-  const remaining = Math.max(0, goal.targetAmount - goal.savedAmount)
+  const remaining = Math.max(0, roundAmount(goal.targetAmount - goal.savedAmount))
 
   return (
     <article className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 text-card-foreground">
@@ -48,9 +46,9 @@ export function SavingsGoalCard({ goal, onContribute, onHistory, onEdit, onDelet
 
       <div className="space-y-2">
         <div className="flex items-baseline justify-between gap-2">
-          <MoneyText amount={goal.savedAmount} className="text-xl font-bold" />
+          <MoneyText amount={goal.savedAmount} currencyCode={goal.currencyCode} className="text-xl font-bold" />
           <small className="text-muted-foreground">
-            {t("of")} <MoneyText amount={goal.targetAmount} />
+            {t("of")} <MoneyText amount={goal.targetAmount} currencyCode={goal.currencyCode} />
           </small>
         </div>
         <div className="h-2.5 overflow-hidden rounded-full bg-muted">
@@ -61,12 +59,12 @@ export function SavingsGoalCard({ goal, onContribute, onHistory, onEdit, onDelet
         </div>
         <div className="flex flex-wrap justify-between gap-2 text-xs text-muted-foreground">
           <span>
-            {t("remaining")}: <MoneyText amount={remaining} />
+            {t("remaining")}: <MoneyText amount={remaining} currencyCode={goal.currencyCode} />
           </span>
           {goal.targetDate && (
             <span className={cn("inline-flex items-center gap-1", days !== null && days < 0 && !goal.isCompleted && "text-expense")}>
               <CalendarClock className="size-3" />
-              {formatDateOnly(goal.targetDate, locale)}
+              {formatDateOnly(goal.targetDate)}
               {!goal.isCompleted && days !== null && (
                 <> · {days >= 0 ? t("daysLeft", { count: days }) : t("daysOverdue", { count: -days })}</>
               )}

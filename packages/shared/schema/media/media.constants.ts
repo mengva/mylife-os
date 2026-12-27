@@ -11,7 +11,7 @@ export type MediaStatus = (typeof MEDIA_STATUSES)[number];
  * What an image upload is for. Each purpose has its own rules (kind, formats, size, folder)
  * on the server, and the feature that uses the file checks the purpose again.
  */
-export const MEDIA_PURPOSES = ["SONG_COVER", "PROFILE_AVATAR", "CONTACT_AVATAR"] as const;
+export const MEDIA_PURPOSES = ["SONG_COVER", "PROFILE_AVATAR", "CONTACT_AVATAR", "TRANSACTION_RECEIPT"] as const;
 /** What an audio upload is for (not accepted by an image upload request). */
 export const MEDIA_AUDIO_PURPOSES = ["SONG_AUDIO"] as const;
 export type MediaPurpose = (typeof MEDIA_PURPOSES)[number] | (typeof MEDIA_AUDIO_PURPOSES)[number];
@@ -26,6 +26,10 @@ export const MEDIA_IMAGE_TYPES_LABEL = "JPG, PNG, WebP";
 
 export const MEDIA_IMAGE_MAX_MB = 5;
 export const MEDIA_IMAGE_MAX_BYTES = MEDIA_IMAGE_MAX_MB * 1024 * 1024;
+
+/** A receipt is often a photo straight from a phone, so it can be larger than other images. */
+export const MEDIA_RECEIPT_MAX_MB = 10;
+export const MEDIA_RECEIPT_MAX_BYTES = MEDIA_RECEIPT_MAX_MB * 1024 * 1024;
 
 /**
  * Audio files an upload accepts, by extension. Browsers report different MIME types for the

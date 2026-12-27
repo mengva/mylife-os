@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { useAutoClose } from "./use-auto-close"
 import { useClosedGreetings } from "./use-closed-greetings"
 
@@ -23,6 +23,8 @@ export function useQuestion<Answer extends { key: string }>({ scope, id, onAnswe
     setAnswer(null)
     onAnswering(false)
   }, [onAnswering])
+  // The user left the page during the reply: other greetings must not wait for it.
+  useEffect(() => () => onAnswering(false), [onAnswering])
   const { hold, release } = useAutoClose(answer && !keepReply ? answer.key : undefined, finish)
 
   return {

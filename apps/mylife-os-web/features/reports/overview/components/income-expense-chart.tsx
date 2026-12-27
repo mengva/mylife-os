@@ -3,7 +3,7 @@
 import { useId, useState } from "react"
 import { BarChart3 } from "lucide-react"
 import { useT } from "next-i18next/client"
-import { formatMoney, formatMoneyCompact } from "@/lib/finance/finance-format"
+import { formatMoney, formatMoneyCompact, roundAmount } from "@/lib/finance/finance-format"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { NS } from "../overview.constants"
 import type { ReportTrendPoint } from "../overview.types"
@@ -38,9 +38,10 @@ function barPath(x: number, y: number, w: number, h: number): string {
 
 interface Props {
   trend: ReportTrendPoint[]
+  currencyCode: string
 }
 
-export function IncomeExpenseChart({ trend }: Props) {
+export function IncomeExpenseChart({ trend, currencyCode }: Props) {
   const { t } = useT(NS)
   const locale = useAppLocale()
   const hatchId = `expense-hatch-${useId().replace(/:/g, "")}`
@@ -110,7 +111,7 @@ export function IncomeExpenseChart({ trend }: Props) {
                       dominantBaseline="middle"
                       style={{ fill: "var(--p-muted)", fontSize: 11 }}
                     >
-                      {formatMoneyCompact(value, locale)}
+                      {formatMoneyCompact(value, locale, currencyCode)}
                     </text>
                   </g>
                 )
@@ -139,7 +140,7 @@ export function IncomeExpenseChart({ trend }: Props) {
                       height={PLOT_H + PAD.bottom}
                       style={{ fill: "transparent" }}
                       tabIndex={0}
-                      aria-label={`${formatMonthLong(point.month, locale)}: ${t("trend.income")} ${formatMoney(point.income, locale)}, ${t("trend.expense")} ${formatMoney(point.expense, locale)}`}
+                      aria-label={`${formatMonthLong(point.month, locale)}: ${t("trend.income")} ${formatMoney(point.income, locale, currencyCode)}, ${t("trend.expense")} ${formatMoney(point.expense, locale, currencyCode)}`}
                       onMouseEnter={() => setActive(i)}
                       onFocus={() => setActive(i)}
                       onBlur={() => setActive(null)}
@@ -167,11 +168,11 @@ export function IncomeExpenseChart({ trend }: Props) {
                 <p className="mb-1 font-semibold">{formatMonthLong(activePoint.month, locale)}</p>
                 <p className="flex items-center gap-1.5">
                   <span className="size-2 rounded-sm" style={{ background: "var(--p-income)" }} aria-hidden />
-                  {t("trend.income")}: <b className="tabular-nums">{formatMoney(activePoint.income, locale)}</b>
+                  {t("trend.income")}: <b className="tabular-nums">{formatMoney(activePoint.income, locale, currencyCode)}</b>
                 </p>
                 <p className="flex items-center gap-1.5">
                   <span className="size-2 rounded-sm" style={{ background: "var(--p-expense)" }} aria-hidden />
-                  {t("trend.expense")}: <b className="tabular-nums">{formatMoney(activePoint.expense, locale)}</b>
+                  {t("trend.expense")}: <b className="tabular-nums">{formatMoney(activePoint.expense, locale, currencyCode)}</b>
                 </p>
               </div>
             )}
@@ -194,9 +195,9 @@ export function IncomeExpenseChart({ trend }: Props) {
                   {trend.map((point) => (
                     <tr key={point.month} className="border-t border-border">
                       <td className="py-1.5 pr-3">{formatMonthLong(point.month, locale)}</td>
-                      <td className="py-1.5 pr-3 text-right">{formatMoney(point.income, locale)}</td>
-                      <td className="py-1.5 pr-3 text-right">{formatMoney(point.expense, locale)}</td>
-                      <td className="py-1.5 text-right">{formatMoney(point.income - point.expense, locale)}</td>
+                      <td className="py-1.5 pr-3 text-right">{formatMoney(point.income, locale, currencyCode)}</td>
+                      <td className="py-1.5 pr-3 text-right">{formatMoney(point.expense, locale, currencyCode)}</td>
+                      <td className="py-1.5 text-right">{formatMoney(roundAmount(point.income - point.expense), locale, currencyCode)}</td>
                     </tr>
                   ))}
                 </tbody>

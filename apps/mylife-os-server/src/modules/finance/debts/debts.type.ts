@@ -14,6 +14,8 @@ export interface DebtDto {
     contact: DebtContactDto | null;
     title: string | null;
     description: string | null;
+    /** Currency of every amount of the debt. */
+    currencyCode: string;
     principalAmount: number;
     paidAmount: number;
     remainingAmount: number;
@@ -30,8 +32,12 @@ export interface DebtPaymentDto {
     id: string;
     accountId: string;
     accountName: string;
+    accountCurrencyCode: string;
     transactionId: string;
+    /** Paid off the debt, in the currency of the debt. */
     amount: number;
+    /** Taken from (or added to) the account, in its currency. The same as `amount` when both use one currency. */
+    accountAmount: number;
     /** YYYY-MM-DD */
     paidAt: string;
     note: string | null;
@@ -41,8 +47,14 @@ export interface DebtDetailDto extends DebtDto {
     payments: DebtPaymentDto[];
 }
 
+export interface DebtTotalDto {
+    currencyCode: string;
+    iOwe: number;
+    owedToMe: number;
+}
+
 export interface DebtListDto {
     items: DebtDto[];
-    /** Remaining amounts of ACTIVE debts. */
-    totals: { iOwe: number; owedToMe: number };
+    /** Remaining amounts of ACTIVE debts, one row per currency. */
+    totals: DebtTotalDto[];
 }

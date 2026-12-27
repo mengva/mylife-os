@@ -38,6 +38,7 @@
     "personName": "Person",
     "title": "Title (optional)",
     "titlePlaceholder": "e.g. Lunch, phone repair",
+    "currencyLocked": "This debt has payments, so its currency cannot change.",
     "dueDate": "Due date (optional)",
     "status": "Status",
     "statusHint": "Active and paid follow the payments automatically. Choose Cancelled to stop tracking."
@@ -48,6 +49,9 @@
     "remaining": "Remaining",
     "fromAccount": "Pay from account",
     "toAccount": "Receive into account",
+    "debtAmount": "Paid off the debt",
+    "takenAmount": "Taken from the account",
+    "addedAmount": "Added to the account",
     "expenseHint": "An expense transaction is added to this account.",
     "incomeHint": "An income transaction is added to this account.",
     "noAccounts": "Create an active account first."

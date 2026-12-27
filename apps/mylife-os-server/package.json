@@ -6,7 +6,9 @@
     "lint": "eslint --max-warnings 0",
     "test": "bun test",
     "postinstall": "prisma skills sync || exit 0",
-    "seed:demo": "bun run src/script/user.ts"
+    "seed:demo": "bun run src/script/user.ts",
+    "media:private-contacts": "bun run src/script/private-contact-photos.ts",
+    "db:check-rules": "bun run src/script/check-database-rules.ts"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",
@@ -29,6 +31,7 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.4.3",
     "@types/bun": "latest",
     "@types/jsonwebtoken": "^9.0.10",
     "@workspace/eslint-config": "*",

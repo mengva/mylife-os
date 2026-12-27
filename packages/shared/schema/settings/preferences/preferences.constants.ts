@@ -1,4 +1,5 @@
-import { CURRENCY_CODES } from "../../finance/accounts/accounts.constants";
+import { LOCALES } from "../../../locale/common";
+import { CURRENCY_CODES } from "../../finance/finance.constants";
 
 // Plain values for preference validation (no Zod, no translated text).
 // Stored in `UserSetting` (string / int columns); defaults mirror schema.prisma.
@@ -6,7 +7,7 @@ import { CURRENCY_CODES } from "../../finance/accounts/accounts.constants";
 export const PREFERENCE_CURRENCIES = CURRENCY_CODES;
 export type PreferenceCurrencyValue = (typeof PREFERENCE_CURRENCIES)[number];
 
-export const PREFERENCE_LOCALES = ["lo", "en"] as const;
+export const PREFERENCE_LOCALES = LOCALES;
 export type PreferenceLocaleValue = (typeof PREFERENCE_LOCALES)[number];
 
 export const PREFERENCE_TIMEZONES = [

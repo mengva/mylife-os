@@ -1,4 +1,4 @@
-// Reports validation text (en + lo).
+// Reports validation text (en + lo + th + zh).
 export {
     getValidationMessage as getReportsValidationMessage,
     getValidationLabel as getReportsValidationLabel,

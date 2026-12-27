@@ -199,6 +199,26 @@ describe("limitApi", () => {
         expect(await attempt()).toMatchObject({ limited: true, retryAfterSeconds: 42 });
     });
 
+    it("lets a page of photos through without using up the API limit", async () => {
+        const counts = new Map<string, number>();
+        patch(RateLimiterMiddleware, "store", {
+            pipeline: () => {
+                let count = 0;
+                return {
+                    incrby: (key: string) => { count = (counts.get(key) ?? 0) + 1; counts.set(key, count); },
+                    expire: () => undefined,
+                    pttl: () => undefined,
+                    exec: async () => [count, 1, 42_000],
+                };
+            },
+            set: async () => "OK",
+        });
+        const check = (path: string) => withContext((c) => RateLimiterMiddleware.check(c, "en"), { path });
+        for (let i = 0; i < 300; i++) expect(await check("/media/contacts/a")).toEqual({ limited: false });
+        expect(await check("/media/contacts/a")).toMatchObject({ limited: true });
+        expect(await check("/trpc/app.dashboard.summary")).toEqual({ limited: false });
+    });
+
     it("keeps a temporary in-memory limit if Redis is unavailable", async () => {
         patch(RateLimiterMiddleware, "store", {
             pipeline: () => ({

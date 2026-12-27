@@ -5,6 +5,9 @@
   "empty": "No transactions match these filters.",
   "debtPayment": "Debt payment",
   "debtPaymentLocked": "Created by a debt payment. Manage it from Debts.",
+  "savingsDeposit": "Savings",
+  "savingsWithdrawal": "Savings withdrawal",
+  "savingsLocked": "Created by a savings goal. Manage it from Savings.",
   "unsettled": "not settled",
   "stats": {
     "income": "Income",
@@ -21,6 +24,26 @@
     "from": "From date",
     "to": "To date",
     "reset": "Reset filters"
+  },
+  "receipts": {
+    "title": "Receipts",
+    "choose": "Choose images",
+    "camera": "Take a photo",
+    "hint": "{{types}}, up to {{size}} MB each, at most {{max}} images.",
+    "limit": "A transaction can have up to {{max}} receipts.",
+    "savedHint": "To view or remove saved receipts, press the paperclip in the list.",
+    "unselect": "Leave out {{name}}",
+    "attach": "Attach a receipt",
+    "view": "View receipts ({{number}})",
+    "show": "Show receipt {{number}}",
+    "openFull": "Open image",
+    "empty": "No receipts yet.",
+    "imageError": "The image could not be shown.",
+    "uploading": "Attaching receipt {{current}} of {{total}}…",
+    "attached": "Receipts attached.",
+    "failed": "{{failed}} of {{total}} receipts were not attached.",
+    "uploadError": "The image could not be uploaded. Check your connection.",
+    "removeError": "The receipt could not be removed."
   },
   "form": {
     "newTitle": "New transaction",

@@ -1,4 +1,4 @@
-import { todayDateOnly } from "@/lib/finance/finance-format"
+import { clockTime, dayKey } from "@/lib/dates/dates"
 import {
   BIRTHDAY_EMOJI,
   COUNTDOWN_DAYS,
@@ -55,8 +55,7 @@ export function findGreeting(today: string, dateOfBirth: string | null, closedId
 /** Now on the user's clock as "YYYY-MM-DDTHH:MM". */
 export function nowMinute(): string {
   const now = new Date()
-  const pad = (value: number) => String(value).padStart(2, "0")
-  return `${todayDateOnly()}T${pad(now.getHours())}:${pad(now.getMinutes())}`
+  return `${dayKey(now)}T${clockTime(now)}`
 }
 
 const minutesOf = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5))

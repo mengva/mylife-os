@@ -25,7 +25,7 @@ describeProcedures(
 
 // The same shared schema validates the web form, so its rules are checked here too.
 const { describe, expect, it } = await import("bun:test");
-const { getMediaValidation, MEDIA_IMAGE_MAX_BYTES } = await import("@workspace/shared/schema/media");
+const { getMediaValidation, MEDIA_IMAGE_MAX_BYTES, MEDIA_RECEIPT_MAX_BYTES } = await import("@workspace/shared/schema/media");
 
 describe("shared media schema", () => {
     const lo = getMediaValidation("lo").zodValidationCreateImageUpload;
@@ -37,6 +37,16 @@ describe("shared media schema", () => {
 
     it("accepts a Lao file name and the accepted image types", () => {
         expect(lo.safeParse(valid).success).toBe(true);
+    });
+
+    it("accepts a receipt up to 10 MB, and other images only up to 5 MB", () => {
+        const receipt = { ...valid, purpose: "TRANSACTION_RECEIPT" };
+        expect(message({ ...receipt, sizeBytes: MEDIA_RECEIPT_MAX_BYTES })).toBeNull();
+        expect(message({ ...receipt, sizeBytes: MEDIA_RECEIPT_MAX_BYTES + 1 })).toBe("ໄຟລ໌ຕ້ອງບໍ່ເກີນ 10 MB");
+        expect(message({ ...receipt, mimeType: "application/pdf" })).toBe("ອັບໂຫຼດໄດ້ສະເພາະຮູບ JPG, PNG, WebP");
+        for (const purpose of ["SONG_COVER", "PROFILE_AVATAR", "CONTACT_AVATAR"]) {
+            expect(message({ ...valid, purpose, sizeBytes: MEDIA_IMAGE_MAX_BYTES + 1 })).toBe("ໄຟລ໌ຕ້ອງບໍ່ເກີນ 5 MB");
+        }
     });
 
     it("refuses other types, empty or too large files, and paths in the name, with messages in Lao", () => {

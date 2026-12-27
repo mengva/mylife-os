@@ -1,7 +1,7 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { isIP } from 'node:net';
 import { UserRoleDto } from '@/server/interfaces/interface.constants';
-import type { Locale } from '@workspace/shared/locale/common';
+import { resolveLocale, type Locale } from '@workspace/shared/locale/common';
 export type { Locale };
 import {
   WEB_CLIENT_IP_HEADER,
@@ -107,14 +107,8 @@ export const getIPAddress = (c: HonoContext): string => {
   }
 };
 
-export const getLocale = (c: HonoContext<AppEnv>): Locale => {
-  const rawLocale =
-    c.req.header('x-locale') ||
-    c.req.header('accept-language') ||
-    '';
-  const match = rawLocale.toLowerCase().match(/\b(lo|en)\b/);
-  return match?.[1] === 'lo' ? 'lo' : 'en';
-};
+export const getLocale = (c: HonoContext<AppEnv>): Locale =>
+  resolveLocale(c.req.header('x-locale') || c.req.header('accept-language'));
 
 // Header names are case-insensitive, so one lookup is enough.
 export const getUserAgent = (c: HonoContext<AppEnv>) =>

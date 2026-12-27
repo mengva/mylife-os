@@ -6,6 +6,7 @@ import {
 } from "../../../locale/finance";
 import type { Locale } from "../../../locale/common/common.locale.type";
 import { getFinanceFieldValidation } from "../finance.variables";
+import { FINANCE_AMOUNT_DECIMALS } from "../finance.constants";
 import { BUDGET_MAX_YEAR, BUDGET_MIN_YEAR } from "./budgets.constants";
 
 // ==========================================
@@ -21,11 +22,11 @@ const buildBudgetsValidation = (locale: Locale) => {
     return {
         zodValidationBudgetMonth: builders.integerInRange(lbl("month"), 1, 12),
         zodValidationBudgetYear: builders.integerInRange(lbl("year"), BUDGET_MIN_YEAR, BUDGET_MAX_YEAR),
-        zodValidationPlannedIncome: builders.nonNegativeAmount(lbl("plannedIncome")),
+        zodValidationPlannedIncome: builders.nonNegativeAmount(lbl("plannedIncome"), FINANCE_AMOUNT_DECIMALS),
         zodValidationNeedsRatio: builders.integerInRange(lbl("needsRatio"), 0, 100),
         zodValidationWantsRatio: builders.integerInRange(lbl("wantsRatio"), 0, 100),
         zodValidationSavingsRatio: builders.integerInRange(lbl("savingsRatio"), 0, 100),
-        zodValidationPlannedAmount: builders.nonNegativeAmount(lbl("plannedAmount")),
+        zodValidationPlannedAmount: builders.nonNegativeAmount(lbl("plannedAmount"), FINANCE_AMOUNT_DECIMALS),
         ratiosMustTotal100Message: msg("ratiosMustTotal100"),
     };
 };

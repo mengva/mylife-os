@@ -24,7 +24,9 @@
   },
   "language": {
     "lo": "ລາວ (Lao)",
-    "en": "English"
+    "en": "English",
+    "th": "ไทย (Thai)",
+    "zh": "中文 (Chinese)"
   },
   "currency": {
     "LAK": "LAK · Lao kip",

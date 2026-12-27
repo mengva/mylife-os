@@ -13,22 +13,26 @@ const [
     { describeProcedures },
     { getFinanceMessage },
     { FinanceAccountsServices: Accounts },
+    { FinanceAttachmentsServices: Attachments },
     { FinanceBudgetsServices: Budgets },
     { FinanceCategoriesServices: Categories },
     { FinanceContactsServices: Contacts },
     { FinanceDebtsServices: Debts },
     { FinanceOverviewServices: Overview },
+    { FinanceRecurringServices: Recurring },
     { FinanceSavingsServices: Savings },
     { FinanceTransactionsServices: Transactions },
 ] = await Promise.all([
     import("@/server/server/trpc/trpc.test.utils"),
     import("@/server/locales/finance/locale.finance"),
     import("./accounts/accounts.services"),
+    import("./attachments/attachments.services"),
     import("./budgets/budgets.services"),
     import("./categories/categories.services"),
     import("./contacts/contacts.services"),
     import("./debts/debts.services"),
     import("./overview/overview.services"),
+    import("./recurring/recurring.services"),
     import("./savings/savings.services"),
     import("./transactions/transactions.services"),
 ]);
@@ -56,16 +60,16 @@ describeProcedures(
         { path: "finance.accounts.listTransfers", service: Accounts, method: "listTransfers", input: { page: 1, limit: 20 }, invalid: { page: 0, limit: 20 } },
         {
             path: "finance.accounts.createTransfer", service: Accounts, method: "createTransfer", message: "transferCreated",
-            input: { fromAccountId: ACCOUNT, toAccountId: ACCOUNT_2, amount: 500, transferredAt: PAST },
+            input: { fromAccountId: ACCOUNT, toAccountId: ACCOUNT_2, amount: 100.5, toAmount: 2_150_000, transferredAt: PAST },
             invalid: { fromAccountId: ACCOUNT, toAccountId: ACCOUNT, amount: 500, transferredAt: PAST }, // same account
         },
         { path: "finance.accounts.deleteTransfer", service: Accounts, method: "removeTransfer", message: "transferDeleted", input: { transferId: ID }, invalid: { transferId: "1" } },
 
         // ----- budgets
-        { path: "finance.budgets.get", service: Budgets, method: "get", input: { month: 12, year: 2026 }, invalid: { month: 13, year: 2026 } },
+        { path: "finance.budgets.get", service: Budgets, method: "get", input: { month: 12, year: 2026, currencyCode: "THB" }, invalid: { month: 12, year: 2026, currencyCode: "EUR" } },
         {
             path: "finance.budgets.upsert", service: Budgets, method: "upsert", message: "budgetSaved",
-            input: { month: 12, year: 2026, plannedIncomeAmount: 1_000_000, needsRatio: 50, wantsRatio: 30, savingsRatio: 20 },
+            input: { month: 12, year: 2026, currencyCode: "USD", plannedIncomeAmount: 1000.5, needsRatio: 50, wantsRatio: 30, savingsRatio: 20 },
             invalid: { month: 12, year: 2026, plannedIncomeAmount: 1_000_000, needsRatio: 50, wantsRatio: 30, savingsRatio: 30 }, // 110%
         },
         {
@@ -110,36 +114,68 @@ describeProcedures(
         },
 
         // ----- debts
-        { path: "finance.debts.list", service: Debts, method: "list", input: { status: "ACTIVE", contactId: ID }, invalid: { contactId: "noy" } },
-        { path: "finance.debts.get", service: Debts, method: "get", input: { debtId: ID }, invalid: { debtId: "x" } },
+        { path: "finance.debts.list", service: Debts, method: "list", input: { status: "ACTIVE", contactId: ID, timezoneOffset: -420 }, invalid: { contactId: "noy" } },
+        { path: "finance.debts.get", service: Debts, method: "get", input: { debtId: ID, timezoneOffset: -420 }, invalid: { debtId: "x" } },
         {
             path: "finance.debts.create", service: Debts, method: "create", message: "debtCreated",
-            input: { direction: "MONEY_I_OWE", personName: "Noy", principalAmount: 1000, contactId: ID },
+            input: { direction: "MONEY_I_OWE", personName: "Noy", currencyCode: "THB", principalAmount: 1000.5, contactId: ID },
             invalid: { direction: "MONEY_I_OWE", personName: "Noy", principalAmount: 1000, contactId: "noy" },
         },
-        { path: "finance.debts.update", service: Debts, method: "update", message: "debtUpdated", input: { debtId: ID, personName: "Noy V.", contactId: null }, invalid: { debtId: ID, userId: ID } },
+        { path: "finance.debts.update", service: Debts, method: "update", message: "debtUpdated", input: { debtId: ID, personName: "Noy V.", currencyCode: "USD", contactId: null }, invalid: { debtId: ID, userId: ID } },
         { path: "finance.debts.delete", service: Debts, method: "remove", message: "debtDeleted", input: { debtId: ID }, invalid: {} },
         {
             path: "finance.debts.addPayment", service: Debts, method: "addPayment", message: "paymentAdded",
-            input: { debtId: ID, accountId: ACCOUNT, amount: 100, paidAt: PAST }, invalid: { debtId: ID, accountId: ACCOUNT, amount: 0, paidAt: PAST },
+            input: { debtId: ID, accountId: ACCOUNT, amount: 100.5, accountAmount: 65_000, paidAt: PAST },
+            invalid: { debtId: ID, accountId: ACCOUNT, amount: 100, accountAmount: 0, paidAt: PAST },
         },
         { path: "finance.debts.deletePayment", service: Debts, method: "removePayment", message: "paymentDeleted", input: { debtPaymentId: ID }, invalid: {} },
 
         // ----- overview
-        { path: "finance.overview.summary", service: Overview, method: "summary" },
+        { path: "finance.overview.summary", service: Overview, method: "summary", input: { currencyCode: "USD", timezoneOffset: -420 }, invalid: { currencyCode: "dollars" } },
+
+        // ----- recurring items
+        { path: "finance.recurring.list", service: Recurring, method: "list", input: { includeInactive: false }, invalid: { includeInactive: "no" } },
+        {
+            path: "finance.recurring.create", service: Recurring, method: "create", message: "recurringCreated",
+            input: { title: "Rent", type: "EXPENSE", amount: 500.5, currencyCode: "USD", accountId: ACCOUNT, interval: "MONTHLY", startDate: "2024-01-31", timezoneOffset: -420 },
+            invalid: { title: "Rent", type: "EXPENSE", amount: 500, interval: "MONTHLY", startDate: "2024-01-31", endDate: "2024-01-01" }, // ends before it starts
+        },
+        {
+            path: "finance.recurring.update", service: Recurring, method: "update", message: "recurringUpdated",
+            input: { recurringExpenseId: ID, isActive: false, timezoneOffset: -420 }, invalid: { recurringExpenseId: ID, userId: ID },
+        },
+        { path: "finance.recurring.delete", service: Recurring, method: "remove", message: "recurringDeleted", input: { recurringExpenseId: ID }, invalid: {} },
+        {
+            path: "finance.recurring.record", service: Recurring, method: "record", message: "recurringRecorded",
+            input: { recurringExpenseId: ID, dueDate: "2024-06-30", accountId: ACCOUNT_2, amount: 100, accountAmount: 5.5, transactionAt: PAST },
+            invalid: { recurringExpenseId: ID, transactionAt: PAST }, // which due date?
+        },
+        {
+            path: "finance.recurring.skip", service: Recurring, method: "skip", message: "recurringSkipped",
+            input: { recurringExpenseId: ID, dueDate: "2024-06-30" }, invalid: { recurringExpenseId: ID, dueDate: "30/06/2024" },
+        },
+        {
+            path: "finance.recurring.history", service: Recurring, method: "history",
+            input: { recurringExpenseId: ID, page: 1, limit: 20 }, invalid: { recurringExpenseId: ID, page: 0 },
+        },
+        {
+            path: "finance.recurring.recordAgain", service: Recurring, method: "recordAgain", message: "recurringRecorded",
+            input: { recurringExpenseLogId: ID, transactionAt: PAST }, invalid: { recurringExpenseLogId: ID },
+        },
 
         // ----- savings
         { path: "finance.savings.list", service: Savings, method: "list", input: { includeCompleted: false }, invalid: { includeCompleted: 1 } },
         { path: "finance.savings.get", service: Savings, method: "get", input: { savingsGoalId: ID }, invalid: { savingsGoalId: "x" } },
         {
             path: "finance.savings.create", service: Savings, method: "create", message: "savingsGoalCreated",
-            input: { title: "Laptop", targetAmount: 5000 }, invalid: { title: "Laptop", targetAmount: -5 },
+            input: { title: "Laptop", currencyCode: "USD", targetAmount: 500.5 }, invalid: { title: "Laptop", targetAmount: -5 },
         },
-        { path: "finance.savings.update", service: Savings, method: "update", message: "savingsGoalUpdated", input: { savingsGoalId: ID, title: "New laptop" }, invalid: { savingsGoalId: ID, userId: ID } },
+        { path: "finance.savings.update", service: Savings, method: "update", message: "savingsGoalUpdated", input: { savingsGoalId: ID, title: "New laptop", currencyCode: "THB" }, invalid: { savingsGoalId: ID, userId: ID } },
         { path: "finance.savings.delete", service: Savings, method: "remove", message: "savingsGoalDeleted", input: { savingsGoalId: ID }, invalid: {} },
         {
             path: "finance.savings.addContribution", service: Savings, method: "addContribution", message: "contributionAdded",
-            input: { savingsGoalId: ID, amount: 100, contributedAt: PAST }, invalid: { savingsGoalId: ID, amount: 100 },
+            input: { savingsGoalId: ID, amount: 100, accountId: ID, accountAmount: 2_000_000, contributedAt: PAST },
+            invalid: { savingsGoalId: ID, amount: 100, accountId: "x", contributedAt: PAST },
         },
         {
             path: "finance.savings.deleteContribution", service: Savings, method: "removeContribution", message: "contributionDeleted",
@@ -161,6 +197,17 @@ describeProcedures(
             input: { transactionId: ID, note: "Lunch" }, invalid: { transactionId: ID, userId: ID },
         },
         { path: "finance.transactions.delete", service: Transactions, method: "remove", message: "transactionDeleted", input: { transactionId: ID }, invalid: {} },
+
+        // ----- receipts of a transaction
+        { path: "finance.transactions.attachments.list", service: Attachments, method: "list", input: { transactionId: ID }, invalid: {} },
+        {
+            path: "finance.transactions.attachments.add", service: Attachments, method: "add", message: "attachmentAdded",
+            input: { transactionId: ID, assetId: ACCOUNT }, invalid: { transactionId: ID, assetId: "https://example.com/a.jpg" },
+        },
+        {
+            path: "finance.transactions.attachments.remove", service: Attachments, method: "remove", message: "attachmentDeleted",
+            input: { transactionAttachmentId: ID }, invalid: { transactionAttachmentId: "x" },
+        },
     ],
     { get: getFinanceMessage as never, logTag: "[finance]" }
 );

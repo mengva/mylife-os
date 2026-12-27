@@ -1,17 +1,9 @@
 import { prisma } from "@/server/config/config.db";
 
 // Read-only aggregates for the reports page. Every query is scoped to one user.
-// Finance totals by type and by bucket come from FinanceOverviewRepository.
+// Finance totals by type, bucket and category come from FinanceBudgetsRepository.
 
 export class ReportsRepository {
-    static sumExpenseByCategory(userId: string, start: Date, end: Date) {
-        return prisma.transaction.groupBy({
-            by: ["categoryId"],
-            where: { userId, type: "EXPENSE", transactionAt: { gte: start, lt: end } },
-            _sum: { amount: true },
-        });
-    }
-
     static findCategories(userId: string, ids: string[]) {
         if (ids.length === 0) return Promise.resolve([]);
         return prisma.category.findMany({
@@ -20,10 +12,10 @@ export class ReportsRepository {
         });
     }
 
-    /** Monthly budgets for a list of (month, year) pairs. */
-    static findBudgets(userId: string, months: { month: number; year: number }[]) {
+    /** Monthly budgets in one currency for a list of (month, year) pairs. */
+    static findBudgets(userId: string, currencyCode: string, months: { month: number; year: number }[]) {
         return prisma.monthlyBudget.findMany({
-            where: { userId, OR: months.map(({ month, year }) => ({ month, year })) },
+            where: { userId, currencyCode, OR: months.map(({ month, year }) => ({ month, year })) },
             select: {
                 month: true,
                 year: true,

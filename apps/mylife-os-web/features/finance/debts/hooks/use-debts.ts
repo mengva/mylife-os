@@ -1,6 +1,7 @@
 "use client"
 
 import { useT } from "next-i18next/client"
+import { timezoneOffset } from "@/lib/dates/dates"
 import trpc from "@/lib/trpc/client"
 import { runWithToast } from "@/lib/finance/finance-toast"
 import { useTrashUndo } from "@/features/settings/trash"
@@ -24,6 +25,7 @@ export function useDebts(direction: DebtDirectionFilter, status: DebtStatusFilte
     direction: direction === "ALL" ? undefined : direction,
     status: status === "ALL" ? undefined : status,
     contactId: contactId ?? undefined,
+    timezoneOffset: timezoneOffset(),
   })
   const createMutation = trpc.app.finance.debts.create.useMutation({ onSuccess })
   const updateMutation = trpc.app.finance.debts.update.useMutation({ onSuccess })
@@ -35,7 +37,7 @@ export function useDebts(direction: DebtDirectionFilter, status: DebtStatusFilte
 
   return {
     debts: query.data?.items ?? [],
-    totals: query.data?.totals ?? { iOwe: 0, owedToMe: 0 },
+    totals: query.data?.totals ?? [],
     isLoading: query.isLoading,
     isError: query.isError,
     refetch: query.refetch,
@@ -49,6 +51,9 @@ export function useDebts(direction: DebtDirectionFilter, status: DebtStatusFilte
 
 /** One debt with its payments (loaded only while the history dialog is open). */
 export function useDebtDetail(debtId: string | null) {
-  const query = trpc.app.finance.debts.get.useQuery({ debtId: debtId ?? "" }, { enabled: debtId !== null })
+  const query = trpc.app.finance.debts.get.useQuery(
+    { debtId: debtId ?? "", timezoneOffset: timezoneOffset() },
+    { enabled: debtId !== null }
+  )
   return { data: query.data, isLoading: query.isLoading }
 }

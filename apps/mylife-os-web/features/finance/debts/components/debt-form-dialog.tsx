@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useEffectEvent, useState } from "react"
 import { useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Check, X } from "lucide-react"
@@ -14,12 +14,16 @@ import { cn } from "@workspace/ui/lib/utils"
 import {
   DEBT_DIRECTIONS,
   DEBT_STATUSES,
+  DEFAULT_CURRENCY_CODE,
   getFinanceDebtsValidation,
   type DebtStatus,
   type ZodValidationCreateDebt,
 } from "@workspace/shared/schema/finance"
+import { CurrencyOptions } from "@/components/finance/currency-options"
 import { FormField } from "@/components/finance/form-field"
+import { moneyInputProps } from "@/lib/finance/money-input"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
+import { useDefaultCurrency } from "@/features/finance/accounts"
 import { useContactOptions } from "@/features/finance/contacts"
 import { COMMON_NS, NS } from "../debts.constants"
 import type { Debt } from "../debts.types"
@@ -50,9 +54,13 @@ export function DebtFormDialog({ open, onOpenChange, debt, onCreate, onUpdate }:
   const form = useForm<ZodValidationCreateDebt>({
     resolver: zodResolver(getFinanceDebtsValidation(locale).zodValidationCreateDebt),
   })
-  const { register, handleSubmit, reset, formState, control, setValue } = form
+  const { register, handleSubmit, reset, resetField, formState, control, setValue } = form
   const errors = formState.errors
-  const direction = useWatch({ control, name: "direction" })
+  const defaultCurrency = useDefaultCurrency()
+  const [direction, currencyCode = DEFAULT_CURRENCY_CODE] = useWatch({ control, name: ["direction", "currencyCode"] })
+  // Payments are in the currency of the debt, so it is fixed once there is one.
+  const currencyLocked = !!debt && debt.paymentCount > 0
+  const amountInput = moneyInputProps(currencyCode)
 
   // Fill the form each time the dialog opens or gets another debt. The status is set during
   // render (React's "adjust state when a prop changes" pattern); the form reset stays an effect.
@@ -65,17 +73,28 @@ export function DebtFormDialog({ open, onOpenChange, debt, onCreate, onUpdate }:
     }
   }
 
-  useEffect(() => {
-    if (!open) return
+  const fillForm = useEffectEvent(() => {
     reset({
       direction: debt?.direction ?? "MONEY_I_OWE",
       personName: debt?.personName ?? "",
       title: debt?.title ?? "",
       description: debt?.description ?? "",
+      currencyCode: debt?.currencyCode ?? defaultCurrency,
       principalAmount: debt?.principalAmount ?? (undefined as unknown as number),
       dueDate: debt?.dueDate ?? "",
     })
-  }, [open, debt, reset])
+  })
+  useEffect(() => {
+    if (open) fillForm()
+  }, [open, debt])
+
+  // The preferences arrived after the dialog opened: change only the currency, and only if untouched.
+  const applyDefaultCurrency = useEffectEvent(() => {
+    if (open && !debt && !formState.dirtyFields.currencyCode) resetField("currencyCode", { defaultValue: defaultCurrency })
+  })
+  useEffect(() => {
+    applyDefaultCurrency()
+  }, [defaultCurrency])
 
   const chooseContact = (id: string) => {
     const chosen = contactOptions.find((c) => c.id === id)
@@ -146,13 +165,28 @@ export function DebtFormDialog({ open, onOpenChange, debt, onCreate, onUpdate }:
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <FormField id="db-amount" required label={tc("fields.amount")} error={errors.principalAmount?.message}>
+            <FormField
+              id="db-currency"
+              required
+              label={tc("fields.currency")}
+              hint={currencyLocked ? t("form.currencyLocked") : undefined}
+              error={errors.currencyCode?.message}
+            >
+              {currencyLocked ? (
+                <NativeSelect id="db-currency" className="w-full" value={debt.currencyCode} disabled>
+                  <CurrencyOptions saved={debt.currencyCode} />
+                </NativeSelect>
+              ) : (
+                <NativeSelect id="db-currency" className="w-full" aria-invalid={!!errors.currencyCode} {...register("currencyCode")}>
+                  <CurrencyOptions saved={debt?.currencyCode} />
+                </NativeSelect>
+              )}
+            </FormField>
+            <FormField id="db-amount" required label={`${tc("fields.amount")} (${currencyCode})`} error={errors.principalAmount?.message}>
               <Input
                 id="db-amount"
-                type="number"
-                inputMode="numeric"
-                min={1}
-                step={1}
+                {...amountInput}
+                min={amountInput.step}
                 aria-invalid={!!errors.principalAmount}
                 {...register("principalAmount", { valueAsNumber: true })}
               />

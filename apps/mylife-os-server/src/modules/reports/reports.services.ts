@@ -7,8 +7,9 @@ import {
     REPORT_TREND_MONTHS,
     type ZodValidationReportSummary,
 } from "@workspace/shared/schema/reports";
-import { toCategoryColorToken, toNumberAmount } from "../finance/finance.utils";
-import { FinanceOverviewRepository } from "../finance/overview/overview.repository";
+import { FinanceAccountsServices } from "../finance/accounts/accounts.services";
+import { FinanceBudgetsRepository } from "../finance/budgets/budgets.repository";
+import { roundToCurrency, sumAmounts, toCategoryColorToken, toNumberAmount, userToday } from "../finance/finance.utils";
 import { ReportsRepository as Repo } from "./reports.repository";
 import type {
     ReportBucketDto,
@@ -28,7 +29,6 @@ import {
     daysBetween,
     monthStart,
     percentChange,
-    startOfUtcDay,
     toDateKey,
     toMonthKey,
     type ReportsActor,
@@ -39,11 +39,18 @@ const GOAL_STATUSES: GoalStatus[] = ["NOT_STARTED", "IN_PROGRESS", "COMPLETED", 
 const SONG_STATUSES: SongStatus[] = ["IDEA", "WRITING", "RECORDING", "FINISHED"];
 /** How far back the journal streak looks. */
 const STREAK_LOOKBACK_DAYS = 400;
+const MINUTE_MS = 60_000;
 
 interface Range {
     start: Date;
     end: Date;
 }
+
+/** The same calendar days as moments on the user's clock, for columns that hold the time something happened. */
+const asMoments = ({ start, end }: Range, timezoneOffset = 0): Range => ({
+    start: new Date(start.getTime() + timezoneOffset * MINUTE_MS),
+    end: new Date(end.getTime() + timezoneOffset * MINUTE_MS),
+});
 
 const minDate = (a: Date, b: Date) => (a < b ? a : b);
 const maxDate = (a: Date, b: Date) => (a > b ? a : b);
@@ -57,31 +64,39 @@ const monthsIn = ({ start, end }: Range) => {
     return months;
 };
 
-async function financeTotals(userId: string, { start, end }: Range): Promise<ReportFinanceTotalsDto> {
-    const rows = await FinanceOverviewRepository.sumByType(userId, start, end);
+async function financeTotals(userId: string, currencyCode: string, { start, end }: Range): Promise<ReportFinanceTotalsDto> {
+    const rows = await FinanceBudgetsRepository.sumByType(userId, currencyCode, start, end);
     const income = toNumberAmount(rows.find((r) => r.type === "INCOME")?._sum.amount);
     const expense = toNumberAmount(rows.find((r) => r.type === "EXPENSE")?._sum.amount);
-    return { income, expense, net: income - expense };
+    return { income, expense, net: sumAmounts([income, -expense]) };
+}
+
+/** Net amount moved to savings goals, and what of it came back out. */
+async function savingsMoved(userId: string, currencyCode: string, { start, end }: Range) {
+    const rows = await FinanceBudgetsRepository.sumSavingsByType(userId, currencyCode, start, end);
+    const deposited = toNumberAmount(rows.find((r) => r.type === "EXPENSE")?._sum.amount);
+    const withdrawn = toNumberAmount(rows.find((r) => r.type === "INCOME")?._sum.amount);
+    return { net: sumAmounts([deposited, -withdrawn]), withdrawn };
 }
 
 export class ReportsServices {
-    /** Everything the reports page shows, for the chosen period (calendar months, UTC). */
+    /** Everything the reports page shows, for the chosen period (calendar months of the user). */
     static async summary(actor: ReportsActor, input: ZodValidationReportSummary): Promise<ReportSummaryDto> {
         const now = new Date();
-        const year = now.getUTCFullYear();
-        const month = now.getUTCMonth() + 1;
+        const today = userToday(input.timezoneOffset, now);
+        const year = today.getUTCFullYear();
+        const month = today.getUTCMonth() + 1;
         const months = REPORT_PERIOD_MONTHS[input.period];
 
         const current: Range = { start: monthStart(year, month, -(months - 1)), end: monthStart(year, month, 1) };
         const previous: Range = { start: monthStart(year, month, -(2 * months - 1)), end: current.start };
-        const today = startOfUtcDay(now);
         // Days that have happened so far (future days of the current month do not count).
         const elapsed: Range = { start: current.start, end: minDate(current.end, addDays(today, 1)) };
 
         const [finance, habits, goals, mood, journal, songs, learning] = await Promise.all([
-            this.finance(actor.userId, current, previous, year, month),
+            this.finance(actor.userId, input.currencyCode, current, previous, year, month),
             this.habits(actor.userId, elapsed),
-            this.goals(actor.userId, current),
+            this.goals(actor.userId, asMoments(current, input.timezoneOffset)),
             this.mood(actor.userId, current),
             this.journal(actor.userId, current, today),
             this.songs(actor.userId),
@@ -105,24 +120,29 @@ export class ReportsServices {
 
     private static async finance(
         userId: string,
+        chosenCurrency: string | undefined,
         current: Range,
         previous: Range,
         year: number,
         month: number
     ): Promise<ReportFinanceDto> {
+        const choice = await FinanceAccountsServices.chooseCurrency(userId, chosenCurrency);
+        const { currencyCode } = choice;
         const trendRanges: Range[] = Array.from({ length: REPORT_TREND_MONTHS }, (_, i) => {
             const offset = i - (REPORT_TREND_MONTHS - 1);
             return { start: monthStart(year, month, offset), end: monthStart(year, month, offset + 1) };
         });
 
-        const [now, before, trend, byBucket, byCategory, budgets] = await Promise.all([
-            financeTotals(userId, current),
-            financeTotals(userId, previous),
-            Promise.all(trendRanges.map((range) => financeTotals(userId, range))),
-            FinanceOverviewRepository.sumExpenseByBucket(userId, current.start, current.end),
-            Repo.sumExpenseByCategory(userId, current.start, current.end),
-            Repo.findBudgets(userId, monthsIn(current)),
+        const [now, before, trend, byBucket, byCategory, budgets, savings] = await Promise.all([
+            financeTotals(userId, currencyCode, current),
+            financeTotals(userId, currencyCode, previous),
+            Promise.all(trendRanges.map((range) => financeTotals(userId, currencyCode, range))),
+            FinanceBudgetsRepository.sumExpenseByBucket(userId, currencyCode, current.start, current.end),
+            FinanceBudgetsRepository.sumExpenseByCategory(userId, currencyCode, current.start, current.end),
+            Repo.findBudgets(userId, currencyCode, monthsIn(current)),
+            savingsMoved(userId, currencyCode, current),
         ]);
+        const earned = sumAmounts([now.income, -savings.withdrawn]);
 
         // Spending by category: largest first, top N named, the rest folded into "Other".
         const ranked = byCategory
@@ -130,7 +150,7 @@ export class ReportsServices {
             .filter((r) => r.amount > 0)
             .sort((a, b) => b.amount - a.amount);
         const shown = ranked.slice(0, REPORT_TOP_CATEGORIES);
-        const rest = ranked.slice(REPORT_TOP_CATEGORIES).reduce((sum, r) => sum + r.amount, 0);
+        const rest = sumAmounts(ranked.slice(REPORT_TOP_CATEGORIES).map((r) => r.amount));
         const categoryRows = await Repo.findCategories(
             userId,
             shown.map((r) => r.id).filter((id): id is string => id !== null)
@@ -152,23 +172,25 @@ export class ReportsServices {
         const ratioKey = { NEEDS: "needsRatio", WANTS: "wantsRatio", SAVINGS: "savingsRatio" } as const;
         const hasBudget = budgets.length > 0;
         const plannedIncome = hasBudget
-            ? budgets.reduce((sum, b) => sum + toNumberAmount(b.plannedIncomeAmount), 0)
+            ? sumAmounts(budgets.map((b) => toNumberAmount(b.plannedIncomeAmount)))
             : null;
         const buckets: ReportBucketDto[] = BUCKETS.map((bucket) => ({
             bucket,
             actual: toNumberAmount(byBucket.find((r) => r.bucket === bucket)?._sum.amount),
             planned: hasBudget
-                ? Math.round(
+                ? roundToCurrency(
                     budgets.reduce(
                         (sum, b) => sum + (toNumberAmount(b.plannedIncomeAmount) * b[ratioKey[bucket]]) / 100,
                         0
-                    )
+                    ),
+                    currencyCode
                 )
                 : null,
         }));
         const unassignedExpense = toNumberAmount(byBucket.find((r) => r.bucket === null)?._sum.amount);
 
         return {
+            ...choice,
             current: now,
             previous: before,
             change: {
@@ -176,7 +198,7 @@ export class ReportsServices {
                 expense: percentChange(now.expense, before.expense),
                 net: percentChange(now.net, before.net),
             },
-            savingsRate: now.income > 0 ? Math.round((now.net / now.income) * 1000) / 10 : null,
+            savingsRate: earned > 0 ? Math.round(((now.net + savings.net) / earned) * 1000) / 10 : null,
             trend: trendRanges.map((range, i) => ({
                 month: toMonthKey(range.start),
                 income: trend[i]!.income,
@@ -228,11 +250,11 @@ export class ReportsServices {
         };
     }
 
-    private static async goals(userId: string, current: Range): Promise<ReportGoalsDto> {
+    private static async goals(userId: string, moments: Range): Promise<ReportGoalsDto> {
         const [byStatus, average, completedInPeriod, open] = await Promise.all([
             Repo.countGoalsByStatus(userId),
             Repo.averageGoalProgress(userId),
-            Repo.countGoalsCompletedBetween(userId, current.start, current.end),
+            Repo.countGoalsCompletedBetween(userId, moments.start, moments.end),
             Repo.findOpenGoals(userId, REPORT_TOP_ITEMS),
         ]);
         const counts = Object.fromEntries(

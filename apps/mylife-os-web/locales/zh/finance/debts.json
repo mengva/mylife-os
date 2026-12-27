@@ -1,0 +1,61 @@
+{
+  "title": "债务",
+  "subtitle": "跟踪您欠别人的钱和别人欠您的钱。",
+  "newDebt": "新债务",
+  "empty": "这里没有债务。",
+  "of": "/",
+  "paid": "已还",
+  "payments_one": "{{count}} 次还款",
+  "payments_other": "{{count}} 次还款",
+  "due": "到期",
+  "overdue": "逾期自",
+  "recordPayment": "记录还款",
+  "recordReceived": "记录收款",
+  "history": "还款记录",
+  "historyTitle": "还款记录 · {{name}}",
+  "historyEmpty": "还没有还款记录。",
+  "stats": {
+    "iOwe": "我欠的（剩余）",
+    "owedToMe": "欠我的（剩余）",
+    "overdue": "逾期债务"
+  },
+  "filters": {
+    "all": "全部",
+    "status": "状态",
+    "allStatuses": "所有状态",
+    "withContact": "与 {{name}} 的债务",
+    "withUnknownContact": "与某位联系人的债务",
+    "showAll": "显示所有债务"
+  },
+  "form": {
+    "newTitle": "新债务",
+    "editTitle": "编辑债务",
+    "direction": "债务类型",
+    "contact": "联系人（可选）",
+    "noContact": "无联系人",
+    "contactHint": "选择联系人后会自动填入姓名，您仍可修改。",
+    "archivedContact": "{{name}}（已归档）",
+    "personName": "姓名",
+    "title": "标题（可选）",
+    "titlePlaceholder": "例如：午餐、修手机",
+    "currencyLocked": "该债务已有还款记录，因此无法更改货币。",
+    "dueDate": "到期日（可选）",
+    "status": "状态",
+    "statusHint": "“未结清”和“已结清”会根据还款自动更新。选择“已取消”可停止跟踪。"
+  },
+  "payment": {
+    "payTitle": "记录还款",
+    "receiveTitle": "记录收款",
+    "remaining": "剩余",
+    "fromAccount": "付款账户",
+    "toAccount": "收款账户",
+    "debtAmount": "冲抵债务的金额",
+    "takenAmount": "从账户扣除",
+    "addedAmount": "存入账户",
+    "expenseHint": "会在该账户中添加一笔支出交易。",
+    "incomeHint": "会在该账户中添加一笔收入交易。",
+    "noAccounts": "请先创建一个使用中的账户。"
+  },
+  "deleteTitle": "删除与 {{name}} 的债务？",
+  "deleteDescription": "该债务、其还款以及这些还款产生的交易将一起删除。它会移至回收站：您可以在 30 天内从 设置 → 回收站 恢复。"
+}

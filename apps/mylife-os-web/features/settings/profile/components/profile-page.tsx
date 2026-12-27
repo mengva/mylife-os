@@ -2,7 +2,7 @@
 
 import { useT } from "next-i18next/client"
 import { Loading } from "@/components/common/loading"
-import type { Locale } from "@workspace/shared/locale/common"
+import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { useProfile } from "../hooks/use-profile"
 import { NS } from "../profile.constants"
 import { ProfileForm } from "./profile-form"
@@ -10,8 +10,8 @@ import { ProfileSecurityCard } from "./profile-security-card"
 import { ProfileSummaryCard } from "./profile-summary-card"
 
 export default function ProfilePage() {
-  const { t, i18n } = useT(NS)
-  const locale: Locale = i18n.language?.startsWith("lo") ? "lo" : "en"
+  const { t } = useT(NS)
+  const locale = useAppLocale()
   const { overview, loading, error, saving, update } = useProfile()
 
   return (

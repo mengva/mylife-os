@@ -32,15 +32,19 @@ const RATE_LIMIT_EXEMPT_PATHS: ReadonlySet<string> = new Set(['/health', '/ready
 const TRPC_PREFIX = '/trpc/';
 const TRPC_AUTH_PREFIX = 'app.auth.';
 const REST_AUTH_PREFIX = '/api/auth/';
+const MEDIA_PREFIX = '/media/';
 
 const AUTH_POINTS = 15; // 15 auth mutation attempts
 const AUTH_DURATION_SECONDS = 900; // per 15 minutes
 const AUTH_BLOCK_SECONDS = 300; // block for 5 minutes (matches the message)
 const API_POINTS = 100; // 100 requests
 const API_DURATION_SECONDS = 60; // per minute
+// Photos count apart from the API: one page shows up to 24, which would use up the API limit.
+const MEDIA_POINTS = 300; // 300 photos per minute
 
 const AUTH_REDIS_KEY_PREFIX = 'ratelimit:auth:';
 const API_REDIS_KEY_PREFIX = 'ratelimit:api:';
+const MEDIA_REDIS_KEY_PREFIX = 'ratelimit:media:';
 const REDIS_TIMEOUT_MS = 1_500;
 
 export const decodePath = (path: string): string => {
@@ -88,6 +92,9 @@ export class RateLimiterMiddleware {
         duration: AUTH_DURATION_SECONDS,
         blockDuration: AUTH_BLOCK_SECONDS,
     });
+
+    /** Used only if Redis is unavailable, like the others. */
+    public static mediaLimiter = new RateLimiterMemory({ points: MEDIA_POINTS, duration: API_DURATION_SECONDS });
 
     /** Used only if Redis is unavailable; Redis is the normal cross-instance API limiter. */
     public static apiLimiter = new RateLimiterMemory({
@@ -164,9 +171,8 @@ export class RateLimiterMiddleware {
         return 0;
     }
 
-    /** Shared fixed-window API limit. Redis makes the limit survive restarts and apply to every instance. */
-    private static async consumeApiInRedis(key: string): Promise<number> {
-        const countKey = `${API_REDIS_KEY_PREFIX}${key}`;
+    /** Shared fixed-window limit per minute. Redis makes the limit survive restarts and apply to every instance. */
+    private static async consumePerMinuteInRedis(countKey: string, points: number): Promise<number> {
         const pipeline = this.store.pipeline();
         pipeline.incrby(countKey, 1);
         pipeline.expire(countKey, API_DURATION_SECONDS, 'NX');
@@ -177,7 +183,7 @@ export class RateLimiterMiddleware {
             number,
         ];
 
-        if (Number(count) <= API_POINTS) return 0;
+        if (Number(count) <= points) return 0;
         return Number(pttl) > 0 ? Math.ceil(Number(pttl) / 1000) : API_DURATION_SECONDS;
     }
 
@@ -216,9 +222,21 @@ export class RateLimiterMiddleware {
         };
     }
 
-    public static async limitApi(c: HonoContext, locale: Locale | undefined): Promise<RateLimitResult> {
+    public static limitApi(c: HonoContext, locale: Locale | undefined): Promise<RateLimitResult> {
+        return this.limitPerMinute(c, locale, { name: 'API', keyPrefix: API_REDIS_KEY_PREFIX, points: API_POINTS, memory: this.apiLimiter });
+    }
+
+    public static limitMedia(c: HonoContext, locale: Locale | undefined): Promise<RateLimitResult> {
+        return this.limitPerMinute(c, locale, { name: 'media', keyPrefix: MEDIA_REDIS_KEY_PREFIX, points: MEDIA_POINTS, memory: this.mediaLimiter });
+    }
+
+    private static async limitPerMinute(
+        c: HonoContext,
+        locale: Locale | undefined,
+        limit: { name: string; keyPrefix: string; points: number; memory: RateLimiterMemory }
+    ): Promise<RateLimitResult> {
         try {
-            const retryAfterSeconds = await this.consumeApiInRedis(this.getIpAddress(c));
+            const retryAfterSeconds = await this.consumePerMinuteInRedis(`${limit.keyPrefix}${this.getIpAddress(c)}`, limit.points);
             if (retryAfterSeconds <= 0) return { limited: false };
             return {
                 limited: true,
@@ -227,9 +245,9 @@ export class RateLimiterMiddleware {
             };
         } catch (error) {
             const reason = error instanceof Error ? error.message : String(error);
-            console.warn(`[rateLimit] Redis unavailable, using the in-memory API limiter: ${reason}`);
+            console.warn(`[rateLimit] Redis unavailable, using the in-memory ${limit.name} limiter: ${reason}`);
             try {
-                await this.apiLimiter.consume(this.getIpAddress(c));
+                await limit.memory.consume(this.getIpAddress(c));
                 return { limited: false };
             } catch (rejection) {
             const msBeforeNext = Number((rejection as { msBeforeNext?: number })?.msBeforeNext);
@@ -247,6 +265,8 @@ export class RateLimiterMiddleware {
         if (c.req.method === 'OPTIONS' || RATE_LIMIT_EXEMPT_PATHS.has(c.req.path)) {
             return { limited: false };
         }
+
+        if (c.req.path.startsWith(MEDIA_PREFIX)) return this.limitMedia(c, locale);
 
         const authCalls = this.countAuthCalls(c);
         return authCalls > 0

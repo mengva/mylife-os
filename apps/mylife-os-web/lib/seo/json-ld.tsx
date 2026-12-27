@@ -1,4 +1,4 @@
-import type { Locale } from "@workspace/shared/locale/common"
+import { LOCALES, type Locale } from "@workspace/shared/locale/common"
 import { SEO_TEXT, SITE_NAME, absoluteUrl } from "./site"
 
 type JsonLdValue = Record<string, unknown>
@@ -44,7 +44,7 @@ export function buildSiteJsonLd(locale: Locale, faq: FaqItem[] = []): JsonLdValu
       name: SITE_NAME,
       url: siteUrl,
       description: text.description,
-      inLanguage: ["en", "lo"],
+      inLanguage: [...LOCALES],
       publisher: { "@id": organizationId },
     },
     {
@@ -57,7 +57,7 @@ export function buildSiteJsonLd(locale: Locale, faq: FaqItem[] = []): JsonLdValu
       applicationSubCategory: "Personal finance and productivity",
       operatingSystem: "Web browser",
       browserRequirements: "Requires JavaScript",
-      inLanguage: ["en", "lo"],
+      inLanguage: [...LOCALES],
       keywords: text.keywords.join(", "),
       publisher: { "@id": organizationId },
     },

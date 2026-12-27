@@ -1,0 +1,19 @@
+{
+  "all": "全部",
+  "kinds": {
+    "DEMO": "小样",
+    "RECORDING": "录音",
+    "MASTER": "母带",
+    "INSTRUMENTAL": "伴奏"
+  },
+  "sources": {
+    "LIBRARY": "音乐库",
+    "PLAYLIST": "播放列表",
+    "JOURNAL": "日记"
+  },
+  "loadError": "无法加载您的音乐。请检查网络连接后重试。",
+  "retry": "重试",
+  "pageOf": "第 {{page}} 页，共 {{pages}} 页",
+  "previousPage": "上一页",
+  "nextPage": "下一页"
+}

@@ -20,7 +20,7 @@ import {
   type ZodValidationOTPCodeForm,
   type ZodValidationSendOTPToEmail,
 } from "@workspace/shared/schema/auth"
-import type { Locale } from "@workspace/shared/locale/common"
+import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { LOGIN_EMAIL_CODE_NS, RESEND_COOLDOWN_SECONDS } from "../login-email-code.constants"
 
 export type LoginEmailCodeStep = "email" | "code"
@@ -33,8 +33,8 @@ const errorMessage = (error: unknown, fallback: string) => {
 }
 
 export const useLoginEmailCode = () => {
-  const { t, i18n } = useT(LOGIN_EMAIL_CODE_NS)
-  const locale: Locale = i18n.language?.startsWith("lo") ? "lo" : "en"
+  const { t } = useT(LOGIN_EMAIL_CODE_NS)
+  const locale = useAppLocale()
   const router = useRouter()
   const utils = trpc.useUtils()
   const cooldown = useCountdown()

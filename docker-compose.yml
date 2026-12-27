@@ -65,6 +65,7 @@ services:
       target: builder
     image: mylife-os-server:builder
     env_file:
+      - packages/.env
       - apps/mylife-os-server/.env
     working_dir: /app/apps/mylife-os-server
     command: ["bunx", "--bun", "prisma", "migrate", "deploy"]

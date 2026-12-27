@@ -5,7 +5,8 @@ import { Trash2 } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
 import { MusicCover } from "@/components/music/music-cover"
-import { createDateFormat } from "@/lib/i18n/intl-format"
+import { formatDayHeading } from "@/lib/dates/dates"
+import { createDateFormat, intlLocale } from "@/lib/i18n/intl-format"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { formatDuration } from "@/lib/music/music-format"
 import { COMMON_NS, KNOWN_SOURCES, NS } from "../history.constants"
@@ -25,13 +26,10 @@ export function HistoryList({ entries, onRemove }: Props) {
   const locale = useAppLocale()
 
   const days = useMemo(() => groupByDay(entries), [entries])
-  const { dayFormat, timeFormat } = useMemo(() => {
-    const tag = locale === "lo" ? "lo-LA" : "en-GB"
-    return {
-      dayFormat: createDateFormat(tag, { dateStyle: "full" }),
-      timeFormat: createDateFormat(tag, { hour: "2-digit", minute: "2-digit" }),
-    }
-  }, [locale])
+  const timeFormat = useMemo(
+    () => createDateFormat(intlLocale(locale, "en-GB"), { hour: "2-digit", minute: "2-digit" }),
+    [locale],
+  )
 
   return (
     <div className="space-y-5">
@@ -40,7 +38,7 @@ export function HistoryList({ entries, onRemove }: Props) {
         return (
           <section key={day.key}>
             <h2 className="mb-1.5 px-2.5 text-sm font-semibold text-muted-foreground">
-              {relative ? t(relative) : dayFormat.format(day.date)}
+              {relative ? t(relative) : formatDayHeading(day.key, locale)}
             </h2>
             <ul className="space-y-1">
               {day.entries.map((entry) => (

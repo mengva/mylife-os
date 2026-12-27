@@ -15,7 +15,8 @@ const TONE_CLASS: Record<FinanceTone, string> = {
 interface Props {
   icon: LucideIcon
   label: string
-  value: string
+  /** Several values (a total per currency) are written under each other. */
+  value: string | string[]
   hint?: string
   tone?: FinanceTone
 }
@@ -28,7 +29,11 @@ export function FinanceStatCard({ icon: Icon, label, value, hint, tone = "brand"
       </div>
       <div className="min-w-0">
         <small className="block text-muted-foreground">{label}</small>
-        <b className="block truncate text-lg font-bold leading-tight tabular-nums">{value}</b>
+        {[value].flat().map((text) => (
+          <b key={text} className="block truncate text-lg font-bold leading-tight tabular-nums">
+            {text}
+          </b>
+        ))}
         {hint && <small className="block truncate text-xs text-muted-foreground">{hint}</small>}
       </div>
     </div>

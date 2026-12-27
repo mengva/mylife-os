@@ -13,7 +13,7 @@ const CONTACT_SELECT = {
     isActive: true,
     createdAt: true,
     updatedAt: true,
-    avatarAsset: { select: { id: true, storageKey: true } },
+    avatarAsset: { select: { id: true } },
     _count: { select: { debts: true } },
 } satisfies Prisma.ContactSelect;
 
@@ -94,11 +94,6 @@ export class FinanceContactsRepository {
 
     static setAvatar(id: string, avatarAssetId: string | null, db: DbClient = prisma) {
         return db.contact.update({ where: { id }, data: { avatarAssetId }, select: CONTACT_SELECT });
-    }
-
-    /** Linked debts keep the person's name; the database clears their contact link. */
-    static delete(id: string, db: DbClient = prisma) {
-        return db.contact.delete({ where: { id }, select: { id: true } });
     }
 
     static transaction<T>(handler: (db: Prisma.TransactionClient) => Promise<T>) {

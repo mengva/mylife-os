@@ -26,10 +26,11 @@ const TRANSFER_SELECT = {
     fromAccountId: true,
     toAccountId: true,
     amount: true,
+    toAmount: true,
     note: true,
     transferredAt: true,
-    fromAccount: { select: { name: true } },
-    toAccount: { select: { name: true } },
+    fromAccount: { select: { name: true, currencyCode: true } },
+    toAccount: { select: { name: true, currencyCode: true } },
 } satisfies Prisma.TransferSelect;
 
 export type TransferRow = Prisma.TransferGetPayload<{ select: typeof TRANSFER_SELECT }>;
@@ -51,6 +52,12 @@ export class FinanceAccountsRepository {
 
     static findManyByIds(userId: string, ids: string[], db: DbClient = prisma) {
         return db.financeAccount.findMany({ where: { userId, id: { in: ids } }, select: ACCOUNT_SELECT });
+    }
+
+    /** Every currency the accounts of the user are in, archived ones included. */
+    static async findCurrencies(userId: string, db: DbClient = prisma): Promise<string[]> {
+        const rows = await db.financeAccount.groupBy({ by: ["currencyCode"], where: { userId }, orderBy: { currencyCode: "asc" } });
+        return rows.map((row) => row.currencyCode);
     }
 
     static countActive(userId: string, db: DbClient = prisma) {
@@ -106,8 +113,19 @@ export class FinanceAccountsRepository {
         return db.transfer.groupBy({ by: ["fromAccountId"], where: { userId }, _sum: { amount: true } });
     }
 
-    static sumTransfersIn(userId: string, db: DbClient = prisma) {
-        return db.transfer.groupBy({ by: ["toAccountId"], where: { userId }, _sum: { amount: true } });
+    /**
+     * What each account received, in its currency: `toAmount` of a transfer between two currencies, otherwise
+     * `amount`. An account that received both kinds has two rows.
+     */
+    static async sumTransfersIn(userId: string, db: DbClient = prisma) {
+        const [sameCurrency, converted] = await Promise.all([
+            db.transfer.groupBy({ by: ["toAccountId"], where: { userId, toAmount: null }, _sum: { amount: true } }),
+            db.transfer.groupBy({ by: ["toAccountId"], where: { userId, toAmount: { not: null } }, _sum: { toAmount: true } }),
+        ]);
+        return [
+            ...sameCurrency,
+            ...converted.map((row) => ({ toAccountId: row.toAccountId, _sum: { amount: row._sum.toAmount } })),
+        ];
     }
 
     // ----- transfers -----

@@ -1,0 +1,19 @@
+{
+  "title": "出了点问题",
+  "description": "我们这边遇到了临时问题。您的数据是安全的，请重试。",
+  "errorId": "错误编号",
+  "copy": "复制",
+  "copied": "已复制",
+  "retry": "重试",
+  "retrying": "正在重试…",
+  "dashboard": "返回仪表盘",
+  "details": "技术详情",
+  "tip": "如果问题持续出现，请将此错误编号发送给支持团队。",
+  "theme": "切换主题",
+  "labels": {
+    "status": "状态",
+    "time": "时间",
+    "path": "路径",
+    "message": "信息"
+  }
+}

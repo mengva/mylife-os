@@ -29,6 +29,7 @@
     "**/*.mts",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
+    ".next-e2e/types/**/*.ts",
     "../../packages/shared/**/*.ts",
     "../../packages/ui/src",
     "../mylife-os-server/src",

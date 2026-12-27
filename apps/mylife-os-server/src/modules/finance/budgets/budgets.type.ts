@@ -30,7 +30,9 @@ export interface BudgetBucketActualDto {
 export interface BudgetMonthDto {
     month: number;
     year: number;
-    /** null when no budget was saved for this month yet. */
+    /** Currency of every amount below; only accounts in this currency are counted. */
+    currencyCode: string;
+    /** null when no budget was saved for this month and currency yet. */
     budget: MonthlyBudgetDto | null;
     actual: { income: number; expense: number };
     buckets: BudgetBucketActualDto[];

@@ -2,6 +2,7 @@ import type {
     Activity,
     Category,
     CategoryBudget,
+    Contact,
     DailyJournal,
     DailyMood,
     Debt,
@@ -11,10 +12,19 @@ import type {
     GoalProgressLog,
     Habit,
     HabitLog,
+    JournalSong,
     LearningRecord,
+    ListeningHistory,
+    Playlist,
+    PlaylistItem,
     Prisma,
+    RecurringExpense,
+    RecurringExpenseLog,
     SavingsContribution,
     SavingsGoal,
+    Song,
+    SongAudio,
+    SongVersion,
     Transaction,
     TransactionAttachment,
     Transfer,
@@ -78,6 +88,8 @@ export interface DebtSummary {
     direction: string;
     personName: string;
     title: string | null;
+    /** Missing in items trashed before debts, savings and budgets had a currency: kip. */
+    currencyCode?: string;
     principalAmount: number;
     paidAmount: number;
     paymentCount: number;
@@ -85,6 +97,8 @@ export interface DebtSummary {
 
 export interface SavingsGoalSummary {
     title: string;
+    /** Missing in items trashed before debts, savings and budgets had a currency: kip. */
+    currencyCode?: string;
     targetAmount: number;
     savedAmount: number;
     targetDate: string | null;
@@ -125,6 +139,8 @@ export interface CategoryBudgetSummary {
     categoryName: string;
     month: number;
     year: number;
+    /** Missing in items trashed before debts, savings and budgets had a currency: kip. */
+    currencyCode?: string;
     plannedAmount: number;
 }
 
@@ -134,15 +150,67 @@ export interface DebtPaymentSummary {
     amount: number;
     paidAt: string;
     accountName: string;
+    /** Currency of the debt, like the amount. */
     currencyCode: string;
 }
 
 export interface SavingsContributionSummary {
     goalTitle: string;
+    /** Missing in items trashed before debts, savings and budgets had a currency: kip. */
+    currencyCode?: string;
     /** Negative for a withdrawal. */
     amount: number;
     contributedAt: string;
     note: string | null;
+}
+
+export interface RecurringExpenseSummary {
+    title: string;
+    type: string;
+    amount: number;
+    currencyCode: string;
+    interval: string;
+    startDate: string;
+    endDate: string | null;
+}
+
+export interface SongSummary {
+    title: string;
+    /** The styles on one line. */
+    genre: string | null;
+    versionCount: number;
+    audioCount: number;
+}
+
+export interface PlaylistSummary {
+    name: string;
+    trackCount: number;
+}
+
+export interface AudioSummary {
+    /** Its own title, or the file name. */
+    title: string;
+    songTitle: string;
+    durationSeconds: number | null;
+}
+
+export interface ContactSummary {
+    name: string;
+    nickname: string | null;
+    phone: string | null;
+    /** Debts that lost the link with the delete (they get it back on restore). */
+    debtCount: number;
+}
+
+export interface ReceiptSummary {
+    fileName: string;
+    /** Its transaction. */
+    type: string;
+    amount: number;
+    currencyCode: string;
+    note: string | null;
+    /** YYYY-MM-DD */
+    date: string;
 }
 
 export type TrashSummary =
@@ -159,10 +227,16 @@ export type TrashSummary =
     | LearningSummary
     | CategoryBudgetSummary
     | DebtPaymentSummary
-    | SavingsContributionSummary;
+    | SavingsContributionSummary
+    | RecurringExpenseSummary
+    | SongSummary
+    | PlaylistSummary
+    | AudioSummary
+    | ContactSummary
+    | ReceiptSummary;
 
 // ---------------------------------------------------------------------------
-// Snapshots: every row needed to restore, stored with superjson (BigInt and Date survive)
+// Snapshots: every row needed to restore, stored with superjson (BigInt, Decimal and Date survive)
 // ---------------------------------------------------------------------------
 
 export interface JournalDaySnapshot {
@@ -182,6 +256,8 @@ export type TransactionAttachmentSnapshot = Omit<TransactionAttachment, "assetId
 
 export interface TransactionSnapshot {
     transaction: Transaction;
+    /** Currency of the account when it was deleted. Missing in version 1 items. */
+    currencyCode?: string;
     /**
      * Attachment rows (deleted with it by cascade). Their files are released (DELETED) and kept
      * longer than the trash keeps items; restore puts them back to READY. Items trashed before
@@ -196,6 +272,9 @@ export interface TransactionSnapshot {
 export interface TransferSnapshot {
     /** exchangeRate as a string, so the Decimal survives JSON. */
     transfer: Omit<Transfer, "exchangeRate"> & { exchangeRate: string | null };
+    /** Currencies of the two accounts when it was deleted. Missing in version 1 items. */
+    fromCurrencyCode?: string;
+    toCurrencyCode?: string;
 }
 
 // The ids below are rows whose link was cleared by the delete (SetNull).
@@ -228,6 +307,8 @@ export interface SavingsGoalSnapshot {
     goal: SavingsGoal;
     /** Deleted with the goal by cascade. */
     contributions: SavingsContribution[];
+    /** The transactions the contributions created, deleted with the goal. Missing in older items: none. */
+    transactions?: TransactionSnapshot[];
 }
 
 export interface ActivitySnapshot {
@@ -256,12 +337,54 @@ export interface CategoryBudgetSnapshot {
 
 export interface DebtPaymentSnapshot {
     payment: DebtPayment;
+    /** Currency of the debt when the payment was deleted. Missing in older items: kip. */
+    debtCurrencyCode?: string;
     /** The transaction the payment created (deleted with it). */
     transaction: TransactionSnapshot;
 }
 
 export interface SavingsContributionSnapshot {
     contribution: SavingsContribution;
+    /** Currency of the goal when the contribution was deleted. Missing in older items: kip. */
+    goalCurrencyCode?: string;
+    /** The transaction the contribution created (deleted with it). Missing without an account. */
+    transaction?: TransactionSnapshot;
+}
+
+export interface RecurringExpenseSnapshot {
+    recurringExpense: RecurringExpense;
+    /** Handled due dates (deleted with the item by cascade). */
+    logs: RecurringExpenseLog[];
+}
+
+/** Everything below the song was deleted with it by cascade. Stored files are released, see TransactionSnapshot. */
+export interface SongSnapshot {
+    song: Song;
+    versions: SongVersion[];
+    audios: SongAudio[];
+    /** Places of those audio files in playlists. */
+    playlistItems: PlaylistItem[];
+    journals: JournalSong[];
+    listeningHistories: ListeningHistory[];
+}
+
+export interface PlaylistSnapshot {
+    playlist: Playlist;
+    items: PlaylistItem[];
+}
+
+export interface AudioSnapshot {
+    audio: SongAudio;
+    playlistItems: PlaylistItem[];
+}
+
+export interface ContactSnapshot {
+    contact: Contact;
+    debtIds: string[];
+}
+
+export interface ReceiptSnapshot {
+    attachment: TransactionAttachment;
 }
 
 /** Result of moving one delete action into the trash, before the trash row is written. */
@@ -306,6 +429,12 @@ export interface TrashSummaryByEntity {
     categoryBudget: CategoryBudgetSummary;
     debtPayment: DebtPaymentSummary;
     savingsContribution: SavingsContributionSummary;
+    recurringExpense: RecurringExpenseSummary;
+    song: SongSummary;
+    playlist: PlaylistSummary;
+    audio: AudioSummary;
+    contact: ContactSummary;
+    receipt: ReceiptSummary;
 }
 
 /** One trash item; checking `entity` tells the client which summary it carries. */

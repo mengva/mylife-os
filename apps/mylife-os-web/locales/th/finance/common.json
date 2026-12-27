@@ -1,0 +1,86 @@
+{
+  "actions": {
+    "save": "บันทึก",
+    "cancel": "ยกเลิก",
+    "edit": "แก้ไข",
+    "delete": "ลบ",
+    "add": "เพิ่ม",
+    "archive": "เก็บถาวร",
+    "restore": "นำกลับมาใช้",
+    "close": "ปิด",
+    "confirm": "ยืนยัน",
+    "retry": "ลองใหม่",
+    "viewAll": "ดูทั้งหมด"
+  },
+  "fields": {
+    "amount": "จำนวนเงิน",
+    "note": "หมายเหตุ",
+    "date": "วันที่",
+    "description": "รายละเอียด",
+    "account": "บัญชี",
+    "category": "หมวดหมู่",
+    "type": "ประเภท",
+    "bucket": "กลุ่มงบประมาณ",
+    "notePlaceholder": "หมายเหตุ (ไม่บังคับ)",
+    "currency": "สกุลเงิน",
+    "rate": "อัตรา: {{rate}}"
+  },
+  "accountType": {
+    "CASH": "เงินสด",
+    "BANK": "ธนาคาร",
+    "E_WALLET": "กระเป๋าเงินอิเล็กทรอนิกส์",
+    "SAVINGS": "เงินออม",
+    "OTHER": "อื่นๆ"
+  },
+  "accountChannel": {
+    "BCEL_ONE": "BCEL One",
+    "JDB": "JDB",
+    "STBANK": "ST Bank",
+    "LDB": "LDB",
+    "APB": "APB",
+    "LAOVIETBANK": "LaoVietBank",
+    "U_MONEY": "U-Money",
+    "M_MONEY": "M-Money",
+    "OTHER": "อื่นๆ"
+  },
+  "transactionType": {
+    "INCOME": "รายรับ",
+    "EXPENSE": "รายจ่าย"
+  },
+  "bucket": {
+    "NEEDS": "จำเป็น",
+    "WANTS": "อยากได้",
+    "SAVINGS": "เงินออม",
+    "UNASSIGNED": "ยังไม่กำหนด",
+    "none": "ไม่มีกลุ่ม"
+  },
+  "color": {
+    "brand": "สีหลัก",
+    "needs": "จำเป็น",
+    "wants": "อยากได้",
+    "savings": "เงินออม",
+    "income": "รายรับ",
+    "expense": "รายจ่าย",
+    "accent-2": "สีเน้น",
+    "health": "ดวงอาทิตย์"
+  },
+  "debtDirection": {
+    "MONEY_I_OWE": "ฉันเป็นหนี้",
+    "MONEY_OWED_TO_ME": "เขาเป็นหนี้ฉัน"
+  },
+  "debtStatus": {
+    "ACTIVE": "ค้างอยู่",
+    "PAID": "ชำระแล้ว",
+    "CANCELLED": "ยกเลิก"
+  },
+  "noCategory": "ไม่มีหมวดหมู่",
+  "loadError": "โหลดข้อมูลไม่ได้ กรุณาลองใหม่อีกครั้ง",
+  "saveError": "บันทึกไม่ได้ กรุณาลองใหม่อีกครั้ง",
+  "deleteTitle": "ลบรายการนี้?",
+  "deleteDescription": "รายการจะย้ายไปถังขยะ คุณกู้คืนได้ภายใน 30 วันจาก การตั้งค่า → ถังขยะ",
+  "pagination": {
+    "previous": "ก่อนหน้า",
+    "next": "ถัดไป",
+    "page": "หน้า {{page}} จาก {{pages}}"
+  }
+}

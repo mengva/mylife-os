@@ -8,9 +8,9 @@ import {
     DASHBOARD_UPCOMING_ITEMS,
     type ZodValidationDashboardSummary,
 } from "@workspace/shared/schema/dashboard";
-import { FinanceAccountsServices } from "../finance/accounts/accounts.services";
-import { dateOnlyToDate, toCategoryColorToken, toNumberAmount } from "../finance/finance.utils";
-import { FinanceOverviewRepository } from "../finance/overview/overview.repository";
+import { FinanceAccountsServices, toAccountTotals } from "../finance/accounts/accounts.services";
+import { FinanceBudgetsRepository } from "../finance/budgets/budgets.repository";
+import { dateOnlyToDate, sumAmounts, toCategoryColorToken, toNumberAmount } from "../finance/finance.utils";
 import { ReportsRepository } from "../reports/reports.repository";
 import { addDays, daysBetween, monthStart, percentChange, toDateKey, toMonthKey } from "../reports/reports.utils";
 import { DashboardRepository as Repo } from "./dashboard.repository";
@@ -63,11 +63,11 @@ const monthsIn = ({ start, end }: Range) => {
     return months;
 };
 
-async function totalsFor(userId: string, { start, end }: Range): Promise<DashboardTotalsDto> {
-    const rows = await FinanceOverviewRepository.sumByType(userId, start, end);
+async function totalsFor(userId: string, currencyCode: string, { start, end }: Range): Promise<DashboardTotalsDto> {
+    const rows = await FinanceBudgetsRepository.sumByType(userId, currencyCode, start, end);
     const income = toNumberAmount(rows.find((r) => r.type === "INCOME")?._sum.amount);
     const expense = toNumberAmount(rows.find((r) => r.type === "EXPENSE")?._sum.amount);
-    return { income, expense, net: income - expense };
+    return { income, expense, net: sumAmounts([income, -expense]) };
 }
 
 export class DashboardServices {
@@ -82,15 +82,18 @@ export class DashboardServices {
         // The user's calendar "today" (their timezone), as a UTC date.
         const today = dateOnlyToDate(toDateKey(new Date(now.getTime() - offsetMs)));
 
+        const choice = await FinanceAccountsServices.chooseCurrency(userId, input.currencyCode);
+        const { currencyCode } = choice;
+
         const [user, balance, totals, previousTotals, buckets, cashFlow, categories, activities, habits, upcoming, recent] =
             await Promise.all([
                 Repo.findUserName(userId),
                 this.balance(userId),
-                totalsFor(userId, current),
-                totalsFor(userId, previous),
-                this.buckets(userId, current),
-                this.cashFlow(userId, current),
-                this.categories(userId, current),
+                totalsFor(userId, currencyCode, current),
+                totalsFor(userId, currencyCode, previous),
+                this.buckets(userId, currencyCode, current),
+                this.cashFlow(userId, currencyCode, current),
+                this.categories(userId, currencyCode, current),
                 this.activities(userId, input.endDate, offsetMs),
                 this.habits(userId, dateOnlyToDate(input.endDate)),
                 this.upcoming(userId, today, offsetMs),
@@ -98,6 +101,7 @@ export class DashboardServices {
             ]);
 
         return {
+            ...choice,
             range: toRangeDto(current),
             previousRange: toRangeDto(previous),
             generatedAt: now.toISOString(),
@@ -123,19 +127,21 @@ export class DashboardServices {
             FinanceAccountsServices.computeMovements(userId),
         ]);
         return {
-            total: accounts.reduce(
-                (sum, a) => sum + toNumberAmount(a.openingBalance) + (movement.get(a.id) ?? 0),
-                0
+            totals: toAccountTotals(
+                accounts.map((a) => ({
+                    currencyCode: a.currencyCode,
+                    balance: sumAmounts([toNumberAmount(a.openingBalance), movement.get(a.id) ?? 0]),
+                }))
             ),
             accountCount: accounts.length,
         };
     }
 
     /** Needs / wants / savings spending in the period vs the monthly budget plan. */
-    private static async buckets(userId: string, current: Range): Promise<DashboardBucketDto[]> {
+    private static async buckets(userId: string, currencyCode: string, current: Range): Promise<DashboardBucketDto[]> {
         const [byBucket, budgets] = await Promise.all([
-            FinanceOverviewRepository.sumExpenseByBucket(userId, current.start, current.end),
-            ReportsRepository.findBudgets(userId, monthsIn(current)),
+            FinanceBudgetsRepository.sumExpenseByBucket(userId, currencyCode, current.start, current.end),
+            ReportsRepository.findBudgets(userId, currencyCode, monthsIn(current)),
         ]);
         const amounts = BUCKETS.map((bucket) => toNumberAmount(byBucket.find((r) => r.bucket === bucket)?._sum.amount));
         const total = amounts.reduce((sum, n) => sum + n, 0);
@@ -151,8 +157,8 @@ export class DashboardServices {
     }
 
     /** Income and expenses per day (or per month for long periods). Every slot is present, empty ones as 0. */
-    private static async cashFlow(userId: string, current: Range): Promise<DashboardCashFlowDto> {
-        const rows = await Repo.findTransactionFlow(userId, current.start, current.end);
+    private static async cashFlow(userId: string, currencyCode: string, current: Range): Promise<DashboardCashFlowDto> {
+        const rows = await Repo.findTransactionFlow(userId, currencyCode, current.start, current.end);
         const granularity = daysBetween(current.start, current.end) > DAILY_CHART_MAX_DAYS ? "month" : "day";
         const keyOf = granularity === "day" ? toDateKey : toMonthKey;
 
@@ -167,21 +173,21 @@ export class DashboardServices {
         for (const row of rows) {
             const slot = slots.get(keyOf(row.transactionAt));
             if (!slot) continue;
-            if (row.type === "INCOME") slot.income += toNumberAmount(row.amount);
-            else slot.expense += toNumberAmount(row.amount);
+            const side = row.type === "INCOME" ? "income" : "expense";
+            slot[side] = sumAmounts([slot[side], toNumberAmount(row.amount)]);
         }
         return { granularity, points: Array.from(slots, ([key, value]) => ({ key, ...value })) };
     }
 
     /** Largest spending categories; the rest is folded into one "Other" row. */
-    private static async categories(userId: string, current: Range): Promise<DashboardCategoryDto[]> {
-        const rows = await ReportsRepository.sumExpenseByCategory(userId, current.start, current.end);
+    private static async categories(userId: string, currencyCode: string, current: Range): Promise<DashboardCategoryDto[]> {
+        const rows = await FinanceBudgetsRepository.sumExpenseByCategory(userId, currencyCode, current.start, current.end);
         const ranked = rows
             .map((r) => ({ id: r.categoryId, amount: toNumberAmount(r._sum.amount) }))
             .filter((r) => r.amount > 0)
             .sort((a, b) => b.amount - a.amount);
         const shown = ranked.slice(0, DASHBOARD_TOP_CATEGORIES);
-        const rest = ranked.slice(DASHBOARD_TOP_CATEGORIES).reduce((sum, r) => sum + r.amount, 0);
+        const rest = sumAmounts(ranked.slice(DASHBOARD_TOP_CATEGORIES).map((r) => r.amount));
         const names = await ReportsRepository.findCategories(
             userId,
             shown.map((r) => r.id).filter((id): id is string => id !== null)
@@ -249,17 +255,15 @@ export class DashboardServices {
         return { activeHabits, doneOnEndDate: doneOn(endDay), streak, heatmap };
     }
 
-    /** Debts and recurring payments due in the next DASHBOARD_UPCOMING_DAYS days, from the user's today. */
+    /**
+     * Debts and recurring payments due in the next DASHBOARD_UPCOMING_DAYS days, from the user's today.
+     * Recurring payments that are overdue come first: they wait until they are recorded or skipped.
+     */
     private static async upcoming(userId: string, today: Date, offsetMs: number): Promise<DashboardUpcomingDto[]> {
         const until = addDays(today, DASHBOARD_UPCOMING_DAYS);
         const [{ debts, paid }, recurring] = await Promise.all([
             Repo.findDebtsDue(userId, today, until, DASHBOARD_UPCOMING_ITEMS),
-            Repo.findRecurringDue(
-                userId,
-                new Date(today.getTime() + offsetMs),
-                new Date(until.getTime() + offsetMs),
-                DASHBOARD_UPCOMING_ITEMS
-            ),
+            Repo.findRecurringDue(userId, new Date(until.getTime() + offsetMs)),
         ]);
         const paidById = new Map(paid.map((p) => [p.debtId, toNumberAmount(p._sum.amount)]));
 
@@ -270,18 +274,23 @@ export class DashboardServices {
                 title: d.title?.trim() || d.personName,
                 direction: d.direction,
                 dueDate: toDateKey(d.dueDate!),
-                amount: Math.max(0, toNumberAmount(d.principalAmount) - (paidById.get(d.id) ?? 0)),
+                amount: Math.max(0, sumAmounts([toNumberAmount(d.principalAmount), -(paidById.get(d.id) ?? 0)])),
+                currencyCode: d.currencyCode,
             })),
-            ...recurring.map((r) => ({
-                kind: "recurring" as const,
-                id: r.id,
-                title: r.title,
-                type: r.type,
-                interval: r.interval,
-                // Calendar day in the user's timezone.
-                dueDate: toDateKey(new Date(r.nextDueAt.getTime() - offsetMs)),
-                amount: toNumberAmount(r.amount),
-            })),
+            // The due date is a calendar day stored at 12:00 UTC, so it is not moved to the user's timezone.
+            ...recurring
+                .filter((r) => !r.endDate || toDateKey(r.nextDueAt) <= toDateKey(r.endDate))
+                .map((r) => ({
+                    kind: "recurring" as const,
+                    id: r.id,
+                    title: r.title,
+                    type: r.type,
+                    interval: r.interval,
+                    dueDate: toDateKey(r.nextDueAt),
+                    isOverdue: toDateKey(r.nextDueAt) < toDateKey(today),
+                    amount: toNumberAmount(r.amount),
+                    currencyCode: r.currencyCode,
+                })),
         ];
         return items.sort((a, b) => a.dueDate.localeCompare(b.dueDate)).slice(0, DASHBOARD_UPCOMING_ITEMS);
     }
@@ -297,6 +306,7 @@ export class DashboardServices {
             categoryName: row.category?.name ?? null,
             categoryColor: toCategoryColorToken(row.category?.color),
             accountName: row.account.name,
+            currencyCode: row.account.currencyCode,
         }));
     }
 }

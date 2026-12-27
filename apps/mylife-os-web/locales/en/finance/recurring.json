@@ -1,0 +1,79 @@
+{
+  "title": "Recurring items",
+  "subtitle": "Rent, salary, subscriptions: record them when they are due.",
+  "newItem": "New recurring item",
+  "empty": "No recurring items yet.",
+  "emptyFiltered": "No recurring items match this filter.",
+  "noAccount": "No account chosen",
+  "record": "Record",
+  "skip": "Skip",
+  "pause": "Pause",
+  "resume": "Resume",
+  "until": "Until {{date}}",
+  "interval": {
+    "DAILY": "Every day",
+    "WEEKLY": "Every week",
+    "MONTHLY": "Every month",
+    "YEARLY": "Every year"
+  },
+  "status": {
+    "PAUSED": "Paused",
+    "ENDED": "Ended"
+  },
+  "due": {
+    "overdue_one": "Overdue by {{count}} day · {{date}}",
+    "overdue_other": "Overdue by {{count}} days · {{date}}",
+    "today": "Due today",
+    "upcoming_one": "Due {{date}} · in {{count}} day",
+    "upcoming_other": "Due {{date}} · in {{count}} days",
+    "paused": "No reminders until you resume it",
+    "ended": "Ended {{date}}"
+  },
+  "stats": {
+    "overdue": "Overdue",
+    "soon_one": "Due within {{count}} day",
+    "soon_other": "Due within {{count}} days",
+    "running": "Running"
+  },
+  "filters": {
+    "all": "All",
+    "showStopped": "Show paused and ended"
+  },
+  "form": {
+    "newTitle": "New recurring item",
+    "editTitle": "Edit recurring item",
+    "title": "Name",
+    "titlePlaceholder": "e.g. Rent, salary, internet",
+    "interval": "Repeats",
+    "startDate": "Start date",
+    "endDate": "End date (optional)",
+    "startHint": "The start date sets the day it repeats on. Dates before today are not added. On the 31st, shorter months use their last day.",
+    "editHint": "Changes apply to the next due dates. Transactions already recorded stay as they are.",
+    "account": "Usual account (optional)",
+    "chooseLater": "Choose when recording",
+    "accountHint": "You can choose another account each time.",
+    "otherCurrency": "This account uses {{currency}}, so you will enter both amounts when recording."
+  },
+  "recordDialog": {
+    "expenseTitle": "Record expense",
+    "incomeTitle": "Record income",
+    "dueDate": "Due {{date}}",
+    "fromAccount": "Pay from account",
+    "toAccount": "Receive into account",
+    "amountHint": "Changing it here affects only this time.",
+    "takenAmount": "Taken from the account",
+    "addedAmount": "Added to the account",
+    "paidOn": "Paid on",
+    "receivedOn": "Received on",
+    "noAccounts": "Create an active account first."
+  },
+  "history": {
+    "open": "History",
+    "title": "History · {{name}}",
+    "empty": "Nothing recorded or skipped yet.",
+    "recordedOn": "Recorded for {{date}}",
+    "noTransaction": "No transaction"
+  },
+  "deleteTitle": "Delete \"{{name}}\"?",
+  "deleteDescription": "The item and its history move to the trash: you can restore them within 30 days from Settings → Trash. Transactions already recorded stay."
+}

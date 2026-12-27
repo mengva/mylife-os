@@ -3,7 +3,7 @@
   "subtitle": "Plan each month and split your income into needs, wants and savings.",
   "editBudget": "Edit budget",
   "createBudget": "Create a budget for this month",
-  "noBudget": "There is no budget for this month yet.",
+  "noBudget": "There is no budget in this currency for this month yet.",
   "month": {
     "previous": "Previous month",
     "next": "Next month",

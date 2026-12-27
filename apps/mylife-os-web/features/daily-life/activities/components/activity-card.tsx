@@ -3,7 +3,7 @@
 import { Check, Clock, MapPin, Pencil } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { NS } from "../activities.constants"
-import { timeOf } from "../activities.utils"
+import { clockTime } from "@/lib/dates/dates"
 import type { Activity } from "../activities.types"
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
@@ -18,8 +18,8 @@ interface Props {
 
 export function ActivityCard({ activity: a, color, categoryName, onEdit, onToggle }: Props) {
   const { t } = useT(NS)
-  const time = a.isAllDay ? t("allDay") : timeOf(a.startAt)
-  const range = !a.isAllDay && a.endAt ? `${timeOf(a.startAt)} – ${timeOf(a.endAt)}` : null
+  const time = a.isAllDay ? t("allDay") : clockTime(a.startAt)
+  const range = !a.isAllDay && a.endAt ? `${clockTime(a.startAt)} – ${clockTime(a.endAt)}` : null
 
   return (
     <article className="grid grid-cols-[64px_1fr_auto] items-center gap-3 rounded-2xl border-l-[5px] bg-card p-3.5 md:grid-cols-[76px_1fr_auto] md:gap-4 md:p-4" style={{ borderLeftColor: color }}>

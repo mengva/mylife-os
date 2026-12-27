@@ -8,6 +8,7 @@
     "empty": "No learning records",
     "save": "Save",
     "cancel": "Cancel",
+    "edit": "Edit learning",
     "delete": "Delete",
     "confirmDelete": "Delete this learning record? It moves to the trash: you can restore it within 30 days from Settings → Trash.",
     "openResource": "Open resource",

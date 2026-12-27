@@ -14,9 +14,11 @@ const TRANSACTION_SELECT = {
     isSettled: true,
     transactionAt: true,
     createdAt: true,
-    account: { select: { name: true } },
+    account: { select: { name: true, currencyCode: true } },
     category: { select: { name: true, icon: true, color: true } },
     debtPayment: { select: { id: true } },
+    savingsContribution: { select: { id: true } },
+    _count: { select: { attachments: true } },
 } satisfies Prisma.TransactionSelect;
 
 export type TransactionRow = Prisma.TransactionGetPayload<{ select: typeof TRANSACTION_SELECT }>;
@@ -32,8 +34,13 @@ export class FinanceTransactionsRepository {
                 take,
             }),
             prisma.transaction.count({ where }),
-            prisma.transaction.groupBy({ by: ["type"], where, _sum: { amount: true } }),
+            // Per account: its currency is the currency of the amounts.
+            prisma.transaction.groupBy({ by: ["accountId", "type"], where, _sum: { amount: true } }),
         ]);
+    }
+
+    static findAccountCurrencies(userId: string) {
+        return prisma.financeAccount.findMany({ where: { userId }, select: { id: true, currencyCode: true } });
     }
 
     static findRecent(userId: string, take: number) {

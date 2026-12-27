@@ -6,6 +6,7 @@ import {
 } from "../../../locale/finance";
 import type { Locale } from "../../../locale/common/common.locale.type";
 import { getFinanceFieldValidation } from "../finance.variables";
+import { FINANCE_AMOUNT_DECIMALS } from "../finance.constants";
 import { DEBT_PERSON_NAME_MAX_LENGTH, DEBT_TITLE_MAX_LENGTH } from "./debts.constants";
 
 // ==========================================
@@ -21,11 +22,14 @@ const buildDebtsValidation = (locale: Locale) => {
     return {
         zodValidationDebtPersonName: builders.requiredText(lbl("personName"), DEBT_PERSON_NAME_MAX_LENGTH),
         zodValidationDebtTitle: builders.optionalText(lbl("debtTitle"), DEBT_TITLE_MAX_LENGTH),
-        zodValidationDebtPrincipalAmount: builders.positiveAmount(lbl("principalAmount")),
+        zodValidationDebtPrincipalAmount: builders.positiveAmount(lbl("principalAmount"), FINANCE_AMOUNT_DECIMALS),
         zodValidationDebtDueDate: builders.optionalAnyDate(lbl("dueDate")),
-        zodValidationDebtPaymentAmount: builders.positiveAmount(lbl("paymentAmount")),
+        zodValidationDebtPaymentAmount: builders.positiveAmount(lbl("paymentAmount"), FINANCE_AMOUNT_DECIMALS),
+        zodValidationDebtAccountAmount: builders.positiveAmount(lbl("accountAmount"), FINANCE_AMOUNT_DECIMALS),
         /** Used by the backend when a payment is larger than the remaining balance. */
         paymentExceedsRemainingMessage: msg("paymentExceedsRemaining"),
+        /** For a payment from an account in another currency without the amount in that currency. */
+        accountAmountRequiredMessage: msg("accountAmountRequired"),
     };
 };
 

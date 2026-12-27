@@ -6,6 +6,7 @@ import {
 } from "../../../locale/finance";
 import type { Locale } from "../../../locale/common/common.locale.type";
 import { getFinanceFieldValidation } from "../finance.variables";
+import { FINANCE_AMOUNT_DECIMALS } from "../finance.constants";
 import { TRANSACTION_SHARED_WITH_MAX_LENGTH } from "./transactions.constants";
 
 // ==========================================
@@ -19,7 +20,7 @@ const buildTransactionsValidation = (locale: Locale) => {
     const { builders } = getFinanceFieldValidation(locale);
 
     const zodValidationSharedWith = builders.optionalText(lbl("sharedWith"), TRANSACTION_SHARED_WITH_MAX_LENGTH);
-    const zodValidationTotalBillAmount = builders.positiveAmount(lbl("totalBillAmount"));
+    const zodValidationTotalBillAmount = builders.positiveAmount(lbl("totalBillAmount"), FINANCE_AMOUNT_DECIMALS);
 
     return {
         zodValidationSharedWith,

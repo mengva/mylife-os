@@ -137,7 +137,7 @@ function printWebBanner(options: {
         ['PROJECT_NAME', settings.PROJECT_NAME || 'MyLife OS'],
         ['NEXT_PUBLIC_API_URL', apiBaseUrl],
         ['STORAGE_FOLDER', settings.CLOUDINARY_FOLDER || 'unconfigured'],
-        ['LOCALES', 'en, lo'],
+        ['LOCALES', 'lo, en, th, zh'],
     ];
 
     const keyWidth = 21;

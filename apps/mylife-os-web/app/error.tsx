@@ -14,7 +14,7 @@ import {
 import { useT } from "next-i18next/client";
 import { useTheme } from "@/components/theme/theme-provider";
 import { MyLifeOsLogo } from "@/components/common/my-life-os-logo";
-import type { Locale } from "@workspace/shared/locale/common"
+import { LanguageSelect } from "@/components/language/language-select";
 
 /* --------------------------------------------------------------------------
  * shadcn/ui-compatible primitives (Button, Badge, Card)
@@ -103,74 +103,10 @@ function Card({
 }
 
 /* --------------------------------------------------------------------------
- * Translations & helpers
+ * Helpers
  * -------------------------------------------------------------------------- */
 
-type Lang = Locale;
-
-const LOCALE_COOKIE_MAX_AGE = 365 * 24 * 60 * 60;
-
-/** Remembers the language for the next visit (read by the server and proxy). */
-function saveLanguageCookie(lang: Lang) {
-    document.cookie = `NEXT_LOCALE=${lang};path=/;max-age=${LOCALE_COOKIE_MAX_AGE};SameSite=Lax`;
-}
-
-const COPY = {
-    title: {
-        lo: "ມີບາງຢ່າງຜິດພາດ",
-        en: "Something went wrong",
-    },
-    description: {
-        lo: "ເຊີບເວີມີບັນຫາຊົ່ວຄາວ. ຂໍ້ມູນຂອງທ່ານປອດໄພ. ກະລຸນາລອງໃໝ່ອີກຄັ້ງ.",
-        en: "We hit a temporary problem on our side. Your data is safe. Please try again.",
-    },
-    errorIdLabel: {
-        lo: "ລະຫັດຂໍ້ຜິດພາດ",
-        en: "Error ID",
-    },
-    copy: {
-        lo: "ສຳເນົາ",
-        en: "Copy",
-    },
-    copied: {
-        lo: "ສຳເນົາແລ້ວ",
-        en: "Copied",
-    },
-    retry: {
-        lo: "ລອງໃໝ່",
-        en: "Try again",
-    },
-    retrying: {
-        lo: "ກຳລັງໂຫຼດ…",
-        en: "Retrying…",
-    },
-    dashboard: {
-        lo: "ກັບໄປໜ້າຫຼັກ",
-        en: "Back to dashboard",
-    },
-    detailsSummary: {
-        lo: "ລາຍລະອຽດທາງເທັກນິກ",
-        en: "Technical details",
-    },
-    tip: {
-        lo: "ຖ້າຍັງເກີດຂຶ້ນຢູ່, ສົ່ງລະຫັດຂໍ້ຜິດພາດນີ້ໃຫ້ທີມຊ່ວຍເຫຼືອ.",
-        en: "If it keeps happening, send this error ID to support.",
-    },
-    themeLabel: {
-        lo: "ປ່ຽນຮູບແບບສີ",
-        en: "Toggle theme",
-    },
-    languageLabel: {
-        lo: "ພາສາ",
-        en: "Language",
-    },
-    labels: {
-        status: { lo: "ສະຖານະ", en: "Status" },
-        time: { lo: "ເວລາ", en: "Time" },
-        path: { lo: "ເສັ້ນທາງ", en: "Path" },
-        message: { lo: "ຂໍ້ຄວາມ", en: "Message" },
-    },
-} as const;
+const NS = "errors/server-error";
 
 const ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 
@@ -213,7 +149,7 @@ export function MyLifeErrorPage({
     onRetry,
 }: MyLifeErrorPageProps) {
     // Use the SAME global providers as the 404 page (single source of truth)
-    const { i18n } = useT("translation");
+    const { t } = useT(NS);
     const { theme, setTheme } = useTheme();
 
     const [mounted, setMounted] = React.useState<boolean>(false);
@@ -228,8 +164,6 @@ export function MyLifeErrorPage({
     const eidRef = React.useRef<HTMLElement>(null);
     const toastTimerRef = React.useRef<number | null>(null);
     const retryTimerRef = React.useRef<number | null>(null);
-
-    const lang: Lang = i18n.language?.startsWith("en") ? "en" : "lo";
 
     // Resolve dark mode from the global ThemeProvider (supports "system" too)
     const isDark =
@@ -247,10 +181,6 @@ export function MyLifeErrorPage({
         setPath(getSafePath(dashboardHref));
     }, [dashboardHref]);
 
-    React.useEffect(() => {
-        document.documentElement.lang = lang;
-    }, [lang]);
-
     // Cleanup timers on unmount
     React.useEffect(() => {
         return () => {
@@ -258,11 +188,6 @@ export function MyLifeErrorPage({
             if (retryTimerRef.current) window.clearTimeout(retryTimerRef.current);
         };
     }, []);
-
-    const changeLanguage = async (nextLanguage: Lang) => {
-        await i18n.changeLanguage(nextLanguage);
-        saveLanguageCookie(nextLanguage);
-    };
 
     const toggleTheme = () => {
         setTheme(isDark ? "light" : "dark");
@@ -281,7 +206,7 @@ export function MyLifeErrorPage({
     const handleCopy = async () => {
         try {
             await navigator.clipboard.writeText(errorId);
-            showToast(COPY.copied[lang]);
+            showToast(t("copied"));
         } catch {
             if (eidRef.current) {
                 const range = document.createRange();
@@ -311,12 +236,12 @@ export function MyLifeErrorPage({
 
     const detailRows: { label: string; value: string }[] = [
         {
-            label: COPY.labels.status[lang],
+            label: t("labels.status"),
             value: `${statusCode} Internal Server Error`,
         },
-        { label: COPY.labels.time[lang], value: timestamp },
-        { label: COPY.labels.path[lang], value: path },
-        { label: COPY.labels.message[lang], value: errorCode },
+        { label: t("labels.time"), value: timestamp },
+        { label: t("labels.path"), value: path },
+        { label: t("labels.message"), value: errorCode },
     ];
 
     return (
@@ -372,37 +297,13 @@ export function MyLifeErrorPage({
                     <span>MyLife OS</span>
                 </Link>
 
-                {/* Language Segmented Control */}
-                <div
-                    role="group"
-                    aria-label={COPY.languageLabel[lang]}
-                    className="inline-grid grid-flow-col rounded-xl border border-[var(--p-line)] bg-[var(--p-surface)] p-[3px]"
-                >
-                    {(["lo", "en"] as const).map((code) => {
-                        const active = lang === code;
-                        return (
-                            <button
-                                key={code}
-                                type="button"
-                                lang={code}
-                                aria-pressed={active}
-                                onClick={() => void changeLanguage(code)}
-                                className={`h-8 min-w-[48px] cursor-pointer rounded-[9px] border-0 px-2.5 text-sm font-semibold transition ${active
-                                    ? "bg-[var(--p-brand)] text-[var(--p-brand-foreground)]"
-                                    : "bg-transparent text-[var(--p-muted)] hover:text-[var(--p-ink)]"
-                                    }`}
-                            >
-                                {code === "lo" ? "ລາວ" : "EN"}
-                            </button>
-                        );
-                    })}
-                </div>
+                <LanguageSelect compact className="h-10 rounded-xl" />
 
                 {/* Theme Toggle */}
                 <Button
                     variant="outline"
                     size="icon"
-                    aria-label={COPY.themeLabel[lang]}
+                    aria-label={t("theme")}
                     onClick={toggleTheme}
                 >
                     {isDark ? (
@@ -493,17 +394,17 @@ export function MyLifeErrorPage({
                             }}
                             className="text-[26px] leading-[1.3] font-semibold"
                         >
-                            {COPY.title[lang]}
+                            {t("title")}
                         </h1>
 
                         <p className="mx-auto mt-2 max-w-[440px] text-[var(--p-muted)]">
-                            {COPY.description[lang]}
+                            {t("description")}
                         </p>
 
                         {/* Error ID Badge */}
                         <div className="mt-[18px] flex justify-center">
                             <Badge>
-                                <span>{COPY.errorIdLabel[lang]}</span>
+                                <span>{t("errorId")}</span>
                                 <b
                                     ref={eidRef}
                                     className="font-mono text-[13px] font-semibold tracking-[1px] text-[var(--p-ink)]"
@@ -511,7 +412,7 @@ export function MyLifeErrorPage({
                                     {errorId}
                                 </b>
                                 <Button variant="secondary" size="sm" onClick={handleCopy}>
-                                    {COPY.copy[lang]}
+                                    {t("copy")}
                                 </Button>
                             </Badge>
                         </div>
@@ -528,7 +429,7 @@ export function MyLifeErrorPage({
                                         }`}
                                     aria-hidden="true"
                                 />
-                                <span>{retrying ? COPY.retrying[lang] : COPY.retry[lang]}</span>
+                                <span>{retrying ? t("retrying") : t("retry")}</span>
                             </Button>
 
                             <Link
@@ -536,7 +437,7 @@ export function MyLifeErrorPage({
                                 className={`${BUTTON_VARIANTS.outline} ${BUTTON_SIZES.default} inline-flex flex-1 items-center justify-center gap-2 font-semibold no-underline transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--p-brand)] sm:flex-initial`}
                             >
                                 <LayoutDashboard className="h-[18px] w-[18px]" aria-hidden="true" />
-                                <span>{COPY.dashboard[lang]}</span>
+                                <span>{t("dashboard")}</span>
                             </Link>
                         </div>
 
@@ -552,7 +453,7 @@ export function MyLifeErrorPage({
                                     className="h-4 w-4 shrink-0 text-[var(--p-muted)]"
                                     aria-hidden="true"
                                 />
-                                <span>{COPY.detailsSummary[lang]}</span>
+                                <span>{t("details")}</span>
                                 <ChevronRight
                                     className={`ml-auto h-4 w-4 text-[var(--p-muted)] transition-transform duration-200 ${detailsOpen ? "rotate-90" : ""
                                         }`}
@@ -577,7 +478,7 @@ export function MyLifeErrorPage({
                         </div>
 
                         <p className="mt-4 text-[13px] text-[var(--p-muted)]">
-                            {COPY.tip[lang]}
+                            {t("tip")}
                         </p>
                     </div>
                 </Card>

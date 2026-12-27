@@ -1,5 +1,5 @@
 import type { Locale } from "@workspace/shared/locale/common"
-import { createDateFormat } from "@/lib/i18n/intl-format"
+
 export type MoodCategoryKey =
     | "ALL"
     | "FACES_HEARTS_FUNNY"
@@ -300,34 +300,34 @@ export interface EmojiCatalogItem {
     emoji: string;
     category: Exclude<MoodCategoryKey, "ALL">;
     subGroup: MoodSubGroup;
-    label: { lo: string; en: string };
+    label: Record<Locale, string>;
     keywords: string[];
 }
 
 export const EMOJI_CATEGORIES: {
     key: MoodCategoryKey;
-    label: { lo: string; en: string };
+    label: Record<Locale, string>;
 }[] = [
-        { key: "ALL", label: { lo: "ທັງໝົດ", en: "All" } },
+        { key: "ALL", label: { lo: "ທັງໝົດ", en: "All", th: "ทั้งหมด", zh: "全部" } },
         {
             key: "FACES_HEARTS_FUNNY",
-            label: { lo: "ອາລົມ & ຮາໆ", en: "Faces & Funny" },
+            label: { lo: "ອາລົມ & ຮາໆ", en: "Faces & Funny", th: "อารมณ์และฮาๆ", zh: "表情与搞笑" },
         },
         {
             key: "MUSIC_SONGWRITING",
-            label: { lo: "ເພງ & ແຕ່ງເພງ", en: "Music" },
+            label: { lo: "ເພງ & ແຕ່ງເພງ", en: "Music", th: "เพลง", zh: "音乐" },
         },
         {
             key: "CODING_TECH",
-            label: { lo: "ຂຽນໂຄດ & Tech", en: "Coding & Tech" },
+            label: { lo: "ຂຽນໂຄດ & Tech", en: "Coding & Tech", th: "เขียนโค้ดและเทค", zh: "编程与科技" },
         },
         {
             key: "DAILY_TRAVEL_FOOD",
-            label: { lo: "ຊີວິດ / ທ່ຽວ / ກິນ", en: "Life, Travel & Food" },
+            label: { lo: "ຊີວິດ / ທ່ຽວ / ກິນ", en: "Life, Travel & Food", th: "ชีวิต เที่ยว และกิน", zh: "生活、旅行与美食" },
         },
         {
             key: "GESTURES_SYMBOLS",
-            label: { lo: "ທ່າທາງ & ສັນຍາລັກ", en: "Gestures & Symbols" },
+            label: { lo: "ທ່າທາງ & ສັນຍາລັກ", en: "Gestures & Symbols", th: "ท่าทางและสัญลักษณ์", zh: "手势与符号" },
         },
     ];
 
@@ -352,24 +352,3 @@ export interface JournalEntry {
     less: string;
 }
 
-export const TODAY = "2026-11-29";
-
-
-export const pad = (n: number) => String(n).padStart(2, "0");
-
-export const iso = (d: Date) =>
-    `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-
-export const parseDate = (s: string) => {
-    const [y, m, d] = s.split("-").map(Number);
-    if (y && m && d) {
-        return new Date(y, (m || 1) - 1, d || 1);
-    }
-    return;
-};
-
-export const formatDate = (
-    locale: string,
-    d: Date,
-    opts: Intl.DateTimeFormatOptions
-) => createDateFormat(locale, opts).format(d);

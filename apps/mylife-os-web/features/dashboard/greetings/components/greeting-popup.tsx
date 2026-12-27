@@ -1,11 +1,12 @@
 "use client"
 
 import { useContext, useEffect, useState } from "react"
+import { usePathname } from "next/navigation"
 import { useT } from "next-i18next/client"
 import { useMounted } from "@/hooks/use-mounted"
 import { UserAuthContext } from "@/lib/auth/user-auth-context"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
-import { NS, VISITOR_QUESTION_ID, VISITOR_SCOPE } from "../greetings.constants"
+import { MOOD_QUESTION_PATH, NS, VISITOR_QUESTION_ID, VISITOR_SCOPE } from "../greetings.constants"
 import { nowMinute } from "../greetings.utils"
 import { useClock } from "../hooks/use-clock"
 import { useClosedGreetings } from "../hooks/use-closed-greetings"
@@ -17,11 +18,12 @@ import { VisitorQuestion } from "./visitor-question"
 /**
  * Small messages at the top of the screen, one at a time: "good morning" (afternoon, evening,
  * night) once per part of the day, a reminder shortly before each meal, then a question: how a
- * signed-in user feels today, or what a new visitor thinks. Guests are greeted without a name.
+ * signed-in user feels today (on the dashboard), or what a new visitor thinks. Guests are greeted without a name.
  */
 export function GreetingPopup() {
   const { t } = useT(NS)
   const locale = useAppLocale()
+  const pathname = usePathname()
   const mounted = useMounted()
   const now = useClock(nowMinute)
   const auth = useContext(UserAuthContext)
@@ -56,12 +58,10 @@ export function GreetingPopup() {
         onRelease={release}
       />
     )
-  } else if (mounted) {
-    content = userId ? (
-      <MoodQuestion now={now} scope={scope} name={name} onAnswering={setAnswering} />
-    ) : (
-      <VisitorQuestion onAnswering={setAnswering} />
-    )
+  } else if (mounted && !userId) {
+    content = <VisitorQuestion onAnswering={setAnswering} />
+  } else if (mounted && pathname === MOOD_QUESTION_PATH) {
+    content = <MoodQuestion now={now} scope={scope} name={name} onAnswering={setAnswering} />
   }
 
   return (

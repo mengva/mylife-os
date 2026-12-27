@@ -1,0 +1,41 @@
+{
+  "title": "歌曲版本",
+  "subtitle": "跟踪每段歌词的演变，比较草稿并保存新版本。",
+  "newVersion": "新版本",
+  "songs": "歌曲",
+  "versionCount_one": "{{count}} 个版本",
+  "versionCount_other": "{{count}} 个版本",
+  "lineCount_one": "{{count}} 行",
+  "lineCount_other": "{{count}} 行",
+  "latest": "最新",
+  "noNote": "无备注",
+  "linked": "关联的音频",
+  "noLinked": "此版本没有关联音频",
+  "view": {
+    "lyrics": "歌词",
+    "compare": "比较",
+    "compareWith": "比较对象",
+    "same": "没有差异",
+    "diff": {
+      "same": "未更改",
+      "added": "新增",
+      "removed": "删除"
+    }
+  },
+  "editor": {
+    "from": "基于 v{{version}} 的新版本",
+    "lyrics": "歌词",
+    "note": "更改了什么？（备注）",
+    "save": "保存版本",
+    "cancel": "取消",
+    "first": "第一个版本"
+  },
+  "searchSongs": "搜索歌曲…",
+  "noSongs": "还没有歌曲。写下第一首歌即可开始跟踪版本。",
+  "noMatch": "没有符合搜索条件的歌曲。",
+  "openSongs": "前往我的歌曲",
+  "noVersions": "这首歌曲还没有歌词。请保存第一个版本。",
+  "error": {
+    "save": "无法保存此版本，请重试。"
+  }
+}

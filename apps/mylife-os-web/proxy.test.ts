@@ -25,7 +25,7 @@ const visit = (path: string, headers: Record<string, string> = {}) => {
 
 describe("proxy", () => {
   it("adds the visitor's IP and the secret to API calls", async () => {
-    for (const path of ["/trpc/app.auth.signIn", "/trpc/app.a.b,app.c.d?batch=1"]) {
+    for (const path of ["/trpc/app.auth.signIn", "/trpc/app.a.b,app.c.d?batch=1", "/media/contacts/1?expires=1"]) {
       const response = await visit(path);
       expect(forwarded(response, WEB_CLIENT_IP_HEADER)).toBe("203.0.113.7");
       expect(forwarded(response, WEB_PROXY_SECRET_HEADER)).toBe(SECRET);
@@ -34,7 +34,7 @@ describe("proxy", () => {
   });
 
   it("does not give the secret to pages", async () => {
-    for (const path of ["/", "/login", "/trpc-notes"]) {
+    for (const path of ["/", "/login", "/trpc-notes", "/media-notes"]) {
       expect(forwarded(await visit(path), WEB_PROXY_SECRET_HEADER)).toBeNull();
     }
   });
@@ -45,9 +45,18 @@ describe("proxy", () => {
   });
 
   it("still removes the language from the address and keeps it in a cookie", async () => {
-    const response = await visit("/lo/login?next=1");
-    expect(response.headers.get("location")).toBe("https://app.test/login?next=1");
-    expect(response.headers.get("set-cookie")).toContain("NEXT_LOCALE=lo");
+    for (const locale of ["lo", "en", "th", "zh"]) {
+      const response = await visit(`/${locale}/login?next=1`);
+      expect(response.headers.get("location")).toBe("https://app.test/login?next=1");
+      expect(response.headers.get("set-cookie")).toContain(`NEXT_LOCALE=${locale}`);
+    }
+  });
+
+  it("keeps the chosen language, and uses English for one the app does not have", async () => {
+    for (const [cookie, expected] of [["th", "th"], ["zh", "zh"], ["lo", "lo"], ["fr", "en"]]) {
+      const response = await visit("/login", { cookie: `NEXT_LOCALE=${cookie}` });
+      expect(response.headers.get("set-cookie")).toContain(`NEXT_LOCALE=${expected}`);
+    }
   });
 });
 

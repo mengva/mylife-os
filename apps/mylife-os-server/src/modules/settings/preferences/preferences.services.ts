@@ -1,4 +1,10 @@
-import { DEFAULT_PREFERENCES, type ZodValidationUpdatePreferences } from "@workspace/shared/schema/settings";
+import { DEFAULT_CURRENCY_CODE, isOfferedCurrency } from "@workspace/shared/schema/finance";
+import {
+    DEFAULT_PREFERENCES,
+    PREFERENCE_WEEK_STARTS,
+    type PreferenceWeekStartValue,
+    type ZodValidationUpdatePreferences,
+} from "@workspace/shared/schema/settings";
 import { getSettingsMessage } from "@/server/locales/settings/locale.settings";
 import { ActivityHistoryRepository } from "../activity-history/activity-history.repository";
 import { diffRecords, type SettingsActor } from "../settings.utils";
@@ -24,6 +30,18 @@ export class PreferencesServices {
     /** Reading never creates a row: users without one get the schema defaults. */
     static async get(actor: SettingsActor): Promise<PreferencesDto> {
         return toPreferencesDto(await Repo.findByUserId(actor.userId));
+    }
+
+    /** The currency totals and charts start with: the saved one, or kip when it is not offered any more. */
+    static async defaultCurrency(userId: string): Promise<string> {
+        const saved = (await Repo.findByUserId(userId))?.currencyCode;
+        return saved && isOfferedCurrency(saved) ? saved : DEFAULT_CURRENCY_CODE;
+    }
+
+    /** The day the user's weeks start on (0 = Sunday), or Monday when nothing valid is saved. */
+    static async weekStartsOn(userId: string): Promise<PreferenceWeekStartValue> {
+        const saved = (await Repo.findByUserId(userId))?.weekStartsOn;
+        return PREFERENCE_WEEK_STARTS.find((day) => day === saved) ?? DEFAULT_PREFERENCES.weekStartsOn;
     }
 
     /** Saves the preferences and the audit entry in one transaction. */

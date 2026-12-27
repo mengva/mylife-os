@@ -1,0 +1,22 @@
+{
+  "title": "分类",
+  "subtitle": "将收入和支出分组，并将支出关联到预算分组。",
+  "newCategory": "新分类",
+  "searchPlaceholder": "搜索分类…",
+  "showArchived": "显示已归档",
+  "archived": "已归档",
+  "empty": "这里还没有分类。",
+  "transactionCount_one": "{{count}} 笔交易",
+  "transactionCount_other": "{{count}} 笔交易",
+  "form": {
+    "newTitle": "新分类",
+    "editTitle": "编辑分类",
+    "name": "分类名称",
+    "namePlaceholder": "例如：餐饮",
+    "icon": "图标",
+    "color": "颜色",
+    "bucketHint": "只有支出分类才有预算分组。"
+  },
+  "deleteTitle": "删除“{{name}}”？",
+  "deleteDescription": "该分类中的交易会保留，但不再有分类。其预算会被移除。它会移至回收站：您可以在 30 天内从 设置 → 回收站 恢复。恢复后，交易会重新获得该分类。"
+}

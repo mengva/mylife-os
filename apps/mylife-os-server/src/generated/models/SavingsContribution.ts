@@ -27,11 +27,11 @@ export type AggregateSavingsContribution = {
 }
 
 export type SavingsContributionAvgAggregateOutputType = {
-  amount: number | null
+  amount: runtime.Decimal | null
 }
 
 export type SavingsContributionSumAggregateOutputType = {
-  amount: bigint | null
+  amount: runtime.Decimal | null
 }
 
 export type SavingsContributionMinAggregateOutputType = {
@@ -39,7 +39,7 @@ export type SavingsContributionMinAggregateOutputType = {
   savingsGoalId: string | null
   accountId: string | null
   transactionId: string | null
-  amount: bigint | null
+  amount: runtime.Decimal | null
   note: string | null
   contributedAt: Date | null
   createdAt: Date | null
@@ -50,7 +50,7 @@ export type SavingsContributionMaxAggregateOutputType = {
   savingsGoalId: string | null
   accountId: string | null
   transactionId: string | null
-  amount: bigint | null
+  amount: runtime.Decimal | null
   note: string | null
   contributedAt: Date | null
   createdAt: Date | null
@@ -202,7 +202,7 @@ export type SavingsContributionGroupByOutputType = {
   savingsGoalId: string
   accountId: string | null
   transactionId: string | null
-  amount: bigint
+  amount: runtime.Decimal
   note: string | null
   contributedAt: Date
   createdAt: Date
@@ -236,7 +236,7 @@ export type SavingsContributionWhereInput = {
   savingsGoalId?: Prisma.UuidFilter<"SavingsContribution"> | string
   accountId?: Prisma.UuidNullableFilter<"SavingsContribution"> | string | null
   transactionId?: Prisma.UuidNullableFilter<"SavingsContribution"> | string | null
-  amount?: Prisma.BigIntFilter<"SavingsContribution"> | bigint | number
+  amount?: Prisma.DecimalFilter<"SavingsContribution"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.StringNullableFilter<"SavingsContribution"> | string | null
   contributedAt?: Prisma.DateTimeFilter<"SavingsContribution"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"SavingsContribution"> | Date | string
@@ -267,7 +267,7 @@ export type SavingsContributionWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.SavingsContributionWhereInput | Prisma.SavingsContributionWhereInput[]
   savingsGoalId?: Prisma.UuidFilter<"SavingsContribution"> | string
   accountId?: Prisma.UuidNullableFilter<"SavingsContribution"> | string | null
-  amount?: Prisma.BigIntFilter<"SavingsContribution"> | bigint | number
+  amount?: Prisma.DecimalFilter<"SavingsContribution"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.StringNullableFilter<"SavingsContribution"> | string | null
   contributedAt?: Prisma.DateTimeFilter<"SavingsContribution"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"SavingsContribution"> | Date | string
@@ -300,7 +300,7 @@ export type SavingsContributionScalarWhereWithAggregatesInput = {
   savingsGoalId?: Prisma.UuidWithAggregatesFilter<"SavingsContribution"> | string
   accountId?: Prisma.UuidNullableWithAggregatesFilter<"SavingsContribution"> | string | null
   transactionId?: Prisma.UuidNullableWithAggregatesFilter<"SavingsContribution"> | string | null
-  amount?: Prisma.BigIntWithAggregatesFilter<"SavingsContribution"> | bigint | number
+  amount?: Prisma.DecimalWithAggregatesFilter<"SavingsContribution"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.StringNullableWithAggregatesFilter<"SavingsContribution"> | string | null
   contributedAt?: Prisma.DateTimeWithAggregatesFilter<"SavingsContribution"> | Date | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"SavingsContribution"> | Date | string
@@ -308,7 +308,7 @@ export type SavingsContributionScalarWhereWithAggregatesInput = {
 
 export type SavingsContributionCreateInput = {
   id?: string
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
   contributedAt?: Date | string
   createdAt?: Date | string
@@ -322,7 +322,7 @@ export type SavingsContributionUncheckedCreateInput = {
   savingsGoalId: string
   accountId?: string | null
   transactionId?: string | null
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
   contributedAt?: Date | string
   createdAt?: Date | string
@@ -330,7 +330,7 @@ export type SavingsContributionUncheckedCreateInput = {
 
 export type SavingsContributionUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -344,7 +344,7 @@ export type SavingsContributionUncheckedUpdateInput = {
   savingsGoalId?: Prisma.StringFieldUpdateOperationsInput | string
   accountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -355,7 +355,7 @@ export type SavingsContributionCreateManyInput = {
   savingsGoalId: string
   accountId?: string | null
   transactionId?: string | null
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
   contributedAt?: Date | string
   createdAt?: Date | string
@@ -363,7 +363,7 @@ export type SavingsContributionCreateManyInput = {
 
 export type SavingsContributionUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -374,7 +374,7 @@ export type SavingsContributionUncheckedUpdateManyInput = {
   savingsGoalId?: Prisma.StringFieldUpdateOperationsInput | string
   accountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -554,7 +554,7 @@ export type SavingsContributionUncheckedUpdateManyWithoutSavingsGoalNestedInput 
 
 export type SavingsContributionCreateWithoutAccountInput = {
   id?: string
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
   contributedAt?: Date | string
   createdAt?: Date | string
@@ -566,7 +566,7 @@ export type SavingsContributionUncheckedCreateWithoutAccountInput = {
   id?: string
   savingsGoalId: string
   transactionId?: string | null
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
   contributedAt?: Date | string
   createdAt?: Date | string
@@ -606,7 +606,7 @@ export type SavingsContributionScalarWhereInput = {
   savingsGoalId?: Prisma.UuidFilter<"SavingsContribution"> | string
   accountId?: Prisma.UuidNullableFilter<"SavingsContribution"> | string | null
   transactionId?: Prisma.UuidNullableFilter<"SavingsContribution"> | string | null
-  amount?: Prisma.BigIntFilter<"SavingsContribution"> | bigint | number
+  amount?: Prisma.DecimalFilter<"SavingsContribution"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.StringNullableFilter<"SavingsContribution"> | string | null
   contributedAt?: Prisma.DateTimeFilter<"SavingsContribution"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"SavingsContribution"> | Date | string
@@ -614,7 +614,7 @@ export type SavingsContributionScalarWhereInput = {
 
 export type SavingsContributionCreateWithoutTransactionInput = {
   id?: string
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
   contributedAt?: Date | string
   createdAt?: Date | string
@@ -626,7 +626,7 @@ export type SavingsContributionUncheckedCreateWithoutTransactionInput = {
   id?: string
   savingsGoalId: string
   accountId?: string | null
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
   contributedAt?: Date | string
   createdAt?: Date | string
@@ -650,7 +650,7 @@ export type SavingsContributionUpdateToOneWithWhereWithoutTransactionInput = {
 
 export type SavingsContributionUpdateWithoutTransactionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -662,7 +662,7 @@ export type SavingsContributionUncheckedUpdateWithoutTransactionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   savingsGoalId?: Prisma.StringFieldUpdateOperationsInput | string
   accountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -670,7 +670,7 @@ export type SavingsContributionUncheckedUpdateWithoutTransactionInput = {
 
 export type SavingsContributionCreateWithoutSavingsGoalInput = {
   id?: string
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
   contributedAt?: Date | string
   createdAt?: Date | string
@@ -682,7 +682,7 @@ export type SavingsContributionUncheckedCreateWithoutSavingsGoalInput = {
   id?: string
   accountId?: string | null
   transactionId?: string | null
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
   contributedAt?: Date | string
   createdAt?: Date | string
@@ -718,7 +718,7 @@ export type SavingsContributionCreateManyAccountInput = {
   id?: string
   savingsGoalId: string
   transactionId?: string | null
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
   contributedAt?: Date | string
   createdAt?: Date | string
@@ -726,7 +726,7 @@ export type SavingsContributionCreateManyAccountInput = {
 
 export type SavingsContributionUpdateWithoutAccountInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -738,7 +738,7 @@ export type SavingsContributionUncheckedUpdateWithoutAccountInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   savingsGoalId?: Prisma.StringFieldUpdateOperationsInput | string
   transactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -748,7 +748,7 @@ export type SavingsContributionUncheckedUpdateManyWithoutAccountInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   savingsGoalId?: Prisma.StringFieldUpdateOperationsInput | string
   transactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -758,7 +758,7 @@ export type SavingsContributionCreateManySavingsGoalInput = {
   id?: string
   accountId?: string | null
   transactionId?: string | null
-  amount: bigint | number
+  amount: runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: string | null
   contributedAt?: Date | string
   createdAt?: Date | string
@@ -766,7 +766,7 @@ export type SavingsContributionCreateManySavingsGoalInput = {
 
 export type SavingsContributionUpdateWithoutSavingsGoalInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -778,7 +778,7 @@ export type SavingsContributionUncheckedUpdateWithoutSavingsGoalInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   accountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -788,7 +788,7 @@ export type SavingsContributionUncheckedUpdateManyWithoutSavingsGoalInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   accountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  amount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  amount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contributedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -878,7 +878,7 @@ export type $SavingsContributionPayload<ExtArgs extends runtime.Types.Extensions
     savingsGoalId: string
     accountId: string | null
     transactionId: string | null
-    amount: bigint
+    amount: runtime.Decimal
     note: string | null
     contributedAt: Date
     createdAt: Date
@@ -1312,7 +1312,7 @@ export interface SavingsContributionFieldRefs {
   readonly savingsGoalId: Prisma.FieldRef<"SavingsContribution", 'String'>
   readonly accountId: Prisma.FieldRef<"SavingsContribution", 'String'>
   readonly transactionId: Prisma.FieldRef<"SavingsContribution", 'String'>
-  readonly amount: Prisma.FieldRef<"SavingsContribution", 'BigInt'>
+  readonly amount: Prisma.FieldRef<"SavingsContribution", 'Decimal'>
   readonly note: Prisma.FieldRef<"SavingsContribution", 'String'>
   readonly contributedAt: Prisma.FieldRef<"SavingsContribution", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"SavingsContribution", 'DateTime'>

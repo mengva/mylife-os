@@ -1,7 +1,7 @@
 import type { Locale } from "../common/common.locale.type";
 import { createValidationLocale } from "../common/common.locale.constants";
 
-// Validation text for media uploads (en + lo).
+// Validation text for media uploads (en + lo + th + zh).
 
 const en = {
     required: "{label} is required",
@@ -27,6 +27,28 @@ const lo: Record<ValidationMessageKey, string> = {
     audioTypeInvalid: "ອັບໂຫຼດໄດ້ສະເພາະໄຟລ໌ສຽງ {types}",
 };
 
+const th: Record<ValidationMessageKey, string> = {
+    required: "กรุณาระบุ{label}",
+    invalidOption: "กรุณาเลือก{label}ให้ถูกต้อง",
+    tooLong: "{label}ต้องไม่เกิน {max} ตัวอักษร",
+    fileNameInvalid: "{label}ต้องไม่มีโฟลเดอร์หรืออักขระพิเศษ",
+    fileEmpty: "ไฟล์ไม่มีข้อมูล",
+    fileTooLarge: "ไฟล์ต้องไม่เกิน {max} MB",
+    imageTypeInvalid: "อัปโหลดได้เฉพาะรูป {types}",
+    audioTypeInvalid: "อัปโหลดได้เฉพาะไฟล์เสียง {types}",
+};
+
+const zh: Record<ValidationMessageKey, string> = {
+    required: "{label}不能为空",
+    invalidOption: "请选择有效的{label}",
+    tooLong: "{label}不能超过 {max} 个字符",
+    fileNameInvalid: "{label}不能包含文件夹或特殊字符",
+    fileEmpty: "文件为空",
+    fileTooLarge: "文件不能超过 {max} MB",
+    imageTypeInvalid: "只能上传 {types} 格式的图片",
+    audioTypeInvalid: "只能上传 {types} 格式的音频",
+};
+
 const enLabels = {
     purpose: "Upload purpose",
     fileName: "File name",
@@ -43,8 +65,22 @@ const loLabels: Record<ValidationLabelKey, string> = {
     fileSize: "ຂະໜາດໄຟລ໌",
 };
 
+const thLabels: Record<ValidationLabelKey, string> = {
+    purpose: "จุดประสงค์การอัปโหลด",
+    fileName: "ชื่อไฟล์",
+    mimeType: "ประเภทไฟล์",
+    fileSize: "ขนาดไฟล์",
+};
+
+const zhLabels: Record<ValidationLabelKey, string> = {
+    purpose: "上传用途",
+    fileName: "文件名",
+    mimeType: "文件类型",
+    fileSize: "文件大小",
+};
+
 export const { getValidationMessage, getValidationLabel } =
     createValidationLocale<ValidationMessageKey, ValidationLabelKey>({
-        messages: { en, lo } satisfies Record<Locale, Record<ValidationMessageKey, string>>,
-        labels: { en: enLabels, lo: loLabels },
+        messages: { en, lo, th, zh } satisfies Record<Locale, Record<ValidationMessageKey, string>>,
+        labels: { en: enLabels, lo: loLabels, th: thLabels, zh: zhLabels },
     });

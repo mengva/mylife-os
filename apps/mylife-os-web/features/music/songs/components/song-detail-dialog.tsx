@@ -10,7 +10,7 @@ import { MusicCover } from "@/components/music/music-cover"
 import { NS } from "../songs.constants"
 import type { SongDetail } from "../songs.types"
 import { SongStyleChips } from "./song-style-chips"
-import { type DateFormatter } from "@/lib/i18n/intl-format"
+import { formatMomentDay } from "@/lib/dates/dates"
 
 interface Props {
   open: boolean
@@ -18,13 +18,12 @@ interface Props {
   song: SongDetail | undefined
   isLoading: boolean
   isError: boolean
-  dateFormat: DateFormatter
   onEdit: () => void
   onDelete: () => void
 }
 
 /** A song's full lyrics, with edit, delete and copy. */
-export function SongDetailDialog({ open, onOpenChange, song, isLoading, isError, dateFormat, onEdit, onDelete }: Props) {
+export function SongDetailDialog({ open, onOpenChange, song, isLoading, isError, onEdit, onDelete }: Props) {
   const { t } = useT(NS)
 
   const copy = async () => {
@@ -61,7 +60,7 @@ export function SongDetailDialog({ open, onOpenChange, song, isLoading, isError,
                     <SongStyleChips styles={song.styles} wrap className="mt-1.5" />
                     <p className="mt-1 text-xs text-muted-foreground">
                       {t("detail.version", { version: song.versionNumber })} ·{" "}
-                      {t("updated", { date: dateFormat.format(new Date(song.updatedAt)) })}
+                      {t("updated", { date: formatMomentDay(song.updatedAt) })}
                     </p>
                   </div>
                 </div>

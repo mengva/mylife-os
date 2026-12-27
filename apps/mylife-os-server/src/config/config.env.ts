@@ -12,5 +12,9 @@ export const isDev = SecureEnv.isDevelopment();
 export const corsOrigins = SecureEnv.getCorsOrigins;
 export const fileConfig = SecureEnv.getFileConfig();
 export const list = SecureEnv.getList;
-/** Self-registration on /register. Closed unless production explicitly opts in. */
-export const isPublicRegistrationOpen = (): boolean => SecureEnv.getBoolean("PUBLIC_REGISTRATION", false);
+/**
+ * Self-registration on /register. PUBLIC_REGISTRATION decides when it is set. Unset, it is open
+ * in development only, so a deployment stays closed until it explicitly opts in.
+ */
+export const isPublicRegistrationOpen = (): boolean =>
+    SecureEnv.getBoolean("PUBLIC_REGISTRATION", SecureEnv.isDevelopment());

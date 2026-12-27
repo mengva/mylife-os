@@ -1,5 +1,5 @@
 import { tRPCAdminUsersRouter } from "@/server/modules/admin/users/trpc/users.router";
-import { tRPCUserAuthRouter } from "@/server/modules/auth/trpc/auth.router";
+import { tRPCAuthRouter } from "@/server/modules/auth/trpc/auth.router";
 import { tRPCChatConversationsRouter } from "@/server/modules/chat/conversations/trpc/conversations.router";
 import { tRPCChatFriendsRouter } from "@/server/modules/chat/friends/trpc/friends.router";
 import { tRPCDashboardRouter } from "@/server/modules/dashboard/trpc/dashboard.router";
@@ -11,6 +11,7 @@ import { tRPCFinanceCategoriesRouter } from "@/server/modules/finance/categories
 import { tRPCFinanceContactsRouter } from "@/server/modules/finance/contacts/trpc/contacts.router";
 import { tRPCFinanceDebtsRouter } from "@/server/modules/finance/debts/trpc/debts.router";
 import { tRPCFinanceOverviewRouter } from "@/server/modules/finance/overview/trpc/overview.router";
+import { tRPCFinanceRecurringRouter } from "@/server/modules/finance/recurring/trpc/recurring.router";
 import { tRPCFinanceSavingsRouter } from "@/server/modules/finance/savings/trpc/savings.router";
 import { tRPCFinanceTransactionsRouter } from "@/server/modules/finance/transactions/trpc/transactions.router";
 import { tRPCMusicHistoryRouter } from "@/server/modules/music/history/trpc/history.router";
@@ -33,7 +34,7 @@ import { router } from "./trpc.procedures";
 
 export const appRouter = router({
   app: router({
-    auth: tRPCUserAuthRouter,
+    auth: tRPCAuthRouter,
     dashboard: tRPCDashboardRouter,
     admin: router({
       users: tRPCAdminUsersRouter,
@@ -49,6 +50,7 @@ export const appRouter = router({
       contacts: tRPCFinanceContactsRouter,
       debts: tRPCFinanceDebtsRouter,
       overview: tRPCFinanceOverviewRouter,
+      recurring: tRPCFinanceRecurringRouter,
       savings: tRPCFinanceSavingsRouter,
       transactions: tRPCFinanceTransactionsRouter,
     }),

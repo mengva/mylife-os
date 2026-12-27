@@ -13,6 +13,14 @@ const lo: Record<ValidationMessageKey, string> = {
     billLessThanAmount: "ຍອດບິນທັງໝົດຕ້ອງບໍ່ໜ້ອຍກວ່າສ່ວນຂອງທ່ານ",
 };
 
+const th: Record<ValidationMessageKey, string> = {
+    billLessThanAmount: "ยอดบิลทั้งหมดต้องไม่น้อยกว่าส่วนของคุณ",
+};
+
+const zh: Record<ValidationMessageKey, string> = {
+    billLessThanAmount: "账单总额不能少于您的份额",
+};
+
 const enLabels = {
     sharedWith: "Shared with",
     totalBillAmount: "Total bill",
@@ -25,8 +33,18 @@ const loLabels: Record<ValidationLabelKey, string> = {
     totalBillAmount: "ຍອດບິນທັງໝົດ",
 };
 
+const thLabels: Record<ValidationLabelKey, string> = {
+    sharedWith: "หารกับ",
+    totalBillAmount: "ยอดบิลทั้งหมด",
+};
+
+const zhLabels: Record<ValidationLabelKey, string> = {
+    sharedWith: "分摊对象",
+    totalBillAmount: "账单总额",
+};
+
 export const { getValidationMessage, getValidationLabel } =
     createValidationLocale<ValidationMessageKey, ValidationLabelKey>({
-        messages: { en, lo } satisfies Record<Locale, Record<ValidationMessageKey, string>>,
-        labels: { en: enLabels, lo: loLabels },
+        messages: { en, lo, th, zh } satisfies Record<Locale, Record<ValidationMessageKey, string>>,
+        labels: { en: enLabels, lo: loLabels, th: thLabels, zh: zhLabels },
     });

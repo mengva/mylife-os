@@ -2,7 +2,7 @@
 
 import { useT } from "next-i18next/client"
 import trpc from "@/lib/trpc/client"
-import { runWithToast } from "@/lib/toast/run-with-toast"
+import { useTrashUndo } from "@/features/settings/trash"
 import { NS, RECENT_UPLOADS_SHOWN, SONG_OPTIONS_SHOWN } from "../upload.constants"
 
 /** The caller's songs that match a search, last changed first. */
@@ -40,13 +40,14 @@ export function useRecentUploads(page: number) {
   }
 }
 
-/** Deletes an uploaded audio file and shows the server's localized message. */
+/** Moves an uploaded audio file to the trash; the toast offers "Undo". */
 export function useDeleteUpload() {
   const { t } = useT(NS)
   const utils = trpc.useUtils()
+  const runWithUndo = useTrashUndo()
   // An audio file shows up in the library, playlists, versions and songs: refresh all music data.
   const mutation = trpc.app.music.upload.remove.useMutation({ onSuccess: () => utils.app.music.invalidate() })
   return async (id: string) => {
-    await runWithToast(mutation.mutateAsync({ id }), t("error.delete"))
+    await runWithUndo(mutation.mutateAsync({ id }), t("error.delete"))
   }
 }

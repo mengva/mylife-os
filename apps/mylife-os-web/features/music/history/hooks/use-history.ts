@@ -1,6 +1,7 @@
 "use client"
 
 import { useT } from "next-i18next/client"
+import { timezoneOffset } from "@/lib/dates/dates"
 import trpc from "@/lib/trpc/client"
 import { runWithToast } from "@/lib/toast/run-with-toast"
 import { HISTORY_PAGE_SIZE, NS } from "../history.constants"
@@ -12,7 +13,7 @@ export function useHistory({ range, status, search }: HistoryFilter, page: numbe
     range,
     status,
     search: search.trim() || undefined,
-    timezoneOffset: new Date().getTimezoneOffset(),
+    timezoneOffset: timezoneOffset(),
   }
   const list = trpc.app.music.history.list.useQuery(
     { ...filter, page, limit: HISTORY_PAGE_SIZE },

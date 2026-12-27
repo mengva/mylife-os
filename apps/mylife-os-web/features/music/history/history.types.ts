@@ -16,8 +16,7 @@ export interface HistoryFilter {
 
 /** The listens of one calendar day, newest first. */
 export interface HistoryDay {
-  /** Local calendar day, "2026-12-24". */
+  /** The user's calendar day, "2026-12-24". */
   key: string
-  date: Date
   entries: HistoryEntry[]
 }

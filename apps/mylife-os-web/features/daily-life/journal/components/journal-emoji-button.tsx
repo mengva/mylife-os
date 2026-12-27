@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef, useState } from "react"
 import { Smile } from "lucide-react"
 import { useT } from "next-i18next/client"
+import type { Locale } from "@workspace/shared/locale/common"
 import { Button } from "@workspace/ui/components/button"
 import { useFormField } from "@workspace/ui/components/form"
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@workspace/ui/components/popover"
@@ -12,7 +13,7 @@ import { NS } from "../journal.constants"
 import { EmojiPickerBox } from "./emoji-picker-box"
 
 interface JournalEmojiButtonProps {
-    lang: "lo" | "en"
+    lang: Locale
     /** The name of the field, for screen readers. */
     label: string
     value: string

@@ -8,6 +8,8 @@ import { tRPCAdminUsersController as Controller } from "./users.controller";
 const schemas = {
     en: getAdminUsersValidation("en"),
     lo: getAdminUsersValidation("lo"),
+    th: getAdminUsersValidation("th"),
+    zh: getAdminUsersValidation("zh"),
 } satisfies Record<Locale, ReturnType<typeof getAdminUsersValidation>>;
 
 type SchemaKey = keyof (typeof schemas)["en"];

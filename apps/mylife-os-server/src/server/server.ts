@@ -5,9 +5,10 @@ import { env } from '../config/config.env';
 import { SecureEnv } from '../config/config.secureEnv';
 import { logError, logInfo, printStartupBanner } from './server.banner';
 
-const PORT = Number(env('PORT')) || 8001;
+const PORT = Number(env('PORT'));
 
 async function startServer() {
+
   const startTimeMs = performance.now();
 
   // NEW: SecureEnv.validate() existed but was never called. It lists every missing variable

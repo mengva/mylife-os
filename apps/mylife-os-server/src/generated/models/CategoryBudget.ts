@@ -27,18 +27,18 @@ export type AggregateCategoryBudget = {
 }
 
 export type CategoryBudgetAvgAggregateOutputType = {
-  plannedAmount: number | null
+  plannedAmount: runtime.Decimal | null
 }
 
 export type CategoryBudgetSumAggregateOutputType = {
-  plannedAmount: bigint | null
+  plannedAmount: runtime.Decimal | null
 }
 
 export type CategoryBudgetMinAggregateOutputType = {
   id: string | null
   monthlyBudgetId: string | null
   categoryId: string | null
-  plannedAmount: bigint | null
+  plannedAmount: runtime.Decimal | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -47,7 +47,7 @@ export type CategoryBudgetMaxAggregateOutputType = {
   id: string | null
   monthlyBudgetId: string | null
   categoryId: string | null
-  plannedAmount: bigint | null
+  plannedAmount: runtime.Decimal | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -189,7 +189,7 @@ export type CategoryBudgetGroupByOutputType = {
   id: string
   monthlyBudgetId: string
   categoryId: string
-  plannedAmount: bigint
+  plannedAmount: runtime.Decimal
   createdAt: Date
   updatedAt: Date
   _count: CategoryBudgetCountAggregateOutputType | null
@@ -221,7 +221,7 @@ export type CategoryBudgetWhereInput = {
   id?: Prisma.UuidFilter<"CategoryBudget"> | string
   monthlyBudgetId?: Prisma.UuidFilter<"CategoryBudget"> | string
   categoryId?: Prisma.UuidFilter<"CategoryBudget"> | string
-  plannedAmount?: Prisma.BigIntFilter<"CategoryBudget"> | bigint | number
+  plannedAmount?: Prisma.DecimalFilter<"CategoryBudget"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFilter<"CategoryBudget"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CategoryBudget"> | Date | string
   monthlyBudget?: Prisma.XOR<Prisma.MonthlyBudgetScalarRelationFilter, Prisma.MonthlyBudgetWhereInput>
@@ -247,7 +247,7 @@ export type CategoryBudgetWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.CategoryBudgetWhereInput | Prisma.CategoryBudgetWhereInput[]
   monthlyBudgetId?: Prisma.UuidFilter<"CategoryBudget"> | string
   categoryId?: Prisma.UuidFilter<"CategoryBudget"> | string
-  plannedAmount?: Prisma.BigIntFilter<"CategoryBudget"> | bigint | number
+  plannedAmount?: Prisma.DecimalFilter<"CategoryBudget"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFilter<"CategoryBudget"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CategoryBudget"> | Date | string
   monthlyBudget?: Prisma.XOR<Prisma.MonthlyBudgetScalarRelationFilter, Prisma.MonthlyBudgetWhereInput>
@@ -275,14 +275,14 @@ export type CategoryBudgetScalarWhereWithAggregatesInput = {
   id?: Prisma.UuidWithAggregatesFilter<"CategoryBudget"> | string
   monthlyBudgetId?: Prisma.UuidWithAggregatesFilter<"CategoryBudget"> | string
   categoryId?: Prisma.UuidWithAggregatesFilter<"CategoryBudget"> | string
-  plannedAmount?: Prisma.BigIntWithAggregatesFilter<"CategoryBudget"> | bigint | number
+  plannedAmount?: Prisma.DecimalWithAggregatesFilter<"CategoryBudget"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"CategoryBudget"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"CategoryBudget"> | Date | string
 }
 
 export type CategoryBudgetCreateInput = {
   id?: string
-  plannedAmount: bigint | number
+  plannedAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
   monthlyBudget: Prisma.MonthlyBudgetCreateNestedOneWithoutCategoryBudgetsInput
@@ -293,14 +293,14 @@ export type CategoryBudgetUncheckedCreateInput = {
   id?: string
   monthlyBudgetId: string
   categoryId: string
-  plannedAmount: bigint | number
+  plannedAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
 
 export type CategoryBudgetUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  plannedAmount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  plannedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   monthlyBudget?: Prisma.MonthlyBudgetUpdateOneRequiredWithoutCategoryBudgetsNestedInput
@@ -311,7 +311,7 @@ export type CategoryBudgetUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   monthlyBudgetId?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
-  plannedAmount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  plannedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -320,14 +320,14 @@ export type CategoryBudgetCreateManyInput = {
   id?: string
   monthlyBudgetId: string
   categoryId: string
-  plannedAmount: bigint | number
+  plannedAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
 
 export type CategoryBudgetUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  plannedAmount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  plannedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -336,7 +336,7 @@ export type CategoryBudgetUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   monthlyBudgetId?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
-  plannedAmount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  plannedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -477,7 +477,7 @@ export type CategoryBudgetUncheckedUpdateManyWithoutMonthlyBudgetNestedInput = {
 
 export type CategoryBudgetCreateWithoutCategoryInput = {
   id?: string
-  plannedAmount: bigint | number
+  plannedAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
   monthlyBudget: Prisma.MonthlyBudgetCreateNestedOneWithoutCategoryBudgetsInput
@@ -486,7 +486,7 @@ export type CategoryBudgetCreateWithoutCategoryInput = {
 export type CategoryBudgetUncheckedCreateWithoutCategoryInput = {
   id?: string
   monthlyBudgetId: string
-  plannedAmount: bigint | number
+  plannedAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -524,14 +524,14 @@ export type CategoryBudgetScalarWhereInput = {
   id?: Prisma.UuidFilter<"CategoryBudget"> | string
   monthlyBudgetId?: Prisma.UuidFilter<"CategoryBudget"> | string
   categoryId?: Prisma.UuidFilter<"CategoryBudget"> | string
-  plannedAmount?: Prisma.BigIntFilter<"CategoryBudget"> | bigint | number
+  plannedAmount?: Prisma.DecimalFilter<"CategoryBudget"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFilter<"CategoryBudget"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CategoryBudget"> | Date | string
 }
 
 export type CategoryBudgetCreateWithoutMonthlyBudgetInput = {
   id?: string
-  plannedAmount: bigint | number
+  plannedAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
   category: Prisma.CategoryCreateNestedOneWithoutBudgetsInput
@@ -540,7 +540,7 @@ export type CategoryBudgetCreateWithoutMonthlyBudgetInput = {
 export type CategoryBudgetUncheckedCreateWithoutMonthlyBudgetInput = {
   id?: string
   categoryId: string
-  plannedAmount: bigint | number
+  plannedAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -574,14 +574,14 @@ export type CategoryBudgetUpdateManyWithWhereWithoutMonthlyBudgetInput = {
 export type CategoryBudgetCreateManyCategoryInput = {
   id?: string
   monthlyBudgetId: string
-  plannedAmount: bigint | number
+  plannedAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
 
 export type CategoryBudgetUpdateWithoutCategoryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  plannedAmount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  plannedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   monthlyBudget?: Prisma.MonthlyBudgetUpdateOneRequiredWithoutCategoryBudgetsNestedInput
@@ -590,7 +590,7 @@ export type CategoryBudgetUpdateWithoutCategoryInput = {
 export type CategoryBudgetUncheckedUpdateWithoutCategoryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   monthlyBudgetId?: Prisma.StringFieldUpdateOperationsInput | string
-  plannedAmount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  plannedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -598,7 +598,7 @@ export type CategoryBudgetUncheckedUpdateWithoutCategoryInput = {
 export type CategoryBudgetUncheckedUpdateManyWithoutCategoryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   monthlyBudgetId?: Prisma.StringFieldUpdateOperationsInput | string
-  plannedAmount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  plannedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -606,14 +606,14 @@ export type CategoryBudgetUncheckedUpdateManyWithoutCategoryInput = {
 export type CategoryBudgetCreateManyMonthlyBudgetInput = {
   id?: string
   categoryId: string
-  plannedAmount: bigint | number
+  plannedAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
 
 export type CategoryBudgetUpdateWithoutMonthlyBudgetInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  plannedAmount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  plannedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   category?: Prisma.CategoryUpdateOneRequiredWithoutBudgetsNestedInput
@@ -622,7 +622,7 @@ export type CategoryBudgetUpdateWithoutMonthlyBudgetInput = {
 export type CategoryBudgetUncheckedUpdateWithoutMonthlyBudgetInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
-  plannedAmount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  plannedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -630,7 +630,7 @@ export type CategoryBudgetUncheckedUpdateWithoutMonthlyBudgetInput = {
 export type CategoryBudgetUncheckedUpdateManyWithoutMonthlyBudgetInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
-  plannedAmount?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  plannedAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -703,7 +703,7 @@ export type $CategoryBudgetPayload<ExtArgs extends runtime.Types.Extensions.Inte
     id: string
     monthlyBudgetId: string
     categoryId: string
-    plannedAmount: bigint
+    plannedAmount: runtime.Decimal
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["categoryBudget"]>
@@ -1134,7 +1134,7 @@ export interface CategoryBudgetFieldRefs {
   readonly id: Prisma.FieldRef<"CategoryBudget", 'String'>
   readonly monthlyBudgetId: Prisma.FieldRef<"CategoryBudget", 'String'>
   readonly categoryId: Prisma.FieldRef<"CategoryBudget", 'String'>
-  readonly plannedAmount: Prisma.FieldRef<"CategoryBudget", 'BigInt'>
+  readonly plannedAmount: Prisma.FieldRef<"CategoryBudget", 'Decimal'>
   readonly createdAt: Prisma.FieldRef<"CategoryBudget", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"CategoryBudget", 'DateTime'>
 }

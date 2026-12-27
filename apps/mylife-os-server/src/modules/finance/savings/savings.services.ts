@@ -1,26 +1,36 @@
 import { prisma } from "@/server/config/config.db";
 import type { Prisma } from "@/server/generated/client";
-import type {
-    ZodValidationAddSavingsContribution,
-    ZodValidationCreateSavingsGoal,
-    ZodValidationDeleteSavingsContribution,
-    ZodValidationDeleteSavingsGoal,
-    ZodValidationGetSavingsGoal,
-    ZodValidationListSavingsGoals,
-    ZodValidationUpdateSavingsGoal,
+import {
+    DEFAULT_CURRENCY_CODE,
+    getSavingsValidation,
+    type ZodValidationAddSavingsContribution,
+    type ZodValidationCreateSavingsGoal,
+    type ZodValidationDeleteSavingsContribution,
+    type ZodValidationDeleteSavingsGoal,
+    type ZodValidationGetSavingsGoal,
+    type ZodValidationListSavingsGoals,
+    type ZodValidationUpdateSavingsGoal,
 } from "@workspace/shared/schema/finance";
+import { getFinanceMessage } from "@/server/locales/finance/locale.finance";
 import {
     dateOnlyToTimestamp,
     emptyToNull,
     financeError,
     optionalDateOnly,
-    toBigIntAmount,
+    requireCurrencyAmounts,
+    requireOfferedCurrency,
+    requireOtherAmount,
+    sumAmounts,
     toDateOnly,
+    toDecimalAmount,
     toNumberAmount,
+    totalsByCurrency,
+    type DecimalAmount,
     type FinanceActor,
 } from "../finance.utils";
+import { FinanceAccountsServices } from "../accounts/accounts.services";
 import { TrashServices } from "@/server/modules/settings/trash/trash.services";
-import { FinanceSavingsRepository as Repo, type SavingsGoalRow } from "./savings.repository";
+import { FinanceSavingsRepository as Repo, type SavingsContributionRow, type SavingsGoalRow } from "./savings.repository";
 import type { SavingsContributionDto, SavingsGoalDetailDto, SavingsGoalDto, SavingsSummaryDto } from "./savings.type";
 
 const toGoalDto = (row: SavingsGoalRow, saved: number): SavingsGoalDto => {
@@ -29,14 +39,27 @@ const toGoalDto = (row: SavingsGoalRow, saved: number): SavingsGoalDto => {
         id: row.id,
         title: row.title,
         description: row.description,
+        currencyCode: row.currencyCode,
         targetAmount: target,
         targetDate: toDateOnly(row.targetDate),
         isCompleted: row.isCompleted,
         savedAmount: saved,
+        contributionCount: row._count.contributions,
         progress: target > 0 ? Math.max(0, Math.min(100, Math.round((saved / target) * 100))) : 0,
         createdAt: row.createdAt.toISOString(),
     };
 };
+
+const toContributionDto = (row: SavingsContributionRow): SavingsContributionDto => ({
+    id: row.id,
+    amount: toNumberAmount(row.amount),
+    accountId: row.accountId ?? null,
+    accountName: row.account?.name ?? null,
+    accountCurrencyCode: row.account?.currencyCode ?? null,
+    accountAmount: row.transaction ? toNumberAmount(row.transaction.amount) : null,
+    note: row.note,
+    contributedAt: toDateOnly(row.contributedAt) ?? "",
+});
 
 export class FinanceSavingsServices {
     static async list(actor: FinanceActor, input: ZodValidationListSavingsGoals): Promise<SavingsSummaryDto> {
@@ -48,11 +71,11 @@ export class FinanceSavingsServices {
         const goals = rows.map((row) => toGoalDto(row, savedByGoal.get(row.id) ?? 0));
         return {
             goals,
-            totals: {
-                saved: goals.reduce((sum, g) => sum + g.savedAmount, 0),
-                target: goals.reduce((sum, g) => sum + g.targetAmount, 0),
-                completed: goals.filter((g) => g.isCompleted).length,
-            },
+            totals: totalsByCurrency(goals, (rows) => ({
+                saved: sumAmounts(rows.map((g) => g.savedAmount)),
+                target: sumAmounts(rows.map((g) => g.targetAmount)),
+            })),
+            completedCount: goals.filter((g) => g.isCompleted).length,
         };
     }
 
@@ -65,26 +88,22 @@ export class FinanceSavingsServices {
     static async get(actor: FinanceActor, input: ZodValidationGetSavingsGoal): Promise<SavingsGoalDetailDto> {
         const goal = await this.requireGoal(actor, input.savingsGoalId);
         const contributions = await Repo.findContributions(goal.id);
-        const saved = contributions.reduce((sum, c) => sum + toNumberAmount(c.amount), 0);
+        const saved = sumAmounts(contributions.map((c) => toNumberAmount(c.amount)));
         return {
             ...toGoalDto(goal, saved),
-            contributions: contributions.map(
-                (c): SavingsContributionDto => ({
-                    id: c.id,
-                    amount: toNumberAmount(c.amount),
-                    note: c.note,
-                    contributedAt: toDateOnly(c.contributedAt) ?? "",
-                })
-            ),
+            contributions: contributions.map(toContributionDto),
         };
     }
 
     static async create(actor: FinanceActor, input: ZodValidationCreateSavingsGoal): Promise<SavingsGoalDto> {
+        const currencyCode = input.currencyCode ?? DEFAULT_CURRENCY_CODE;
+        requireCurrencyAmounts(actor, currencyCode, [input.targetAmount]);
         const row = await Repo.createGoal({
             userId: actor.userId,
             title: input.title,
             description: emptyToNull(input.description) ?? null,
-            targetAmount: toBigIntAmount(input.targetAmount),
+            currencyCode,
+            targetAmount: toDecimalAmount(input.targetAmount),
             targetDate: optionalDateOnly(input.targetDate) ?? null,
         });
         return toGoalDto(row, 0);
@@ -92,17 +111,28 @@ export class FinanceSavingsServices {
 
     static async update(actor: FinanceActor, input: ZodValidationUpdateSavingsGoal): Promise<SavingsGoalDto> {
         const goal = await this.requireGoal(actor, input.savingsGoalId);
+        const currencyCode = input.currencyCode ?? goal.currencyCode;
+        if (currencyCode !== goal.currencyCode) {
+            requireOfferedCurrency(actor, currencyCode);
+            // Contributions are in the currency of the goal: changing it would change what they are worth.
+            if (goal._count.contributions > 0) return financeError(actor, "savingsCurrencyLocked", "CONFLICT");
+        }
+        requireCurrencyAmounts(actor, currencyCode, [input.targetAmount ?? toNumberAmount(goal.targetAmount)]);
         const row = await Repo.updateGoal(goal.id, {
             title: input.title,
             description: emptyToNull(input.description),
-            targetAmount: input.targetAmount === undefined ? undefined : toBigIntAmount(input.targetAmount),
+            currencyCode: input.currencyCode,
+            targetAmount: input.targetAmount === undefined ? undefined : toDecimalAmount(input.targetAmount),
             targetDate: optionalDateOnly(input.targetDate),
             isCompleted: input.isCompleted,
         });
         return toGoalDto(row, toNumberAmount(await Repo.sumForGoal(goal.id)));
     }
 
-    /** Moves the goal to the trash with its contributions. `trashItemId` lets the client offer "Undo". */
+    /**
+     * Moves the goal to the trash with its contributions and the transactions they created, so the money
+     * is back on the accounts. `trashItemId` lets the client offer "Undo".
+     */
     static async remove(
         actor: FinanceActor,
         input: ZodValidationDeleteSavingsGoal
@@ -114,39 +144,69 @@ export class FinanceSavingsServices {
     }
 
     /** Marks a goal completed when the target is reached, and open again when it drops below. */
-    private static async syncCompletion(goalId: string, target: bigint, tx: Prisma.TransactionClient) {
+    private static async syncCompletion(goalId: string, target: DecimalAmount, tx: Prisma.TransactionClient) {
         const saved = await Repo.sumForGoal(goalId, tx);
-        await Repo.updateGoal(goalId, { isCompleted: saved >= target }, tx);
+        await Repo.updateGoal(goalId, { isCompleted: saved.gte(target) }, tx);
     }
 
+    /**
+     * Records a deposit (positive) or a withdrawal (negative). With an account it also creates the matching
+     * transaction, so the balance stays correct: a deposit is an EXPENSE in the savings bucket, a withdrawal
+     * an INCOME. The contribution is in the currency of the goal, the transaction in that of the account.
+     */
     static async addContribution(actor: FinanceActor, input: ZodValidationAddSavingsContribution): Promise<SavingsContributionDto> {
+        const account = input.accountId
+            ? await FinanceAccountsServices.requireAccount(actor, input.accountId, { active: true })
+            : null;
+
         return prisma.$transaction(async (tx) => {
             const goal = await this.requireGoal(actor, input.savingsGoalId, tx);
-            const amount = toBigIntAmount(input.amount);
-            if (amount < BigInt(0)) {
+            requireCurrencyAmounts(actor, goal.currencyCode, [input.amount]);
+            const amount = toDecimalAmount(input.amount);
+            const isWithdrawal = amount.lt(0);
+            if (isWithdrawal) {
                 const saved = await Repo.sumForGoal(goal.id, tx);
-                if (saved + amount < BigInt(0)) return financeError(actor, "withdrawalExceedsSaved", "BAD_REQUEST");
+                if (saved.plus(amount).lt(0)) return financeError(actor, "withdrawalExceedsSaved", "BAD_REQUEST");
             }
-            const row = await Repo.createContribution(
-                {
-                    savingsGoalId: goal.id,
-                    amount,
-                    note: emptyToNull(input.note) ?? null,
-                    contributedAt: dateOnlyToTimestamp(input.contributedAt),
-                },
-                tx
-            );
+            const contributedAt = dateOnlyToTimestamp(input.contributedAt);
+            const note = emptyToNull(input.note) ?? null;
+
+            let link: { accountId: string; transactionId: string } | null = null;
+            if (account) {
+                const moved = Math.abs(input.amount);
+                const accountAmount = requireOtherAmount(
+                    actor,
+                    { currencyCode: goal.currencyCode, amount: moved },
+                    { currencyCode: account.currencyCode, amount: input.accountAmount },
+                    getSavingsValidation(actor.locale).accountAmountRequiredMessage
+                );
+                const transaction = await Repo.createTransaction(
+                    {
+                        userId: actor.userId,
+                        accountId: account.id,
+                        type: isWithdrawal ? "INCOME" : "EXPENSE",
+                        bucket: isWithdrawal ? null : "SAVINGS",
+                        amount: toDecimalAmount(accountAmount ?? moved),
+                        note:
+                            note ??
+                            getFinanceMessage(actor.locale, isWithdrawal ? "savingsWithdrawalNote" : "savingsDepositNote", { goal: goal.title }),
+                        transactionAt: contributedAt,
+                    },
+                    tx
+                );
+                link = { accountId: account.id, transactionId: transaction.id };
+            }
+
+            const row = await Repo.createContribution({ savingsGoalId: goal.id, amount, note, contributedAt, ...link }, tx);
             await this.syncCompletion(goal.id, goal.targetAmount, tx);
-            return {
-                id: row.id,
-                amount: toNumberAmount(row.amount),
-                note: row.note,
-                contributedAt: toDateOnly(row.contributedAt) ?? "",
-            };
+            return toContributionDto(row);
         });
     }
 
-    /** Moves the contribution to the trash, then updates the goal; `trashItemId` lets the client offer "Undo". */
+    /**
+     * Moves the contribution to the trash with the transaction it created (the money is back on the account),
+     * then updates the goal; `trashItemId` lets the client offer "Undo".
+     */
     static async removeContribution(
         actor: FinanceActor,
         input: ZodValidationDeleteSavingsContribution

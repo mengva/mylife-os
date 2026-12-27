@@ -12,6 +12,7 @@ import { Textarea } from "@workspace/ui/components/textarea"
 import { GOAL_PROGRESS_MAX, GOAL_PROGRESS_MIN, GOAL_PROGRESS_STEP } from "@workspace/shared/schema/personal-growth"
 import { RequiredMark } from "@/components/common/required-mark"
 import { NS, STATUSES } from "../goals.constants"
+import { todayDateOnly } from "@/lib/dates/dates"
 import { toDateInput } from "../goals.utils"
 import type { Goal, GoalInput, GoalStatus } from "../goals.types"
 
@@ -24,6 +25,7 @@ interface Props {
 
 export function GoalFormDialog({ open, onOpenChange, goal, onSave }: Props) {
     const { t } = useT(NS)
+    const statusItems = STATUSES.map((value) => ({ value, label: t(`status.${value}`) }))
     const [title, setTitle] = useState("")
     const [description, setDescription] = useState("")
     const [status, setStatus] = useState<GoalStatus>("NOT_STARTED")
@@ -41,7 +43,7 @@ export function GoalFormDialog({ open, onOpenChange, goal, onSave }: Props) {
             setTitle(goal?.title ?? "")
             setDescription(goal?.description ?? "")
             setStatus(goal?.status ?? "NOT_STARTED")
-            setStartDate(goal ? toDateInput(goal.startDate) : toDateInput(new Date().toISOString()))
+            setStartDate(goal ? toDateInput(goal.startDate) : todayDateOnly())
             setTargetDate(toDateInput(goal?.targetDate))
             setProgress(goal?.progress ?? 0)
         }
@@ -91,14 +93,14 @@ export function GoalFormDialog({ open, onOpenChange, goal, onSave }: Props) {
 
                     <div className="space-y-1.5">
                         <Label>{t("form.status")}</Label>
-                        <Select value={status} onValueChange={(v) => setStatus(v as GoalStatus)}>
+                        <Select items={statusItems} value={status} onValueChange={(v) => setStatus(v as GoalStatus)}>
                             <SelectTrigger>
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
-                                {STATUSES.map((s) => (
-                                    <SelectItem key={s} value={s}>
-                                        {t(`status.${s}`)}
+                                {statusItems.map((item) => (
+                                    <SelectItem key={item.value} value={item.value}>
+                                        {item.label}
                                     </SelectItem>
                                 ))}
                             </SelectContent>

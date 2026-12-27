@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+import type { Locale } from "@workspace/shared/locale/common";
 
 Reflect.set(process.env, "NODE_ENV", "test");
 process.env.DATABASE_URL ??= "postgresql://test:test@localhost:5432/test";
@@ -16,7 +17,7 @@ const [{ localizedInput, permissionProcedure, router, t }, { UserAuthMiddlewareH
         import("@workspace/shared/schema/admin"),
     ]);
 
-const byIdSchema = (locale: "en" | "lo") => getAdminUsersValidation(locale).zodValidationAdminUserById;
+const byIdSchema = (locale: Locale) => getAdminUsersValidation(locale).zodValidationAdminUserById;
 
 const testRouter = router({
     readUsers: permissionProcedure("user:read").query(() => "ok"),
@@ -27,7 +28,7 @@ const testRouter = router({
         .mutation(() => "ok"),
 });
 
-const makeCtx = (locale: "en" | "lo" = "en") =>
+const makeCtx = (locale: Locale = "en") =>
     ({
         req: new Request("https://api.test/trpc/x"),
         getCookie: () => "token",
@@ -39,7 +40,7 @@ const makeCtx = (locale: "en" | "lo" = "en") =>
     }) as any;
 
 /** Calls a procedure as a signed-in user with `role`; returns "ok" or the tRPC error code. */
-const callAs = async (role: string, call: (caller: any) => Promise<unknown>, locale: "en" | "lo" = "en") => {
+const callAs = async (role: string, call: (caller: any) => Promise<unknown>, locale: Locale = "en") => {
     const result = await errorAs(role, call, locale);
     return typeof result === "string" ? result : result.code;
 };
@@ -48,7 +49,7 @@ const callAs = async (role: string, call: (caller: any) => Promise<unknown>, loc
 const errorAs = async (
     role: string,
     call: (caller: any) => Promise<unknown>,
-    locale: "en" | "lo" = "en"
+    locale: Locale = "en"
 ): Promise<"ok" | { code?: string; message?: string }> => {
     const original = UserAuthMiddlewareHelper.requireAuth;
     UserAuthMiddlewareHelper.requireAuth = (async () => ({
@@ -89,7 +90,7 @@ describe("permissionProcedure", () => {
 });
 
 describe("localizedInput", () => {
-    const firstMessage = (locale: "en" | "lo") =>
+    const firstMessage = (locale: Locale) =>
         byIdSchema(locale).safeParse({ userId: "not-a-uuid" }).error?.issues[0]?.message;
 
     it("returns the first validation error in the request's language", async () => {

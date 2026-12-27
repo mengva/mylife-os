@@ -77,6 +77,19 @@ export class UserAuthMiddlewareHelper {
         }
     }
 
+    /**
+     * The user of a session cookie, without the device signature. Weaker than requireAuth, so
+     * only for what an <img> loads, together with a link that a signed request gave out.
+     */
+    public static async requireSessionCookie(token: string | undefined, locale?: Locale): Promise<string> {
+        if (!token) return this.unauthorized(locale, "tokenMissing");
+        const session = await SessionHelper.findActiveSessionByToken(token);
+        const isUsable =
+            session?.user?.isActive && session.user.deletedAt === null && session.device?.isTrusted && session.device.revokedAt === null;
+        if (!isUsable) return this.unauthorized(locale, "invalidOrExpiredToken");
+        return session.user.id;
+    }
+
     public static async requireAuth(params: RequireAuthParams): Promise<AuthResult> {
         const {
             token,

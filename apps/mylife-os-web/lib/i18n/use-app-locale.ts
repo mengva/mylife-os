@@ -1,10 +1,10 @@
 "use client"
 
 import { useT } from "next-i18next/client"
-import type { Locale } from "@workspace/shared/locale/common"
+import { resolveLocale, type Locale } from "@workspace/shared/locale/common"
 
-/** Current UI language as the shared `Locale` ("en" | "lo"). */
+/** Current UI language. */
 export function useAppLocale(): Locale {
   const { i18n } = useT()
-  return i18n.language?.startsWith("lo") ? "lo" : "en"
+  return resolveLocale(i18n.language)
 }

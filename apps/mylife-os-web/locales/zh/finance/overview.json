@@ -1,0 +1,33 @@
+{
+  "title": "财务概览",
+  "addTransaction": "添加交易",
+  "hero": {
+    "totalBalance_one": "{{count}} 个账户的总余额",
+    "totalBalance_other": "{{count}} 个账户的总余额",
+    "income": "收入",
+    "expense": "支出",
+    "net": "净额",
+    "split": "按预算分组的支出"
+  },
+  "stats": {
+    "plannedIncome": "计划收入",
+    "noBudget": "无预算",
+    "savings": "已为目标储蓄",
+    "savingsHint": "目标的 {{percent}}%",
+    "iOwe": "我欠的",
+    "owedToMe": "欠我的"
+  },
+  "recent": "最近交易",
+  "noTransactions": "还没有交易。",
+  "shortcuts": "快捷入口",
+  "links": {
+    "transactions": "交易",
+    "accounts": "账户",
+    "categories": "分类",
+    "budgets": "预算",
+    "savings": "储蓄",
+    "recurring": "定期项目",
+    "debts": "债务",
+    "contacts": "联系人"
+  }
+}

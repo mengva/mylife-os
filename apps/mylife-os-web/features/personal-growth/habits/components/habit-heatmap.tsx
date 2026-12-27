@@ -5,7 +5,8 @@ import { useT } from "next-i18next/client"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { NS } from "../habits.constants"
 import type { HabitHeatmapDay } from "../habits.types"
-import { formatDay, heatColor, weekdayShort } from "../habits.utils"
+import { formatDateOnly } from "@/lib/dates/dates"
+import { heatColor, weekdayShort } from "../habits.utils"
 
 const LEGEND_STEPS = [0, 0.25, 0.5, 0.75, 1]
 
@@ -23,7 +24,7 @@ export function HabitHeatmap({ days }: { days: HabitHeatmapDay[] }) {
       <p className="mb-3 text-[13px] text-muted-foreground">{t("heatmap.subtitle")}</p>
 
       <div className="flex gap-1.5">
-        {/* Weekday labels (Monday first) */}
+        {/* Weekday labels (from the user's first day of the week) */}
         <div className="grid grid-rows-7 gap-1 text-[10px] leading-none text-muted-foreground" aria-hidden>
           {firstWeek.map((day, i) => (
             <span key={day.date} className="flex items-center">
@@ -36,7 +37,7 @@ export function HabitHeatmap({ days }: { days: HabitHeatmapDay[] }) {
             const label =
               day.ratio === null
                 ? ""
-                : `${formatDay(day.date, locale)}: ${t("heatmap.cell", { done: day.done, total: day.total })}`
+                : `${formatDateOnly(day.date)}: ${t("heatmap.cell", { done: day.done, total: day.total })}`
             return (
               <span
                 key={day.date}

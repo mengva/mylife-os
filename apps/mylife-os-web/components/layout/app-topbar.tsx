@@ -146,7 +146,8 @@ export function AppTopbar({ userRole, onOpenSidebar }: AppTopbarProps) {
                                 render={
                                     <Button
                                         type="button"
-                                        variant="outline"
+                                        // Not "outline": its dark background would replace the accent color.
+                                        variant="default"
                                         size="icon"
                                         className="size-10 rounded-full border-0 bg-accent-2 font-bold text-[#3A2A00] hover:bg-accent-2 hover:brightness-105"
                                         aria-label={tTopbar("topbar.openProfileMenu")}

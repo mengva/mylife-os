@@ -15,6 +15,7 @@ export function useSavings() {
   const { t } = useT(COMMON_NS)
   const utils = trpc.useUtils()
   const runWithUndo = useTrashUndo()
+  // Contributions with an account create transactions, so balances and reports change too.
   const onSuccess = () => utils.app.finance.invalidate()
 
   const query = trpc.app.finance.savings.list.useQuery({ includeCompleted: true })
@@ -28,7 +29,8 @@ export function useSavings() {
 
   return {
     goals: query.data?.goals ?? [],
-    totals: query.data?.totals ?? { saved: 0, target: 0, completed: 0 },
+    totals: query.data?.totals ?? [],
+    completedCount: query.data?.completedCount ?? 0,
     isLoading: query.isLoading,
     isError: query.isError,
     refetch: query.refetch,

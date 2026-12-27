@@ -5,15 +5,14 @@ import { MusicCover } from "@/components/music/music-cover"
 import { NS } from "../songs.constants"
 import type { SongSummary } from "../songs.types"
 import { SongStyleChips } from "./song-style-chips"
-import { type DateFormatter } from "@/lib/i18n/intl-format"
+import { formatMomentDay } from "@/lib/dates/dates"
 
 interface Props {
   song: SongSummary
-  dateFormat: DateFormatter
   onOpen: () => void
 }
 
-export function SongCard({ song, dateFormat, onOpen }: Props) {
+export function SongCard({ song, onOpen }: Props) {
   const { t } = useT(NS)
   return (
     <button
@@ -30,7 +29,7 @@ export function SongCard({ song, dateFormat, onOpen }: Props) {
       </div>
       <p className="line-clamp-3 flex-1 text-sm text-muted-foreground">{song.lyricsPreview}</p>
       <p className="text-xs text-muted-foreground">
-        {t("versions", { count: song.versionCount })} · {t("updated", { date: dateFormat.format(new Date(song.updatedAt)) })}
+        {t("versions", { count: song.versionCount })} · {t("updated", { date: formatMomentDay(song.updatedAt) })}
       </p>
     </button>
   )

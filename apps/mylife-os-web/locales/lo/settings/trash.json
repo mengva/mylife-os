@@ -19,7 +19,13 @@
     "learning": "ການຮຽນຮູ້",
     "categoryBudget": "ງົບປະມານໝວດໝູ່",
     "debtPayment": "ການຊຳລະໜີ້",
-    "savingsContribution": "ລາຍການເງິນອອມ"
+    "savingsContribution": "ລາຍການເງິນອອມ",
+    "recurringExpense": "ລາຍການປະຈຳ",
+    "song": "ເພງ",
+    "playlist": "ລາຍການເພງ",
+    "audio": "ໄຟລ໌ສຽງ",
+    "contact": "ຜູ້ຕິດຕໍ່",
+    "receipt": "ໃບບິນ"
   },
   "type": {
     "INCOME": "ລາຍຮັບ",
@@ -72,6 +78,13 @@
   "debtPayments_other": "ຊຳລະ {{count}} ຄັ້ງ",
   "savingsSaved": "ອອມແລ້ວ {{saved}} ຈາກ {{target}}",
   "savingsTargetDate": "ເປົ້າໝາຍ {{date}}",
+  "recurringInterval": {
+    "DAILY": "ທຸກມື້",
+    "WEEKLY": "ທຸກອາທິດ",
+    "MONTHLY": "ທຸກເດືອນ",
+    "YEARLY": "ທຸກປີ"
+  },
+  "recurringEndDate": "ຮອດ {{date}}",
   "allDay": "ທັງວັນ",
   "goalStatus": {
     "NOT_STARTED": "ຍັງບໍ່ເລີ່ມ",
@@ -97,5 +110,13 @@
     "MONEY_OWED_TO_ME": "ຮັບຈາກ {{name}}"
   },
   "contributionDeposit": "ອອມເຂົ້າ {{goal}}",
-  "contributionWithdrawal": "ຖອນຈາກ {{goal}}"
+  "contributionWithdrawal": "ຖອນຈາກ {{goal}}",
+  "songVersions": "ເນື້ອເພງ {{count}} ເວີຊັນ",
+  "songVersions_other": "ເນື້ອເພງ {{count}} ເວີຊັນ",
+  "songAudios": "{{count}} ໄຟລ໌ສຽງ",
+  "songAudios_other": "{{count}} ໄຟລ໌ສຽງ",
+  "playlistTracks": "{{count}} ເພງ",
+  "playlistTracks_other": "{{count}} ເພງ",
+  "contactDebts": "{{count}} ໜີ້",
+  "contactDebts_other": "{{count}} ໜີ້"
 }

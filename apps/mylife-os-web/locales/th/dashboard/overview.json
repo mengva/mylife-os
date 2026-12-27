@@ -1,0 +1,86 @@
+{
+  "title": "แดชบอร์ด",
+  "retry": "ลองใหม่",
+  "viewAll": "ดูทั้งหมด",
+  "error": {
+    "load": "โหลดแดชบอร์ดไม่ได้"
+  },
+  "period": {
+    "label": "ช่วงเวลา",
+    "start": "วันที่เริ่ม",
+    "end": "วันที่สิ้นสุด",
+    "placeholder": "YYYY/MM/DD",
+    "openPicker": "เลือกวันที่",
+    "apply": "ใช้",
+    "thisMonth": "เดือนนี้",
+    "last30Days": "30 วันล่าสุด",
+    "range": "{{start}} – {{end}}"
+  },
+  "hero": {
+    "greeting": "สวัสดี {{name}}",
+    "greetingNoName": "สวัสดี",
+    "balanceAcross_one": "ยอดรวมจาก {{count}} บัญชี",
+    "balanceAcross_other": "ยอดรวมจาก {{count}} บัญชี",
+    "netChange": "{{value}} สุทธิเทียบกับช่วงก่อน",
+    "noPrevious": "ไม่มีช่วงก่อนหน้าให้เปรียบเทียบ",
+    "income": "รายรับ",
+    "expenses": "รายจ่าย",
+    "saved": "ออมได้",
+    "bucketsAria": "จำเป็น {{needs}}%, อยากได้ {{wants}}%, เงินออม {{savings}}%",
+    "bucketWithPlan": "{{label}} {{percent}}% (แผน {{plan}}%)",
+    "bucketNoPlan": "{{label}} {{percent}}%"
+  },
+  "buckets": {
+    "NEEDS": "จำเป็น",
+    "WANTS": "อยากได้",
+    "SAVINGS": "เงินออม"
+  },
+  "cashFlow": {
+    "title": "กระแสเงินสด",
+    "income": "รายรับ",
+    "expenses": "รายจ่าย",
+    "aria": "รายรับและรายจ่ายตั้งแต่ {{start}} ถึง {{end}}",
+    "empty": "ไม่มีรายการในช่วงเวลานี้"
+  },
+  "categories": {
+    "title": "เงินไปไหนบ้าง",
+    "other": "อื่นๆ",
+    "uncategorized": "ไม่มีหมวดหมู่",
+    "empty": "ไม่มีรายจ่ายในช่วงเวลานี้"
+  },
+  "activities": {
+    "today": "วันนี้",
+    "allDay": "ทั้งวัน",
+    "done": "เสร็จแล้ว",
+    "more_one": "อีก {{count}} กิจกรรม",
+    "more_other": "อีก {{count}} กิจกรรม",
+    "empty": "วันนี้ไม่มีกิจกรรม"
+  },
+  "habits": {
+    "title": "นิสัย",
+    "streak_one": "วันต่อเนื่อง",
+    "streak_other": "วันต่อเนื่อง",
+    "doneOf": "ทำแล้ว {{done}} จาก {{total}}",
+    "empty": "ยังไม่มีนิสัยที่ใช้งานอยู่",
+    "heatmapAria": "{{date}}: ระดับ {{level}} จาก 3"
+  },
+  "upcoming": {
+    "title": "กำลังจะถึง",
+    "empty": "ไม่มีอะไรครบกำหนดใน 30 วันข้างหน้า",
+    "MONEY_I_OWE": "หนี้ · ฉันเป็นหนี้",
+    "MONEY_OWED_TO_ME": "หนี้ · เขาเป็นหนี้ฉัน",
+    "overdue": "เกินกำหนด",
+    "recurring": "รายการประจำ · {{interval}}",
+    "interval": {
+      "DAILY": "ทุกวัน",
+      "WEEKLY": "ทุกสัปดาห์",
+      "MONTHLY": "ทุกเดือน",
+      "YEARLY": "ทุกปี"
+    }
+  },
+  "transactions": {
+    "title": "รายการล่าสุด",
+    "uncategorized": "ไม่มีหมวดหมู่",
+    "empty": "ไม่มีรายการในช่วงเวลานี้"
+  }
+}

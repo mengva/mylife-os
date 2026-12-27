@@ -33,7 +33,7 @@ myLifeOS/
 │   │   │   ├── common/         # common.constants.ts, common.variables.ts, common.validate.ts, index.ts
 │   │   │   ├── auth/           # auth.constants.ts, auth.variables.ts, auth.validate.ts, index.ts
 │   │   │   └── daily-life/     # activities/, journal/ (same four files each), index.ts
-│   │   ├── locale/             # en + lo text only (no Zod)
+│   │   ├── locale/             # en + lo + th + zh text only (no Zod)
 │   │   │   ├── common/         # common.locale.type.ts, common.locale.constants.ts, uuid / sanitize / file text
 │   │   │   ├── auth/           # auth.locale.validate.ts, index.ts
 │   │   │   └── daily-life/     # daily-life.locale.activities.ts, daily-life.locale.journal.ts, index.ts
@@ -71,7 +71,7 @@ packages/shared/schema/
     │   └── index.ts
     ├── transactions/            # same four files
     └── index.ts
-Each schema module has a matching packages/shared/locale/<module>/ folder with en + lo text (<module>.locale.validate.ts, or <module>.locale.<feature>.ts per feature). Follow docs/SHARED-SCHEMA-LOCALE.md exactly — it is the only guide for shared validation.
+Each schema module has a matching packages/shared/locale/<module>/ folder with en + lo + th + zh text (<module>.locale.validate.ts, or <module>.locale.<feature>.ts per feature). Follow docs/SHARED-SCHEMA-LOCALE.md exactly — it is the only guide for shared validation.
 The structure above is illustrative. Do not create empty folders or files just to match the example. Create domain folders only when there are real schemas for those domains.
 Rules
 - Reuse existing shared schemas before creating new ones.
@@ -153,7 +153,7 @@ UI components	Existing packages/ui/ structure
 
 Do not move business logic into the shared schema package. Shared schemas describe and validate data; they should not perform database queries or authorization.
 5. Localization and Error Messages
-The project supports English (en) and Lao (lo). Preserve the existing localization architecture.
+The project supports English (en), Lao (lo), Thai (th) and Simplified Chinese (zh). Preserve the existing localization architecture.
 - Inspect how current Zod errors are translated and displayed.
 - Reuse existing locale-aware validation helpers and message conventions.
 - Do not hardcode user-facing English or Lao messages in shared schemas if the project already uses a centralized localization mechanism.

@@ -6,7 +6,6 @@ import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 import { MoneyText } from "@/components/finance/money-text"
 import { formatDateOnly } from "@/lib/finance/finance-format"
-import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { COMMON_NS, DEBT_STATUS_CLASS, NS } from "../debts.constants"
 import type { Debt } from "../debts.types"
 
@@ -21,7 +20,6 @@ interface Props {
 export function DebtCard({ debt, onPay, onHistory, onEdit, onDelete }: Props) {
   const { t } = useT(NS)
   const { t: tc } = useT(COMMON_NS)
-  const locale = useAppLocale()
   const iOwe = debt.direction === "MONEY_I_OWE"
   const paidPercent = debt.principalAmount > 0 ? Math.min(100, Math.round((debt.paidAmount / debt.principalAmount) * 100)) : 0
 
@@ -58,9 +56,9 @@ export function DebtCard({ debt, onPay, onHistory, onEdit, onDelete }: Props) {
 
       <div className="space-y-2">
         <div className="flex items-baseline justify-between gap-2">
-          <MoneyText amount={debt.remainingAmount} className="text-xl font-bold" />
+          <MoneyText amount={debt.remainingAmount} currencyCode={debt.currencyCode} className="text-xl font-bold" />
           <small className="text-muted-foreground">
-            {t("of")} <MoneyText amount={debt.principalAmount} />
+            {t("of")} <MoneyText amount={debt.principalAmount} currencyCode={debt.currencyCode} />
           </small>
         </div>
         <div className="h-2 overflow-hidden rounded-full bg-muted">
@@ -68,12 +66,12 @@ export function DebtCard({ debt, onPay, onHistory, onEdit, onDelete }: Props) {
         </div>
         <div className="flex flex-wrap justify-between gap-2 text-xs text-muted-foreground">
           <span>
-            {t("paid")}: <MoneyText amount={debt.paidAmount} /> · {t("payments", { count: debt.paymentCount })}
+            {t("paid")}: <MoneyText amount={debt.paidAmount} currencyCode={debt.currencyCode} /> · {t("payments", { count: debt.paymentCount })}
           </span>
           {debt.dueDate && (
             <span className={cn("inline-flex items-center gap-1", debt.isOverdue && "font-medium text-expense")}>
               <CalendarClock className="size-3" />
-              {debt.isOverdue ? t("overdue") : t("due")} {formatDateOnly(debt.dueDate, locale)}
+              {debt.isOverdue ? t("overdue") : t("due")} {formatDateOnly(debt.dueDate)}
             </span>
           )}
         </div>

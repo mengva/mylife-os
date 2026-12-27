@@ -11,6 +11,14 @@ const lo: Record<ValidationMessageKey, string> = {
     noHtmlTags: "{label} ຕ້ອງບໍ່ມີແທັກ HTML (<, >).",
 };
 
+const th: Record<ValidationMessageKey, string> = {
+    noHtmlTags: "{label}ต้องไม่มีแท็ก HTML (<, >)",
+};
+
+const zh: Record<ValidationMessageKey, string> = {
+    noHtmlTags: "{label}不能包含 HTML 标签（<、>）。",
+};
+
 const enLabels = {
     noHtmlTags: "No HTML Tags",
 };
@@ -21,8 +29,16 @@ const loLabels: Record<ValidationLabelKey, string> = {
     noHtmlTags: "No HTML Tags",
 };
 
+const thLabels: Record<ValidationLabelKey, string> = {
+    noHtmlTags: "ไม่มีแท็ก HTML",
+};
+
+const zhLabels: Record<ValidationLabelKey, string> = {
+    noHtmlTags: "不含 HTML 标签",
+};
+
 export const { getValidationMessage, getValidationLabel } =
     createValidationLocale<ValidationMessageKey, ValidationLabelKey>({
-        messages: { en, lo } satisfies Record<Locale, Record<ValidationMessageKey, string>>,
-        labels: { en: enLabels, lo: loLabels },
+        messages: { en, lo, th, zh } satisfies Record<Locale, Record<ValidationMessageKey, string>>,
+        labels: { en: enLabels, lo: loLabels, th: thLabels, zh: zhLabels },
     });

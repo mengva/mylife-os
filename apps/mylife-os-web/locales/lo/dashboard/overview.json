@@ -69,6 +69,7 @@
         "empty": "ບໍ່ມີລາຍການຄົບກຳນົດໃນ 30 ມື້ຂ້າງໜ້າ",
         "MONEY_I_OWE": "ໜີ້ · ຂ້ອຍຕິດ",
         "MONEY_OWED_TO_ME": "ໜີ້ · ຄົນອື່ນຕິດຂ້ອຍ",
+        "overdue": "ກາຍກຳນົດ",
         "recurring": "ປະຈຳ · {{interval}}",
         "interval": {
             "DAILY": "ທຸກມື້",

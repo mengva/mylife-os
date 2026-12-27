@@ -43,7 +43,7 @@
   "deleteAudio": "Delete {{title}}",
   "confirmDelete": {
     "title": "Delete this audio file?",
-    "description": "“{{title}}” will be deleted and removed from every playlist. This cannot be undone.",
+    "description": "“{{title}}” leaves every playlist and moves to the trash: you can restore it within 30 days from Settings → Trash.",
     "confirm": "Delete",
     "cancel": "Cancel"
   },

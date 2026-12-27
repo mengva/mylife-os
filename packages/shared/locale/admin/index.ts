@@ -1,4 +1,4 @@
-// Admin validation text (en + lo).
+// Admin validation text (en + lo + th + zh).
 export {
     getValidationMessage as getAdminUsersValidationMessage,
     getValidationLabel as getAdminUsersValidationLabel,

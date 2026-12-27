@@ -1,7 +1,8 @@
 import type { BudgetBucket, DebtDirection, RecurrenceInterval, TransactionType } from "@/server/generated/client";
 import type { CategoryColorToken } from "@workspace/shared/schema/finance";
+import type { AccountTotalDto, CurrencyChoiceDto } from "../finance/accounts/accounts.type";
 
-// Dashboard DTOs. Dates are "YYYY-MM-DD" (inclusive), instants ISO strings, money whole LAK numbers.
+// Dashboard DTOs. Dates are "YYYY-MM-DD" (inclusive), instants ISO strings, money numbers.
 
 export interface DashboardRangeDto {
     start: string;
@@ -15,8 +16,8 @@ export interface DashboardUserDto {
 }
 
 export interface DashboardBalanceDto {
-    /** Current balance of all active accounts (not limited to the period). */
-    total: number;
+    /** Current balance of all active accounts (not limited to the period), one row per currency. */
+    totals: AccountTotalDto[];
     accountCount: number;
 }
 
@@ -97,6 +98,7 @@ export type DashboardUpcomingDto =
         direction: DebtDirection;
         dueDate: string;
         amount: number;
+        currencyCode: string;
     }
     | {
         kind: "recurring";
@@ -105,7 +107,10 @@ export type DashboardUpcomingDto =
         type: TransactionType;
         interval: RecurrenceInterval;
         dueDate: string;
+        /** Before the user's today, and not recorded or skipped yet. */
+        isOverdue: boolean;
         amount: number;
+        currencyCode: string;
     };
 
 export interface DashboardTransactionDto {
@@ -117,9 +122,15 @@ export interface DashboardTransactionDto {
     categoryName: string | null;
     categoryColor: CategoryColorToken | null;
     accountName: string;
+    /** Currency of the account, so of the amount too. */
+    currencyCode: string;
 }
 
-export interface DashboardSummaryDto {
+/**
+ * Totals, buckets, cash flow and categories are in `currencyCode` only: amounts in different currencies
+ * are never added. Upcoming items and recent transactions each have their own currency.
+ */
+export interface DashboardSummaryDto extends CurrencyChoiceDto {
     range: DashboardRangeDto;
     previousRange: DashboardRangeDto;
     generatedAt: string;

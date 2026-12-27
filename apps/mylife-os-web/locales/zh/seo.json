@@ -1,0 +1,54 @@
+{
+  "siteName": "myLife OS",
+  "tagline": "您的个人生活操作系统",
+  "imageSubtitle": "财务 · 日常生活 · 目标与习惯 · 音乐",
+  "description": "myLife OS 是一款支持老挝语、英语、泰语和中文的个人生活管理应用。跟踪财务、预算和储蓄，规划日常活动，写日记，并在一处建立目标、习惯和学习。",
+  "keywords": [
+    "myLife OS",
+    "个人生活管理",
+    "个人财务记录",
+    "预算规划",
+    "支出记录",
+    "储蓄目标",
+    "债务跟踪",
+    "每日计划",
+    "日记应用",
+    "习惯跟踪",
+    "目标设定",
+    "中文应用"
+  ],
+  "pages": {
+    "home": {
+      "title": "myLife OS – 个人财务、日记、目标和习惯，一个应用全搞定",
+      "description": "在一处管理财务、日常生活和个人成长。myLife OS 跟踪预算、储蓄和债务，规划活动，保存日记并培养习惯，支持老挝语、英语、泰语和中文。"
+    },
+    "login": {
+      "title": "登录",
+      "description": "登录 myLife OS，管理您的财务、日常活动、日记、目标和习惯。"
+    },
+    "register": {
+      "title": "创建账户",
+      "description": "创建 myLife OS 账户，整理您的财务、日常生活和个人成长。"
+    },
+    "loginOtp": {
+      "title": "验证登录码",
+      "description": "输入验证码以完成登录 myLife OS。"
+    },
+    "loginEmailCode": {
+      "title": "使用邮箱验证码登录",
+      "description": "通过邮件获取一次性验证码，无需密码即可登录 myLife OS。"
+    },
+    "resetPassword": {
+      "title": "重置密码",
+      "description": "重置您的 myLife OS 账户密码。"
+    },
+    "verifyOtp": {
+      "title": "验证验证码",
+      "description": "输入 myLife OS 发送给您的验证码。"
+    },
+    "app": {
+      "title": "我的空间",
+      "description": "您的私人 myLife OS 空间。"
+    }
+  }
+}

@@ -1,17 +1,25 @@
 "use client"
 
-import { useEffect } from "react"
-import { useForm } from "react-hook-form"
+import { useEffect, useEffectEvent } from "react"
+import { useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Check, X } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@workspace/ui/components/dialog"
 import { Input } from "@workspace/ui/components/input"
+import { NativeSelect } from "@workspace/ui/components/native-select"
 import { Textarea } from "@workspace/ui/components/textarea"
-import { getFinanceSavingsValidation, type ZodValidationCreateSavingsGoal } from "@workspace/shared/schema/finance"
+import {
+  DEFAULT_CURRENCY_CODE,
+  getFinanceSavingsValidation,
+  type ZodValidationCreateSavingsGoal,
+} from "@workspace/shared/schema/finance"
+import { CurrencyOptions } from "@/components/finance/currency-options"
 import { FormField } from "@/components/finance/form-field"
+import { moneyInputProps } from "@/lib/finance/money-input"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
+import { useDefaultCurrency } from "@/features/finance/accounts"
 import { COMMON_NS, NS } from "../savings.constants"
 import type { SavingsGoal } from "../savings.types"
 
@@ -30,18 +38,34 @@ export function SavingsGoalFormDialog({ open, onOpenChange, goal, onSave }: Prop
   const form = useForm<ZodValidationCreateSavingsGoal>({
     resolver: zodResolver(getFinanceSavingsValidation(locale).zodValidationCreateSavingsGoal),
   })
-  const { register, handleSubmit, reset, formState } = form
+  const { register, handleSubmit, reset, resetField, formState, control } = form
   const errors = formState.errors
+  const defaultCurrency = useDefaultCurrency()
+  const currencyCode = useWatch({ control, name: "currencyCode" }) ?? DEFAULT_CURRENCY_CODE
+  // Contributions are in the currency of the goal, so it is fixed once there is one.
+  const currencyLocked = !!goal && goal.contributionCount > 0
+  const amountInput = moneyInputProps(currencyCode)
 
-  useEffect(() => {
-    if (!open) return
+  const fillForm = useEffectEvent(() => {
     reset({
       title: goal?.title ?? "",
       description: goal?.description ?? "",
+      currencyCode: goal?.currencyCode ?? defaultCurrency,
       targetAmount: goal?.targetAmount ?? (undefined as unknown as number),
       targetDate: goal?.targetDate ?? "",
     })
-  }, [open, goal, reset])
+  })
+  useEffect(() => {
+    if (open) fillForm()
+  }, [open, goal])
+
+  // The preferences arrived after the dialog opened: change only the currency, and only if untouched.
+  const applyDefaultCurrency = useEffectEvent(() => {
+    if (open && !goal && !formState.dirtyFields.currencyCode) resetField("currencyCode", { defaultValue: defaultCurrency })
+  })
+  useEffect(() => {
+    applyDefaultCurrency()
+  }, [defaultCurrency])
 
   const submit = handleSubmit(async (values) => {
     try {
@@ -66,13 +90,28 @@ export function SavingsGoalFormDialog({ open, onOpenChange, goal, onSave }: Prop
             <Textarea id="sg-desc" rows={2} {...register("description")} />
           </FormField>
           <div className="grid gap-4 sm:grid-cols-2">
-            <FormField id="sg-target" required label={t("form.targetAmount")} error={errors.targetAmount?.message}>
+            <FormField
+              id="sg-currency"
+              required
+              label={tc("fields.currency")}
+              hint={currencyLocked ? t("form.currencyLocked") : undefined}
+              error={errors.currencyCode?.message}
+            >
+              {currencyLocked ? (
+                <NativeSelect id="sg-currency" className="w-full" value={goal.currencyCode} disabled>
+                  <CurrencyOptions saved={goal.currencyCode} />
+                </NativeSelect>
+              ) : (
+                <NativeSelect id="sg-currency" className="w-full" aria-invalid={!!errors.currencyCode} {...register("currencyCode")}>
+                  <CurrencyOptions saved={goal?.currencyCode} />
+                </NativeSelect>
+              )}
+            </FormField>
+            <FormField id="sg-target" required label={`${t("form.targetAmount")} (${currencyCode})`} error={errors.targetAmount?.message}>
               <Input
                 id="sg-target"
-                type="number"
-                inputMode="numeric"
-                min={1}
-                step={1}
+                {...amountInput}
+                min={amountInput.step}
                 aria-invalid={!!errors.targetAmount}
                 {...register("targetAmount", { valueAsNumber: true })}
               />

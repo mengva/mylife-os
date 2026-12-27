@@ -7,7 +7,7 @@ import type { Locale } from "@workspace/shared/locale/common"
 import { NS } from "../profile.constants"
 import { useProfileAvatar } from "../hooks/use-profile-avatar"
 import type { Profile } from "../profile.types"
-import { formatLongDate } from "../profile.utils"
+import { formatMomentDay } from "../profile.utils"
 import { ProfileAvatarActions, ProfileAvatarImage, usePreviewUrl } from "./profile-avatar"
 
 export function ProfileSummaryCard({ profile, locale }: { profile: Profile; locale: Locale }) {
@@ -34,7 +34,7 @@ export function ProfileSummaryCard({ profile, locale }: { profile: Profile; loca
           </h2>
           {englishName && <p className="text-sm text-muted-foreground">{englishName}</p>}
           <p className="mt-1 text-xs text-muted-foreground">
-            {t("memberSince", { date: formatLongDate(profile.memberSince, locale) })}
+            {t("memberSince", { date: formatMomentDay(profile.memberSince) })}
           </p>
         </div>
 

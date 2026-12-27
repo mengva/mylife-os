@@ -14,10 +14,13 @@ import {
     dateOnlyToTimestamp,
     emptyToNull,
     financeError,
-    toBigIntAmount,
+    requireCurrencyAmounts,
+    sumAmounts,
     toDateOnly,
+    toDecimalAmount,
     toNumberAmount,
     toCategoryColorToken,
+    totalsByCurrency,
     type FinanceActor,
 } from "../finance.utils";
 import { FinanceAccountsServices } from "../accounts/accounts.services";
@@ -29,6 +32,7 @@ export const toTransactionDto = (row: TransactionRow): TransactionDto => ({
     id: row.id,
     accountId: row.accountId,
     accountName: row.account.name,
+    currencyCode: row.account.currencyCode,
     categoryId: row.categoryId,
     categoryName: row.category?.name ?? null,
     categoryIcon: row.category?.icon ?? null,
@@ -42,6 +46,8 @@ export const toTransactionDto = (row: TransactionRow): TransactionDto => ({
     isSettled: row.isSettled,
     transactionAt: toDateOnly(row.transactionAt) ?? "",
     isDebtPayment: row.debtPayment !== null,
+    isSavingsContribution: row.savingsContribution !== null,
+    attachmentCount: row._count.attachments,
     createdAt: row.createdAt.toISOString(),
 });
 
@@ -74,17 +80,28 @@ export class FinanceTransactionsServices {
                 : {}),
         };
 
-        const [rows, total, sums] = await Repo.findPage(where, (input.page - 1) * input.limit, input.limit);
-        const sumOf = (type: TransactionType) => toNumberAmount(sums.find((s) => s.type === type)?._sum.amount);
-        const income = sumOf("INCOME");
-        const expense = sumOf("EXPENSE");
+        const [[rows, total, sums], accounts] = await Promise.all([
+            Repo.findPage(where, (input.page - 1) * input.limit, input.limit),
+            Repo.findAccountCurrencies(actor.userId),
+        ]);
+        const currencyById = new Map(accounts.map((account) => [account.id, account.currencyCode]));
+        const amounts = sums.flatMap((row) => {
+            const currencyCode = currencyById.get(row.accountId);
+            return currencyCode ? [{ currencyCode, type: row.type, amount: toNumberAmount(row._sum.amount) }] : [];
+        });
+        const totals = totalsByCurrency(amounts, (inCurrency) => {
+            const sumOf = (type: TransactionType) => sumAmounts(inCurrency.filter((row) => row.type === type).map((row) => row.amount));
+            const income = sumOf("INCOME");
+            const expense = sumOf("EXPENSE");
+            return { income, expense, net: sumAmounts([income, -expense]) };
+        });
 
         return {
             items: rows.map(toTransactionDto),
             total,
             page: input.page,
             limit: input.limit,
-            totals: { income, expense, net: income - expense },
+            totals,
         };
     }
 
@@ -92,7 +109,8 @@ export class FinanceTransactionsServices {
      * Checks the category for a transaction and returns the bucket to store.
      * The bucket is always taken from the category, never from the client.
      */
-    private static async resolveCategory(actor: FinanceActor, categoryId: string | null, type: TransactionType, mustBeActive: boolean) {
+    /** Also used by recurring items. */
+    static async resolveCategory(actor: FinanceActor, categoryId: string | null, type: TransactionType, mustBeActive: boolean) {
         if (!categoryId) return { categoryId: null, bucket: null };
         const category = await FinanceCategoriesServices.requireCategory(actor, categoryId, { active: mustBeActive });
         if (category.type !== type) return financeError(actor, "categoryTypeMismatch", "BAD_REQUEST");
@@ -100,7 +118,8 @@ export class FinanceTransactionsServices {
     }
 
     static async create(actor: FinanceActor, input: ZodValidationCreateTransaction): Promise<TransactionDto> {
-        await FinanceAccountsServices.requireAccount(actor, input.accountId, { active: true });
+        const account = await FinanceAccountsServices.requireAccount(actor, input.accountId, { active: true });
+        requireCurrencyAmounts(actor, account.currencyCode, [input.amount, input.totalBillAmount]);
         const { categoryId, bucket } = await this.resolveCategory(actor, input.categoryId ?? null, input.type, true);
 
         const row = await Repo.create({
@@ -109,9 +128,9 @@ export class FinanceTransactionsServices {
             categoryId,
             type: input.type,
             bucket,
-            amount: toBigIntAmount(input.amount),
+            amount: toDecimalAmount(input.amount),
             note: emptyToNull(input.note) ?? null,
-            totalBillAmount: input.totalBillAmount == null ? null : toBigIntAmount(input.totalBillAmount),
+            totalBillAmount: input.totalBillAmount == null ? null : toDecimalAmount(input.totalBillAmount),
             sharedWith: emptyToNull(input.sharedWith) ?? null,
             isSettled: input.isSettled ?? true,
             transactionAt: dateOnlyToTimestamp(input.transactionAt),
@@ -123,9 +142,18 @@ export class FinanceTransactionsServices {
         const current = await Repo.findById(actor.userId, input.transactionId);
         if (!current) return financeError(actor, "transactionNotFound", "NOT_FOUND");
         if (current.debtPayment) return financeError(actor, "transactionLinkedToDebt", "CONFLICT");
+        if (current.savingsContribution) return financeError(actor, "transactionLinkedToSavings", "CONFLICT");
 
+        let currencyCode = current.account.currencyCode;
         if (input.accountId && input.accountId !== current.accountId) {
-            await FinanceAccountsServices.requireAccount(actor, input.accountId, { active: true });
+            const account = await FinanceAccountsServices.requireAccount(actor, input.accountId, { active: true });
+            // 100,000 kip must not become 100,000 dollars: the amounts are entered again.
+            const amountsSent =
+                input.amount !== undefined && (current.totalBillAmount == null || input.totalBillAmount !== undefined);
+            if (account.currencyCode !== currencyCode && !amountsSent) {
+                return financeError(actor, "transactionAmountRequired", "BAD_REQUEST");
+            }
+            currencyCode = account.currencyCode;
         }
 
         const type = input.type ?? current.type;
@@ -140,6 +168,7 @@ export class FinanceTransactionsServices {
             input.totalBillAmount === undefined
                 ? current.totalBillAmount == null ? null : toNumberAmount(current.totalBillAmount)
                 : input.totalBillAmount;
+        requireCurrencyAmounts(actor, currencyCode, [amount, totalBill]);
         if (totalBill != null && totalBill < amount) {
             // Same rule as the shared schema, checked again on the merged values.
             throw new AppError(getTransactionsValidation(actor.locale).billLessThanAmountMessage, "BAD_REQUEST");
@@ -150,12 +179,12 @@ export class FinanceTransactionsServices {
             categoryId,
             type: input.type,
             bucket,
-            amount: input.amount === undefined ? undefined : toBigIntAmount(input.amount),
+            amount: input.amount === undefined ? undefined : toDecimalAmount(input.amount),
             note: emptyToNull(input.note),
             totalBillAmount:
                 input.totalBillAmount === undefined
                     ? undefined
-                    : input.totalBillAmount === null ? null : toBigIntAmount(input.totalBillAmount),
+                    : input.totalBillAmount === null ? null : toDecimalAmount(input.totalBillAmount),
             sharedWith: emptyToNull(input.sharedWith),
             isSettled: input.isSettled,
             transactionAt: input.transactionAt ? dateOnlyToTimestamp(input.transactionAt) : undefined,
@@ -171,6 +200,7 @@ export class FinanceTransactionsServices {
         const current = await Repo.findById(actor.userId, input.transactionId);
         if (!current) return financeError(actor, "transactionNotFound", "NOT_FOUND");
         if (current.debtPayment) return financeError(actor, "transactionLinkedToDebt", "CONFLICT");
+        if (current.savingsContribution) return financeError(actor, "transactionLinkedToSavings", "CONFLICT");
         const trashItemId = await TrashServices.trash(actor.userId, "transaction", current.id);
         if (!trashItemId) return financeError(actor, "transactionNotFound", "NOT_FOUND");
         return { id: current.id, trashItemId };

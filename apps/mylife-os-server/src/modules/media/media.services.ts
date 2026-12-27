@@ -4,6 +4,7 @@ import { audioMimeTypeOf, type MediaPurpose, type ZodValidationCreateImageUpload
 import { MediaRepository as Repo, type MediaAssetRow } from "./media.repository";
 import { MediaStorage } from "./media.storage";
 import type { MediaReadyData, MediaUploadDto } from "./media.type";
+import { CONTACT_AVATAR_SIZE, RECEIPT_SIZE, RECEIPT_THUMBNAIL_SIZE } from "./media.avatar";
 import {
     DELETED_MEDIA_RETENTION_MS,
     MAX_PENDING_UPLOADS_PER_HOUR,
@@ -20,6 +21,9 @@ const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
 const PURGE_BATCH = 100;
 
+/** A private image as WebP, null when there is none, or "unavailable" when storage fails. */
+export type PrivateImage = ArrayBuffer | null | "unavailable";
+
 /** Where a confirmed asset may already be used: the feature row that is asking. */
 export interface MediaUseCheck {
     /** The song whose cover this is; an asset already on another song is refused. */
@@ -30,7 +34,7 @@ export interface MediaUseCheck {
     contactId?: string;
 }
 
-/** True when the asset is linked to something other than `use` (file rows and group photos are never a `use` yet). */
+/** True when the asset is linked to something other than `use` (file rows are never a `use`: each has its own file). */
 const usedElsewhere = (asset: MediaAssetRow, use: MediaUseCheck) =>
     (asset.songCover !== null && asset.songCover.id !== use.songId) ||
     (asset.profileAvatar !== null && asset.profileAvatar.userId !== use.avatarOfUserId) ||
@@ -72,7 +76,7 @@ export class MediaServices {
 
         const id = randomUUID();
         const storageKey = `${purposePrefix(MediaStorage.baseFolder(), rule, actor.userId)}${id}`;
-        const upload = MediaStorage.signUpload(storageKey, rule.resourceType, rule.formats);
+        const upload = MediaStorage.signUpload(storageKey, rule.resourceType, rule.formats, rule.isPrivate);
 
         await Repo.create({
             id,
@@ -109,7 +113,7 @@ export class MediaServices {
         if (asset.status === "READY") return null;
         if (Date.now() - asset.createdAt.getTime() > PENDING_UPLOAD_TTL_MS) return mediaError(actor, "uploadMissing", "BAD_REQUEST");
 
-        const stored = await MediaStorage.findResource(asset.storageKey, rule.resourceType);
+        const stored = await MediaStorage.findResource(asset.storageKey, rule.resourceType, asset.isPrivate);
         if (!stored) return mediaError(actor, "uploadMissing", "BAD_REQUEST");
 
         if (!rule.formats.includes(stored.format) || stored.bytes <= 0 || stored.bytes > rule.maxBytes) {
@@ -126,6 +130,31 @@ export class MediaServices {
                 ? { durationSeconds: stored.durationSeconds ? Math.max(1, Math.round(stored.durationSeconds)) : null }
                 : {}),
         };
+    }
+
+    /** The photo of one of the user's contacts. */
+    static async readContactPhoto(userId: string, assetId: string): Promise<PrivateImage> {
+        const asset = await Repo.findContactPhoto(userId, assetId);
+        return asset && this.readPrivateImage("a contact photo", assetId, () => MediaStorage.readImage(asset.storageKey, CONTACT_AVATAR_SIZE, asset.isPrivate));
+    }
+
+    /** A receipt of one of the user's transactions: whole, or a small square. */
+    static async readReceipt(userId: string, assetId: string, thumbnail: boolean): Promise<PrivateImage> {
+        const asset = await Repo.findReceipt(userId, assetId);
+        return asset && this.readPrivateImage("a receipt", assetId, () =>
+            thumbnail
+                ? MediaStorage.readImage(asset.storageKey, RECEIPT_THUMBNAIL_SIZE, asset.isPrivate)
+                : MediaStorage.readImage(asset.storageKey, RECEIPT_SIZE, asset.isPrivate, "whole")
+        );
+    }
+
+    private static async readPrivateImage(what: string, assetId: string, read: () => Promise<ArrayBuffer | null>): Promise<PrivateImage> {
+        try {
+            return await read();
+        } catch (error) {
+            console.error(`[media] could not read ${what}`, assetId, error);
+            return "unavailable";
+        }
     }
 
     /** Saves what `verifyUpload` returned (null = already READY). */

@@ -11,17 +11,21 @@ import { Input } from "@workspace/ui/components/input"
 import { NativeSelect, NativeSelectOption } from "@workspace/ui/components/native-select"
 import { cn } from "@workspace/ui/lib/utils"
 import {
+  DEFAULT_CURRENCY_CODE,
   TRANSACTION_TYPES,
+  getFinanceFieldValidation,
   getFinanceTransactionsValidation,
   type ZodValidationCreateTransaction,
 } from "@workspace/shared/schema/finance"
 import { FormField } from "@/components/finance/form-field"
 import { todayDateOnly } from "@/lib/finance/finance-format"
+import { moneyInputProps } from "@/lib/finance/money-input"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { useAccountLabel, type FinanceAccount } from "@/features/finance/accounts"
 import type { FinanceCategory } from "@/features/finance/categories"
 import { COMMON_NS, NS } from "../transactions.constants"
 import type { Transaction } from "../transactions.types"
+import { ReceiptsField } from "./receipts-field"
 
 interface Props {
   open: boolean
@@ -29,7 +33,8 @@ interface Props {
   transaction: Transaction | null
   accounts: FinanceAccount[]
   categories: FinanceCategory[]
-  onSave: (values: ZodValidationCreateTransaction) => Promise<unknown>
+  /** `receipts`: chosen images, to attach once the transaction is saved. */
+  onSave: (values: ZodValidationCreateTransaction, receipts: File[]) => Promise<unknown>
 }
 
 const toNullableNumber = (value: unknown) => (value === "" || value == null ? null : Number(value))
@@ -41,14 +46,30 @@ export function TransactionFormDialog({ open, onOpenChange, transaction, account
   const locale = useAppLocale()
   const { accountLabel } = useAccountLabel()
   const [splitOpen, setSplitOpen] = useState(false)
+  const [receipts, setReceipts] = useState<File[]>([])
 
   const form = useForm<ZodValidationCreateTransaction>({
     resolver: zodResolver(getFinanceTransactionsValidation(locale).zodValidationCreateTransaction),
   })
-  const { register, handleSubmit, reset, setValue, formState, control } = form
+  const { register, handleSubmit, reset, getValues, setValue, setError, formState, control } = form
   const errors = formState.errors
   const type = useWatch({ control, name: "type" })
   const categoryId = useWatch({ control, name: "categoryId" })
+  const accountId = useWatch({ control, name: "accountId" })
+
+  /** Amounts are in the currency of the chosen account. */
+  const currencyOf = (id: string | undefined) => accounts.find((a) => a.id === id)?.currencyCode ?? DEFAULT_CURRENCY_CODE
+  const currencyCode = currencyOf(accountId)
+  const amountInput = moneyInputProps(currencyCode)
+
+  // A saved amount is not worth the same in another currency: it is entered again, or put back with the currency.
+  const onAccountChange = (nextAccountId: string) => {
+    const nextCurrency = currencyOf(nextAccountId)
+    if (!transaction || nextCurrency === currencyCode) return
+    const sameAsSaved = nextCurrency === transaction.currencyCode
+    setValue("amount", sameAsSaved ? transaction.amount : (undefined as unknown as number))
+    setValue("totalBillAmount", sameAsSaved ? transaction.totalBillAmount : null)
+  }
 
   const activeAccounts = accounts.filter((a) => a.isActive || a.id === transaction?.accountId)
   const typeCategories = categories.filter(
@@ -60,12 +81,12 @@ export function TransactionFormDialog({ open, onOpenChange, transaction, account
   const [syncedWith, setSyncedWith] = useState<{ open: boolean; transaction: Transaction | null } | null>(null)
   if (!syncedWith || syncedWith.open !== open || syncedWith.transaction !== transaction) {
     setSyncedWith({ open, transaction })
+    setReceipts([])
     if (open) setSplitOpen(Boolean(transaction?.sharedWith || transaction?.totalBillAmount))
   }
 
   useEffect(() => {
     if (!open) return
-    const defaultAccount = accounts.find((a) => a.isDefault && a.isActive) ?? accounts.find((a) => a.isActive)
     reset(
       transaction
         ? {
@@ -82,7 +103,7 @@ export function TransactionFormDialog({ open, onOpenChange, transaction, account
         : {
             type: "EXPENSE",
             amount: undefined as unknown as number,
-            accountId: defaultAccount?.id ?? "",
+            accountId: "", // the default account, chosen below
             categoryId: null,
             transactionAt: todayDateOnly(),
             note: "",
@@ -94,14 +115,27 @@ export function TransactionFormDialog({ open, onOpenChange, transaction, account
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reset only when the dialog opens
   }, [open, transaction])
 
+  // The accounts can arrive after the dialog opened. The browser then shows the first one as chosen
+  // while the form has none: choose the default account, or put the chosen one back in the select.
+  useEffect(() => {
+    if (!open || accounts.length === 0) return
+    const defaultAccount = accounts.find((a) => a.isDefault && a.isActive) ?? accounts.find((a) => a.isActive)
+    setValue("accountId", getValues("accountId") || (defaultAccount?.id ?? ""))
+  }, [open, transaction, accounts, getValues, setValue])
+
   // A category of the other type is not allowed: clear it when the type changes.
   useEffect(() => {
     if (categoryId && !categories.some((c) => c.id === categoryId && c.type === type)) setValue("categoryId", null)
   }, [type, categoryId, categories, setValue])
 
   const submit = handleSubmit(async (values) => {
+    const { currencyAmountIssue } = getFinanceFieldValidation(locale)
+    for (const name of ["amount", "totalBillAmount"] as const) {
+      const issue = currencyAmountIssue(values[name] ?? 0, currencyOf(values.accountId))
+      if (issue) return setError(name, { message: issue }, { shouldFocus: true })
+    }
     try {
-      await onSave(values)
+      await onSave(values, receipts)
       onOpenChange(false)
     } catch {
       // Error toast already shown.
@@ -136,13 +170,11 @@ export function TransactionFormDialog({ open, onOpenChange, transaction, account
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <FormField id="tx-amount" required label={tc("fields.amount")} error={errors.amount?.message}>
+            <FormField id="tx-amount" required label={`${tc("fields.amount")} (${currencyCode})`} error={errors.amount?.message}>
               <Input
                 id="tx-amount"
-                type="number"
-                inputMode="numeric"
-                min={1}
-                step={1}
+                {...amountInput}
+                min={amountInput.step}
                 autoFocus
                 className="text-lg font-semibold"
                 aria-invalid={!!errors.amount}
@@ -156,7 +188,7 @@ export function TransactionFormDialog({ open, onOpenChange, transaction, account
 
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField id="tx-account" required label={tc("fields.account")} error={errors.accountId?.message}>
-              <NativeSelect id="tx-account" className="w-full" {...register("accountId")}>
+              <NativeSelect id="tx-account" className="w-full" {...register("accountId", { onChange: (e) => onAccountChange(e.target.value) })}>
                 {activeAccounts.length === 0 && <NativeSelectOption value="">{t("form.noAccounts")}</NativeSelectOption>}
                 {activeAccounts.map((a) => (
                   <NativeSelectOption key={a.id} value={a.id}>
@@ -198,13 +230,11 @@ export function TransactionFormDialog({ open, onOpenChange, transaction, account
                   <FormField id="tx-shared" label={t("form.sharedWith")} error={errors.sharedWith?.message}>
                     <Input id="tx-shared" placeholder={t("form.sharedWithPlaceholder")} {...register("sharedWith")} />
                   </FormField>
-                  <FormField id="tx-bill" label={t("form.totalBill")} error={errors.totalBillAmount?.message}>
+                  <FormField id="tx-bill" label={`${t("form.totalBill")} (${currencyCode})`} error={errors.totalBillAmount?.message}>
                     <Input
                       id="tx-bill"
-                      type="number"
-                      inputMode="numeric"
-                      min={1}
-                      step={1}
+                      {...amountInput}
+                      min={amountInput.step}
                       {...register("totalBillAmount", { setValueAs: toNullableNumber })}
                     />
                   </FormField>
@@ -216,6 +246,8 @@ export function TransactionFormDialog({ open, onOpenChange, transaction, account
               </div>
             )}
           </div>
+
+          <ReceiptsField transaction={transaction} files={receipts} onChange={setReceipts} disabled={formState.isSubmitting} />
 
           <DialogFooter className="gap-2">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={formState.isSubmitting}>
