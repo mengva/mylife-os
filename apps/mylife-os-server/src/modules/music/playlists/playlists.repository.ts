@@ -14,7 +14,7 @@ const PLAYLIST_SELECT = {
                 select: {
                     kind: true,
                     title: true,
-                    asset: { select: { fileName: true, durationSeconds: true } },
+                    asset: { select: { fileName: true, durationSeconds: true, storageKey: true } },
                     song: { select: { id: true, title: true, coverAsset: { select: { storageKey: true } } } },
                 },
             },

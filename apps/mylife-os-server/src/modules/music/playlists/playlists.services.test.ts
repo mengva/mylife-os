@@ -20,7 +20,7 @@ const target = { playlistId: "p", audioId: "a" };
 const item = (audioId: string, songId: string, durationSeconds: number | null) => ({
     audioId,
     audio: {
-        kind: "DEMO", title: null, asset: { fileName: `${audioId}.mp3`, durationSeconds },
+        kind: "DEMO", title: null, asset: { fileName: `${audioId}.mp3`, durationSeconds, storageKey: `app/audio/u/${audioId}` },
         song: { id: songId, title: songId, coverAsset: null },
     },
 });
@@ -48,6 +48,15 @@ describe("reading playlists", () => {
         expect(playlist).toMatchObject({ trackCount: 5, totalDurationSeconds: 92 });
         expect(playlist!.coverSongs.map((song) => song.id)).toEqual(["s1", "s2", "s1", "s3"]);
         expect(playlist).not.toHaveProperty("tracks");
+    });
+
+    it("gives the tracks in play order, each with the URL to play it from", async () => {
+        const find = mock(async () => ({ id: "p", name: "Run", description: null, items: [item("a2", "s2", 30), item("a1", "s1", 60)] }));
+        patch(Repo, "findById", find);
+        const { tracks } = await Playlists.get(actor, "p");
+        expect(find.mock.calls[0]).toEqual(["u", "p"] as never);
+        expect(tracks.map(({ audioId, title }) => [audioId, title])).toEqual([["a2", "a2.mp3"], ["a1", "a1.mp3"]]);
+        expect(tracks[0]!.streamUrl).toMatch(/^https:\/\/.*\/test-cloud\/video\/upload\/.*app\/audio\/u\/a2/);
     });
 
     it("answers not found for someone else's playlist", async () => {

@@ -4,7 +4,7 @@ import { resetUserStores } from "@/lib/store/user-store"
 import { mountPlayer, playerControls, stopPlayer } from "./player.controls"
 import { createPlayer } from "./player.engine"
 import { usePlayerStore } from "./player.store"
-import type { PlayerTrack } from "./player.types"
+import type { PlayerQueue, PlayerTrack } from "./player.types"
 
 /** An audio element without sound: `listen` moves its time on in small steps, as a browser does. */
 class FakeAudio extends EventTarget {
@@ -46,12 +46,13 @@ class FakeAudio extends EventTarget {
 }
 
 const track = (id: string): PlayerTrack => ({
-  id, kind: "DEMO", title: `Track ${id}`, fileName: `${id}.mp3`, mimeType: "audio/mpeg", sizeBytes: 1, durationSeconds: 60,
-  isPrimary: false, versionNumber: null, createdAt: "2026-12-28T00:00:00.000Z", streamUrl: `https://audio.test/${id}`,
-  song: { id: `song-${id}`, title: `Song ${id}`, genre: null },
+  id, kind: "DEMO", title: `Track ${id}`, durationSeconds: 60, streamUrl: `https://audio.test/${id}`,
+  song: { id: `song-${id}`, title: `Song ${id}` },
 })
 const [A, B, C] = [track("a"), track("b"), track("c")]
-const QUEUE = [A, B, C]
+const library = (...tracks: PlayerTrack[]): PlayerQueue => ({ source: "LIBRARY", id: "library", tracks })
+const playlist = (...tracks: PlayerTrack[]): PlayerQueue => ({ source: "PLAYLIST", id: "p1", tracks })
+const QUEUE = library(A, B, C)
 
 let audio: FakeAudio
 let listens: ZodValidationRecordListenInput[]
@@ -100,7 +101,7 @@ describe("playing", () => {
 
   it("follows the list when it is sorted another way", () => {
     player.play(A, QUEUE)
-    player.setQueue([A, C, B])
+    player.setQueue(library(A, C, B))
     player.next()
     expect(state().current).toBe(C)
   })
@@ -124,6 +125,62 @@ describe("playing", () => {
     player.next()
     player.seek(10)
     expect(state()).toEqual(usePlayerStore.getInitialState())
+  })
+})
+
+describe("a playlist", () => {
+  it("plays its tracks in order, and names itself in the history", () => {
+    player.play(C, playlist(C, A))
+    audio.listen(5)
+    audio.finish()
+    expect(state().current).toBe(A)
+    expect(listens.every((listen) => listen.source === "PLAYLIST")).toBe(true)
+    player.play(B, QUEUE)
+    audio.listen(5)
+    player.stop()
+    expect(listens.at(-1)).toMatchObject({ audioId: "b", source: "LIBRARY" })
+  })
+
+  it("says where a track was started from when another list takes over", () => {
+    player.play(A, playlist(A))
+    audio.listen(5)
+    player.play(B, QUEUE)
+    expect(listens.at(-1)).toMatchObject({ audioId: "a", status: "SKIPPED", source: "PLAYLIST" })
+  })
+
+  it("goes on when the library is opened and shows another list", () => {
+    player.play(C, playlist(C, A))
+    player.setQueue(library(B))
+    player.next()
+    expect(state().current).toBe(A)
+  })
+
+  it("takes over a track that plays from the library without a break", () => {
+    player.play(A, QUEUE)
+    audio.listen(2)
+    player.play(A, playlist(A, C))
+    expect(state()).toMatchObject({ current: A, isPlaying: true, listenId: "listen-1" })
+    expect(audio.currentTime).toBe(2)
+    player.next()
+    expect(state().current).toBe(C)
+  })
+
+  it("starts a paused track again when it takes it over", () => {
+    player.play(A, QUEUE)
+    player.toggle()
+    player.play(A, playlist(A, C))
+    expect(state().isPlaying).toBe(true)
+  })
+
+  it("plays its last track to the end when all are taken out, and saves it as finished", () => {
+    player.play(A, playlist(A))
+    audio.listen(5)
+    player.setQueue(playlist())
+    player.next()
+    expect(state()).toMatchObject({ current: A, isPlaying: true })
+    audio.finish()
+    expect(state()).toMatchObject({ current: A, isPlaying: false })
+    expect(kept()).toEqual([["listen-1", "a", "COMPLETED", 5, 5]])
   })
 })
 
@@ -179,7 +236,7 @@ describe("what is saved in the listening history", () => {
   })
 
   it("starts a new listen when the same track plays again", () => {
-    player.play(A, [A])
+    player.play(A, library(A))
     audio.listen(5)
     audio.finish()
     audio.listen(5)

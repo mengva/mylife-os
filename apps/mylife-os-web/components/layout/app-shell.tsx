@@ -4,8 +4,7 @@
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
 import { useT } from "next-i18next/client"
-import { cn } from "@workspace/ui/lib/utils"
-import { PlayerBar, usePlayerStore } from "@/features/music/player"
+import { PlayerBar } from "@/features/music/player"
 import { useSidebarStore } from "@/lib/layout/sidebar-store"
 import { UserRoleDto } from "@/types/common.types"
 import { AppSidebar } from "./app-sidebar"
@@ -22,7 +21,6 @@ export function AppShell({ children, userRole }: AppShellProps) {
   const sidebarCollapsed = useSidebarStore((state) => state.collapsed)
   const toggleCollapsed = useSidebarStore((state) => state.toggleCollapsed)
   const expandSidebar = useSidebarStore((state) => state.expand)
-  const hasPlayer = usePlayerStore((state) => state.current !== null)
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false)
 
   // Close the mobile sidebar whenever the route changes
@@ -71,8 +69,7 @@ export function AppShell({ children, userRole }: AppShellProps) {
         </div>
       )}
 
-      {/* A page as high as the screen leaves room for the player bar with `--player-height`. */}
-      <div className={cn("flex min-w-0 flex-1 flex-col", hasPlayer && "[--player-height:5rem]")}>
+      <div className="flex min-w-0 flex-1 flex-col">
         <div className="contents print:hidden!">
           <AppTopbar
             userRole={userRole}

@@ -1,6 +1,6 @@
 import { STOP_TIMEOUT_MS } from "./player.constants"
 import type { Player } from "./player.engine"
-import type { PlayerTrack } from "./player.types"
+import type { PlayerQueue, PlayerTrack } from "./player.types"
 
 interface MountedPlayer {
   player: Player
@@ -21,8 +21,8 @@ export function mountPlayer(next: MountedPlayer): () => void {
 
 /** What any page can ask of the one player. What it is doing is in `usePlayerStore`. */
 export const playerControls = {
-  play: (track: PlayerTrack, queue: PlayerTrack[]) => mounted?.player.play(track, queue),
-  setQueue: (queue: PlayerTrack[]) => mounted?.player.setQueue(queue),
+  play: (track: PlayerTrack, queue: PlayerQueue) => mounted?.player.play(track, queue),
+  setQueue: (queue: PlayerQueue) => mounted?.player.setQueue(queue),
   toggle: () => mounted?.player.toggle(),
   seek: (seconds: number) => mounted?.player.seek(seconds),
   next: () => mounted?.player.next(),
