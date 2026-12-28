@@ -9,6 +9,15 @@
   "today": "今天",
   "yesterday": "昨天",
   "progress": "曲目的 {{percent}}%",
+  "reached": {
+    "end": "已听完（{{length}}）",
+    "position": "听到 {{position}}",
+    "positionOf": "听到 {{position}}，全长 {{length}}"
+  },
+  "listened": {
+    "seconds": "共听 {{seconds}} 秒",
+    "minutes": "共听 {{minutes}} 分 {{seconds}} 秒"
+  },
   "remove": "从收听记录中移除 {{title}}",
   "range": {
     "label": "时间段",

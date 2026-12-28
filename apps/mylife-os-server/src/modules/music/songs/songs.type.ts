@@ -16,6 +16,7 @@ export interface SongSummaryDto {
     styles: string[];
     lyricsPreview: string;
     cover: SongCoverDto | null;
+    isFavorite: boolean;
     versionCount: number;
     /** ISO timestamp */
     updatedAt: string;
@@ -35,6 +36,7 @@ export interface SongDetailDto {
     styles: string[];
     lyrics: string;
     cover: SongCoverDto | null;
+    isFavorite: boolean;
     /** Number of the version the lyrics come from (1 for a new song). */
     versionNumber: number;
     versionCount: number;

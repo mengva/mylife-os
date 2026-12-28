@@ -6,6 +6,9 @@
   "search": "Search name, style or lyrics",
   "empty": "No songs yet. Write your first song, or import a Word or Excel file.",
   "noMatch": "No songs match your search.",
+  "favorite": "Favorite",
+  "favorites": "Favorites",
+  "noFavorites": "No favorites yet. Open a song and press the heart.",
   "count_one": "{{count}} song",
   "count_other": "{{count}} songs",
   "updated": "Updated {{date}}",
@@ -42,7 +45,9 @@
     "copy": "Copy lyrics",
     "copied": "Lyrics copied",
     "loading": "Loading lyrics…",
-    "loadError": "The song could not be loaded."
+    "loadError": "The song could not be loaded.",
+    "save": "Save to playlist",
+    "saveNeedsAudio": "This song has no audio yet. Upload its audio to save it to a playlist."
   },
   "confirmDelete": {
     "title": "Delete this song?",

@@ -1,6 +1,7 @@
-// Image storage in place of Cloudinary. It keeps the file as it was sent: resizing and the
+// Image and audio storage in place of Cloudinary. It keeps the file as it was sent: resizing and the
 // check of the signature are Cloudinary's work and are not tested here.
 
+/** By public id: WebP images and WAV audio. */
 const images = new Map<string, Uint8Array<ArrayBuffer>>()
 
 /** The browser's upload: the fields signed by the server, and the file. */
@@ -21,6 +22,15 @@ const sizeOf = (image: Uint8Array<ArrayBuffer>) => {
   return { width: view.getUint16(26, true) & 0x3fff, height: view.getUint16(28, true) & 0x3fff }
 }
 
+const isWav = (file: Uint8Array<ArrayBuffer>) => new TextDecoder().decode(file.subarray(8, 12)) === "WAVE"
+/** Length of a WAV file with the usual 44 byte header, the kind in tests/helpers/music.ts. */
+const secondsOf = (wav: Uint8Array<ArrayBuffer>) => (wav.length - 44) / new DataView(wav.buffer).getUint32(28, true)
+
+const detailsOf = (file: Uint8Array<ArrayBuffer>) =>
+  isWav(file)
+    ? { format: "wav", bytes: file.length, width: null, height: null, durationSeconds: secondsOf(file) }
+    : { format: "webp", bytes: file.length, ...sizeOf(file) }
+
 /** /images/<publicId> and /images/<publicId>/details, asked by the server (api-preload.ts). */
 export function handleImages(request: Request, pathname: string): Response {
   const [, , encodedId = "", part] = pathname.split("/")
@@ -31,6 +41,6 @@ export function handleImages(request: Request, pathname: string): Response {
     images.delete(publicId)
     return new Response(null, { status: 204 })
   }
-  if (part === "details") return Response.json({ format: "webp", bytes: image.length, ...sizeOf(image) })
-  return new Response(image, { headers: { "Content-Type": "image/webp" } })
+  if (part === "details") return Response.json(detailsOf(image))
+  return new Response(image, { headers: { "Content-Type": isWav(image) ? "audio/wav" : "image/webp" } })
 }

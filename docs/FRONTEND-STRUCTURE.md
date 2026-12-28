@@ -48,14 +48,14 @@ apps/mylife-os-web/
 │   ├── dashboard/                    # greetings/, overview/
 │   ├── finance/                      # accounts/, budgets/, categories/, contacts/, debts/, overview/, recurring/, savings/, transactions/
 │   ├── marketing/                    # landing/
-│   ├── music/                        # history/, library/, playlists/, songs/, upload/, versions/
+│   ├── music/                        # history/, library/, player/ (the one music player, mounted by components/layout), playlists/, songs/, upload/, versions/
 │   ├── personal-growth/              # goals/, habits/, learning/
 │   ├── reports/                      # overview/
 │   └── settings/                     # activity-history/, backup/, preferences/, profile/, trash/
 ├── components/                       # shared components (not tied to one feature)
 │   ├── common/                       # page-header, stat-card, empty-state, form-field, loading, load-error, not-found, error-page, section-error, ...
 │   ├── finance/                      # everything that shows money: money-text, currency-select, category-color, ...
-│   ├── music/                        # shared by the music features: music-cover, music-chip, ...
+│   ├── music/                        # shared by the music features: music-cover, music-chip, favorite-button, ...
 │   ├── layout/                       # dashboard-layout, guest-layout, auth-shell, app-shell, app-sidebar, app-topbar, module-hub-page
 │   ├── theme/                        # palette-provider, theme-provider, palette-picker, theme-switch, appearance-controls
 │   └── language/                     # language-select (used by AppearanceControls and the landing page)
@@ -69,7 +69,7 @@ apps/mylife-os-web/
 │   ├── realtime/                     # realtime-client.ts, use-realtime.ts (live updates)
 │   ├── toast/                        # run-with-toast.ts, action-toast.tsx
 │   ├── finance/                      # finance-format.ts, exchange-rate.ts, money-input.ts, ...
-│   ├── music/                        # music-format.ts
+│   ├── music/                        # music-format.ts, use-favorite-song.ts
 │   ├── seo/                          # metadata.ts, site.ts, json-ld.tsx, brand-image.tsx
 │   ├── dev/                          # dev-server.ts
 │   ├── api-url/                      # api-url.js (+ .d.ts, test) — also used by next.config.js

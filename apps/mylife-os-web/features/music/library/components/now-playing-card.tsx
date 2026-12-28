@@ -4,24 +4,17 @@ import { Disc3, Pause, Play, SkipBack, SkipForward } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { MusicCover } from "@/components/music/music-cover"
 import { formatDuration } from "@/lib/music/music-format"
+import { playerControls, usePlayerStore } from "@/features/music/player"
 import { COMMON_NS, NS } from "../library.constants"
-import type { LibraryTrack } from "../library.types"
 
-interface Props {
-  track: LibraryTrack | null
-  isPlaying: boolean
-  position: number
-  duration: number
-  hasError: boolean
-  onToggle: () => void
-  onNext: () => void
-  onPrevious: () => void
-  onSeek: (seconds: number) => void
-}
-
-export function NowPlayingCard({ track, isPlaying, position, duration, hasError, onToggle, onNext, onPrevious, onSeek }: Props) {
+export function NowPlayingCard() {
   const { t } = useT(NS)
   const { t: tc } = useT(COMMON_NS)
+  const track = usePlayerStore((state) => state.current)
+  const isPlaying = usePlayerStore((state) => state.isPlaying)
+  const position = usePlayerStore((state) => state.position)
+  const duration = usePlayerStore((state) => state.duration)
+  const hasError = usePlayerStore((state) => state.hasError)
 
   return (
     <section
@@ -64,7 +57,7 @@ export function NowPlayingCard({ track, isPlaying, position, duration, hasError,
                 max={Math.max(1, Math.floor(duration))}
                 step={1}
                 value={Math.floor(position)}
-                onChange={(e) => onSeek(Number(e.target.value))}
+                onChange={(e) => playerControls.seek(Number(e.target.value))}
                 aria-label={t("player.seek")}
                 className="h-1.5 flex-1 cursor-pointer accent-health"
               />
@@ -74,7 +67,7 @@ export function NowPlayingCard({ track, isPlaying, position, duration, hasError,
             <div className="flex items-center gap-2.5">
               <button
                 type="button"
-                onClick={onPrevious}
+                onClick={playerControls.previous}
                 aria-label={t("player.previous")}
                 className="grid size-10 place-items-center rounded-full bg-primary-foreground/15 transition-colors hover:bg-primary-foreground/25 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-foreground/50"
               >
@@ -82,7 +75,7 @@ export function NowPlayingCard({ track, isPlaying, position, duration, hasError,
               </button>
               <button
                 type="button"
-                onClick={onToggle}
+                onClick={playerControls.toggle}
                 aria-label={isPlaying ? t("player.pause") : t("player.play")}
                 className="grid size-13 place-items-center rounded-full bg-health text-deep transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-foreground/50"
               >
@@ -90,7 +83,7 @@ export function NowPlayingCard({ track, isPlaying, position, duration, hasError,
               </button>
               <button
                 type="button"
-                onClick={onNext}
+                onClick={playerControls.next}
                 aria-label={t("player.next")}
                 className="grid size-10 place-items-center rounded-full bg-primary-foreground/15 transition-colors hover:bg-primary-foreground/25 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-foreground/50"
               >

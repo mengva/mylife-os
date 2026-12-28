@@ -27,6 +27,7 @@ import {
 } from "@workspace/ui/components/dropdown-menu"
 import { UserAuthContext, type UserData } from "@/lib/auth/user-auth-context"
 import { IResources, NavLink, resources } from "@/config/navigation"
+import { stopPlayer } from "@/features/music/player"
 import { TopbarNotifications } from "./topbar-notifications"
 import {
     Dialog,
@@ -71,6 +72,8 @@ export function AppTopbar({ userRole, onOpenSidebar }: AppTopbarProps) {
 
     const signOut = async () => {
         try {
+            // First: without a session the last listen could not be saved.
+            await stopPlayer()
             const result = await signOutMutation.mutateAsync()
             if (!result.success) {
                 toast.error(result.message || tTopbar("topbar.signOutError"))

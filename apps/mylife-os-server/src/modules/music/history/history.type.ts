@@ -13,6 +13,11 @@ export interface HistoryEntryDto {
     status: ListeningStatusValue;
     /** ISO timestamp */
     startedAt: string;
+    /** Where in the song the listen ended, in seconds. */
+    lastPosition: number;
+    /** Length of the song, in seconds; null when it is not known. */
+    trackSeconds: number | null;
+    /** Seconds really listened to: jumping ahead does not count. */
     listenedSeconds: number;
     /** 0–100 */
     completionRate: number;

@@ -15,7 +15,7 @@ const SONG = "55555555-5555-4555-8555-555555555555";
 describeProcedures(
     "music songs router",
     [
-        { path: "music.songs.list", service: Songs, method: "list", input: { search: "love", page: 1, limit: 20 }, invalid: { limit: 500 } },
+        { path: "music.songs.list", service: Songs, method: "list", input: { search: "love", favoritesOnly: true, page: 1, limit: 20 }, invalid: { limit: 500 } },
         // get and remove hand the service only the id
         { path: "music.songs.get", service: Songs, method: "get", input: { id: SONG }, invalid: { id: "x" }, args: (input) => [input.id] },
         {
@@ -40,6 +40,15 @@ describeProcedures(
         {
             path: "music.songs.setCover", service: Songs, method: "setCover", message: "songCoverRemoved",
             input: { id: SONG, assetId: null }, invalid: { id: SONG },
+        },
+        // The message depends on the input: a heart given or taken away.
+        {
+            path: "music.songs.setFavorite", service: Songs, method: "setFavorite", message: "songFavoriteAdded",
+            input: { id: SONG, isFavorite: true }, invalid: { id: SONG },
+        },
+        {
+            path: "music.songs.setFavorite", service: Songs, method: "setFavorite", message: "songFavoriteRemoved",
+            input: { id: SONG, isFavorite: false }, invalid: { id: "x", isFavorite: false },
         },
         {
             path: "music.songs.importMany", service: Songs, method: "importMany", message: "songsImported",
@@ -100,6 +109,13 @@ describe("shared song schemas", () => {
         expect(firstMessage(lo.zodValidationImportSongs.safeParse({ songs })))
             .toBe(`ນຳເຂົ້າໄດ້ບໍ່ເກີນ ${SONG_IMPORT_MAX_SONGS} ເພງຕໍ່ຄັ້ງ`);
         expect(en.zodValidationImportSongs.safeParse({ songs: songs.slice(1) }).success).toBe(true);
+    });
+
+    it("needs a clear yes or no for a favorite, with the message in Lao", () => {
+        const id = "55555555-5555-4555-8555-555555555555";
+        expect(firstMessage(lo.zodValidationSetSongFavorite.safeParse({ id }))).toBe("ກະລຸນາລະບຸ ເພງທີ່ມັກ");
+        expect(firstMessage(lo.zodValidationSetSongFavorite.safeParse({ id, isFavorite: "yes" }))).toBe("ກະລຸນາລະບຸ ເພງທີ່ມັກ");
+        expect(en.zodValidationSetSongFavorite.parse({ id, isFavorite: false })).toEqual({ id, isFavorite: false });
     });
 
     it("refuses an update that changes nothing or carries unknown fields", () => {

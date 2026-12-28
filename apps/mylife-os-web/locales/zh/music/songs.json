@@ -6,6 +6,9 @@
   "search": "搜索名称、风格或歌词",
   "empty": "还没有歌曲。写下您的第一首歌，或导入 Word 或 Excel 文件。",
   "noMatch": "没有符合搜索条件的歌曲。",
+  "favorite": "收藏",
+  "favorites": "收藏",
+  "noFavorites": "还没有收藏。打开歌曲并点击爱心。",
   "count_other": "{{count}} 首歌曲",
   "updated": "更新于 {{date}}",
   "versions_other": "{{count}} 个版本",
@@ -40,7 +43,9 @@
     "copy": "复制歌词",
     "copied": "歌词已复制",
     "loading": "正在加载歌词…",
-    "loadError": "无法加载歌曲。"
+    "loadError": "无法加载歌曲。",
+    "save": "保存到播放列表",
+    "saveNeedsAudio": "这首歌还没有音频。请先上传音频，再保存到播放列表。"
   },
   "confirmDelete": {
     "title": "删除这首歌曲？",

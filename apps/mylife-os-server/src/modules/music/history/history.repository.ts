@@ -6,6 +6,7 @@ const HISTORY_SELECT = {
     id: true,
     status: true,
     startedAt: true,
+    lastPosition: true,
     duration: true,
     completionRate: true,
     source: true,

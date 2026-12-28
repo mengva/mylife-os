@@ -1,6 +1,6 @@
 import { prisma } from "@/server/config/config.db";
 import type { Prisma } from "@/server/generated/client";
-import type { AudioKind, LibrarySort } from "@workspace/shared/schema/music";
+import type { AudioKind, LibrarySort, ListenEndStatus } from "@workspace/shared/schema/music";
 
 const AUDIO_SELECT = {
     id: true,
@@ -41,7 +41,7 @@ export class MusicLibraryRepository {
 
     static findAudios(
         userId: string,
-        filter: { kind?: AudioKind; search?: string },
+        filter: { kind?: AudioKind; search?: string; songId?: string },
         sort: LibrarySort,
         skip: number,
         take: number
@@ -50,6 +50,7 @@ export class MusicLibraryRepository {
         const where: Prisma.SongAudioWhereInput = {
             userId,
             ...(filter.kind ? { kind: filter.kind } : {}),
+            ...(filter.songId ? { songId: filter.songId } : {}),
             ...(search
                 ? {
                     OR: [
@@ -108,6 +109,24 @@ export class MusicLibraryRepository {
             }),
             prisma.listeningHistory.count({ where }),
         ]);
+    }
+
+    /** A listen of the caller to this song. */
+    static findListen(userId: string, songId: string, id: string) {
+        return prisma.listeningHistory.findFirst({ where: { id, userId, songId }, select: HISTORY_SELECT });
+    }
+
+    /** Continues a listen; count is 0 when it does not exist, or already has more than `duration`. */
+    static continueListen(
+        userId: string,
+        songId: string,
+        id: string,
+        data: { status: ListenEndStatus; endedAt: Date; lastPosition: number; duration: number; completionRate: number }
+    ) {
+        return prisma.listeningHistory.updateMany({
+            where: { id, userId, songId, duration: { lte: data.duration } },
+            data,
+        });
     }
 
     static createHistory(data: Prisma.ListeningHistoryUncheckedCreateInput) {

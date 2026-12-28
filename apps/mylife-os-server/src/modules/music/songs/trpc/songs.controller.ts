@@ -4,6 +4,7 @@ import type {
     ZodValidationImportSongs,
     ZodValidationListSongs,
     ZodValidationSetSongCover,
+    ZodValidationSetSongFavorite,
     ZodValidationUpdateSong,
 } from "@workspace/shared/schema/music";
 import { musicSuccess, runMusic, toMusicActor } from "../../music.utils";
@@ -39,6 +40,13 @@ export class tRPCMusicSongsController {
         const actor = toMusicActor(ctx);
         return runMusic(actor, async () =>
             musicSuccess(actor, input.assetId ? "songCoverUpdated" : "songCoverRemoved", await Services.setCover(actor, input))
+        );
+    }
+
+    static setFavorite(ctx: MyContext, input: ZodValidationSetSongFavorite) {
+        const actor = toMusicActor(ctx);
+        return runMusic(actor, async () =>
+            musicSuccess(actor, input.isFavorite ? "songFavoriteAdded" : "songFavoriteRemoved", await Services.setFavorite(actor, input))
         );
     }
 

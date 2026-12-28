@@ -10,6 +10,7 @@ const {
     zodValidationUpdateSong,
     zodValidationImportSongs,
     zodValidationSetSongCover,
+    zodValidationSetSongFavorite,
 } = getMusicSongsValidation();
 
 export const tRPCMusicSongsRouter = router({
@@ -21,6 +22,9 @@ export const tRPCMusicSongsRouter = router({
     setCover: protectedProcedure
         .input(zodValidationSetSongCover)
         .mutation(({ ctx, input }) => Controller.setCover(ctx, input)),
+    setFavorite: protectedProcedure
+        .input(zodValidationSetSongFavorite)
+        .mutation(({ ctx, input }) => Controller.setFavorite(ctx, input)),
     importMany: protectedProcedure
         .input(zodValidationImportSongs)
         .mutation(({ ctx, input }) => Controller.importMany(ctx, input)),

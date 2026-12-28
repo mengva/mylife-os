@@ -8,6 +8,7 @@ const SONG_SELECT = {
     id: true,
     title: true,
     styles: true,
+    isFavorite: true,
     createdAt: true,
     updatedAt: true,
     versions: {
@@ -34,10 +35,11 @@ export interface SongWriteData {
 export const stylesSummary = (styles: string[]): string | null => (styles.length > 0 ? styles.join(", ") : null);
 
 export class MusicSongsRepository {
-    static findSongs(userId: string, search: string | undefined, skip: number, take: number) {
-        const term = search?.trim();
+    static findSongs(userId: string, filter: { search?: string; favoritesOnly?: boolean }, skip: number, take: number) {
+        const term = filter.search?.trim();
         const where: Prisma.SongWhereInput = {
             userId,
+            ...(filter.favoritesOnly ? { isFavorite: true } : {}),
             ...(term
                 ? {
                     OR: [
@@ -95,6 +97,14 @@ export class MusicSongsRepository {
     /** Sets (or with null removes) the cover image. */
     static setCover(id: string, coverAssetId: string | null, db: DbClient = prisma) {
         return db.song.update({ where: { id }, data: { coverAssetId, updatedAt: new Date() }, select: SONG_SELECT });
+    }
+
+    /**
+     * Gives the song a heart or takes it away. `updatedAt` is written back as it was: the songs are
+     * sorted by their last change, and a heart does not change the song.
+     */
+    static setFavorite(song: { id: string; updatedAt: Date }, isFavorite: boolean, db: DbClient = prisma) {
+        return db.song.update({ where: { id: song.id }, data: { isFavorite, updatedAt: song.updatedAt }, select: SONG_SELECT });
     }
 
     static createVersion(songId: string, versionNumber: number, lyrics: string, db: DbClient = prisma) {

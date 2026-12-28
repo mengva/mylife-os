@@ -1,9 +1,16 @@
-import { describe, expect, it, mock } from "bun:test";
+import { afterEach, describe, expect, it, mock } from "bun:test";
+import { createPatcher } from "@/server/utils/util.testHelpers";
 
 // Test env comes from the bunfig preload; this loads the shared settings like server.ts does.
 await import("@/server/config/config.env");
 
-const { MusicSongsRepository: Repo } = await import("./songs.repository");
+const [{ MusicSongsRepository: Repo }, { prisma }] = await Promise.all([
+    import("./songs.repository"),
+    import("@/server/config/config.db"),
+]);
+
+const { patch, restore } = createPatcher();
+afterEach(restore);
 
 const USER = "11111111-1111-4111-8111-111111111111";
 const SONG = "55555555-5555-4555-8555-555555555555";
@@ -48,6 +55,27 @@ describe("MusicSongsRepository", () => {
         expect(data.styles).toEqual([]);
         expect(data.genre).toBeNull();
         expect(data.updatedAt).toBeInstanceOf(Date);
+    });
+
+    it("keeps the last change of a song when only its heart changes, so the order of the list stays", async () => {
+        const { db, calls } = fakeDb();
+        const updatedAt = new Date("2026-12-01T00:00:00.000Z");
+        await Repo.setFavorite({ id: SONG, updatedAt }, true, db);
+        expect(calls.update?.[0]).toMatchObject({ where: { id: SONG }, data: { isFavorite: true, updatedAt } });
+    });
+
+    it("looks for favorites only among the caller's own songs, also together with a search", async () => {
+        const wheres: Record<string, unknown>[] = [];
+        patch(prisma, "$transaction", (async () => [[], 0]) as never);
+        patch(prisma.song, "count", (() => null) as never);
+        patch(prisma.song, "findMany", ((args: { where: Record<string, unknown> }) => void wheres.push(args.where)) as never);
+
+        await Repo.findSongs(USER, { favoritesOnly: true, search: "love" }, 0, 20);
+        await Repo.findSongs(USER, {}, 0, 20);
+
+        expect(wheres[0]).toMatchObject({ userId: USER, isFavorite: true });
+        expect(wheres[0]!.OR).toHaveLength(3);
+        expect(wheres[1]).toEqual({ userId: USER });
     });
 
     it("leaves the styles alone when an update does not send them", async () => {

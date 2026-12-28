@@ -7,6 +7,8 @@ const entry = (id: string, ...local: [number, number, number, number]): HistoryE
   id,
   status: "COMPLETED",
   startedAt: new Date(...local).toISOString(),
+  lastPosition: 60,
+  trackSeconds: 60,
   listenedSeconds: 60,
   completionRate: 100,
   source: "LIBRARY",

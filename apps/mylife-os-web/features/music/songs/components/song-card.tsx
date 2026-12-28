@@ -1,5 +1,6 @@
 "use client"
 
+import { Heart } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { MusicCover } from "@/components/music/music-cover"
 import { NS } from "../songs.constants"
@@ -26,6 +27,12 @@ export function SongCard({ song, onOpen }: Props) {
           <h3 className="truncate font-semibold [font-family:var(--ui-display)]">{song.title}</h3>
           <SongStyleChips styles={song.styles} max={3} className="mt-1" />
         </div>
+        {song.isFavorite && (
+          <>
+            <Heart className="size-4.5 shrink-0 fill-current text-destructive" aria-hidden="true" />
+            <span className="sr-only">{t("favorite")}</span>
+          </>
+        )}
       </div>
       <p className="line-clamp-3 flex-1 text-sm text-muted-foreground">{song.lyricsPreview}</p>
       <p className="text-xs text-muted-foreground">

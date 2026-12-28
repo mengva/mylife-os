@@ -54,7 +54,7 @@ function ConversationsView() {
         </div>
       )}
 
-      <div className="flex h-[calc(100dvh-7.5rem)] min-h-[520px] overflow-hidden rounded-2xl border border-border bg-card">
+      <div className="flex h-[calc(100dvh-7.5rem-var(--player-height,0px))] min-h-[520px] overflow-hidden rounded-2xl border border-border bg-card">
         <aside
           className={cn(
             "min-h-0 w-full flex-col border-border md:flex md:w-80 md:shrink-0 md:border-r",

@@ -1,11 +1,12 @@
 "use client"
 
-import { Copy, Pencil, Trash2 } from "lucide-react"
+import { Copy, ListPlus, Pencil, Trash2 } from "lucide-react"
 import { useT } from "next-i18next/client"
 import toast from "react-hot-toast"
 import { Button } from "@workspace/ui/components/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@workspace/ui/components/dialog"
 import { Loading } from "@/components/common/loading"
+import { FavoriteButton } from "@/components/music/favorite-button"
 import { MusicCover } from "@/components/music/music-cover"
 import { NS } from "../songs.constants"
 import type { SongDetail } from "../songs.types"
@@ -20,10 +21,12 @@ interface Props {
   isError: boolean
   onEdit: () => void
   onDelete: () => void
+  /** Opens the playlists to add the song's audio to. */
+  onSave: () => void
 }
 
-/** A song's full lyrics, with edit, delete and copy. */
-export function SongDetailDialog({ open, onOpenChange, song, isLoading, isError, onEdit, onDelete }: Props) {
+/** A song's full lyrics, with heart, save to a playlist, edit, delete and copy. */
+export function SongDetailDialog({ open, onOpenChange, song, isLoading, isError, onEdit, onDelete, onSave }: Props) {
   const { t } = useT(NS)
 
   const copy = async () => {
@@ -67,6 +70,24 @@ export function SongDetailDialog({ open, onOpenChange, song, isLoading, isError,
               </DialogHeader>
 
               <div className="wrap-anywhere whitespace-pre-wrap rounded-xl bg-muted p-4 leading-relaxed text-foreground">{song.lyrics}</div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <FavoriteButton songId={song.id} title={song.title} isFavorite={song.isFavorite} showLabel />
+              <Button
+                variant="outline"
+                onClick={onSave}
+                disabled={song.audioCount === 0}
+                aria-describedby={song.audioCount === 0 ? "song-save-hint" : undefined}
+              >
+                <ListPlus className="size-4" />
+                {t("detail.save")}
+              </Button>
+              {song.audioCount === 0 && (
+                <small id="song-save-hint" className="text-muted-foreground">
+                  {t("detail.saveNeedsAudio")}
+                </small>
+              )}
             </div>
 
             <DialogFooter className="flex-row flex-wrap justify-end">
