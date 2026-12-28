@@ -1,6 +1,6 @@
 
 import crypto from "crypto";
-import { redis } from "@/server/lib/redis";
+import { askAgainWhenSlow, redis } from "@/server/lib/redis";
 
 export const PUBLIC_KEY_ALGORITHM = "ECDSA_P256_SHA256" as const;
 
@@ -302,6 +302,25 @@ export class DeviceCryptoHelper {
     }
 
     /**
+     * True for the first caller that claims this key, false for everyone after it.
+     *
+     * Every call writes a value of its own (NX: only when the key is free) and reads whose value
+     * is there. So a call that Redis received twice, because its first answer got lost, still
+     * recognises itself, while a replayed request finds the value of someone else.
+     */
+    private static async claimOnce(key: string): Promise<boolean> {
+        const claim = crypto.randomUUID();
+        const [, owner] = await askAgainWhenSlow(() =>
+            redis
+                .pipeline()
+                .set(key, claim, { ex: REPLAY_TTL_SECONDS, nx: true })
+                .get<string>(key)
+                .exec()
+        );
+        return owner === claim;
+    }
+
+    /**
      * Check and atomically record a signed API Request ID.
      *
      * Redis NX ensures that only one concurrent request
@@ -319,15 +338,7 @@ export class DeviceCryptoHelper {
             return false;
         }
 
-        const key =
-            `auth:replay:${encodeURIComponent(deviceId)}:${requestId}`;
-
-        const result = await redis.set(key, "1", {
-            ex: REPLAY_TTL_SECONDS,
-            nx: true,
-        });
-
-        return result === "OK";
+        return this.claimOnce(`auth:replay:${encodeURIComponent(deviceId)}:${requestId}`);
     }
 
     /**
@@ -347,15 +358,7 @@ export class DeviceCryptoHelper {
             return false;
         }
 
-        const key =
-            `auth:login-replay:${encodeURIComponent(deviceId)}:${nonce}`;
-
-        const result = await redis.set(key, "1", {
-            ex: REPLAY_TTL_SECONDS,
-            nx: true,
-        });
-
-        return result === "OK";
+        return this.claimOnce(`auth:login-replay:${encodeURIComponent(deviceId)}:${nonce}`);
     }
 
     /**

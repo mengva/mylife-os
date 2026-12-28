@@ -1,7 +1,7 @@
 import { afterAll, beforeEach, describe, expect, it } from "bun:test";
 import { errorOf } from "@/server/utils/util.testHelpers";
 
-const { createRedisClient, REDIS_REQUEST_TIMEOUT_MS } = await import("./redis");
+const { askAgainWhenSlow, createRedisClient, REDIS_REQUEST_TIMEOUT_MS } = await import("./redis");
 
 /** A local stand-in for the Upstash REST API, so no test reaches the real Redis. */
 let stalled = false;
@@ -56,5 +56,25 @@ describe("createRedisClient", () => {
         expect(await errorOf(redis.ping())).not.toBeNull();
         stalled = false;
         expect(await redis.ping()).toBe("PONG");
+    });
+});
+
+describe("askAgainWhenSlow", () => {
+    it("asks once when the answer comes in time", async () => {
+        let asked = 0;
+        expect(await askAgainWhenSlow(async () => ++asked, 20, 60)).toBe(1);
+        await Bun.sleep(80);
+        expect(asked).toBe(1);
+    });
+
+    it("still takes the first answer when it is only slow", async () => {
+        let asked = 0;
+        const answer = await askAgainWhenSlow(async () => {
+            const nth = ++asked;
+            await Bun.sleep(nth === 1 ? 50 : 500);
+            return nth;
+        }, 20, 40);
+        expect(answer).toBe(1);
+        expect(asked).toBe(2);
     });
 });
