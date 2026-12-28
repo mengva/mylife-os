@@ -17,7 +17,7 @@ export const JOURNAL_SELECT = {
 
 export type JournalRow = Prisma.DailyJournalGetPayload<{ select: typeof JOURNAL_SELECT }>;
 
-const MOOD_SELECT = { date: true, mood: true } satisfies Prisma.DailyMoodSelect;
+const MOOD_SELECT = { date: true, mood: true, moods: true } satisfies Prisma.DailyMoodSelect;
 
 export type MoodRow = Prisma.DailyMoodGetPayload<{ select: typeof MOOD_SELECT }>;
 
@@ -60,11 +60,13 @@ export class JournalRepository {
         });
     }
 
-    static upsertMood(userId: string, date: Date, mood: MoodType, db: DbClient = prisma) {
+    /** Replaces the moods of the day; the first one is its main mood. */
+    static upsertMoods(userId: string, date: Date, moods: [MoodType, ...MoodType[]], db: DbClient = prisma) {
+        const data = { mood: moods[0], moods };
         return db.dailyMood.upsert({
             where: { userId_date: { userId, date } },
-            create: { userId, date, mood },
-            update: { mood },
+            create: { userId, date, ...data },
+            update: data,
             select: MOOD_SELECT,
         });
     }

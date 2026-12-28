@@ -12,6 +12,7 @@
     "hasEntry": "正在编辑日记",
     "futureLocked": "还不能写未来日期的日记。",
     "mood": "您感觉怎么样？",
+    "moodFull": "已选满 {{max}} 个表情。点击已选的表情即可取消。",
     "emojiAdd": "在“{{field}}”中添加表情",
     "emojiSearch": "搜索表情（例如：爱、搞笑、音乐、代码、面条、🌸、🎸）...",
     "emojiClear": "清除搜索",

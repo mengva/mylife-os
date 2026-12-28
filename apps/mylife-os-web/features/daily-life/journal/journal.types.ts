@@ -15,8 +15,8 @@ export type JournalDto = RouterOutputs["app"]["dailyLife"]["journal"]["list"][nu
 /** One day's entry as the journal components show it. */
 export interface JournalEntry {
     id: string;
-    /** null when no mood was picked for the day. */
-    mood: MoodType | null;
+    /** The moods of the day, the main one first; empty when none was picked. */
+    moods: MoodType[];
     title: string;
     content: string;
     high: string;

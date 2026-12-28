@@ -94,6 +94,7 @@ export function JournalRecentList({
                 {filteredEntries.length > 0 ? (
                     filteredEntries.map(({ key, entry }) => {
                         const isSelected = key === selectedDate;
+                        const [mainMood, ...otherMoods] = entry.moods;
                         return (
                             <button
                                 key={key}
@@ -107,12 +108,19 @@ export function JournalRecentList({
                                 ].join(" ")}
                             >
                                 <span className="text-[22px] leading-[1.3]">
-                                    {getMoodEmoji(entry.mood)}
+                                    {getMoodEmoji(mainMood)}
                                 </span>
                                 <span className="min-w-0">
-                                    <b className="block truncate font-semibold">
-                                        {entry.title || t("journal.untitled")}
-                                    </b>
+                                    <span className="flex items-center gap-1.5">
+                                        <b className="min-w-0 truncate font-semibold">
+                                            {entry.title || t("journal.untitled")}
+                                        </b>
+                                        {otherMoods.length > 0 && (
+                                            <span className="shrink-0 text-[14px] leading-none">
+                                                {otherMoods.map(getMoodEmoji).join("")}
+                                            </span>
+                                        )}
+                                    </span>
                                     <small className="block truncate text-[var(--p-muted)]">
                                         {formatDayParts(key, locale, { day: "numeric", month: "short" })} · {entry.content}
                                     </small>

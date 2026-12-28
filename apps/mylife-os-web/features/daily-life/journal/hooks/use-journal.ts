@@ -13,7 +13,7 @@ import { journalDayState } from "../journal.utils"
 
 const toEntry = (dto: JournalDto): JournalEntry => ({
     id: dto.id,
-    mood: dto.mood,
+    moods: dto.moods,
     title: dto.title ?? "",
     content: dto.content,
     high: dto.highlights ?? "",
@@ -22,13 +22,13 @@ const toEntry = (dto: JournalDto): JournalEntry => ({
 })
 
 /**
- * The entry and the mood of the day that is open. The day is asked for by itself: the list has only the
+ * The entry and the moods of the day that is open. The day is asked for by itself: the list has only the
  * newest entries, so a day that is missing there can have one, and saving would replace it.
  * `listed` is the entry from the list, shown until the answer is there.
  */
 export function useJournalDay(date: string, enabled: boolean, listed: JournalEntry | undefined) {
     const entryQuery = trpc.app.dailyLife.journal.getByDate.useQuery({ date }, { enabled })
-    // A day can have a mood without an entry (picked in the mood question).
+    // A day can have moods without an entry (picked in the mood question).
     const moodQuery = trpc.app.dailyLife.journal.getMood.useQuery({ date }, { enabled })
 
     const dto = entryQuery.data
@@ -41,8 +41,8 @@ export function useJournalDay(date: string, enabled: boolean, listed: JournalEnt
     return {
         /** null: the day has no entry; undefined: not known (yet). */
         entry,
-        /** undefined while it is not known (yet). */
-        mood,
+        /** undefined while they are not known (yet). */
+        moods: moodQuery.data?.moods,
         ...journalDayState({
             entry,
             mood,

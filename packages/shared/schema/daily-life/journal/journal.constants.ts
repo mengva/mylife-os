@@ -10,5 +10,8 @@ export const JOURNAL_CONTENT_MAX_LENGTH = 5000;
 /** Prisma `DailyJournal.highlights` / `gratitude` / `lessons`. */
 export const JOURNAL_SECTION_MAX_LENGTH = 2000;
 
+/** Moods that can be picked for one day (Prisma `DailyMood.moods`). */
+export const JOURNAL_MOODS_MAX = 5;
+
 /** Most recent entries returned by `list` (more than a year of daily writing). */
 export const JOURNAL_LIST_LIMIT = 400;

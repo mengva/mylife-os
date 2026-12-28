@@ -254,7 +254,8 @@ export interface JournalDaySnapshot {
     journal: DailyJournal;
     /** Songs linked to the entry (deleted with it by cascade). */
     songs: { songId: string; createdAt: Date }[];
-    mood: DailyMood | null;
+    /** Days trashed before a day could have several moods have no `moods`. */
+    mood: (Omit<DailyMood, "moods"> & Partial<Pick<DailyMood, "moods">>) | null;
 }
 
 /**

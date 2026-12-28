@@ -9,6 +9,15 @@ export function countWords(text: string): number {
     return text.replace(EMOJI_PARTS_REGEX, " ").split(/\s+/).filter(Boolean).length
 }
 
+/**
+ * Picks a mood, or takes it away when it was picked before. The order stays the one they were picked in:
+ * the first is the main mood of the day. A new one is not added when there are already `max`.
+ */
+export function toggleMood(moods: readonly MoodType[], mood: MoodType, max: number): MoodType[] {
+    if (moods.includes(mood)) return moods.filter((picked) => picked !== mood)
+    return moods.length < max ? [...moods, mood] : [...moods]
+}
+
 interface JournalDayAnswers {
     /** null: the server said that the day has no entry; undefined: not known (yet). */
     entry: JournalEntry | null | undefined

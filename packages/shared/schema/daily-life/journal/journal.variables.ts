@@ -11,6 +11,7 @@ import { buildPastOrTodayDateSchema, zodSanitizeInput } from "../../common/commo
 import {
     JOURNAL_CONTENT_MAX_LENGTH,
     JOURNAL_ENTRY_MAX_LENGTH,
+    JOURNAL_MOODS_MAX,
     JOURNAL_SECTION_MAX_LENGTH,
     JOURNAL_TAG_MAX_LENGTH,
     JOURNAL_TITLE_MAX_LENGTH,
@@ -76,6 +77,12 @@ const buildJournalValidation = (locale: Locale) => {
     /** The day's mood (Prisma `DailyMood`); null or left out means "no mood for this day". */
     const zodValidationJournalOptionalMood = zodValidationJournalRequiredMood.nullish();
 
+    /** Every mood of the day, the main one first; an empty list means "no mood for this day". */
+    const zodValidationJournalMoods = z
+        .array(zodValidationJournalRequiredMood)
+        .max(JOURNAL_MOODS_MAX, msg("tooManyMoods", { max: JOURNAL_MOODS_MAX }))
+        .refine((moods) => new Set(moods).size === moods.length, msg("duplicateMood"));
+
     return {
         zodValidationJournalEntry,
         zodValidationJournalMood,
@@ -87,6 +94,7 @@ const buildJournalValidation = (locale: Locale) => {
         zodValidationJournalGratitude,
         zodValidationJournalLessons,
         zodValidationJournalOptionalMood,
+        zodValidationJournalMoods,
         zodValidationJournalRequiredMood,
     };
 };
@@ -118,4 +126,5 @@ export const zodValidationJournalTag = defaultSchemas.zodValidationJournalTag;
 export const zodValidationJournalTitle = defaultSchemas.zodValidationJournalTitle;
 export const zodValidationJournalContent = defaultSchemas.zodValidationJournalContent;
 export const zodValidationJournalOptionalMood = defaultSchemas.zodValidationJournalOptionalMood;
+export const zodValidationJournalMoods = defaultSchemas.zodValidationJournalMoods;
 export const zodValidationJournalRequiredMood = defaultSchemas.zodValidationJournalRequiredMood;

@@ -197,7 +197,7 @@ beforeEach(() => {
                 createdAt: new Date("2026-12-20T10:00:00.000Z"), updatedAt: new Date("2026-12-20T11:00:00.000Z"),
             },
         ],
-        moods: [{ id: "m1", userId: USER, date: day, mood: "HAPPY", note: null, createdAt: day, updatedAt: day }],
+        moods: [{ id: "m1", userId: USER, date: day, mood: "HAPPY", moods: ["HAPPY", "TIRED"], note: null, createdAt: day, updatedAt: day }],
         songs: [
             { id: "s1", userId: USER },
             { id: "s2", userId: USER },
@@ -332,6 +332,14 @@ describe("trash: journal day", () => {
         expect(t("moods")).toEqual(before.moods);
         expect(t("journalSongs")).toEqual(before.links);
         expect(t("trash")).toHaveLength(0);
+    });
+
+    it("restores a day trashed before it could have several moods with its one mood", async () => {
+        delete t("moods")[0]!.moods;
+        const itemId = await TrashServices.trash(USER, "journalDay", "2026-12-20");
+
+        await TrashServices.restore(actor(), itemId!);
+        expect(t("moods")).toMatchObject([{ id: "m1", mood: "HAPPY", moods: ["HAPPY"] }]);
     });
 
     it("leaves out songs deleted meanwhile", async () => {
