@@ -29,6 +29,7 @@ import enMusicPlaylists from "@/locales/en/music/playlists.json"
 import enMusicVersions from "@/locales/en/music/versions.json"
 import enMusicUpload from "@/locales/en/music/upload.json"
 import enMusicSongs from "@/locales/en/music/songs.json"
+import enGalleryItems from "@/locales/en/gallery/items.json"
 import enReportsOverview from "@/locales/en/reports/overview.json"
 import enDashboardOverview from "@/locales/en/dashboard/overview.json"
 import enDashboardGreetings from "@/locales/en/dashboard/greetings.json"
@@ -74,6 +75,7 @@ import loMusicPlaylists from "@/locales/lo/music/playlists.json"
 import loMusicVersions from "@/locales/lo/music/versions.json"
 import loMusicUpload from "@/locales/lo/music/upload.json"
 import loMusicSongs from "@/locales/lo/music/songs.json"
+import loGalleryItems from "@/locales/lo/gallery/items.json"
 import loReportsOverview from "@/locales/lo/reports/overview.json"
 import loDashboardOverview from "@/locales/lo/dashboard/overview.json"
 import loDashboardGreetings from "@/locales/lo/dashboard/greetings.json"
@@ -119,6 +121,7 @@ import thMusicPlaylists from "@/locales/th/music/playlists.json"
 import thMusicVersions from "@/locales/th/music/versions.json"
 import thMusicUpload from "@/locales/th/music/upload.json"
 import thMusicSongs from "@/locales/th/music/songs.json"
+import thGalleryItems from "@/locales/th/gallery/items.json"
 import thReportsOverview from "@/locales/th/reports/overview.json"
 import thDashboardOverview from "@/locales/th/dashboard/overview.json"
 import thDashboardGreetings from "@/locales/th/dashboard/greetings.json"
@@ -164,6 +167,7 @@ import zhMusicPlaylists from "@/locales/zh/music/playlists.json"
 import zhMusicVersions from "@/locales/zh/music/versions.json"
 import zhMusicUpload from "@/locales/zh/music/upload.json"
 import zhMusicSongs from "@/locales/zh/music/songs.json"
+import zhGalleryItems from "@/locales/zh/gallery/items.json"
 import zhReportsOverview from "@/locales/zh/reports/overview.json"
 import zhDashboardOverview from "@/locales/zh/dashboard/overview.json"
 import zhDashboardGreetings from "@/locales/zh/dashboard/greetings.json"
@@ -212,6 +216,7 @@ export const i18nResources = {
     "music/versions": enMusicVersions,
     "music/upload": enMusicUpload,
     "music/songs": enMusicSongs,
+    "gallery/items": enGalleryItems,
     "reports/overview": enReportsOverview,
     "dashboard/overview": enDashboardOverview,
     "dashboard/greetings": enDashboardGreetings,
@@ -259,6 +264,7 @@ export const i18nResources = {
     "music/versions": loMusicVersions,
     "music/upload": loMusicUpload,
     "music/songs": loMusicSongs,
+    "gallery/items": loGalleryItems,
     "reports/overview": loReportsOverview,
     "dashboard/overview": loDashboardOverview,
     "dashboard/greetings": loDashboardGreetings,
@@ -306,6 +312,7 @@ export const i18nResources = {
     "music/versions": thMusicVersions,
     "music/upload": thMusicUpload,
     "music/songs": thMusicSongs,
+    "gallery/items": thGalleryItems,
     "reports/overview": thReportsOverview,
     "dashboard/overview": thDashboardOverview,
     "dashboard/greetings": thDashboardGreetings,
@@ -353,6 +360,7 @@ export const i18nResources = {
     "music/versions": zhMusicVersions,
     "music/upload": zhMusicUpload,
     "music/songs": zhMusicSongs,
+    "gallery/items": zhGalleryItems,
     "reports/overview": zhReportsOverview,
     "dashboard/overview": zhDashboardOverview,
     "dashboard/greetings": zhDashboardGreetings,

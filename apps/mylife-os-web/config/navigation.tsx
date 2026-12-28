@@ -30,6 +30,7 @@ import {
   Users,
   BookUser,
   CalendarSync,
+  Images,
 } from "lucide-react";
 
 export interface NavLink {
@@ -224,7 +225,15 @@ export const resources: IResources[] = [
     ],
   },
 
-  // 7. Chat
+  // 7. Gallery
+  {
+    title: "nav.gallery",
+    subject: "gallery",
+    href: "/gallery",
+    icon: <Images size={18} />,
+  },
+
+  // 8. Chat
   {
     title: "nav.chat",
     subject: "chat",
@@ -246,7 +255,7 @@ export const resources: IResources[] = [
     ],
   },
 
-  // 8. Reports
+  // 9. Reports
   {
     title: "nav.reports",
     subject: "reports",
@@ -254,7 +263,7 @@ export const resources: IResources[] = [
     icon: <ChartNoAxesCombined size={18} />,
   },
 
-  // 9. Settings
+  // 10. Settings
   {
     title: "nav.settings",
     subject: "settings",

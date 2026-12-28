@@ -26,6 +26,7 @@ Based on the audit of the mylifeOS project, here is the complete table of all pa
 | `/finance/budgets` | Budgets - mylifeOS | Create and manage your budget plans | Dynamic |
 | `/finance/savings` | Savings - mylifeOS | Track your savings goals and progress | Dynamic |
 | `/finance/debts` | Debts - mylifeOS | Manage and track your outstanding debts | Dynamic |
+| `/gallery` | Gallery - mylifeOS | Keep your photos and videos by month | Dynamic |
 | `/reports` | Reports - mylifeOS | Generate and view detailed reports and analytics | Dynamic |
 | `/login` | Login - mylifeOS | Log in to your mylifeOS account | Auth |
 | `/register` | Register - mylifeOS | Create a new mylifeOS account | Auth |

@@ -16,10 +16,13 @@ export const MEDIA_PURPOSES = ["SONG_COVER", "PROFILE_AVATAR", "CONTACT_AVATAR",
 export const MEDIA_AUDIO_PURPOSES = ["SONG_AUDIO"] as const;
 /** What a file sent in a chat is for: the server picks it by the type of the file. */
 export const MEDIA_CHAT_PURPOSES = ["CHAT_IMAGE", "CHAT_VIDEO"] as const;
+/** What a file added to the gallery is for: picked by the type of the file too. */
+export const MEDIA_GALLERY_PURPOSES = ["GALLERY_IMAGE", "GALLERY_VIDEO"] as const;
 export type MediaPurpose =
     | (typeof MEDIA_PURPOSES)[number]
     | (typeof MEDIA_AUDIO_PURPOSES)[number]
-    | (typeof MEDIA_CHAT_PURPOSES)[number];
+    | (typeof MEDIA_CHAT_PURPOSES)[number]
+    | (typeof MEDIA_GALLERY_PURPOSES)[number];
 
 /** Image types an image upload accepts (checked again on the stored file). */
 export const MEDIA_IMAGE_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;

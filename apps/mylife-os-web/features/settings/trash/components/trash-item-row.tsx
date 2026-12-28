@@ -14,6 +14,7 @@ import {
   CreditCard,
   GraduationCap,
   HandCoins,
+  Images,
   Landmark,
   ListMusic,
   Music,
@@ -54,6 +55,7 @@ const ENTITY_ICONS: Record<TrashEntity, ReactNode> = {
   audio: <AudioLines className="size-5" aria-hidden="true" />,
   contact: <Contact className="size-5" aria-hidden="true" />,
   receipt: <Receipt className="size-5" aria-hidden="true" />,
+  galleryItem: <Images className="size-5" aria-hidden="true" />,
 }
 
 interface TrashItemRowProps {

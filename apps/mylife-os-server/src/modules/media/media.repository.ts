@@ -2,7 +2,7 @@ import { prisma } from "@/server/config/config.db";
 import type { Prisma } from "@/server/generated/client";
 import type { MediaReadyData } from "./media.type";
 import type { MediaVisualKind } from "@workspace/shared/schema/media";
-import { legacyFileFacts, VISUAL_FILE_SELECT } from "./media.utils";
+import { legacyFileFacts, LIBRARY_SELECT } from "./media.utils";
 
 type DbClient = Prisma.TransactionClient | typeof prisma;
 
@@ -58,13 +58,6 @@ export interface LegacyFile {
 const PURGE_SELECT = { id: true, storageKey: true, resourceType: true } satisfies Prisma.MediaAssetSelect;
 export type MediaPurgeRow = Prisma.MediaAssetGetPayload<{ select: typeof PURGE_SELECT }>;
 
-const LIBRARY_SELECT = {
-    id: true,
-    caption: true,
-    takenAt: true,
-    asset: { select: VISUAL_FILE_SELECT },
-} satisfies Prisma.GalleryItemSelect;
-
 const VISUAL_KINDS: MediaVisualKind[] = ["IMAGE", "VIDEO"];
 
 export class MediaRepository {
@@ -119,9 +112,14 @@ export class MediaRepository {
     // ---------------------------------------------------------------- library (gallery_items)
 
     /** Newest first, `take + 1` rows so the caller can tell whether more exist. */
-    static findLibrary(userId: string, take: number, kind?: MediaVisualKind, cursor?: string) {
+    static findLibrary(userId: string, take: number, kind?: MediaVisualKind, cursor?: string, favoritesOnly = false) {
         return prisma.galleryItem.findMany({
-            where: { userId, deletedAt: null, asset: { is: { status: "READY", kind: kind ?? { in: VISUAL_KINDS } } } },
+            where: {
+                userId,
+                deletedAt: null,
+                ...(favoritesOnly ? { isFavorite: true } : {}),
+                asset: { is: { status: "READY", kind: kind ?? { in: VISUAL_KINDS } } },
+            },
             select: LIBRARY_SELECT,
             orderBy: [{ takenAt: "desc" }, { id: "desc" }],
             take: take + 1,

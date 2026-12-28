@@ -47,6 +47,7 @@ apps/mylife-os-web/
 │   ├── daily-life/                   # activities/, journal/
 │   ├── dashboard/                    # greetings/, overview/
 │   ├── finance/                      # accounts/, budgets/, categories/, contacts/, debts/, overview/, recurring/, savings/, transactions/
+│   ├── gallery/                      # items/
 │   ├── marketing/                    # landing/
 │   ├── music/                        # history/, library/, player/ (the one music player, mounted by components/layout), playlists/, songs/, upload/, versions/
 │   ├── personal-growth/              # goals/, habits/, learning/

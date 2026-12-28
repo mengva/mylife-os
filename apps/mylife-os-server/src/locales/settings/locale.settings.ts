@@ -56,6 +56,7 @@ const messages = {
     trashRestoreReceiptTransactionMissing: 'The transaction of this receipt is gone. Restore the transaction first, then this receipt.',
     trashRestoreReceiptLimit: 'This transaction already has as many receipts as it can have. Delete one first, then restore this one.',
     trashRestoreReceiptFileMissing: 'The image of this receipt is no longer in storage, so it cannot be restored.',
+    trashRestoreGalleryFileMissing: 'The file of this photo or video is no longer in storage, so it cannot be restored.',
     trashRestoreConflict: 'This item could not be restored because related data has changed.',
   },
   lo: {
@@ -98,6 +99,7 @@ const messages = {
     trashRestoreReceiptTransactionMissing: 'ລາຍການເງິນຂອງໃບບິນນີ້ບໍ່ມີແລ້ວ. ກະລຸນາກູ້ຄືນລາຍການກ່ອນ, ແລ້ວຈຶ່ງກູ້ຄືນໃບບິນນີ້.',
     trashRestoreReceiptLimit: 'ລາຍການນີ້ມີໃບບິນເຕັມຈຳນວນແລ້ວ. ກະລຸນາລຶບອອກໜຶ່ງຮູບກ່ອນ, ແລ້ວຈຶ່ງກູ້ຄືນອັນນີ້.',
     trashRestoreReceiptFileMissing: 'ຮູບຂອງໃບບິນນີ້ບໍ່ມີໃນບ່ອນເກັບແລ້ວ, ຈຶ່ງກູ້ຄືນບໍ່ໄດ້.',
+    trashRestoreGalleryFileMissing: 'ໄຟລ໌ຂອງຮູບ ຫຼື ວິດີໂອນີ້ບໍ່ມີໃນບ່ອນເກັບແລ້ວ, ຈຶ່ງກູ້ຄືນບໍ່ໄດ້.',
     trashRestoreConflict: 'ກູ້ຄືນລາຍການນີ້ບໍ່ໄດ້ ເພາະຂໍ້ມູນທີ່ກ່ຽວຂ້ອງມີການປ່ຽນແປງ.',
   },
   th: {
@@ -140,6 +142,7 @@ const messages = {
     trashRestoreReceiptTransactionMissing: 'รายการเงินของใบเสร็จนี้ไม่มีแล้ว กรุณากู้คืนรายการก่อน แล้วจึงกู้คืนใบเสร็จนี้',
     trashRestoreReceiptLimit: 'รายการนี้มีใบเสร็จครบจำนวนแล้ว กรุณาลบออกหนึ่งรูปก่อน แล้วจึงกู้คืนอันนี้',
     trashRestoreReceiptFileMissing: 'รูปของใบเสร็จนี้ไม่มีในที่จัดเก็บแล้ว จึงกู้คืนไม่ได้',
+    trashRestoreGalleryFileMissing: 'ไฟล์ของรูปหรือวิดีโอนี้ไม่มีในที่จัดเก็บแล้ว จึงกู้คืนไม่ได้',
     trashRestoreConflict: 'กู้คืนรายการนี้ไม่ได้ เพราะข้อมูลที่เกี่ยวข้องมีการเปลี่ยนแปลง',
   },
   zh: {
@@ -182,6 +185,7 @@ const messages = {
     trashRestoreReceiptTransactionMissing: '此收据所属的交易已不存在。请先恢复交易，再恢复此收据。',
     trashRestoreReceiptLimit: '该交易的收据数量已达上限。请先删除一张，再恢复此收据。',
     trashRestoreReceiptFileMissing: '此收据的图片已不在存储中，因此无法恢复。',
+    trashRestoreGalleryFileMissing: '此照片或视频的文件已不在存储中，因此无法恢复。',
     trashRestoreConflict: '相关数据已更改，因此无法恢复该项目。',
   },
 } satisfies Record<Locale, Record<string, string>>;

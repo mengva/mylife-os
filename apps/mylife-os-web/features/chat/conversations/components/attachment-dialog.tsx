@@ -15,8 +15,8 @@ import {
   MEDIA_VIDEO_TYPES_LABEL,
 } from "@workspace/shared/schema/media"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
+import { pickVisualFiles, visualFileError } from "@/lib/media/visual-files"
 import { NS } from "../conversations.constants"
-import { chatFileError, pickChatFiles } from "../conversations.attachments"
 import type { DraftAttachment, LibraryItem } from "../conversations.types"
 import { LibraryPicker } from "./library-picker"
 
@@ -94,7 +94,7 @@ function DevicePicker({ room, onPick }: DevicePickerProps) {
   const choose = (list: FileList | null) => {
     const chosen = [...(list ?? [])]
     if (chosen.length === 0) return
-    const picked = pickChatFiles(chosen, room, (file) => chatFileError(file, locale), t("attachLimit", { max: MESSAGE_MAX_ATTACHMENTS }))
+    const picked = pickVisualFiles(chosen, room, (file) => visualFileError(file, locale), t("attachLimit", { max: MESSAGE_MAX_ATTACHMENTS }))
     setIssues(picked.issues)
     onPick(picked.files, saveToLibrary, picked.issues.length > 0)
   }

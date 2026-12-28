@@ -8,6 +8,7 @@ import type {
     Debt,
     DebtPayment,
     FinanceAccount,
+    GalleryItem,
     Goal,
     GoalProgressLog,
     Habit,
@@ -213,6 +214,15 @@ export interface ReceiptSummary {
     date: string;
 }
 
+export interface GalleryItemSummary {
+    fileName: string;
+    /** IMAGE or VIDEO. */
+    kind: string;
+    caption: string | null;
+    /** ISO date-time. */
+    takenAt: string;
+}
+
 export type TrashSummary =
     | JournalDaySummary
     | TransactionSummary
@@ -233,7 +243,8 @@ export type TrashSummary =
     | PlaylistSummary
     | AudioSummary
     | ContactSummary
-    | ReceiptSummary;
+    | ReceiptSummary
+    | GalleryItemSummary;
 
 // ---------------------------------------------------------------------------
 // Snapshots: every row needed to restore, stored with superjson (BigInt, Decimal and Date survive)
@@ -387,6 +398,10 @@ export interface ReceiptSnapshot {
     attachment: TransactionAttachment;
 }
 
+export interface GalleryItemSnapshot {
+    item: GalleryItem;
+}
+
 /** Result of moving one delete action into the trash, before the trash row is written. */
 export interface TrashCapture<S> {
     entityId: string;
@@ -435,6 +450,7 @@ export interface TrashSummaryByEntity {
     audio: AudioSummary;
     contact: ContactSummary;
     receipt: ReceiptSummary;
+    galleryItem: GalleryItemSummary;
 }
 
 /** One trash item; checking `entity` tells the client which summary it carries. */

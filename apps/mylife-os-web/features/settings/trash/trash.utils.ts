@@ -82,6 +82,8 @@ export const itemTitle = (item: TrashItem, t: TrashTranslate, locale: Locale): s
       return item.summary.name
     case "receipt":
       return item.summary.fileName
+    case "galleryItem":
+      return item.summary.caption || item.summary.fileName
   }
 }
 
@@ -213,6 +215,14 @@ export const itemDetails = (item: TrashItem, t: TrashTranslate, locale: Locale):
         `${t(`type.${summary.type}`)} ${formatMoney(summary.amount, locale, summary.currencyCode)}`,
         summary.note,
         formatDateOnly(summary.date),
+      ])
+    }
+    case "galleryItem": {
+      const { summary } = item
+      return joinParts([
+        t(summary.kind === "VIDEO" ? "galleryVideo" : "galleryPhoto"),
+        summary.caption && summary.fileName,
+        formatMomentDay(summary.takenAt),
       ])
     }
   }
