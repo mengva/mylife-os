@@ -44,6 +44,25 @@ test("audio files uploaded without a song become songs of their own, which can b
   await expect(playerBar(page)).toContainText("The Battle of Destiny")
 })
 
+test("music goes on while the language changes, and what was typed stays", async ({ page }) => {
+  await createSongWithAudio(page, "Long song", 60)
+  await playInLibrary(page, "Long song")
+  await page.getByRole("main").getByRole("textbox").fill("Long")
+  // Found by its place, not its name: that is in another language each time.
+  const time = page.locator("section", { hasText: "Long song" }).last().getByRole("slider")
+
+  for (const [language, title] of [["lo", "ຄັງເພງ"], ["th", "คลังเพลง"], ["zh", "音乐库"], ["en", "Music library"]] as const) {
+    const before = Number(await time.inputValue())
+    await page.locator("header button").filter({ has: page.locator("[lang]") }).click()
+    await page.getByRole("menuitem").filter({ has: page.locator(`[lang="${language}"]`) }).click()
+    await expect(page.locator("html")).toHaveAttribute("lang", language)
+    await expect(page.getByRole("main").getByRole("heading", { name: title, exact: true })).toBeVisible()
+    // A player that was started anew would be gone, or back at 0.
+    await expect.poll(async () => Number(await time.inputValue()), { message: `the music moves on in "${language}"` }).toBeGreaterThan(before + 1)
+    await expect(page.getByRole("main").getByRole("textbox")).toHaveValue("Long")
+  }
+})
+
 test("music goes on while the pages change, and the bar controls it", async ({ page }) => {
   await createSongWithAudio(page, "Long song", 60)
   await createSongWithAudio(page, "Other song", 60)

@@ -6,6 +6,7 @@ import { useState, type ReactNode } from 'react';
 import superjson from 'superjson';
 import trpc from './client';
 import { createQueryClient } from './query-client';
+import { describeFailedCall } from './describe-failed-call';
 import { getBrowserFingerprint } from '../device/fingerprint';
 import { signCanonicalRequest } from '../device/device-crypto';
 import { resolveApiBaseUrl, resolveTrpcPath } from '../api-url/api-url.js';
@@ -80,6 +81,12 @@ export function TRPCProvider({ children }: { children: ReactNode }) {
             isDev &&
             op.direction === 'down' &&
             op.result instanceof Error,
+          // As text: the error window of Next.js shows an object as "{}".
+          logger: (op) => {
+            if (op.direction === 'down' && op.result instanceof Error) {
+              console.error(describeFailedCall({ ...op, error: op.result }), op.input);
+            }
+          },
         }),
         httpBatchLink({
           // superjson lets us send Date, Map, Set, etc. over the wire.

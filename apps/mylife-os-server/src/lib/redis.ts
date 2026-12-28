@@ -24,3 +24,26 @@ export const createRedisClient = (
 ): Redis => new Redis({ ...config, signal: () => AbortSignal.timeout(timeoutMs) });
 
 export const redis = createRedisClient({ url: redisUrl, token: redisToken });
+
+/** How long to wait for an answer before the same request is sent once more. */
+export const REDIS_ASK_AGAIN_MS = 1_000;
+
+/**
+ * Sends a request again when no answer comes, and takes the first answer. A stalled connection
+ * then costs a second instead of the whole request. The earlier ones stay open, so a connection
+ * that is only slow still answers. It ends with the first request: at its time limit.
+ *
+ * Only for requests that may arrive more than once.
+ */
+export const askAgainWhenSlow = <T>(
+  ask: () => Promise<T>,
+  askAgainMs: number = REDIS_ASK_AGAIN_MS,
+  limitMs: number = REDIS_REQUEST_TIMEOUT_MS
+): Promise<T> => {
+  const timers: Array<ReturnType<typeof setTimeout>> = [];
+  return new Promise<T>((resolve, reject) => {
+    const send = () => void ask().then(resolve, reject);
+    send();
+    for (let at = askAgainMs; at < limitMs; at += askAgainMs) timers.push(setTimeout(send, at));
+  }).finally(() => timers.forEach(clearTimeout));
+};
