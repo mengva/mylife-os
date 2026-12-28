@@ -37,6 +37,7 @@ const TEST_ENV: Record<string, string> = {
     API_ORIGIN: "https://api.mylifeos.test",
     CORS_ORIGIN: "https://app.mylifeos.test",
     TRUST_PROXY: "false",
+    API_PREFIX: "/api/v1",
     DATABASE_URL: "postgresql://test:test@127.0.0.1:1/test",
     ALGORITHM: "HS256",
     ACCESS_TOKEN_EXPIRES_IN: "15m",

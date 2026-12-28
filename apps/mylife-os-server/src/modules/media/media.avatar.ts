@@ -7,6 +7,9 @@ export const CONTACT_AVATAR_SIZE = 192;
 /** Receipts: a square for lists, and the whole image large enough to read. */
 export const RECEIPT_THUMBNAIL_SIZE = 192;
 export const RECEIPT_SIZE = 1600;
+/** Photos in a chat: a square for the library, and the whole image. */
+export const CHAT_THUMBNAIL_SIZE = 320;
+export const CHAT_IMAGE_SIZE = 1600;
 
 /** The avatar field of a row with a photo (user_profiles, contacts, conversations), as selected. */
 export interface AvatarSource {

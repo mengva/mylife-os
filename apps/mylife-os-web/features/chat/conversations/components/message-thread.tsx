@@ -22,7 +22,7 @@ interface Props {
 
 export function MessageThread({ conversation, onBack }: Props) {
   const { t } = useT(NS)
-  const { messages, isLoading, isError, refetch, hasOlder, isLoadingOlder, loadOlder, send, retry, discard, remove, react } =
+  const { messages, isLoading, isError, refetch, hasOlder, isLoadingOlder, loadOlder, send, retry, discard, remove, react, refreshLinks } =
     useMessages(conversation.id, { send: t("sendError"), delete: t("deleteError"), react: t("reactError") })
   const { typingUserIds, notifyTyping } = useTyping(conversation.id)
 
@@ -161,6 +161,7 @@ export function MessageThread({ conversation, onBack }: Props) {
                       setReplyTo({
                         id: message.id,
                         senderId: message.isMine ? null : other?.id ?? null,
+                        type: message.type,
                         content: message.content,
                         isDeleted: message.isDeleted,
                       })
@@ -169,7 +170,8 @@ export function MessageThread({ conversation, onBack }: Props) {
                     onReact={(emoji) => message.id && void react(message.id, emoji)}
                     onDelete={() => message.id && setPendingDelete(message.id)}
                     onRetry={() => message.pending && retry(message.pending)}
-                    onDiscard={() => message.pending && discard(message.pending.clientMessageId)}
+                    onDiscard={() => message.pending && discard(message.pending)}
+                    onLinksExpired={refreshLinks}
                   />
                 </Fragment>
               )
@@ -187,11 +189,12 @@ export function MessageThread({ conversation, onBack }: Props) {
 
       {conversation.canSend ? (
         <MessageComposer
+          conversationId={conversation.id}
           replyTo={replyTo}
           replyAuthor={replyTo ? (replyTo.senderId ? nameOf(replyTo.senderId) : t("you")) : null}
           onCancelReply={() => setReplyTo(null)}
-          onSend={(content) => {
-            send(content, replyTo)
+          onSend={(content, attachments) => {
+            send(content, replyTo, attachments)
             setReplyTo(null)
           }}
           onTyping={notifyTyping}

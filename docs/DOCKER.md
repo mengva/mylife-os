@@ -26,6 +26,7 @@ Check `apps/mylife-os-server/.env` for production:
 - `DATABASE_URL`: your existing database. It must be reachable from inside a
   container, so use the real host and not `localhost`.
 - `CORS_ORIGIN` and `API_ORIGIN`: the public web and API origins.
+- `API_PREFIX`: the path of the API, `/api/v1`. The server does not start without it.
 - `TRUST_PROXY`: how the client IP is found, used by the rate limiter. It counts the
   proxies in front of the **API** only; see "Client IP" below for visitors of the web app.
   - `false`: nothing sits in front; the connection address is the client.
@@ -96,8 +97,9 @@ browser and the API are on the same machine. Inside the web container,
 `localhost` is the container itself, so server-side calls fail with that value.
 
 The path of the API is `/api/v1`: `API_PREFIX` in `apps/mylife-os-server/.env`, and
-`NEXT_PUBLIC_API_PREFIX` in the root `.env` for the web build. Both may be left out. They must be
-the same, or nobody can sign in. Deploy web and server together when the path changes; pages that
+`NEXT_PUBLIC_API_PREFIX` in the root `.env` for the web build. The server does not start
+without `API_PREFIX`; `NEXT_PUBLIC_API_PREFIX` is `/api/v1` when left out. They must be the same, or
+nobody can sign in. Deploy web and server together when the path changes; pages that
 are already open must be loaded again.
 
 ## 3. Commands

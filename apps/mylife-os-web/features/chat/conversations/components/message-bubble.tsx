@@ -11,7 +11,8 @@ import { NS } from "../conversations.constants"
 import { isLargeEmojiMessage } from "../conversations.emoji"
 import { splitLinks } from "../conversations.linkify"
 import type { ThreadMessage } from "../conversations.types"
-import { formatMessageTime } from "../conversations.utils"
+import { formatMessageTime, getMessageText } from "../conversations.utils"
+import { MessageAttachments } from "./message-attachments"
 import { MessageReactions, ReactionPicker } from "./message-reactions"
 
 interface Props {
@@ -26,6 +27,7 @@ interface Props {
   onDelete: () => void
   onRetry: () => void
   onDiscard: () => void
+  onLinksExpired: () => void
 }
 
 export function MessageBubble({
@@ -38,6 +40,7 @@ export function MessageBubble({
   onDelete,
   onRetry,
   onDiscard,
+  onLinksExpired,
 }: Props) {
   const { t } = useT(NS)
   const locale = useAppLocale()
@@ -68,13 +71,20 @@ export function MessageBubble({
             >
               {replyAuthor && <p className="font-semibold">{replyAuthor}</p>}
               <p className="line-clamp-2 opacity-80">
-                {message.replyTo.isDeleted ? t("deletedMessage") : message.replyTo.content}
+                {getMessageText(message.replyTo, { deleted: t("deletedMessage"), photo: t("photo"), video: t("video") })}
               </p>
             </div>
           )}
-          <p className={cn("wrap-anywhere whitespace-pre-wrap", isLargeEmoji && "text-4xl leading-tight")}>
-            {isDeleted ? t("deletedMessage") : <MessageText content={message.content ?? ""} />}
-          </p>
+          {message.attachments.length > 0 && (
+            <div className={cn("-mx-2", message.content && "mb-1.5")}>
+              <MessageAttachments files={message.attachments} onExpired={onLinksExpired} />
+            </div>
+          )}
+          {(isDeleted || message.content) && (
+            <p className={cn("wrap-anywhere whitespace-pre-wrap", isLargeEmoji && "text-4xl leading-tight")}>
+              {isDeleted ? t("deletedMessage") : <MessageText content={message.content ?? ""} />}
+            </p>
+          )}
         </div>
 
         {canAct && (

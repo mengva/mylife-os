@@ -418,6 +418,8 @@ export const ModelName = {
   HabitLog: 'HabitLog',
   LearningRecord: 'LearningRecord',
   MediaAsset: 'MediaAsset',
+  GalleryItem: 'GalleryItem',
+  DataBackup: 'DataBackup',
   Song: 'Song',
   SongVersion: 'SongVersion',
   SongAudio: 'SongAudio',
@@ -461,7 +463,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "userCredentials" | "deviceVerification" | "userDevice" | "userSession" | "userProfile" | "userSetting" | "account" | "verification" | "auditLog" | "trashItem" | "activityCategory" | "activity" | "dailyJournal" | "dailyMood" | "goal" | "goalProgressLog" | "habit" | "habitLog" | "learningRecord" | "mediaAsset" | "song" | "songVersion" | "songAudio" | "playlist" | "playlistItem" | "journalSong" | "listeningHistory" | "financeAccount" | "category" | "monthlyBudget" | "categoryBudget" | "transaction" | "transfer" | "recurringExpense" | "recurringExpenseLog" | "savingsGoal" | "savingsContribution" | "debt" | "debtPayment" | "contact" | "transactionAttachment" | "friendship" | "userBlock" | "conversation" | "conversationParticipant" | "message" | "messageAttachment" | "messageReaction"
+    modelProps: "user" | "userCredentials" | "deviceVerification" | "userDevice" | "userSession" | "userProfile" | "userSetting" | "account" | "verification" | "auditLog" | "trashItem" | "activityCategory" | "activity" | "dailyJournal" | "dailyMood" | "goal" | "goalProgressLog" | "habit" | "habitLog" | "learningRecord" | "mediaAsset" | "galleryItem" | "dataBackup" | "song" | "songVersion" | "songAudio" | "playlist" | "playlistItem" | "journalSong" | "listeningHistory" | "financeAccount" | "category" | "monthlyBudget" | "categoryBudget" | "transaction" | "transfer" | "recurringExpense" | "recurringExpenseLog" | "savingsGoal" | "savingsContribution" | "debt" | "debtPayment" | "contact" | "transactionAttachment" | "friendship" | "userBlock" | "conversation" | "conversationParticipant" | "message" | "messageAttachment" | "messageReaction"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2016,6 +2018,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.MediaAssetCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.MediaAssetCountAggregateOutputType> | number
+        }
+      }
+    }
+    GalleryItem: {
+      payload: Prisma.$GalleryItemPayload<ExtArgs>
+      fields: Prisma.GalleryItemFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.GalleryItemFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GalleryItemPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.GalleryItemFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GalleryItemPayload>
+        }
+        findFirst: {
+          args: Prisma.GalleryItemFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GalleryItemPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.GalleryItemFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GalleryItemPayload>
+        }
+        findMany: {
+          args: Prisma.GalleryItemFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GalleryItemPayload>[]
+        }
+        create: {
+          args: Prisma.GalleryItemCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GalleryItemPayload>
+        }
+        createMany: {
+          args: Prisma.GalleryItemCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.GalleryItemCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GalleryItemPayload>[]
+        }
+        delete: {
+          args: Prisma.GalleryItemDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GalleryItemPayload>
+        }
+        update: {
+          args: Prisma.GalleryItemUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GalleryItemPayload>
+        }
+        deleteMany: {
+          args: Prisma.GalleryItemDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.GalleryItemUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.GalleryItemUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GalleryItemPayload>[]
+        }
+        upsert: {
+          args: Prisma.GalleryItemUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GalleryItemPayload>
+        }
+        aggregate: {
+          args: Prisma.GalleryItemAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGalleryItem>
+        }
+        groupBy: {
+          args: Prisma.GalleryItemGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GalleryItemGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.GalleryItemCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GalleryItemCountAggregateOutputType> | number
+        }
+      }
+    }
+    DataBackup: {
+      payload: Prisma.$DataBackupPayload<ExtArgs>
+      fields: Prisma.DataBackupFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DataBackupFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataBackupPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DataBackupFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataBackupPayload>
+        }
+        findFirst: {
+          args: Prisma.DataBackupFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataBackupPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DataBackupFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataBackupPayload>
+        }
+        findMany: {
+          args: Prisma.DataBackupFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataBackupPayload>[]
+        }
+        create: {
+          args: Prisma.DataBackupCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataBackupPayload>
+        }
+        createMany: {
+          args: Prisma.DataBackupCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DataBackupCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataBackupPayload>[]
+        }
+        delete: {
+          args: Prisma.DataBackupDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataBackupPayload>
+        }
+        update: {
+          args: Prisma.DataBackupUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataBackupPayload>
+        }
+        deleteMany: {
+          args: Prisma.DataBackupDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DataBackupUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DataBackupUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataBackupPayload>[]
+        }
+        upsert: {
+          args: Prisma.DataBackupUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DataBackupPayload>
+        }
+        aggregate: {
+          args: Prisma.DataBackupAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDataBackup>
+        }
+        groupBy: {
+          args: Prisma.DataBackupGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DataBackupGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DataBackupCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DataBackupCountAggregateOutputType> | number
         }
       }
     }
@@ -4477,6 +4627,35 @@ export const MediaAssetScalarFieldEnum = {
 export type MediaAssetScalarFieldEnum = (typeof MediaAssetScalarFieldEnum)[keyof typeof MediaAssetScalarFieldEnum]
 
 
+export const GalleryItemScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  assetId: 'assetId',
+  caption: 'caption',
+  takenAt: 'takenAt',
+  isFavorite: 'isFavorite',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  deletedAt: 'deletedAt'
+} as const
+
+export type GalleryItemScalarFieldEnum = (typeof GalleryItemScalarFieldEnum)[keyof typeof GalleryItemScalarFieldEnum]
+
+
+export const DataBackupScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  status: 'status',
+  sections: 'sections',
+  formatVersion: 'formatVersion',
+  assetId: 'assetId',
+  createdAt: 'createdAt',
+  completedAt: 'completedAt'
+} as const
+
+export type DataBackupScalarFieldEnum = (typeof DataBackupScalarFieldEnum)[keyof typeof DataBackupScalarFieldEnum]
+
+
 export const SongScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -4883,6 +5062,8 @@ export const MessageAttachmentScalarFieldEnum = {
   id: 'id',
   messageId: 'messageId',
   assetId: 'assetId',
+  source: 'source',
+  position: 'position',
   createdAt: 'createdAt'
 } as const
 
@@ -5129,6 +5310,20 @@ export type ListBigIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaMod
 
 
 /**
+ * Reference to a field of type 'BackupStatus'
+ */
+export type EnumBackupStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BackupStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'BackupStatus[]'
+ */
+export type ListEnumBackupStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BackupStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'SongLanguage'
  */
 export type EnumSongLanguageFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SongLanguage'>
@@ -5365,6 +5560,20 @@ export type EnumMessageTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$Pris
 export type ListEnumMessageTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MessageType[]'>
     
 
+
+/**
+ * Reference to a field of type 'AttachmentSource'
+ */
+export type EnumAttachmentSourceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AttachmentSource'>
+    
+
+
+/**
+ * Reference to a field of type 'AttachmentSource[]'
+ */
+export type ListEnumAttachmentSourceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AttachmentSource[]'>
+    
+
 /**
  * Batch Payload for updateMany & deleteMany & createMany
  */
@@ -5537,6 +5746,8 @@ export type GlobalOmitConfig = {
   habitLog?: Prisma.HabitLogOmit
   learningRecord?: Prisma.LearningRecordOmit
   mediaAsset?: Prisma.MediaAssetOmit
+  galleryItem?: Prisma.GalleryItemOmit
+  dataBackup?: Prisma.DataBackupOmit
   song?: Prisma.SongOmit
   songVersion?: Prisma.SongVersionOmit
   songAudio?: Prisma.SongAudioOmit

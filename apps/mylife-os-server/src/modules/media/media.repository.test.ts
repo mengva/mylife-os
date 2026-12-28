@@ -13,7 +13,7 @@ const [{ MediaRepository: Repo, UNLINKED_ASSET }, utils, { TRASH_RETENTION_DAYS 
 const USER = "11111111-1111-4111-8111-111111111111";
 const DAY_MS = 24 * 60 * 60 * 1000;
 // The Prisma schema's links to media_assets (relation names on MediaAsset).
-const LINKS = ["songCover", "profileAvatar", "transactionAttachment", "messageAttachment", "songAudio", "contactAvatar", "conversationAvatar"];
+const LINKS = ["songCover", "profileAvatar", "transactionAttachment", "messageAttachments", "songAudio", "contactAvatar", "conversationAvatar", "galleryItem", "dataBackup"];
 
 describe("media timings", () => {
     it("keeps released files longer than the trash keeps items", () => {
@@ -25,7 +25,7 @@ describe("UNLINKED_ASSET", () => {
     it("covers every link to media_assets in the Prisma schema", async () => {
         const schema = await Bun.file(new URL("../../../prisma/schema.prisma", import.meta.url)).text();
         const model = schema.slice(schema.indexOf("model MediaAsset {"), schema.indexOf("\n}", schema.indexOf("model MediaAsset {")));
-        const links = [...model.matchAll(/^\s+(\w+)\s+\w+\??\s+@relation\("(\w+)"\)/gm)].map((match) => match[1]);
+        const links = [...model.matchAll(/^\s+(\w+)\s+\w+(?:\?|\[\])?\s+@relation\("(\w+)"\)/gm)].map((match) => match[1]);
         expect(links.sort()).toEqual([...LINKS].sort());
         expect(Object.keys(UNLINKED_ASSET).sort()).toEqual([...LINKS].sort());
     });
@@ -143,5 +143,45 @@ describe("legacyFileFacts", () => {
         expect(utils.legacyFileFacts("audio/mpeg")).toEqual({ kind: "AUDIO", resourceType: "video" });
         expect(utils.legacyFileFacts("video/mp4")).toEqual({ kind: "AUDIO", resourceType: "video" });
         expect(utils.legacyFileFacts("application/pdf")).toEqual({ kind: "DOCUMENT", resourceType: "raw" });
+    });
+});
+
+describe("who may see a chat file", () => {
+    it("people in a conversation with a message that has it, and its owner when it is in their library", async () => {
+        const { prisma } = await import("@/server/config/config.db");
+        const findFirst = mock<(args: { where: unknown }) => Promise<null>>(async () => null);
+        const { patch, restore } = createPatcher();
+        patch(prisma.mediaAsset, "findFirst", findFirst);
+        try {
+            await Repo.findChatFile(USER, "a");
+        } finally {
+            restore();
+        }
+        expect(findFirst.mock.calls[0]![0].where).toEqual({
+            id: "a", status: "READY", kind: { in: ["IMAGE", "VIDEO"] },
+            OR: [
+                { messageAttachments: { some: { message: { deletedAt: null, conversation: { participants: { some: { userId: USER, leftAt: null } } } } } } },
+                { galleryItem: { is: { userId: USER, deletedAt: null } } },
+            ],
+        });
+    });
+
+    it("only files of the user's own library can be listed or sent from it", async () => {
+        const { prisma } = await import("@/server/config/config.db");
+        const items = mock<(args: Record<string, unknown>) => Promise<unknown[]>>(async () => []);
+        const assets = mock<(args: Record<string, unknown>) => Promise<unknown[]>>(async () => []);
+        const { patch, restore } = createPatcher();
+        patch(prisma.galleryItem, "findMany", items);
+        patch(prisma.mediaAsset, "findMany", assets);
+        try {
+            await Repo.findLibrary(USER, 24, "VIDEO", "last");
+            await Repo.findLibraryAssets(USER, ["a"]);
+        } finally {
+            restore();
+        }
+        expect(items.mock.calls[0]![0]).toMatchObject({
+            where: { userId: USER, deletedAt: null, asset: { is: { status: "READY", kind: "VIDEO" } } }, take: 25, cursor: { id: "last" }, skip: 1,
+        });
+        expect(assets.mock.calls[0]![0]).toMatchObject({ where: { userId: USER, status: "READY", galleryItem: { is: { userId: USER, deletedAt: null } } } });
     });
 });

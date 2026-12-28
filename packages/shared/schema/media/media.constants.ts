@@ -1,7 +1,7 @@
 // Plain values for media uploads (no Zod, no translated text).
 // Enum values mirror the Prisma enums in apps/mylife-os-server/prisma/schema.prisma.
 
-export const MEDIA_KINDS = ["IMAGE", "AUDIO", "DOCUMENT"] as const;
+export const MEDIA_KINDS = ["IMAGE", "AUDIO", "DOCUMENT", "VIDEO"] as const;
 export type MediaKind = (typeof MEDIA_KINDS)[number];
 
 export const MEDIA_STATUSES = ["PENDING", "READY", "DELETED"] as const;
@@ -14,7 +14,12 @@ export type MediaStatus = (typeof MEDIA_STATUSES)[number];
 export const MEDIA_PURPOSES = ["SONG_COVER", "PROFILE_AVATAR", "CONTACT_AVATAR", "TRANSACTION_RECEIPT"] as const;
 /** What an audio upload is for (not accepted by an image upload request). */
 export const MEDIA_AUDIO_PURPOSES = ["SONG_AUDIO"] as const;
-export type MediaPurpose = (typeof MEDIA_PURPOSES)[number] | (typeof MEDIA_AUDIO_PURPOSES)[number];
+/** What a file sent in a chat is for: the server picks it by the type of the file. */
+export const MEDIA_CHAT_PURPOSES = ["CHAT_IMAGE", "CHAT_VIDEO"] as const;
+export type MediaPurpose =
+    | (typeof MEDIA_PURPOSES)[number]
+    | (typeof MEDIA_AUDIO_PURPOSES)[number]
+    | (typeof MEDIA_CHAT_PURPOSES)[number];
 
 /** Image types an image upload accepts (checked again on the stored file). */
 export const MEDIA_IMAGE_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
@@ -56,5 +61,30 @@ export const audioMimeTypeOf = (fileName: string): string | null => {
 
 export const MEDIA_AUDIO_MAX_MB = 50;
 export const MEDIA_AUDIO_MAX_BYTES = MEDIA_AUDIO_MAX_MB * 1024 * 1024;
+
+/** Kinds of files a message or the user's library can hold. */
+export const MEDIA_VISUAL_KINDS = ["IMAGE", "VIDEO"] as const;
+export type MediaVisualKind = (typeof MEDIA_VISUAL_KINDS)[number];
+
+/** Video types a chat upload accepts (checked again on the stored file). */
+export const MEDIA_VIDEO_MIME_TYPES = ["video/mp4", "video/webm", "video/quicktime"] as const;
+export type MediaVideoMimeType = (typeof MEDIA_VIDEO_MIME_TYPES)[number];
+/** Formats the storage reports for those types. */
+export const MEDIA_VIDEO_FORMATS = ["mp4", "webm", "mov"] as const;
+/** Shown to users: "MP4, WebM, MOV". */
+export const MEDIA_VIDEO_TYPES_LABEL = "MP4, WebM, MOV";
+export const MEDIA_VIDEO_MAX_MB = 50;
+export const MEDIA_VIDEO_MAX_BYTES = MEDIA_VIDEO_MAX_MB * 1024 * 1024;
+
+/** A chat photo often comes straight from a phone, like a receipt. */
+export const MEDIA_CHAT_IMAGE_MAX_MB = 10;
+export const MEDIA_CHAT_IMAGE_MAX_BYTES = MEDIA_CHAT_IMAGE_MAX_MB * 1024 * 1024;
+
+export const MEDIA_CHAT_MIME_TYPES = [...MEDIA_IMAGE_MIME_TYPES, ...MEDIA_VIDEO_MIME_TYPES] as const;
+export type MediaChatMimeType = (typeof MEDIA_CHAT_MIME_TYPES)[number];
+export const visualKindOf = (mimeType: string): MediaVisualKind => (mimeType.startsWith("video/") ? "VIDEO" : "IMAGE");
+
+export const MEDIA_LIBRARY_PAGE_SIZE_MAX = 60;
+export const MEDIA_LIBRARY_PAGE_SIZE_DEFAULT = 24;
 
 export const MEDIA_FILE_NAME_MAX_LENGTH = 255;

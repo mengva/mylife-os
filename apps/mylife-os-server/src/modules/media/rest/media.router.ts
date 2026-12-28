@@ -5,6 +5,7 @@ import { getMediaMessage } from "@/server/locales/media/locale.media";
 import { UserAuthMiddlewareHelper } from "@/server/utils/util.authMiiddleware";
 import { AUTH_TOKEN_NAME } from "@/server/utils/util.variable";
 import { AuthError } from "@/server/modules/auth/core/error/auth.error";
+import { isValidChatMediaLink } from "../media.chatLink";
 import { isValidContactPhotoLink } from "../media.contactPhotoLink";
 import { PRIVATE_IMAGE_CACHE_SECONDS, type PrivateLinkQuery } from "../media.privateLink";
 import { isValidReceiptLink } from "../media.receiptLink";
@@ -14,45 +15,59 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const mediaRouter = new Hono<AppEnv>();
 
-/**
- * Sends a private image to its owner only. Needs the session cookie and a link from
- * media.privateLink. Every refusal after sign-in looks the same (404), so it does not tell
- * whether an image exists.
- */
-const sendPrivateImage = async (
-    c: Context<AppEnv>,
-    isValidLink: (userId: string, assetId: string, link: PrivateLinkQuery) => boolean,
-    read: (userId: string, assetId: string) => Promise<PrivateImage>
-) => {
+type LinkCheck = (userId: string, assetId: string, link: PrivateLinkQuery) => boolean;
+
+/** Every refusal after sign-in looks the same (404), so it does not tell whether a file exists. */
+const refuse = (c: Context<AppEnv>, status: 401 | 404 | 503, message: string) => {
+    c.header("Cache-Control", "no-store");
+    return c.json({ success: false, message }, status);
+};
+
+/** Who is asking for which file: needs the session cookie and a link from media.privateLink. Else the refusal. */
+const openPrivateLink = async (c: Context<AppEnv>, isValidLink: LinkCheck): Promise<{ userId: string; assetId: string } | Response> => {
     const locale = c.get("locale");
-    const refuse = (status: 401 | 404 | 503, message: string) => {
-        c.header("Cache-Control", "no-store");
-        return c.json({ success: false, message }, status);
-    };
 
     let userId: string;
     try {
         userId = await UserAuthMiddlewareHelper.requireSessionCookie(getCookie(c, AUTH_TOKEN_NAME), locale);
     } catch (error) {
-        if (error instanceof AuthError) return refuse(401, error.message);
+        if (error instanceof AuthError) return refuse(c, 401, error.message);
         throw error;
     }
 
     const assetId = c.req.param("assetId") ?? "";
     const link = { expires: c.req.query("expires"), signature: c.req.query("signature") };
     if (!UUID.test(assetId) || !isValidLink(userId, assetId, link)) {
-        return refuse(404, getMediaMessage(locale, "assetNotFound"));
+        return refuse(c, 404, getMediaMessage(locale, "assetNotFound"));
     }
+    return { userId, assetId };
+};
 
-    const image = await read(userId, assetId);
-    if (image === null) return refuse(404, getMediaMessage(locale, "assetNotFound"));
-    if (image === "unavailable") return refuse(503, getMediaMessage(locale, "storageUnavailable"));
-
-    // Only this browser may keep it, and not for another session (Vary).
+/** Only this browser may keep the file, and not for another session (Vary). */
+const allowPrivateCache = (c: Context<AppEnv>) => {
     c.header("Cache-Control", `private, max-age=${PRIVATE_IMAGE_CACHE_SECONDS}`);
     c.header("Vary", "Cookie", { append: true });
+};
+
+const sendImage = (c: Context<AppEnv>, image: ArrayBuffer) => {
+    allowPrivateCache(c);
     c.header("Content-Type", "image/webp");
     return c.body(image);
+};
+
+/** Sends a private image to its owner only. */
+const sendPrivateImage = async (
+    c: Context<AppEnv>,
+    isValidLink: LinkCheck,
+    read: (userId: string, assetId: string) => Promise<PrivateImage>
+) => {
+    const link = await openPrivateLink(c, isValidLink);
+    if (link instanceof Response) return link;
+
+    const image = await read(link.userId, link.assetId);
+    if (image === null) return refuse(c, 404, getMediaMessage(c.get("locale"), "assetNotFound"));
+    if (image === "unavailable") return refuse(c, 503, getMediaMessage(c.get("locale"), "storageUnavailable"));
+    return sendImage(c, image);
 };
 
 /** A contact's photo. */
@@ -66,5 +81,35 @@ mediaRouter.get("/receipts/:assetId", (c) =>
         MediaServices.readReceipt(userId, assetId, c.req.query("size") === "thumbnail")
     )
 );
+
+/** One part of a file, as browsers ask for it. Anything else is ignored, and the whole file is sent. */
+const RANGE = /^bytes=(?:\d+-\d*|-\d+)$/;
+
+/**
+ * A photo or video of a chat, for the people in it, or of the user's own library. A photo is whole, or a
+ * small square with ?size=thumbnail; of a video the browser may ask for a part, to jump in it.
+ */
+mediaRouter.get("/chat/:assetId", async (c) => {
+    const link = await openPrivateLink(c, isValidChatMediaLink);
+    if (link instanceof Response) return link;
+
+    const range = c.req.header("range");
+    const media = await MediaServices.readChatFile(link.userId, link.assetId, {
+        thumbnail: c.req.query("size") === "thumbnail",
+        range: range && RANGE.test(range) ? range : undefined,
+    });
+    if (media === null) return refuse(c, 404, getMediaMessage(c.get("locale"), "assetNotFound"));
+    if (media === "unavailable") return refuse(c, 503, getMediaMessage(c.get("locale"), "storageUnavailable"));
+    if (media === "range") return c.body(null, 416);
+    if ("image" in media) return sendImage(c, media.image);
+
+    const { status, body, contentLength, contentRange } = media.video;
+    allowPrivateCache(c);
+    c.header("Content-Type", media.contentType);
+    c.header("Accept-Ranges", "bytes");
+    if (contentLength) c.header("Content-Length", contentLength);
+    if (contentRange) c.header("Content-Range", contentRange);
+    return c.body(body, status);
+});
 
 export default mediaRouter;

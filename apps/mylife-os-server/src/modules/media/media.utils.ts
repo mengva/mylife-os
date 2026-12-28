@@ -9,13 +9,19 @@ import { TRASH_RETENTION_DAYS } from "@workspace/shared/schema/settings";
 import {
     MEDIA_AUDIO_FORMATS,
     MEDIA_AUDIO_MAX_BYTES,
+    MEDIA_CHAT_IMAGE_MAX_BYTES,
     MEDIA_IMAGE_FORMATS,
     MEDIA_IMAGE_MAX_BYTES,
     MEDIA_RECEIPT_MAX_BYTES,
+    MEDIA_VIDEO_FORMATS,
+    MEDIA_VIDEO_MAX_BYTES,
     type MediaKind,
     type MediaPurpose,
+    type MediaVisualKind,
 } from "@workspace/shared/schema/media";
+import { toChatMediaUrl, toChatThumbnailUrl } from "./media.chatLink";
 import type { StorageResourceType } from "./media.storage";
+import type { VisualFileDto } from "./media.type";
 
 /** Who is calling and in which language. */
 export interface MediaActor {
@@ -99,6 +105,23 @@ export const MEDIA_PURPOSE_RULES: Record<MediaPurpose, MediaPurposeRule> = {
         maxBytes: MEDIA_AUDIO_MAX_BYTES,
         isPrivate: false,
     },
+    // Only the people of the chat see them: read through GET /media/chat/:assetId (media.chatLink).
+    CHAT_IMAGE: {
+        kind: "IMAGE",
+        resourceType: "image",
+        folder: "chat-images",
+        formats: MEDIA_IMAGE_FORMATS,
+        maxBytes: MEDIA_CHAT_IMAGE_MAX_BYTES,
+        isPrivate: true,
+    },
+    CHAT_VIDEO: {
+        kind: "VIDEO",
+        resourceType: "video",
+        folder: "chat-videos",
+        formats: MEDIA_VIDEO_FORMATS,
+        maxBytes: MEDIA_VIDEO_MAX_BYTES,
+        isPrivate: true,
+    },
 };
 
 /** Storage keys of a purpose and user start with this: "<base>/<folder>/<userId>/". */
@@ -133,3 +156,42 @@ export const legacyFileFacts = (mimeType: string): { kind: "IMAGE" | "AUDIO" | "
 };
 /** Uploads one user may start per hour. */
 export const MAX_PENDING_UPLOADS_PER_HOUR = 30;
+
+/** The columns of media_assets a viewer needs to see a photo or video. */
+export const VISUAL_FILE_SELECT = {
+    id: true,
+    kind: true,
+    fileName: true,
+    sizeBytes: true,
+    width: true,
+    height: true,
+    durationSeconds: true,
+} as const;
+
+export interface VisualFileRow {
+    id: string;
+    kind: MediaKind;
+    fileName: string;
+    sizeBytes: bigint;
+    width: number | null;
+    height: number | null;
+    durationSeconds: number | null;
+}
+
+export const isVisualKind = (kind: MediaKind): kind is MediaVisualKind => kind === "IMAGE" || kind === "VIDEO";
+
+/** The file with links for this viewer; null for a kind that is not shown. */
+export const toVisualFileDto = (row: VisualFileRow, viewerId: string): VisualFileDto | null =>
+    isVisualKind(row.kind)
+        ? {
+            assetId: row.id,
+            kind: row.kind,
+            url: toChatMediaUrl(viewerId, row.id),
+            thumbnailUrl: row.kind === "IMAGE" ? toChatThumbnailUrl(viewerId, row.id) : null,
+            fileName: row.fileName,
+            sizeBytes: Number(row.sizeBytes),
+            width: row.width,
+            height: row.height,
+            durationSeconds: row.durationSeconds,
+        }
+        : null;

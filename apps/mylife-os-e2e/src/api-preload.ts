@@ -13,7 +13,7 @@ if (process.env.DATABASE_URL !== DATABASE_URL || process.env.UPSTASH_REDIS_REST_
 
 const askFakes = async (path: string, init?: RequestInit): Promise<Response> => {
   const response = await fetch(`${FAKES_URL}${path}`, init)
-  if (!response.ok && response.status !== 404) throw new Error(`e2e fakes answered ${response.status} for ${path}`)
+  if (!response.ok && response.status !== 404 && response.status !== 416) throw new Error(`e2e fakes answered ${response.status} for ${path}`)
   return response
 }
 const imagePath = (publicId: string) => `/images/${encodeURIComponent(publicId)}`
@@ -33,6 +33,17 @@ MediaStorage.findResource = async (publicId) => {
 MediaStorage.readImage = async (publicId) => {
   const response = await askFakes(imagePath(publicId))
   return response.status === 404 ? null : response.arrayBuffer()
+}
+MediaStorage.openVideo = async (publicId, _format, _isPrivate, range) => {
+  const response = await askFakes(imagePath(publicId), { headers: range ? { range } : {} })
+  if (response.status === 404 || !response.body) return null
+  if (response.status === 416) return "range"
+  return {
+    status: response.status === 206 ? 206 : 200,
+    body: response.body,
+    contentLength: response.headers.get("content-length"),
+    contentRange: response.headers.get("content-range"),
+  }
 }
 MediaStorage.destroy = async (publicId) => {
   await askFakes(imagePath(publicId), { method: "DELETE" })

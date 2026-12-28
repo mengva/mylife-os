@@ -1,7 +1,9 @@
 import { prisma } from "@/server/config/config.db";
 import type { Prisma } from "@/server/generated/client";
+import { MediaServices } from "@/server/modules/media/media.services";
+import type { ChatFile } from "@/server/modules/media/media.type";
+import { VISUAL_FILE_SELECT } from "@/server/modules/media/media.utils";
 import { CHAT_USER_SELECT } from "../chat.utils";
-
 
 const REACTION_SELECT = { userId: true, emoji: true } satisfies Prisma.MessageReactionSelect;
 const REACTION_ORDER = [{ createdAt: "asc" }, { userId: "asc" }] satisfies Prisma.MessageReactionOrderByWithRelationInput[];
@@ -18,7 +20,8 @@ export const MESSAGE_SELECT = {
     createdAt: true,
     editedAt: true,
     deletedAt: true,
-    replyTo: { select: { id: true, senderId: true, content: true, deletedAt: true } },
+    replyTo: { select: { id: true, senderId: true, type: true, content: true, deletedAt: true } },
+    attachments: { select: { asset: { select: VISUAL_FILE_SELECT } }, orderBy: { position: "asc" } },
     reactions: { select: REACTION_SELECT, orderBy: REACTION_ORDER },
 } satisfies Prisma.MessageSelect;
 
@@ -127,23 +130,26 @@ export class ChatConversationsRepository {
         });
     }
 
-    /** Saves the message, moves the conversation to the top and marks it read for the sender. */
+    /** Saves the message with its files, moves the conversation to the top and marks it read for the sender. */
     static createMessage(data: {
         conversationId: string;
         senderId: string;
         content: string;
         clientMessageId: string;
         replyToId?: string;
+        files: ChatFile[];
     }) {
         return prisma.$transaction(async (tx) => {
+            await MediaServices.confirmChatFiles(data.senderId, data.files, tx);
             const message = await tx.message.create({
                 data: {
                     conversationId: data.conversationId,
                     senderId: data.senderId,
-                    type: "TEXT",
-                    content: data.content,
+                    type: data.files[0]?.kind ?? "TEXT",
+                    content: data.content || null,
                     clientMessageId: data.clientMessageId,
                     replyToId: data.replyToId ?? null,
+                    attachments: { create: data.files.map(({ assetId, source }, position) => ({ assetId, source, position })) },
                 },
                 select: MESSAGE_SELECT,
             });
@@ -159,10 +165,11 @@ export class ChatConversationsRepository {
         });
     }
 
+    /** Its files leave the message too: one that nothing else uses is removed from storage later (MediaServices.purge). */
     static softDeleteMessage(messageId: string) {
         return prisma.message.update({
             where: { id: messageId },
-            data: { deletedAt: new Date(), content: null },
+            data: { deletedAt: new Date(), content: null, attachments: { deleteMany: {} } },
             select: { id: true, conversationId: true },
         });
     }

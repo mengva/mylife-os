@@ -33,7 +33,7 @@ export function ConversationList({ conversations, selectedId, isLoading, isError
     return term ? conversations.filter((c) => c.title.toLowerCase().includes(term)) : conversations
   }, [conversations, search])
 
-  const previewLabels = { deleted: t("deletedMessage"), you: t("you") }
+  const previewLabels = { deleted: t("deletedMessage"), you: t("you"), photo: t("photo"), video: t("video") }
 
   return (
     <div className="flex h-full min-h-0 flex-col">

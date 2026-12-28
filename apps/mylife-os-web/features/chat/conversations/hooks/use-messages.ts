@@ -1,12 +1,13 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import toast from "react-hot-toast"
 import type { MessageReactionEmoji } from "@workspace/shared/schema/chat"
 import trpc from "@/lib/trpc/client"
 import { getApiErrorMessage } from "@/lib/toast/run-with-toast"
-import { MESSAGES_PAGE_SIZE } from "../conversations.constants"
-import type { MessageReply, PendingMessage, ThreadMessage } from "../conversations.types"
+import { LINK_REFRESH_INTERVAL_MS, MESSAGES_PAGE_SIZE } from "../conversations.constants"
+import { releasePreviews, toSentAttachments } from "../conversations.attachments"
+import type { DraftAttachment, MessageReply, PendingMessage, ThreadMessage } from "../conversations.types"
 import { createClientMessageId, pendingToThreadMessage, toThreadMessage } from "../conversations.utils"
 import { useChatCache } from "./use-chat-cache"
 
@@ -16,6 +17,7 @@ import { useChatCache } from "./use-chat-cache"
  */
 export function useMessages(conversationId: string, errors: { send: string; delete: string; react: string }) {
   const cache = useChatCache()
+  const utils = trpc.useUtils()
   const [pending, setPending] = useState<PendingMessage[]>([])
 
   const query = trpc.app.chat.conversations.listMessages.useInfiniteQuery(
@@ -47,22 +49,26 @@ export function useMessages(conversationId: string, errors: { send: string; dele
           content: item.content,
           clientMessageId: item.clientMessageId,
           replyToId: item.replyTo?.id,
+          attachments: toSentAttachments(item.attachments),
         })
         cache.addMessage(message, true)
         setPending((list) => list.filter((p) => p.clientMessageId !== item.clientMessageId))
+        releasePreviews(item.attachments)
+        if (item.attachments.some((file) => file.saveToLibrary)) void utils.app.media.listLibrary.invalidate()
       } catch (error) {
         setPending((list) => list.map((p) => (p.clientMessageId === item.clientMessageId ? { ...p, status: "failed" } : p)))
         toast.error(getApiErrorMessage(error, errors.send))
       }
     },
-    [cache, sendMutation, errors.send]
+    [cache, utils, sendMutation, errors.send]
   )
 
-  const send = (content: string, replyTo: MessageReply | null) => {
+  const send = (content: string, replyTo: MessageReply | null, attachments: DraftAttachment[] = []) => {
     const item: PendingMessage = {
       clientMessageId: createClientMessageId(),
       conversationId,
       content,
+      attachments,
       replyTo,
       createdAt: new Date().toISOString(),
       status: "sending",
@@ -71,8 +77,18 @@ export function useMessages(conversationId: string, errors: { send: string; dele
     void deliver(item)
   }
 
-  const discard = (clientMessageId: string) =>
-    setPending((list) => list.filter((p) => p.clientMessageId !== clientMessageId))
+  const discard = (item: PendingMessage) => {
+    setPending((list) => list.filter((p) => p.clientMessageId !== item.clientMessageId))
+    releasePreviews(item.attachments)
+  }
+
+  // Links to photos and videos expire: load the messages again for new ones, but not over and over for a file that is gone.
+  const linksRefreshedAt = useRef(0)
+  const refreshLinks = () => {
+    if (Date.now() - linksRefreshedAt.current < LINK_REFRESH_INTERVAL_MS) return
+    linksRefreshedAt.current = Date.now()
+    void query.refetch()
+  }
 
   const remove = async (messageId: string) => {
     try {
@@ -118,6 +134,7 @@ export function useMessages(conversationId: string, errors: { send: string; dele
     send,
     retry: (item: PendingMessage) => void deliver(item),
     discard,
+    refreshLinks,
     remove,
     react,
   }

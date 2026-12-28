@@ -10,6 +10,8 @@ import {
 } from "@workspace/shared/schema/chat";
 import { sendToUser, sendToUsers } from "@/server/utils/util.wsRegistry";
 import { CHAT_AVATAR_SIZE, toAvatarUrl } from "@/server/modules/media/media.avatar";
+import { MediaServices } from "@/server/modules/media/media.services";
+import { toVisualFileDto } from "@/server/modules/media/media.utils";
 import { chatError, toChatUserDto, toDirectKey, type ChatActor } from "../chat.utils";
 import { ChatFriendsServices } from "../friends/friends.services";
 import { ChatConversationsRepository as Repo, type ConversationRow, type MessageRow, type ReactionRow } from "./conversations.repository";
@@ -50,10 +52,12 @@ export const toMessageDto = (row: MessageRow, viewerId: string): MessageDto => (
         ? {
             id: row.replyTo.id,
             senderId: row.replyTo.senderId,
+            type: row.replyTo.type,
             content: row.replyTo.deletedAt ? null : row.replyTo.content,
             isDeleted: row.replyTo.deletedAt !== null,
         }
         : null,
+    attachments: row.deletedAt ? [] : row.attachments.flatMap(({ asset }) => toVisualFileDto(asset, viewerId) ?? []),
     reactions: row.deletedAt ? [] : toReactionDtos(row.reactions, viewerId),
     clientMessageId: row.clientMessageId,
     createdAt: row.createdAt.toISOString(),
@@ -174,6 +178,9 @@ export class ChatConversationsServices {
             if (!reply || reply.conversationId !== input.conversationId) chatError(actor, "replyNotFound", "NOT_FOUND");
         }
 
+        // After the checks above, and before the transaction: it asks storage over the network.
+        const files = await MediaServices.prepareChatFiles(actor, input.attachments);
+
         let row: MessageRow;
         try {
             row = await Repo.createMessage({
@@ -182,6 +189,7 @@ export class ChatConversationsServices {
                 content: input.content,
                 clientMessageId: input.clientMessageId,
                 replyToId: input.replyToId,
+                files,
             });
         } catch (error) {
             // Two retries raced: the other one saved it.

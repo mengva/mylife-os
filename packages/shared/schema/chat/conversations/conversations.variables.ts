@@ -8,6 +8,7 @@ import {
 import type { Locale } from "../../../locale/common/common.locale.type";
 import { zodForbidHtml } from "../../common/common.variables";
 import {
+    ATTACHMENT_SOURCES,
     CLIENT_MESSAGE_ID_MAX_LENGTH,
     CLIENT_MESSAGE_ID_REGEX,
     MESSAGE_CONTENT_MAX_LENGTH,
@@ -27,12 +28,19 @@ const buildConversationsValidation = (locale: Locale) => {
     const lbl = (key: ConversationsValidationLabelKey) => getConversationsValidationLabel(locale, key);
 
     // Friends may share links; the web app only opens http(s) ones (conversations.linkify.ts).
-    const zodValidationMessageContent = zodForbidHtml(lbl("messageContent"), locale)(
+    const messageText = (minLength: 0 | 1) => zodForbidHtml(lbl("messageContent"), locale)(
         z.string({ required_error: msg("required", { label: lbl("messageContent") }) })
             .trim()
-            .min(1, msg("required", { label: lbl("messageContent") }))
+            .min(minLength, msg("required", { label: lbl("messageContent") }))
             .max(MESSAGE_CONTENT_MAX_LENGTH, msg("tooLong", { label: lbl("messageContent"), max: MESSAGE_CONTENT_MAX_LENGTH }))
     );
+    const zodValidationMessageContent = messageText(1);
+    /** The text of a message with files: it may be empty. */
+    const zodValidationMessageCaption = messageText(0);
+
+    const zodValidationAttachmentSource = z.enum(ATTACHMENT_SOURCES, {
+        errorMap: () => ({ message: msg("invalidFormat", { label: lbl("attachments") }) }),
+    });
 
     const zodValidationClientMessageId = z
         .string({ required_error: msg("required", { label: lbl("clientMessageId") }) })
@@ -65,6 +73,8 @@ const buildConversationsValidation = (locale: Locale) => {
 
     return {
         zodValidationMessageContent,
+        zodValidationMessageCaption,
+        zodValidationAttachmentSource,
         zodValidationClientMessageId,
         zodValidationMessagesPageSize,
         zodValidationIsTyping,
@@ -93,6 +103,8 @@ export const getConversationsValidation = (locale?: Locale): ConversationsValida
 const defaultSchemas = getConversationsValidation("en");
 
 export const zodValidationMessageContent = defaultSchemas.zodValidationMessageContent;
+export const zodValidationMessageCaption = defaultSchemas.zodValidationMessageCaption;
+export const zodValidationAttachmentSource = defaultSchemas.zodValidationAttachmentSource;
 export const zodValidationClientMessageId = defaultSchemas.zodValidationClientMessageId;
 export const zodValidationMessagesPageSize = defaultSchemas.zodValidationMessagesPageSize;
 export const zodValidationIsTyping = defaultSchemas.zodValidationIsTyping;

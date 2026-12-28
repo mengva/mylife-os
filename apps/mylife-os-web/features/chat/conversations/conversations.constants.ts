@@ -11,3 +11,6 @@ export const TYPING_SEND_INTERVAL_MS = 3_000
 
 /** Scroll distance from the bottom (px) under which new messages auto-scroll into view. */
 export const AUTO_SCROLL_THRESHOLD_PX = 120
+
+/** Messages are loaded again for new file links at most this often. */
+export const LINK_REFRESH_INTERVAL_MS = 60_000
