@@ -1,7 +1,8 @@
 // Loads .env before process.env is read below.
 import "@/server/config/config.env";
+import { env } from "@/server/config/config.env";
 
-const DEFAULT_API_PREFIX = "/api/v1";
+const DEFAULT_API_PREFIX = env("API_PREFIX");
 
 /**
  * Reads API_PREFIX: "/api/v" and a number ("/api/v1/" is the same). Unset, it is /api/v1.
@@ -23,6 +24,6 @@ export const parseApiPrefix = (value: string | undefined): string => {
  * Clients sign the full path of a request, so the web app must call exactly the same path
  * (NEXT_PUBLIC_API_PREFIX).
  */
-export const API_PREFIX = parseApiPrefix(process.env.API_PREFIX);
+export const API_PREFIX = parseApiPrefix(DEFAULT_API_PREFIX);
 export const TRPC_PATH = `${API_PREFIX}/trpc`;
 export const REST_AUTH_PATH = `${API_PREFIX}/auth`;

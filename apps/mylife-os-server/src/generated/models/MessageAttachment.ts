@@ -20,14 +20,26 @@ export type MessageAttachmentModel = runtime.Types.Result.DefaultSelection<Prism
 
 export type AggregateMessageAttachment = {
   _count: MessageAttachmentCountAggregateOutputType | null
+  _avg: MessageAttachmentAvgAggregateOutputType | null
+  _sum: MessageAttachmentSumAggregateOutputType | null
   _min: MessageAttachmentMinAggregateOutputType | null
   _max: MessageAttachmentMaxAggregateOutputType | null
+}
+
+export type MessageAttachmentAvgAggregateOutputType = {
+  position: number | null
+}
+
+export type MessageAttachmentSumAggregateOutputType = {
+  position: number | null
 }
 
 export type MessageAttachmentMinAggregateOutputType = {
   id: string | null
   messageId: string | null
   assetId: string | null
+  source: $Enums.AttachmentSource | null
+  position: number | null
   createdAt: Date | null
 }
 
@@ -35,6 +47,8 @@ export type MessageAttachmentMaxAggregateOutputType = {
   id: string | null
   messageId: string | null
   assetId: string | null
+  source: $Enums.AttachmentSource | null
+  position: number | null
   createdAt: Date | null
 }
 
@@ -42,15 +56,27 @@ export type MessageAttachmentCountAggregateOutputType = {
   id: number
   messageId: number
   assetId: number
+  source: number
+  position: number
   createdAt: number
   _all: number
 }
 
 
+export type MessageAttachmentAvgAggregateInputType = {
+  position?: true
+}
+
+export type MessageAttachmentSumAggregateInputType = {
+  position?: true
+}
+
 export type MessageAttachmentMinAggregateInputType = {
   id?: true
   messageId?: true
   assetId?: true
+  source?: true
+  position?: true
   createdAt?: true
 }
 
@@ -58,6 +84,8 @@ export type MessageAttachmentMaxAggregateInputType = {
   id?: true
   messageId?: true
   assetId?: true
+  source?: true
+  position?: true
   createdAt?: true
 }
 
@@ -65,6 +93,8 @@ export type MessageAttachmentCountAggregateInputType = {
   id?: true
   messageId?: true
   assetId?: true
+  source?: true
+  position?: true
   createdAt?: true
   _all?: true
 }
@@ -107,6 +137,18 @@ export type MessageAttachmentAggregateArgs<ExtArgs extends runtime.Types.Extensi
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: MessageAttachmentAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: MessageAttachmentSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: MessageAttachmentMinAggregateInputType
@@ -137,6 +179,8 @@ export type MessageAttachmentGroupByArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   _count?: MessageAttachmentCountAggregateInputType | true
+  _avg?: MessageAttachmentAvgAggregateInputType
+  _sum?: MessageAttachmentSumAggregateInputType
   _min?: MessageAttachmentMinAggregateInputType
   _max?: MessageAttachmentMaxAggregateInputType
 }
@@ -145,8 +189,12 @@ export type MessageAttachmentGroupByOutputType = {
   id: string
   messageId: string
   assetId: string
+  source: $Enums.AttachmentSource
+  position: number
   createdAt: Date
   _count: MessageAttachmentCountAggregateOutputType | null
+  _avg: MessageAttachmentAvgAggregateOutputType | null
+  _sum: MessageAttachmentSumAggregateOutputType | null
   _min: MessageAttachmentMinAggregateOutputType | null
   _max: MessageAttachmentMaxAggregateOutputType | null
 }
@@ -173,6 +221,8 @@ export type MessageAttachmentWhereInput = {
   id?: Prisma.UuidFilter<"MessageAttachment"> | string
   messageId?: Prisma.UuidFilter<"MessageAttachment"> | string
   assetId?: Prisma.UuidFilter<"MessageAttachment"> | string
+  source?: Prisma.EnumAttachmentSourceFilter<"MessageAttachment"> | $Enums.AttachmentSource
+  position?: Prisma.IntFilter<"MessageAttachment"> | number
   createdAt?: Prisma.DateTimeFilter<"MessageAttachment"> | Date | string
   message?: Prisma.XOR<Prisma.MessageScalarRelationFilter, Prisma.MessageWhereInput>
   asset?: Prisma.XOR<Prisma.MediaAssetScalarRelationFilter, Prisma.MediaAssetWhereInput>
@@ -182,6 +232,8 @@ export type MessageAttachmentOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   messageId?: Prisma.SortOrder
   assetId?: Prisma.SortOrder
+  source?: Prisma.SortOrder
+  position?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   message?: Prisma.MessageOrderByWithRelationInput
   asset?: Prisma.MediaAssetOrderByWithRelationInput
@@ -189,24 +241,31 @@ export type MessageAttachmentOrderByWithRelationInput = {
 
 export type MessageAttachmentWhereUniqueInput = Prisma.AtLeast<{
   id?: string
-  assetId?: string
+  messageId_assetId?: Prisma.MessageAttachmentMessageIdAssetIdCompoundUniqueInput
   AND?: Prisma.MessageAttachmentWhereInput | Prisma.MessageAttachmentWhereInput[]
   OR?: Prisma.MessageAttachmentWhereInput[]
   NOT?: Prisma.MessageAttachmentWhereInput | Prisma.MessageAttachmentWhereInput[]
   messageId?: Prisma.UuidFilter<"MessageAttachment"> | string
+  assetId?: Prisma.UuidFilter<"MessageAttachment"> | string
+  source?: Prisma.EnumAttachmentSourceFilter<"MessageAttachment"> | $Enums.AttachmentSource
+  position?: Prisma.IntFilter<"MessageAttachment"> | number
   createdAt?: Prisma.DateTimeFilter<"MessageAttachment"> | Date | string
   message?: Prisma.XOR<Prisma.MessageScalarRelationFilter, Prisma.MessageWhereInput>
   asset?: Prisma.XOR<Prisma.MediaAssetScalarRelationFilter, Prisma.MediaAssetWhereInput>
-}, "id" | "assetId">
+}, "id" | "messageId_assetId">
 
 export type MessageAttachmentOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   messageId?: Prisma.SortOrder
   assetId?: Prisma.SortOrder
+  source?: Prisma.SortOrder
+  position?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.MessageAttachmentCountOrderByAggregateInput
+  _avg?: Prisma.MessageAttachmentAvgOrderByAggregateInput
   _max?: Prisma.MessageAttachmentMaxOrderByAggregateInput
   _min?: Prisma.MessageAttachmentMinOrderByAggregateInput
+  _sum?: Prisma.MessageAttachmentSumOrderByAggregateInput
 }
 
 export type MessageAttachmentScalarWhereWithAggregatesInput = {
@@ -216,34 +275,44 @@ export type MessageAttachmentScalarWhereWithAggregatesInput = {
   id?: Prisma.UuidWithAggregatesFilter<"MessageAttachment"> | string
   messageId?: Prisma.UuidWithAggregatesFilter<"MessageAttachment"> | string
   assetId?: Prisma.UuidWithAggregatesFilter<"MessageAttachment"> | string
+  source?: Prisma.EnumAttachmentSourceWithAggregatesFilter<"MessageAttachment"> | $Enums.AttachmentSource
+  position?: Prisma.IntWithAggregatesFilter<"MessageAttachment"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"MessageAttachment"> | Date | string
 }
 
 export type MessageAttachmentCreateInput = {
   id?: string
+  source?: $Enums.AttachmentSource
+  position?: number
   createdAt?: Date | string
   message: Prisma.MessageCreateNestedOneWithoutAttachmentsInput
-  asset: Prisma.MediaAssetCreateNestedOneWithoutMessageAttachmentInput
+  asset: Prisma.MediaAssetCreateNestedOneWithoutMessageAttachmentsInput
 }
 
 export type MessageAttachmentUncheckedCreateInput = {
   id?: string
   messageId: string
   assetId: string
+  source?: $Enums.AttachmentSource
+  position?: number
   createdAt?: Date | string
 }
 
 export type MessageAttachmentUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  source?: Prisma.EnumAttachmentSourceFieldUpdateOperationsInput | $Enums.AttachmentSource
+  position?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   message?: Prisma.MessageUpdateOneRequiredWithoutAttachmentsNestedInput
-  asset?: Prisma.MediaAssetUpdateOneRequiredWithoutMessageAttachmentNestedInput
+  asset?: Prisma.MediaAssetUpdateOneRequiredWithoutMessageAttachmentsNestedInput
 }
 
 export type MessageAttachmentUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   messageId?: Prisma.StringFieldUpdateOperationsInput | string
   assetId?: Prisma.StringFieldUpdateOperationsInput | string
+  source?: Prisma.EnumAttachmentSourceFieldUpdateOperationsInput | $Enums.AttachmentSource
+  position?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -251,11 +320,15 @@ export type MessageAttachmentCreateManyInput = {
   id?: string
   messageId: string
   assetId: string
+  source?: $Enums.AttachmentSource
+  position?: number
   createdAt?: Date | string
 }
 
 export type MessageAttachmentUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  source?: Prisma.EnumAttachmentSourceFieldUpdateOperationsInput | $Enums.AttachmentSource
+  position?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -263,12 +336,9 @@ export type MessageAttachmentUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   messageId?: Prisma.StringFieldUpdateOperationsInput | string
   assetId?: Prisma.StringFieldUpdateOperationsInput | string
+  source?: Prisma.EnumAttachmentSourceFieldUpdateOperationsInput | $Enums.AttachmentSource
+  position?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-}
-
-export type MessageAttachmentNullableScalarRelationFilter = {
-  is?: Prisma.MessageAttachmentWhereInput | null
-  isNot?: Prisma.MessageAttachmentWhereInput | null
 }
 
 export type MessageAttachmentListRelationFilter = {
@@ -281,17 +351,30 @@ export type MessageAttachmentOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type MessageAttachmentMessageIdAssetIdCompoundUniqueInput = {
+  messageId: string
+  assetId: string
+}
+
 export type MessageAttachmentCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   messageId?: Prisma.SortOrder
   assetId?: Prisma.SortOrder
+  source?: Prisma.SortOrder
+  position?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+}
+
+export type MessageAttachmentAvgOrderByAggregateInput = {
+  position?: Prisma.SortOrder
 }
 
 export type MessageAttachmentMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   messageId?: Prisma.SortOrder
   assetId?: Prisma.SortOrder
+  source?: Prisma.SortOrder
+  position?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -299,39 +382,55 @@ export type MessageAttachmentMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   messageId?: Prisma.SortOrder
   assetId?: Prisma.SortOrder
+  source?: Prisma.SortOrder
+  position?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
-export type MessageAttachmentCreateNestedOneWithoutAssetInput = {
-  create?: Prisma.XOR<Prisma.MessageAttachmentCreateWithoutAssetInput, Prisma.MessageAttachmentUncheckedCreateWithoutAssetInput>
-  connectOrCreate?: Prisma.MessageAttachmentCreateOrConnectWithoutAssetInput
-  connect?: Prisma.MessageAttachmentWhereUniqueInput
+export type MessageAttachmentSumOrderByAggregateInput = {
+  position?: Prisma.SortOrder
 }
 
-export type MessageAttachmentUncheckedCreateNestedOneWithoutAssetInput = {
-  create?: Prisma.XOR<Prisma.MessageAttachmentCreateWithoutAssetInput, Prisma.MessageAttachmentUncheckedCreateWithoutAssetInput>
-  connectOrCreate?: Prisma.MessageAttachmentCreateOrConnectWithoutAssetInput
-  connect?: Prisma.MessageAttachmentWhereUniqueInput
+export type MessageAttachmentCreateNestedManyWithoutAssetInput = {
+  create?: Prisma.XOR<Prisma.MessageAttachmentCreateWithoutAssetInput, Prisma.MessageAttachmentUncheckedCreateWithoutAssetInput> | Prisma.MessageAttachmentCreateWithoutAssetInput[] | Prisma.MessageAttachmentUncheckedCreateWithoutAssetInput[]
+  connectOrCreate?: Prisma.MessageAttachmentCreateOrConnectWithoutAssetInput | Prisma.MessageAttachmentCreateOrConnectWithoutAssetInput[]
+  createMany?: Prisma.MessageAttachmentCreateManyAssetInputEnvelope
+  connect?: Prisma.MessageAttachmentWhereUniqueInput | Prisma.MessageAttachmentWhereUniqueInput[]
 }
 
-export type MessageAttachmentUpdateOneWithoutAssetNestedInput = {
-  create?: Prisma.XOR<Prisma.MessageAttachmentCreateWithoutAssetInput, Prisma.MessageAttachmentUncheckedCreateWithoutAssetInput>
-  connectOrCreate?: Prisma.MessageAttachmentCreateOrConnectWithoutAssetInput
-  upsert?: Prisma.MessageAttachmentUpsertWithoutAssetInput
-  disconnect?: Prisma.MessageAttachmentWhereInput | boolean
-  delete?: Prisma.MessageAttachmentWhereInput | boolean
-  connect?: Prisma.MessageAttachmentWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.MessageAttachmentUpdateToOneWithWhereWithoutAssetInput, Prisma.MessageAttachmentUpdateWithoutAssetInput>, Prisma.MessageAttachmentUncheckedUpdateWithoutAssetInput>
+export type MessageAttachmentUncheckedCreateNestedManyWithoutAssetInput = {
+  create?: Prisma.XOR<Prisma.MessageAttachmentCreateWithoutAssetInput, Prisma.MessageAttachmentUncheckedCreateWithoutAssetInput> | Prisma.MessageAttachmentCreateWithoutAssetInput[] | Prisma.MessageAttachmentUncheckedCreateWithoutAssetInput[]
+  connectOrCreate?: Prisma.MessageAttachmentCreateOrConnectWithoutAssetInput | Prisma.MessageAttachmentCreateOrConnectWithoutAssetInput[]
+  createMany?: Prisma.MessageAttachmentCreateManyAssetInputEnvelope
+  connect?: Prisma.MessageAttachmentWhereUniqueInput | Prisma.MessageAttachmentWhereUniqueInput[]
 }
 
-export type MessageAttachmentUncheckedUpdateOneWithoutAssetNestedInput = {
-  create?: Prisma.XOR<Prisma.MessageAttachmentCreateWithoutAssetInput, Prisma.MessageAttachmentUncheckedCreateWithoutAssetInput>
-  connectOrCreate?: Prisma.MessageAttachmentCreateOrConnectWithoutAssetInput
-  upsert?: Prisma.MessageAttachmentUpsertWithoutAssetInput
-  disconnect?: Prisma.MessageAttachmentWhereInput | boolean
-  delete?: Prisma.MessageAttachmentWhereInput | boolean
-  connect?: Prisma.MessageAttachmentWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.MessageAttachmentUpdateToOneWithWhereWithoutAssetInput, Prisma.MessageAttachmentUpdateWithoutAssetInput>, Prisma.MessageAttachmentUncheckedUpdateWithoutAssetInput>
+export type MessageAttachmentUpdateManyWithoutAssetNestedInput = {
+  create?: Prisma.XOR<Prisma.MessageAttachmentCreateWithoutAssetInput, Prisma.MessageAttachmentUncheckedCreateWithoutAssetInput> | Prisma.MessageAttachmentCreateWithoutAssetInput[] | Prisma.MessageAttachmentUncheckedCreateWithoutAssetInput[]
+  connectOrCreate?: Prisma.MessageAttachmentCreateOrConnectWithoutAssetInput | Prisma.MessageAttachmentCreateOrConnectWithoutAssetInput[]
+  upsert?: Prisma.MessageAttachmentUpsertWithWhereUniqueWithoutAssetInput | Prisma.MessageAttachmentUpsertWithWhereUniqueWithoutAssetInput[]
+  createMany?: Prisma.MessageAttachmentCreateManyAssetInputEnvelope
+  set?: Prisma.MessageAttachmentWhereUniqueInput | Prisma.MessageAttachmentWhereUniqueInput[]
+  disconnect?: Prisma.MessageAttachmentWhereUniqueInput | Prisma.MessageAttachmentWhereUniqueInput[]
+  delete?: Prisma.MessageAttachmentWhereUniqueInput | Prisma.MessageAttachmentWhereUniqueInput[]
+  connect?: Prisma.MessageAttachmentWhereUniqueInput | Prisma.MessageAttachmentWhereUniqueInput[]
+  update?: Prisma.MessageAttachmentUpdateWithWhereUniqueWithoutAssetInput | Prisma.MessageAttachmentUpdateWithWhereUniqueWithoutAssetInput[]
+  updateMany?: Prisma.MessageAttachmentUpdateManyWithWhereWithoutAssetInput | Prisma.MessageAttachmentUpdateManyWithWhereWithoutAssetInput[]
+  deleteMany?: Prisma.MessageAttachmentScalarWhereInput | Prisma.MessageAttachmentScalarWhereInput[]
+}
+
+export type MessageAttachmentUncheckedUpdateManyWithoutAssetNestedInput = {
+  create?: Prisma.XOR<Prisma.MessageAttachmentCreateWithoutAssetInput, Prisma.MessageAttachmentUncheckedCreateWithoutAssetInput> | Prisma.MessageAttachmentCreateWithoutAssetInput[] | Prisma.MessageAttachmentUncheckedCreateWithoutAssetInput[]
+  connectOrCreate?: Prisma.MessageAttachmentCreateOrConnectWithoutAssetInput | Prisma.MessageAttachmentCreateOrConnectWithoutAssetInput[]
+  upsert?: Prisma.MessageAttachmentUpsertWithWhereUniqueWithoutAssetInput | Prisma.MessageAttachmentUpsertWithWhereUniqueWithoutAssetInput[]
+  createMany?: Prisma.MessageAttachmentCreateManyAssetInputEnvelope
+  set?: Prisma.MessageAttachmentWhereUniqueInput | Prisma.MessageAttachmentWhereUniqueInput[]
+  disconnect?: Prisma.MessageAttachmentWhereUniqueInput | Prisma.MessageAttachmentWhereUniqueInput[]
+  delete?: Prisma.MessageAttachmentWhereUniqueInput | Prisma.MessageAttachmentWhereUniqueInput[]
+  connect?: Prisma.MessageAttachmentWhereUniqueInput | Prisma.MessageAttachmentWhereUniqueInput[]
+  update?: Prisma.MessageAttachmentUpdateWithWhereUniqueWithoutAssetInput | Prisma.MessageAttachmentUpdateWithWhereUniqueWithoutAssetInput[]
+  updateMany?: Prisma.MessageAttachmentUpdateManyWithWhereWithoutAssetInput | Prisma.MessageAttachmentUpdateManyWithWhereWithoutAssetInput[]
+  deleteMany?: Prisma.MessageAttachmentScalarWhereInput | Prisma.MessageAttachmentScalarWhereInput[]
 }
 
 export type MessageAttachmentCreateNestedManyWithoutMessageInput = {
@@ -376,8 +475,14 @@ export type MessageAttachmentUncheckedUpdateManyWithoutMessageNestedInput = {
   deleteMany?: Prisma.MessageAttachmentScalarWhereInput | Prisma.MessageAttachmentScalarWhereInput[]
 }
 
+export type EnumAttachmentSourceFieldUpdateOperationsInput = {
+  set?: $Enums.AttachmentSource
+}
+
 export type MessageAttachmentCreateWithoutAssetInput = {
   id?: string
+  source?: $Enums.AttachmentSource
+  position?: number
   createdAt?: Date | string
   message: Prisma.MessageCreateNestedOneWithoutAttachmentsInput
 }
@@ -385,6 +490,8 @@ export type MessageAttachmentCreateWithoutAssetInput = {
 export type MessageAttachmentUncheckedCreateWithoutAssetInput = {
   id?: string
   messageId: string
+  source?: $Enums.AttachmentSource
+  position?: number
   createdAt?: Date | string
 }
 
@@ -393,38 +500,52 @@ export type MessageAttachmentCreateOrConnectWithoutAssetInput = {
   create: Prisma.XOR<Prisma.MessageAttachmentCreateWithoutAssetInput, Prisma.MessageAttachmentUncheckedCreateWithoutAssetInput>
 }
 
-export type MessageAttachmentUpsertWithoutAssetInput = {
-  update: Prisma.XOR<Prisma.MessageAttachmentUpdateWithoutAssetInput, Prisma.MessageAttachmentUncheckedUpdateWithoutAssetInput>
-  create: Prisma.XOR<Prisma.MessageAttachmentCreateWithoutAssetInput, Prisma.MessageAttachmentUncheckedCreateWithoutAssetInput>
-  where?: Prisma.MessageAttachmentWhereInput
+export type MessageAttachmentCreateManyAssetInputEnvelope = {
+  data: Prisma.MessageAttachmentCreateManyAssetInput | Prisma.MessageAttachmentCreateManyAssetInput[]
+  skipDuplicates?: boolean
 }
 
-export type MessageAttachmentUpdateToOneWithWhereWithoutAssetInput = {
-  where?: Prisma.MessageAttachmentWhereInput
+export type MessageAttachmentUpsertWithWhereUniqueWithoutAssetInput = {
+  where: Prisma.MessageAttachmentWhereUniqueInput
+  update: Prisma.XOR<Prisma.MessageAttachmentUpdateWithoutAssetInput, Prisma.MessageAttachmentUncheckedUpdateWithoutAssetInput>
+  create: Prisma.XOR<Prisma.MessageAttachmentCreateWithoutAssetInput, Prisma.MessageAttachmentUncheckedCreateWithoutAssetInput>
+}
+
+export type MessageAttachmentUpdateWithWhereUniqueWithoutAssetInput = {
+  where: Prisma.MessageAttachmentWhereUniqueInput
   data: Prisma.XOR<Prisma.MessageAttachmentUpdateWithoutAssetInput, Prisma.MessageAttachmentUncheckedUpdateWithoutAssetInput>
 }
 
-export type MessageAttachmentUpdateWithoutAssetInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  message?: Prisma.MessageUpdateOneRequiredWithoutAttachmentsNestedInput
+export type MessageAttachmentUpdateManyWithWhereWithoutAssetInput = {
+  where: Prisma.MessageAttachmentScalarWhereInput
+  data: Prisma.XOR<Prisma.MessageAttachmentUpdateManyMutationInput, Prisma.MessageAttachmentUncheckedUpdateManyWithoutAssetInput>
 }
 
-export type MessageAttachmentUncheckedUpdateWithoutAssetInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  messageId?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+export type MessageAttachmentScalarWhereInput = {
+  AND?: Prisma.MessageAttachmentScalarWhereInput | Prisma.MessageAttachmentScalarWhereInput[]
+  OR?: Prisma.MessageAttachmentScalarWhereInput[]
+  NOT?: Prisma.MessageAttachmentScalarWhereInput | Prisma.MessageAttachmentScalarWhereInput[]
+  id?: Prisma.UuidFilter<"MessageAttachment"> | string
+  messageId?: Prisma.UuidFilter<"MessageAttachment"> | string
+  assetId?: Prisma.UuidFilter<"MessageAttachment"> | string
+  source?: Prisma.EnumAttachmentSourceFilter<"MessageAttachment"> | $Enums.AttachmentSource
+  position?: Prisma.IntFilter<"MessageAttachment"> | number
+  createdAt?: Prisma.DateTimeFilter<"MessageAttachment"> | Date | string
 }
 
 export type MessageAttachmentCreateWithoutMessageInput = {
   id?: string
+  source?: $Enums.AttachmentSource
+  position?: number
   createdAt?: Date | string
-  asset: Prisma.MediaAssetCreateNestedOneWithoutMessageAttachmentInput
+  asset: Prisma.MediaAssetCreateNestedOneWithoutMessageAttachmentsInput
 }
 
 export type MessageAttachmentUncheckedCreateWithoutMessageInput = {
   id?: string
   assetId: string
+  source?: $Enums.AttachmentSource
+  position?: number
   createdAt?: Date | string
 }
 
@@ -454,37 +575,67 @@ export type MessageAttachmentUpdateManyWithWhereWithoutMessageInput = {
   data: Prisma.XOR<Prisma.MessageAttachmentUpdateManyMutationInput, Prisma.MessageAttachmentUncheckedUpdateManyWithoutMessageInput>
 }
 
-export type MessageAttachmentScalarWhereInput = {
-  AND?: Prisma.MessageAttachmentScalarWhereInput | Prisma.MessageAttachmentScalarWhereInput[]
-  OR?: Prisma.MessageAttachmentScalarWhereInput[]
-  NOT?: Prisma.MessageAttachmentScalarWhereInput | Prisma.MessageAttachmentScalarWhereInput[]
-  id?: Prisma.UuidFilter<"MessageAttachment"> | string
-  messageId?: Prisma.UuidFilter<"MessageAttachment"> | string
-  assetId?: Prisma.UuidFilter<"MessageAttachment"> | string
-  createdAt?: Prisma.DateTimeFilter<"MessageAttachment"> | Date | string
+export type MessageAttachmentCreateManyAssetInput = {
+  id?: string
+  messageId: string
+  source?: $Enums.AttachmentSource
+  position?: number
+  createdAt?: Date | string
+}
+
+export type MessageAttachmentUpdateWithoutAssetInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  source?: Prisma.EnumAttachmentSourceFieldUpdateOperationsInput | $Enums.AttachmentSource
+  position?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  message?: Prisma.MessageUpdateOneRequiredWithoutAttachmentsNestedInput
+}
+
+export type MessageAttachmentUncheckedUpdateWithoutAssetInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  messageId?: Prisma.StringFieldUpdateOperationsInput | string
+  source?: Prisma.EnumAttachmentSourceFieldUpdateOperationsInput | $Enums.AttachmentSource
+  position?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type MessageAttachmentUncheckedUpdateManyWithoutAssetInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  messageId?: Prisma.StringFieldUpdateOperationsInput | string
+  source?: Prisma.EnumAttachmentSourceFieldUpdateOperationsInput | $Enums.AttachmentSource
+  position?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type MessageAttachmentCreateManyMessageInput = {
   id?: string
   assetId: string
+  source?: $Enums.AttachmentSource
+  position?: number
   createdAt?: Date | string
 }
 
 export type MessageAttachmentUpdateWithoutMessageInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  source?: Prisma.EnumAttachmentSourceFieldUpdateOperationsInput | $Enums.AttachmentSource
+  position?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  asset?: Prisma.MediaAssetUpdateOneRequiredWithoutMessageAttachmentNestedInput
+  asset?: Prisma.MediaAssetUpdateOneRequiredWithoutMessageAttachmentsNestedInput
 }
 
 export type MessageAttachmentUncheckedUpdateWithoutMessageInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   assetId?: Prisma.StringFieldUpdateOperationsInput | string
+  source?: Prisma.EnumAttachmentSourceFieldUpdateOperationsInput | $Enums.AttachmentSource
+  position?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type MessageAttachmentUncheckedUpdateManyWithoutMessageInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   assetId?: Prisma.StringFieldUpdateOperationsInput | string
+  source?: Prisma.EnumAttachmentSourceFieldUpdateOperationsInput | $Enums.AttachmentSource
+  position?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -494,6 +645,8 @@ export type MessageAttachmentSelect<ExtArgs extends runtime.Types.Extensions.Int
   id?: boolean
   messageId?: boolean
   assetId?: boolean
+  source?: boolean
+  position?: boolean
   createdAt?: boolean
   message?: boolean | Prisma.MessageDefaultArgs<ExtArgs>
   asset?: boolean | Prisma.MediaAssetDefaultArgs<ExtArgs>
@@ -503,6 +656,8 @@ export type MessageAttachmentSelectCreateManyAndReturn<ExtArgs extends runtime.T
   id?: boolean
   messageId?: boolean
   assetId?: boolean
+  source?: boolean
+  position?: boolean
   createdAt?: boolean
   message?: boolean | Prisma.MessageDefaultArgs<ExtArgs>
   asset?: boolean | Prisma.MediaAssetDefaultArgs<ExtArgs>
@@ -512,6 +667,8 @@ export type MessageAttachmentSelectUpdateManyAndReturn<ExtArgs extends runtime.T
   id?: boolean
   messageId?: boolean
   assetId?: boolean
+  source?: boolean
+  position?: boolean
   createdAt?: boolean
   message?: boolean | Prisma.MessageDefaultArgs<ExtArgs>
   asset?: boolean | Prisma.MediaAssetDefaultArgs<ExtArgs>
@@ -521,10 +678,12 @@ export type MessageAttachmentSelectScalar = {
   id?: boolean
   messageId?: boolean
   assetId?: boolean
+  source?: boolean
+  position?: boolean
   createdAt?: boolean
 }
 
-export type MessageAttachmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "messageId" | "assetId" | "createdAt", ExtArgs["result"]["messageAttachment"]>
+export type MessageAttachmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "messageId" | "assetId" | "source" | "position" | "createdAt", ExtArgs["result"]["messageAttachment"]>
 export type MessageAttachmentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   message?: boolean | Prisma.MessageDefaultArgs<ExtArgs>
   asset?: boolean | Prisma.MediaAssetDefaultArgs<ExtArgs>
@@ -551,6 +710,11 @@ export type $MessageAttachmentPayload<ExtArgs extends runtime.Types.Extensions.I
      * The file (media_assets): name, type, size, dimensions and duration live there.
      */
     assetId: string
+    source: $Enums.AttachmentSource
+    /**
+     * Order inside the message, from 0.
+     */
+    position: number
     createdAt: Date
   }, ExtArgs["result"]["messageAttachment"]>
   composites: {}
@@ -980,6 +1144,8 @@ export interface MessageAttachmentFieldRefs {
   readonly id: Prisma.FieldRef<"MessageAttachment", 'String'>
   readonly messageId: Prisma.FieldRef<"MessageAttachment", 'String'>
   readonly assetId: Prisma.FieldRef<"MessageAttachment", 'String'>
+  readonly source: Prisma.FieldRef<"MessageAttachment", 'AttachmentSource'>
+  readonly position: Prisma.FieldRef<"MessageAttachment", 'Int'>
   readonly createdAt: Prisma.FieldRef<"MessageAttachment", 'DateTime'>
 }
     

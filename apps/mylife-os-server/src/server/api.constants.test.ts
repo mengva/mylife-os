@@ -2,7 +2,7 @@ import { describe, expect, it } from "bun:test";
 import { parseApiPrefix } from "./api.constants";
 
 describe("parseApiPrefix", () => {
-    it("is /api/v1 when nothing is set", () => {
+    it("is API_PREFIX of the settings (/api/v1 in tests) when it is given nothing", () => {
         for (const value of [undefined, "", "  "]) expect(parseApiPrefix(value)).toBe("/api/v1");
     });
 

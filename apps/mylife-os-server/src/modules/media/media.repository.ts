@@ -1,7 +1,8 @@
 import { prisma } from "@/server/config/config.db";
 import type { Prisma } from "@/server/generated/client";
 import type { MediaReadyData } from "./media.type";
-import { legacyFileFacts } from "./media.utils";
+import type { MediaVisualKind } from "@workspace/shared/schema/media";
+import { legacyFileFacts, VISUAL_FILE_SELECT } from "./media.utils";
 
 type DbClient = Prisma.TransactionClient | typeof prisma;
 
@@ -17,10 +18,12 @@ const ASSET_SELECT = {
     songCover: { select: { id: true } },
     profileAvatar: { select: { userId: true } },
     transactionAttachment: { select: { id: true } },
-    messageAttachment: { select: { id: true } },
+    messageAttachments: { select: { id: true }, take: 1 },
     songAudio: { select: { id: true } },
     contactAvatar: { select: { id: true } },
     conversationAvatar: { select: { id: true } },
+    galleryItem: { select: { id: true } },
+    dataBackup: { select: { id: true } },
 } satisfies Prisma.MediaAssetSelect;
 
 /**
@@ -31,10 +34,12 @@ export const UNLINKED_ASSET = {
     songCover: { is: null },
     profileAvatar: { is: null },
     transactionAttachment: { is: null },
-    messageAttachment: { is: null },
+    messageAttachments: { none: {} },
     songAudio: { is: null },
     contactAvatar: { is: null },
     conversationAvatar: { is: null },
+    galleryItem: { is: null },
+    dataBackup: { is: null },
 } satisfies Prisma.MediaAssetWhereInput;
 
 export type MediaAssetRow = Prisma.MediaAssetGetPayload<{ select: typeof ASSET_SELECT }>;
@@ -52,6 +57,15 @@ export interface LegacyFile {
 /** What the clean-up needs to delete a file. */
 const PURGE_SELECT = { id: true, storageKey: true, resourceType: true } satisfies Prisma.MediaAssetSelect;
 export type MediaPurgeRow = Prisma.MediaAssetGetPayload<{ select: typeof PURGE_SELECT }>;
+
+const LIBRARY_SELECT = {
+    id: true,
+    caption: true,
+    takenAt: true,
+    asset: { select: VISUAL_FILE_SELECT },
+} satisfies Prisma.GalleryItemSelect;
+
+const VISUAL_KINDS: MediaVisualKind[] = ["IMAGE", "VIDEO"];
 
 export class MediaRepository {
     static create(data: Prisma.MediaAssetUncheckedCreateInput, db: DbClient = prisma) {
@@ -77,6 +91,55 @@ export class MediaRepository {
             where: { id, userId, status: "READY", transactionAttachment: { is: { userId } } },
             select: { storageKey: true, isPrivate: true },
         });
+    }
+
+    /**
+     * Where a photo or video is stored, when the user may see it: it is in a message (not deleted) of a
+     * conversation they are in, or in their own library. Null for anything else.
+     */
+    static findChatFile(userId: string, id: string) {
+        return prisma.mediaAsset.findFirst({
+            where: {
+                id,
+                status: "READY",
+                kind: { in: VISUAL_KINDS },
+                OR: [
+                    {
+                        messageAttachments: {
+                            some: { message: { deletedAt: null, conversation: { participants: { some: { userId, leftAt: null } } } } },
+                        },
+                    },
+                    { galleryItem: { is: { userId, deletedAt: null } } },
+                ],
+            },
+            select: { storageKey: true, isPrivate: true, kind: true, format: true },
+        });
+    }
+
+    // ---------------------------------------------------------------- library (gallery_items)
+
+    /** Newest first, `take + 1` rows so the caller can tell whether more exist. */
+    static findLibrary(userId: string, take: number, kind?: MediaVisualKind, cursor?: string) {
+        return prisma.galleryItem.findMany({
+            where: { userId, deletedAt: null, asset: { is: { status: "READY", kind: kind ?? { in: VISUAL_KINDS } } } },
+            select: LIBRARY_SELECT,
+            orderBy: [{ takenAt: "desc" }, { id: "desc" }],
+            take: take + 1,
+            ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+        });
+    }
+
+    /** Which of these files are photos or videos in the user's own library. */
+    static findLibraryAssets(userId: string, ids: string[]) {
+        return prisma.mediaAsset.findMany({
+            where: { id: { in: ids }, userId, status: "READY", kind: { in: VISUAL_KINDS }, galleryItem: { is: { userId, deletedAt: null } } },
+            select: { id: true, kind: true },
+        });
+    }
+
+    static addToLibrary(userId: string, assetIds: string[], db: DbClient = prisma) {
+        if (assetIds.length === 0) return Promise.resolve({ count: 0 });
+        return db.galleryItem.createMany({ data: assetIds.map((assetId) => ({ userId, assetId })) });
     }
 
     /** Confirmed or released images under `prefix` that are still public, by id. */

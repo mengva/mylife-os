@@ -56,6 +56,7 @@ export const serverEnv = () =>
     API_ORIGIN: API_URL,
     CORS_ORIGIN: WEB_URL,
     TRUST_PROXY: "false",
+    API_PREFIX: "/api/v1",
     PUBLIC_REGISTRATION: "true",
     DATABASE_URL,
     ALGORITHM: "HS256",

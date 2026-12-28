@@ -10,6 +10,7 @@ const [
     { MediaRepository: Repo },
     { MediaStorage },
     { toContactPhotoUrl },
+    { toChatMediaUrl, toChatThumbnailUrl },
     { toReceiptThumbnailUrl, toReceiptUrl },
     { getMediaMessage },
 ] = await Promise.all([
@@ -19,6 +20,7 @@ const [
     import("../media.repository"),
     import("../media.storage"),
     import("../media.contactPhotoLink"),
+    import("../media.chatLink"),
     import("../media.receiptLink"),
     import("@/server/locales/media/locale.media"),
 ]);
@@ -57,9 +59,9 @@ beforeEach(() => {
 });
 afterEach(restore);
 
-const open = (url: string, token?: string, locale = "en") =>
+const open = (url: string, token?: string, locale = "en", headers: Record<string, string> = {}) =>
     app.request(`https://api.mylifeos.test${url}`, {
-        headers: { "x-locale": locale, ...(token ? { cookie: `tok_auth=${token}` } : {}) },
+        headers: { "x-locale": locale, ...(token ? { cookie: `tok_auth=${token}` } : {}), ...headers },
     });
 const link = toContactPhotoUrl(OWNER, PHOTO);
 
@@ -170,5 +172,85 @@ describe("GET /media/receipts/:assetId", () => {
         const response = await open(receipt, "owner", "lo");
         expect(response.status).toBe(503);
         expect(await response.json()).toEqual({ success: false, message: getMediaMessage("lo", "storageUnavailable") });
+    });
+});
+
+describe("GET /media/chat/:assetId", () => {
+    const FRIEND = "33333333-3333-4333-8333-333333333333";
+    const IMAGE = "88888888-8888-4888-8888-888888888888";
+    const VIDEO = "99999999-9999-4999-8999-999999999999";
+    let openVideo: ReturnType<typeof mock<(...args: unknown[]) => Promise<unknown>>>;
+
+    beforeEach(() => {
+        sessions.friend = session(FRIEND);
+        // OWNER and FRIEND are in the conversation, OTHER is not.
+        patch(Repo, "findChatFile", async (userId: string, id: string) => {
+            if (userId === OTHER) return null;
+            if (id === IMAGE) return { storageKey: "app/chat-images/u/a", isPrivate: true, kind: "IMAGE", format: "jpg" };
+            return id === VIDEO ? { storageKey: "app/chat-videos/u/a", isPrivate: true, kind: "VIDEO", format: "mov" } : null;
+        });
+        openVideo = mock<(...args: unknown[]) => Promise<unknown>>(async (_key, _format, _private, range) => ({
+            status: range ? 206 : 200, body: new Response(BYTES).body, contentLength: "3", contentRange: range ? "bytes 0-2/9" : null,
+        }));
+        patch(MediaStorage, "openVideo", openVideo);
+    });
+
+    it("sends a photo, whole or as a small square, to everyone in the conversation", async () => {
+        for (const [id, token] of [[OWNER, "owner"], [FRIEND, "friend"]] as const) {
+            const response = await open(toChatMediaUrl(id, IMAGE), token);
+            expect(response.status).toBe(200);
+            expect(response.headers.get("content-type")).toBe("image/webp");
+            expect(response.headers.get("cache-control")).toBe("private, max-age=3600");
+            expect(response.headers.get("vary")).toContain("Cookie");
+        }
+        await open(toChatThumbnailUrl(OWNER, IMAGE), "owner");
+        expect(readImage.mock.calls[0]).toEqual(["app/chat-images/u/a", 1600, true, "whole"]);
+        expect(readImage.mock.calls[2]).toEqual(["app/chat-images/u/a", 320, true]);
+    });
+
+    it("sends a video whole, or the part the browser asks for", async () => {
+        const url = toChatMediaUrl(FRIEND, VIDEO);
+        const whole = await open(url, "friend");
+        expect(whole.status).toBe(200);
+        expect(whole.headers.get("content-type")).toBe("video/mp4");
+        expect(whole.headers.get("accept-ranges")).toBe("bytes");
+        expect(new Uint8Array(await whole.arrayBuffer())).toEqual(BYTES);
+
+        const part = await open(url, "friend", "en", { range: "bytes=0-2" });
+        expect(part.status).toBe(206);
+        expect(part.headers.get("content-range")).toBe("bytes 0-2/9");
+        await open(url, "friend", "en", { range: "bytes=0-2,5-6" });
+        expect(openVideo.mock.calls.map((call) => call[3])).toEqual([undefined, "bytes=0-2", undefined]);
+
+        openVideo.mockImplementation(async () => "range");
+        expect((await open(url, "friend", "en", { range: "bytes=99-" })).status).toBe(416);
+    });
+
+    it("refuses a visitor who is not signed in, and someone who is not in the conversation", async () => {
+        for (const id of [IMAGE, VIDEO]) {
+            await expectRefused(await open(toChatMediaUrl(OWNER, id)), 401);
+            await expectRefused(await open(toChatMediaUrl(OWNER, id), "other"), 404);
+            await expectRefused(await open(toChatMediaUrl(OTHER, id), "other"), 404);
+        }
+        expect(openVideo).not.toHaveBeenCalled();
+    });
+
+    it("refuses an expired or missing signature and the link of a receipt", async () => {
+        await expectRefused(await open(toChatMediaUrl(OWNER, IMAGE, Date.now() - 3 * 60 * 60 * 1000), "owner"), 404);
+        await expectRefused(await open(`/media/chat/${IMAGE}`, "owner"), 404);
+        await expectRefused(await open(toReceiptUrl(OWNER, IMAGE).replace("/receipts/", "/chat/"), "owner"), 404);
+    });
+
+    it("answers 404 when a file is gone and 503 when storage fails, without saying why", async () => {
+        openVideo.mockImplementation(async () => null);
+        expect((await open(toChatMediaUrl(OWNER, VIDEO), "owner")).status).toBe(404);
+        const failure = async () => { throw new Error("Storage answered 500"); };
+        openVideo.mockImplementation(failure);
+        readImage.mockImplementation(failure);
+        for (const id of [IMAGE, VIDEO]) {
+            const response = await open(toChatMediaUrl(OWNER, id), "owner", "lo");
+            expect(response.status).toBe(503);
+            expect(await response.json()).toEqual({ success: false, message: getMediaMessage("lo", "storageUnavailable") });
+        }
     });
 });

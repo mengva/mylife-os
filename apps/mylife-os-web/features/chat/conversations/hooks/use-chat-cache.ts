@@ -81,7 +81,7 @@ export function useChatCache() {
         const hide = (m: ChatMessage): ChatMessage => {
           const replyTo =
             m.replyTo?.id === messageId ? { ...m.replyTo, content: null, isDeleted: true } : m.replyTo
-          return m.id === messageId ? { ...m, content: null, isDeleted: true, reactions: [], replyTo } : { ...m, replyTo }
+          return m.id === messageId ? { ...m, content: null, isDeleted: true, reactions: [], attachments: [], replyTo } : { ...m, replyTo }
         }
         chat.listMessages.setInfiniteData(messagesKey(conversationId), (data) =>
           data ? { ...data, pages: data.pages.map((page) => ({ ...page, items: page.items.map(hide) })) } : data

@@ -16,6 +16,11 @@ const [{ ChatConversationsServices: Conversations }, { ChatConversationsReposito
         import("../friends/friends.services"),
         import("@workspace/shared/schema/chat"),
     ]);
+const [{ MediaRepository }, { MediaStorage }, { isValidChatMediaLink }] = await Promise.all([
+    import("@/server/modules/media/media.repository"),
+    import("@/server/modules/media/media.storage"),
+    import("@/server/modules/media/media.chatLink"),
+]);
 
 const ME = "11111111-1111-4111-8111-111111111111";
 const THEM = "22222222-2222-4222-8222-222222222222";
@@ -23,7 +28,7 @@ const actor = { userId: ME, locale: "en" as const };
 const at = new Date("2026-12-01T10:00:00.000Z");
 
 const message = (id: string, extra: Record<string, unknown> = {}) => ({
-    id, conversationId: "c1", senderId: ME, type: "TEXT", content: `text ${id}`, deletedAt: null, replyTo: null, reactions: [],
+    id, conversationId: "c1", senderId: ME, type: "TEXT", content: `text ${id}`, deletedAt: null, replyTo: null, reactions: [], attachments: [],
     clientMessageId: `client-${id}`, createdAt: at, editedAt: null, ...extra,
 });
 const user = (id: string) => ({ id, firstName: id.slice(0, 4), lastName: "Test", profile: null });
@@ -35,7 +40,7 @@ const conversation = (id: string, extra: Record<string, unknown> = {}) => ({
     ],
     ...extra,
 });
-const sendInput = { conversationId: "c1", content: "hello", clientMessageId: "client-new" };
+const sendInput = { conversationId: "c1", content: "hello", clientMessageId: "client-new", attachments: [] };
 
 const { patch, restore } = createPatcher();
 const sockets = fakeSockets();
@@ -50,7 +55,7 @@ const directChat = ({ friends = true } = {}) => {
     patch(Repo, "findParticipant", async () => ({ userId: ME, conversation: { type: "DIRECT" } }));
     patch(Repo, "findActiveParticipantIds", async () => [ME, THEM]);
     patch(ChatFriendsServices, "canChat", async () => friends);
-    const createMessage = mock(async (data: Record<string, unknown>) => message("m-new", { ...data, replyTo: null }));
+    const createMessage = mock(async (data: Record<string, unknown>) => message("m-new", { ...data, attachments: [], replyTo: null }));
     patch(Repo, "createMessage", createMessage);
     sockets.connect(ME);
     sockets.connect(THEM);
@@ -63,7 +68,9 @@ describe("conversations: send a message", () => {
 
         const dto = await Conversations.sendMessage(actor, sendInput);
 
-        expect(createMessage).toHaveBeenCalledWith({ ...sendInput, senderId: ME, replyToId: undefined });
+        expect(createMessage).toHaveBeenCalledWith({
+            conversationId: "c1", content: "hello", clientMessageId: "client-new", senderId: ME, replyToId: undefined, files: [],
+        });
         expect(dto).toMatchObject({ id: "m-new", isMine: true, content: "hello" });
         const copies = sockets.received.filter((r) => r.event === CHAT_SERVER_EVENTS.MESSAGE_NEW);
         expect(copies.map((c) => [c.userId, (c.data as { isMine: boolean }).isMine]).sort()).toEqual([[ME, true], [THEM, false]]);
@@ -326,5 +333,168 @@ describe("conversations: open a direct chat", () => {
 
         expect((await Conversations.openDirect(actor, { userId: THEM })).id).toBe("c1");
         expect(findByDirectKey).toHaveBeenCalledWith(`${ME}:${THEM}`);
+    });
+});
+
+describe("conversations: photos and videos", () => {
+    const PHOTO = "33333333-3333-4333-8333-333333333333";
+    const VIDEO = "44444444-4444-4444-8444-444444444444";
+    const library = (assetId: string) => ({ source: "MYLIFE_LIBRARY" as const, assetId, saveToLibrary: false });
+    const upload = (assetId: string, saveToLibrary = false) => ({ source: "DEVICE_UPLOAD" as const, assetId, saveToLibrary });
+    const file = (id: string, kind: string) => ({
+        asset: { id, kind, fileName: `${kind}.x`, sizeBytes: 9n, width: 60, height: 80, durationSeconds: kind === "VIDEO" ? 5 : null },
+    });
+    const linkOf = (url: string) => Object.fromEntries(new URL(url, "https://app.test").searchParams);
+
+    /** A new upload of mine, waiting to be confirmed, and what storage says about it. */
+    const uploaded = (kind: "IMAGE" | "VIDEO", stored: Record<string, unknown> = {}) => {
+        const folder = kind === "VIDEO" ? "chat-videos" : "chat-images";
+        patch(MediaRepository, "findOwned", async (userId: string, id: string) => ({
+            id, userId, kind, status: "PENDING", storageKey: `${process.env.CLOUDINARY_FOLDER}/${folder}/${userId}/${id}`, resourceType: "image",
+            isPrivate: true, createdAt: new Date(), songCover: null, profileAvatar: null, transactionAttachment: null, messageAttachments: [],
+            songAudio: null, contactAvatar: null, conversationAvatar: null, galleryItem: null, dataBackup: null,
+        }));
+        patch(MediaStorage, "findResource", async () => ({
+            format: kind === "VIDEO" ? "mp4" : "jpg", bytes: 500, width: 60, height: 80, ...(kind === "VIDEO" ? { durationSeconds: 4.6 } : {}), ...stored,
+        }));
+        patch(MediaStorage, "destroy", async () => undefined);
+        patch(MediaRepository, "markDeleted", async () => ({ count: 1 }));
+    };
+
+    it("sends a file of my library without uploading it again", async () => {
+        const { createMessage } = directChat();
+        const findLibraryAssets = mock(async () => [{ id: PHOTO, kind: "IMAGE" }]);
+        patch(MediaRepository, "findLibraryAssets", findLibraryAssets);
+
+        await Conversations.sendMessage(actor, { ...sendInput, content: "", attachments: [library(PHOTO)] });
+
+        expect(findLibraryAssets).toHaveBeenCalledWith(ME, [PHOTO] as never);
+        expect(createMessage.mock.calls[0]![0].files).toEqual([
+            { assetId: PHOTO, kind: "IMAGE", source: "MYLIFE_LIBRARY", ready: null, saveToLibrary: false },
+        ]);
+    });
+
+    it("refuses a file that is not in my own library, without saving the message", async () => {
+        const { createMessage } = directChat();
+        patch(MediaRepository, "findLibraryAssets", async () => []);
+
+        expect((await errorOf(Conversations.sendMessage(actor, { ...sendInput, attachments: [library(PHOTO)] })))?.code).toBe("NOT_FOUND");
+        expect(createMessage).not.toHaveBeenCalled();
+    });
+
+    it("sends new uploads with the facts storage reports, in their order, and keeps one in the library when asked", async () => {
+        const { createMessage } = directChat();
+        patch(MediaRepository, "findLibraryAssets", async () => [{ id: PHOTO, kind: "IMAGE" }]);
+        uploaded("VIDEO");
+
+        await Conversations.sendMessage(actor, { ...sendInput, attachments: [upload(VIDEO, true), library(PHOTO)] });
+
+        expect(createMessage.mock.calls[0]![0].files).toEqual([
+            {
+                assetId: VIDEO, kind: "VIDEO", source: "DEVICE_UPLOAD", saveToLibrary: true,
+                ready: { format: "mp4", sizeBytes: 500, width: 60, height: 80, durationSeconds: 5 },
+            },
+            { assetId: PHOTO, kind: "IMAGE", source: "MYLIFE_LIBRARY", ready: null, saveToLibrary: false },
+        ]);
+    });
+
+    it("refuses an upload of someone else, one that never arrived, and a stored file of another type or size", async () => {
+        const { createMessage } = directChat();
+        const send = () => errorOf(Conversations.sendMessage(actor, { ...sendInput, attachments: [upload(VIDEO)] }));
+
+        patch(MediaRepository, "findOwned", async () => null);
+        expect((await send())?.code).toBe("NOT_FOUND");
+
+        uploaded("VIDEO");
+        patch(MediaStorage, "findResource", async () => null);
+        expect((await send())?.code).toBe("BAD_REQUEST");
+
+        for (const stored of [{ format: "avi" }, { bytes: 50 * 1024 * 1024 + 1 }]) {
+            uploaded("VIDEO", stored);
+            expect(await send()).toMatchObject({ code: "BAD_REQUEST", message: "The uploaded file is not an accepted video or is too large." });
+        }
+        expect(createMessage).not.toHaveBeenCalled();
+    });
+
+    it("does not ask storage for a message that may not be sent", async () => {
+        directChat({ friends: false });
+        const findOwned = mock(async () => null);
+        patch(MediaRepository, "findOwned", findOwned);
+
+        expect((await errorOf(Conversations.sendMessage(actor, { ...sendInput, attachments: [upload(PHOTO)] })))?.code).toBe("FORBIDDEN");
+        expect(findOwned).not.toHaveBeenCalled();
+    });
+
+    it("gives each participant links that work only for them", async () => {
+        directChat();
+        patch(MediaRepository, "findLibraryAssets", async () => [{ id: PHOTO, kind: "IMAGE" }]);
+        patch(Repo, "createMessage", async () => message("m-new", { type: "IMAGE", content: null, attachments: [file(PHOTO, "IMAGE"), file(VIDEO, "VIDEO")] }));
+
+        const dto = await Conversations.sendMessage(actor, { ...sendInput, content: "", attachments: [library(PHOTO)] });
+
+        expect(dto).toMatchObject({ type: "IMAGE", content: null });
+        expect(dto.attachments.map((a) => [a.assetId, a.kind, a.sizeBytes, a.durationSeconds, a.thumbnailUrl === null])).toEqual([
+            [PHOTO, "IMAGE", 9, null, false], [VIDEO, "VIDEO", 9, 5, true],
+        ]);
+        for (const copy of sockets.received.filter((r) => r.event === CHAT_SERVER_EVENTS.MESSAGE_NEW)) {
+            const { url } = (copy.data as typeof dto).attachments[0]!;
+            expect(url).toStartWith(`/media/chat/${PHOTO}?`);
+            for (const viewer of [ME, THEM]) expect(isValidChatMediaLink(viewer, PHOTO, linkOf(url))).toBe(viewer === copy.userId);
+        }
+    });
+
+    it("hides the files of a deleted message, and says what a reply without text was about", async () => {
+        patch(Repo, "findParticipant", async () => ({ userId: ME }));
+        const replyTo = { id: "m0", senderId: THEM, type: "VIDEO", content: null, deletedAt: null };
+        patch(Repo, "findMessages", async () => [message("m2", { replyTo }), message("m1", { deletedAt: at, attachments: [file(PHOTO, "IMAGE")] })]);
+
+        const { items } = await Conversations.listMessages(actor, { conversationId: "c1", limit: 20 } as never);
+
+        expect(items[0]!.attachments).toEqual([]);
+        expect(items[1]!.replyTo).toMatchObject({ type: "VIDEO", content: null, isDeleted: false });
+    });
+});
+
+describe("conversations: saving files with a message", () => {
+    it("confirms the files, adds one to the library and links them in order, in one transaction", async () => {
+        const { prisma } = await import("@/server/config/config.db");
+        const calls: [string, Record<string, unknown>][] = [];
+        const record = (name: string, result: unknown = {}) => async (args: Record<string, unknown>) => {
+            calls.push([name, args]);
+            return result;
+        };
+        const tx = {
+            mediaAsset: { update: record("confirm") },
+            galleryItem: { createMany: record("library") },
+            message: { create: record("message", message("m-new")) },
+            conversation: { update: record("conversation") },
+            conversationParticipant: { update: record("participant") },
+        };
+        patch(prisma, "$transaction", async (run: (db: unknown) => unknown) => run(tx));
+        const ready = { format: "mp4", sizeBytes: 5, width: 1, height: 1, durationSeconds: 2 };
+
+        await Repo.createMessage({
+            conversationId: "c1", senderId: ME, content: "", clientMessageId: "x",
+            files: [
+                { assetId: "a", kind: "VIDEO", source: "DEVICE_UPLOAD", ready, saveToLibrary: true },
+                { assetId: "b", kind: "IMAGE", source: "MYLIFE_LIBRARY", ready: null, saveToLibrary: false },
+            ],
+        });
+
+        expect(calls.map(([name]) => name)).toEqual(["confirm", "library", "message", "conversation", "participant"]);
+        expect(calls[0]![1]).toMatchObject({ where: { id: "a" }, data: { status: "READY", durationSeconds: 2 } });
+        expect(calls[1]![1]).toEqual({ data: [{ userId: ME, assetId: "a" }] });
+        expect(calls[2]![1].data).toMatchObject({
+            type: "VIDEO", content: null,
+            attachments: { create: [{ assetId: "a", source: "DEVICE_UPLOAD", position: 0 }, { assetId: "b", source: "MYLIFE_LIBRARY", position: 1 }] },
+        });
+    });
+
+    it("takes the files out of a deleted message", async () => {
+        const { prisma } = await import("@/server/config/config.db");
+        const update = mock<(args: { data: unknown }) => Promise<unknown>>(async () => ({}));
+        patch(prisma.message, "update", update);
+        await Repo.softDeleteMessage("m1");
+        expect(update.mock.calls[0]![0].data).toMatchObject({ content: null, attachments: { deleteMany: {} } });
     });
 });

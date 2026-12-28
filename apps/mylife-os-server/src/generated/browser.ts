@@ -124,6 +124,16 @@ export type LearningRecord = Prisma.LearningRecordModel
  */
 export type MediaAsset = Prisma.MediaAssetModel
 /**
+ * Model GalleryItem
+ * A photo or video the user keeps in their gallery.
+ */
+export type GalleryItem = Prisma.GalleryItemModel
+/**
+ * Model DataBackup
+ * A saved copy of the user's records, as one private JSON file in storage.
+ */
+export type DataBackup = Prisma.DataBackupModel
+/**
  * Model Song
  * 
  */

@@ -14,8 +14,13 @@ export const MESSAGES_PAGE_SIZE_DEFAULT = 30;
 export const CONVERSATION_TYPES = ["DIRECT", "GROUP"] as const;
 export type ConversationType = (typeof CONVERSATION_TYPES)[number];
 
-export const MESSAGE_TYPES = ["TEXT", "IMAGE", "FILE", "AUDIO", "SYSTEM"] as const;
+export const MESSAGE_TYPES = ["TEXT", "IMAGE", "FILE", "AUDIO", "SYSTEM", "VIDEO"] as const;
 export type MessageType = (typeof MESSAGE_TYPES)[number];
+
+/** Where the sender took a file from: their MyLife OS library, or a new upload from the device. */
+export const ATTACHMENT_SOURCES = ["MYLIFE_LIBRARY", "DEVICE_UPLOAD"] as const;
+export type AttachmentSource = (typeof ATTACHMENT_SOURCES)[number];
+export const MESSAGE_MAX_ATTACHMENTS = 10;
 
 /** Emoji a user can react to a message with (one per user and message). */
 export const MESSAGE_REACTIONS = ["👍", "❤️", "😂", "😮", "😢", "🙏"] as const;

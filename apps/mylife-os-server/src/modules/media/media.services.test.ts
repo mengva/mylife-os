@@ -26,13 +26,15 @@ afterEach(restore);
 type Asset = {
     id: string; userId: string; kind: string; status: string; storageKey: string; resourceType: string;
     isPrivate: boolean; createdAt: Date; songCover: { id: string } | null; profileAvatar: { userId: string } | null;
-    transactionAttachment: { id: string } | null; messageAttachment: { id: string } | null; songAudio: { id: string } | null;
+    transactionAttachment: { id: string } | null; messageAttachments: { id: string }[]; songAudio: { id: string } | null;
     contactAvatar: { id: string } | null; conversationAvatar: { id: string } | null;
+    galleryItem: { id: string } | null; dataBackup: { id: string } | null;
 };
 const asset = (extra: Partial<Asset> = {}): Asset => ({
     id: ASSET, userId: USER, kind: "IMAGE", status: "PENDING", storageKey: KEY, resourceType: "image",
     isPrivate: false, createdAt: new Date(), songCover: null, profileAvatar: null,
-    transactionAttachment: null, messageAttachment: null, songAudio: null, contactAvatar: null, conversationAvatar: null, ...extra,
+    transactionAttachment: null, messageAttachments: [], songAudio: null, contactAvatar: null, conversationAvatar: null,
+    galleryItem: null, dataBackup: null, ...extra,
 });
 
 describe("createImageUpload", () => {
@@ -193,10 +195,11 @@ describe("verifyUpload", () => {
         expect((await errorOf(Media.verifyUpload(actor, ASSET, "PROFILE_AVATAR", { avatarOfUserId: USER })))?.code).toBe("BAD_REQUEST");
     });
 
-    it("refuses a file already attached to a transaction, a message or a song audio, or used as a contact or group photo", async () => {
+    it("refuses a file already attached to a transaction, a message or a song audio, used as a contact or group photo, or kept in the gallery or a backup", async () => {
         for (const link of [
-            { transactionAttachment: { id: "f" } }, { messageAttachment: { id: "f" } }, { songAudio: { id: "f" } },
+            { transactionAttachment: { id: "f" } }, { messageAttachments: [{ id: "f" }] }, { songAudio: { id: "f" } },
             { contactAvatar: { id: "c" } }, { conversationAvatar: { id: "g" } },
+            { galleryItem: { id: "p" } }, { dataBackup: { id: "b" } },
         ]) {
             patch(Repo, "findOwned", async () => asset({ status: "READY", ...link }));
             expect((await errorOf(Media.verifyUpload(actor, ASSET, "SONG_COVER", { songId: SONG })))?.code).toBe("CONFLICT");
@@ -301,5 +304,46 @@ describe("purge", () => {
         expect(await Media.purge()).toBe(0);
         expect(remove).not.toHaveBeenCalled();
         expect(find).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe("chat uploads", () => {
+    it("keeps photos and videos private, each kind in its own folder of the caller", async () => {
+        patch(Repo, "countPendingSince", async () => 0);
+        const create = mock<(data: Record<string, unknown>) => Promise<unknown>>(async () => ({}));
+        patch(Repo, "create", create);
+        const sign = mock<(...args: unknown[]) => object>(() => ({ url: "u", fields: {} }));
+        patch(MediaStorage, "signUpload", sign);
+
+        for (const [mimeType, kind, resourceType, folder, formats] of [
+            ["image/png", "IMAGE", "image", "chat-images", ["jpg", "jpeg", "png", "webp"]],
+            ["video/quicktime", "VIDEO", "video", "chat-videos", ["mp4", "webm", "mov"]],
+        ] as const) {
+            const { assetId } = await Media.createChatUpload(actor, { fileName: "a.bin", mimeType, sizeBytes: 10 });
+            const storageKey = `${BASE}/${folder}/${USER}/${assetId}`;
+            expect(create.mock.calls.at(-1)![0]).toMatchObject({ userId: USER, kind, resourceType, storageKey, isPrivate: true, status: "PENDING" });
+            expect(sign.mock.calls.at(-1)).toEqual([storageKey, resourceType, formats, true]);
+        }
+    });
+});
+
+describe("listLibrary", () => {
+    const row = (n: number, kind = "IMAGE") => ({
+        id: `g${n}`, caption: null, takenAt: new Date(n),
+        asset: { id: `a${n}`, kind, fileName: "x", sizeBytes: 7n, width: 1, height: 1, durationSeconds: null },
+    });
+
+    it("asks only for the caller's files, and pages them", async () => {
+        const findLibrary = mock(async () => [row(3, "VIDEO"), row(2), row(1)]); // limit + 1 rows
+        patch(Repo, "findLibrary", findLibrary);
+
+        const page = await Media.listLibrary(actor, { limit: 2, kind: "IMAGE", cursor: "g4" });
+
+        expect(findLibrary.mock.calls[0]).toEqual([USER, 2, "IMAGE", "g4"] as never);
+        expect(page.items.map((item) => [item.id, item.assetId, item.kind, item.sizeBytes])).toEqual([["g3", "a3", "VIDEO", 7], ["g2", "a2", "IMAGE", 7]]);
+        expect(page.items[1]!.url).toStartWith("/media/chat/a2?");
+        expect(page.nextCursor).toBe("g2");
+        patch(Repo, "findLibrary", async () => [row(1)]);
+        expect((await Media.listLibrary(actor, { limit: 2 })).nextCursor).toBeNull();
     });
 });

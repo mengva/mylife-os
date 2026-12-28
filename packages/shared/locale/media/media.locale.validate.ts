@@ -12,6 +12,8 @@ const en = {
     fileTooLarge: "The file must be at most {max} MB",
     imageTypeInvalid: "Only {types} images can be uploaded",
     audioTypeInvalid: "Only {types} audio files can be uploaded",
+    chatTypeInvalid: "Only {images} images and {videos} videos can be sent",
+    outOfRange: "{label} must be between {min} and {max}",
 };
 
 export type ValidationMessageKey = keyof typeof en;
@@ -25,6 +27,8 @@ const lo: Record<ValidationMessageKey, string> = {
     fileTooLarge: "ໄຟລ໌ຕ້ອງບໍ່ເກີນ {max} MB",
     imageTypeInvalid: "ອັບໂຫຼດໄດ້ສະເພາະຮູບ {types}",
     audioTypeInvalid: "ອັບໂຫຼດໄດ້ສະເພາະໄຟລ໌ສຽງ {types}",
+    chatTypeInvalid: "ສົ່ງໄດ້ສະເພາະຮູບ {images} ແລະ ວິດີໂອ {videos}",
+    outOfRange: "{label} ຕ້ອງຢູ່ລະຫວ່າງ {min} ຫາ {max}",
 };
 
 const th: Record<ValidationMessageKey, string> = {
@@ -36,6 +40,8 @@ const th: Record<ValidationMessageKey, string> = {
     fileTooLarge: "ไฟล์ต้องไม่เกิน {max} MB",
     imageTypeInvalid: "อัปโหลดได้เฉพาะรูป {types}",
     audioTypeInvalid: "อัปโหลดได้เฉพาะไฟล์เสียง {types}",
+    chatTypeInvalid: "ส่งได้เฉพาะรูป {images} และวิดีโอ {videos}",
+    outOfRange: "{label}ต้องอยู่ระหว่าง {min} ถึง {max}",
 };
 
 const zh: Record<ValidationMessageKey, string> = {
@@ -47,6 +53,8 @@ const zh: Record<ValidationMessageKey, string> = {
     fileTooLarge: "文件不能超过 {max} MB",
     imageTypeInvalid: "只能上传 {types} 格式的图片",
     audioTypeInvalid: "只能上传 {types} 格式的音频",
+    chatTypeInvalid: "只能发送 {images} 图片和 {videos} 视频",
+    outOfRange: "{label}必须在 {min} 到 {max} 之间",
 };
 
 const enLabels = {
@@ -54,6 +62,8 @@ const enLabels = {
     fileName: "File name",
     mimeType: "File type",
     fileSize: "File size",
+    libraryType: "Library filter",
+    pageSize: "Page size",
 };
 
 export type ValidationLabelKey = keyof typeof enLabels;
@@ -63,6 +73,8 @@ const loLabels: Record<ValidationLabelKey, string> = {
     fileName: "ຊື່ໄຟລ໌",
     mimeType: "ປະເພດໄຟລ໌",
     fileSize: "ຂະໜາດໄຟລ໌",
+    libraryType: "ຕົວກອງຄັງ",
+    pageSize: "ຈຳນວນຕໍ່ໜ້າ",
 };
 
 const thLabels: Record<ValidationLabelKey, string> = {
@@ -70,6 +82,8 @@ const thLabels: Record<ValidationLabelKey, string> = {
     fileName: "ชื่อไฟล์",
     mimeType: "ประเภทไฟล์",
     fileSize: "ขนาดไฟล์",
+    libraryType: "ตัวกรองคลัง",
+    pageSize: "จำนวนต่อหน้า",
 };
 
 const zhLabels: Record<ValidationLabelKey, string> = {
@@ -77,6 +91,8 @@ const zhLabels: Record<ValidationLabelKey, string> = {
     fileName: "文件名",
     mimeType: "文件类型",
     fileSize: "文件大小",
+    libraryType: "媒体库筛选",
+    pageSize: "每页数量",
 };
 
 export const { getValidationMessage, getValidationLabel } =
