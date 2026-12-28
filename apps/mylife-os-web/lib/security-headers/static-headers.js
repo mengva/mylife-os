@@ -8,7 +8,8 @@ export function getStaticSecurityHeaders(isProduction) {
     // Other sites cannot show our pages in a frame and trick people into clicking them.
     { key: "X-Frame-Options", value: "DENY" },
     { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-    { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+    // The gallery takes photos: only our own pages may ask for the camera.
+    { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" },
   ];
   // Not for subdomains: other sites on the same domain may not use HTTPS.
   if (isProduction) headers.push({ key: "Strict-Transport-Security", value: "max-age=31536000" });

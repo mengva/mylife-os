@@ -1,7 +1,7 @@
 "use client"
 
 import { useRef, useState } from "react"
-import { Images, Upload } from "lucide-react"
+import { Camera, Images, Upload } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
 import { ConfirmDialog } from "@workspace/ui/components/confirm-dialog"
@@ -23,6 +23,7 @@ import { useGalleryUploads } from "../hooks/use-gallery-uploads"
 import { GALLERY_FILTER_KEYS, MAX_FILES_AT_ONCE, NS, type GalleryFilter } from "../items.constants"
 import type { GalleryItem } from "../items.types"
 import { groupByMonth, itemName } from "../items.utils"
+import { CameraDialog } from "./camera-dialog"
 import { GalleryTile } from "./gallery-tile"
 import { GalleryUploads } from "./gallery-uploads"
 import { GalleryViewer } from "./gallery-viewer"
@@ -33,14 +34,14 @@ export default function GalleryPage() {
   const input = useRef<HTMLInputElement>(null)
   const [filter, setFilter] = useState<GalleryFilter>("all")
   const [issues, setIssues] = useState<string[]>([])
+  const [isCameraOpen, setIsCameraOpen] = useState(false)
   const [openId, setOpenId] = useState<string | null>(null)
   const [pendingDelete, setPendingDelete] = useState<GalleryItem | null>(null)
   const gallery = useGallery(filter)
   const { save, remove, isSaving } = useGalleryMutations()
   const { uploads, addFiles, ...uploadActions } = useGalleryUploads()
 
-  const choose = (list: FileList | null) => {
-    const chosen = [...(list ?? [])]
+  const choose = (chosen: File[]) => {
     if (chosen.length === 0) return
     const limit = t("limit", { max: MAX_FILES_AT_ONCE })
     const picked = pickVisualFiles(chosen, MAX_FILES_AT_ONCE, (file) => visualFileError(file, locale), limit)
@@ -48,16 +49,22 @@ export default function GalleryPage() {
     addFiles(picked.files)
   }
 
-  const uploadButton = (
-    <Button type="button" onClick={() => input.current?.click()}>
-      <Upload className="size-4" aria-hidden="true" />
-      {t("upload")}
-    </Button>
+  const actions = (
+    <>
+      <Button type="button" variant="outline" onClick={() => setIsCameraOpen(true)}>
+        <Camera className="size-4" aria-hidden="true" />
+        {t("camera.title")}
+      </Button>
+      <Button type="button" onClick={() => input.current?.click()}>
+        <Upload className="size-4" aria-hidden="true" />
+        {t("upload")}
+      </Button>
+    </>
   )
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t("title")} subtitle={t("subtitle")} actions={uploadButton} />
+      <PageHeader title={t("title")} subtitle={t("subtitle")} actions={actions} />
       <input
         ref={input}
         type="file"
@@ -66,7 +73,7 @@ export default function GalleryPage() {
         // Opened by the button above, the only one a screen reader should find.
         className="hidden"
         onChange={(event) => {
-          choose(event.target.files)
+          choose([...(event.target.files ?? [])])
           event.target.value = "" // the same file can be chosen again
         }}
       />
@@ -139,6 +146,7 @@ export default function GalleryPage() {
         </>
       )}
 
+      <CameraDialog open={isCameraOpen} onOpenChange={setIsCameraOpen} onSave={(photo) => choose([photo])} />
       <GalleryViewer
         items={gallery.items}
         // The question about deleting takes its place; it comes back when the answer is no.

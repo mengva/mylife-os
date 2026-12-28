@@ -40,5 +40,27 @@
   "deleteTitle": "Delete \"{{name}}\"?",
   "deleteDescription": "It moves to the trash for 30 days, where you can restore it. Chats where you sent it keep showing it.",
   "saveError": "Could not save the changes.",
-  "deleteError": "Could not delete the file."
+  "deleteError": "Could not delete the file.",
+  "camera": {
+    "title": "Take a photo",
+    "hint": "The photo is saved only when you press save. No sound is recorded.",
+    "starting": "Starting the camera… Allow it if the browser asks.",
+    "live": "Camera picture",
+    "taken": "The photo you took",
+    "shoot": "Take the photo now",
+    "stopTimer": "Stop the timer",
+    "timer": "Timer",
+    "rightAway": "Right away",
+    "seconds": "{{seconds}} s",
+    "device": "Camera",
+    "retake": "Take again",
+    "save": "Save to gallery",
+    "photoError": "Could not take the photo. Please try again.",
+    "problem": {
+      "denied": "The camera is not allowed. Allow it for this site in the browser (and in the privacy settings of a Mac or PC), then try again.",
+      "notFound": "No camera was found. Connect one and try again.",
+      "inUse": "The camera could not be opened. Close other programs that use it, then try again.",
+      "unavailable": "This browser cannot use the camera here. Open the site with https and a current browser."
+    }
+  }
 }

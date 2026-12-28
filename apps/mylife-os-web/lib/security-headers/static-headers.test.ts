@@ -9,6 +9,10 @@ describe("getStaticSecurityHeaders", () => {
     expect(headers(false)).toMatchObject({ "X-Frame-Options": "DENY", "X-Content-Type-Options": "nosniff" });
   });
 
+  it("lets only our own pages use the camera, and nobody the microphone or the location", () => {
+    expect(headers(true)["Permissions-Policy"]).toBe("camera=(self), microphone=(), geolocation=()");
+  });
+
   it("asks for HTTPS only in production, and not for subdomains", () => {
     expect(headers(false)["Strict-Transport-Security"]).toBeUndefined();
     expect(headers(true)["Strict-Transport-Security"]).toBe("max-age=31536000");

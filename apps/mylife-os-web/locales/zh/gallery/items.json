@@ -40,5 +40,27 @@
   "deleteTitle": "删除“{{name}}”？",
   "deleteDescription": "文件会在回收站保留 30 天，期间可以恢复。您发送过此文件的聊天仍会显示它。",
   "saveError": "无法保存更改。",
-  "deleteError": "无法删除文件。"
+  "deleteError": "无法删除文件。",
+  "camera": {
+    "title": "拍照",
+    "hint": "只有点按保存后照片才会保存。不会录制声音。",
+    "starting": "正在打开相机…如果浏览器询问，请允许。",
+    "live": "相机画面",
+    "taken": "您拍的照片",
+    "shoot": "立即拍照",
+    "stopTimer": "停止倒计时",
+    "timer": "定时",
+    "rightAway": "立即",
+    "seconds": "{{seconds}} 秒",
+    "device": "相机",
+    "retake": "重拍",
+    "save": "保存到相册",
+    "photoError": "无法拍照，请重试。",
+    "problem": {
+      "denied": "相机未获允许。请在浏览器中（以及 Mac 或 PC 的隐私设置中）允许此网站使用相机，然后重试。",
+      "notFound": "未找到相机。请连接相机后重试。",
+      "inUse": "无法打开相机。请关闭正在使用相机的其他程序后重试。",
+      "unavailable": "此浏览器无法在这里使用相机。请使用 https 和较新的浏览器打开网站。"
+    }
+  }
 }
