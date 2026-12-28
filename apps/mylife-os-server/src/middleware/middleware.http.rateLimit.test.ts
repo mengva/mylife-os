@@ -25,7 +25,7 @@ afterEach(() => {
 /** Runs `read` inside a real Hono request whose TCP peer is SOCKET_IP. */
 const withContext = async <T>(
     read: (c: HonoContext) => T | Promise<T>,
-    { path = "/trpc/app.auth.signIn", headers = {} }: { path?: string; headers?: Record<string, string> } = {},
+    { path = "/api/v1/trpc/app.auth.signIn", headers = {} }: { path?: string; headers?: Record<string, string> } = {},
 ): Promise<T> => {
     let result: T | undefined;
     const app = new Hono();
@@ -116,18 +116,18 @@ describe("countAuthCalls", () => {
 
     it("puts the registration endpoints under the strict auth limit (tRPC and REST)", async () => {
         for (const name of ["register", "resendRegisterCode", "verifyRegister"]) {
-            expect(await count(`/trpc/app.auth.${name}`)).toBe(1);
-            expect(await count(`/api/auth/${name}`)).toBe(1);
+            expect(await count(`/api/v1/trpc/app.auth.${name}`)).toBe(1);
+            expect(await count(`/api/v1/auth/${name}`)).toBe(1);
         }
     });
 
     it("counts each auth call in a tRPC batch", async () => {
-        expect(await count("/trpc/app.auth.register,app.auth.verifyRegister,app.auth.registrationStatus?batch=1")).toBe(2);
+        expect(await count("/api/v1/trpc/app.auth.register,app.auth.verifyRegister,app.auth.registrationStatus?batch=1")).toBe(2);
     });
 
     it("leaves the public registration status on the normal limit", async () => {
-        expect(await count("/trpc/app.auth.registrationStatus")).toBe(0);
-        expect(await count("/api/auth/registrationStatus")).toBe(0);
+        expect(await count("/api/v1/trpc/app.auth.registrationStatus")).toBe(0);
+        expect(await count("/api/v1/auth/registrationStatus")).toBe(0);
     });
 });
 
@@ -183,7 +183,7 @@ describe("limitApi", () => {
     const { patch, restore } = createPatcher();
     afterEach(restore);
 
-    const attempt = () => withContext((c) => RateLimiterMiddleware.limitApi(c, "en"), { path: "/trpc/app.dashboard.summary" });
+    const attempt = () => withContext((c) => RateLimiterMiddleware.limitApi(c, "en"), { path: "/api/v1/trpc/app.dashboard.summary" });
 
     it("uses the shared Redis counter and reports its retry time", async () => {
         patch(RateLimiterMiddleware, "store", {
@@ -216,7 +216,7 @@ describe("limitApi", () => {
         const check = (path: string) => withContext((c) => RateLimiterMiddleware.check(c, "en"), { path });
         for (let i = 0; i < 300; i++) expect(await check("/media/contacts/a")).toEqual({ limited: false });
         expect(await check("/media/contacts/a")).toMatchObject({ limited: true });
-        expect(await check("/trpc/app.dashboard.summary")).toEqual({ limited: false });
+        expect(await check("/api/v1/trpc/app.dashboard.summary")).toEqual({ limited: false });
     });
 
     it("keeps a temporary in-memory limit if Redis is unavailable", async () => {

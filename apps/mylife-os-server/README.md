@@ -164,7 +164,7 @@ Update `src/server/server.ts` to include the new routes or tRPC procedures:
 ```typescript
 // Example for tRPC procedures
 app.use(
-  '/trpc',
+  `${TRPC_PATH}/*`, // src/server/api.constants.ts
   createHonoTRPCHandler({
     router: {
       auth: authRouter,

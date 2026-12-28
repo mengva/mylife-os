@@ -8,7 +8,7 @@
 #     -t mylife-os-web .
 #
 # NEXT_PUBLIC_* values are inlined into the bundle by `next build`, and the
-# /trpc rewrite in next.config.js is fixed at build time too. Changing them
+# tRPC rewrite in next.config.js is fixed at build time too. Changing them
 # means rebuilding the image.
 
 ARG BUN_VERSION=1.4.4
@@ -44,9 +44,11 @@ FROM deps AS builder
 
 ARG NEXT_PUBLIC_API_BASE_URL
 ARG NEXT_PUBLIC_API_URL
+ARG NEXT_PUBLIC_API_PREFIX
 ARG NEXT_PUBLIC_SITE_URL
 ENV NEXT_PUBLIC_API_BASE_URL=${NEXT_PUBLIC_API_BASE_URL} \
     NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL} \
+    NEXT_PUBLIC_API_PREFIX=${NEXT_PUBLIC_API_PREFIX} \
     NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL}
 
 COPY . .

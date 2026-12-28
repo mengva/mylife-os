@@ -258,6 +258,8 @@ REST and tRPC expose the same operations. Do not convert one transport into the 
 ## 7. Environment variables
 
 - Backend: `apps/mylife-os-server/.env`; frontend: `apps/mylife-os-web/.env`.
+- Path and version of the API (tRPC and REST): `API_PREFIX` (backend) and `NEXT_PUBLIC_API_PREFIX`
+  (frontend), `/api/v1` when unset. Both must be the same, or nobody can sign in.
 - Shared constants in `packages/shared/schema/common/common.constants.ts` read env values
   through `packages/shared/env/env.ts` (file limits, allowed types, Cloudinary
   folder, project name).

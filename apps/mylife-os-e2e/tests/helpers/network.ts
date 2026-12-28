@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test"
+import { TRPC_PREFIX } from "../../src/settings"
 
-const calls = (url: URL, procedure: string) => url.pathname.startsWith("/trpc/") && url.pathname.includes(procedure)
+const calls = (url: URL, procedure: string) => url.pathname.startsWith(TRPC_PREFIX) && url.pathname.includes(procedure)
 
 /** Drops every request that asks for this, as without a connection. The answer lets them through again. */
 export async function breakRequests(page: Page, procedure: string): Promise<() => void> {
@@ -16,7 +17,7 @@ export async function emptyList(page: Page, procedure: string): Promise<void> {
   await page.route((url) => calls(url, procedure), async (route) => {
     const response = await route.fetch()
     const answers = (await response.json()) as { result: { data: unknown } }[]
-    const asked = new URL(route.request().url()).pathname.replace("/trpc/", "").split(",")
+    const asked = new URL(route.request().url()).pathname.replace(TRPC_PREFIX, "").split(",")
     answers[asked.indexOf(procedure)]!.result.data = { json: [] }
     await route.fulfill({ response, json: answers })
   })

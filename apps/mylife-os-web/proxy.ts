@@ -9,8 +9,8 @@ import { LOCALES, type Locale } from "@workspace/shared/locale/common";
 // PROTECTED_ROUTE_PREFIXES: paths that require login (e.g. "/dashboard")
 import { AUTH_TOKEN_NAME, PROTECTED_ROUTE_PREFIXES } from "./config/constants";
 
-// Works out the API server URL from environment variables
-import { resolveApiBaseUrl } from "./lib/api-url/api-url.js";
+// Work out the API server URL and the tRPC path from environment variables
+import { resolveApiBaseUrl, resolveTrpcPath } from "./lib/api-url/api-url.js";
 
 // Adds the visitor's real IP address to request headers
 import { withClientIp } from "./lib/client-ip/client-ip";
@@ -129,9 +129,11 @@ const nextWithPolicy = (request: NextRequest): NextResponse => {
 
 
 /** Paths that next.config.js rewrites to the API server. */
-// True if the path is "/trpc" or "/media", or anything under them
+const API_PATHS = [resolveTrpcPath(process.env.NEXT_PUBLIC_API_PREFIX), "/media"];
+
+// True if the path is one of them, or anything under them
 const isApiPath = (pathname: string): boolean =>
-  ["/trpc", "/media"].some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+  API_PATHS.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 
 
 // Main function: runs on every matched request before the page loads

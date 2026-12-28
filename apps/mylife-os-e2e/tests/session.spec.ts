@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test"
+import { TRPC_PREFIX } from "../src/settings"
 import { accountCard, addTransaction, createAccount } from "./helpers/finance"
 import { expect, test } from "./helpers/test"
 import { countMails, newUser, readCode, register, signOut } from "./helpers/users"
@@ -12,7 +13,7 @@ async function openMenuGroup(page: Page, name: string): Promise<void> {
   if ((await group.getAttribute("aria-expanded")) !== "true") await group.click()
 }
 
-const isApiCall = (procedure: string) => (url: URL) => url.pathname.startsWith("/trpc/") && url.pathname.includes(procedure)
+const isApiCall = (procedure: string) => (url: URL) => url.pathname.startsWith(TRPC_PREFIX) && url.pathname.includes(procedure)
 
 test("the next person in the same tab does not see the data of the one before", async ({ page }) => {
   const next = newUser("Boun")
@@ -85,7 +86,7 @@ test("a page that breaks leaves the menu, and the other pages work", async ({ pa
   await page.route(isApiCall("app.reports.summary"), async (route) => {
     const response = await route.fetch()
     const answers = (await response.json()) as { result: { data: { json: unknown } } }[]
-    const names = new URL(route.request().url()).pathname.replace("/trpc/", "").split(",")
+    const names = new URL(route.request().url()).pathname.replace(TRPC_PREFIX, "").split(",")
     answers[names.indexOf("app.reports.summary")]!.result.data.json = { currencyCode: "LAK" }
     await route.fulfill({ response, json: answers })
   })

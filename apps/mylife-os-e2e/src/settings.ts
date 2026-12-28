@@ -6,6 +6,8 @@ export const DATABASE_PORT = 5599
 
 export const WEB_URL = `http://localhost:${WEB_PORT}`
 export const API_URL = `http://localhost:${API_PORT}`
+/** What the paths of all tRPC requests start with. */
+export const TRPC_PREFIX = "/api/v1/trpc/"
 /** Redis, mailbox and image storage of the tests (start-fakes.ts). */
 export const FAKES_URL = `http://127.0.0.1:${FAKES_PORT}`
 export const DATABASE_URL = `postgresql://postgres:postgres@127.0.0.1:${DATABASE_PORT}/postgres?sslmode=disable`

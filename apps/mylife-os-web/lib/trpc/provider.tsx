@@ -8,7 +8,7 @@ import trpc from './client';
 import { createQueryClient } from './query-client';
 import { getBrowserFingerprint } from '../device/fingerprint';
 import { signCanonicalRequest } from '../device/device-crypto';
-import { resolveApiBaseUrl } from '../api-url/api-url.js';
+import { resolveApiBaseUrl, resolveTrpcPath } from '../api-url/api-url.js';
 import { resolveLocale, type Locale } from '@workspace/shared/locale/common';
 import { LOCALE_COOKIE } from '../i18n/languages';
 import { TRPC_MAX_BATCH_SIZE } from '@workspace/shared/schema/common';
@@ -30,6 +30,8 @@ const getApiUrl = (): string => {
     process.env.NEXT_PUBLIC_API_BASE_URL,
   );
 };
+
+const TRPC_PATH = resolveTrpcPath(process.env.NEXT_PUBLIC_API_PREFIX);
 
 // Module-level Promise cache: when many requests fire at the same time
 // (e.g. on page load), the fingerprint (canvas + SHA-256) is computed only once.
@@ -86,7 +88,7 @@ export function TRPCProvider({ children }: { children: ReactNode }) {
           transformer: superjson,
           // The server refuses a bigger batch; the link sends the rest in another request.
           maxItems: TRPC_MAX_BATCH_SIZE,
-          url: typeof window !== 'undefined' ? '/trpc' : `${getApiUrl()}/trpc`,
+          url: typeof window !== 'undefined' ? TRPC_PATH : `${getApiUrl()}${TRPC_PATH}`,
 
           // Static-style headers attached to every request.
           // NOTE: these are NOT part of the signed payload, so they can be

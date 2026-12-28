@@ -4,7 +4,7 @@ import os from 'node:os';
 import { resolve } from 'node:path';
 import { stripVTControlCharacters } from 'node:util';
 import { config as loadEnv } from 'dotenv';
-import { resolveApiBaseUrl } from '../api-url/api-url.js';
+import { resolveApiBaseUrl, resolveTrpcPath } from '../api-url/api-url.js';
 import pkg from '../../package.json';
 
 const useColor = Boolean(process.stdout.isTTY) && !process.env.NO_COLOR;
@@ -109,6 +109,7 @@ function printWebBanner(options: {
         settings.NEXT_PUBLIC_API_URL,
         settings.NEXT_PUBLIC_API_BASE_URL,
     ).replace(/\/$/, '');
+    const trpcPath = resolveTrpcPath(settings.NEXT_PUBLIC_API_PREFIX);
 
     console.log('');
     console.log(
@@ -119,7 +120,7 @@ function printWebBanner(options: {
     const endpoints: Array<[string, string]> = [
         ['Local', localUrl],
         ...(networkUrl ? [['Network', networkUrl] as [string, string]] : []),
-        ['tRPC Proxy', `/trpc -> ${apiBaseUrl}/trpc`],
+        ['tRPC Proxy', `${trpcPath} -> ${apiBaseUrl}${trpcPath}`],
     ];
 
     for (const [label, url] of endpoints) {

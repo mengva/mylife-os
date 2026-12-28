@@ -34,7 +34,7 @@ const ipFor = async (headers: Record<string, string>, { secret = SECRET, trust =
         ip = getIPAddress(c);
         return c.text("ok");
     });
-    await app.request("/trpc/x", { headers }, { incoming: { socket: { remoteAddress: WEB_SERVER_IP } } });
+    await app.request("/api/v1/trpc/x", { headers }, { incoming: { socket: { remoteAddress: WEB_SERVER_IP } } });
     return ip;
 };
 
@@ -94,7 +94,7 @@ describe("rate limit of two visitors of the web app", () => {
 
         const app = new Hono();
         app.all("*", async (c) => c.json(await RateLimiterMiddleware.limitAuth(c, "en")));
-        const signIn = async (ip: string) => (await (await app.request("/trpc/app.auth.signIn", { headers: fromWeb(ip) })).json()).limited;
+        const signIn = async (ip: string) => (await (await app.request("/api/v1/trpc/app.auth.signIn", { headers: fromWeb(ip) })).json()).limited;
 
         for (let i = 0; i < 15; i++) expect(await signIn("198.51.100.66")).toBe(false);
         expect(await signIn("198.51.100.66")).toBe(true);
