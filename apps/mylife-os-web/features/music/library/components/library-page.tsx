@@ -12,15 +12,17 @@ import { EmptyState } from "@/components/common/empty-state"
 import { PageHeader } from "@/components/common/page-header"
 import { MusicChip } from "@/components/music/music-chip"
 import { AUDIO_KINDS, LIBRARY_SORTS, type AudioKind, type LibrarySort } from "@workspace/shared/schema/music"
-import { playerControls, usePlayerStore } from "@/features/music/player"
+import { playerControls, usePlayerStore, type PlayerQueue } from "@/features/music/player"
 import { useLibrary } from "../hooks/use-library"
-import { COMMON_NS, LIBRARY_PAGE_SIZE, NS, SEARCH_DEBOUNCE_MS, UPLOAD_HREF } from "../library.constants"
-import type { LibraryTab } from "../library.types"
+import { COMMON_NS, LIBRARY_PAGE_SIZE, LIBRARY_QUEUE_ID, NS, SEARCH_DEBOUNCE_MS, UPLOAD_HREF } from "../library.constants"
+import type { LibraryTab, LibraryTrack } from "../library.types"
 import { LibraryPager } from "./library-pager"
 import { LibraryStats } from "./library-stats"
 import { ListeningHistoryList } from "./listening-history-list"
 import { NowPlayingCard } from "./now-playing-card"
 import { TrackList } from "./track-list"
+
+const queueOf = (tracks: LibraryTrack[]): PlayerQueue => ({ source: "LIBRARY", id: LIBRARY_QUEUE_ID, tracks })
 
 export default function LibraryPage() {
   const { t } = useT(NS)
@@ -48,7 +50,7 @@ export default function LibraryPage() {
 
   // "Next" and "previous" follow the list as it is on the screen. While it loads the earlier one stays.
   useEffect(() => {
-    if (tracks.length > 0) playerControls.setQueue(tracks)
+    if (tracks.length > 0) playerControls.setQueue(queueOf(tracks))
   }, [tracks])
 
   const hasFilter = Boolean(kind || search.trim())
@@ -157,7 +159,10 @@ export default function LibraryPage() {
               tracks={tracks}
               currentId={currentId}
               isPlaying={isPlaying}
-              onPlay={(track) => playerControls.play(track, tracks)}
+              onPlay={(track) =>
+                // Also when it was started from a playlist: that goes on afterwards.
+                track.id === currentId ? playerControls.toggle() : playerControls.play(track, queueOf(tracks))
+              }
             />
             <LibraryPager page={page} total={total} pageSize={LIBRARY_PAGE_SIZE} onPage={setPage} />
           </>

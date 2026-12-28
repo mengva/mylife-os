@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test"
 import { menuLink, openMenuGroup } from "./helpers/menu"
 import {
   createSong,
@@ -150,6 +151,74 @@ test("a song is saved to a playlist from its lyrics, once", async ({ page }) => 
 
   await page.goto("/music/playlists")
   await expect(page.getByRole("main").getByRole("listitem").filter({ hasText: "Long song.wav" })).toHaveCount(1)
+})
+
+/** Makes a playlist of these songs, in this order, and leaves its page open. */
+async function createPlaylist(page: Page, name: string, songs: string[]): Promise<void> {
+  await page.goto("/music/playlists")
+  await page.getByRole("button", { name: "New playlist" }).click()
+  await page.getByLabel("Playlist name…").fill(name)
+  await page.getByRole("button", { name: "Create" }).click()
+  await expect(page.getByRole("heading", { name, exact: true, level: 2 })).toBeVisible()
+  for (const song of songs) {
+    await page.getByLabel("Add audio…").selectOption({ label: `${song}.wav · ${song} · 1:00` })
+    await page.getByRole("button", { name: "Add", exact: true }).click()
+    await expect(track(page, song)).toBeVisible()
+  }
+}
+const track = (page: Page, song: string) => page.getByRole("main").getByRole("listitem").filter({ hasText: `${song}.wav` })
+
+test("a playlist plays in its order on every page, also after a look at the library", async ({ page }) => {
+  for (const song of ["One", "Two", "Three"]) await createSongWithAudio(page, song, 60)
+  await createPlaylist(page, "Evening", ["Two", "One", "Three"])
+  const main = page.getByRole("main")
+
+  await main.getByRole("button", { name: "Play", exact: true }).click()
+  await expect(playerBar(page)).toContainText("Two")
+  await expectPlaying(page)
+  await expect(track(page, "Two")).toHaveAttribute("aria-current", "true")
+  await listenedTo(page, 4)
+
+  // The library lists the newest first: Three would be before Two there.
+  await menuLink(page, "Music library").click()
+  await expect(main.getByRole("button", { name: "Pause Two.wav" })).toBeVisible()
+  await playerBar(page).getByRole("button", { name: "Next track" }).click()
+  await expect(playerBar(page)).toContainText("One")
+
+  const listens = await openHistory(page)
+  await expect(listens.filter({ hasText: "Two" })).toContainText("Playlist")
+})
+
+test("a playlist can start at any track, and follows its order when that changes", async ({ page }) => {
+  for (const song of ["One", "Two", "Three"]) await createSongWithAudio(page, song, 60)
+  await createPlaylist(page, "Evening", ["One", "Two", "Three"])
+
+  await page.getByRole("button", { name: "Play Two.wav" }).click()
+  await expect(playerBar(page)).toContainText("Two")
+  await expectPlaying(page)
+  // The button above the tracks is for the same playlist.
+  await page.getByRole("main").getByRole("button", { name: "Pause", exact: true }).click()
+  await expect(page.getByRole("button", { name: "Play Two.wav" })).toBeVisible()
+  await page.getByRole("button", { name: "Play Two.wav" }).click()
+  await expectPlaying(page)
+
+  await track(page, "Three").getByRole("button", { name: "Remove from playlist" }).click()
+  await expect(track(page, "Three")).toHaveCount(0)
+  await track(page, "Two").getByRole("button", { name: "Move up" }).click()
+  await expect(page.getByRole("main").getByRole("listitem").filter({ hasText: ".wav" }).first()).toContainText("Two")
+  // The message about the change is above the bar, not on its buttons.
+  const barTop = (await playerBar(page).boundingBox())!.y
+  // It slides in from below, so this is about where it comes to rest.
+  await expect
+    .poll(async () => {
+      const message = await page.getByText("Order saved.").boundingBox()
+      return message ? message.y + message.height : Infinity
+    })
+    .toBeLessThanOrEqual(barTop)
+  await playerBar(page).getByRole("button", { name: "Next track" }).click()
+  await expect(playerBar(page)).toContainText("One")
+  await playerBar(page).getByRole("button", { name: "Next track" }).click()
+  await expect(playerBar(page)).toContainText("Two")
 })
 
 test.describe("on a phone", () => {

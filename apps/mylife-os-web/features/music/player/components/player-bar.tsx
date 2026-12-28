@@ -1,5 +1,6 @@
 "use client"
 
+import { useEffect } from "react"
 import Link from "next/link"
 import { Pause, Play, SkipBack, SkipForward, X } from "lucide-react"
 import { useT } from "next-i18next/client"
@@ -10,7 +11,7 @@ import { formatDuration } from "@/lib/music/music-format"
 import trpc from "@/lib/trpc/client"
 import { usePlayer } from "../hooks/use-player"
 import { playerControls } from "../player.controls"
-import { LIBRARY_HREF, NS } from "../player.constants"
+import { BAR_HEIGHT, LIBRARY_HREF, NS } from "../player.constants"
 import { usePlayerStore } from "../player.store"
 import type { PlayerTrack } from "../player.types"
 
@@ -28,11 +29,18 @@ function Bar({ track }: { track: PlayerTrack }) {
   // The cover and the heart of now, not of the moment the song was started.
   const { data: song } = trpc.app.music.songs.get.useQuery({ id: track.song.id })
 
+  // What else is at the bottom of the screen makes room: messages, and pages as high as the screen.
+  useEffect(() => {
+    const { style } = document.documentElement
+    style.setProperty("--player-height", BAR_HEIGHT)
+    return () => void style.removeProperty("--player-height")
+  }, [])
+
   return (
     <section
       aria-label={t("player.bar")}
-      // Its height is `--player-height` in app-shell.tsx.
-      className="sticky bottom-0 z-30 flex h-20 flex-col justify-center gap-1 border-t border-border bg-card px-3 text-card-foreground sm:px-4 print:hidden!"
+      style={{ height: BAR_HEIGHT }}
+      className="sticky bottom-0 z-30 flex flex-col justify-center gap-1 border-t border-border bg-card px-3 text-card-foreground sm:px-4 print:hidden!"
     >
       <Progress />
       <div className="flex items-center gap-2 sm:gap-3">

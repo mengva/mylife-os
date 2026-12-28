@@ -1,13 +1,15 @@
 "use client"
 
 import { useMemo } from "react"
-import { ChevronDown, ChevronUp, Trash2, X } from "lucide-react"
+import { ChevronDown, ChevronUp, Pause, Play, Trash2, X } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
+import { cn } from "@workspace/ui/lib/utils"
 import { AudioKindBadge } from "@/components/music/audio-kind-badge"
 import { MusicCover } from "@/components/music/music-cover"
 import { formatDuration } from "@/lib/music/music-format"
 import type { PlaylistMoveDirection } from "@workspace/shared/schema/music"
+import { usePlayPlaylist } from "../hooks/use-play-playlist"
 import { NS } from "../playlists.constants"
 import type { PlaylistDetail as Playlist } from "../playlists.types"
 import { PlaylistAddAudio } from "./playlist-add-audio"
@@ -26,6 +28,7 @@ interface Props {
 export function PlaylistDetail({ playlist, busy, onDelete, onAdd, onRemove, onMove }: Props) {
   const { t } = useT(NS)
   const { tracks } = playlist
+  const { currentId, isPlaying, toggle, playTrack } = usePlayPlaylist(playlist)
   const usedAudioIds = useMemo(() => new Set(tracks.map((track) => track.audioId)), [tracks])
 
   return (
@@ -39,6 +42,12 @@ export function PlaylistDetail({ playlist, busy, onDelete, onAdd, onRemove, onMo
             {t("trackCount", { count: playlist.trackCount })} · {t("totalTime", { time: formatDuration(playlist.totalDurationSeconds) })}
           </p>
         </div>
+        {tracks.length > 0 && (
+          <Button onClick={toggle}>
+            {isPlaying ? <Pause className="size-4" /> : <Play className="size-4" />}
+            {t(isPlaying ? "pause" : "play")}
+          </Button>
+        )}
         <Button
           variant="outline"
           className="text-destructive"
@@ -55,13 +64,32 @@ export function PlaylistDetail({ playlist, busy, onDelete, onAdd, onRemove, onMo
         <ol className="space-y-0.5">
           {tracks.map((track, index) => {
             const { audioId, song } = track
+            const isCurrent = audioId === currentId
             return (
               <li
                 key={audioId}
-                className="grid grid-cols-[28px_40px_1fr_auto] items-center gap-3 rounded-xl px-2.5 py-2 transition-colors hover:bg-brand-soft sm:grid-cols-[28px_40px_1fr_auto_auto_auto]"
+                aria-current={isCurrent || undefined}
+                className={cn(
+                  "grid grid-cols-[28px_40px_1fr_auto] items-center gap-3 rounded-xl px-2.5 py-2 transition-colors hover:bg-brand-soft sm:grid-cols-[28px_40px_1fr_auto_auto_auto]",
+                  isCurrent && "bg-brand-soft",
+                )}
               >
                 <span className="text-center tabular-nums text-muted-foreground">{index + 1}</span>
-                <MusicCover seed={song.id} title={song.title} size="sm" imageUrl={song.coverUrl} />
+                {/* On the cover: a phone has no room for one more column. */}
+                <span className="relative">
+                  <MusicCover seed={song.id} title={song.title} size="sm" imageUrl={song.coverUrl}>
+                    {/* No letter: it would show through behind the button. */}
+                    {""}
+                  </MusicCover>
+                  <button
+                    type="button"
+                    onClick={() => playTrack(audioId)}
+                    aria-label={t(isCurrent && isPlaying ? "pauseTrack" : "playTrack", { title: track.title })}
+                    className="absolute inset-0 grid place-items-center rounded-xl bg-deep/55 text-primary-foreground transition-colors hover:bg-deep/75 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                  >
+                    {isCurrent && isPlaying ? <Pause className="size-4.5" /> : <Play className="size-4.5" />}
+                  </button>
+                </span>
                 <div className="min-w-0">
                   <b className="block truncate font-semibold">{track.title}</b>
                   <small className="block truncate text-muted-foreground">{song.title}</small>

@@ -19,6 +19,8 @@ export function AppToaster() {
     <div data-app-toaster aria-live="off">
       <Toaster
         position="bottom-right"
+        // Above the music player, whose buttons are in the same corner.
+        containerStyle={{ bottom: "calc(16px + var(--player-height, 0px))" }}
         toastOptions={{
           style: { background: SURFACE, color: "var(--p-ink)", border: "1px solid var(--p-line)" },
           success: icon("var(--p-income)"),

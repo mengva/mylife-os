@@ -1,7 +1,7 @@
 import type { ListenEndStatus, ZodValidationRecordListenInput } from "@workspace/shared/schema/music"
 import { MIN_LISTEN_SECONDS, SAVE_EVERY_SECONDS } from "./player.constants"
 import { usePlayerStore } from "./player.store"
-import type { PlayerTrack } from "./player.types"
+import type { PlayerQueue, PlayerTrack } from "./player.types"
 
 interface Options {
   audio: HTMLAudioElement
@@ -24,14 +24,14 @@ export function createPlayer({ audio, onListen, createId }: Options) {
   let lastTime = 0
 
   const save = (status: ListenEndStatus) => {
-    const { current: track, listenId } = store.getState()
+    const { current: track, listenId, queue } = store.getState()
     const listenedSeconds = Math.round(listened)
     if (!track || !listenId || listenedSeconds < MIN_LISTEN_SECONDS) return
     saved = listened
     onListen({
       listenId,
       audioId: track.id,
-      source: "LIBRARY",
+      source: queue?.source ?? "LIBRARY",
       status,
       lastPosition: Math.round(audio.currentTime),
       listenedSeconds,
@@ -58,10 +58,12 @@ export function createPlayer({ audio, onListen, createId }: Options) {
 
   const step = (direction: 1 | -1, status: ListenEndStatus) => {
     const { queue, current } = store.getState()
-    if (!queue.length) return
+    const tracks = queue?.tracks ?? []
+    // Every track was taken out of the list: the current one is the last.
+    if (!tracks.length && status !== "COMPLETED") return
     save(status)
-    const index = queue.findIndex((track) => track.id === current?.id)
-    const next = queue[(index + direction + queue.length) % queue.length]
+    const index = tracks.findIndex((track) => track.id === current?.id)
+    const next = tracks[(index + direction + tracks.length) % tracks.length]
     if (next) load(next)
   }
 
@@ -108,16 +110,25 @@ export function createPlayer({ audio, onListen, createId }: Options) {
   }
 
   return {
-    /** Plays a track of `queue`, or toggles play/pause when it is already the current one. */
-    play: (track: PlayerTrack, queue: PlayerTrack[]) => {
-      const { current } = store.getState()
-      store.setState({ queue })
-      if (current?.id === track.id) return toggle()
+    /**
+     * Plays a track of `queue`, or toggles play/pause when it is already the current one. When that
+     * was started from another list, it goes on without a break and this list comes next.
+     */
+    play: (track: PlayerTrack, queue: PlayerQueue) => {
+      const { current, queue: before } = store.getState()
+      if (current?.id === track.id) {
+        store.setState({ queue })
+        if (before?.id === queue.id || audio.paused) toggle()
+        return
+      }
       save("SKIPPED")
+      store.setState({ queue })
       load(track)
     },
-    /** The list the current track is in has changed (sorted, filtered, another page). */
-    setQueue: (queue: PlayerTrack[]) => store.setState({ queue }),
+    /** The tracks of this list have changed (sorted, filtered, moved). Another list that plays is left alone. */
+    setQueue: (queue: PlayerQueue) => {
+      if (store.getState().queue?.id === queue.id) store.setState({ queue })
+    },
     toggle,
     seek: (seconds: number) => {
       if (!store.getState().current) return

@@ -25,6 +25,8 @@ export interface PlaylistTrackDto {
     /** Audio title, or the file name when no title was given. */
     title: string;
     durationSeconds: number | null;
+    /** URL the browser can play directly. */
+    streamUrl: string;
     song: PlaylistSongDto;
 }
 

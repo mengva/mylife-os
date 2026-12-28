@@ -1,6 +1,6 @@
 import type { Locator, Page } from "@playwright/test"
 import { menuLink, openMenuGroup } from "./menu"
-import { expect } from "./test"
+import { expect, resetRateLimits } from "./test"
 
 const SAMPLES_PER_SECOND = 8_000
 
@@ -46,6 +46,8 @@ export async function uploadAudio(page: Page, song: string, seconds: number): Pr
 }
 
 export async function createSongWithAudio(page: Page, title: string, seconds: number): Promise<void> {
+  // Several songs in a row are more requests a minute than a person makes.
+  await resetRateLimits()
   await createSong(page, title)
   await uploadAudio(page, title, seconds)
 }

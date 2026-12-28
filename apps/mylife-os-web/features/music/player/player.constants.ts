@@ -3,6 +3,9 @@ export const NS = "music/library"
 
 export const LIBRARY_HREF = "/music/library"
 
+/** Also the CSS variable `--player-height` while the bar is on the screen. */
+export const BAR_HEIGHT = "5rem"
+
 /** Listens shorter than this are not saved to listening history. */
 export const MIN_LISTEN_SECONDS = 3
 

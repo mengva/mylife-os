@@ -1,12 +1,12 @@
 import { createUserStore } from "@/lib/store/user-store"
-import type { PlayerTrack } from "./player.types"
+import type { PlayerQueue, PlayerTrack } from "./player.types"
 
 export interface PlayerState {
   current: PlayerTrack | null
   /** The listen of the current track, as it is in the listening history. */
   listenId: string | null
-  /** What "next" and "previous" go through. */
-  queue: PlayerTrack[]
+  /** The list the current track was started from. */
+  queue: PlayerQueue | null
   isPlaying: boolean
   /** Seconds. */
   position: number
@@ -19,7 +19,7 @@ export interface PlayerState {
 export const usePlayerStore = createUserStore<PlayerState>(() => ({
   current: null,
   listenId: null,
-  queue: [],
+  queue: null,
   isPlaying: false,
   position: 0,
   duration: 0,
