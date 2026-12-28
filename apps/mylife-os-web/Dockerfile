@@ -19,6 +19,7 @@ FROM oven/bun:${BUN_VERSION} AS bun
 # Next.js runs on Node; Bun is only used to install from bun.lock.
 FROM node:${NODE_VERSION}-bookworm-slim AS base
 COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
+RUN ln -s bun /usr/local/bin/bunx
 ENV NEXT_TELEMETRY_DISABLED=1
 WORKDIR /app
 

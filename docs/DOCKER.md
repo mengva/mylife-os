@@ -137,7 +137,10 @@ The same from the repo root with Bun:
 | `bun run docker:local:down` | Stops what `docker:local:up` started |
 
 On your own computer use `docker:local:up`, not `docker:up`: with `localhost` addresses the web
-container cannot reach the API without `docker-compose.local.yml`.
+container cannot reach the API without `docker-compose.local.yml`. That file also lets the server
+reach a PostgreSQL on this computer, so `localhost` in `DATABASE_URL` can stay. Only the server:
+apply migrations to such a database with `bunx prisma migrate deploy` in `apps/mylife-os-server`,
+not with `docker:migrate`.
 
 ### Migrations that add rules on values
 
