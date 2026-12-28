@@ -19,6 +19,15 @@ describeProcedures(
             // A GIF is not an accepted image type.
             invalid: { purpose: "SONG_COVER", fileName: "cover.gif", mimeType: "image/gif", sizeBytes: 2048 },
         },
+        {
+            path: "media.createChatUpload", service: Media, method: "createChatUpload",
+            input: { fileName: "trip.mp4", mimeType: "video/mp4", sizeBytes: 2048 },
+            invalid: { fileName: "page.html", mimeType: "text/html", sizeBytes: 2048 },
+        },
+        {
+            path: "media.listLibrary", service: Media, method: "listLibrary",
+            input: { kind: "VIDEO", limit: 24 }, invalid: { kind: "AUDIO", limit: 24 },
+        },
     ],
     { get: getMediaMessage as never, logTag: "[media]" }
 );
@@ -56,5 +65,35 @@ describe("shared media schema", () => {
         expect(message({ ...valid, fileName: "../etc/passwd.png" })).toBe("ຊື່ໄຟລ໌ ຕ້ອງບໍ່ມີໂຟນເດີ ຫຼື ຕົວອັກສອນພິເສດ");
         expect(message({ ...valid, fileName: "cover\u0007.png" })).toBe("ຊື່ໄຟລ໌ ຕ້ອງບໍ່ມີໂຟນເດີ ຫຼື ຕົວອັກສອນພິເສດ");
         expect(message({ ...valid, purpose: "AVATAR" })).toBe("ກະລຸນາເລືອກ ຈຸດປະສົງການອັບໂຫຼດ ທີ່ຖືກຕ້ອງ");
+    });
+});
+
+describe("shared chat upload schema", () => {
+    const lo = getMediaValidation("lo");
+    const MB = 1024 * 1024;
+    const problem = (mimeType: string, sizeBytes: number) =>
+        lo.zodValidationCreateChatUpload.safeParse({ fileName: "a.bin", mimeType, sizeBytes }).error?.issues[0]?.message;
+
+    it("accepts photos up to 10 MB and videos up to 50 MB", () => {
+        for (const type of ["image/jpeg", "image/png", "image/webp"]) {
+            expect(problem(type, 10 * MB)).toBeUndefined();
+            expect(problem(type, 10 * MB + 1)).toBe("ໄຟລ໌ຕ້ອງບໍ່ເກີນ 10 MB");
+        }
+        for (const type of ["video/mp4", "video/webm", "video/quicktime"]) {
+            expect(problem(type, 50 * MB)).toBeUndefined();
+            expect(problem(type, 50 * MB + 1)).toBe("ໄຟລ໌ຕ້ອງບໍ່ເກີນ 50 MB");
+        }
+    });
+
+    it("refuses other types and empty files", () => {
+        for (const type of ["image/svg+xml", "image/gif", "video/x-msvideo", "application/pdf", ""]) {
+            expect(problem(type, 10)).toBe("ສົ່ງໄດ້ສະເພາະຮູບ JPG, PNG, WebP ແລະ ວິດີໂອ MP4, WebM, MOV");
+        }
+        expect(problem("video/mp4", 0)).toBe("ໄຟລ໌ບໍ່ມີຂໍ້ມູນ");
+    });
+
+    it("a library page has 24 files unless asked, and at most 60", () => {
+        expect(lo.zodValidationListLibrary.parse({})).toEqual({ limit: 24 });
+        expect(lo.zodValidationListLibrary.safeParse({ limit: 61 }).success).toBe(false);
     });
 });

@@ -5062,6 +5062,8 @@ export const MessageAttachmentScalarFieldEnum = {
   id: 'id',
   messageId: 'messageId',
   assetId: 'assetId',
+  source: 'source',
+  position: 'position',
   createdAt: 'createdAt'
 } as const
 
@@ -5556,6 +5558,20 @@ export type EnumMessageTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$Pris
  * Reference to a field of type 'MessageType[]'
  */
 export type ListEnumMessageTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MessageType[]'>
+    
+
+
+/**
+ * Reference to a field of type 'AttachmentSource'
+ */
+export type EnumAttachmentSourceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AttachmentSource'>
+    
+
+
+/**
+ * Reference to a field of type 'AttachmentSource[]'
+ */
+export type ListEnumAttachmentSourceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AttachmentSource[]'>
     
 
 /**

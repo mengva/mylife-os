@@ -908,6 +908,23 @@ export type EnumMessageTypeWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumMessageTypeFilter<$PrismaModel>
 }
 
+export type EnumAttachmentSourceFilter<$PrismaModel = never> = {
+  equals?: $Enums.AttachmentSource | Prisma.EnumAttachmentSourceFieldRefInput<$PrismaModel>
+  in?: $Enums.AttachmentSource[] | Prisma.ListEnumAttachmentSourceFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AttachmentSource[] | Prisma.ListEnumAttachmentSourceFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAttachmentSourceFilter<$PrismaModel> | $Enums.AttachmentSource
+}
+
+export type EnumAttachmentSourceWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AttachmentSource | Prisma.EnumAttachmentSourceFieldRefInput<$PrismaModel>
+  in?: $Enums.AttachmentSource[] | Prisma.ListEnumAttachmentSourceFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AttachmentSource[] | Prisma.ListEnumAttachmentSourceFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAttachmentSourceWithAggregatesFilter<$PrismaModel> | $Enums.AttachmentSource
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAttachmentSourceFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAttachmentSourceFilter<$PrismaModel>
+}
+
 export type NestedUuidFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -1744,6 +1761,23 @@ export type NestedEnumMessageTypeWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumMessageTypeFilter<$PrismaModel>
   _max?: Prisma.NestedEnumMessageTypeFilter<$PrismaModel>
+}
+
+export type NestedEnumAttachmentSourceFilter<$PrismaModel = never> = {
+  equals?: $Enums.AttachmentSource | Prisma.EnumAttachmentSourceFieldRefInput<$PrismaModel>
+  in?: $Enums.AttachmentSource[] | Prisma.ListEnumAttachmentSourceFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AttachmentSource[] | Prisma.ListEnumAttachmentSourceFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAttachmentSourceFilter<$PrismaModel> | $Enums.AttachmentSource
+}
+
+export type NestedEnumAttachmentSourceWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AttachmentSource | Prisma.EnumAttachmentSourceFieldRefInput<$PrismaModel>
+  in?: $Enums.AttachmentSource[] | Prisma.ListEnumAttachmentSourceFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AttachmentSource[] | Prisma.ListEnumAttachmentSourceFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAttachmentSourceWithAggregatesFilter<$PrismaModel> | $Enums.AttachmentSource
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAttachmentSourceFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAttachmentSourceFilter<$PrismaModel>
 }
 
 

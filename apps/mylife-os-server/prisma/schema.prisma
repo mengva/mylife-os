@@ -487,8 +487,17 @@ enum MessageType {
   FILE
   AUDIO
   SYSTEM
+  VIDEO
 
   @@map("message_type")
+}
+
+/// Where the sender took a file of a message from.
+enum AttachmentSource {
+  MYLIFE_LIBRARY
+  DEVICE_UPLOAD
+
+  @@map("attachment_source")
 }
 
 /// What a stored file is.
@@ -1064,10 +1073,11 @@ model MediaAsset {
 
   songCover             Song?                  @relation("SongCoverAsset")
   profileAvatar         UserProfile?           @relation("ProfileAvatarAsset")
-  // File rows of features. Each link is 1:1 (asset_id is unique there) and RESTRICT: an asset in use
-  // cannot be deleted. A new link must also be added to the orphan check in MediaRepository.
+  // File rows of features. Each link is RESTRICT: an asset in use cannot be deleted. It is also 1:1
+  // (asset_id is unique there), except for messages: a file of the gallery can be sent many times.
+  // A new link must also be added to the orphan check in MediaRepository.
   transactionAttachment TransactionAttachment? @relation("TransactionAttachmentAsset")
-  messageAttachment     MessageAttachment?     @relation("MessageAttachmentAsset")
+  messageAttachments    MessageAttachment[]    @relation("MessageAttachmentAsset")
   songAudio             SongAudio?             @relation("SongAudioAsset")
   contactAvatar         Contact?               @relation("ContactAvatarAsset")
   conversationAvatar    Conversation?          @relation("ConversationAvatarAsset")
@@ -1830,12 +1840,17 @@ model MessageAttachment {
   message   Message @relation("MessageToMessageAttachment", fields: [messageId], references: [id], onDelete: Cascade)
 
   /// The file (media_assets): name, type, size, dimensions and duration live there.
-  assetId String     @unique @map("asset_id") @db.Uuid
+  assetId String     @map("asset_id") @db.Uuid
   asset   MediaAsset @relation("MessageAttachmentAsset", fields: [assetId], references: [id], onDelete: Restrict)
+
+  source   AttachmentSource @default(DEVICE_UPLOAD)
+  /// Order inside the message, from 0.
+  position Int              @default(0)
 
   createdAt DateTime @default(now()) @map("created_at")
 
-  @@index([messageId])
+  @@unique([messageId, assetId])
+  @@index([assetId])
   @@map("message_attachments")
 }
 

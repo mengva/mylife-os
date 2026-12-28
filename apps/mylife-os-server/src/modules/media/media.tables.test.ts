@@ -1,9 +1,10 @@
 import type { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
+import { ATTACHMENT_SOURCES, MESSAGE_TYPES } from "@workspace/shared/schema/chat";
 import { MEDIA_KINDS } from "@workspace/shared/schema/media";
 import { createTestDatabase } from "@/server/utils/util.testDatabase";
 
-// The gallery and backup tables as the migrations make them, in a PostgreSQL in memory.
+// The gallery, backup and chat file tables as the migrations make them, in a PostgreSQL in memory.
 
 let db: PGlite;
 let userId: string;
@@ -107,5 +108,50 @@ describe("data_backups", () => {
         await addBackup(file);
         expect(await codeOf(removeFile(file))).toMatch(IN_USE);
         expect(await codeOf(addBackup(file))).toBe("23505");
+    });
+});
+
+describe("message_attachments", () => {
+    let conversationId: string;
+
+    const addMessage = async () => {
+        const id = newId();
+        await db.query(
+            `INSERT INTO "messages" ("id", "conversation_id", "sender_id", "client_message_id", "type") VALUES ($1, $2, $3, $4, 'VIDEO')`,
+            [id, conversationId, userId, newId()]
+        );
+        return id;
+    };
+    const attach = async (messageId: string, assetId: string) => {
+        const id = newId();
+        await db.query(`INSERT INTO "message_attachments" ("id", "message_id", "asset_id") VALUES ($1, $2, $3)`, [id, messageId, assetId]);
+        return id;
+    };
+
+    beforeAll(async () => {
+        conversationId = newId();
+        await db.query(`INSERT INTO "conversations" ("id", "type", "updated_at") VALUES ($1, 'DIRECT', now())`, [conversationId]);
+    });
+
+    it("have the same types and sources in the database as in packages/shared", async () => {
+        for (const [name, values] of [["message_type", MESSAGE_TYPES], ["attachment_source", ATTACHMENT_SOURCES]] as const) {
+            const { rows } = await db.query<{ value: string }>(`SELECT unnest(enum_range(NULL::${name}))::text AS value`);
+            expect(rows.map((row) => row.value).sort()).toEqual([...values].sort());
+        }
+    });
+
+    it("let one file be sent in many messages, but only once in each", async () => {
+        const file = await addFile("VIDEO");
+        const [first, second] = [await addMessage(), await addMessage()];
+        const row = await one(`SELECT "source", "position" FROM "message_attachments" WHERE "id" = $1`, [await attach(first, file)]);
+        expect(row).toEqual({ source: "DEVICE_UPLOAD", position: 0 });
+        expect(await codeOf(attach(second, file))).toBeNull();
+        expect(await codeOf(attach(first, file))).toBe("23505");
+    });
+
+    it("do not let a file go while a message shows it", async () => {
+        const file = await addFile("IMAGE");
+        await attach(await addMessage(), file);
+        expect(await codeOf(removeFile(file))).toMatch(IN_USE);
     });
 });

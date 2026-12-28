@@ -162,3 +162,31 @@ describe("MediaStorage.imageUrl", () => {
         expect(new URL(url).pathname).toEndWith("/app/song-covers/u/a");
     });
 });
+
+describe("MediaStorage.openVideo", () => {
+    const answer = (status: number, headers: Record<string, string> = {}) => {
+        const fetched = mock<(url: string, init: RequestInit) => Promise<Response>>(async () => new Response("part", { status, headers }));
+        patch(globalThis, "fetch", fetched);
+        return fetched;
+    };
+
+    it("opens a private video with a signed URL, and passes on the part the browser asks for", async () => {
+        const fetched = answer(206, { "content-length": "4", "content-range": "bytes 0-3/10" });
+        const video = await MediaStorage.openVideo("app/chat-videos/u/a", "mp4", true, "bytes=0-3");
+        expect(video).toMatchObject({ status: 206, contentLength: "4", contentRange: "bytes 0-3/10" });
+        const [url, init] = fetched.mock.calls[0]!;
+        expect(url).toMatch(/\/video\/authenticated\/s--[^/]+--\/.*app\/chat-videos\/u\/a\.mp4/);
+        expect(init.headers).toEqual({ range: "bytes=0-3" });
+    });
+
+    it("tells a missing video and a missing part apart from a failure, which never shows the URL", async () => {
+        answer(404);
+        expect(await MediaStorage.openVideo("k", "mp4", true)).toBeNull();
+        answer(416);
+        expect(await MediaStorage.openVideo("k", "mp4", true, "bytes=99-")).toBe("range");
+        answer(500);
+        expect(String(await errorOf(MediaStorage.openVideo("k", "mp4", true)))).toBe("Error: Storage answered 500 for a video");
+        patch(globalThis, "fetch", async (url: string) => { throw new Error(`failed: ${url}`); });
+        expect(String(await errorOf(MediaStorage.openVideo("k", "mp4", true)))).toBe("Error: Storage did not answer (Error)");
+    });
+});

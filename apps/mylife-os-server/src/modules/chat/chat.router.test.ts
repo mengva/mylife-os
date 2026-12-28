@@ -16,7 +16,7 @@ const [
     { ChatFriendsServices: Friends },
     { ChatConversationsServices: Conversations },
     { consumeWsTicket },
-    { zodValidationMessageContent },
+    { zodValidationMessageContent, getChatConversationsValidation },
     { zodSanitizeInput },
 ] = await Promise.all([
     import("@/server/server/trpc/trpc.test.utils"),
@@ -73,6 +73,12 @@ describeProcedures(
             path: "chat.conversations.sendMessage", service: Conversations, method: "sendMessage",
             input: { conversationId: ID, content: "hello", clientMessageId: CLIENT_ID },
             invalid: { conversationId: ID, content: "   ", clientMessageId: CLIENT_ID }, // blank message
+        },
+        {
+            // Files need no text
+            path: "chat.conversations.sendMessage", service: Conversations, method: "sendMessage",
+            input: { conversationId: ID, clientMessageId: CLIENT_ID, attachments: [{ source: "DEVICE_UPLOAD", assetId: ID, saveToLibrary: true }] },
+            invalid: { conversationId: ID, clientMessageId: CLIENT_ID, attachments: [{ source: "INTERNET", assetId: ID }] },
         },
         { path: "chat.conversations.markRead", service: Conversations, method: "markRead", input: { conversationId: ID, messageId: ID }, invalid: { conversationId: ID } },
         {
@@ -174,5 +180,36 @@ describe("chat.conversations.wsTicket", () => {
         stubSession(patch, null);
         expect((await errorOf(createCaller().app.chat.conversations.wsTicket()))?.code).toBe("UNAUTHORIZED");
         expect(upstash.commands).toEqual([]);
+    });
+});
+
+describe("files of a message", () => {
+    const lo = getChatConversationsValidation("lo").zodValidationSendMessage;
+    const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+    const send = (attachments: unknown[], content?: string) =>
+        lo.safeParse({ conversationId: ID, clientMessageId: CLIENT_ID, content, attachments });
+    const files = (count: number) => Array.from({ length: count }, (_, n) => ({ source: "MYLIFE_LIBRARY", assetId: uuid(n) }));
+    const problem = (result: ReturnType<typeof send>) => result.error?.issues[0]?.message;
+
+    it("are up to 10, with or without text", () => {
+        expect(send(files(10)).success).toBe(true);
+        expect(send(files(1), "ເບິ່ງຮູບນີ້").success).toBe(true);
+        expect(problem(send(files(11)))).toBe("ຂໍ້ຄວາມໜຶ່ງມີໄດ້ບໍ່ເກີນ 10 ໄຟລ໌");
+    });
+
+    it("cannot be the same one twice, and a message without files needs text", () => {
+        expect(problem(send([...files(1), ...files(1)]))).toBe("ເລືອກໄຟລ໌ດຽວກັນຊ້ຳ");
+        expect(problem(send([]))).toBe("ກະລຸນາລະບຸ ຂໍ້ຄວາມ");
+    });
+
+    it("are only ids: an address, type, size or sender from the client is dropped", () => {
+        const result = lo.parse({
+            conversationId: ID, clientMessageId: CLIENT_ID, senderId: USER,
+            attachments: [{ source: "DEVICE_UPLOAD", assetId: ID, url: "https://evil.test/x", mimeType: "text/html", ownerId: USER }],
+        });
+        expect(result).toEqual({
+            conversationId: ID, clientMessageId: CLIENT_ID, content: "",
+            attachments: [{ source: "DEVICE_UPLOAD", assetId: ID, saveToLibrary: false }],
+        });
     });
 });

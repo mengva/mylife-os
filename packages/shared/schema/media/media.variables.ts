@@ -11,14 +11,23 @@ import {
     MEDIA_AUDIO_MAX_BYTES,
     MEDIA_AUDIO_MAX_MB,
     MEDIA_AUDIO_TYPES_LABEL,
+    MEDIA_CHAT_IMAGE_MAX_BYTES,
+    MEDIA_CHAT_IMAGE_MAX_MB,
+    MEDIA_CHAT_MIME_TYPES,
     MEDIA_FILE_NAME_MAX_LENGTH,
     MEDIA_IMAGE_MAX_BYTES,
     MEDIA_IMAGE_MAX_MB,
     MEDIA_IMAGE_MIME_TYPES,
     MEDIA_IMAGE_TYPES_LABEL,
+    MEDIA_LIBRARY_PAGE_SIZE_DEFAULT,
+    MEDIA_LIBRARY_PAGE_SIZE_MAX,
     MEDIA_PURPOSES,
     MEDIA_RECEIPT_MAX_BYTES,
     MEDIA_RECEIPT_MAX_MB,
+    MEDIA_VIDEO_MAX_BYTES,
+    MEDIA_VIDEO_MAX_MB,
+    MEDIA_VIDEO_TYPES_LABEL,
+    MEDIA_VISUAL_KINDS,
 } from "./media.constants";
 
 // ==========================================
@@ -67,6 +76,24 @@ const buildMediaValidation = (locale: Locale) => {
     });
     const zodValidationMediaAudioSize = fileSize(MEDIA_AUDIO_MAX_BYTES, MEDIA_AUDIO_MAX_MB);
 
+    /** The type of a photo or video sent in a chat. */
+    const zodValidationMediaChatMimeType = z.enum(MEDIA_CHAT_MIME_TYPES, {
+        errorMap: () => ({ message: msg("chatTypeInvalid", { images: MEDIA_IMAGE_TYPES_LABEL, videos: MEDIA_VIDEO_TYPES_LABEL }) }),
+    });
+    const zodValidationMediaChatImageSize = fileSize(MEDIA_CHAT_IMAGE_MAX_BYTES, MEDIA_CHAT_IMAGE_MAX_MB);
+    const zodValidationMediaVideoSize = fileSize(MEDIA_VIDEO_MAX_BYTES, MEDIA_VIDEO_MAX_MB);
+
+    const zodValidationMediaVisualKind = z.enum(MEDIA_VISUAL_KINDS, {
+        errorMap: () => ({ message: msg("invalidOption", { label: lbl("libraryType") }) }),
+    });
+    const pageSizeMessage = msg("outOfRange", { label: lbl("pageSize"), min: 1, max: MEDIA_LIBRARY_PAGE_SIZE_MAX });
+    const zodValidationMediaLibraryPageSize = z
+        .number({ invalid_type_error: pageSizeMessage })
+        .int(pageSizeMessage)
+        .min(1, pageSizeMessage)
+        .max(MEDIA_LIBRARY_PAGE_SIZE_MAX, pageSizeMessage)
+        .default(MEDIA_LIBRARY_PAGE_SIZE_DEFAULT);
+
     return {
         zodValidationMediaPurpose,
         zodValidationMediaFileName,
@@ -76,6 +103,11 @@ const buildMediaValidation = (locale: Locale) => {
         zodValidationMediaReceiptSize,
         zodValidationMediaAudioFileName,
         zodValidationMediaAudioSize,
+        zodValidationMediaChatMimeType,
+        zodValidationMediaChatImageSize,
+        zodValidationMediaVideoSize,
+        zodValidationMediaVisualKind,
+        zodValidationMediaLibraryPageSize,
     };
 };
 
@@ -107,3 +139,8 @@ export const zodValidationMediaImageSize = defaultSchemas.zodValidationMediaImag
 export const zodValidationMediaReceiptSize = defaultSchemas.zodValidationMediaReceiptSize;
 export const zodValidationMediaAudioFileName = defaultSchemas.zodValidationMediaAudioFileName;
 export const zodValidationMediaAudioSize = defaultSchemas.zodValidationMediaAudioSize;
+export const zodValidationMediaChatMimeType = defaultSchemas.zodValidationMediaChatMimeType;
+export const zodValidationMediaChatImageSize = defaultSchemas.zodValidationMediaChatImageSize;
+export const zodValidationMediaVideoSize = defaultSchemas.zodValidationMediaVideoSize;
+export const zodValidationMediaVisualKind = defaultSchemas.zodValidationMediaVisualKind;
+export const zodValidationMediaLibraryPageSize = defaultSchemas.zodValidationMediaLibraryPageSize;

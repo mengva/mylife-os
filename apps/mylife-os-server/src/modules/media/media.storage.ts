@@ -41,6 +41,14 @@ const deliveryType = (isPrivate: boolean) => (isPrivate ? "authenticated" : "upl
 
 const IMAGE_FETCH_TIMEOUT_MS = 8_000;
 
+/** A video on its way from storage, whole (200) or the part that was asked for (206). */
+export interface VideoStream {
+    status: 200 | 206;
+    body: ReadableStream<Uint8Array>;
+    contentLength: string | null;
+    contentRange: string | null;
+}
+
 export class MediaStorage {
     /** Base folder of this app in Cloudinary (CLOUDINARY_FOLDER). */
     static baseFolder(): string {
@@ -153,6 +161,47 @@ export class MediaStorage {
         } catch (error) {
             // Only its name: the error itself can contain the URL.
             problem = `Storage did not answer (${error instanceof Error ? error.name : "unknown"})`;
+        }
+        throw new Error(problem);
+    }
+
+    /**
+     * Opens a stored video to send it on ourselves, as it was uploaded. `range` is the Range header of
+     * the browser: it asks for parts, to jump in the video. Null when it is not stored,
+     * "range" when it has no such part. The error never contains the URL (it is signed).
+     */
+    static async openVideo(publicId: string, format: string, isPrivate: boolean, range?: string): Promise<VideoStream | "range" | null> {
+        const url = cloudinary.url(publicId, {
+            secure: true,
+            ...credentials(),
+            resource_type: "video",
+            type: deliveryType(isPrivate),
+            sign_url: isPrivate,
+            format,
+        });
+        // Only for the answer to begin: the video itself may take as long as it plays.
+        const waiting = new AbortController();
+        const timer = setTimeout(() => waiting.abort(new DOMException("No answer", "TimeoutError")), IMAGE_FETCH_TIMEOUT_MS);
+        let problem: string;
+        try {
+            const response = await fetch(url, { signal: waiting.signal, redirect: "error", headers: range ? { range } : {} });
+            if ((response.status === 200 || response.status === 206) && response.body) {
+                return {
+                    status: response.status,
+                    body: response.body,
+                    contentLength: response.headers.get("content-length"),
+                    contentRange: response.headers.get("content-range"),
+                };
+            }
+            await response.body?.cancel();
+            if (response.status === 404) return null;
+            if (response.status === 416) return "range";
+            problem = `Storage answered ${response.status} for a video`;
+        } catch (error) {
+            // Only its name: the error itself can contain the URL.
+            problem = `Storage did not answer (${error instanceof Error ? error.name : "unknown"})`;
+        } finally {
+            clearTimeout(timer);
         }
         throw new Error(problem);
     }

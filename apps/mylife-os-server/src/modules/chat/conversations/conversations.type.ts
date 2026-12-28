@@ -1,9 +1,12 @@
 import type { ConversationType, MessageType } from "@workspace/shared/schema/chat";
+import type { VisualFileDto } from "@/server/modules/media/media.type";
 import type { ChatUserDto } from "../chat.utils";
 
 export interface MessageReplyDto {
     id: string;
     senderId: string | null;
+    /** What to show when it has files and no text. */
+    type: MessageType;
     content: string | null;
     isDeleted: boolean;
 }
@@ -21,11 +24,13 @@ export interface MessageDto {
     conversationId: string;
     senderId: string | null;
     type: MessageType;
-    /** null when the message was deleted. */
+    /** null when the message was deleted, or has files and no text. */
     content: string | null;
     isDeleted: boolean;
     isMine: boolean;
     replyTo: MessageReplyDto | null;
+    /** Photos and videos in the order they were sent, with links for this viewer; empty when deleted. */
+    attachments: VisualFileDto[];
     /** Oldest reaction first; empty when the message was deleted. */
     reactions: MessageReactionDto[];
     clientMessageId: string;

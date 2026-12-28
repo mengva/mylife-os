@@ -902,6 +902,8 @@ export const MessageAttachmentScalarFieldEnum = {
   id: 'id',
   messageId: 'messageId',
   assetId: 'assetId',
+  source: 'source',
+  position: 'position',
   createdAt: 'createdAt'
 } as const
 

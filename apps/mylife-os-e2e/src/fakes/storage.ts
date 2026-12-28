@@ -1,7 +1,7 @@
-// Image and audio storage in place of Cloudinary. It keeps the file as it was sent: resizing and the
+// Image, audio and video storage in place of Cloudinary. It keeps the file as it was sent: resizing and the
 // check of the signature are Cloudinary's work and are not tested here.
 
-/** By public id: WebP images and WAV audio. */
+/** By public id: WebP images, WAV audio and WebM videos. */
 const images = new Map<string, Uint8Array<ArrayBuffer>>()
 
 /** The browser's upload: the fields signed by the server, and the file. */
@@ -26,8 +26,15 @@ const isWav = (file: Uint8Array<ArrayBuffer>) => new TextDecoder().decode(file.s
 /** Length of a WAV file with the usual 44 byte header, the kind in tests/helpers/music.ts. */
 const secondsOf = (wav: Uint8Array<ArrayBuffer>) => (wav.length - 44) / new DataView(wav.buffer).getUint32(28, true)
 
+/** WebM files begin with these bytes. Their size and length are not read: always the ones of tests/helpers/chat.ts. */
+const isWebm = (file: Uint8Array<ArrayBuffer>) => file[0] === 0x1a && file[1] === 0x45 && file[2] === 0xdf && file[3] === 0xa3
+
+const typeOf = (file: Uint8Array<ArrayBuffer>) => (isWav(file) ? "audio/wav" : isWebm(file) ? "video/webm" : "image/webp")
+
 const detailsOf = (file: Uint8Array<ArrayBuffer>) =>
-  isWav(file)
+  isWebm(file)
+    ? { format: "webm", bytes: file.length, width: 160, height: 120, durationSeconds: 1 }
+    : isWav(file)
     ? { format: "wav", bytes: file.length, width: null, height: null, durationSeconds: secondsOf(file) }
     : { format: "webp", bytes: file.length, ...sizeOf(file) }
 
@@ -42,5 +49,15 @@ export function handleImages(request: Request, pathname: string): Response {
     return new Response(null, { status: 204 })
   }
   if (part === "details") return Response.json(detailsOf(image))
-  return new Response(image, { headers: { "Content-Type": isWav(image) ? "audio/wav" : "image/webp" } })
+  const headers = { "Content-Type": typeOf(image) }
+  // One part of the file ("bytes=0-" or "bytes=5-9"), as a browser asks for a video.
+  const range = /^bytes=(\d+)-(\d*)$/.exec(request.headers.get("range") ?? "")
+  if (!range) return new Response(image, { headers })
+  const start = Number(range[1])
+  if (start >= image.length) return new Response(null, { status: 416 })
+  const end = Math.min(range[2] ? Number(range[2]) : Infinity, image.length - 1)
+  return new Response(image.slice(start, end + 1), {
+    status: 206,
+    headers: { ...headers, "Content-Range": `bytes ${start}-${end}/${image.length}` },
+  })
 }

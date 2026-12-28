@@ -1,18 +1,28 @@
 import { randomUUID } from "node:crypto";
 import type { Prisma } from "@/server/generated/client";
-import { audioMimeTypeOf, type MediaPurpose, type ZodValidationCreateImageUpload } from "@workspace/shared/schema/media";
+import type { ZodValidationSendMessage } from "@workspace/shared/schema/chat";
+import {
+    audioMimeTypeOf,
+    visualKindOf,
+    type MediaPurpose,
+    type ZodValidationCreateChatUpload,
+    type ZodValidationCreateImageUpload,
+    type ZodValidationListLibrary,
+} from "@workspace/shared/schema/media";
 import { MediaRepository as Repo, type MediaAssetRow } from "./media.repository";
-import { MediaStorage } from "./media.storage";
-import type { MediaReadyData, MediaUploadDto } from "./media.type";
-import { CONTACT_AVATAR_SIZE, RECEIPT_SIZE, RECEIPT_THUMBNAIL_SIZE } from "./media.avatar";
+import { MediaStorage, type VideoStream } from "./media.storage";
+import type { ChatFile, LibraryPageDto, MediaReadyData, MediaUploadDto } from "./media.type";
+import { CHAT_IMAGE_SIZE, CHAT_THUMBNAIL_SIZE, CONTACT_AVATAR_SIZE, RECEIPT_SIZE, RECEIPT_THUMBNAIL_SIZE } from "./media.avatar";
 import {
     DELETED_MEDIA_RETENTION_MS,
     MAX_PENDING_UPLOADS_PER_HOUR,
     ORPHAN_GRACE_MS,
+    isVisualKind,
     MEDIA_PURPOSE_RULES,
     mediaError,
     PENDING_UPLOAD_TTL_MS,
     purposePrefix,
+    toVisualFileDto,
     type MediaActor,
     type MediaPurposeRule,
 } from "./media.utils";
@@ -23,6 +33,8 @@ const PURGE_BATCH = 100;
 
 /** A private image as WebP, null when there is none, or "unavailable" when storage fails. */
 export type PrivateImage = ArrayBuffer | null | "unavailable";
+/** A file of a chat: an image, a video (or "range": no such part), null when there is none, or "unavailable". */
+export type ChatMedia = { image: ArrayBuffer } | { video: VideoStream; contentType: string } | "range" | null | "unavailable";
 
 /** Where a confirmed asset may already be used: the feature row that is asking. */
 export interface MediaUseCheck {
@@ -39,7 +51,7 @@ const usedElsewhere = (asset: MediaAssetRow, use: MediaUseCheck) =>
     (asset.songCover !== null && asset.songCover.id !== use.songId) ||
     (asset.profileAvatar !== null && asset.profileAvatar.userId !== use.avatarOfUserId) ||
     asset.transactionAttachment !== null ||
-    asset.messageAttachment !== null ||
+    asset.messageAttachments.length > 0 ||
     asset.songAudio !== null ||
     (asset.contactAvatar !== null && asset.contactAvatar.id !== use.contactId) ||
     asset.conversationAvatar !== null ||
@@ -47,7 +59,10 @@ const usedElsewhere = (asset: MediaAssetRow, use: MediaUseCheck) =>
     asset.dataBackup !== null;
 
 /** "Not an accepted file" in words that fit the kind of upload. */
-const invalidKey = (rule: MediaPurposeRule) => (rule.kind === "AUDIO" ? "audioInvalid" : "uploadInvalid");
+const invalidKey = (rule: MediaPurposeRule) => (rule.kind === "AUDIO" ? "audioInvalid" : rule.kind === "VIDEO" ? "videoInvalid" : "uploadInvalid");
+
+/** MOV files of phones hold the same video as MP4, but browsers refuse to play them under their own type. */
+const videoContentType = (format: string | null) => (format === "webm" ? "video/webm" : "video/mp4");
 
 export class MediaServices {
     /** Step 1 of an image upload (see createUpload). */
@@ -62,6 +77,52 @@ export class MediaServices {
         const mimeType = audioMimeTypeOf(input.fileName);
         if (!mimeType) return mediaError(actor, "audioInvalid", "BAD_REQUEST");
         return this.createUpload(actor, MEDIA_PURPOSE_RULES.SONG_AUDIO, { ...input, mimeType });
+    }
+
+    /** Step 1 of a photo or video for a chat; the message it is sent with confirms it (prepareChatFiles). */
+    static async createChatUpload(actor: MediaActor, input: ZodValidationCreateChatUpload): Promise<MediaUploadDto> {
+        return this.createUpload(actor, MEDIA_PURPOSE_RULES[`CHAT_${visualKindOf(input.mimeType)}`], input);
+    }
+
+    /** The user's own photos and videos, a page at a time. */
+    static async listLibrary(actor: MediaActor, input: ZodValidationListLibrary): Promise<LibraryPageDto> {
+        const rows = await Repo.findLibrary(actor.userId, input.limit, input.kind, input.cursor);
+        const page = rows.slice(0, input.limit);
+        return {
+            items: page.flatMap(({ id, caption, takenAt, asset }) => {
+                const file = toVisualFileDto(asset, actor.userId);
+                return file ? [{ ...file, id, caption, takenAt: takenAt.toISOString() }] : [];
+            }),
+            nextCursor: rows.length > input.limit ? page.at(-1)?.id ?? null : null,
+        };
+    }
+
+    /**
+     * Checks the files of a message, in their order and outside the transaction that saves it: a file
+     * from the library must be in the sender's own library, a new upload must be theirs and really
+     * be an accepted photo or video. Nothing about them is taken from the client.
+     */
+    static async prepareChatFiles(actor: MediaActor, attachments: ZodValidationSendMessage["attachments"]): Promise<ChatFile[]> {
+        const libraryIds = attachments.filter((file) => file.source === "MYLIFE_LIBRARY").map((file) => file.assetId);
+        const library = new Map(
+            libraryIds.length > 0 ? (await Repo.findLibraryAssets(actor.userId, libraryIds)).map((asset) => [asset.id, asset.kind]) : []
+        );
+        if (library.size < libraryIds.length) return mediaError(actor, "assetNotFound", "NOT_FOUND");
+
+        return Promise.all(
+            attachments.map(async ({ assetId, source, saveToLibrary }): Promise<ChatFile> => {
+                const kind = library.get(assetId) ?? (await Repo.findOwned(actor.userId, assetId))?.kind;
+                if (!kind || !isVisualKind(kind)) return mediaError(actor, "assetNotFound", "NOT_FOUND");
+                if (source === "MYLIFE_LIBRARY") return { assetId, kind, source, ready: null, saveToLibrary: false };
+                return { assetId, kind, source, ready: await this.verifyUpload(actor, assetId, `CHAT_${kind}`), saveToLibrary };
+            })
+        );
+    }
+
+    /** Saves what prepareChatFiles found, in the transaction of the message. */
+    static async confirmChatFiles(userId: string, files: ChatFile[], db: Prisma.TransactionClient): Promise<void> {
+        for (const file of files) await this.markReady(file.assetId, file.ready, db);
+        await Repo.addToLibrary(userId, files.filter((file) => file.saveToLibrary).map((file) => file.assetId), db);
     }
 
     /**
@@ -128,7 +189,7 @@ export class MediaServices {
             sizeBytes: stored.bytes,
             width: stored.width,
             height: stored.height,
-            ...(rule.kind === "AUDIO"
+            ...(rule.resourceType === "video"
                 ? { durationSeconds: stored.durationSeconds ? Math.max(1, Math.round(stored.durationSeconds)) : null }
                 : {}),
         };
@@ -148,6 +209,27 @@ export class MediaServices {
                 ? MediaStorage.readImage(asset.storageKey, RECEIPT_THUMBNAIL_SIZE, asset.isPrivate)
                 : MediaStorage.readImage(asset.storageKey, RECEIPT_SIZE, asset.isPrivate, "whole")
         );
+    }
+
+    /** A photo (whole, or a small square) or video the user may see: of a chat they are in, or of their library. */
+    static async readChatFile(userId: string, assetId: string, options: { thumbnail: boolean; range?: string }): Promise<ChatMedia> {
+        const asset = await Repo.findChatFile(userId, assetId);
+        if (!asset) return null;
+        if (asset.kind === "VIDEO") {
+            try {
+                const video = await MediaStorage.openVideo(asset.storageKey, asset.format ?? "mp4", asset.isPrivate, options.range);
+                return video === null || video === "range" ? video : { video, contentType: videoContentType(asset.format) };
+            } catch (error) {
+                console.error("[media] could not read a chat video", assetId, error);
+                return "unavailable";
+            }
+        }
+        const image = await this.readPrivateImage("a chat image", assetId, () =>
+            options.thumbnail
+                ? MediaStorage.readImage(asset.storageKey, CHAT_THUMBNAIL_SIZE, asset.isPrivate)
+                : MediaStorage.readImage(asset.storageKey, CHAT_IMAGE_SIZE, asset.isPrivate, "whole")
+        );
+        return image === null || image === "unavailable" ? image : { image };
     }
 
     private static async readPrivateImage(what: string, assetId: string, read: () => Promise<ArrayBuffer | null>): Promise<PrivateImage> {

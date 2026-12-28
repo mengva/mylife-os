@@ -1,17 +1,28 @@
 import { z } from "zod";
+import { getConversationsValidationLabel, getConversationsValidationMessage } from "../../../locale/chat";
 import type { Locale } from "../../../locale/common/common.locale.type";
 import { getUuidValidation } from "../../common/common.variables";
+import { MESSAGE_MAX_ATTACHMENTS } from "./conversations.constants";
 import { getConversationsValidation } from "./conversations.variables";
 
 export const getChatConversationsValidation = (locale?: Locale) => {
     const {
-        zodValidationMessageContent,
+        zodValidationMessageCaption,
+        zodValidationAttachmentSource,
         zodValidationClientMessageId,
         zodValidationMessagesPageSize,
         zodValidationIsTyping,
         zodValidationMessageReaction,
     } = getConversationsValidation(locale);
-    const { zodValidationUserId, zodValidationConversationId, zodValidationMessageId } = getUuidValidation(locale);
+    const { zodValidationUserId, zodValidationConversationId, zodValidationMessageId, zodValidationMediaAssetId } = getUuidValidation(locale);
+
+    /** Only the id of a file: its type, size and address come from the server, never from the client. */
+    const attachment = z.object({
+        source: zodValidationAttachmentSource,
+        assetId: zodValidationMediaAssetId,
+        /** DEVICE_UPLOAD only: also keep the file in the sender's library. */
+        saveToLibrary: z.boolean().default(false),
+    });
 
     return {
         /** Opens (or creates) the direct conversation with a friend. */
@@ -29,9 +40,29 @@ export const getChatConversationsValidation = (locale?: Locale) => {
         }),
         zodValidationSendMessage: z.object({
             conversationId: zodValidationConversationId,
-            content: zodValidationMessageContent,
+            /** May be left out when there are attachments. */
+            content: zodValidationMessageCaption.default(""),
             clientMessageId: zodValidationClientMessageId,
             replyToId: zodValidationMessageId.optional(),
+            attachments: z
+                .array(attachment)
+                .max(MESSAGE_MAX_ATTACHMENTS, getConversationsValidationMessage(locale, "tooManyAttachments", { max: MESSAGE_MAX_ATTACHMENTS }))
+                .default([]),
+        }).superRefine((data, ctx) => {
+            if (!data.content && data.attachments.length === 0) {
+                ctx.addIssue({
+                    code: z.ZodIssueCode.custom,
+                    path: ["content"],
+                    message: getConversationsValidationMessage(locale, "required", { label: getConversationsValidationLabel(locale, "messageContent") }),
+                });
+            }
+            if (new Set(data.attachments.map((file) => file.assetId)).size < data.attachments.length) {
+                ctx.addIssue({
+                    code: z.ZodIssueCode.custom,
+                    path: ["attachments"],
+                    message: getConversationsValidationMessage(locale, "duplicateAttachment"),
+                });
+            }
         }),
         zodValidationMarkConversationRead: z.object({
             conversationId: zodValidationConversationId,
@@ -69,6 +100,7 @@ export type ZodValidationGetConversation = z.infer<typeof zodValidationGetConver
 export type ZodValidationListMessages = z.infer<typeof zodValidationListMessages>;
 export type ZodValidationListMessagesInput = z.input<typeof zodValidationListMessages>;
 export type ZodValidationSendMessage = z.infer<typeof zodValidationSendMessage>;
+export type ZodValidationSendMessageInput = z.input<typeof zodValidationSendMessage>;
 export type ZodValidationMarkConversationRead = z.infer<typeof zodValidationMarkConversationRead>;
 export type ZodValidationDeleteMessage = z.infer<typeof zodValidationDeleteMessage>;
 export type ZodValidationReactToMessage = z.infer<typeof zodValidationReactToMessage>;

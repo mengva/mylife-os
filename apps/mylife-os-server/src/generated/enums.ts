@@ -459,10 +459,19 @@ export const MessageType = {
   IMAGE: 'IMAGE',
   FILE: 'FILE',
   AUDIO: 'AUDIO',
-  SYSTEM: 'SYSTEM'
+  SYSTEM: 'SYSTEM',
+  VIDEO: 'VIDEO'
 } as const
 
 export type MessageType = (typeof MessageType)[keyof typeof MessageType]
+
+
+export const AttachmentSource = {
+  MYLIFE_LIBRARY: 'MYLIFE_LIBRARY',
+  DEVICE_UPLOAD: 'DEVICE_UPLOAD'
+} as const
+
+export type AttachmentSource = (typeof AttachmentSource)[keyof typeof AttachmentSource]
 
 
 export const MediaKind = {

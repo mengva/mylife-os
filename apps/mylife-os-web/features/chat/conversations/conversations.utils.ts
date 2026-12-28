@@ -1,4 +1,5 @@
 import type { Locale } from "@workspace/shared/locale/common"
+import { draftToThreadAttachment, messageTypeOf, toThreadAttachment } from "./conversations.attachments"
 import type { ChatMessage, Conversation, PendingMessage, ThreadMessage } from "./conversations.types"
 import { addDays, dayKey, formatDateOnly, todayDateOnly } from "@/lib/dates/dates"
 import { createDateFormat, intlLocale } from "@/lib/i18n/intl-format"
@@ -39,10 +40,28 @@ export function formatListTime(iso: string | null, locale: Locale): string {
   return createDateFormat(intlLocale(locale), { day: "numeric", month: "short" }).format(new Date(iso))
 }
 
+interface PreviewLabels {
+  deleted: string
+  photo?: string
+  video?: string
+}
+
+/** One line for a message: its text, or what it holds when it has none. */
+export function getMessageText(
+  message: Pick<ChatMessage, "type" | "content" | "isDeleted">,
+  labels: PreviewLabels
+): string {
+  if (message.isDeleted) return labels.deleted
+  if (message.content) return message.content
+  if (message.type === "IMAGE") return `📷 ${labels.photo ?? ""}`.trim()
+  if (message.type === "VIDEO") return `🎥 ${labels.video ?? ""}`.trim()
+  return ""
+}
+
 /** One line for the last message of a conversation. */
-export function getMessagePreview(message: ChatMessage | null, labels: { deleted: string; you: string }): string {
+export function getMessagePreview(message: ChatMessage | null, labels: PreviewLabels & { you: string }): string {
   if (!message) return ""
-  const text = message.isDeleted ? labels.deleted : message.content ?? ""
+  const text = getMessageText(message, labels)
   return message.isMine ? `${labels.you}: ${text}` : text
 }
 
@@ -55,7 +74,9 @@ export function toThreadMessage(message: ChatMessage): ThreadMessage {
   return {
     key: message.id,
     id: message.id,
+    type: message.type,
     content: message.content,
+    attachments: message.attachments.map(toThreadAttachment),
     isMine: message.isMine,
     isDeleted: message.isDeleted,
     createdAt: message.createdAt,
@@ -70,7 +91,9 @@ export function pendingToThreadMessage(pending: PendingMessage): ThreadMessage {
   return {
     key: `pending-${pending.clientMessageId}`,
     id: null,
+    type: messageTypeOf(pending.attachments),
     content: pending.content,
+    attachments: pending.attachments.map(draftToThreadAttachment),
     isMine: true,
     isDeleted: false,
     createdAt: pending.createdAt,
