@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Fragment, memo, useEffect, useRef } from "react";
+import React, { Fragment, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import trpc from "@/lib/trpc/client";
 import { getSessionState, isSessionRejected } from "@/lib/auth/session-state";
@@ -18,7 +18,11 @@ interface DashboardLayoutProps {
   children: React.ReactNode;
 }
 
-const DashboardLayout = memo(({ children }: DashboardLayoutProps) => {
+/**
+ * Not in `memo`: a server layout renders this, and React then takes it for another component at every
+ * `router.refresh()` (a change of language does one). All pages would start anew and the music would stop.
+ */
+export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const router = useRouter();
   const hasHandledInvalidSession = useRef(false);
 
@@ -86,8 +90,4 @@ const DashboardLayout = memo(({ children }: DashboardLayoutProps) => {
       <GreetingPopup />
     </UserAuthContext.Provider>
   );
-});
-
-DashboardLayout.displayName = "DashboardLayout";
-
-export default DashboardLayout;
+}
