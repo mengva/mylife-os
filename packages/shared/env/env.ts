@@ -81,7 +81,8 @@ export type FileSignatureMap = Record<string, string>;
 
 export type RequireEnv = (key: EnvKey) => string;
 export type EnvNumber = (key: NumberEnvKey) => number;
-export type EnvList = (key: ListEnvKey) => string[];
+export type NonEmptyStringList = [string, ...string[]];
+export type EnvList = (key: ListEnvKey) => NonEmptyStringList;
 export type EnvSignatures = (
     key: SignatureEnvKey,
     allowedTypes: readonly string[],
@@ -115,7 +116,7 @@ export const envList: EnvList = (key) => {
     if (list.length === 0) {
         throw new Error(`Environment variable ${key} must contain at least one value`);
     }
-    return list;
+    return list as NonEmptyStringList;
 };
 
 // "hex:mime,hex:mime" -> { hex: mime }
