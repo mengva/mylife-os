@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test"
+import { TRPC_PREFIX } from "../src/settings"
 import { expect, test } from "./helpers/test"
 import { newUser, register } from "./helpers/users"
 
@@ -12,7 +13,7 @@ async function holdFirstList(page: Page, procedure: string) {
   const released = new Promise<void>((resolve) => (release = resolve))
   let first = true
   await page.route(
-    (url) => url.pathname.startsWith("/trpc/") && url.pathname.includes(procedure),
+    (url) => url.pathname.startsWith(TRPC_PREFIX) && url.pathname.includes(procedure),
     async (route) => {
       if (!first) return route.continue()
       first = false

@@ -4,6 +4,7 @@
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
 import { useT } from "next-i18next/client"
+import { useSidebarStore } from "@/lib/layout/sidebar-store"
 import { UserRoleDto } from "@/types/common.types"
 import { AppSidebar } from "./app-sidebar"
 import { AppTopbar } from "./app-topbar"
@@ -16,7 +17,9 @@ type AppShellProps = {
 export function AppShell({ children, userRole }: AppShellProps) {
   const pathname = usePathname()
   const { t: tTopbar } = useT("layout/topbar")
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
+  const sidebarCollapsed = useSidebarStore((state) => state.collapsed)
+  const toggleCollapsed = useSidebarStore((state) => state.toggleCollapsed)
+  const expandSidebar = useSidebarStore((state) => state.expand)
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false)
 
   // Close the mobile sidebar whenever the route changes
@@ -36,8 +39,8 @@ export function AppShell({ children, userRole }: AppShellProps) {
 
   const sidebarProps = {
     collapsed: sidebarCollapsed,
-    onToggleCollapsed: () => setSidebarCollapsed((collapsed) => !collapsed),
-    onExpand: () => setSidebarCollapsed(false),
+    onToggleCollapsed: toggleCollapsed,
+    onExpand: expandSidebar,
     onNavigate: () => setMobileSidebarOpen(false),
   }
 

@@ -3,10 +3,10 @@ import { PROTECTED_ROUTE_PREFIXES } from "@/config/constants"
 import { absoluteUrl, getSiteUrl } from "@/lib/seo/site"
 
 /**
- * Private areas: signed-in workspace, API and tRPC endpoints. A robots.txt rule is a
+ * Private areas: signed-in workspace, the API. A robots.txt rule is a
  * prefix, so "/finance" also covers "/finance/accounts".
  */
-const PRIVATE_PATHS = [...PROTECTED_ROUTE_PREFIXES, "/api/", "/trpc/"]
+const PRIVATE_PATHS = [...PROTECTED_ROUTE_PREFIXES, "/api/"]
 
 /**
  * AI search and AI assistant crawlers, allowed explicitly (decision: allow all of them).

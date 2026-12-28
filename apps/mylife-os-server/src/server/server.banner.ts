@@ -2,6 +2,7 @@ import os from 'node:os';
 import { env, fileConfig, isProd, isPublicRegistrationOpen } from '../config/config.env';
 import { getAllowedOrigins } from '../config/config.origins';
 import pkg from '../../package.json';
+import { API_PREFIX, TRPC_PATH } from './api.constants';
 
 const useColor = Boolean(process.stdout.isTTY) && !process.env.NO_COLOR;
 
@@ -128,8 +129,8 @@ export function printStartupBanner({ port, startTimeMs }: StartupBannerOptions):
     const endpoints: Array<[string, string]> = [
         ['Local', `${localBase}/`],
         ...(lanIp ? [['Network', `http://${lanIp}:${port}/`] as [string, string]] : []),
-        ['tRPC', `${localBase}/trpc`],
-        ['REST', `${localBase}/api`],
+        ['tRPC', `${localBase}${TRPC_PATH}`],
+        ['REST', `${localBase}${API_PREFIX}`],
         ['Health', `${localBase}/health`],
     ];
 

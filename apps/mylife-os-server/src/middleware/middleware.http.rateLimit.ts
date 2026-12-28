@@ -3,13 +3,14 @@ import type { Context as HonoContext } from "hono"
 import { clientIpFromForwardedFor, getIPAddress, type Locale } from '../server/trpc/trpc.context';
 import { getSecurityMessage } from '../locales/auth/locale.auth.security';
 import { redis } from '../lib/redis';
+import { REST_AUTH_PATH, TRPC_PATH } from '../server/api.constants';
 import { toRateLimitIp } from '../utils/util.rateLimitIp';
 
 export { clientIpFromForwardedFor };
 
 /**
  * Auth procedures that get the strict limiter. The same names are used by
- * tRPC (/trpc/app.auth.<name>) and REST (/api/auth/<name>).
+ * tRPC (/api/v1/trpc/app.auth.<name>) and REST (/api/v1/auth/<name>).
  */
 const AUTH_LIMITED_PROCEDURES: ReadonlySet<string> = new Set([
     'signIn',
@@ -29,9 +30,9 @@ const AUTH_LIMITED_PROCEDURES: ReadonlySet<string> = new Set([
 /** Paths that are never rate limited (platform health checks hit them constantly). */
 const RATE_LIMIT_EXEMPT_PATHS: ReadonlySet<string> = new Set(['/health', '/ready']);
 
-const TRPC_PREFIX = '/trpc/';
+const TRPC_PREFIX = `${TRPC_PATH}/`;
 const TRPC_AUTH_PREFIX = 'app.auth.';
-const REST_AUTH_PREFIX = '/api/auth/';
+const REST_AUTH_PREFIX = `${REST_AUTH_PATH}/`;
 const MEDIA_PREFIX = '/media/';
 
 const AUTH_POINTS = 15; // 15 auth mutation attempts
@@ -112,7 +113,7 @@ export class RateLimiterMiddleware {
 
     /**
      * How many strict-limited auth calls this request contains (0 = not an auth request).
-     * A tRPC batch (/trpc/a,b,c?batch=1) is counted per procedure, so one request
+     * A tRPC batch (/api/v1/trpc/a,b,c?batch=1) is counted per procedure, so one request
      * carrying many verifyOtp calls cannot bypass the limit.
      */
     public static countAuthCalls(c: HonoContext): number {

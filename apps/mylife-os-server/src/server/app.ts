@@ -21,6 +21,7 @@ import { prisma } from '@/server/config/config.db';
 import { redis } from '@/server/lib/redis';
 import { createDemoAccounts } from '@/server/script/user';
 import { createRestRouter } from './rest/rest.router';
+import { API_PREFIX, TRPC_PATH } from './api.constants';
 import mediaRouter from '@/server/modules/media/rest/media.router';
 import { isDev, isProd } from '../config/config.env';
 import { requestLogger } from './server.requestLogger';
@@ -35,9 +36,8 @@ export const { injectWebSocket, upgradeWebSocket, wss } = createNodeWebSocket({ 
  */
 export const appLifecycle = { shuttingDown: false };
 
-const TRPC_MAX_BODY_BYTES = 1 * 1024 * 1024; // 1MB
-const REST_MAX_BODY_BYTES = 1 * 1024 * 1024; // 1MB (REST API, same reason as tRPC)
-const GLOBAL_MAX_BODY_BYTES = 50 * 1024 * 1024; // 50MB (routes outside /trpc and /api only)
+const API_MAX_BODY_BYTES = 1 * 1024 * 1024; // 1MB (tRPC and REST)
+const GLOBAL_MAX_BODY_BYTES = 50 * 1024 * 1024; // 50MB (routes outside /api only)
 const WS_MAX_MESSAGE_CHARS = 64 * 1024;
 const WS_MAX_PAYLOAD_BYTES = 256 * 1024; // hard cap enforced by `ws` before a frame is buffered
 const WS_MAX_MESSAGES_PER_SECOND = 20;
@@ -50,13 +50,13 @@ const READY_RESULT_TTL_MS = 2_000;
 wss.options.maxPayload = WS_MAX_PAYLOAD_BYTES;
 
 /**
- * A 429 for /trpc in tRPC's own error format (serialized with the router's transformer,
+ * A 429 for TRPC_PATH in tRPC's own error format (serialized with the router's transformer,
  * one entry per procedure for a batch), so the tRPC client shows the message instead of
  * failing to parse a plain JSON body.
  */
 const trpcTooManyRequests = (c: HonoContext, message: string) => {
     const config = appRouter._def._config;
-    const procedurePaths = decodePath(c.req.path).slice('/trpc/'.length).split(',');
+    const procedurePaths = decodePath(c.req.path).slice(`${TRPC_PATH}/`.length).split(',');
     const error = new TRPCError({ code: 'TOO_MANY_REQUESTS', message });
     const type = c.req.method === 'GET' ? 'query' : 'mutation';
 
@@ -99,7 +99,7 @@ app.use('/*', async (c, next) => {
 
     if (result.limited) {
         c.header('Retry-After', String(result.retryAfterSeconds));
-        return c.req.path.startsWith('/trpc/')
+        return c.req.path.startsWith(`${TRPC_PATH}/`)
             ? trpcTooManyRequests(c, result.message)
             : c.json({ success: false, message: result.message }, 429);
     }
@@ -108,22 +108,14 @@ app.use('/*', async (c, next) => {
 });
 
 // 5. Body limits.
-// /trpc and /api are capped at 1MB. Both read and hash the whole body of every request
+// /api (tRPC and REST) is capped at 1MB. Both read and hash the whole body of every request
 // (for the device signature) BEFORE authentication, so a 50MB limit there would let an
 // anonymous client make the server buffer and hash 50MB per request.
 // Stacked limits cannot loosen each other: the strictest one wins. If you add upload
-// routes later, mount them outside /trpc and /api (e.g. /upload/*) so only the global
+// routes later, mount them outside /api (e.g. /upload/*) so only the global
 // 50MB limit applies.
-app.use('/trpc/*', bodyLimit({
-    maxSize: TRPC_MAX_BODY_BYTES,
-    onError: (c) => c.json({
-        success: false,
-        message: 'Request body is too large',
-    }, 413),
-}));
-
 app.use('/api/*', bodyLimit({
-    maxSize: REST_MAX_BODY_BYTES,
+    maxSize: API_MAX_BODY_BYTES,
     onError: (c) => c.json({
         success: false,
         message: 'Request body is too large',
@@ -144,7 +136,7 @@ app.use('*', requestContextMiddleware);
 
 // 6. tRPC
 app.use(
-    '/trpc/*',
+    `${TRPC_PATH}/*`,
     trpcServer({
         router: appRouter,
         maxBatchSize: TRPC_MAX_BATCH_SIZE,
@@ -214,7 +206,7 @@ app.onError((err, c) => {
 // Shares the global middleware above (logger, security headers, CORS, rate limit, body
 // limits, onError). Per-request context comes from requestContextMiddleware; auth comes
 // from the REST procedures (guestProcedure / protectedProcedure).
-app.route('/api', createRestRouter());
+app.route(API_PREFIX, createRestRouter());
 app.route('/media', mediaRouter);
 
 // 7. Health check (liveness): is the process up and accepting traffic.

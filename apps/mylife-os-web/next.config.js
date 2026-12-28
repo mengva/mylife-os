@@ -1,5 +1,5 @@
 /* eslint-disable no-undef */
-import { resolveApiBaseUrl } from './lib/api-url/api-url.js';
+import { resolveApiBaseUrl, resolveTrpcPath } from './lib/api-url/api-url.js';
 import { getStaticSecurityHeaders } from './lib/security-headers/static-headers.js';
 import { config as loadEnv } from 'dotenv';
 import { resolve } from 'node:path';
@@ -31,6 +31,7 @@ const apiBaseUrl = resolveApiBaseUrl(
   process.env.NEXT_PUBLIC_API_URL,
   process.env.NEXT_PUBLIC_API_BASE_URL,
 );
+const trpcPath = resolveTrpcPath(process.env.NEXT_PUBLIC_API_PREFIX);
 
 export default {
   // The e2e tests build into a folder of their own (apps/mylife-os-e2e).
@@ -46,7 +47,7 @@ export default {
   async rewrites() {
     const apiOrigin = apiBaseUrl.replace(/\/$/, "");
     return [
-      { source: "/trpc/:path*", destination: `${apiOrigin}/trpc/:path*` },
+      { source: `${trpcPath}/:path*`, destination: `${apiOrigin}${trpcPath}/:path*` },
       // Private photos: on this origin, so the browser sends the session cookie.
       { source: "/media/:path*", destination: `${apiOrigin}/media/:path*` },
     ];

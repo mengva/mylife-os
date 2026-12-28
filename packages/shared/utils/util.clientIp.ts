@@ -10,7 +10,7 @@ export type TrustProxySetting =
 export const TRUST_PROXY_MAX_HOPS = 10;
 
 /**
- * The web server calls the API for the browser (/trpc), so the API would see every visitor
+ * The web server calls the API for the browser (/api/v1/trpc), so the API would see every visitor
  * with the web server's IP. The web server sends the visitor's IP in the first header, and
  * the second one proves that the web server wrote it.
  */
