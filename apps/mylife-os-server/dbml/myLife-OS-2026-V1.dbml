@@ -48,6 +48,7 @@ Table users {
   songs songs [not null]
   songAudios song_audios [not null]
   playlists playlists [not null]
+  songFolders song_folders [not null]
   listeningHistories listening_histories [not null]
   financeCategories finance_categories [not null]
   financeAccounts finance_accounts [not null]
@@ -202,6 +203,7 @@ Table daily_moods {
   user users [not null]
   date DateTime [not null]
   mood MoodType [not null]
+  moods MoodType[] [not null]
   note String
   createdAt DateTime [default: `now()`, not null]
   updatedAt DateTime [not null]
@@ -298,12 +300,28 @@ Table songs {
   description String
   coverUrl String
   isFavorite Boolean [not null, default: false]
+  folderId String
+  folder song_folders
   versions song_versions [not null]
   audios song_audios [not null]
   journals journal_songs [not null]
   listeningHistories listening_histories [not null]
   createdAt DateTime [default: `now()`, not null]
   updatedAt DateTime [not null]
+}
+
+Table song_folders {
+  id String [pk]
+  userId Int [not null]
+  user users [not null]
+  name String [not null]
+  songs songs [not null]
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+
+  indexes {
+    (userId, name) [unique]
+  }
 }
 
 Table song_versions {
@@ -1011,6 +1029,10 @@ Ref: habit_logs.habitId > habits.id [delete: Cascade]
 Ref: learning_records.userId > users.id [delete: Cascade]
 
 Ref: songs.userId > users.id [delete: Cascade]
+
+Ref: songs.folderId > song_folders.id [delete: Set Null]
+
+Ref: song_folders.userId > users.id [delete: Cascade]
 
 Ref: song_versions.songId > songs.id [delete: Cascade]
 

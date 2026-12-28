@@ -421,6 +421,7 @@ export const ModelName = {
   GalleryItem: 'GalleryItem',
   DataBackup: 'DataBackup',
   Song: 'Song',
+  SongFolder: 'SongFolder',
   SongVersion: 'SongVersion',
   SongAudio: 'SongAudio',
   Playlist: 'Playlist',
@@ -463,7 +464,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "userCredentials" | "deviceVerification" | "userDevice" | "userSession" | "userProfile" | "userSetting" | "account" | "verification" | "auditLog" | "trashItem" | "activityCategory" | "activity" | "dailyJournal" | "dailyMood" | "goal" | "goalProgressLog" | "habit" | "habitLog" | "learningRecord" | "mediaAsset" | "galleryItem" | "dataBackup" | "song" | "songVersion" | "songAudio" | "playlist" | "playlistItem" | "journalSong" | "listeningHistory" | "financeAccount" | "category" | "monthlyBudget" | "categoryBudget" | "transaction" | "transfer" | "recurringExpense" | "recurringExpenseLog" | "savingsGoal" | "savingsContribution" | "debt" | "debtPayment" | "contact" | "transactionAttachment" | "friendship" | "userBlock" | "conversation" | "conversationParticipant" | "message" | "messageAttachment" | "messageReaction"
+    modelProps: "user" | "userCredentials" | "deviceVerification" | "userDevice" | "userSession" | "userProfile" | "userSetting" | "account" | "verification" | "auditLog" | "trashItem" | "activityCategory" | "activity" | "dailyJournal" | "dailyMood" | "goal" | "goalProgressLog" | "habit" | "habitLog" | "learningRecord" | "mediaAsset" | "galleryItem" | "dataBackup" | "song" | "songFolder" | "songVersion" | "songAudio" | "playlist" | "playlistItem" | "journalSong" | "listeningHistory" | "financeAccount" | "category" | "monthlyBudget" | "categoryBudget" | "transaction" | "transfer" | "recurringExpense" | "recurringExpenseLog" | "savingsGoal" | "savingsContribution" | "debt" | "debtPayment" | "contact" | "transactionAttachment" | "friendship" | "userBlock" | "conversation" | "conversationParticipant" | "message" | "messageAttachment" | "messageReaction"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2240,6 +2241,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.SongCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.SongCountAggregateOutputType> | number
+        }
+      }
+    }
+    SongFolder: {
+      payload: Prisma.$SongFolderPayload<ExtArgs>
+      fields: Prisma.SongFolderFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SongFolderFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SongFolderPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SongFolderFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SongFolderPayload>
+        }
+        findFirst: {
+          args: Prisma.SongFolderFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SongFolderPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SongFolderFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SongFolderPayload>
+        }
+        findMany: {
+          args: Prisma.SongFolderFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SongFolderPayload>[]
+        }
+        create: {
+          args: Prisma.SongFolderCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SongFolderPayload>
+        }
+        createMany: {
+          args: Prisma.SongFolderCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SongFolderCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SongFolderPayload>[]
+        }
+        delete: {
+          args: Prisma.SongFolderDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SongFolderPayload>
+        }
+        update: {
+          args: Prisma.SongFolderUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SongFolderPayload>
+        }
+        deleteMany: {
+          args: Prisma.SongFolderDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SongFolderUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SongFolderUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SongFolderPayload>[]
+        }
+        upsert: {
+          args: Prisma.SongFolderUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SongFolderPayload>
+        }
+        aggregate: {
+          args: Prisma.SongFolderAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSongFolder>
+        }
+        groupBy: {
+          args: Prisma.SongFolderGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SongFolderGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SongFolderCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SongFolderCountAggregateOutputType> | number
         }
       }
     }
@@ -4518,6 +4593,7 @@ export const DailyMoodScalarFieldEnum = {
   userId: 'userId',
   date: 'date',
   mood: 'mood',
+  moods: 'moods',
   note: 'note',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -4670,11 +4746,23 @@ export const SongScalarFieldEnum = {
   description: 'description',
   coverAssetId: 'coverAssetId',
   isFavorite: 'isFavorite',
+  folderId: 'folderId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type SongScalarFieldEnum = (typeof SongScalarFieldEnum)[keyof typeof SongScalarFieldEnum]
+
+
+export const SongFolderScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SongFolderScalarFieldEnum = (typeof SongFolderScalarFieldEnum)[keyof typeof SongFolderScalarFieldEnum]
 
 
 export const SongVersionScalarFieldEnum = {
@@ -5749,6 +5837,7 @@ export type GlobalOmitConfig = {
   galleryItem?: Prisma.GalleryItemOmit
   dataBackup?: Prisma.DataBackupOmit
   song?: Prisma.SongOmit
+  songFolder?: Prisma.SongFolderOmit
   songVersion?: Prisma.SongVersionOmit
   songAudio?: Prisma.SongAudioOmit
   playlist?: Prisma.PlaylistOmit

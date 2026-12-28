@@ -75,6 +75,7 @@ export const ModelName = {
   GalleryItem: 'GalleryItem',
   DataBackup: 'DataBackup',
   Song: 'Song',
+  SongFolder: 'SongFolder',
   SongVersion: 'SongVersion',
   SongAudio: 'SongAudio',
   Playlist: 'Playlist',
@@ -358,6 +359,7 @@ export const DailyMoodScalarFieldEnum = {
   userId: 'userId',
   date: 'date',
   mood: 'mood',
+  moods: 'moods',
   note: 'note',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -510,11 +512,23 @@ export const SongScalarFieldEnum = {
   description: 'description',
   coverAssetId: 'coverAssetId',
   isFavorite: 'isFavorite',
+  folderId: 'folderId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type SongScalarFieldEnum = (typeof SongScalarFieldEnum)[keyof typeof SongScalarFieldEnum]
+
+
+export const SongFolderScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SongFolderScalarFieldEnum = (typeof SongFolderScalarFieldEnum)[keyof typeof SongFolderScalarFieldEnum]
 
 
 export const SongVersionScalarFieldEnum = {

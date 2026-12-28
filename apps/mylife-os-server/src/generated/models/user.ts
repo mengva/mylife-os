@@ -311,6 +311,7 @@ export type userWhereInput = {
   dataBackups?: Prisma.DataBackupListRelationFilter
   songAudios?: Prisma.SongAudioListRelationFilter
   playlists?: Prisma.PlaylistListRelationFilter
+  songFolders?: Prisma.SongFolderListRelationFilter
   listeningHistories?: Prisma.ListeningHistoryListRelationFilter
   financeCategories?: Prisma.CategoryListRelationFilter
   financeAccounts?: Prisma.FinanceAccountListRelationFilter
@@ -375,6 +376,7 @@ export type userOrderByWithRelationInput = {
   dataBackups?: Prisma.DataBackupOrderByRelationAggregateInput
   songAudios?: Prisma.SongAudioOrderByRelationAggregateInput
   playlists?: Prisma.PlaylistOrderByRelationAggregateInput
+  songFolders?: Prisma.SongFolderOrderByRelationAggregateInput
   listeningHistories?: Prisma.ListeningHistoryOrderByRelationAggregateInput
   financeCategories?: Prisma.CategoryOrderByRelationAggregateInput
   financeAccounts?: Prisma.FinanceAccountOrderByRelationAggregateInput
@@ -442,6 +444,7 @@ export type userWhereUniqueInput = Prisma.AtLeast<{
   dataBackups?: Prisma.DataBackupListRelationFilter
   songAudios?: Prisma.SongAudioListRelationFilter
   playlists?: Prisma.PlaylistListRelationFilter
+  songFolders?: Prisma.SongFolderListRelationFilter
   listeningHistories?: Prisma.ListeningHistoryListRelationFilter
   financeCategories?: Prisma.CategoryListRelationFilter
   financeAccounts?: Prisma.FinanceAccountListRelationFilter
@@ -556,6 +559,7 @@ export type userCreateInput = {
   dataBackups?: Prisma.DataBackupCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
@@ -620,6 +624,7 @@ export type userUncheckedCreateInput = {
   dataBackups?: Prisma.DataBackupUncheckedCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderUncheckedCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
@@ -684,6 +689,7 @@ export type userUpdateInput = {
   dataBackups?: Prisma.DataBackupUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
@@ -748,6 +754,7 @@ export type userUncheckedUpdateInput = {
   dataBackups?: Prisma.DataBackupUncheckedUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUncheckedUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
@@ -1223,6 +1230,20 @@ export type userUpdateOneRequiredWithoutSongsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.userUpdateToOneWithWhereWithoutSongsInput, Prisma.userUpdateWithoutSongsInput>, Prisma.userUncheckedUpdateWithoutSongsInput>
 }
 
+export type userCreateNestedOneWithoutSongFoldersInput = {
+  create?: Prisma.XOR<Prisma.userCreateWithoutSongFoldersInput, Prisma.userUncheckedCreateWithoutSongFoldersInput>
+  connectOrCreate?: Prisma.userCreateOrConnectWithoutSongFoldersInput
+  connect?: Prisma.userWhereUniqueInput
+}
+
+export type userUpdateOneRequiredWithoutSongFoldersNestedInput = {
+  create?: Prisma.XOR<Prisma.userCreateWithoutSongFoldersInput, Prisma.userUncheckedCreateWithoutSongFoldersInput>
+  connectOrCreate?: Prisma.userCreateOrConnectWithoutSongFoldersInput
+  upsert?: Prisma.userUpsertWithoutSongFoldersInput
+  connect?: Prisma.userWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.userUpdateToOneWithWhereWithoutSongFoldersInput, Prisma.userUpdateWithoutSongFoldersInput>, Prisma.userUncheckedUpdateWithoutSongFoldersInput>
+}
+
 export type userCreateNestedOneWithoutSongAudiosInput = {
   create?: Prisma.XOR<Prisma.userCreateWithoutSongAudiosInput, Prisma.userUncheckedCreateWithoutSongAudiosInput>
   connectOrCreate?: Prisma.userCreateOrConnectWithoutSongAudiosInput
@@ -1572,6 +1593,7 @@ export type userCreateWithoutUserCredentialsInput = {
   dataBackups?: Prisma.DataBackupCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
@@ -1635,6 +1657,7 @@ export type userUncheckedCreateWithoutUserCredentialsInput = {
   dataBackups?: Prisma.DataBackupUncheckedCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderUncheckedCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
@@ -1714,6 +1737,7 @@ export type userUpdateWithoutUserCredentialsInput = {
   dataBackups?: Prisma.DataBackupUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
@@ -1777,6 +1801,7 @@ export type userUncheckedUpdateWithoutUserCredentialsInput = {
   dataBackups?: Prisma.DataBackupUncheckedUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUncheckedUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
@@ -1840,6 +1865,7 @@ export type userCreateWithoutDeviceVerificationsInput = {
   dataBackups?: Prisma.DataBackupCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
@@ -1903,6 +1929,7 @@ export type userUncheckedCreateWithoutDeviceVerificationsInput = {
   dataBackups?: Prisma.DataBackupUncheckedCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderUncheckedCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
@@ -1982,6 +2009,7 @@ export type userUpdateWithoutDeviceVerificationsInput = {
   dataBackups?: Prisma.DataBackupUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
@@ -2045,6 +2073,7 @@ export type userUncheckedUpdateWithoutDeviceVerificationsInput = {
   dataBackups?: Prisma.DataBackupUncheckedUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUncheckedUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
@@ -2108,6 +2137,7 @@ export type userCreateWithoutUserDevicesInput = {
   dataBackups?: Prisma.DataBackupCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
@@ -2171,6 +2201,7 @@ export type userUncheckedCreateWithoutUserDevicesInput = {
   dataBackups?: Prisma.DataBackupUncheckedCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderUncheckedCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
@@ -2250,6 +2281,7 @@ export type userUpdateWithoutUserDevicesInput = {
   dataBackups?: Prisma.DataBackupUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
@@ -2313,6 +2345,7 @@ export type userUncheckedUpdateWithoutUserDevicesInput = {
   dataBackups?: Prisma.DataBackupUncheckedUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUncheckedUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
@@ -2376,6 +2409,7 @@ export type userCreateWithoutUserSessionsInput = {
   dataBackups?: Prisma.DataBackupCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
@@ -2439,6 +2473,7 @@ export type userUncheckedCreateWithoutUserSessionsInput = {
   dataBackups?: Prisma.DataBackupUncheckedCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderUncheckedCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
@@ -2518,6 +2553,7 @@ export type userUpdateWithoutUserSessionsInput = {
   dataBackups?: Prisma.DataBackupUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
@@ -2581,6 +2617,7 @@ export type userUncheckedUpdateWithoutUserSessionsInput = {
   dataBackups?: Prisma.DataBackupUncheckedUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUncheckedUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
@@ -2643,6 +2680,7 @@ export type userCreateWithoutProfileInput = {
   dataBackups?: Prisma.DataBackupCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
@@ -2706,6 +2744,7 @@ export type userUncheckedCreateWithoutProfileInput = {
   dataBackups?: Prisma.DataBackupUncheckedCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderUncheckedCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
@@ -2785,6 +2824,7 @@ export type userUpdateWithoutProfileInput = {
   dataBackups?: Prisma.DataBackupUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
@@ -2848,6 +2888,7 @@ export type userUncheckedUpdateWithoutProfileInput = {
   dataBackups?: Prisma.DataBackupUncheckedUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUncheckedUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
@@ -2911,6 +2952,7 @@ export type userCreateWithoutSettingInput = {
   dataBackups?: Prisma.DataBackupCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
@@ -2974,6 +3016,7 @@ export type userUncheckedCreateWithoutSettingInput = {
   dataBackups?: Prisma.DataBackupUncheckedCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderUncheckedCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
@@ -3053,6 +3096,7 @@ export type userUpdateWithoutSettingInput = {
   dataBackups?: Prisma.DataBackupUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
@@ -3116,6 +3160,7 @@ export type userUncheckedUpdateWithoutSettingInput = {
   dataBackups?: Prisma.DataBackupUncheckedUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUncheckedUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
@@ -3179,6 +3224,7 @@ export type userCreateWithoutAuthAccountsInput = {
   dataBackups?: Prisma.DataBackupCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
@@ -3242,6 +3288,7 @@ export type userUncheckedCreateWithoutAuthAccountsInput = {
   dataBackups?: Prisma.DataBackupUncheckedCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderUncheckedCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
@@ -3321,6 +3368,7 @@ export type userUpdateWithoutAuthAccountsInput = {
   dataBackups?: Prisma.DataBackupUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
@@ -3384,6 +3432,7 @@ export type userUncheckedUpdateWithoutAuthAccountsInput = {
   dataBackups?: Prisma.DataBackupUncheckedUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUncheckedUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
@@ -3447,6 +3496,7 @@ export type userCreateWithoutAuditLogsInput = {
   dataBackups?: Prisma.DataBackupCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
@@ -3510,6 +3560,7 @@ export type userUncheckedCreateWithoutAuditLogsInput = {
   dataBackups?: Prisma.DataBackupUncheckedCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderUncheckedCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
@@ -3589,6 +3640,7 @@ export type userUpdateWithoutAuditLogsInput = {
   dataBackups?: Prisma.DataBackupUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
@@ -3652,6 +3704,7 @@ export type userUncheckedUpdateWithoutAuditLogsInput = {
   dataBackups?: Prisma.DataBackupUncheckedUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUncheckedUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
@@ -3716,6 +3769,7 @@ export type userCreateWithoutTrashItemsInput = {
   dataBackups?: Prisma.DataBackupCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
@@ -3779,6 +3833,7 @@ export type userUncheckedCreateWithoutTrashItemsInput = {
   dataBackups?: Prisma.DataBackupUncheckedCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderUncheckedCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
@@ -3858,6 +3913,7 @@ export type userUpdateWithoutTrashItemsInput = {
   dataBackups?: Prisma.DataBackupUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
@@ -3921,6 +3977,7 @@ export type userUncheckedUpdateWithoutTrashItemsInput = {
   dataBackups?: Prisma.DataBackupUncheckedUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUncheckedUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
@@ -3983,6 +4040,7 @@ export type userCreateWithoutActivityCategoriesInput = {
   dataBackups?: Prisma.DataBackupCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
@@ -4046,6 +4104,7 @@ export type userUncheckedCreateWithoutActivityCategoriesInput = {
   dataBackups?: Prisma.DataBackupUncheckedCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderUncheckedCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
@@ -4125,6 +4184,7 @@ export type userUpdateWithoutActivityCategoriesInput = {
   dataBackups?: Prisma.DataBackupUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
@@ -4188,6 +4248,7 @@ export type userUncheckedUpdateWithoutActivityCategoriesInput = {
   dataBackups?: Prisma.DataBackupUncheckedUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUncheckedUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
@@ -4251,6 +4312,7 @@ export type userCreateWithoutActivitiesInput = {
   dataBackups?: Prisma.DataBackupCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
@@ -4314,6 +4376,7 @@ export type userUncheckedCreateWithoutActivitiesInput = {
   dataBackups?: Prisma.DataBackupUncheckedCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderUncheckedCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
@@ -4393,6 +4456,7 @@ export type userUpdateWithoutActivitiesInput = {
   dataBackups?: Prisma.DataBackupUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
@@ -4456,6 +4520,7 @@ export type userUncheckedUpdateWithoutActivitiesInput = {
   dataBackups?: Prisma.DataBackupUncheckedUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUncheckedUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
@@ -4519,6 +4584,7 @@ export type userCreateWithoutJournalsInput = {
   dataBackups?: Prisma.DataBackupCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
@@ -4582,6 +4648,7 @@ export type userUncheckedCreateWithoutJournalsInput = {
   dataBackups?: Prisma.DataBackupUncheckedCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderUncheckedCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
@@ -4661,6 +4728,7 @@ export type userUpdateWithoutJournalsInput = {
   dataBackups?: Prisma.DataBackupUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
@@ -4724,6 +4792,7 @@ export type userUncheckedUpdateWithoutJournalsInput = {
   dataBackups?: Prisma.DataBackupUncheckedUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUncheckedUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
@@ -4787,6 +4856,7 @@ export type userCreateWithoutMoodsInput = {
   dataBackups?: Prisma.DataBackupCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
@@ -4850,6 +4920,7 @@ export type userUncheckedCreateWithoutMoodsInput = {
   dataBackups?: Prisma.DataBackupUncheckedCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderUncheckedCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
@@ -4929,6 +5000,7 @@ export type userUpdateWithoutMoodsInput = {
   dataBackups?: Prisma.DataBackupUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
@@ -4992,6 +5064,7 @@ export type userUncheckedUpdateWithoutMoodsInput = {
   dataBackups?: Prisma.DataBackupUncheckedUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUncheckedUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
@@ -5055,6 +5128,7 @@ export type userCreateWithoutGoalsInput = {
   dataBackups?: Prisma.DataBackupCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
@@ -5118,6 +5192,7 @@ export type userUncheckedCreateWithoutGoalsInput = {
   dataBackups?: Prisma.DataBackupUncheckedCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderUncheckedCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
@@ -5197,6 +5272,7 @@ export type userUpdateWithoutGoalsInput = {
   dataBackups?: Prisma.DataBackupUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
@@ -5260,6 +5336,7 @@ export type userUncheckedUpdateWithoutGoalsInput = {
   dataBackups?: Prisma.DataBackupUncheckedUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUncheckedUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
@@ -5323,6 +5400,7 @@ export type userCreateWithoutHabitsInput = {
   dataBackups?: Prisma.DataBackupCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
@@ -5386,6 +5464,7 @@ export type userUncheckedCreateWithoutHabitsInput = {
   dataBackups?: Prisma.DataBackupUncheckedCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderUncheckedCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
@@ -5465,6 +5544,7 @@ export type userUpdateWithoutHabitsInput = {
   dataBackups?: Prisma.DataBackupUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
@@ -5528,6 +5608,7 @@ export type userUncheckedUpdateWithoutHabitsInput = {
   dataBackups?: Prisma.DataBackupUncheckedUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUncheckedUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
@@ -5591,6 +5672,7 @@ export type userCreateWithoutLearningRecordsInput = {
   dataBackups?: Prisma.DataBackupCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
@@ -5654,6 +5736,7 @@ export type userUncheckedCreateWithoutLearningRecordsInput = {
   dataBackups?: Prisma.DataBackupUncheckedCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderUncheckedCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
@@ -5733,6 +5816,7 @@ export type userUpdateWithoutLearningRecordsInput = {
   dataBackups?: Prisma.DataBackupUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
@@ -5796,6 +5880,7 @@ export type userUncheckedUpdateWithoutLearningRecordsInput = {
   dataBackups?: Prisma.DataBackupUncheckedUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUncheckedUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
@@ -5859,6 +5944,7 @@ export type userCreateWithoutMediaAssetsInput = {
   dataBackups?: Prisma.DataBackupCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
@@ -5922,6 +6008,7 @@ export type userUncheckedCreateWithoutMediaAssetsInput = {
   dataBackups?: Prisma.DataBackupUncheckedCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderUncheckedCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
@@ -6001,6 +6088,7 @@ export type userUpdateWithoutMediaAssetsInput = {
   dataBackups?: Prisma.DataBackupUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
@@ -6064,6 +6152,7 @@ export type userUncheckedUpdateWithoutMediaAssetsInput = {
   dataBackups?: Prisma.DataBackupUncheckedUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUncheckedUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
@@ -6127,6 +6216,7 @@ export type userCreateWithoutGalleryItemsInput = {
   dataBackups?: Prisma.DataBackupCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
@@ -6190,6 +6280,7 @@ export type userUncheckedCreateWithoutGalleryItemsInput = {
   dataBackups?: Prisma.DataBackupUncheckedCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderUncheckedCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
@@ -6269,6 +6360,7 @@ export type userUpdateWithoutGalleryItemsInput = {
   dataBackups?: Prisma.DataBackupUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
@@ -6332,6 +6424,7 @@ export type userUncheckedUpdateWithoutGalleryItemsInput = {
   dataBackups?: Prisma.DataBackupUncheckedUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUncheckedUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
@@ -6395,6 +6488,7 @@ export type userCreateWithoutDataBackupsInput = {
   galleryItems?: Prisma.GalleryItemCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
@@ -6458,6 +6552,7 @@ export type userUncheckedCreateWithoutDataBackupsInput = {
   galleryItems?: Prisma.GalleryItemUncheckedCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderUncheckedCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
@@ -6537,6 +6632,7 @@ export type userUpdateWithoutDataBackupsInput = {
   galleryItems?: Prisma.GalleryItemUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
@@ -6600,6 +6696,7 @@ export type userUncheckedUpdateWithoutDataBackupsInput = {
   galleryItems?: Prisma.GalleryItemUncheckedUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUncheckedUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
@@ -6663,6 +6760,7 @@ export type userCreateWithoutSongsInput = {
   dataBackups?: Prisma.DataBackupCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
@@ -6726,6 +6824,7 @@ export type userUncheckedCreateWithoutSongsInput = {
   dataBackups?: Prisma.DataBackupUncheckedCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderUncheckedCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
@@ -6805,6 +6904,7 @@ export type userUpdateWithoutSongsInput = {
   dataBackups?: Prisma.DataBackupUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
@@ -6863,6 +6963,279 @@ export type userUncheckedUpdateWithoutSongsInput = {
   goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
   habits?: Prisma.HabitUncheckedUpdateManyWithoutUserNestedInput
   learningRecords?: Prisma.LearningRecordUncheckedUpdateManyWithoutUserNestedInput
+  mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutUserNestedInput
+  galleryItems?: Prisma.GalleryItemUncheckedUpdateManyWithoutUserNestedInput
+  dataBackups?: Prisma.DataBackupUncheckedUpdateManyWithoutUserNestedInput
+  songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
+  playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUncheckedUpdateManyWithoutUserNestedInput
+  listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
+  financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
+  financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
+  monthlyBudgets?: Prisma.MonthlyBudgetUncheckedUpdateManyWithoutUserNestedInput
+  transactions?: Prisma.TransactionUncheckedUpdateManyWithoutUserNestedInput
+  transfers?: Prisma.TransferUncheckedUpdateManyWithoutUserNestedInput
+  recurringExpenses?: Prisma.RecurringExpenseUncheckedUpdateManyWithoutUserNestedInput
+  savingsGoals?: Prisma.SavingsGoalUncheckedUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUncheckedUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUncheckedUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedUpdateManyWithoutUserNestedInput
+  userCredentials?: Prisma.userCredentialsUncheckedUpdateOneWithoutUserNestedInput
+  userDevices?: Prisma.UserDeviceUncheckedUpdateManyWithoutUserNestedInput
+  deviceVerifications?: Prisma.DeviceVerificationUncheckedUpdateManyWithoutUserNestedInput
+  userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUncheckedUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUncheckedUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUncheckedUpdateManyWithoutUserNestedInput
+  trashItems?: Prisma.TrashItemUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type userCreateWithoutSongFoldersInput = {
+  id?: string
+  email: string
+  phone: string
+  firstName: string
+  lastName: string
+  englishFirstName?: string | null
+  englishLastName?: string | null
+  nationality?: string | null
+  ethnicGroup?: string | null
+  religion?: string | null
+  role?: $Enums.UserRole
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  countryName?: string | null
+  provinceName?: string | null
+  districtName?: string | null
+  villageName?: string | null
+  profile?: Prisma.UserProfileCreateNestedOneWithoutUserInput
+  setting?: Prisma.UserSettingCreateNestedOneWithoutUserInput
+  authAccounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutUserInput
+  activityCategories?: Prisma.ActivityCategoryCreateNestedManyWithoutUserInput
+  activities?: Prisma.ActivityCreateNestedManyWithoutUserInput
+  journals?: Prisma.DailyJournalCreateNestedManyWithoutUserInput
+  moods?: Prisma.DailyMoodCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalCreateNestedManyWithoutUserInput
+  habits?: Prisma.HabitCreateNestedManyWithoutUserInput
+  learningRecords?: Prisma.LearningRecordCreateNestedManyWithoutUserInput
+  songs?: Prisma.SongCreateNestedManyWithoutUserInput
+  mediaAssets?: Prisma.MediaAssetCreateNestedManyWithoutUserInput
+  galleryItems?: Prisma.GalleryItemCreateNestedManyWithoutUserInput
+  dataBackups?: Prisma.DataBackupCreateNestedManyWithoutUserInput
+  songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
+  playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
+  financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
+  financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
+  monthlyBudgets?: Prisma.MonthlyBudgetCreateNestedManyWithoutUserInput
+  transactions?: Prisma.TransactionCreateNestedManyWithoutUserInput
+  transfers?: Prisma.TransferCreateNestedManyWithoutUserInput
+  recurringExpenses?: Prisma.RecurringExpenseCreateNestedManyWithoutUserInput
+  savingsGoals?: Prisma.SavingsGoalCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentCreateNestedManyWithoutUserInput
+  userCredentials?: Prisma.userCredentialsCreateNestedOneWithoutUserInput
+  userDevices?: Prisma.UserDeviceCreateNestedManyWithoutUserInput
+  deviceVerifications?: Prisma.DeviceVerificationCreateNestedManyWithoutUserInput
+  userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionCreateNestedManyWithoutUserInput
+  trashItems?: Prisma.TrashItemCreateNestedManyWithoutUserInput
+}
+
+export type userUncheckedCreateWithoutSongFoldersInput = {
+  id?: string
+  email: string
+  phone: string
+  firstName: string
+  lastName: string
+  englishFirstName?: string | null
+  englishLastName?: string | null
+  nationality?: string | null
+  ethnicGroup?: string | null
+  religion?: string | null
+  role?: $Enums.UserRole
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  countryName?: string | null
+  provinceName?: string | null
+  districtName?: string | null
+  villageName?: string | null
+  profile?: Prisma.UserProfileUncheckedCreateNestedOneWithoutUserInput
+  setting?: Prisma.UserSettingUncheckedCreateNestedOneWithoutUserInput
+  authAccounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutUserInput
+  activityCategories?: Prisma.ActivityCategoryUncheckedCreateNestedManyWithoutUserInput
+  activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutUserInput
+  journals?: Prisma.DailyJournalUncheckedCreateNestedManyWithoutUserInput
+  moods?: Prisma.DailyMoodUncheckedCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
+  habits?: Prisma.HabitUncheckedCreateNestedManyWithoutUserInput
+  learningRecords?: Prisma.LearningRecordUncheckedCreateNestedManyWithoutUserInput
+  songs?: Prisma.SongUncheckedCreateNestedManyWithoutUserInput
+  mediaAssets?: Prisma.MediaAssetUncheckedCreateNestedManyWithoutUserInput
+  galleryItems?: Prisma.GalleryItemUncheckedCreateNestedManyWithoutUserInput
+  dataBackups?: Prisma.DataBackupUncheckedCreateNestedManyWithoutUserInput
+  songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
+  playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
+  financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
+  financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
+  monthlyBudgets?: Prisma.MonthlyBudgetUncheckedCreateNestedManyWithoutUserInput
+  transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutUserInput
+  transfers?: Prisma.TransferUncheckedCreateNestedManyWithoutUserInput
+  recurringExpenses?: Prisma.RecurringExpenseUncheckedCreateNestedManyWithoutUserInput
+  savingsGoals?: Prisma.SavingsGoalUncheckedCreateNestedManyWithoutUserInput
+  debts?: Prisma.DebtUncheckedCreateNestedManyWithoutUserInput
+  contacts?: Prisma.ContactUncheckedCreateNestedManyWithoutUserInput
+  transactionAttachments?: Prisma.TransactionAttachmentUncheckedCreateNestedManyWithoutUserInput
+  userCredentials?: Prisma.userCredentialsUncheckedCreateNestedOneWithoutUserInput
+  userDevices?: Prisma.UserDeviceUncheckedCreateNestedManyWithoutUserInput
+  deviceVerifications?: Prisma.DeviceVerificationUncheckedCreateNestedManyWithoutUserInput
+  userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  friendshipsAsA?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserAInput
+  friendshipsAsB?: Prisma.FriendshipUncheckedCreateNestedManyWithoutUserBInput
+  friendshipsRequested?: Prisma.FriendshipUncheckedCreateNestedManyWithoutRequestedByInput
+  blocksMade?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockerInput
+  blocksReceived?: Prisma.UserBlockUncheckedCreateNestedManyWithoutBlockedInput
+  conversationsCreated?: Prisma.ConversationUncheckedCreateNestedManyWithoutCreatedByInput
+  conversationParticipants?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  messagesSent?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  messageReactions?: Prisma.MessageReactionUncheckedCreateNestedManyWithoutUserInput
+  trashItems?: Prisma.TrashItemUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type userCreateOrConnectWithoutSongFoldersInput = {
+  where: Prisma.userWhereUniqueInput
+  create: Prisma.XOR<Prisma.userCreateWithoutSongFoldersInput, Prisma.userUncheckedCreateWithoutSongFoldersInput>
+}
+
+export type userUpsertWithoutSongFoldersInput = {
+  update: Prisma.XOR<Prisma.userUpdateWithoutSongFoldersInput, Prisma.userUncheckedUpdateWithoutSongFoldersInput>
+  create: Prisma.XOR<Prisma.userCreateWithoutSongFoldersInput, Prisma.userUncheckedCreateWithoutSongFoldersInput>
+  where?: Prisma.userWhereInput
+}
+
+export type userUpdateToOneWithWhereWithoutSongFoldersInput = {
+  where?: Prisma.userWhereInput
+  data: Prisma.XOR<Prisma.userUpdateWithoutSongFoldersInput, Prisma.userUncheckedUpdateWithoutSongFoldersInput>
+}
+
+export type userUpdateWithoutSongFoldersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  englishFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  englishLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  countryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provinceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  districtName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  villageName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.UserProfileUpdateOneWithoutUserNestedInput
+  setting?: Prisma.UserSettingUpdateOneWithoutUserNestedInput
+  authAccounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutUserNestedInput
+  activityCategories?: Prisma.ActivityCategoryUpdateManyWithoutUserNestedInput
+  activities?: Prisma.ActivityUpdateManyWithoutUserNestedInput
+  journals?: Prisma.DailyJournalUpdateManyWithoutUserNestedInput
+  moods?: Prisma.DailyMoodUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
+  habits?: Prisma.HabitUpdateManyWithoutUserNestedInput
+  learningRecords?: Prisma.LearningRecordUpdateManyWithoutUserNestedInput
+  songs?: Prisma.SongUpdateManyWithoutUserNestedInput
+  mediaAssets?: Prisma.MediaAssetUpdateManyWithoutUserNestedInput
+  galleryItems?: Prisma.GalleryItemUpdateManyWithoutUserNestedInput
+  dataBackups?: Prisma.DataBackupUpdateManyWithoutUserNestedInput
+  songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
+  playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
+  financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
+  financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
+  monthlyBudgets?: Prisma.MonthlyBudgetUpdateManyWithoutUserNestedInput
+  transactions?: Prisma.TransactionUpdateManyWithoutUserNestedInput
+  transfers?: Prisma.TransferUpdateManyWithoutUserNestedInput
+  recurringExpenses?: Prisma.RecurringExpenseUpdateManyWithoutUserNestedInput
+  savingsGoals?: Prisma.SavingsGoalUpdateManyWithoutUserNestedInput
+  debts?: Prisma.DebtUpdateManyWithoutUserNestedInput
+  contacts?: Prisma.ContactUpdateManyWithoutUserNestedInput
+  transactionAttachments?: Prisma.TransactionAttachmentUpdateManyWithoutUserNestedInput
+  userCredentials?: Prisma.userCredentialsUpdateOneWithoutUserNestedInput
+  userDevices?: Prisma.UserDeviceUpdateManyWithoutUserNestedInput
+  deviceVerifications?: Prisma.DeviceVerificationUpdateManyWithoutUserNestedInput
+  userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  friendshipsAsA?: Prisma.FriendshipUpdateManyWithoutUserANestedInput
+  friendshipsAsB?: Prisma.FriendshipUpdateManyWithoutUserBNestedInput
+  friendshipsRequested?: Prisma.FriendshipUpdateManyWithoutRequestedByNestedInput
+  blocksMade?: Prisma.UserBlockUpdateManyWithoutBlockerNestedInput
+  blocksReceived?: Prisma.UserBlockUpdateManyWithoutBlockedNestedInput
+  conversationsCreated?: Prisma.ConversationUpdateManyWithoutCreatedByNestedInput
+  conversationParticipants?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  messagesSent?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  messageReactions?: Prisma.MessageReactionUpdateManyWithoutUserNestedInput
+  trashItems?: Prisma.TrashItemUpdateManyWithoutUserNestedInput
+}
+
+export type userUncheckedUpdateWithoutSongFoldersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  englishFirstName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  englishLastName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nationality?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ethnicGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  religion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  countryName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provinceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  districtName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  villageName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  profile?: Prisma.UserProfileUncheckedUpdateOneWithoutUserNestedInput
+  setting?: Prisma.UserSettingUncheckedUpdateOneWithoutUserNestedInput
+  authAccounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutUserNestedInput
+  activityCategories?: Prisma.ActivityCategoryUncheckedUpdateManyWithoutUserNestedInput
+  activities?: Prisma.ActivityUncheckedUpdateManyWithoutUserNestedInput
+  journals?: Prisma.DailyJournalUncheckedUpdateManyWithoutUserNestedInput
+  moods?: Prisma.DailyMoodUncheckedUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
+  habits?: Prisma.HabitUncheckedUpdateManyWithoutUserNestedInput
+  learningRecords?: Prisma.LearningRecordUncheckedUpdateManyWithoutUserNestedInput
+  songs?: Prisma.SongUncheckedUpdateManyWithoutUserNestedInput
   mediaAssets?: Prisma.MediaAssetUncheckedUpdateManyWithoutUserNestedInput
   galleryItems?: Prisma.GalleryItemUncheckedUpdateManyWithoutUserNestedInput
   dataBackups?: Prisma.DataBackupUncheckedUpdateManyWithoutUserNestedInput
@@ -6931,6 +7304,7 @@ export type userCreateWithoutSongAudiosInput = {
   galleryItems?: Prisma.GalleryItemCreateNestedManyWithoutUserInput
   dataBackups?: Prisma.DataBackupCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
@@ -6994,6 +7368,7 @@ export type userUncheckedCreateWithoutSongAudiosInput = {
   galleryItems?: Prisma.GalleryItemUncheckedCreateNestedManyWithoutUserInput
   dataBackups?: Prisma.DataBackupUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderUncheckedCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
@@ -7073,6 +7448,7 @@ export type userUpdateWithoutSongAudiosInput = {
   galleryItems?: Prisma.GalleryItemUpdateManyWithoutUserNestedInput
   dataBackups?: Prisma.DataBackupUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
@@ -7136,6 +7512,7 @@ export type userUncheckedUpdateWithoutSongAudiosInput = {
   galleryItems?: Prisma.GalleryItemUncheckedUpdateManyWithoutUserNestedInput
   dataBackups?: Prisma.DataBackupUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUncheckedUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
@@ -7199,6 +7576,7 @@ export type userCreateWithoutPlaylistsInput = {
   galleryItems?: Prisma.GalleryItemCreateNestedManyWithoutUserInput
   dataBackups?: Prisma.DataBackupCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
@@ -7262,6 +7640,7 @@ export type userUncheckedCreateWithoutPlaylistsInput = {
   galleryItems?: Prisma.GalleryItemUncheckedCreateNestedManyWithoutUserInput
   dataBackups?: Prisma.DataBackupUncheckedCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderUncheckedCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
@@ -7341,6 +7720,7 @@ export type userUpdateWithoutPlaylistsInput = {
   galleryItems?: Prisma.GalleryItemUpdateManyWithoutUserNestedInput
   dataBackups?: Prisma.DataBackupUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
@@ -7404,6 +7784,7 @@ export type userUncheckedUpdateWithoutPlaylistsInput = {
   galleryItems?: Prisma.GalleryItemUncheckedUpdateManyWithoutUserNestedInput
   dataBackups?: Prisma.DataBackupUncheckedUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUncheckedUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
@@ -7468,6 +7849,7 @@ export type userCreateWithoutListeningHistoriesInput = {
   dataBackups?: Prisma.DataBackupCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
   monthlyBudgets?: Prisma.MonthlyBudgetCreateNestedManyWithoutUserInput
@@ -7531,6 +7913,7 @@ export type userUncheckedCreateWithoutListeningHistoriesInput = {
   dataBackups?: Prisma.DataBackupUncheckedCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderUncheckedCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
   monthlyBudgets?: Prisma.MonthlyBudgetUncheckedCreateNestedManyWithoutUserInput
@@ -7610,6 +7993,7 @@ export type userUpdateWithoutListeningHistoriesInput = {
   dataBackups?: Prisma.DataBackupUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
   monthlyBudgets?: Prisma.MonthlyBudgetUpdateManyWithoutUserNestedInput
@@ -7673,6 +8057,7 @@ export type userUncheckedUpdateWithoutListeningHistoriesInput = {
   dataBackups?: Prisma.DataBackupUncheckedUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUncheckedUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
   monthlyBudgets?: Prisma.MonthlyBudgetUncheckedUpdateManyWithoutUserNestedInput
@@ -7736,6 +8121,7 @@ export type userCreateWithoutFinanceAccountsInput = {
   dataBackups?: Prisma.DataBackupCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
   monthlyBudgets?: Prisma.MonthlyBudgetCreateNestedManyWithoutUserInput
@@ -7799,6 +8185,7 @@ export type userUncheckedCreateWithoutFinanceAccountsInput = {
   dataBackups?: Prisma.DataBackupUncheckedCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderUncheckedCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
   monthlyBudgets?: Prisma.MonthlyBudgetUncheckedCreateNestedManyWithoutUserInput
@@ -7878,6 +8265,7 @@ export type userUpdateWithoutFinanceAccountsInput = {
   dataBackups?: Prisma.DataBackupUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
   monthlyBudgets?: Prisma.MonthlyBudgetUpdateManyWithoutUserNestedInput
@@ -7941,6 +8329,7 @@ export type userUncheckedUpdateWithoutFinanceAccountsInput = {
   dataBackups?: Prisma.DataBackupUncheckedUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUncheckedUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
   monthlyBudgets?: Prisma.MonthlyBudgetUncheckedUpdateManyWithoutUserNestedInput
@@ -8004,6 +8393,7 @@ export type userCreateWithoutFinanceCategoriesInput = {
   dataBackups?: Prisma.DataBackupCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
   monthlyBudgets?: Prisma.MonthlyBudgetCreateNestedManyWithoutUserInput
@@ -8067,6 +8457,7 @@ export type userUncheckedCreateWithoutFinanceCategoriesInput = {
   dataBackups?: Prisma.DataBackupUncheckedCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderUncheckedCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
   monthlyBudgets?: Prisma.MonthlyBudgetUncheckedCreateNestedManyWithoutUserInput
@@ -8146,6 +8537,7 @@ export type userUpdateWithoutFinanceCategoriesInput = {
   dataBackups?: Prisma.DataBackupUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
   monthlyBudgets?: Prisma.MonthlyBudgetUpdateManyWithoutUserNestedInput
@@ -8209,6 +8601,7 @@ export type userUncheckedUpdateWithoutFinanceCategoriesInput = {
   dataBackups?: Prisma.DataBackupUncheckedUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUncheckedUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
   monthlyBudgets?: Prisma.MonthlyBudgetUncheckedUpdateManyWithoutUserNestedInput
@@ -8272,6 +8665,7 @@ export type userCreateWithoutMonthlyBudgetsInput = {
   dataBackups?: Prisma.DataBackupCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
@@ -8335,6 +8729,7 @@ export type userUncheckedCreateWithoutMonthlyBudgetsInput = {
   dataBackups?: Prisma.DataBackupUncheckedCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderUncheckedCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
@@ -8414,6 +8809,7 @@ export type userUpdateWithoutMonthlyBudgetsInput = {
   dataBackups?: Prisma.DataBackupUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
@@ -8477,6 +8873,7 @@ export type userUncheckedUpdateWithoutMonthlyBudgetsInput = {
   dataBackups?: Prisma.DataBackupUncheckedUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUncheckedUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
@@ -8540,6 +8937,7 @@ export type userCreateWithoutTransactionsInput = {
   dataBackups?: Prisma.DataBackupCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
@@ -8603,6 +9001,7 @@ export type userUncheckedCreateWithoutTransactionsInput = {
   dataBackups?: Prisma.DataBackupUncheckedCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderUncheckedCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
@@ -8682,6 +9081,7 @@ export type userUpdateWithoutTransactionsInput = {
   dataBackups?: Prisma.DataBackupUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
@@ -8745,6 +9145,7 @@ export type userUncheckedUpdateWithoutTransactionsInput = {
   dataBackups?: Prisma.DataBackupUncheckedUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUncheckedUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
@@ -8808,6 +9209,7 @@ export type userCreateWithoutTransfersInput = {
   dataBackups?: Prisma.DataBackupCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
@@ -8871,6 +9273,7 @@ export type userUncheckedCreateWithoutTransfersInput = {
   dataBackups?: Prisma.DataBackupUncheckedCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderUncheckedCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
@@ -8950,6 +9353,7 @@ export type userUpdateWithoutTransfersInput = {
   dataBackups?: Prisma.DataBackupUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
@@ -9013,6 +9417,7 @@ export type userUncheckedUpdateWithoutTransfersInput = {
   dataBackups?: Prisma.DataBackupUncheckedUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUncheckedUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
@@ -9076,6 +9481,7 @@ export type userCreateWithoutRecurringExpensesInput = {
   dataBackups?: Prisma.DataBackupCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
@@ -9139,6 +9545,7 @@ export type userUncheckedCreateWithoutRecurringExpensesInput = {
   dataBackups?: Prisma.DataBackupUncheckedCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderUncheckedCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
@@ -9218,6 +9625,7 @@ export type userUpdateWithoutRecurringExpensesInput = {
   dataBackups?: Prisma.DataBackupUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
@@ -9281,6 +9689,7 @@ export type userUncheckedUpdateWithoutRecurringExpensesInput = {
   dataBackups?: Prisma.DataBackupUncheckedUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUncheckedUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
@@ -9344,6 +9753,7 @@ export type userCreateWithoutSavingsGoalsInput = {
   dataBackups?: Prisma.DataBackupCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
@@ -9407,6 +9817,7 @@ export type userUncheckedCreateWithoutSavingsGoalsInput = {
   dataBackups?: Prisma.DataBackupUncheckedCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderUncheckedCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
@@ -9486,6 +9897,7 @@ export type userUpdateWithoutSavingsGoalsInput = {
   dataBackups?: Prisma.DataBackupUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
@@ -9549,6 +9961,7 @@ export type userUncheckedUpdateWithoutSavingsGoalsInput = {
   dataBackups?: Prisma.DataBackupUncheckedUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUncheckedUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
@@ -9612,6 +10025,7 @@ export type userCreateWithoutDebtsInput = {
   dataBackups?: Prisma.DataBackupCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
@@ -9675,6 +10089,7 @@ export type userUncheckedCreateWithoutDebtsInput = {
   dataBackups?: Prisma.DataBackupUncheckedCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderUncheckedCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
@@ -9754,6 +10169,7 @@ export type userUpdateWithoutDebtsInput = {
   dataBackups?: Prisma.DataBackupUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
@@ -9817,6 +10233,7 @@ export type userUncheckedUpdateWithoutDebtsInput = {
   dataBackups?: Prisma.DataBackupUncheckedUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUncheckedUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
@@ -9880,6 +10297,7 @@ export type userCreateWithoutContactsInput = {
   dataBackups?: Prisma.DataBackupCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
@@ -9943,6 +10361,7 @@ export type userUncheckedCreateWithoutContactsInput = {
   dataBackups?: Prisma.DataBackupUncheckedCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderUncheckedCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
@@ -10022,6 +10441,7 @@ export type userUpdateWithoutContactsInput = {
   dataBackups?: Prisma.DataBackupUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
@@ -10085,6 +10505,7 @@ export type userUncheckedUpdateWithoutContactsInput = {
   dataBackups?: Prisma.DataBackupUncheckedUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUncheckedUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
@@ -10148,6 +10569,7 @@ export type userCreateWithoutTransactionAttachmentsInput = {
   dataBackups?: Prisma.DataBackupCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
@@ -10211,6 +10633,7 @@ export type userUncheckedCreateWithoutTransactionAttachmentsInput = {
   dataBackups?: Prisma.DataBackupUncheckedCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderUncheckedCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
@@ -10290,6 +10713,7 @@ export type userUpdateWithoutTransactionAttachmentsInput = {
   dataBackups?: Prisma.DataBackupUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
@@ -10353,6 +10777,7 @@ export type userUncheckedUpdateWithoutTransactionAttachmentsInput = {
   dataBackups?: Prisma.DataBackupUncheckedUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUncheckedUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
@@ -10416,6 +10841,7 @@ export type userCreateWithoutFriendshipsAsAInput = {
   dataBackups?: Prisma.DataBackupCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
@@ -10479,6 +10905,7 @@ export type userUncheckedCreateWithoutFriendshipsAsAInput = {
   dataBackups?: Prisma.DataBackupUncheckedCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderUncheckedCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
@@ -10547,6 +10974,7 @@ export type userCreateWithoutFriendshipsAsBInput = {
   dataBackups?: Prisma.DataBackupCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
@@ -10610,6 +11038,7 @@ export type userUncheckedCreateWithoutFriendshipsAsBInput = {
   dataBackups?: Prisma.DataBackupUncheckedCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderUncheckedCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
@@ -10678,6 +11107,7 @@ export type userCreateWithoutFriendshipsRequestedInput = {
   dataBackups?: Prisma.DataBackupCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
@@ -10741,6 +11171,7 @@ export type userUncheckedCreateWithoutFriendshipsRequestedInput = {
   dataBackups?: Prisma.DataBackupUncheckedCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderUncheckedCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
@@ -10820,6 +11251,7 @@ export type userUpdateWithoutFriendshipsAsAInput = {
   dataBackups?: Prisma.DataBackupUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
@@ -10883,6 +11315,7 @@ export type userUncheckedUpdateWithoutFriendshipsAsAInput = {
   dataBackups?: Prisma.DataBackupUncheckedUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUncheckedUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
@@ -10957,6 +11390,7 @@ export type userUpdateWithoutFriendshipsAsBInput = {
   dataBackups?: Prisma.DataBackupUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
@@ -11020,6 +11454,7 @@ export type userUncheckedUpdateWithoutFriendshipsAsBInput = {
   dataBackups?: Prisma.DataBackupUncheckedUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUncheckedUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
@@ -11094,6 +11529,7 @@ export type userUpdateWithoutFriendshipsRequestedInput = {
   dataBackups?: Prisma.DataBackupUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
@@ -11157,6 +11593,7 @@ export type userUncheckedUpdateWithoutFriendshipsRequestedInput = {
   dataBackups?: Prisma.DataBackupUncheckedUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUncheckedUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
@@ -11220,6 +11657,7 @@ export type userCreateWithoutBlocksMadeInput = {
   dataBackups?: Prisma.DataBackupCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
@@ -11283,6 +11721,7 @@ export type userUncheckedCreateWithoutBlocksMadeInput = {
   dataBackups?: Prisma.DataBackupUncheckedCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderUncheckedCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
@@ -11351,6 +11790,7 @@ export type userCreateWithoutBlocksReceivedInput = {
   dataBackups?: Prisma.DataBackupCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
@@ -11414,6 +11854,7 @@ export type userUncheckedCreateWithoutBlocksReceivedInput = {
   dataBackups?: Prisma.DataBackupUncheckedCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderUncheckedCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
@@ -11493,6 +11934,7 @@ export type userUpdateWithoutBlocksMadeInput = {
   dataBackups?: Prisma.DataBackupUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
@@ -11556,6 +11998,7 @@ export type userUncheckedUpdateWithoutBlocksMadeInput = {
   dataBackups?: Prisma.DataBackupUncheckedUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUncheckedUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
@@ -11630,6 +12073,7 @@ export type userUpdateWithoutBlocksReceivedInput = {
   dataBackups?: Prisma.DataBackupUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
@@ -11693,6 +12137,7 @@ export type userUncheckedUpdateWithoutBlocksReceivedInput = {
   dataBackups?: Prisma.DataBackupUncheckedUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUncheckedUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
@@ -11756,6 +12201,7 @@ export type userCreateWithoutConversationsCreatedInput = {
   dataBackups?: Prisma.DataBackupCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
@@ -11819,6 +12265,7 @@ export type userUncheckedCreateWithoutConversationsCreatedInput = {
   dataBackups?: Prisma.DataBackupUncheckedCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderUncheckedCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
@@ -11898,6 +12345,7 @@ export type userUpdateWithoutConversationsCreatedInput = {
   dataBackups?: Prisma.DataBackupUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
@@ -11961,6 +12409,7 @@ export type userUncheckedUpdateWithoutConversationsCreatedInput = {
   dataBackups?: Prisma.DataBackupUncheckedUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUncheckedUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
@@ -12024,6 +12473,7 @@ export type userCreateWithoutConversationParticipantsInput = {
   dataBackups?: Prisma.DataBackupCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
@@ -12087,6 +12537,7 @@ export type userUncheckedCreateWithoutConversationParticipantsInput = {
   dataBackups?: Prisma.DataBackupUncheckedCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderUncheckedCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
@@ -12166,6 +12617,7 @@ export type userUpdateWithoutConversationParticipantsInput = {
   dataBackups?: Prisma.DataBackupUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
@@ -12229,6 +12681,7 @@ export type userUncheckedUpdateWithoutConversationParticipantsInput = {
   dataBackups?: Prisma.DataBackupUncheckedUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUncheckedUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
@@ -12292,6 +12745,7 @@ export type userCreateWithoutMessagesSentInput = {
   dataBackups?: Prisma.DataBackupCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
@@ -12355,6 +12809,7 @@ export type userUncheckedCreateWithoutMessagesSentInput = {
   dataBackups?: Prisma.DataBackupUncheckedCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderUncheckedCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
@@ -12434,6 +12889,7 @@ export type userUpdateWithoutMessagesSentInput = {
   dataBackups?: Prisma.DataBackupUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
@@ -12497,6 +12953,7 @@ export type userUncheckedUpdateWithoutMessagesSentInput = {
   dataBackups?: Prisma.DataBackupUncheckedUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUncheckedUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
@@ -12560,6 +13017,7 @@ export type userCreateWithoutMessageReactionsInput = {
   dataBackups?: Prisma.DataBackupCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountCreateNestedManyWithoutUserInput
@@ -12623,6 +13081,7 @@ export type userUncheckedCreateWithoutMessageReactionsInput = {
   dataBackups?: Prisma.DataBackupUncheckedCreateNestedManyWithoutUserInput
   songAudios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutUserInput
   playlists?: Prisma.PlaylistUncheckedCreateNestedManyWithoutUserInput
+  songFolders?: Prisma.SongFolderUncheckedCreateNestedManyWithoutUserInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutUserInput
   financeCategories?: Prisma.CategoryUncheckedCreateNestedManyWithoutUserInput
   financeAccounts?: Prisma.FinanceAccountUncheckedCreateNestedManyWithoutUserInput
@@ -12702,6 +13161,7 @@ export type userUpdateWithoutMessageReactionsInput = {
   dataBackups?: Prisma.DataBackupUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUpdateManyWithoutUserNestedInput
@@ -12765,6 +13225,7 @@ export type userUncheckedUpdateWithoutMessageReactionsInput = {
   dataBackups?: Prisma.DataBackupUncheckedUpdateManyWithoutUserNestedInput
   songAudios?: Prisma.SongAudioUncheckedUpdateManyWithoutUserNestedInput
   playlists?: Prisma.PlaylistUncheckedUpdateManyWithoutUserNestedInput
+  songFolders?: Prisma.SongFolderUncheckedUpdateManyWithoutUserNestedInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutUserNestedInput
   financeCategories?: Prisma.CategoryUncheckedUpdateManyWithoutUserNestedInput
   financeAccounts?: Prisma.FinanceAccountUncheckedUpdateManyWithoutUserNestedInput
@@ -12812,6 +13273,7 @@ export type UserCountOutputType = {
   dataBackups: number
   songAudios: number
   playlists: number
+  songFolders: number
   listeningHistories: number
   financeCategories: number
   financeAccounts: number
@@ -12854,6 +13316,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   dataBackups?: boolean | UserCountOutputTypeCountDataBackupsArgs
   songAudios?: boolean | UserCountOutputTypeCountSongAudiosArgs
   playlists?: boolean | UserCountOutputTypeCountPlaylistsArgs
+  songFolders?: boolean | UserCountOutputTypeCountSongFoldersArgs
   listeningHistories?: boolean | UserCountOutputTypeCountListeningHistoriesArgs
   financeCategories?: boolean | UserCountOutputTypeCountFinanceCategoriesArgs
   financeAccounts?: boolean | UserCountOutputTypeCountFinanceAccountsArgs
@@ -12993,6 +13456,13 @@ export type UserCountOutputTypeCountSongAudiosArgs<ExtArgs extends runtime.Types
  */
 export type UserCountOutputTypeCountPlaylistsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.PlaylistWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountSongFoldersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SongFolderWhereInput
 }
 
 /**
@@ -13201,6 +13671,7 @@ export type userSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   dataBackups?: boolean | Prisma.user$dataBackupsArgs<ExtArgs>
   songAudios?: boolean | Prisma.user$songAudiosArgs<ExtArgs>
   playlists?: boolean | Prisma.user$playlistsArgs<ExtArgs>
+  songFolders?: boolean | Prisma.user$songFoldersArgs<ExtArgs>
   listeningHistories?: boolean | Prisma.user$listeningHistoriesArgs<ExtArgs>
   financeCategories?: boolean | Prisma.user$financeCategoriesArgs<ExtArgs>
   financeAccounts?: boolean | Prisma.user$financeAccountsArgs<ExtArgs>
@@ -13314,6 +13785,7 @@ export type userInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   dataBackups?: boolean | Prisma.user$dataBackupsArgs<ExtArgs>
   songAudios?: boolean | Prisma.user$songAudiosArgs<ExtArgs>
   playlists?: boolean | Prisma.user$playlistsArgs<ExtArgs>
+  songFolders?: boolean | Prisma.user$songFoldersArgs<ExtArgs>
   listeningHistories?: boolean | Prisma.user$listeningHistoriesArgs<ExtArgs>
   financeCategories?: boolean | Prisma.user$financeCategoriesArgs<ExtArgs>
   financeAccounts?: boolean | Prisma.user$financeAccountsArgs<ExtArgs>
@@ -13364,6 +13836,7 @@ export type $userPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     dataBackups: Prisma.$DataBackupPayload<ExtArgs>[]
     songAudios: Prisma.$SongAudioPayload<ExtArgs>[]
     playlists: Prisma.$PlaylistPayload<ExtArgs>[]
+    songFolders: Prisma.$SongFolderPayload<ExtArgs>[]
     listeningHistories: Prisma.$ListeningHistoryPayload<ExtArgs>[]
     financeCategories: Prisma.$CategoryPayload<ExtArgs>[]
     financeAccounts: Prisma.$FinanceAccountPayload<ExtArgs>[]
@@ -13821,6 +14294,7 @@ export interface Prisma__userClient<T, Null = never, ExtArgs extends runtime.Typ
   dataBackups<T extends Prisma.user$dataBackupsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.user$dataBackupsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DataBackupPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   songAudios<T extends Prisma.user$songAudiosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.user$songAudiosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SongAudioPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   playlists<T extends Prisma.user$playlistsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.user$playlistsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PlaylistPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  songFolders<T extends Prisma.user$songFoldersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.user$songFoldersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SongFolderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   listeningHistories<T extends Prisma.user$listeningHistoriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.user$listeningHistoriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ListeningHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   financeCategories<T extends Prisma.user$financeCategoriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.user$financeCategoriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CategoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   financeAccounts<T extends Prisma.user$financeAccountsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.user$financeAccountsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FinanceAccountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -14682,6 +15156,30 @@ export type user$playlistsArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   distinct?: Prisma.PlaylistScalarFieldEnum | Prisma.PlaylistScalarFieldEnum[]
+}
+
+/**
+ * user.songFolders
+ */
+export type user$songFoldersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SongFolder
+   */
+  select?: Prisma.SongFolderSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SongFolder
+   */
+  omit?: Prisma.SongFolderOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SongFolderInclude<ExtArgs> | null
+  where?: Prisma.SongFolderWhereInput
+  orderBy?: Prisma.SongFolderOrderByWithRelationInput | Prisma.SongFolderOrderByWithRelationInput[]
+  cursor?: Prisma.SongFolderWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SongFolderScalarFieldEnum | Prisma.SongFolderScalarFieldEnum[]
 }
 
 /**
