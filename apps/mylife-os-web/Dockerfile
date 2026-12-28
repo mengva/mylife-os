@@ -57,12 +57,12 @@ COPY . .
 # Same Prisma client the server uses (its types flow into the tRPC router types).
 # prisma.config.ts requires DATABASE_URL, but `generate` never connects.
 RUN cd apps/mylife-os-server \
- && DATABASE_URL="postgresql://build:build@localhost:5432/build" bunx prisma generate
+    && DATABASE_URL="postgresql://build:build@localhost:5432/build" bunx prisma generate
 
 # next.config.js loads ../../packages/.env (non-secret shared settings) here.
 RUN cd apps/mylife-os-web \
- && bun run build \
- && rm -rf .next/cache
+    && bun run build \
+    && rm -rf .next/cache
 
 # ---------------------------------------------------------------------------
 # prod-deps: runtime dependencies only
@@ -77,7 +77,7 @@ COPY packages/eslint-config/package.json packages/eslint-config/
 COPY packages/typescript-config/package.json packages/typescript-config/
 
 RUN bun install --frozen-lockfile --production --ignore-scripts \
- && mkdir -p apps/mylife-os-web/node_modules
+    && mkdir -p apps/mylife-os-web/node_modules
 
 # ---------------------------------------------------------------------------
 # runner: non-root `next start`
@@ -107,6 +107,6 @@ USER node
 EXPOSE 3000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
-  CMD ["node", "-e", "fetch('http://127.0.0.1:' + (process.env.PORT || 3000) + '/', { redirect: 'manual' }).then(r => process.exit(r.status < 500 ? 0 : 1)).catch(() => process.exit(1))"]
+    CMD ["node", "-e", "fetch('http://127.0.0.1:' + (process.env.PORT || 3000) + '/', { redirect: 'manual' }).then(r => process.exit(r.status < 500 ? 0 : 1)).catch(() => process.exit(1))"]
 
 CMD ["node", "/app/node_modules/next/dist/bin/next", "start"]

@@ -36,6 +36,7 @@ export interface LibraryItemDto extends VisualFileDto {
     id: string;
     caption: string | null;
     takenAt: string;
+    isFavorite: boolean;
 }
 
 export interface LibraryPageDto {

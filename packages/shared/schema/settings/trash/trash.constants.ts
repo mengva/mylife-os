@@ -21,6 +21,7 @@
  * - playlist: a playlist with the order of its tracks (the audio files stay)
  * - audio:    one audio file of a song, with its places in playlists
  * - receipt:  one receipt of a transaction
+ * - galleryItem: a photo or video of the gallery (messages that show it keep it)
  * - contact:  a contact with its photo and the links to its debts (the debts stay)
  */
 export const TRASH_ENTITIES = [
@@ -44,6 +45,7 @@ export const TRASH_ENTITIES = [
     "audio",
     "contact",
     "receipt",
+    "galleryItem",
 ] as const;
 export type TrashEntity = (typeof TRASH_ENTITIES)[number];
 

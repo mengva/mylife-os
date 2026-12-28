@@ -12,6 +12,7 @@ import {
     savingsContributionHandler,
     savingsGoalHandler,
 } from "./trash.handlers.finance";
+import { galleryItemHandler } from "./trash.handlers.gallery";
 import { activityHandler, goalHandler, habitHandler, learningHandler } from "./trash.handlers.life";
 import { audioHandler, playlistHandler, songHandler } from "./trash.handlers.music";
 import {
@@ -205,4 +206,5 @@ export const TRASH_HANDLERS: Record<TrashEntity, TrashHandler<unknown>> = {
     audio: audioHandler,
     contact: contactHandler,
     receipt: receiptHandler,
+    galleryItem: galleryItemHandler,
 };

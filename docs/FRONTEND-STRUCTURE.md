@@ -47,6 +47,7 @@ apps/mylife-os-web/
 │   ├── daily-life/                   # activities/, journal/
 │   ├── dashboard/                    # greetings/, overview/
 │   ├── finance/                      # accounts/, budgets/, categories/, contacts/, debts/, overview/, recurring/, savings/, transactions/
+│   ├── gallery/                      # items/
 │   ├── marketing/                    # landing/
 │   ├── music/                        # history/, library/, player/ (the one music player, mounted by components/layout), playlists/, songs/, upload/, versions/
 │   ├── personal-growth/              # goals/, habits/, learning/
@@ -75,7 +76,7 @@ apps/mylife-os-web/
 │   ├── api-url/                      # api-url.js (+ .d.ts, test) — also used by next.config.js
 │   ├── client-ip/                    # client-ip.ts: sends the visitor's IP to the API, used by proxy.ts
 │   ├── security-headers/             # content-security-policy.ts (used by proxy.ts), static-headers.js (+ .d.ts, used by next.config.js)
-│   ├── media/                        # upload-to-storage.ts (send a file to the URL the API signed), use-image-upload.ts (sign + upload)
+│   ├── media/                        # upload-to-storage.ts (send a file to the URL the API signed), use-image-upload.ts (sign + upload), visual-files.ts (rules for photos and videos), use-expiring-link.ts (private links)
 │   ├── test-env/                     # test-env-preload.ts: `bun test` never sees the real .env (bunfig.toml)
 │   ├── dates/                        # date-settings.ts, dates.ts (days, clock and texts for the user), use-date-settings.ts
 │   └── i18n/                         # resources.ts, languages.ts (names, cookie), use-app-locale.ts, intl-format.ts (dates, numbers), format-minutes.ts ("3h 20m")

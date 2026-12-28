@@ -12,7 +12,7 @@ const en = {
     fileTooLarge: "The file must be at most {max} MB",
     imageTypeInvalid: "Only {types} images can be uploaded",
     audioTypeInvalid: "Only {types} audio files can be uploaded",
-    chatTypeInvalid: "Only {images} images and {videos} videos can be sent",
+    chatTypeInvalid: "Only {images} images and {videos} videos are accepted",
     outOfRange: "{label} must be between {min} and {max}",
 };
 
@@ -27,7 +27,7 @@ const lo: Record<ValidationMessageKey, string> = {
     fileTooLarge: "ໄຟລ໌ຕ້ອງບໍ່ເກີນ {max} MB",
     imageTypeInvalid: "ອັບໂຫຼດໄດ້ສະເພາະຮູບ {types}",
     audioTypeInvalid: "ອັບໂຫຼດໄດ້ສະເພາະໄຟລ໌ສຽງ {types}",
-    chatTypeInvalid: "ສົ່ງໄດ້ສະເພາະຮູບ {images} ແລະ ວິດີໂອ {videos}",
+    chatTypeInvalid: "ຮອງຮັບສະເພາະຮູບ {images} ແລະ ວິດີໂອ {videos}",
     outOfRange: "{label} ຕ້ອງຢູ່ລະຫວ່າງ {min} ຫາ {max}",
 };
 
@@ -40,7 +40,7 @@ const th: Record<ValidationMessageKey, string> = {
     fileTooLarge: "ไฟล์ต้องไม่เกิน {max} MB",
     imageTypeInvalid: "อัปโหลดได้เฉพาะรูป {types}",
     audioTypeInvalid: "อัปโหลดได้เฉพาะไฟล์เสียง {types}",
-    chatTypeInvalid: "ส่งได้เฉพาะรูป {images} และวิดีโอ {videos}",
+    chatTypeInvalid: "รองรับเฉพาะรูป {images} และวิดีโอ {videos}",
     outOfRange: "{label}ต้องอยู่ระหว่าง {min} ถึง {max}",
 };
 
@@ -53,7 +53,7 @@ const zh: Record<ValidationMessageKey, string> = {
     fileTooLarge: "文件不能超过 {max} MB",
     imageTypeInvalid: "只能上传 {types} 格式的图片",
     audioTypeInvalid: "只能上传 {types} 格式的音频",
-    chatTypeInvalid: "只能发送 {images} 图片和 {videos} 视频",
+    chatTypeInvalid: "仅支持 {images} 图片和 {videos} 视频",
     outOfRange: "{label}必须在 {min} 到 {max} 之间",
 };
 

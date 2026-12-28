@@ -21,7 +21,7 @@ import {
 } from "@workspace/shared/schema/media";
 import { toChatMediaUrl, toChatThumbnailUrl } from "./media.chatLink";
 import type { StorageResourceType } from "./media.storage";
-import type { VisualFileDto } from "./media.type";
+import type { LibraryItemDto, VisualFileDto } from "./media.type";
 
 /** Who is calling and in which language. */
 export interface MediaActor {
@@ -122,6 +122,23 @@ export const MEDIA_PURPOSE_RULES: Record<MediaPurpose, MediaPurposeRule> = {
         maxBytes: MEDIA_VIDEO_MAX_BYTES,
         isPrivate: true,
     },
+    // Read like the files of a chat: the same file can be sent in one.
+    GALLERY_IMAGE: {
+        kind: "IMAGE",
+        resourceType: "image",
+        folder: "gallery-images",
+        formats: MEDIA_IMAGE_FORMATS,
+        maxBytes: MEDIA_CHAT_IMAGE_MAX_BYTES,
+        isPrivate: true,
+    },
+    GALLERY_VIDEO: {
+        kind: "VIDEO",
+        resourceType: "video",
+        folder: "gallery-videos",
+        formats: MEDIA_VIDEO_FORMATS,
+        maxBytes: MEDIA_VIDEO_MAX_BYTES,
+        isPrivate: true,
+    },
 };
 
 /** Storage keys of a purpose and user start with this: "<base>/<folder>/<userId>/". */
@@ -195,3 +212,25 @@ export const toVisualFileDto = (row: VisualFileRow, viewerId: string): VisualFil
             durationSeconds: row.durationSeconds,
         }
         : null;
+
+/** The columns of gallery_items a list or one item needs. */
+export const LIBRARY_SELECT = {
+    id: true,
+    caption: true,
+    takenAt: true,
+    isFavorite: true,
+    asset: { select: VISUAL_FILE_SELECT },
+} as const;
+
+export interface LibraryRow {
+    id: string;
+    caption: string | null;
+    takenAt: Date;
+    isFavorite: boolean;
+    asset: VisualFileRow;
+}
+
+export const toLibraryItemDto = ({ id, caption, takenAt, isFavorite, asset }: LibraryRow, viewerId: string): LibraryItemDto | null => {
+    const file = toVisualFileDto(asset, viewerId);
+    return file && { ...file, id, caption, takenAt: takenAt.toISOString(), isFavorite };
+};

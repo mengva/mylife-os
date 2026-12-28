@@ -25,8 +25,11 @@
     "playlist": "Playlist",
     "audio": "Audio file",
     "contact": "Contact",
-    "receipt": "Receipt"
+    "receipt": "Receipt",
+    "galleryItem": "Photo or video"
   },
+  "galleryPhoto": "Photo",
+  "galleryVideo": "Video",
   "type": {
     "INCOME": "Income",
     "EXPENSE": "Expense"

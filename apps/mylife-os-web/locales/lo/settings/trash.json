@@ -25,8 +25,11 @@
     "playlist": "ລາຍການເພງ",
     "audio": "ໄຟລ໌ສຽງ",
     "contact": "ຜູ້ຕິດຕໍ່",
-    "receipt": "ໃບບິນ"
+    "receipt": "ໃບບິນ",
+    "galleryItem": "ຮູບ ຫຼື ວິດີໂອ"
   },
+  "galleryPhoto": "ຮູບ",
+  "galleryVideo": "ວິດີໂອ",
   "type": {
     "INCOME": "ລາຍຮັບ",
     "EXPENSE": "ລາຍຈ່າຍ"

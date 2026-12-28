@@ -25,8 +25,11 @@
     "playlist": "เพลย์ลิสต์",
     "audio": "ไฟล์เสียง",
     "contact": "ผู้ติดต่อ",
-    "receipt": "ใบเสร็จ"
+    "receipt": "ใบเสร็จ",
+    "galleryItem": "รูปหรือวิดีโอ"
   },
+  "galleryPhoto": "รูป",
+  "galleryVideo": "วิดีโอ",
   "type": {
     "INCOME": "รายรับ",
     "EXPENSE": "รายจ่าย"

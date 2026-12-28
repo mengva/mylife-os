@@ -51,5 +51,13 @@ describe("trash items: music and contacts", () => {
     const receipt = item("receipt", { fileName: "bill.jpg", type: "EXPENSE", amount: 12.5, currencyCode: "USD", note: "Lunch", date: "2026-12-01" })
     expect(itemTitle(receipt, t, "en")).toBe("bill.jpg")
     expect(itemDetails(receipt, t, "en")).toMatch(/^type\.EXPENSE .*12\.5.* · Lunch · .*2026/)
+
+    const photo = { fileName: "a.jpg", kind: "IMAGE", caption: "Vang Vieng", takenAt: "2026-12-10T12:00:00.000Z" }
+    const named = item("galleryItem", photo)
+    expect(itemTitle(named, t, "en")).toBe("Vang Vieng")
+    expect(itemDetails(named, t, "en")).toMatch(/^galleryPhoto · a\.jpg · .*2026/)
+    const plain = item("galleryItem", { ...photo, kind: "VIDEO", caption: null })
+    expect(itemTitle(plain, t, "en")).toBe("a.jpg")
+    expect(itemDetails(plain, t, "en")).toMatch(/^galleryVideo · \d/)
   })
 })

@@ -22,7 +22,7 @@ import {
     mediaError,
     PENDING_UPLOAD_TTL_MS,
     purposePrefix,
-    toVisualFileDto,
+    toLibraryItemDto,
     type MediaActor,
     type MediaPurposeRule,
 } from "./media.utils";
@@ -84,15 +84,17 @@ export class MediaServices {
         return this.createUpload(actor, MEDIA_PURPOSE_RULES[`CHAT_${visualKindOf(input.mimeType)}`], input);
     }
 
+    /** Step 1 of a photo or video for the gallery; GalleryServices.add confirms it. */
+    static async createGalleryUpload(actor: MediaActor, input: ZodValidationCreateChatUpload): Promise<MediaUploadDto> {
+        return this.createUpload(actor, MEDIA_PURPOSE_RULES[`GALLERY_${visualKindOf(input.mimeType)}`], input);
+    }
+
     /** The user's own photos and videos, a page at a time. */
-    static async listLibrary(actor: MediaActor, input: ZodValidationListLibrary): Promise<LibraryPageDto> {
-        const rows = await Repo.findLibrary(actor.userId, input.limit, input.kind, input.cursor);
+    static async listLibrary(actor: MediaActor, input: ZodValidationListLibrary & { favoritesOnly?: boolean }): Promise<LibraryPageDto> {
+        const rows = await Repo.findLibrary(actor.userId, input.limit, input.kind, input.cursor, input.favoritesOnly);
         const page = rows.slice(0, input.limit);
         return {
-            items: page.flatMap(({ id, caption, takenAt, asset }) => {
-                const file = toVisualFileDto(asset, actor.userId);
-                return file ? [{ ...file, id, caption, takenAt: takenAt.toISOString() }] : [];
-            }),
+            items: page.flatMap((row) => toLibraryItemDto(row, actor.userId) ?? []),
             nextCursor: rows.length > input.limit ? page.at(-1)?.id ?? null : null,
         };
     }

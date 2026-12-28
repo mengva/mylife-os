@@ -87,7 +87,7 @@ describe("shared chat upload schema", () => {
 
     it("refuses other types and empty files", () => {
         for (const type of ["image/svg+xml", "image/gif", "video/x-msvideo", "application/pdf", ""]) {
-            expect(problem(type, 10)).toBe("ສົ່ງໄດ້ສະເພາະຮູບ JPG, PNG, WebP ແລະ ວິດີໂອ MP4, WebM, MOV");
+            expect(problem(type, 10)).toBe("ຮອງຮັບສະເພາະຮູບ JPG, PNG, WebP ແລະ ວິດີໂອ MP4, WebM, MOV");
         }
         expect(problem("video/mp4", 0)).toBe("ໄຟລ໌ບໍ່ມີຂໍ້ມູນ");
     });

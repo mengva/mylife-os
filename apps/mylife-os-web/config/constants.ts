@@ -12,6 +12,7 @@ export const PROTECTED_ROUTE_PREFIXES = [
   "/dashboard",
   "/daily-life",
   "/finance",
+  "/gallery",
   "/music",
   "/personal-growth",
   "/reports",
