@@ -124,6 +124,21 @@ docker compose down
 
 Migrations do **not** run on start. Run the `migrate` service on purpose.
 
+The same from the repo root with Bun:
+
+| Command | Does |
+|---|---|
+| `bun run docker:build` | Builds the images. Needed again after the code or a `NEXT_PUBLIC_*` value changes |
+| `bun run docker:up` | Starts the containers. Does not rebuild images that exist |
+| `bun run docker:logs` | Follows the logs of `server` and `web` |
+| `bun run docker:migrate` | Applies the migrations to `DATABASE_URL` |
+| `bun run docker:down` | Stops and removes the containers |
+| `bun run docker:local:up` | Builds and starts on this computer, on `http://localhost:3000` |
+| `bun run docker:local:down` | Stops what `docker:local:up` started |
+
+On your own computer use `docker:local:up`, not `docker:up`: with `localhost` addresses the web
+container cannot reach the API without `docker-compose.local.yml`.
+
 ### Migrations that add rules on values
 
 A rule (CHECK) is refused when a saved row breaks it, and the migration stops. Back up the database,
