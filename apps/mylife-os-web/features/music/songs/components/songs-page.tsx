@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { FileUp, Music2, PenLine, Search } from "lucide-react"
+import { FileUp, Heart, Music2, PenLine, Search } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
 import { ConfirmDialog } from "@workspace/ui/components/confirm-dialog"
@@ -9,7 +9,9 @@ import { Input } from "@workspace/ui/components/input"
 import { Loading } from "@/components/common/loading"
 import { EmptyState } from "@/components/common/empty-state"
 import { PageHeader } from "@/components/common/page-header"
+import { MusicChip } from "@/components/music/music-chip"
 import { LibraryPager } from "@/features/music/library"
+import { SaveToPlaylistDialog } from "@/features/music/playlists"
 import { SONG_SEARCH_MAX_LENGTH } from "@workspace/shared/schema/music"
 import { useSongDetail, useSongMutations, useSongs } from "../hooks/use-songs"
 import { COMMON_NS, NS, SEARCH_DEBOUNCE_MS, SONGS_PAGE_SIZE } from "../songs.constants"
@@ -25,12 +27,14 @@ export default function SongsPage() {
 
   const [searchInput, setSearchInput] = useState("")
   const [search, setSearch] = useState("")
+  const [favoritesOnly, setFavoritesOnly] = useState(false)
   const [page, setPage] = useState(1)
   const [detailId, setDetailId] = useState<string | null>(null)
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<SongDetail | null>(null)
   const [importOpen, setImportOpen] = useState(false)
   const [deleting, setDeleting] = useState<SongDetail | null>(null)
+  const [savingToPlaylist, setSavingToPlaylist] = useState<SongDetail | null>(null)
 
   // Debounce the search box so every key press does not hit the API.
   useEffect(() => {
@@ -41,7 +45,7 @@ export default function SongsPage() {
     return () => clearTimeout(id)
   }, [searchInput])
 
-  const { songs, total, isLoading, isError, refetch } = useSongs(search, page)
+  const { songs, total, isLoading, isError, refetch } = useSongs(search, favoritesOnly, page)
   const detail = useSongDetail(detailId)
   const { create, update, remove } = useSongMutations()
 
@@ -80,6 +84,17 @@ export default function SongsPage() {
             className="h-10 rounded-xl bg-card pl-9"
           />
         </label>
+        <MusicChip
+          active={favoritesOnly}
+          onClick={() => {
+            setFavoritesOnly((only) => !only)
+            setPage(1)
+          }}
+          className="h-10 rounded-xl"
+        >
+          <Heart className="size-4" aria-hidden="true" />
+          {t("favorites")}
+        </MusicChip>
         {!isLoading && !isError && <span className="text-sm text-muted-foreground">{t("count", { count: total })}</span>}
       </div>
 
@@ -93,8 +108,10 @@ export default function SongsPage() {
       ) : isLoading ? (
         <Loading />
       ) : songs.length === 0 ? (
-        search.trim() ? (
-          <p className="rounded-2xl bg-card p-10 text-center text-muted-foreground">{t("noMatch")}</p>
+        search.trim() || favoritesOnly ? (
+          <p className="rounded-2xl bg-card p-10 text-center text-muted-foreground">
+            {search.trim() ? t("noMatch") : t("noFavorites")}
+          </p>
         ) : (
           <EmptyState icon={Music2} title={t("empty")} action={<div className="flex flex-wrap justify-center gap-2">{actions}</div>} />
         )
@@ -122,7 +139,12 @@ export default function SongsPage() {
           setFormOpen(true)
         }}
         onDelete={() => detail.song && setDeleting(detail.song)}
+        onSave={() => detail.song && setSavingToPlaylist(detail.song)}
       />
+
+      {savingToPlaylist && (
+        <SaveToPlaylistDialog key={savingToPlaylist.id} song={savingToPlaylist} onClose={() => setSavingToPlaylist(null)} />
+      )}
 
       <SongFormDialog
         open={formOpen}

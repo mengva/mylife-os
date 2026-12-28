@@ -15,5 +15,11 @@
   "retry": "重试",
   "pageOf": "第 {{page}} 页，共 {{pages}} 页",
   "previousPage": "上一页",
-  "nextPage": "下一页"
+  "nextPage": "下一页",
+  "favorite": {
+    "label": "收藏：{{title}}",
+    "off": "喜欢",
+    "on": "已喜欢",
+    "error": "无法保存收藏，请重试。"
+  }
 }

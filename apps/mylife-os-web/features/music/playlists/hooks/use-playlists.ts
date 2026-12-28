@@ -36,6 +36,12 @@ export function useAudioOptions(search: string) {
   return { audios: query.data?.items ?? [], isLoading: query.isLoading }
 }
 
+/** The audio files of one song. */
+export function useSongAudios(songId: string) {
+  const query = trpc.app.music.library.list.useQuery({ songId, sort: "newest", page: 1, limit: AUDIO_OPTIONS_SHOWN })
+  return { audios: query.data?.items ?? [], isLoading: query.isLoading, isError: query.isError, refetch: query.refetch }
+}
+
 /** Changes to playlists; each shows the server's localized message. */
 export function usePlaylistMutations() {
   const { t } = useT(NS)

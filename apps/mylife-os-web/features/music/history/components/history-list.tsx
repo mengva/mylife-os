@@ -5,6 +5,7 @@ import { Trash2 } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
 import { MusicCover } from "@/components/music/music-cover"
+import { usePlayerStore } from "@/features/music/player"
 import { formatDayHeading } from "@/lib/dates/dates"
 import { createDateFormat, intlLocale } from "@/lib/i18n/intl-format"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
@@ -24,12 +25,26 @@ export function HistoryList({ entries, onRemove }: Props) {
   const { t } = useT(NS)
   const { t: tc } = useT(COMMON_NS)
   const locale = useAppLocale()
+  // The song that plays now is saved as "stopped" until it ends.
+  const playingId = usePlayerStore((state) => (state.isPlaying ? state.listenId : null))
 
   const days = useMemo(() => groupByDay(entries), [entries])
   const timeFormat = useMemo(
     () => createDateFormat(intlLocale(locale, "en-GB"), { hour: "2-digit", minute: "2-digit" }),
     [locale],
   )
+
+  /** "Listened to the end (3:45)", or how far it got. */
+  const listenEnd = ({ status, lastPosition, trackSeconds }: HistoryEntry) => {
+    const position = formatDuration(lastPosition)
+    if (status === "COMPLETED") return t("reached.end", { length: position })
+    if (trackSeconds === null) return t("reached.position", { position })
+    return t("reached.positionOf", { position, length: formatDuration(trackSeconds) })
+  }
+  const listenedFor = (seconds: number) =>
+    seconds < 60
+      ? t("listened.seconds", { seconds })
+      : t("listened.minutes", { minutes: Math.floor(seconds / 60), seconds: seconds % 60 })
 
   return (
     <div className="space-y-5">
@@ -50,13 +65,15 @@ export function HistoryList({ entries, onRemove }: Props) {
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <b className="truncate font-semibold">{entry.song.title}</b>
-                      <HistoryStatusBadge status={entry.status} />
+                      <HistoryStatusBadge status={entry.id === playingId ? "PLAYING" : entry.status} />
                     </div>
                     <small className="block truncate text-muted-foreground tabular-nums">
                       {timeFormat.format(new Date(entry.startedAt))}
                       {entry.source && KNOWN_SOURCES.includes(entry.source) && ` · ${tc(`sources.${entry.source}`)}`}
-                      {` · ${formatDuration(entry.listenedSeconds)}`}
                     </small>
+                    <p className="text-sm tabular-nums">
+                      {listenEnd(entry)} · {listenedFor(entry.listenedSeconds)}
+                    </p>
                     <div className="mt-1.5 flex items-center gap-2.5">
                       <div
                         className="h-1.5 flex-1 overflow-hidden rounded-full bg-border"

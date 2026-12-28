@@ -61,6 +61,10 @@ const buildSongsValidation = (locale: Locale) => {
         });
     const zodValidationSongLyrics = text("lyrics", SONG_LYRICS_MAX_LENGTH, true);
     const zodValidationSongSearch = text("search", SONG_SEARCH_MAX_LENGTH, false);
+    const zodValidationSongFavorite = z.boolean({
+        required_error: msg("required", { label: lbl("favorite") }),
+        invalid_type_error: msg("required", { label: lbl("favorite") }),
+    });
     const zodValidationSongsPage = integerInRange(lbl("page"), 1, 100_000).default(1);
     const zodValidationSongsLimit = integerInRange(lbl("limit"), 1, SONGS_MAX_PAGE_SIZE).default(SONGS_DEFAULT_PAGE_SIZE);
 
@@ -70,6 +74,7 @@ const buildSongsValidation = (locale: Locale) => {
         zodValidationSongStyles,
         zodValidationSongLyrics,
         zodValidationSongSearch,
+        zodValidationSongFavorite,
         zodValidationSongsPage,
         zodValidationSongsLimit,
     };
@@ -99,3 +104,4 @@ export const zodValidationSongTitle = defaultSchemas.zodValidationSongTitle;
 export const zodValidationSongStyle = defaultSchemas.zodValidationSongStyle;
 export const zodValidationSongStyles = defaultSchemas.zodValidationSongStyles;
 export const zodValidationSongLyrics = defaultSchemas.zodValidationSongLyrics;
+export const zodValidationSongFavorite = defaultSchemas.zodValidationSongFavorite;

@@ -9,6 +9,15 @@
   "today": "Today",
   "yesterday": "Yesterday",
   "progress": "{{percent}}% of the track",
+  "reached": {
+    "end": "Listened to the end ({{length}})",
+    "position": "Reached {{position}}",
+    "positionOf": "Reached {{position}} of {{length}}"
+  },
+  "listened": {
+    "seconds": "{{seconds}} sec listened",
+    "minutes": "{{minutes}} min {{seconds}} sec listened"
+  },
   "remove": "Remove {{title}} from history",
   "range": {
     "label": "Period",

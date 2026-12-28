@@ -22,6 +22,11 @@
   "cancel": "取消",
   "searchAudio": "搜索要添加的音频…",
   "noAudio": "没有可添加的音频。请先上传音频，或尝试其他搜索。",
+  "saveSong": {
+    "title": "保存到播放列表",
+    "audio": "音频文件",
+    "noAudio": "这首歌还没有音频。"
+  },
   "confirmDelete": {
     "title": "删除此播放列表？",
     "description": "“{{name}}”将移至回收站：您可以在 30 天内从 设置 → 回收站 恢复。您的音频文件会保留。",

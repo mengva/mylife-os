@@ -58,6 +58,7 @@ const enLabels = {
     songStyle: "Song style",
     lyrics: "Lyrics",
     search: "Search",
+    favorite: "Favorite",
     page: "Page",
     limit: "Page size",
 };
@@ -69,6 +70,7 @@ const loLabels: Record<ValidationLabelKey, string> = {
     songStyle: "ສະໄຕລ໌ເພງ",
     lyrics: "ເນື້ອເພງ",
     search: "ຄຳຄົ້ນຫາ",
+    favorite: "ເພງທີ່ມັກ",
     page: "ໜ້າ",
     limit: "ຈຳນວນຕໍ່ໜ້າ",
 };
@@ -78,6 +80,7 @@ const thLabels: Record<ValidationLabelKey, string> = {
     songStyle: "สไตล์เพลง",
     lyrics: "เนื้อเพลง",
     search: "คำค้นหา",
+    favorite: "เพลงโปรด",
     page: "หน้า",
     limit: "จำนวนต่อหน้า",
 };
@@ -87,6 +90,7 @@ const zhLabels: Record<ValidationLabelKey, string> = {
     songStyle: "歌曲风格",
     lyrics: "歌词",
     search: "搜索内容",
+    favorite: "收藏",
     page: "页码",
     limit: "每页数量",
 };

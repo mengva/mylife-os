@@ -1,0 +1,171 @@
+import { menuLink, openMenuGroup } from "./helpers/menu"
+import {
+  createSong,
+  createSongWithAudio,
+  expectPlaying,
+  listenedTo,
+  openHistory,
+  openSong,
+  playerBar,
+  playInLibrary,
+  songCard,
+} from "./helpers/music"
+import { expect, test } from "./helpers/test"
+import { newUser, register, signOut } from "./helpers/users"
+
+test.beforeEach(async ({ page }) => {
+  await register(page, newUser())
+})
+
+test("music goes on while the pages change, and the bar controls it", async ({ page }) => {
+  await createSongWithAudio(page, "Long song", 60)
+  await createSongWithAudio(page, "Other song", 60)
+  await expect(playerBar(page)).toBeHidden()
+  await playInLibrary(page, "Long song")
+
+  await menuLink(page, "Dashboard").click()
+  await expect(page).toHaveURL(/\/dashboard$/)
+  await expect(playerBar(page)).toContainText("Long song")
+  await expectPlaying(page)
+
+  await openMenuGroup(page, "Finance")
+  await menuLink(page, "Accounts").click()
+  await expect(page).toHaveURL(/\/finance\/accounts$/)
+  await expectPlaying(page)
+
+  await playerBar(page).getByRole("button", { name: "Pause" }).click()
+  await expect(playerBar(page).getByRole("button", { name: "Play", exact: true })).toBeVisible()
+  await playerBar(page).getByRole("button", { name: "Next track" }).click()
+  await expect(playerBar(page)).toContainText("Other song")
+  await expectPlaying(page)
+
+  await playerBar(page).getByRole("button", { name: "Close player" }).click()
+  await expect(playerBar(page)).toBeHidden()
+})
+
+test("the history says how far a song was listened to, and which one was finished", async ({ page }) => {
+  await createSongWithAudio(page, "Short song", 5)
+  await playInLibrary(page, "Short song")
+  // It is the only song, so it starts again when it is finished.
+  const listens = await openHistory(page)
+  const finished = listens.filter({ hasText: "Listened to the end (0:05)" }).first()
+  await expect(finished).toContainText("5 sec listened")
+  await playerBar(page).getByRole("button", { name: "Close player" }).click()
+
+  await createSongWithAudio(page, "Long song", 60)
+  await playInLibrary(page, "Long song")
+  await listenedTo(page, 4)
+  await openHistory(page)
+  const paused = listens.filter({ hasText: "Long song" })
+  await expect(paused.getByText("Playing", { exact: true })).toBeVisible()
+  await playerBar(page).getByRole("button", { name: "Pause" }).click()
+  await expect(paused).toContainText(/Reached 0:\d\d of 1:00 · \d+ sec listened/)
+  await expect(paused).toContainText("Paused")
+
+  // Going on and closing the player is still the same listen.
+  await playerBar(page).getByRole("button", { name: "Play", exact: true }).click()
+  await expectPlaying(page)
+  await playerBar(page).getByRole("button", { name: "Close player" }).click()
+  await expect(paused.getByText("Stopped", { exact: true })).toBeVisible()
+  await expect(paused).toHaveCount(1)
+})
+
+test("a listen is kept when the tab is closed in the middle of a song", async ({ page }) => {
+  await createSongWithAudio(page, "Long song", 60)
+  await playInLibrary(page, "Long song")
+  await listenedTo(page, 6)
+  // Loading the page again ends the player at once, as closing the tab does.
+  await page.goto("/music/history")
+  await expect(playerBar(page)).toBeHidden()
+  await expect(page.getByRole("main").getByRole("listitem")).toContainText(/Reached 0:0\d of 1:00 · \d sec listened/)
+})
+
+test("signing out stops the music, and the next person does not see it", async ({ page }) => {
+  await createSongWithAudio(page, "Private song", 60)
+  await playInLibrary(page, "Private song")
+  await signOut(page)
+  await expect(playerBar(page)).toBeHidden()
+  await register(page, newUser("Anna"))
+  await expect(page.getByRole("heading", { name: "Dashboard" }).first()).toBeVisible()
+  await expect(playerBar(page)).toBeHidden()
+})
+
+test("a song gets a heart in its lyrics, and the favorites can be shown alone", async ({ page }) => {
+  await createSong(page, "First song")
+  await createSong(page, "Second song")
+  const titles = page.getByRole("main").getByRole("heading", { level: 3 })
+  await expect(titles).toHaveText(["Second song", "First song"])
+
+  const heart = (await openSong(page, "First song")).getByRole("button", { name: "Favorite: First song" })
+  await expect(heart).toHaveAttribute("aria-pressed", "false")
+  await heart.click()
+  await expect(heart).toContainText("Liked")
+  await expect(heart).toHaveAttribute("aria-pressed", "true")
+  await page.keyboard.press("Escape")
+
+  await page.reload()
+  await expect(songCard(page, "First song")).toContainText("Favorite")
+  // A heart does not count as a change of the song: the order is the same.
+  await expect(titles).toHaveText(["Second song", "First song"])
+
+  await page.getByRole("button", { name: "Favorites" }).click()
+  await expect(titles).toHaveText(["First song"])
+  await (await openSong(page, "First song")).getByRole("button", { name: "Favorite: First song" }).click()
+  await page.keyboard.press("Escape")
+  await expect(page.getByRole("main")).toContainText("No favorites yet.")
+})
+
+test("the heart in the bar and the one in the lyrics are the same", async ({ page }) => {
+  await createSongWithAudio(page, "Long song", 60)
+  await playInLibrary(page, "Long song")
+  await playerBar(page).getByRole("button", { name: "Favorite: Long song" }).click()
+  await openMenuGroup(page, "Music & library")
+  await menuLink(page, "My songs").click()
+  await expect(songCard(page, "Long song")).toContainText("Favorite")
+  await (await openSong(page, "Long song")).getByRole("button", { name: "Favorite: Long song" }).click()
+  await page.keyboard.press("Escape")
+  await expect(playerBar(page).getByRole("button", { name: "Favorite: Long song" })).toHaveAttribute("aria-pressed", "false")
+})
+
+test("a song is saved to a playlist from its lyrics, once", async ({ page }) => {
+  await createSong(page, "Only words")
+  const words = await openSong(page, "Only words")
+  await expect(words.getByRole("button", { name: "Save to playlist" })).toBeDisabled()
+  await expect(words).toContainText("This song has no audio yet.")
+
+  await createSongWithAudio(page, "Long song", 60)
+  await page.goto("/music/songs")
+  const song = await openSong(page, "Long song")
+  await song.getByRole("button", { name: "Save to playlist" }).click()
+  const save = page.getByRole("dialog", { name: "Save to playlist" })
+  await save.getByRole("button", { name: "New playlist" }).click()
+  await save.getByLabel("Playlist name…").fill("Evening")
+  await save.getByRole("button", { name: "Create" }).click()
+  await expect(save).toBeHidden()
+
+  await song.getByRole("button", { name: "Save to playlist" }).click()
+  await save.getByRole("button", { name: /^Evening/ }).click()
+  await expect(page.getByText("Already in this playlist.")).toBeVisible()
+  await expect(save).toBeVisible()
+
+  await page.goto("/music/playlists")
+  await expect(page.getByRole("main").getByRole("listitem").filter({ hasText: "Long song.wav" })).toHaveCount(1)
+})
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 375, height: 812 } })
+
+  test("the bar fits the screen and covers nothing of the page", async ({ page }) => {
+    await createSongWithAudio(page, "A song with quite a long name", 60)
+    await playInLibrary(page, "A song with quite a long name")
+    const bar = playerBar(page)
+    for (const name of ["Pause", "Next track", "Close player"]) await expect(bar.getByRole("button", { name })).toBeInViewport({ ratio: 1 })
+    expect(await page.evaluate(() => document.getElementById("web")!.scrollWidth)).toBe(375)
+
+    await page.locator("#web").evaluate((element) => element.scrollTo(0, element.scrollHeight))
+    const main = (await page.getByRole("main").boundingBox())!
+    const box = (await bar.boundingBox())!
+    expect(main.y + main.height).toBeLessThanOrEqual(box.y + 1)
+    expect(Math.round(box.y + box.height)).toBe(812)
+  })
+})

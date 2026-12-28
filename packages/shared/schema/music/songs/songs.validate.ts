@@ -11,6 +11,7 @@ export const getMusicSongsValidation = (locale?: Locale) => {
         zodValidationSongStyles,
         zodValidationSongLyrics,
         zodValidationSongSearch,
+        zodValidationSongFavorite,
         zodValidationSongsPage,
         zodValidationSongsLimit,
     } = getSongsValidation(locale);
@@ -28,6 +29,8 @@ export const getMusicSongsValidation = (locale?: Locale) => {
     return {
         zodValidationListSongs: z.object({
             search: zodValidationSongSearch.optional(),
+            /** true = only the songs with a heart. */
+            favoritesOnly: zodValidationSongFavorite.optional(),
             page: zodValidationSongsPage,
             limit: zodValidationSongsLimit,
         }),
@@ -52,6 +55,11 @@ export const getMusicSongsValidation = (locale?: Locale) => {
             id: zodValidationSongId,
             assetId: zodValidationMediaAssetId.nullable(),
         }),
+        /** Gives the song a heart, or takes it away. */
+        zodValidationSetSongFavorite: z.object({
+            id: zodValidationSongId,
+            isFavorite: zodValidationSongFavorite,
+        }),
         /** Songs read from a Word or Excel file, saved together. */
         zodValidationImportSongs: z.object({
             songs: z
@@ -70,6 +78,7 @@ export const zodValidationCreateSong = defaults.zodValidationCreateSong;
 export const zodValidationUpdateSong = defaults.zodValidationUpdateSong;
 export const zodValidationImportSongs = defaults.zodValidationImportSongs;
 export const zodValidationSetSongCover = defaults.zodValidationSetSongCover;
+export const zodValidationSetSongFavorite = defaults.zodValidationSetSongFavorite;
 
 export type ZodValidationListSongsInput = z.input<typeof zodValidationListSongs>;
 export type ZodValidationListSongs = z.output<typeof zodValidationListSongs>;
@@ -81,5 +90,6 @@ export type ZodValidationCreateSong = z.output<typeof zodValidationCreateSong>;
 export type ZodValidationUpdateSongInput = z.input<typeof zodValidationUpdateSong>;
 export type ZodValidationUpdateSong = z.output<typeof zodValidationUpdateSong>;
 export type ZodValidationSetSongCover = z.infer<typeof zodValidationSetSongCover>;
+export type ZodValidationSetSongFavorite = z.infer<typeof zodValidationSetSongFavorite>;
 export type ZodValidationImportSongsInput = z.input<typeof zodValidationImportSongs>;
 export type ZodValidationImportSongs = z.output<typeof zodValidationImportSongs>;

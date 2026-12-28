@@ -15,5 +15,11 @@
   "retry": "Try again",
   "pageOf": "Page {{page}} of {{pages}}",
   "previousPage": "Previous page",
-  "nextPage": "Next page"
+  "nextPage": "Next page",
+  "favorite": {
+    "label": "Favorite: {{title}}",
+    "off": "Like",
+    "on": "Liked",
+    "error": "Could not save the favorite. Please try again."
+  }
 }

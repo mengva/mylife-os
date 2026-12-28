@@ -28,7 +28,7 @@ EmailHelper.transporter = () =>
 
 MediaStorage.findResource = async (publicId) => {
   const response = await askFakes(`${imagePath(publicId)}/details`)
-  return response.status === 404 ? null : ((await response.json()) as { format: string; bytes: number; width: number; height: number })
+  return response.status === 404 ? null : ((await response.json()) as Awaited<ReturnType<typeof MediaStorage.findResource>>)
 }
 MediaStorage.readImage = async (publicId) => {
   const response = await askFakes(imagePath(publicId))

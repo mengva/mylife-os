@@ -25,7 +25,7 @@ const DB = { db: true };
 const at = new Date("2026-12-01T00:00:00.000Z");
 
 type Row = {
-    id: string; title: string; styles: string[]; createdAt: Date; updatedAt: Date;
+    id: string; title: string; styles: string[]; isFavorite: boolean; createdAt: Date; updatedAt: Date;
     versions: { versionNumber: number; lyrics: string; createdAt: Date }[];
     _count: { versions: number; audios: number };
     coverAsset: { id: string; storageKey: string } | null;
@@ -35,7 +35,7 @@ const ASSET = "66666666-6666-4666-8666-666666666666";
 const OLD_ASSET = "77777777-7777-4777-8777-777777777777";
 
 const row = (extra: Partial<Row> = {}): Row => ({
-    id: SONG, title: "ດອກຈຳປາ", styles: ["Slow ballad", "Acoustic"], createdAt: at, updatedAt: at,
+    id: SONG, title: "ດອກຈຳປາ", styles: ["Slow ballad", "Acoustic"], isFavorite: false, createdAt: at, updatedAt: at,
     versions: [{ versionNumber: 2, lyrics: "line one\nline two", createdAt: at }],
     _count: { versions: 2, audios: 0 },
     coverAsset: null,
@@ -74,14 +74,60 @@ describe("list", () => {
 
         const result = await Songs.list(actor, { search: "love", page: 2, limit: 10 });
 
-        expect(findSongs.mock.calls[0]).toEqual([USER, "love", 10, 10] as never);
+        expect(findSongs.mock.calls[0]).toEqual([USER, { search: "love", favoritesOnly: undefined }, 10, 10] as never);
         expect(result).toEqual({
             items: [{
                 id: SONG, title: "ດອກຈຳປາ", styles: ["Slow ballad", "Acoustic"], lyricsPreview: "line one / line two",
-                cover: null, versionCount: 2, updatedAt: at.toISOString(),
+                cover: null, isFavorite: false, versionCount: 2, updatedAt: at.toISOString(),
             }],
             total: 21, page: 2, limit: 10,
         });
+    });
+});
+
+describe("favorites", () => {
+    const favorite = (current: Row | null) => {
+        const findById = mock(async () => current);
+        const setFavorite = mock(async (_song: unknown, isFavorite: boolean) => row({ isFavorite }));
+        patch(Repo, "findById", findById);
+        patch(Repo, "setFavorite", setFavorite);
+        return { findById, setFavorite };
+    };
+
+    it("lists only the caller's favorites when asked", async () => {
+        const findSongs = mock(async () => [[row({ isFavorite: true })], 1] as const);
+        patch(Repo, "findSongs", findSongs);
+
+        const result = await Songs.list(actor, { favoritesOnly: true, page: 1, limit: 20 });
+
+        expect(findSongs.mock.calls[0]).toEqual([USER, { search: undefined, favoritesOnly: true }, 0, 20] as never);
+        expect(result.items[0]!.isFavorite).toBe(true);
+    });
+
+    it("gives a song a heart and takes it away again", async () => {
+        const song = row();
+        const { findById, setFavorite } = favorite(song);
+        expect((await Songs.setFavorite(actor, { id: SONG, isFavorite: true })).isFavorite).toBe(true);
+        expect(findById.mock.calls[0]).toEqual([USER, SONG] as never);
+        expect(setFavorite.mock.calls[0]).toEqual([song, true]);
+
+        const loved = favorite(row({ isFavorite: true }));
+        expect((await Songs.setFavorite(actor, { id: SONG, isFavorite: false })).isFavorite).toBe(false);
+        expect(loved.setFavorite).toHaveBeenCalledTimes(1);
+    });
+
+    it("writes nothing when the song already is as asked", async () => {
+        const { setFavorite } = favorite(row({ isFavorite: true }));
+        expect((await Songs.setFavorite(actor, { id: SONG, isFavorite: true })).isFavorite).toBe(true);
+        expect(setFavorite).not.toHaveBeenCalled();
+    });
+
+    it("answers NOT_FOUND for a song that is missing or not the caller's", async () => {
+        const { setFavorite } = favorite(null);
+        expect(await errorOf(Songs.setFavorite(actor, { id: SONG, isFavorite: true }))).toMatchObject({
+            code: "NOT_FOUND", message: "Song was not found.",
+        });
+        expect(setFavorite).not.toHaveBeenCalled();
     });
 });
 

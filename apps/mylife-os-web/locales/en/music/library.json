@@ -27,7 +27,9 @@
     "pause": "Pause",
     "previous": "Previous track",
     "next": "Next track",
-    "error": "This audio file could not be played."
+    "error": "This audio file could not be played.",
+    "bar": "Music bar",
+    "close": "Close player"
   },
   "tracks": {
     "title": "Audio files",

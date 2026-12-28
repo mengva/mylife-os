@@ -16,12 +16,14 @@ export const getMusicLibraryValidation = (locale?: Locale) => {
         zodValidationListenPosition,
         zodValidationListenedSeconds,
     } = getLibraryValidation(locale);
-    const { zodValidationSongAudioId } = getUuidValidation(locale);
+    const { zodValidationSongAudioId, zodValidationSongId, zodValidationListeningHistoryId } = getUuidValidation(locale);
 
     return {
         zodValidationListLibrary: z.object({
             kind: zodValidationAudioKind.optional(),
             search: zodValidationLibrarySearch.optional(),
+            /** Only the audio files of this song. */
+            songId: zodValidationSongId.optional(),
             sort: zodValidationLibrarySort.default("newest"),
             page: zodValidationLibraryPage,
             limit: zodValidationLibraryLimit,
@@ -31,6 +33,11 @@ export const getMusicLibraryValidation = (locale?: Locale) => {
             limit: zodValidationListeningHistoryLimit,
         }),
         zodValidationRecordListen: z.object({
+            /**
+             * Made by the player, one per listen. Sent again with a higher `listenedSeconds` it
+             * continues that listen, so it can be saved while the song is still playing.
+             */
+            listenId: zodValidationListeningHistoryId.optional(),
             audioId: zodValidationSongAudioId,
             source: zodValidationListeningSource.default("LIBRARY"),
             status: zodValidationListenEndStatus,

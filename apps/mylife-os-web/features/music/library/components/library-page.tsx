@@ -12,8 +12,8 @@ import { EmptyState } from "@/components/common/empty-state"
 import { PageHeader } from "@/components/common/page-header"
 import { MusicChip } from "@/components/music/music-chip"
 import { AUDIO_KINDS, LIBRARY_SORTS, type AudioKind, type LibrarySort } from "@workspace/shared/schema/music"
-import { useAudioPlayer } from "../hooks/use-audio-player"
-import { useLibrary, useRecordListen } from "../hooks/use-library"
+import { playerControls, usePlayerStore } from "@/features/music/player"
+import { useLibrary } from "../hooks/use-library"
 import { COMMON_NS, LIBRARY_PAGE_SIZE, NS, SEARCH_DEBOUNCE_MS, UPLOAD_HREF } from "../library.constants"
 import type { LibraryTab } from "../library.types"
 import { LibraryPager } from "./library-pager"
@@ -43,8 +43,13 @@ export default function LibraryPage() {
   }, [searchInput])
 
   const { tracks, total, isLoading, isError, refetch, stats } = useLibrary({ kind, search, sort, page })
-  const recordListen = useRecordListen()
-  const player = useAudioPlayer({ queue: tracks, onListen: recordListen })
+  const currentId = usePlayerStore((state) => state.current?.id ?? null)
+  const isPlaying = usePlayerStore((state) => state.isPlaying)
+
+  // "Next" and "previous" follow the list as it is on the screen. While it loads the earlier one stays.
+  useEffect(() => {
+    if (tracks.length > 0) playerControls.setQueue(tracks)
+  }, [tracks])
 
   const hasFilter = Boolean(kind || search.trim())
   const libraryEmpty = stats?.totalAudios === 0
@@ -68,17 +73,7 @@ export default function LibraryPage() {
         }
       />
 
-      <NowPlayingCard
-        track={player.current}
-        isPlaying={player.isPlaying}
-        position={player.position}
-        duration={player.duration}
-        hasError={player.hasError}
-        onToggle={player.toggle}
-        onNext={player.next}
-        onPrevious={player.previous}
-        onSeek={player.seek}
-      />
+      <NowPlayingCard />
 
       <LibraryStats stats={stats} />
 
@@ -160,9 +155,9 @@ export default function LibraryPage() {
           <>
             <TrackList
               tracks={tracks}
-              currentId={player.current?.id ?? null}
-              isPlaying={player.isPlaying}
-              onPlay={player.play}
+              currentId={currentId}
+              isPlaying={isPlaying}
+              onPlay={(track) => playerControls.play(track, tracks)}
             />
             <LibraryPager page={page} total={total} pageSize={LIBRARY_PAGE_SIZE} onPage={setPage} />
           </>

@@ -22,6 +22,11 @@
   "cancel": "Cancel",
   "searchAudio": "Search audio to add…",
   "noAudio": "No audio to add. Upload audio first, or try another search.",
+  "saveSong": {
+    "title": "Save to playlist",
+    "audio": "Audio file",
+    "noAudio": "This song has no audio yet."
+  },
   "confirmDelete": {
     "title": "Delete this playlist?",
     "description": "“{{name}}” moves to the trash: you can restore it within 30 days from Settings → Trash. Your audio files are kept.",

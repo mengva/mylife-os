@@ -5,7 +5,7 @@ import {
     type ZodValidationListListeningHistory,
     type ZodValidationRecordListen,
 } from "@workspace/shared/schema/music";
-import { musicError, toAudioStreamUrl, toNumberBytes, type MusicActor } from "../music.utils";
+import { isUniqueViolation, musicError, toAudioStreamUrl, toNumberBytes, type MusicActor } from "../music.utils";
 import {
     MusicLibraryRepository as Repo,
     type LibraryAudioRow,
@@ -56,7 +56,7 @@ export class MusicLibraryServices {
     static async list(actor: MusicActor, input: ZodValidationListLibrary): Promise<LibraryAudioListDto> {
         const [rows, total] = await Repo.findAudios(
             actor.userId,
-            { kind: input.kind, search: input.search },
+            { kind: input.kind, search: input.search, songId: input.songId },
             input.sort,
             (input.page - 1) * input.limit,
             input.limit
@@ -89,6 +89,10 @@ export class MusicLibraryServices {
         return { items: rows.map(toHistoryDto), total, page: input.page, limit: input.limit };
     }
 
+    /**
+     * Saves a listen. With a `listenId` the player can save it again while the song goes on:
+     * the same row is continued, so one listen is never counted twice.
+     */
     static async recordListen(actor: MusicActor, input: ZodValidationRecordListen): Promise<ListeningHistoryDto> {
         // The audio must belong to the caller; the song id is taken from the database, never from the client.
         const audio = await Repo.findAudioById(actor.userId, input.audioId);
@@ -98,18 +102,40 @@ export class MusicLibraryServices {
         const lastPosition = length ? Math.min(input.lastPosition, length) : input.lastPosition;
         const endedAt = new Date();
 
-        const row = await Repo.createHistory({
-            userId: actor.userId,
-            songId: audio.songId,
+        const progress = {
             status: input.status,
-            startedAt: new Date(endedAt.getTime() - input.listenedSeconds * 1000),
             endedAt,
             lastPosition,
             duration: input.listenedSeconds,
             completionRate: completionRate(input.status, lastPosition, length),
-            source: input.source,
-            device: "WEB",
-        });
-        return toHistoryDto(row);
+        };
+        /** The listen after this save, or null when it is not one of the caller's yet. */
+        const continued = async (listenId: string) => {
+            await Repo.continueListen(actor.userId, audio.songId, listenId, progress);
+            // Also when nothing was updated: a save that arrives late must not undo a newer one.
+            return Repo.findListen(actor.userId, audio.songId, listenId);
+        };
+
+        const saved = input.listenId ? await continued(input.listenId) : null;
+        if (saved) return toHistoryDto(saved);
+
+        try {
+            const row = await Repo.createHistory({
+                ...(input.listenId ? { id: input.listenId } : {}),
+                userId: actor.userId,
+                songId: audio.songId,
+                startedAt: new Date(endedAt.getTime() - input.listenedSeconds * 1000),
+                ...progress,
+                source: input.source,
+                device: "WEB",
+            });
+            return toHistoryDto(row);
+        } catch (error) {
+            if (!input.listenId || !isUniqueViolation(error)) throw error;
+            // Another save made it meanwhile, or the id belongs to someone else.
+            const other = await continued(input.listenId);
+            if (!other) return musicError(actor, "historyNotFound", "NOT_FOUND");
+            return toHistoryDto(other);
+        }
     }
 }

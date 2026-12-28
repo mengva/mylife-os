@@ -9,6 +9,15 @@
   "today": "วันนี้",
   "yesterday": "เมื่อวาน",
   "progress": "{{percent}}% ของเพลง",
+  "reached": {
+    "end": "ฟังจนจบ ({{length}})",
+    "position": "ฟังถึง {{position}}",
+    "positionOf": "ฟังถึง {{position}} จาก {{length}}"
+  },
+  "listened": {
+    "seconds": "ฟังไป {{seconds}} วินาที",
+    "minutes": "ฟังไป {{minutes}} นาที {{seconds}} วินาที"
+  },
   "remove": "ลบ {{title}} ออกจากประวัติ",
   "range": {
     "label": "ช่วงเวลา",

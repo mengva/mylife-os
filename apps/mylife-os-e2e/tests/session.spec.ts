@@ -1,17 +1,10 @@
-import type { Page } from "@playwright/test"
 import { TRPC_PREFIX } from "../src/settings"
 import { accountCard, addTransaction, createAccount } from "./helpers/finance"
+import { menuLink, openMenuGroup } from "./helpers/menu"
 import { expect, test } from "./helpers/test"
 import { countMails, newUser, readCode, register, signOut } from "./helpers/users"
 
 // Moves between pages through the menu: `page.goto` would load the app again and empty its memory.
-
-const menuLink = (page: Page, name: string) => page.getByRole("complementary").getByRole("link", { name, exact: true })
-/** The group of the page that is open is open already, and a click would close it. */
-async function openMenuGroup(page: Page, name: string): Promise<void> {
-  const group = page.getByRole("complementary").getByRole("button", { name, exact: true })
-  if ((await group.getAttribute("aria-expanded")) !== "true") await group.click()
-}
 
 const isApiCall = (procedure: string) => (url: URL) => url.pathname.startsWith(TRPC_PREFIX) && url.pathname.includes(procedure)
 

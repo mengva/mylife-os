@@ -3,11 +3,13 @@ import { API_URL, FAKES_URL, WEB_URL } from "../../src/settings"
 
 const OWN_ORIGINS = [WEB_URL, API_URL]
 const STORAGE_UPLOAD = "https://api.cloudinary.com/**"
+/** Where the browser plays audio from: .../video/upload/v1/<public id>. */
+const STORAGE_AUDIO = /^https:\/\/res\.cloudinary\.com\/[^/]+\/video\/upload\/(?:v\d+\/)?([^?]+)/
 
 /** Forgets how many requests were made: without this, the limits meant for one visitor would add up. */
 export const resetRateLimits = () => fetch(`${FAKES_URL}/reset-rate-limits`)
 
-/** Keeps a browser on this computer: image uploads go to the test storage, anything else outside is refused. */
+/** Keeps a browser on this computer: uploads go to the test storage, anything else outside is refused. */
 async function stayLocal(context: BrowserContext): Promise<void> {
   await context.route(
     (url) => url.protocol.startsWith("http") && !OWN_ORIGINS.includes(url.origin),
@@ -24,6 +26,15 @@ async function stayLocal(context: BrowserContext): Promise<void> {
       status: stored.status,
       headers: { "Access-Control-Allow-Origin": "*", "Content-Type": "application/json" },
       body: await stored.text(),
+    })
+  })
+  await context.route(STORAGE_AUDIO, async (route) => {
+    const publicId = decodeURIComponent(STORAGE_AUDIO.exec(route.request().url())![1]!)
+    const stored = await fetch(`${FAKES_URL}/images/${encodeURIComponent(publicId)}`)
+    await route.fulfill({
+      status: stored.status,
+      headers: { "Content-Type": stored.headers.get("content-type") ?? "" },
+      body: Buffer.from(await stored.arrayBuffer()),
     })
   })
 }

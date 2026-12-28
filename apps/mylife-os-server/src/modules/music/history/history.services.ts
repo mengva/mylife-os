@@ -32,10 +32,22 @@ const toFilter = (input: ZodValidationHistorySummary): HistoryFilter => ({
     search: input.search,
 });
 
+/**
+ * Length of the song at the time of the listen. A listen keeps no length of its own, but its
+ * completion rate is the position as a share of it.
+ */
+export const trackLength = (row: Pick<HistoryRow, "status" | "lastPosition" | "completionRate">): number | null => {
+    if (row.lastPosition <= 0 || row.completionRate <= 0) return null;
+    if (row.status === "COMPLETED") return row.lastPosition;
+    return Math.round((row.lastPosition * 100) / row.completionRate);
+};
+
 const toEntryDto = (row: HistoryRow): HistoryEntryDto => ({
     id: row.id,
     status: row.status,
     startedAt: row.startedAt.toISOString(),
+    lastPosition: row.lastPosition,
+    trackSeconds: trackLength(row),
     listenedSeconds: row.duration,
     completionRate: Math.round(row.completionRate),
     source: row.source,

@@ -3,6 +3,7 @@ import type {
     ZodValidationImportSongs,
     ZodValidationListSongs,
     ZodValidationSetSongCover,
+    ZodValidationSetSongFavorite,
     ZodValidationUpdateSong,
 } from "@workspace/shared/schema/music";
 import { MediaServices } from "@/server/modules/media/media.services";
@@ -52,6 +53,7 @@ const toSummaryDto = (row: SongRow): SongSummaryDto => ({
     styles: row.styles,
     lyricsPreview: toLyricsPreview(latestOf(row)?.lyrics ?? ""),
     cover: toCoverDto(row),
+    isFavorite: row.isFavorite,
     versionCount: row._count.versions,
     updatedAt: row.updatedAt.toISOString(),
 });
@@ -62,6 +64,7 @@ const toDetailDto = (row: SongRow): SongDetailDto => ({
     styles: row.styles,
     lyrics: latestOf(row)?.lyrics ?? "",
     cover: toCoverDto(row),
+    isFavorite: row.isFavorite,
     versionNumber: latestOf(row)?.versionNumber ?? 0,
     versionCount: row._count.versions,
     audioCount: row._count.audios,
@@ -78,7 +81,12 @@ const toWriteData = (input: ZodValidationCreateSong): SongWriteData => ({
 
 export class MusicSongsServices {
     static async list(actor: MusicActor, input: ZodValidationListSongs): Promise<SongListDto> {
-        const [rows, total] = await Repo.findSongs(actor.userId, input.search, (input.page - 1) * input.limit, input.limit);
+        const [rows, total] = await Repo.findSongs(
+            actor.userId,
+            { search: input.search, favoritesOnly: input.favoritesOnly },
+            (input.page - 1) * input.limit,
+            input.limit
+        );
         return { items: rows.map(toSummaryDto), total, page: input.page, limit: input.limit };
     }
 
@@ -146,6 +154,14 @@ export class MusicSongsServices {
             }
             return toDetailDto(await Repo.setCover(current.id, input.assetId, db));
         });
+    }
+
+    /** Gives one of the caller's songs a heart, or takes it away. */
+    static async setFavorite(actor: MusicActor, input: ZodValidationSetSongFavorite): Promise<SongDetailDto> {
+        const song = await Repo.findById(actor.userId, input.id);
+        if (!song) return musicError(actor, "songNotFound", "NOT_FOUND");
+        if (song.isFavorite === input.isFavorite) return toDetailDto(song);
+        return toDetailDto(await Repo.setFavorite(song, input.isFavorite));
     }
 
     /** Saves every song of an import, or none of them when one fails. */

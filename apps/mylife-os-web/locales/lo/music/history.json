@@ -9,6 +9,15 @@
   "today": "ມື້ນີ້",
   "yesterday": "ມື້ວານ",
   "progress": "{{percent}}% ຂອງເພງ",
+  "reached": {
+    "end": "ຟັງຈົບເພງ ({{length}})",
+    "position": "ຟັງຮອດ {{position}}",
+    "positionOf": "ຟັງຮອດ {{position}} ຈາກ {{length}}"
+  },
+  "listened": {
+    "seconds": "ຟັງໄດ້ {{seconds}} ວິນາທີ",
+    "minutes": "ຟັງໄດ້ {{minutes}} ນາທີ {{seconds}} ວິນາທີ"
+  },
   "remove": "ລຶບ {{title}} ອອກຈາກປະຫວັດ",
   "range": {
     "label": "ຊ່ວງເວລາ",
