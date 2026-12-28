@@ -53,9 +53,14 @@ export const receiptInput = (dialog: Locator): Locator => dialog.getByLabel("Cho
 /** The card of a debt or a savings goal. */
 export const card = accountCard
 
-/** Answers "Delete" in the question that is open. */
+/**
+ * Answers "Delete" in the question that is open, and waits until it is closed: that is after the server
+ * answered. Until then the page behind it is hidden from `getByRole`, so everything there seems deleted.
+ */
 export async function confirmDelete(page: Page): Promise<void> {
-  await page.getByRole("alertdialog").or(page.getByRole("dialog", { name: /Delete/ })).getByRole("button", { name: "Delete" }).click()
+  const question = page.getByRole("alertdialog").or(page.getByRole("dialog", { name: /Delete/ }))
+  await question.getByRole("button", { name: "Delete" }).click()
+  await expect(question).toBeHidden()
 }
 
 export const undo = (page: Page) => page.getByRole("button", { name: "Undo" }).click()

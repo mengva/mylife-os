@@ -63,6 +63,8 @@ apps/mylife-os-web/
 │   ├── trpc/                         # client.ts, provider.tsx, query-client.ts (loading again after a save), use-refresh.ts, types.ts (RouterOutputs), index.ts
 │   ├── device/                       # device-crypto.ts, fingerprint.ts
 │   ├── auth/                         # use-can.ts (permissions), user-auth-context.ts, session-state.ts, use-start-session.ts (after every sign-in), remember-me.ts
+│   ├── store/                        # user-store.ts: Zustand stores that are emptied at sign-in (see section 8)
+│   ├── layout/                       # sidebar-store.ts (collapsed or open, saved in the browser)
 │   ├── emoji/                        # insert-emoji.ts
 │   ├── realtime/                     # realtime-client.ts, use-realtime.ts (live updates)
 │   ├── toast/                        # run-with-toast.ts, action-toast.tsx
@@ -103,6 +105,7 @@ features/<module>/<feature>/
 ├── <feature>.constants.ts        # constants, translation namespace
 ├── <feature>.types.ts            # types for this feature
 ├── <feature>.utils.ts            # pure helpers
+├── <feature>.store.ts            # optional: Zustand store (see section 8)
 └── index.ts                      # public API of the feature
 ```
 
@@ -164,6 +167,7 @@ Other files of `app/`:
 | Hooks folder | always `hooks/` (plural) | `hooks/use-goals.ts` |
 | Hook files | `use-<name>.ts` | `use-login-form.ts` |
 | Feature files | `<feature>.<role>.ts` | `goals.constants.ts`, `goals.types.ts` |
+| Zustand stores | `<feature>.store.ts` in a feature, `lib/<topic>/<name>-store.ts` when shared; the hook is `use<Name>Store` | `lib/layout/sidebar-store.ts` → `useSidebarStore` |
 | Page component file | `<feature>-page.tsx` | `goals-page.tsx` |
 | Components (exports) | PascalCase | `export function GoalCard()` |
 
@@ -256,6 +260,27 @@ build relies on it to leave out what a page does not use of a barrel, so do not 
 - API calls go through tRPC (`@/lib/trpc/client`), which adds the device
   signature, locale and SuperJSON. Do not call `fetch` directly in new code.
 
+### Where state lives
+
+| State | Use |
+|---|---|
+| Data from the API | tRPC / TanStack Query. Never copy it into a store. |
+| A form | react-hook-form with the shared schema |
+| A filter or tab that a link must keep | the URL (`useSearchParams`) |
+| One component, or a parent and its children | `useState` |
+| UI state that distant components share, or that must outlive a page | a **Zustand** store |
+
+Rules for Zustand (the only state library; do not add Recoil, which does not work with React 19, Redux or Jotai):
+
+- Something of the signed-in user in it: make it with `createUserStore()` from `@/lib/store/user-store`.
+  It is emptied at every sign-in. Do not save such a store in the browser.
+- A setting of the screen or the browser: `create()` with `persist`, like `lib/layout/sidebar-store.ts`.
+  Save only the values (`partialize`) and check what comes back (`merge`).
+- Read one value at a time: `useSidebarStore((state) => state.collapsed)`, never the whole store.
+- Change a store only in the browser (events, effects), never while rendering: on the server one store
+  serves every visitor.
+- The palette, light/dark mode, language and session keep their own providers. Do not move them to a store.
+
 ---
 
 ## 9. UI
@@ -283,6 +308,7 @@ variables, light/dark mode, palette switching, Lao/English fonts
 - [ ] kebab-case files, `hooks/` plural, `<feature>.<role>.ts` names.
 - [ ] Imports: relative inside the feature, `@/` across folders, barrel from routes and other features.
 - [ ] After a save: `useRefresh()`.
+- [ ] Zustand only for shared UI state; `createUserStore()` when it holds something of the user.
 - [ ] Translations in `lo`, `en`, `th` and `zh`, namespace = file path, registered in `lib/i18n/resources.ts`.
 - [ ] Types inferred from shared Zod / tRPC where possible; `Locale` from shared locale.
 - [ ] Dynamic palette + light/dark compliance.

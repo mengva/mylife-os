@@ -1,6 +1,7 @@
 import { expect, it } from "bun:test"
 import { QueryObserver } from "@tanstack/react-query"
 import { createQueryClient } from "@/lib/trpc/query-client"
+import { createUserStore } from "@/lib/store/user-store"
 import { forgetEarlierUser } from "./forget-earlier-user"
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 5))
@@ -35,4 +36,11 @@ it("leaves what is on the screen alone", async () => {
   expect(client.getQueryData<string>(["session"])).toBe("session")
   close()
   client.clear()
+})
+
+it("empties the user stores", () => {
+  const useDraft = createUserStore(() => ({ text: "" }))
+  useDraft.setState({ text: "from Anna" })
+  forgetEarlierUser(createQueryClient())
+  expect(useDraft.getState().text).toBe("")
 })
