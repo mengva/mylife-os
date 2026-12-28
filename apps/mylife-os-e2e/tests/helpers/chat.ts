@@ -49,7 +49,19 @@ export async function attachFromDevice(page: Page, files: LocalFile[], options: 
 
 /** A real WebM video of about a second, 160 x 120, recorded by the browser itself. */
 export async function recordVideo(page: Page, name = "clip.webm"): Promise<LocalFile> {
-  const bytes = await page.evaluate(async () => {
+  // Now and then Chrome records nothing: a file of 110 bytes, without a picture. Then once more.
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const bytes = await recordCanvas(page)
+    if (bytes.length > EMPTY_VIDEO_BYTES) return { name, mimeType: "video/webm", buffer: Buffer.from(bytes) }
+  }
+  throw new Error("Chrome recorded only empty videos")
+}
+
+/** More than a WebM file without a picture has, and less than any with one. */
+const EMPTY_VIDEO_BYTES = 500
+
+const recordCanvas = (page: Page): Promise<number[]> =>
+  page.evaluate(async () => {
     const canvas = document.createElement("canvas")
     canvas.width = 160
     canvas.height = 120
@@ -68,8 +80,6 @@ export async function recordVideo(page: Page, name = "clip.webm"): Promise<Local
     await stopped
     return [...new Uint8Array(await new Blob(parts).arrayBuffer())]
   })
-  return { name, mimeType: "video/webm", buffer: Buffer.from(bytes) }
-}
 
 /** The picture really arrived and was drawn: a broken one has width 0. */
 export const expectPhoto = (page: Page, name: string, width: number) =>
