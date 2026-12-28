@@ -12,7 +12,7 @@ import { Loading } from "@/components/common/loading"
 import { EmptyState } from "@/components/common/empty-state"
 import { PageHeader } from "@/components/common/page-header"
 import { MusicChip } from "@/components/music/music-chip"
-import { LibraryPager } from "@/features/music/library"
+import { LibraryPager } from "@/components/music/library-pager"
 import {
   HISTORY_RANGES,
   LIBRARY_SEARCH_MAX_LENGTH,

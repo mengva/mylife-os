@@ -29,6 +29,7 @@ type Row = {
     versions: { versionNumber: number; lyrics: string; createdAt: Date }[];
     _count: { versions: number; audios: number };
     coverAsset: { id: string; storageKey: string } | null;
+    folder: { id: string; name: string } | null;
 };
 
 const ASSET = "66666666-6666-4666-8666-666666666666";
@@ -39,6 +40,7 @@ const row = (extra: Partial<Row> = {}): Row => ({
     versions: [{ versionNumber: 2, lyrics: "line one\nline two", createdAt: at }],
     _count: { versions: 2, audios: 0 },
     coverAsset: null,
+    folder: null,
     ...extra,
 });
 
@@ -78,7 +80,7 @@ describe("list", () => {
         expect(result).toEqual({
             items: [{
                 id: SONG, title: "ດອກຈຳປາ", styles: ["Slow ballad", "Acoustic"], lyricsPreview: "line one / line two",
-                cover: null, isFavorite: false, versionCount: 2, updatedAt: at.toISOString(),
+                cover: null, folder: null, isFavorite: false, versionCount: 2, updatedAt: at.toISOString(),
             }],
             total: 21, page: 2, limit: 10,
         });
@@ -128,6 +130,59 @@ describe("favorites", () => {
             code: "NOT_FOUND", message: "Song was not found.",
         });
         expect(setFavorite).not.toHaveBeenCalled();
+    });
+});
+
+describe("folders", () => {
+    const POP = { id: "88888888-8888-4888-8888-888888888888", name: "Pop" };
+    /** `own`: the folder belongs to the caller. */
+    const writes = (own: boolean) => {
+        inTransaction();
+        const findOwnFolder = mock(async () => (own ? { id: POP.id } : null));
+        const create = mock(async () => row({ folder: POP }));
+        const update = mock(async () => row({ folder: POP }));
+        const createVersion = mock(async () => ({}));
+        patch(Repo, "findOwnFolder", findOwnFolder);
+        patch(Repo, "findById", async () => row());
+        patch(Repo, "create", create);
+        patch(Repo, "update", update);
+        patch(Repo, "createVersion", createVersion);
+        return { findOwnFolder, create, update, createVersion };
+    };
+
+    it("lists only the songs of a folder when asked, each with its folder", async () => {
+        const findSongs = mock(async () => [[row({ folder: POP })], 1] as const);
+        patch(Repo, "findSongs", findSongs);
+        const { items } = await Songs.list(actor, { folderId: POP.id, page: 1, limit: 20 });
+        expect(findSongs.mock.calls[0]).toEqual([USER, { folderId: POP.id }, 0, 20] as never);
+        expect(items[0]!.folder).toEqual(POP);
+    });
+
+    it("saves a new song in a folder of the caller", async () => {
+        const { findOwnFolder, create } = writes(true);
+        const saved = await Songs.create(actor, { title: "New", styles: [], lyrics: "a", folderId: POP.id });
+        expect(findOwnFolder.mock.calls[0]).toEqual([USER, POP.id] as never);
+        expect(create.mock.calls[0]).toEqual([USER, { title: "New", styles: [], lyrics: "a", folderId: POP.id }] as never);
+        expect(saved.folder).toEqual(POP);
+    });
+
+    it("moves a song to another folder, inside the transaction, and takes it out with null", async () => {
+        const { findOwnFolder, update } = writes(true);
+        await Songs.update(actor, { id: SONG, folderId: POP.id });
+        expect(findOwnFolder.mock.calls[0]).toEqual([USER, POP.id, DB] as never);
+        expect(update.mock.calls[0]).toEqual([SONG, { folderId: POP.id }, DB] as never);
+
+        await Songs.update(actor, { id: SONG, folderId: null });
+        expect(findOwnFolder).toHaveBeenCalledTimes(1);
+        expect((update.mock.calls as unknown[][])[1]?.[1]).toHaveProperty("folderId", null);
+    });
+
+    it("refuses a folder that is missing or someone else's before writing anything", async () => {
+        const { create, update, createVersion } = writes(false);
+        const refused = { code: "NOT_FOUND", message: "Folder was not found." };
+        expect(await errorOf(Songs.create(actor, { title: "New", styles: [], lyrics: "a", folderId: POP.id }))).toMatchObject(refused);
+        expect(await errorOf(Songs.update(actor, { id: SONG, lyrics: "new words", folderId: POP.id }))).toMatchObject(refused);
+        for (const write of [create, update, createVersion]) expect(write).not.toHaveBeenCalled();
     });
 });
 

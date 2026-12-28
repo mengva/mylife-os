@@ -27,6 +27,8 @@
     "pause": "暂停",
     "previous": "上一首",
     "next": "下一首",
+    "repeatOne": "单曲循环",
+    "edit": "编辑歌曲",
     "error": "无法播放此音频文件。",
     "bar": "音乐播放栏",
     "close": "关闭播放器"
@@ -41,7 +43,8 @@
     "size": "大小",
     "primary": "主要音频",
     "playTrack": "播放 {{title}}",
-    "pauseTrack": "暂停 {{title}}"
+    "pauseTrack": "暂停 {{title}}",
+    "editTrack": "编辑 {{title}}"
   },
   "history": {
     "title": "收听记录",

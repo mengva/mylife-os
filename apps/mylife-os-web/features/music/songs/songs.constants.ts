@@ -1,6 +1,7 @@
 // Translation namespaces (file paths under locales/<locale>/)
 export const NS = "music/songs"
 export const COMMON_NS = "music/common"
+export const FOLDERS_NS = "music/folders"
 
 export const SONGS_PAGE_SIZE = 20
 export const SEARCH_DEBOUNCE_MS = 300

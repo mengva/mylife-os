@@ -68,7 +68,8 @@ export function SaveToPlaylistDialog({ song, onClose }: Props) {
                 >
                   {audios.map((a) => (
                     <NativeSelectOption key={a.id} value={a.id}>
-                      {a.title} · {formatDuration(a.durationSeconds)}
+                      {/* All of one song: those without a title are told apart by their file. */}
+                      {a.title === a.song.title ? a.fileName : a.title} · {formatDuration(a.durationSeconds)}
                     </NativeSelectOption>
                   ))}
                 </NativeSelect>

@@ -58,6 +58,10 @@ export const musicSuccess = <T>(actor: MusicActor, key: MusicMessageKey, data: T
 export const isUniqueViolation = (error: unknown): boolean =>
     typeof error === "object" && error !== null && (error as { code?: string }).code === "P2002";
 
+/** What an audio file is called in a list to play: its own title, or the name of its song. */
+export const toTrackTitle = (audio: { title: string | null; song: { title: string } }): string =>
+    audio.title?.trim() || audio.song.title;
+
 /** BigInt byte sizes are sent as numbers (audio files are far below Number.MAX_SAFE_INTEGER). */
 export const toNumberBytes = (value: bigint | number | null | undefined): number =>
     value == null ? 0 : Number(value);

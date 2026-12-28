@@ -26,6 +26,16 @@ export class MusicUploadRepository {
         return prisma.songVersion.findFirst({ where: { id, songId }, select: { id: true } });
     }
 
+    /** The name of the caller's file, as they uploaded it. */
+    static findFileName(userId: string, assetId: string, db: DbClient = prisma) {
+        return db.mediaAsset.findFirst({ where: { id: assetId, userId }, select: { fileName: true } });
+    }
+
+    /** A song without lyrics, for an audio file uploaded without choosing a song. */
+    static createSong(userId: string, title: string, db: DbClient = prisma) {
+        return db.song.create({ data: { userId, title }, select: { id: true } });
+    }
+
     static findRecent(userId: string, skip: number, take: number) {
         const where: Prisma.SongAudioWhereInput = { userId };
         return prisma.$transaction([

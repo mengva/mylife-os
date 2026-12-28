@@ -25,6 +25,7 @@ export const playerControls = {
   setQueue: (queue: PlayerQueue) => mounted?.player.setQueue(queue),
   toggle: () => mounted?.player.toggle(),
   seek: (seconds: number) => mounted?.player.seek(seconds),
+  toggleRepeatOne: () => mounted?.player.toggleRepeatOne(),
   next: () => mounted?.player.next(),
   previous: () => mounted?.player.previous(),
   stop: () => mounted?.player.stop(),

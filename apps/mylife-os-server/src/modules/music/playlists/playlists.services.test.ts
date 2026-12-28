@@ -55,7 +55,8 @@ describe("reading playlists", () => {
         patch(Repo, "findById", find);
         const { tracks } = await Playlists.get(actor, "p");
         expect(find.mock.calls[0]).toEqual(["u", "p"] as never);
-        expect(tracks.map(({ audioId, title }) => [audioId, title])).toEqual([["a2", "a2.mp3"], ["a1", "a1.mp3"]]);
+        // Without a title of its own, an audio is called like its song.
+        expect(tracks.map(({ audioId, title, fileName }) => [audioId, title, fileName])).toEqual([["a2", "s2", "a2.mp3"], ["a1", "s1", "a1.mp3"]]);
         expect(tracks[0]!.streamUrl).toMatch(/^https:\/\/.*\/test-cloud\/video\/upload\/.*app\/audio\/u\/a2/);
     });
 

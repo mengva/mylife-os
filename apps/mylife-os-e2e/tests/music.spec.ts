@@ -10,12 +10,38 @@ import {
   playerBar,
   playInLibrary,
   songCard,
+  wav,
 } from "./helpers/music"
 import { expect, test } from "./helpers/test"
 import { newUser, register, signOut } from "./helpers/users"
 
 test.beforeEach(async ({ page }) => {
   await register(page, newUser())
+})
+
+test("audio files uploaded without a song become songs of their own, which can be renamed without lyrics", async ({ page }) => {
+  const file = (name: string) => ({ name, mimeType: "audio/wav", buffer: wav(5) })
+  await page.goto("/music/upload")
+  await expect(page.getByLabel("Song", { exact: true })).toHaveValue("")
+  await page.locator('input[type="file"]').setInputFiles([file("DJ part 5.wav"), file("Rain.wav")])
+  await page.getByRole("button", { name: "Upload all" }).click()
+  await expect(page.getByText("Uploaded", { exact: true })).toHaveCount(2)
+
+  await page.goto("/music/songs")
+  await expect(songCard(page, "Rain")).toBeVisible()
+  await songCard(page, "DJ part 5").click()
+  await expect(page.getByRole("dialog")).toContainText("No lyrics yet.")
+  await page.getByRole("dialog").getByRole("button", { name: "Edit" }).click()
+  await page.locator("#song-title").fill("The Battle of Destiny")
+  await page.getByRole("dialog").getByRole("button", { name: "Save", exact: true }).click()
+  await expect(songCard(page, "The Battle of Destiny")).toBeVisible()
+
+  await page.goto("/music/library")
+  // The library calls it by its new name too, with the name of the file below.
+  await expect(page.getByRole("row").filter({ hasText: "The Battle of Destiny" })).toContainText("DJ part 5.wav")
+  await page.getByRole("button", { name: "Play The Battle of Destiny", exact: true }).click()
+  await expectPlaying(page)
+  await expect(playerBar(page)).toContainText("The Battle of Destiny")
 })
 
 test("music goes on while the pages change, and the bar controls it", async ({ page }) => {
@@ -42,6 +68,130 @@ test("music goes on while the pages change, and the bar controls it", async ({ p
 
   await playerBar(page).getByRole("button", { name: "Close player" }).click()
   await expect(playerBar(page)).toBeHidden()
+})
+
+test("one song is repeated until that is turned off", async ({ page }) => {
+  await createSongWithAudio(page, "Other song", 60)
+  await createSongWithAudio(page, "Short song", 5)
+  await playInLibrary(page, "Short song")
+  const inCard = page.getByRole("main").getByRole("button", { name: "Repeat this song" })
+  const inBar = playerBar(page).getByRole("button", { name: "Repeat this song" })
+  await inCard.click()
+  await expect(inCard).toHaveAttribute("aria-pressed", "true")
+  await expect(inBar).toHaveAttribute("aria-pressed", "true")
+
+  // Without repeating, "Other song" would come after it.
+  const finished = (await openHistory(page)).filter({ hasText: "Listened to the end (0:05)" })
+  await expect(finished).toHaveCount(2)
+  await expect(playerBar(page)).toContainText("Short song")
+
+  await inBar.click()
+  await expect(inBar).toHaveAttribute("aria-pressed", "false")
+  await expect(playerBar(page)).toContainText("Other song")
+})
+
+test("a song gets another name, a style and lyrics from the library while it plays", async ({ page }) => {
+  await createSongWithAudio(page, "Long song", 60)
+  await playInLibrary(page, "Long song")
+  await page.getByRole("button", { name: "Edit song", exact: true }).click()
+  const form = page.getByRole("dialog", { name: "Edit song" })
+  await expect(form.locator("#song-title")).toHaveValue("Long song")
+  await form.locator("#song-title").fill("Champa flower")
+  await form.getByLabel("Style 1", { exact: true }).fill("Slow ballad")
+  await form.locator("#song-lyrics").fill("The words of Champa flower")
+  await form.getByRole("button", { name: "Save", exact: true }).click()
+  await expect(form).toBeHidden()
+
+  // Everywhere at once, and the music goes on.
+  await expect(page.getByRole("main").getByRole("heading", { name: "Champa flower" })).toBeVisible()
+  await expect(playerBar(page)).toContainText("Champa flower")
+  await expect(playerBar(page)).toContainText("Slow ballad")
+  await expect(page.getByRole("button", { name: "Pause Champa flower", exact: true })).toBeVisible()
+  await expectPlaying(page)
+
+  // The same editor opens from the row of a song.
+  await page.getByRole("button", { name: "Edit Champa flower", exact: true }).click()
+  await expect(form.locator("#song-lyrics")).toHaveValue("The words of Champa flower")
+})
+
+test("songs are sorted into folders, and a folder plays only its own songs", async ({ page }) => {
+  // Uploaded together without a song, each file becomes a song of its own.
+  await page.goto("/music/upload")
+  const files = ["One", "Two", "Three"].map((song) => ({ name: `${song}.wav`, mimeType: "audio/wav", buffer: wav(60) }))
+  await page.locator('input[type="file"]').setInputFiles(files)
+  await page.getByRole("button", { name: "Upload all" }).click()
+  await expect(page.getByText("Uploaded", { exact: true })).toHaveCount(3)
+  await page.goto("/music/library")
+  const form = page.getByRole("dialog", { name: "Edit song" })
+  const save = async () => {
+    await form.getByRole("button", { name: "Save", exact: true }).click()
+    await expect(form).toBeHidden()
+  }
+
+  // A new folder can be made while a song is edited.
+  await page.getByRole("button", { name: "Edit One", exact: true }).click()
+  await form.getByRole("button", { name: "New folder" }).click()
+  await form.getByLabel("Folder name").fill("Pop")
+  await form.getByLabel("Folder name").press("Enter")
+  await expect(form.getByLabel("Folder", { exact: true }).locator("option:checked")).toHaveText("Pop")
+  await save()
+  await page.getByRole("button", { name: "Edit Three", exact: true }).click()
+  await form.getByLabel("Folder", { exact: true }).selectOption({ label: "Pop" })
+  await save()
+
+  await page.getByRole("button", { name: "Pop", exact: true }).click()
+  const plays = page.getByRole("main").getByRole("table").getByRole("button", { name: /^(Play|Pause) / })
+  await expect(plays).toHaveCount(2)
+  await page.getByRole("button", { name: "Play Three", exact: true }).click()
+  await expectPlaying(page)
+  // Without the folder there are three songs to go through, so two steps would not lead back to Three.
+  await playerBar(page).getByRole("button", { name: "Next track" }).click()
+  await expect(playerBar(page)).toContainText("One")
+  await playerBar(page).getByRole("button", { name: "Next track" }).click()
+  await expect(playerBar(page)).toContainText("Three")
+
+  await page.getByRole("button", { name: "All folders" }).click()
+  await expect(plays).toHaveCount(3)
+})
+
+test("a folder is renamed, its name is used once, and deleting it keeps its songs", async ({ page }) => {
+  await createSong(page, "Loose song")
+  await page.getByRole("button", { name: "New folder" }).click()
+  const folders = page.getByRole("dialog", { name: "Folders" })
+  for (const name of ["Pop", "Ballad"]) {
+    await folders.getByRole("button", { name: "New folder" }).click()
+    await folders.getByLabel("Folder name").fill(name)
+    await folders.getByRole("button", { name: "Create" }).click()
+    await expect(folders.getByRole("listitem").filter({ hasText: name })).toContainText("0 songs")
+  }
+  await folders.getByRole("button", { name: "Rename Ballad" }).click()
+  await folders.getByLabel("Folder name").fill("pop")
+  await folders.getByRole("button", { name: "Save" }).click()
+  await expect(page.getByText("A folder with this name already exists.")).toBeVisible()
+  await folders.getByLabel("Folder name").fill("Luk thung")
+  await folders.getByRole("button", { name: "Save" }).click()
+  await expect(folders.getByRole("listitem")).toHaveText([/Luk thung/, /Pop/])
+  await page.keyboard.press("Escape")
+
+  // A song written while a folder is shown starts in it.
+  await page.getByRole("button", { name: "Luk thung 0" }).click()
+  await expect(page.getByRole("main")).toContainText("No songs in this folder yet.")
+  await page.getByRole("button", { name: "Write a song" }).first().click()
+  const form = page.getByRole("dialog", { name: "Write a song" })
+  await form.locator("#song-title").fill("Country song")
+  await form.locator("#song-lyrics").fill("The words of Country song")
+  await form.getByRole("button", { name: "Save", exact: true }).click()
+  await expect(songCard(page, "Country song")).toContainText("Luk thung")
+  await expect(songCard(page, "Loose song")).toBeHidden()
+
+  await page.getByRole("button", { name: "Manage folders" }).click()
+  await folders.getByRole("button", { name: "Delete Luk thung" }).click()
+  await page.getByRole("dialog", { name: "Delete this folder?" }).getByRole("button", { name: "Delete", exact: true }).click()
+  await expect(folders.getByRole("listitem")).toHaveText([/Pop/])
+  await page.keyboard.press("Escape")
+  await expect(songCard(page, "Loose song")).toBeVisible()
+  await expect(songCard(page, "Country song")).toBeVisible()
+  await expect(songCard(page, "Country song")).not.toContainText("Luk thung")
 })
 
 test("the history says how far a song was listened to, and which one was finished", async ({ page }) => {
@@ -161,7 +311,7 @@ async function createPlaylist(page: Page, name: string, songs: string[]): Promis
   await page.getByRole("button", { name: "Create" }).click()
   await expect(page.getByRole("heading", { name, exact: true, level: 2 })).toBeVisible()
   for (const song of songs) {
-    await page.getByLabel("Add audio…").selectOption({ label: `${song}.wav · ${song} · 1:00` })
+    await page.getByLabel("Add audio…").selectOption({ label: `${song} · ${song}.wav · 1:00` })
     await page.getByRole("button", { name: "Add", exact: true }).click()
     await expect(track(page, song)).toBeVisible()
   }
@@ -181,7 +331,7 @@ test("a playlist plays in its order on every page, also after a look at the libr
 
   // The library lists the newest first: Three would be before Two there.
   await menuLink(page, "Music library").click()
-  await expect(main.getByRole("button", { name: "Pause Two.wav" })).toBeVisible()
+  await expect(main.getByRole("button", { name: "Pause Two", exact: true })).toBeVisible()
   await playerBar(page).getByRole("button", { name: "Next track" }).click()
   await expect(playerBar(page)).toContainText("One")
 
@@ -193,13 +343,13 @@ test("a playlist can start at any track, and follows its order when that changes
   for (const song of ["One", "Two", "Three"]) await createSongWithAudio(page, song, 60)
   await createPlaylist(page, "Evening", ["One", "Two", "Three"])
 
-  await page.getByRole("button", { name: "Play Two.wav" }).click()
+  await page.getByRole("button", { name: "Play Two", exact: true }).click()
   await expect(playerBar(page)).toContainText("Two")
   await expectPlaying(page)
   // The button above the tracks is for the same playlist.
   await page.getByRole("main").getByRole("button", { name: "Pause", exact: true }).click()
-  await expect(page.getByRole("button", { name: "Play Two.wav" })).toBeVisible()
-  await page.getByRole("button", { name: "Play Two.wav" }).click()
+  await expect(page.getByRole("button", { name: "Play Two", exact: true })).toBeVisible()
+  await page.getByRole("button", { name: "Play Two", exact: true }).click()
   await expectPlaying(page)
 
   await track(page, "Three").getByRole("button", { name: "Remove from playlist" }).click()

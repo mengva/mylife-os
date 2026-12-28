@@ -4,7 +4,7 @@ import { createPatcher, errorOf } from "@/server/utils/util.testHelpers";
 // Test env comes from the bunfig preload; this loads the shared settings like server.ts does.
 await import("@/server/config/config.env");
 
-const [{ MusicUploadServices: Upload }, { MusicUploadRepository: Repo }, { MediaServices: Media }, { TrashServices }] = await Promise.all([
+const [{ MusicUploadServices: Upload, songTitleOfFile }, { MusicUploadRepository: Repo }, { MediaServices: Media }, { TrashServices }] = await Promise.all([
     import("./upload.services"),
     import("./upload.repository"),
     import("@/server/modules/media/media.services"),
@@ -36,11 +36,14 @@ const stub = () => {
     patch(Repo, "findOwnSong", async () => ({ id: "s" }));
     patch(Repo, "findVersion", async () => ({ id: "v" }));
     patch(Repo, "clearPrimary", step("clearPrimary", { count: 1 }));
+    const createSong = step("createSong", { id: "new" });
+    patch(Repo, "findFileName", async (userId: string) => (userId === "u" ? { fileName: "dj part 5.final.mp3" } : null));
+    patch(Repo, "createSong", createSong);
     patch(Repo, "create", create);
     patch(Media, "verifyUpload", verify);
     patch(Media, "markReady", markReady);
     patch(Media, "release", release);
-    return { calls, create, verify, markReady, release };
+    return { calls, create, createSong, verify, markReady, release };
 };
 
 describe("confirming an upload", () => {
@@ -68,6 +71,60 @@ describe("confirming an upload", () => {
         patch(Repo, "findOwnSong", async () => null);
         expect(await errorOf(Upload.confirm(actor, input))).toMatchObject({ code: "NOT_FOUND" });
         expect(calls).toEqual([]);
+    });
+});
+
+describe("confirming an upload without a song", () => {
+    const { songId: _none, ...file } = input;
+
+    it("makes a song named after the file, with this audio as its primary one", async () => {
+        const { calls, create, createSong } = stub();
+        await Upload.confirm(actor, file);
+        expect(calls).toEqual(["verify", "markReady", "createSong", "create"]);
+        expect(createSong.mock.calls as unknown).toEqual([["u", "dj part 5.final", "db"]]);
+        expect(create.mock.calls[0] as unknown).toEqual([
+            { userId: "u", songId: "new", versionId: null, assetId: "f", kind: "MASTER", title: null, isPrimary: true }, "db",
+        ]);
+    });
+
+    it("names the song after the title when one was written", async () => {
+        const { createSong } = stub();
+        await Upload.confirm(actor, { ...file, title: "The Battle of Destiny" });
+        expect(createSong.mock.calls as unknown).toEqual([["u", "The Battle of Destiny", "db"]]);
+    });
+
+    it("leaves no song behind when storage refuses the file or it cannot be saved", async () => {
+        const { calls, createSong } = stub();
+        patch(Media, "verifyUpload", async () => { throw new Error("refused"); });
+        expect(await errorOf(Upload.confirm(actor, file))).toMatchObject({ message: "refused" });
+        expect(calls).toEqual([]);
+
+        // Saved in the transaction of the audio, so the database takes the song back when that fails.
+        patch(Media, "verifyUpload", async () => ready);
+        patch(Repo, "create", async () => { throw new Error("not saved"); });
+        let rolledBack = false;
+        patch(Repo, "transaction", async (run: (db: unknown) => Promise<unknown>) => run("tx").catch((error) => { rolledBack = true; throw error; }));
+        expect(await errorOf(Upload.confirm(actor, file))).toMatchObject({ message: "not saved" });
+        expect(rolledBack).toBe(true);
+        expect((createSong.mock.calls[0] as unknown[])[2]).toBe("tx");
+    });
+
+    it("never uses another user's file, and refuses a version without its song", async () => {
+        const { calls } = stub();
+        expect(await errorOf(Upload.confirm({ ...actor, userId: "x" }, file))).toMatchObject({ code: "NOT_FOUND" });
+        expect(calls).not.toContain("createSong");
+        calls.length = 0;
+        expect(await errorOf(Upload.confirm(actor, { ...file, versionId: "v" }))).toMatchObject({ code: "NOT_FOUND" });
+        expect(calls).toEqual([]);
+    });
+});
+
+describe("songTitleOfFile", () => {
+    it("leaves out only the extension, and never answers an empty or too long name", () => {
+        expect(songTitleOfFile("ດີເຈ 5 (meng loves houa).MP3")).toBe("ດີເຈ 5 (meng loves houa)");
+        expect(songTitleOfFile(".mp3")).toBe(".mp3");
+        expect(songTitleOfFile(`${"a".repeat(200)}.wav`)).toBe("a".repeat(150));
+        expect(songTitleOfFile(`${"a".repeat(149)}🎵.wav`)).toBe("a".repeat(149));
     });
 });
 

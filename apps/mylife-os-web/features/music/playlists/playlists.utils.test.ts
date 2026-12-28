@@ -3,7 +3,7 @@ import type { PlaylistDetail } from "./playlists.types"
 import { playlistQueue } from "./playlists.utils"
 
 const track = (audioId: string): PlaylistDetail["tracks"][number] => ({
-  audioId, kind: "MASTER", title: `Track ${audioId}`, durationSeconds: 60, streamUrl: `https://audio.test/${audioId}`,
+  audioId, kind: "MASTER", title: `Track ${audioId}`, fileName: `${audioId}.mp3`, durationSeconds: 60, streamUrl: `https://audio.test/${audioId}`,
   song: { id: `song-${audioId}`, title: `Song ${audioId}`, coverUrl: null },
 })
 

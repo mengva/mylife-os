@@ -27,6 +27,8 @@
     "pause": "ຢຸດຊົ່ວຄາວ",
     "previous": "ເພງກ່ອນໜ້າ",
     "next": "ເພງຕໍ່ໄປ",
+    "repeatOne": "ຫຼິ້ນຊ້ຳເພງນີ້",
+    "edit": "ແກ້ໄຂເພງ",
     "error": "ບໍ່ສາມາດຫຼິ້ນໄຟລ໌ສຽງນີ້ໄດ້.",
     "bar": "ແຖບຫຼິ້ນເພງ",
     "close": "ປິດເຄື່ອງຫຼິ້ນ"
@@ -41,7 +43,8 @@
     "size": "ຂະໜາດ",
     "primary": "ສຽງຫຼັກ",
     "playTrack": "ຫຼິ້ນ {{title}}",
-    "pauseTrack": "ຢຸດ {{title}}"
+    "pauseTrack": "ຢຸດ {{title}}",
+    "editTrack": "ແກ້ໄຂ {{title}}"
   },
   "history": {
     "title": "ປະຫວັດການຟັງ",

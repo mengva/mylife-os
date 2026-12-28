@@ -1,5 +1,11 @@
 // Music validation text (en + lo + th + zh). Getter names are aliased per feature file because every file exports the same names.
 export {
+    getValidationMessage as getFoldersValidationMessage,
+    getValidationLabel as getFoldersValidationLabel,
+    type ValidationMessageKey as FoldersValidationMessageKey,
+    type ValidationLabelKey as FoldersValidationLabelKey,
+} from "./music.locale.folders";
+export {
     getValidationMessage as getHistoryValidationMessage,
     getValidationLabel as getHistoryValidationLabel,
     type ValidationMessageKey as HistoryValidationMessageKey,

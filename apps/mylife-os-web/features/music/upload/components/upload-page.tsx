@@ -30,7 +30,6 @@ export default function UploadPage() {
   })
   const [searchInput, setSearchInput] = useState("")
   const { songs, isLoading, isError, refetch } = useSongOptions(useDebouncedValue(searchInput, SEARCH_DEBOUNCE_MS))
-  const song = settings.song ?? songs[0] ?? null
 
   const upload = useAudioUpload(({ done, failed }) => {
     if (done > 0) toast.success(t("toast.done", { count: done }))
@@ -38,16 +37,14 @@ export default function UploadPage() {
   })
 
   const start = () => {
-    if (!song) return
     const title = getUploadValidation(locale).zodValidationAudioTitle.safeParse(settings.title)
     if (!title.success) {
       toast.error(title.error.issues[0]?.message ?? t("error.upload"))
       return
     }
-    // Keep this song chosen: uploading changes the order of the list.
-    setSettings((current) => ({ ...current, song: { id: song.id, title: song.title } }))
     void upload.start({
-      songId: song.id,
+      // Left out: the API makes a new song for each file.
+      songId: settings.song?.id,
       versionId: settings.versionId || undefined,
       kind: settings.kind,
       title: title.data,
@@ -67,14 +64,9 @@ export default function UploadPage() {
         ) : (
           <UploadSettingsForm
             settings={settings}
-            song={song}
             songs={songs}
             search={searchInput}
-            onSearch={(value) => {
-              // A version belongs to one song: keep the song it was chosen for.
-              if (song && settings.versionId) setSettings((current) => ({ ...current, song }))
-              setSearchInput(value)
-            }}
+            onSearch={setSearchInput}
             onChange={setSettings}
           />
         )}
@@ -84,7 +76,7 @@ export default function UploadPage() {
             queue={upload.queue}
             running={upload.running}
             waitingCount={upload.waitingCount}
-            canStart={song !== null}
+            canStart={!isLoading && !isError}
             hasFinished={upload.hasFinished}
             onRemove={upload.remove}
             onRetry={upload.retry}

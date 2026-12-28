@@ -38,6 +38,7 @@
   },
   "detail": {
     "version": "版本 {{version}}",
+    "noLyrics": "还没有歌词。点击“编辑”即可填写。",
     "edit": "编辑",
     "delete": "删除",
     "copy": "复制歌词",

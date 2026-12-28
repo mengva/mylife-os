@@ -90,7 +90,13 @@ export function createPlayer({ audio, onListen, createId }: Options) {
       // Taking the source away in `stop` is no error.
       if (store.getState().current) store.setState({ isPlaying: false, hasError: true })
     },
-    ended: () => step(1, "COMPLETED"),
+    ended: () => {
+      const { current, repeatOne } = store.getState()
+      if (!current || !repeatOne) return step(1, "COMPLETED")
+      // Every round is a listen of its own.
+      save("COMPLETED")
+      load(current)
+    },
   }
   const events = Object.entries(listeners)
   for (const [event, listener] of events) audio.addEventListener(event, listener)
@@ -136,6 +142,10 @@ export function createPlayer({ audio, onListen, createId }: Options) {
       lastTime = seconds
       store.setState({ position: seconds })
     },
+    toggleRepeatOne: () => {
+      if (store.getState().current) store.setState((state) => ({ repeatOne: !state.repeatOne }))
+    },
+    /** Also while one track repeats: then the new one does. */
     next: () => step(1, "SKIPPED"),
     previous: () => step(-1, "SKIPPED"),
     stop,

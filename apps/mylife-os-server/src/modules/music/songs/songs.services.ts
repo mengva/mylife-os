@@ -6,6 +6,7 @@ import type {
     ZodValidationSetSongFavorite,
     ZodValidationUpdateSong,
 } from "@workspace/shared/schema/music";
+import type { Prisma } from "@/server/generated/client";
 import { MediaServices } from "@/server/modules/media/media.services";
 import { MediaStorage } from "@/server/modules/media/media.storage";
 import { TrashServices } from "@/server/modules/settings/trash/trash.services";
@@ -53,6 +54,7 @@ const toSummaryDto = (row: SongRow): SongSummaryDto => ({
     styles: row.styles,
     lyricsPreview: toLyricsPreview(latestOf(row)?.lyrics ?? ""),
     cover: toCoverDto(row),
+    folder: row.folder,
     isFavorite: row.isFavorite,
     versionCount: row._count.versions,
     updatedAt: row.updatedAt.toISOString(),
@@ -64,6 +66,7 @@ const toDetailDto = (row: SongRow): SongDetailDto => ({
     styles: row.styles,
     lyrics: latestOf(row)?.lyrics ?? "",
     cover: toCoverDto(row),
+    folder: row.folder,
     isFavorite: row.isFavorite,
     versionNumber: latestOf(row)?.versionNumber ?? 0,
     versionCount: row._count.versions,
@@ -77,13 +80,19 @@ const toWriteData = (input: ZodValidationCreateSong): SongWriteData => ({
     // The schema already trimmed the styles and dropped empty and repeated ones.
     styles: input.styles,
     lyrics: normalizeLyrics(input.lyrics),
+    folderId: input.folderId,
 });
+
+/** A song only goes into a folder of the caller. */
+const checkFolder = async (actor: MusicActor, folderId: string | null | undefined, db?: Prisma.TransactionClient) => {
+    if (folderId && !(await Repo.findOwnFolder(actor.userId, folderId, db))) musicError(actor, "folderNotFound", "NOT_FOUND");
+};
 
 export class MusicSongsServices {
     static async list(actor: MusicActor, input: ZodValidationListSongs): Promise<SongListDto> {
         const [rows, total] = await Repo.findSongs(
             actor.userId,
-            { search: input.search, favoritesOnly: input.favoritesOnly },
+            { search: input.search, favoritesOnly: input.favoritesOnly, folderId: input.folderId },
             (input.page - 1) * input.limit,
             input.limit
         );
@@ -97,14 +106,17 @@ export class MusicSongsServices {
     }
 
     static async create(actor: MusicActor, input: ZodValidationCreateSong): Promise<SongDetailDto> {
+        await checkFolder(actor, input.folderId);
         return toDetailDto(await Repo.create(actor.userId, toWriteData(input)));
     }
 
-    /** Name and styles are changed in place; lyrics that differ from the latest version become a new version. */
+    /** Name, styles and folder are changed in place; lyrics that differ from the latest version become a new version. */
     static update(actor: MusicActor, input: ZodValidationUpdateSong): Promise<SongDetailDto> {
         return Repo.transaction(async (db) => {
             const current = await Repo.findById(actor.userId, input.id, db);
             if (!current) return musicError(actor, "songNotFound", "NOT_FOUND");
+
+            await checkFolder(actor, input.folderId, db);
 
             const latest = latestOf(current);
             const lyrics = input.lyrics === undefined ? undefined : normalizeLyrics(input.lyrics);
@@ -114,7 +126,7 @@ export class MusicSongsServices {
 
             const row = await Repo.update(
                 current.id,
-                { title: input.title?.trim(), styles: input.styles },
+                { title: input.title?.trim(), styles: input.styles, folderId: input.folderId },
                 db
             );
             return toDetailDto(row);

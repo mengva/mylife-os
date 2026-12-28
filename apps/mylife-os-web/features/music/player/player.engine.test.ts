@@ -128,6 +128,49 @@ describe("playing", () => {
   })
 })
 
+describe("repeating one track", () => {
+  it("plays the same track again when it ends, each round as a listen of its own", () => {
+    player.play(A, QUEUE)
+    player.toggleRepeatOne()
+    audio.listen(5)
+    audio.finish()
+    expect(state()).toMatchObject({ current: A, isPlaying: true, repeatOne: true, position: 0 })
+    audio.listen(4)
+    audio.finish()
+    expect(state()).toMatchObject({ current: A, isPlaying: true })
+    expect(kept()).toEqual([["listen-1", "a", "COMPLETED", 5, 5], ["listen-2", "a", "COMPLETED", 4, 4]])
+  })
+
+  it("goes on with the list when it is turned off again", () => {
+    player.play(A, QUEUE)
+    player.toggleRepeatOne()
+    player.toggleRepeatOne()
+    audio.finish()
+    expect(state()).toMatchObject({ current: B, repeatOne: false })
+  })
+
+  it("still lets the user choose another track, and repeats that one", () => {
+    player.play(A, QUEUE)
+    player.toggleRepeatOne()
+    player.next()
+    expect(state().current).toBe(B)
+    audio.finish()
+    expect(state().current).toBe(B)
+    player.play(C, QUEUE)
+    audio.finish()
+    expect(state()).toMatchObject({ current: C, repeatOne: true })
+  })
+
+  it("is off without a track, and off again after the player was closed", () => {
+    player.toggleRepeatOne()
+    expect(state().repeatOne).toBe(false)
+    player.play(A, QUEUE)
+    player.toggleRepeatOne()
+    player.stop()
+    expect(state().repeatOne).toBe(false)
+  })
+})
+
 describe("a playlist", () => {
   it("plays its tracks in order, and names itself in the history", () => {
     player.play(C, playlist(C, A))

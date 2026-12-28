@@ -12,11 +12,13 @@ import { EmptyState } from "@/components/common/empty-state"
 import { PageHeader } from "@/components/common/page-header"
 import { MusicChip } from "@/components/music/music-chip"
 import { AUDIO_KINDS, LIBRARY_SORTS, type AudioKind, type LibrarySort } from "@workspace/shared/schema/music"
+import { FolderFilter, useFolderFilter } from "@/features/music/folders"
+import { SongEditDialog } from "@/features/music/songs"
 import { playerControls, usePlayerStore, type PlayerQueue } from "@/features/music/player"
 import { useLibrary } from "../hooks/use-library"
 import { COMMON_NS, LIBRARY_PAGE_SIZE, LIBRARY_QUEUE_ID, NS, SEARCH_DEBOUNCE_MS, UPLOAD_HREF } from "../library.constants"
 import type { LibraryTab, LibraryTrack } from "../library.types"
-import { LibraryPager } from "./library-pager"
+import { LibraryPager } from "@/components/music/library-pager"
 import { LibraryStats } from "./library-stats"
 import { ListeningHistoryList } from "./listening-history-list"
 import { NowPlayingCard } from "./now-playing-card"
@@ -33,7 +35,9 @@ export default function LibraryPage() {
   const [searchInput, setSearchInput] = useState("")
   const [search, setSearch] = useState("")
   const [sort, setSort] = useState<LibrarySort>("newest")
+  const { folders, folderId, setFolderId } = useFolderFilter()
   const [page, setPage] = useState(1)
+  const [editingSongId, setEditingSongId] = useState<string | null>(null)
 
   // Debounce the search box so every key press does not hit the API.
   useEffect(() => {
@@ -44,7 +48,7 @@ export default function LibraryPage() {
     return () => clearTimeout(id)
   }, [searchInput])
 
-  const { tracks, total, isLoading, isError, refetch, stats } = useLibrary({ kind, search, sort, page })
+  const { tracks, total, isLoading, isError, refetch, stats } = useLibrary({ kind, search, folderId, sort, page })
   const currentId = usePlayerStore((state) => state.current?.id ?? null)
   const isPlaying = usePlayerStore((state) => state.isPlaying)
 
@@ -53,7 +57,7 @@ export default function LibraryPage() {
     if (tracks.length > 0) playerControls.setQueue(queueOf(tracks))
   }, [tracks])
 
-  const hasFilter = Boolean(kind || search.trim())
+  const hasFilter = Boolean(kind || search.trim() || folderId)
   const libraryEmpty = stats?.totalAudios === 0
 
   const selectKind = (value: AudioKind | undefined) => {
@@ -75,7 +79,7 @@ export default function LibraryPage() {
         }
       />
 
-      <NowPlayingCard />
+      <NowPlayingCard onEdit={setEditingSongId} />
 
       <LibraryStats stats={stats} />
 
@@ -126,6 +130,16 @@ export default function LibraryPage() {
         </MusicChip>
       </div>
 
+      <FolderFilter
+        folders={folders}
+        folderId={folderId}
+        onSelect={(id) => {
+          setFolderId(id)
+          setPage(1)
+          setTab("tracks")
+        }}
+      />
+
       <section className="rounded-2xl bg-card p-4 text-card-foreground md:p-5">
         {tab === "history" ? (
           <ListeningHistoryList />
@@ -159,6 +173,7 @@ export default function LibraryPage() {
               tracks={tracks}
               currentId={currentId}
               isPlaying={isPlaying}
+              onEdit={setEditingSongId}
               onPlay={(track) =>
                 // Also when it was started from a playlist: that goes on afterwards.
                 track.id === currentId ? playerControls.toggle() : playerControls.play(track, queueOf(tracks))
@@ -168,6 +183,8 @@ export default function LibraryPage() {
           </>
         )}
       </section>
+
+      {editingSongId && <SongEditDialog key={editingSongId} songId={editingSongId} onClose={() => setEditingSongId(null)} />}
     </div>
   )
 }

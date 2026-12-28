@@ -28,7 +28,7 @@ export interface UploadSong {
 }
 
 export interface UploadSettings {
-  /** null = the first song of the list. */
+  /** null = every file gets a new song of its own. */
   song: UploadSong | null
   /** "" = no specific version */
   versionId: string

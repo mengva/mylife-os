@@ -16,7 +16,8 @@ export const getMusicLibraryValidation = (locale?: Locale) => {
         zodValidationListenPosition,
         zodValidationListenedSeconds,
     } = getLibraryValidation(locale);
-    const { zodValidationSongAudioId, zodValidationSongId, zodValidationListeningHistoryId } = getUuidValidation(locale);
+    const { zodValidationSongAudioId, zodValidationSongFolderId, zodValidationSongId, zodValidationListeningHistoryId } =
+        getUuidValidation(locale);
 
     return {
         zodValidationListLibrary: z.object({
@@ -24,6 +25,8 @@ export const getMusicLibraryValidation = (locale?: Locale) => {
             search: zodValidationLibrarySearch.optional(),
             /** Only the audio files of this song. */
             songId: zodValidationSongId.optional(),
+            /** Only the audio files of the songs in this folder. */
+            folderId: zodValidationSongFolderId.optional(),
             sort: zodValidationLibrarySort.default("newest"),
             page: zodValidationLibraryPage,
             limit: zodValidationLibraryLimit,

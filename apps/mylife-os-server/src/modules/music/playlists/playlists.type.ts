@@ -22,8 +22,9 @@ export interface PlaylistSummaryDto {
 export interface PlaylistTrackDto {
     audioId: string;
     kind: AudioKind;
-    /** Audio title, or the file name when no title was given. */
+    /** Audio title, or the name of the song when no title was given. */
     title: string;
+    fileName: string;
     durationSeconds: number | null;
     /** URL the browser can play directly. */
     streamUrl: string;

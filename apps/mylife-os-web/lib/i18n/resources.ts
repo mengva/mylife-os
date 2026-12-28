@@ -23,6 +23,7 @@ import enFinanceDebts from "@/locales/en/finance/debts.json"
 import enFinanceContacts from "@/locales/en/finance/contacts.json"
 import enFinanceOverview from "@/locales/en/finance/overview.json"
 import enMusicCommon from "@/locales/en/music/common.json"
+import enMusicFolders from "@/locales/en/music/folders.json"
 import enMusicHistory from "@/locales/en/music/history.json"
 import enMusicLibrary from "@/locales/en/music/library.json"
 import enMusicPlaylists from "@/locales/en/music/playlists.json"
@@ -69,6 +70,7 @@ import loFinanceDebts from "@/locales/lo/finance/debts.json"
 import loFinanceContacts from "@/locales/lo/finance/contacts.json"
 import loFinanceOverview from "@/locales/lo/finance/overview.json"
 import loMusicCommon from "@/locales/lo/music/common.json"
+import loMusicFolders from "@/locales/lo/music/folders.json"
 import loMusicHistory from "@/locales/lo/music/history.json"
 import loMusicLibrary from "@/locales/lo/music/library.json"
 import loMusicPlaylists from "@/locales/lo/music/playlists.json"
@@ -115,6 +117,7 @@ import thFinanceDebts from "@/locales/th/finance/debts.json"
 import thFinanceContacts from "@/locales/th/finance/contacts.json"
 import thFinanceOverview from "@/locales/th/finance/overview.json"
 import thMusicCommon from "@/locales/th/music/common.json"
+import thMusicFolders from "@/locales/th/music/folders.json"
 import thMusicHistory from "@/locales/th/music/history.json"
 import thMusicLibrary from "@/locales/th/music/library.json"
 import thMusicPlaylists from "@/locales/th/music/playlists.json"
@@ -161,6 +164,7 @@ import zhFinanceDebts from "@/locales/zh/finance/debts.json"
 import zhFinanceContacts from "@/locales/zh/finance/contacts.json"
 import zhFinanceOverview from "@/locales/zh/finance/overview.json"
 import zhMusicCommon from "@/locales/zh/music/common.json"
+import zhMusicFolders from "@/locales/zh/music/folders.json"
 import zhMusicHistory from "@/locales/zh/music/history.json"
 import zhMusicLibrary from "@/locales/zh/music/library.json"
 import zhMusicPlaylists from "@/locales/zh/music/playlists.json"
@@ -210,6 +214,7 @@ export const i18nResources = {
     "finance/contacts": enFinanceContacts,
     "finance/overview": enFinanceOverview,
     "music/common": enMusicCommon,
+    "music/folders": enMusicFolders,
     "music/history": enMusicHistory,
     "music/library": enMusicLibrary,
     "music/playlists": enMusicPlaylists,
@@ -258,6 +263,7 @@ export const i18nResources = {
     "finance/contacts": loFinanceContacts,
     "finance/overview": loFinanceOverview,
     "music/common": loMusicCommon,
+    "music/folders": loMusicFolders,
     "music/history": loMusicHistory,
     "music/library": loMusicLibrary,
     "music/playlists": loMusicPlaylists,
@@ -306,6 +312,7 @@ export const i18nResources = {
     "finance/contacts": thFinanceContacts,
     "finance/overview": thFinanceOverview,
     "music/common": thMusicCommon,
+    "music/folders": thMusicFolders,
     "music/history": thMusicHistory,
     "music/library": thMusicLibrary,
     "music/playlists": thMusicPlaylists,
@@ -354,6 +361,7 @@ export const i18nResources = {
     "finance/contacts": zhFinanceContacts,
     "finance/overview": zhFinanceOverview,
     "music/common": zhMusicCommon,
+    "music/folders": zhMusicFolders,
     "music/history": zhMusicHistory,
     "music/library": zhMusicLibrary,
     "music/playlists": zhMusicPlaylists,

@@ -38,7 +38,7 @@ const SECTION_MODELS = {
         accounts: "financeAccount", categories: "category", monthlyBudgets: "monthlyBudget", transactions: "transaction",
         transfers: "transfer", recurringExpenses: "recurringExpense", savingsGoals: "savingsGoal", debts: "debt", contacts: "contact",
     },
-    music: { songs: "song", playlists: "playlist" },
+    music: { songs: "song", playlists: "playlist", folders: "songFolder" },
 } as const;
 const LIST_MODELS: string[] = Object.values(SECTION_MODELS).flatMap((models) => Object.values(models));
 
@@ -204,7 +204,7 @@ describe("summary", () => {
 
     it("does not count another user's records", async () => {
         // Two records per model for each of the two users.
-        expect(await Backup.summary(actor)).toEqual({ profile: 1, dailyLife: 8, personalGrowth: 6, finance: 18, music: 4 });
+        expect(await Backup.summary(actor)).toEqual({ profile: 1, dailyLife: 8, personalGrowth: 6, finance: 18, music: 6 });
     });
 
     it("shows zero for a user without records", async () => {

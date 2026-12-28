@@ -9,6 +9,12 @@ export interface SongCoverDto {
     url: string;
 }
 
+/** The folder a song is in. */
+export interface SongFolderRefDto {
+    id: string;
+    name: string;
+}
+
 /** One song in the list: the latest lyrics are shortened to a preview. */
 export interface SongSummaryDto {
     id: string;
@@ -16,6 +22,7 @@ export interface SongSummaryDto {
     styles: string[];
     lyricsPreview: string;
     cover: SongCoverDto | null;
+    folder: SongFolderRefDto | null;
     isFavorite: boolean;
     versionCount: number;
     /** ISO timestamp */
@@ -36,6 +43,7 @@ export interface SongDetailDto {
     styles: string[];
     lyrics: string;
     cover: SongCoverDto | null;
+    folder: SongFolderRefDto | null;
     isFavorite: boolean;
     /** Number of the version the lyrics come from (1 for a new song). */
     versionNumber: number;

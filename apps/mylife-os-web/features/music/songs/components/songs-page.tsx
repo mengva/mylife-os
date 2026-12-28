@@ -10,11 +10,12 @@ import { Loading } from "@/components/common/loading"
 import { EmptyState } from "@/components/common/empty-state"
 import { PageHeader } from "@/components/common/page-header"
 import { MusicChip } from "@/components/music/music-chip"
-import { LibraryPager } from "@/features/music/library"
+import { LibraryPager } from "@/components/music/library-pager"
+import { FolderFilter, useFolderFilter } from "@/features/music/folders"
 import { SaveToPlaylistDialog } from "@/features/music/playlists"
 import { SONG_SEARCH_MAX_LENGTH } from "@workspace/shared/schema/music"
 import { useSongDetail, useSongMutations, useSongs } from "../hooks/use-songs"
-import { COMMON_NS, NS, SEARCH_DEBOUNCE_MS, SONGS_PAGE_SIZE } from "../songs.constants"
+import { COMMON_NS, FOLDERS_NS, NS, SEARCH_DEBOUNCE_MS, SONGS_PAGE_SIZE } from "../songs.constants"
 import type { SongDetail } from "../songs.types"
 import { SongCard } from "./song-card"
 import { SongDetailDialog } from "./song-detail-dialog"
@@ -24,10 +25,12 @@ import { SongImportDialog } from "./song-import-dialog"
 export default function SongsPage() {
   const { t } = useT(NS)
   const { t: tc } = useT(COMMON_NS)
+  const { t: tf } = useT(FOLDERS_NS)
 
   const [searchInput, setSearchInput] = useState("")
   const [search, setSearch] = useState("")
   const [favoritesOnly, setFavoritesOnly] = useState(false)
+  const { folders, folderId, setFolderId } = useFolderFilter()
   const [page, setPage] = useState(1)
   const [detailId, setDetailId] = useState<string | null>(null)
   const [formOpen, setFormOpen] = useState(false)
@@ -45,7 +48,7 @@ export default function SongsPage() {
     return () => clearTimeout(id)
   }, [searchInput])
 
-  const { songs, total, isLoading, isError, refetch } = useSongs(search, favoritesOnly, page)
+  const { songs, total, isLoading, isError, refetch } = useSongs({ search, favoritesOnly, folderId, page })
   const detail = useSongDetail(detailId)
   const { create, update, remove } = useSongMutations()
 
@@ -98,6 +101,16 @@ export default function SongsPage() {
         {!isLoading && !isError && <span className="text-sm text-muted-foreground">{t("count", { count: total })}</span>}
       </div>
 
+      <FolderFilter
+        folders={folders}
+        folderId={folderId}
+        onSelect={(id) => {
+          setFolderId(id)
+          setPage(1)
+        }}
+        showCounts
+      />
+
       {isError ? (
         <div className="rounded-2xl bg-card py-8 text-center">
           <p className="mb-3 text-sm text-destructive">{t("error.load")}</p>
@@ -108,9 +121,9 @@ export default function SongsPage() {
       ) : isLoading ? (
         <Loading />
       ) : songs.length === 0 ? (
-        search.trim() || favoritesOnly ? (
+        search.trim() || favoritesOnly || folderId ? (
           <p className="rounded-2xl bg-card p-10 text-center text-muted-foreground">
-            {search.trim() ? t("noMatch") : t("noFavorites")}
+            {search.trim() ? t("noMatch") : folderId ? tf("empty") : t("noFavorites")}
           </p>
         ) : (
           <EmptyState icon={Music2} title={t("empty")} action={<div className="flex flex-wrap justify-center gap-2">{actions}</div>} />
@@ -150,6 +163,7 @@ export default function SongsPage() {
         open={formOpen}
         onOpenChange={setFormOpen}
         song={editing}
+        newSongFolderId={folderId}
         onSave={(input) => (editing ? update(editing.id, input) : create(input))}
       />
 

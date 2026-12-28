@@ -8,6 +8,7 @@ import { Input } from "@workspace/ui/components/input"
 import { NativeSelect, NativeSelectOption } from "@workspace/ui/components/native-select"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { formatDuration } from "@/lib/music/music-format"
+import { trackDetail } from "@/lib/music/track-detail"
 import { LIBRARY_SEARCH_MAX_LENGTH } from "@workspace/shared/schema/music"
 import { useAudioOptions } from "../hooks/use-playlists"
 import { NS, SEARCH_DEBOUNCE_MS } from "../playlists.constants"
@@ -58,7 +59,7 @@ export function PlaylistAddAudio({ usedAudioIds, disabled, onAdd }: Props) {
             <NativeSelectOption value="">{t("addPlaceholder")}</NativeSelectOption>
             {available.map((audio) => (
               <NativeSelectOption key={audio.id} value={audio.id}>
-                {audio.title} · {audio.song.title} · {formatDuration(audio.durationSeconds)}
+                {audio.title} · {trackDetail(audio)} · {formatDuration(audio.durationSeconds)}
               </NativeSelectOption>
             ))}
           </NativeSelect>

@@ -5,7 +5,7 @@ import { expect, resetRateLimits } from "./test"
 const SAMPLES_PER_SECOND = 8_000
 
 /** A quiet, real WAV file that a browser plays: 8 bits, one channel. */
-function wav(seconds: number): Buffer {
+export function wav(seconds: number): Buffer {
   const samples = seconds * SAMPLES_PER_SECOND
   const file = Buffer.alloc(44 + samples)
   file.write("RIFF", 0)
@@ -77,7 +77,7 @@ export const listenedTo = async (page: Page, atLeast: number) =>
 
 export async function playInLibrary(page: Page, title: string): Promise<void> {
   await page.goto("/music/library")
-  await page.getByRole("button", { name: `Play ${title}.wav` }).click()
+  await page.getByRole("button", { name: `Play ${title}`, exact: true }).click()
   await expectPlaying(page)
 }
 

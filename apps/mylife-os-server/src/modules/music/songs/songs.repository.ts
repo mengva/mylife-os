@@ -18,6 +18,7 @@ const SONG_SELECT = {
     },
     _count: { select: { versions: true, audios: true } },
     coverAsset: { select: { id: true, storageKey: true } },
+    folder: { select: { id: true, name: true } },
 } satisfies Prisma.SongSelect;
 
 export type SongRow = Prisma.SongGetPayload<{ select: typeof SONG_SELECT }>;
@@ -26,6 +27,8 @@ export interface SongWriteData {
     title: string;
     styles: string[];
     lyrics: string;
+    /** null or left out = in no folder. */
+    folderId?: string | null;
 }
 
 /**
@@ -35,11 +38,12 @@ export interface SongWriteData {
 export const stylesSummary = (styles: string[]): string | null => (styles.length > 0 ? styles.join(", ") : null);
 
 export class MusicSongsRepository {
-    static findSongs(userId: string, filter: { search?: string; favoritesOnly?: boolean }, skip: number, take: number) {
+    static findSongs(userId: string, filter: { search?: string; favoritesOnly?: boolean; folderId?: string }, skip: number, take: number) {
         const term = filter.search?.trim();
         const where: Prisma.SongWhereInput = {
             userId,
             ...(filter.favoritesOnly ? { isFavorite: true } : {}),
+            ...(filter.folderId ? { folderId: filter.folderId } : {}),
             ...(term
                 ? {
                     OR: [
@@ -67,6 +71,11 @@ export class MusicSongsRepository {
         return db.song.findFirst({ where: { id, userId }, select: SONG_SELECT });
     }
 
+    /** The caller's folder, or null when it does not exist or belongs to someone else. */
+    static findOwnFolder(userId: string, id: string, db: DbClient = prisma) {
+        return db.songFolder.findFirst({ where: { id, userId }, select: { id: true } });
+    }
+
     /** Creates a song with its lyrics as version 1. */
     static create(userId: string, data: SongWriteData, db: DbClient = prisma) {
         return db.song.create({
@@ -75,19 +84,21 @@ export class MusicSongsRepository {
                 title: data.title,
                 styles: data.styles,
                 genre: stylesSummary(data.styles),
+                folderId: data.folderId ?? null,
                 versions: { create: { versionNumber: 1, lyrics: data.lyrics } },
             },
             select: SONG_SELECT,
         });
     }
 
-    /** Updates name and styles, and always moves updatedAt (also when only the lyrics changed). */
-    static update(id: string, data: { title?: string; styles?: string[] }, db: DbClient = prisma) {
+    /** Updates name, styles and folder, and always moves updatedAt (also when only the lyrics changed). */
+    static update(id: string, data: { title?: string; styles?: string[]; folderId?: string | null }, db: DbClient = prisma) {
         return db.song.update({
             where: { id },
             data: {
                 ...(data.title !== undefined ? { title: data.title } : {}),
                 ...(data.styles !== undefined ? { styles: data.styles, genre: stylesSummary(data.styles) } : {}),
+                ...(data.folderId !== undefined ? { folderId: data.folderId } : {}),
                 updatedAt: new Date(),
             },
             select: SONG_SELECT,

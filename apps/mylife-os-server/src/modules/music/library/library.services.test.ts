@@ -22,9 +22,15 @@ describe("library audio", () => {
     it("takes the file facts and the playback URL from the media asset", async () => {
         patch(Repo, "findAudios", async () => [[audio], 1] as never);
         const { items } = await Library.list({ userId: "u", locale: "en" }, { page: 1, limit: 20, sort: "newest" } as never);
-        expect(items[0]).toMatchObject({ title: "demo.mp3", fileName: "demo.mp3", mimeType: "audio/mpeg", sizeBytes: 10, durationSeconds: 60 });
+        expect(items[0]).toMatchObject({ title: "Song", fileName: "demo.mp3", mimeType: "audio/mpeg", sizeBytes: 10, durationSeconds: 60 });
         expect(items[0]!.streamUrl).toContain("/test-cloud/video/upload/");
         expect(items[0]!.streamUrl).toContain("app/audio/u/a1");
+    });
+
+    it("is called by its own title, or else like its song, so a renamed song shows its new name", async () => {
+        patch(Repo, "findAudios", async () => [[{ ...audio, title: " Live " }, { ...audio, title: "  " }], 2] as never);
+        const { items } = await Library.list({ userId: "u", locale: "en" }, { page: 1, limit: 20, sort: "newest" });
+        expect(items.map((item) => item.title)).toEqual(["Live", "Song"]);
     });
 
     it("sums the duration over the files of the user's song audios", async () => {
@@ -46,6 +52,18 @@ describe("audio of one song", () => {
         patch(Repo, "findAudios", find);
         await Library.list({ userId: "u", locale: "en" }, { songId: "s1", page: 1, limit: 20, sort: "newest" });
         expect(find.mock.calls[0]).toEqual(["u", { kind: undefined, search: undefined, songId: "s1" }, "newest", 0, 20] as never);
+    });
+});
+
+describe("audio of one folder", () => {
+    it("asks only for the caller's files of the songs in that folder", async () => {
+        const { prisma } = await import("@/server/config/config.db");
+        const wheres: unknown[] = [];
+        patch(prisma, "$transaction", (async () => [[], 0]) as never);
+        patch(prisma.songAudio, "count", (() => null) as never);
+        patch(prisma.songAudio, "findMany", ((args: { where: unknown }) => void wheres.push(args.where)) as never);
+        await Library.list({ userId: "u", locale: "en" }, { folderId: "f", page: 1, limit: 20, sort: "newest" });
+        expect(wheres).toEqual([{ userId: "u", song: { folderId: "f" } }]);
     });
 });
 
