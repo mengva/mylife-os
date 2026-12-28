@@ -48,6 +48,11 @@ jobs:
 
       - uses: ./.github/actions/setup
 
+      # Without it Chinese letters are 0 px wide here: a text in Chinese counts as hidden, and
+      # the tests of narrow screens cannot see that it is too long.
+      - name: Install a Chinese font
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+
       - name: Build and test
         run: bun run e2e
 
