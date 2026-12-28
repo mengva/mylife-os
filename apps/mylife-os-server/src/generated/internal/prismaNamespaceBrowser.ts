@@ -72,6 +72,8 @@ export const ModelName = {
   HabitLog: 'HabitLog',
   LearningRecord: 'LearningRecord',
   MediaAsset: 'MediaAsset',
+  GalleryItem: 'GalleryItem',
+  DataBackup: 'DataBackup',
   Song: 'Song',
   SongVersion: 'SongVersion',
   SongAudio: 'SongAudio',
@@ -463,6 +465,35 @@ export const MediaAssetScalarFieldEnum = {
 } as const
 
 export type MediaAssetScalarFieldEnum = (typeof MediaAssetScalarFieldEnum)[keyof typeof MediaAssetScalarFieldEnum]
+
+
+export const GalleryItemScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  assetId: 'assetId',
+  caption: 'caption',
+  takenAt: 'takenAt',
+  isFavorite: 'isFavorite',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  deletedAt: 'deletedAt'
+} as const
+
+export type GalleryItemScalarFieldEnum = (typeof GalleryItemScalarFieldEnum)[keyof typeof GalleryItemScalarFieldEnum]
+
+
+export const DataBackupScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  status: 'status',
+  sections: 'sections',
+  formatVersion: 'formatVersion',
+  assetId: 'assetId',
+  createdAt: 'createdAt',
+  completedAt: 'completedAt'
+} as const
+
+export type DataBackupScalarFieldEnum = (typeof DataBackupScalarFieldEnum)[keyof typeof DataBackupScalarFieldEnum]
 
 
 export const SongScalarFieldEnum = {

@@ -496,8 +496,18 @@ enum MediaKind {
   IMAGE
   AUDIO
   DOCUMENT
+  VIDEO
 
   @@map("media_kind")
+}
+
+/// PENDING: being made. READY: the file can be downloaded. FAILED: nothing was saved.
+enum BackupStatus {
+  PENDING
+  READY
+  FAILED
+
+  @@map("backup_status")
 }
 
 /// PENDING: created, upload not confirmed yet. READY: confirmed and in use.
@@ -568,6 +578,8 @@ model user {
   // Music / songwriting
   songs              Song[]             @relation("UserToSong")
   mediaAssets        MediaAsset[]       @relation("UserToMediaAsset")
+  galleryItems       GalleryItem[]      @relation("UserToGalleryItem")
+  dataBackups        DataBackup[]       @relation("UserToDataBackup")
   songAudios         SongAudio[]        @relation("UserToSongAudio")
   playlists          Playlist[]         @relation("UserToPlaylist")
   listeningHistories ListeningHistory[] @relation("UserToListeningHistory")
@@ -1059,6 +1071,8 @@ model MediaAsset {
   songAudio             SongAudio?             @relation("SongAudioAsset")
   contactAvatar         Contact?               @relation("ContactAvatarAsset")
   conversationAvatar    Conversation?          @relation("ConversationAvatarAsset")
+  galleryItem           GalleryItem?           @relation("GalleryItemAsset")
+  dataBackup            DataBackup?            @relation("DataBackupAsset")
 
   createdAt DateTime  @default(now()) @map("created_at")
   updatedAt DateTime  @updatedAt @map("updated_at")
@@ -1069,6 +1083,53 @@ model MediaAsset {
   @@index([status, createdAt])
   @@index([status, deletedAt])
   @@map("media_assets")
+}
+
+/// A photo or video the user keeps in their gallery.
+model GalleryItem {
+  id     String @id @default(uuid()) @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  user   user   @relation("UserToGalleryItem", fields: [userId], references: [id], onDelete: Cascade)
+
+  /// The file (media_assets): kind IMAGE or VIDEO, name, type, size, dimensions and duration live there.
+  assetId String     @unique @map("asset_id") @db.Uuid
+  asset   MediaAsset @relation("GalleryItemAsset", fields: [assetId], references: [id], onDelete: Restrict)
+
+  caption    String?
+  /// When it was taken; the upload time when that is not known.
+  takenAt    DateTime @default(now()) @map("taken_at")
+  isFavorite Boolean  @default(false) @map("is_favorite")
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  @@index([userId, takenAt])
+  @@index([userId, deletedAt])
+  @@map("gallery_items")
+}
+
+/// A saved copy of the user's records, as one private JSON file in storage.
+model DataBackup {
+  id     String @id @default(uuid()) @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  user   user   @relation("UserToDataBackup", fields: [userId], references: [id], onDelete: Cascade)
+
+  status        BackupStatus @default(PENDING)
+  /// BACKUP_SECTIONS of packages/shared: profile, dailyLife, personalGrowth, finance, music.
+  sections      String[]
+  /// BACKUP_FORMAT_VERSION when it was made.
+  formatVersion Int          @map("format_version")
+
+  /// The file (media_assets, private). Empty until the backup is READY.
+  assetId String?     @unique @map("asset_id") @db.Uuid
+  asset   MediaAsset? @relation("DataBackupAsset", fields: [assetId], references: [id], onDelete: Restrict)
+
+  createdAt   DateTime  @default(now()) @map("created_at")
+  completedAt DateTime? @map("completed_at")
+
+  @@index([userId, createdAt])
+  @@map("data_backups")
 }
 
 // ==========================================

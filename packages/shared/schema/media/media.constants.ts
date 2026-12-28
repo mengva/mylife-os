@@ -1,7 +1,7 @@
 // Plain values for media uploads (no Zod, no translated text).
 // Enum values mirror the Prisma enums in apps/mylife-os-server/prisma/schema.prisma.
 
-export const MEDIA_KINDS = ["IMAGE", "AUDIO", "DOCUMENT"] as const;
+export const MEDIA_KINDS = ["IMAGE", "AUDIO", "DOCUMENT", "VIDEO"] as const;
 export type MediaKind = (typeof MEDIA_KINDS)[number];
 
 export const MEDIA_STATUSES = ["PENDING", "READY", "DELETED"] as const;

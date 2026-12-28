@@ -42,7 +42,9 @@ const usedElsewhere = (asset: MediaAssetRow, use: MediaUseCheck) =>
     asset.messageAttachment !== null ||
     asset.songAudio !== null ||
     (asset.contactAvatar !== null && asset.contactAvatar.id !== use.contactId) ||
-    asset.conversationAvatar !== null;
+    asset.conversationAvatar !== null ||
+    asset.galleryItem !== null ||
+    asset.dataBackup !== null;
 
 /** "Not an accepted file" in words that fit the kind of upload. */
 const invalidKey = (rule: MediaPurposeRule) => (rule.kind === "AUDIO" ? "audioInvalid" : "uploadInvalid");

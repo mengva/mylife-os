@@ -21,6 +21,8 @@ const ASSET_SELECT = {
     songAudio: { select: { id: true } },
     contactAvatar: { select: { id: true } },
     conversationAvatar: { select: { id: true } },
+    galleryItem: { select: { id: true } },
+    dataBackup: { select: { id: true } },
 } satisfies Prisma.MediaAssetSelect;
 
 /**
@@ -35,6 +37,8 @@ export const UNLINKED_ASSET = {
     songAudio: { is: null },
     contactAvatar: { is: null },
     conversationAvatar: { is: null },
+    galleryItem: { is: null },
+    dataBackup: { is: null },
 } satisfies Prisma.MediaAssetWhereInput;
 
 export type MediaAssetRow = Prisma.MediaAssetGetPayload<{ select: typeof ASSET_SELECT }>;

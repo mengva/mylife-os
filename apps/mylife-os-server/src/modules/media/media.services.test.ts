@@ -28,11 +28,13 @@ type Asset = {
     isPrivate: boolean; createdAt: Date; songCover: { id: string } | null; profileAvatar: { userId: string } | null;
     transactionAttachment: { id: string } | null; messageAttachment: { id: string } | null; songAudio: { id: string } | null;
     contactAvatar: { id: string } | null; conversationAvatar: { id: string } | null;
+    galleryItem: { id: string } | null; dataBackup: { id: string } | null;
 };
 const asset = (extra: Partial<Asset> = {}): Asset => ({
     id: ASSET, userId: USER, kind: "IMAGE", status: "PENDING", storageKey: KEY, resourceType: "image",
     isPrivate: false, createdAt: new Date(), songCover: null, profileAvatar: null,
-    transactionAttachment: null, messageAttachment: null, songAudio: null, contactAvatar: null, conversationAvatar: null, ...extra,
+    transactionAttachment: null, messageAttachment: null, songAudio: null, contactAvatar: null, conversationAvatar: null,
+    galleryItem: null, dataBackup: null, ...extra,
 });
 
 describe("createImageUpload", () => {
@@ -193,10 +195,11 @@ describe("verifyUpload", () => {
         expect((await errorOf(Media.verifyUpload(actor, ASSET, "PROFILE_AVATAR", { avatarOfUserId: USER })))?.code).toBe("BAD_REQUEST");
     });
 
-    it("refuses a file already attached to a transaction, a message or a song audio, or used as a contact or group photo", async () => {
+    it("refuses a file already attached to a transaction, a message or a song audio, used as a contact or group photo, or kept in the gallery or a backup", async () => {
         for (const link of [
             { transactionAttachment: { id: "f" } }, { messageAttachment: { id: "f" } }, { songAudio: { id: "f" } },
             { contactAvatar: { id: "c" } }, { conversationAvatar: { id: "g" } },
+            { galleryItem: { id: "p" } }, { dataBackup: { id: "b" } },
         ]) {
             patch(Repo, "findOwned", async () => asset({ status: "READY", ...link }));
             expect((await errorOf(Media.verifyUpload(actor, ASSET, "SONG_COVER", { songId: SONG })))?.code).toBe("CONFLICT");

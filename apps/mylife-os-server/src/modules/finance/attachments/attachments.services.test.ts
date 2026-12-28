@@ -47,7 +47,7 @@ type Asset = Record<string, unknown> & { id: string; userId: string; status: str
 const asset = (n: number, extra: Record<string, unknown> = {}): Asset => ({
     id: uuid(n), userId: USER, kind: "IMAGE", status: "PENDING", storageKey: `${BASE}/receipts/${USER}/${uuid(n)}`, resourceType: "image",
     isPrivate: true, fileName: `bill-${n}.jpg`, createdAt: new Date(), songCover: null, profileAvatar: null, messageAttachment: null, songAudio: null,
-    contactAvatar: null, conversationAvatar: null, ...extra,
+    contactAvatar: null, conversationAvatar: null, galleryItem: null, dataBackup: null, ...extra,
 });
 
 let owners: Record<string, string>;
