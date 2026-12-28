@@ -9,6 +9,7 @@ import { createQueryClient } from './query-client';
 import { getBrowserFingerprint } from '../device/fingerprint';
 import { signCanonicalRequest } from '../device/device-crypto';
 import { resolveApiBaseUrl, resolveTrpcPath } from '../api-url/api-url.js';
+import { isDev, publicEnv } from '../../config/env';
 import { resolveLocale, type Locale } from '@workspace/shared/locale/common';
 import { LOCALE_COOKIE } from '../i18n/languages';
 import { TRPC_MAX_BATCH_SIZE } from '@workspace/shared/schema/common';
@@ -25,13 +26,10 @@ const getCurrentLocale = (): Locale => {
 // In production, fail loudly if the env variable is missing instead of
 // silently sending requests to localhost.
 const getApiUrl = (): string => {
-  return resolveApiBaseUrl(
-    process.env.NEXT_PUBLIC_API_URL,
-    process.env.NEXT_PUBLIC_API_BASE_URL,
-  );
+  return resolveApiBaseUrl(publicEnv.apiUrl, publicEnv.apiBaseUrl);
 };
 
-const TRPC_PATH = resolveTrpcPath(process.env.NEXT_PUBLIC_API_PREFIX);
+const TRPC_PATH = resolveTrpcPath(publicEnv.apiPrefix);
 
 // Module-level Promise cache: when many requests fire at the same time
 // (e.g. on page load), the fingerprint (canvas + SHA-256) is computed only once.
@@ -79,7 +77,7 @@ export function TRPCProvider({ children }: { children: ReactNode }) {
         loggerLink({
           // Only failed calls, and only while developing: the log holds what was sent.
           enabled: (op) =>
-            process.env.NODE_ENV === 'development' &&
+            isDev &&
             op.direction === 'down' &&
             op.result instanceof Error,
         }),

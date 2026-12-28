@@ -81,7 +81,8 @@ apps/mylife-os-web/
 │   └── i18n/                         # resources.ts, languages.ts (names, cookie), use-app-locale.ts, intl-format.ts (dates, numbers), format-minutes.ts ("3h 20m")
 ├── config/
 │   ├── navigation.tsx                # sidebar/topbar menu definition
-│   └── constants.ts                  # app constants (AUTH_TOKEN_NAME, ...)
+│   ├── constants.ts                  # app constants (AUTH_TOKEN_NAME, ...)
+│   └── env.ts                        # settings from .env (read them here, not from process.env)
 ├── types/
 │   └── common.types.ts               # shared frontend types (inferred from shared Zod where possible)
 ├── locales/<lo|en|th|zh>/            # UI translation JSON (see section 6)

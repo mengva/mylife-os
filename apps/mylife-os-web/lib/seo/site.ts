@@ -1,3 +1,4 @@
+import { publicEnv } from "@/config/env"
 import enSeo from "@/locales/en/seo.json"
 import loSeo from "@/locales/lo/seo.json"
 import thSeo from "@/locales/th/seo.json"
@@ -34,7 +35,7 @@ const DEV_SITE_URL = "http://localhost:3000"
  */
 export const getSiteUrl = (): URL => {
   try {
-    return new URL(process.env.NEXT_PUBLIC_SITE_URL || DEV_SITE_URL)
+    return new URL(publicEnv.siteUrl || DEV_SITE_URL)
   } catch {
     return new URL(DEV_SITE_URL)
   }

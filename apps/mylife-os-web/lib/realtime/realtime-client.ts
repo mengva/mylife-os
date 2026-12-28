@@ -1,3 +1,4 @@
+import { publicEnv } from "../../config/env"
 import { resolveApiBaseUrl } from "../api-url/api-url.js"
 
 // One shared WebSocket to the API for the whole tab.
@@ -16,7 +17,7 @@ const MIN_RETRY_MS = 1_000
 const MAX_RETRY_MS = 30_000
 
 const toWsUrl = (ticket: string): string => {
-  const base = resolveApiBaseUrl(process.env.NEXT_PUBLIC_API_URL, process.env.NEXT_PUBLIC_API_BASE_URL)
+  const base = resolveApiBaseUrl(publicEnv.apiUrl, publicEnv.apiBaseUrl)
   const url = new URL("/ws", base)
   url.protocol = url.protocol === "https:" ? "wss:" : "ws:"
   url.searchParams.set("ticket", ticket)

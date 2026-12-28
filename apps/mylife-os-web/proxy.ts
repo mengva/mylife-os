@@ -9,6 +9,9 @@ import { LOCALES, type Locale } from "@workspace/shared/locale/common";
 // PROTECTED_ROUTE_PREFIXES: paths that require login (e.g. "/dashboard")
 import { AUTH_TOKEN_NAME, PROTECTED_ROUTE_PREFIXES } from "./config/constants";
 
+// Settings from .env
+import { isDev, publicEnv, serverEnv } from "./config/env";
+
 // Work out the API server URL and the tRPC path from environment variables
 import { resolveApiBaseUrl, resolveTrpcPath } from "./lib/api-url/api-url.js";
 
@@ -107,8 +110,8 @@ const nextWithPolicy = (request: NextRequest): NextResponse => {
   // Build the CSP string: which scripts and connections the browser may allow
   const policy = buildContentSecurityPolicy({
     nonce,
-    apiBaseUrl: resolveApiBaseUrl(process.env.NEXT_PUBLIC_API_URL, process.env.NEXT_PUBLIC_API_BASE_URL),
-    isDevelopment: process.env.NODE_ENV === "development", // looser rules in dev
+    apiBaseUrl: resolveApiBaseUrl(publicEnv.apiUrl, publicEnv.apiBaseUrl),
+    isDevelopment: isDev, // looser rules in dev
   });
 
 
@@ -123,13 +126,13 @@ const nextWithPolicy = (request: NextRequest): NextResponse => {
 
   // Send the policy to the browser on the response.
   // If WEB_CSP_REPORT_ONLY is set, the header only reports violations and does not block.
-  response.headers.set(contentSecurityPolicyHeader(process.env.WEB_CSP_REPORT_ONLY), policy);
+  response.headers.set(contentSecurityPolicyHeader(serverEnv.cspReportOnly), policy);
   return response;
 };
 
 
 /** Paths that next.config.js rewrites to the API server. */
-const API_PATHS = [resolveTrpcPath(process.env.NEXT_PUBLIC_API_PREFIX), "/media"];
+const API_PATHS = [resolveTrpcPath(publicEnv.apiPrefix), "/media"];
 
 // True if the path is one of them, or anything under them
 const isApiPath = (pathname: string): boolean =>
@@ -147,8 +150,8 @@ export async function proxy(request: NextRequest) {
     // Add the visitor's real IP to the headers.
     // The secret proves the request came from this web server.
     const headers = withClientIp(request.headers, {
-      secret: process.env.WEB_PROXY_SECRET,
-      trustProxy: process.env.WEB_TRUST_PROXY,
+      secret: serverEnv.proxySecret,
+      trustProxy: serverEnv.trustProxy,
     });
     // Continue to the API with the updated headers (no CSP, no locale logic)
     return NextResponse.next({ request: { headers } });
