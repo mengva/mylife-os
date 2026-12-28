@@ -13,6 +13,7 @@ import {
   type ZodValidationCreateSong,
 } from "@workspace/shared/schema/music"
 import { FormField } from "@/components/common/form-field"
+import { FolderSelect } from "@/features/music/folders"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { KEEP_COVER, useSongCover, type CoverChange } from "../hooks/use-song-cover"
 import { EMPTY_SONG, toSongFormValues, useSongForm } from "../hooks/use-song-form"
@@ -26,15 +27,18 @@ interface Props {
   onOpenChange: (open: boolean) => void
   /** The song to edit, or null to write a new one. */
   song: SongDetail | null
+  /** The folder a new song starts in. */
+  newSongFolderId?: string
   /** Saves the song and returns it (its id is needed for the cover). */
   onSave: (input: ZodValidationCreateSong) => Promise<{ id: string }>
 }
 
-/** Write or edit a song: cover, name, style and lyrics. */
-export function SongFormDialog({ open, onOpenChange, song, onSave }: Props) {
+/** Write or edit a song: cover, name, folder, style and lyrics. */
+export function SongFormDialog({ open, onOpenChange, song, newSongFolderId, onSave }: Props) {
   const { t } = useT(NS)
   const locale = useAppLocale()
-  const form = useSongForm(locale)
+  const lyricsOptional = song !== null && song.versionCount === 0
+  const form = useSongForm(locale, lyricsOptional)
   const applyCover = useSongCover()
   const [cover, setCover] = useState<CoverChange>(KEEP_COVER)
   const [coverError, setCoverError] = useState<string | null>(null)
@@ -56,8 +60,8 @@ export function SongFormDialog({ open, onOpenChange, song, onSave }: Props) {
 
   // Fill the fields each time the dialog opens or gets another song.
   useEffect(() => {
-    if (open) form.reset(song ? toSongFormValues(song) : EMPTY_SONG)
-  }, [open, song, form])
+    if (open) form.reset(song ? toSongFormValues(song) : { ...EMPTY_SONG, folderId: newSongFolderId ?? null })
+  }, [open, song, newSongFolderId, form])
 
   const submit = form.handleSubmit(async (values) => {
     let saved: { id: string }
@@ -104,6 +108,14 @@ export function SongFormDialog({ open, onOpenChange, song, onSave }: Props) {
             />
           </FormField>
 
+          <FolderSelect
+            id="song-folder"
+            value={form.watch("folderId") ?? null}
+            onChange={(folderId) => form.setValue("folderId", folderId, { shouldDirty: true })}
+            error={errors.folderId?.message}
+            disabled={isSubmitting}
+          />
+
           <SongStyleFields
             idPrefix="song"
             styles={styles}
@@ -113,7 +125,7 @@ export function SongFormDialog({ open, onOpenChange, song, onSave }: Props) {
             disabled={isSubmitting}
           />
 
-          <FormField id="song-lyrics" label={t("form.lyrics")} error={errors.lyrics?.message} hint={t("form.lyricsHint")} required>
+          <FormField id="song-lyrics" label={t("form.lyrics")} error={errors.lyrics?.message} hint={t("form.lyricsHint")} required={!lyricsOptional}>
             {/* Fixed height: long lyrics scroll inside the box instead of stretching the dialog. */}
             <Textarea
               id="song-lyrics"

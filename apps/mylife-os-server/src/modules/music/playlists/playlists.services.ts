@@ -6,7 +6,7 @@ import {
     type ZodValidationPlaylistAudio,
 } from "@workspace/shared/schema/music";
 import { TrashServices } from "@/server/modules/settings/trash/trash.services";
-import { isUniqueViolation, musicError, toAudioStreamUrl, type MusicActor } from "../music.utils";
+import { isUniqueViolation, musicError, toAudioStreamUrl, toTrackTitle, type MusicActor } from "../music.utils";
 import { toCoverThumbnailUrl } from "../songs/songs.services";
 import { MusicPlaylistsRepository as Repo, type PlaylistRow } from "./playlists.repository";
 import type { PlaylistDetailDto, PlaylistSongDto, PlaylistSummaryDto } from "./playlists.type";
@@ -36,7 +36,8 @@ const toDetailDto = (row: PlaylistRow): PlaylistDetailDto => ({
     tracks: row.items.map((item) => ({
         audioId: item.audioId,
         kind: item.audio.kind,
-        title: item.audio.title?.trim() || item.audio.asset.fileName,
+        title: toTrackTitle(item.audio),
+        fileName: item.audio.asset.fileName,
         durationSeconds: item.audio.asset.durationSeconds,
         streamUrl: toAudioStreamUrl(item.audio.asset.storageKey),
         song: toSongDto(item),

@@ -25,6 +25,7 @@ const fakeDb = () => {
     const db = {
         song: { findFirst: record("findFirst"), create: record("create"), update: record("update"), delete: record("delete") },
         songVersion: { create: record("createVersion") },
+        songFolder: { findFirst: record("findFolder") },
     };
     return { db: db as never, calls };
 };
@@ -76,6 +77,30 @@ describe("MusicSongsRepository", () => {
         expect(wheres[0]).toMatchObject({ userId: USER, isFavorite: true });
         expect(wheres[0]!.OR).toHaveLength(3);
         expect(wheres[1]).toEqual({ userId: USER });
+    });
+
+    it("finds a folder and the songs in it only among the caller's own", async () => {
+        const { db, calls } = fakeDb();
+        await Repo.findOwnFolder(USER, "f", db);
+        expect(calls.findFolder?.[0]).toMatchObject({ where: { id: "f", userId: USER } });
+
+        const wheres: unknown[] = [];
+        patch(prisma, "$transaction", (async () => [[], 0]) as never);
+        patch(prisma.song, "count", (() => null) as never);
+        patch(prisma.song, "findMany", ((args: { where: unknown }) => void wheres.push(args.where)) as never);
+        await Repo.findSongs(USER, { folderId: "f" }, 0, 20);
+        expect(wheres).toEqual([{ userId: USER, folderId: "f" }]);
+    });
+
+    it("moves a song to a folder or out of it, and leaves the folder alone when it is not sent", async () => {
+        const { db, calls } = fakeDb();
+        const written = () => (calls.update?.[0] as { data: Record<string, unknown> }).data;
+        await Repo.update(SONG, { folderId: "f" }, db);
+        expect(written().folderId).toBe("f");
+        await Repo.update(SONG, { folderId: null }, db);
+        expect(written().folderId).toBeNull();
+        await Repo.update(SONG, { title: "New" }, db);
+        expect(written()).not.toHaveProperty("folderId");
     });
 
     it("leaves the styles alone when an update does not send them", async () => {

@@ -3,6 +3,7 @@ import type { Locale } from "../../../locale/common/common.locale.type";
 import { getUuidValidation } from "../../common/common.variables";
 import { getMediaFieldValidation } from "../../media/media.variables";
 import { getLibraryValidation } from "../library/library.variables";
+import { getUploadValidationMessage } from "../../../locale/music";
 import { getUploadValidation } from "./upload.variables";
 
 export const getMusicUploadValidation = (locale?: Locale) => {
@@ -19,16 +20,21 @@ export const getMusicUploadValidation = (locale?: Locale) => {
             fileName: zodValidationMediaAudioFileName,
             sizeBytes: zodValidationMediaAudioSize,
         }),
-        /** Step 2: adds the uploaded file to a song. */
-        zodValidationConfirmAudioUpload: z.object({
-            assetId: zodValidationMediaAssetId,
-            songId: zodValidationSongId,
-            versionId: zodValidationSongVersionId.optional(),
-            kind: zodValidationAudioKind,
-            /** Empty = show the file name. */
-            title: zodValidationAudioTitle.optional(),
-            isPrimary: z.boolean().default(false),
-        }),
+        /** Step 2: adds the uploaded file to a song, or to a new song when `songId` is left out. */
+        zodValidationConfirmAudioUpload: z
+            .object({
+                assetId: zodValidationMediaAssetId,
+                songId: zodValidationSongId.optional(),
+                versionId: zodValidationSongVersionId.optional(),
+                kind: zodValidationAudioKind,
+                /** Empty = show the file name. Also the name of a new song. */
+                title: zodValidationAudioTitle.optional(),
+                isPrimary: z.boolean().default(false),
+            })
+            .refine((v) => v.songId !== undefined || v.versionId === undefined, {
+                path: ["versionId"],
+                message: getUploadValidationMessage(locale ?? "en", "versionNeedsSong"),
+            }),
         zodValidationListUploads: z.object({
             page: zodValidationLibraryPage,
             limit: zodValidationListeningHistoryLimit,

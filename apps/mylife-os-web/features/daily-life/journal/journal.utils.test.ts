@@ -1,7 +1,7 @@
 import { describe, expect, it } from "bun:test"
 import { MOODS } from "./data/mood-items"
 import type { JournalEntry } from "./journal.types"
-import { countWords, journalDayState } from "./journal.utils"
+import { countWords, journalDayState, toggleMood } from "./journal.utils"
 
 describe("countWords", () => {
     it("counts words separated by spaces and new lines", () => {
@@ -27,8 +27,21 @@ describe("countWords", () => {
     })
 })
 
+describe("toggleMood", () => {
+    it("adds moods in the order they are picked, and takes one away when it is picked again", () => {
+        expect(toggleMood([], "SLEEPING", 5)).toEqual(["SLEEPING"])
+        expect(toggleMood(["SLEEPING"], "CRYING", 5)).toEqual(["SLEEPING", "CRYING"])
+        expect(toggleMood(["SLEEPING", "CRYING"], "SLEEPING", 5)).toEqual(["CRYING"])
+    })
+
+    it("adds nothing when the day is full, but still takes one away", () => {
+        expect(toggleMood(["SLEEPING", "CRYING"], "ROLLING_LAUGH", 2)).toEqual(["SLEEPING", "CRYING"])
+        expect(toggleMood(["SLEEPING", "CRYING"], "CRYING", 2)).toEqual(["SLEEPING"])
+    })
+})
+
 describe("journalDayState", () => {
-    const entry: JournalEntry = { id: "1", mood: null, title: "", content: "A day", high: "", grat: "", less: "" }
+    const entry: JournalEntry = { id: "1", moods: [], title: "", content: "A day", high: "", grat: "", less: "" }
     const empty = { entry: null, mood: null, moodLoading: false, fetching: false, failed: false }
 
     it("lets a new entry be saved when the server said that the day is empty", () => {

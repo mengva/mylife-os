@@ -13,6 +13,8 @@ export interface PlayerState {
   /** Seconds. */
   duration: number
   hasError: boolean
+  /** The current track starts again when it ends, instead of the next one. Off again when the player is closed. */
+  repeatOne: boolean
 }
 
 /** What the player is doing. Only `player.engine.ts` changes it; pages use `playerControls`. */
@@ -24,4 +26,5 @@ export const usePlayerStore = createUserStore<PlayerState>(() => ({
   position: 0,
   duration: 0,
   hasError: false,
+  repeatOne: false,
 }))

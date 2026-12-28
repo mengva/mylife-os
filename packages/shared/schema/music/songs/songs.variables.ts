@@ -60,6 +60,8 @@ const buildSongsValidation = (locale: Locale) => {
             });
         });
     const zodValidationSongLyrics = text("lyrics", SONG_LYRICS_MAX_LENGTH, true);
+    /** An empty string means "no lyrics yet". */
+    const zodValidationSongOptionalLyrics = text("lyrics", SONG_LYRICS_MAX_LENGTH, false);
     const zodValidationSongSearch = text("search", SONG_SEARCH_MAX_LENGTH, false);
     const zodValidationSongFavorite = z.boolean({
         required_error: msg("required", { label: lbl("favorite") }),
@@ -73,6 +75,7 @@ const buildSongsValidation = (locale: Locale) => {
         zodValidationSongStyle,
         zodValidationSongStyles,
         zodValidationSongLyrics,
+        zodValidationSongOptionalLyrics,
         zodValidationSongSearch,
         zodValidationSongFavorite,
         zodValidationSongsPage,

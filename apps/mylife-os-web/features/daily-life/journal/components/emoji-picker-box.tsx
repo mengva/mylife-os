@@ -17,7 +17,9 @@ import { NS } from "../journal.constants";
 interface EmojiPickerBoxProps {
     lang: Locale;
     /** The selected emoji; leave it out when the picker only adds emoji to a text. */
-    value?: MoodKey | null;
+    value?: readonly MoodKey[];
+    /** No more emoji can be selected: only the selected ones can still be pressed. */
+    isFull?: boolean;
     /** Small emoji without names and frame, for a popover. */
     compact?: boolean;
     onChange: (key: MoodKey) => void;
@@ -26,6 +28,7 @@ interface EmojiPickerBoxProps {
 export function EmojiPickerBox({
     lang,
     value,
+    isFull = false,
     compact = false,
     onChange,
 }: EmojiPickerBoxProps) {
@@ -114,21 +117,24 @@ export function EmojiPickerBox({
                     )}
                 >
                     {filteredItems.map((item) => {
-                        const selected = value === item.key;
+                        const selected = value?.includes(item.key) ?? false;
+                        const locked = isFull && !selected;
                         return (
                             <button
                                 key={item.key}
                                 type="button"
+                                disabled={locked}
                                 aria-pressed={value === undefined ? undefined : selected}
                                 aria-label={item.label[lang]}
                                 onClick={() => onChange(item.key)}
                                 title={`${item.label[lang]} (${item.emoji})`}
                                 className={[
                                     compact ? "aspect-square" : "px-1.5 py-2",
-                                    "flex cursor-pointer flex-col items-center justify-center rounded-[12px] border text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--p-brand)]",
+                                    "flex flex-col items-center justify-center rounded-[12px] border text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--p-brand)]",
                                     selected
                                         ? "border-[var(--p-brand)] bg-[var(--p-soft)]"
-                                        : "border-[var(--p-line)] bg-[var(--p-tint)] hover:bg-[var(--p-soft)]",
+                                        : "border-[var(--p-line)] bg-[var(--p-tint)]",
+                                    locked ? "cursor-not-allowed opacity-50" : "cursor-pointer hover:bg-[var(--p-soft)]",
                                 ].join(" ")}
                             >
                                 <span className="text-[22px] leading-none">{item.emoji}</span>

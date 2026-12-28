@@ -38,7 +38,7 @@ import type {
 
 const EXCERPT_LENGTH = 140;
 
-/** A journal day: the entry, its linked songs and the mood picked with it. `ref` = "YYYY-MM-DD". */
+/** A journal day: the entry, its linked songs and the moods picked with it. `ref` = "YYYY-MM-DD". */
 export const journalDayHandler: TrashHandler<JournalDaySnapshot> = {
     entity: "journalDay",
 
@@ -78,7 +78,9 @@ export const journalDayHandler: TrashHandler<JournalDaySnapshot> = {
 
         await db.dailyJournal.create({ data: { ...journal, userId: actor.userId } });
         // A mood picked since (without writing an entry) stays; the old one is dropped.
-        if (mood && !dayMood) await db.dailyMood.create({ data: { ...mood, userId: actor.userId } });
+        if (mood && !dayMood) {
+            await db.dailyMood.create({ data: { ...mood, moods: mood.moods ?? [mood.mood], userId: actor.userId } });
+        }
 
         // Songs deleted since are left out.
         if (songs.length > 0) {

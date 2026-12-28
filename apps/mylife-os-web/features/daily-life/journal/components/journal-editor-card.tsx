@@ -12,6 +12,7 @@ import { Textarea } from "@workspace/ui/components/textarea"
 import {
     getDailyLifeJournalValidation,
     JOURNAL_CONTENT_MAX_LENGTH,
+    JOURNAL_MOODS_MAX,
     JOURNAL_SECTION_MAX_LENGTH,
     JOURNAL_TITLE_MAX_LENGTH,
     type ZodValidationJournalForm,
@@ -20,17 +21,16 @@ import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { formatDayHeading } from "@/lib/dates/dates"
 import { NS } from "../journal.constants"
 import type { JournalEntry, MoodType } from "../journal.types"
-import { countWords } from "../journal.utils"
+import { countWords, toggleMood } from "../journal.utils"
 import { EmojiPickerBox } from "./emoji-picker-box"
 import { JournalEmojiButton } from "./journal-emoji-button"
-import { MoodKey } from "../data/mood-catalog"
 import { RequiredMark } from "@/components/common/required-mark"
 
 interface JournalEditorCardProps {
     selectedDate: string
     entry: JournalEntry | null
-    /** The saved mood of the day, which can exist without an entry; undefined when not known (yet). */
-    dayMood?: MoodType | null
+    /** The saved moods of the day, which can exist without an entry; undefined when not known (yet). */
+    dayMoods?: MoodType[]
     /** False while it is not sure what the day has: saving would replace it. */
     canSave: boolean
     /** A day after today: nothing can be written or saved for it yet. */
@@ -44,19 +44,19 @@ interface JournalEditorCardProps {
 const FIELD_CLASS =
     "border-[var(--p-line)] bg-[var(--p-tint)] text-sm text-[var(--p-ink)] placeholder:text-[var(--p-muted)] focus-visible:border-[var(--p-brand)] focus-visible:ring-[var(--p-brand)]/25 dark:bg-[var(--p-tint)]"
 
-const toFormValues = (entry: JournalEntry | null, dayMood?: MoodType | null): ZodValidationJournalForm => ({
+const toFormValues = (entry: JournalEntry | null, dayMoods?: MoodType[]): ZodValidationJournalForm => ({
     title: entry?.title ?? "",
     content: entry?.content ?? "",
     highlights: entry?.high ?? "",
     gratitude: entry?.grat ?? "",
     lessons: entry?.less ?? "",
-    mood: dayMood !== undefined ? dayMood : (entry?.mood ?? null),
+    moods: dayMoods ?? entry?.moods ?? [],
 })
 
 export function JournalEditorCard({
     selectedDate,
     entry,
-    dayMood,
+    dayMoods,
     canSave,
     isFutureDate = false,
     onSave,
@@ -72,10 +72,11 @@ export function JournalEditorCard({
 
     const form = useForm<ZodValidationJournalForm>({
         resolver: zodResolver(getDailyLifeJournalValidation(appLocale).zodValidationJournalForm),
-        defaultValues: toFormValues(entry, dayMood),
+        defaultValues: toFormValues(entry, dayMoods),
     })
     const { isSubmitting: isLoading, isDirty, dirtyFields } = form.formState
-    const isMoodDirty = Boolean(dirtyFields.mood)
+    // For a list this is `true` or one value per item.
+    const isMoodDirty = [dirtyFields.moods].flat().some(Boolean)
     const content = useWatch({ control: form.control, name: "content" })
 
     useEffect(() => {
@@ -86,16 +87,16 @@ export function JournalEditorCard({
     // Load the day's entry (also after a save, when the list is refetched).
     const loadedKey = useRef<string | null>(null)
     useEffect(() => {
-        const values = toFormValues(entry, dayMood)
+        const values = toFormValues(entry, dayMoods)
         const key = `${selectedDate}:${entry?.id ?? ""}`
         if (loadedKey.current === key && isDirty) {
             // The user is writing: keep the text, only take over a mood picked in the mood question.
-            if (!isMoodDirty) form.resetField("mood", { defaultValue: values.mood })
+            if (!isMoodDirty) form.resetField("moods", { defaultValue: values.moods })
             return
         }
         loadedKey.current = key
         form.reset(values)
-    }, [selectedDate, entry, dayMood, isDirty, isMoodDirty, form])
+    }, [selectedDate, entry, dayMoods, isDirty, isMoodDirty, form])
 
     const onSubmit = async (values: ZodValidationJournalForm) => {
         if (isFutureDate || !canSave) return
@@ -138,15 +139,21 @@ export function JournalEditorCard({
                     <fieldset disabled={isFutureDate} className="m-0 min-w-0 border-0 p-0 disabled:opacity-60">
                     <FormField
                         control={form.control}
-                        name="mood"
+                        name="moods"
                         render={({ field }) => (
                             <FormItem className="mb-5 space-y-1.5">
                                 <FormLabel className="block text-sm font-medium">{t("journal.mood")}</FormLabel>
                                 <EmojiPickerBox
                                     lang={appLocale}
-                                    value={(field.value as MoodKey | null) ?? null}
-                                    onChange={(m) => field.onChange(field.value === m ? null : m)}
+                                    value={field.value}
+                                    isFull={field.value.length >= JOURNAL_MOODS_MAX}
+                                    onChange={(m) => field.onChange(toggleMood(field.value, m, JOURNAL_MOODS_MAX))}
                                 />
+                                {field.value.length >= JOURNAL_MOODS_MAX && (
+                                    <p role="status" className="text-xs text-[var(--p-muted)]">
+                                        {t("journal.moodFull", { max: JOURNAL_MOODS_MAX })}
+                                    </p>
+                                )}
                                 <FormMessage />
                             </FormItem>
                         )}

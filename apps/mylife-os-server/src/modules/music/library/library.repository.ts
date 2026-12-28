@@ -32,7 +32,7 @@ export type ListeningHistoryRow = Prisma.ListeningHistoryGetPayload<{ select: ty
 
 const ORDER_BY: Record<LibrarySort, Prisma.SongAudioOrderByWithRelationInput[]> = {
     newest: [{ createdAt: "desc" }, { id: "asc" }],
-    title: [{ title: { sort: "asc", nulls: "last" } }, { asset: { fileName: "asc" } }, { id: "asc" }],
+    title: [{ title: { sort: "asc", nulls: "last" } }, { song: { title: "asc" } }, { id: "asc" }],
     longest: [{ asset: { durationSeconds: { sort: "desc", nulls: "last" } } }, { createdAt: "desc" }, { id: "asc" }],
 };
 
@@ -41,7 +41,7 @@ export class MusicLibraryRepository {
 
     static findAudios(
         userId: string,
-        filter: { kind?: AudioKind; search?: string; songId?: string },
+        filter: { kind?: AudioKind; search?: string; songId?: string; folderId?: string },
         sort: LibrarySort,
         skip: number,
         take: number
@@ -51,6 +51,7 @@ export class MusicLibraryRepository {
             userId,
             ...(filter.kind ? { kind: filter.kind } : {}),
             ...(filter.songId ? { songId: filter.songId } : {}),
+            ...(filter.folderId ? { song: { folderId: filter.folderId } } : {}),
             ...(search
                 ? {
                     OR: [

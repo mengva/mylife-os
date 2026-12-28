@@ -139,6 +139,11 @@ export type DataBackup = Prisma.DataBackupModel
  */
 export type Song = Prisma.SongModel
 /**
+ * Model SongFolder
+ * A folder the user sorts songs into, e.g. one per style. A song is in one folder at most.
+ */
+export type SongFolder = Prisma.SongFolderModel
+/**
  * Model SongVersion
  * 
  */

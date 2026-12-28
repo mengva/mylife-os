@@ -62,6 +62,39 @@ test("a journal entry is written, found again, deleted and restored", async ({ p
   await expect(content).toHaveValue("We ate noodles by the river.")
 })
 
+test("several moods are picked for one day, up to five, and are there after saving and restoring", async ({ page }) => {
+  const mood = (name: string) => page.getByRole("main").getByRole("button", { name, exact: true })
+  const full = page.getByText("You picked 5 emoji")
+  const picked = ["Rolling on floor laughing", "Winking face", "Clown face", "Ghost", "Alien"]
+  await page.goto("/daily-life/journal")
+  await page.locator('textarea[name="content"]').fill("A mixed day.")
+  for (const name of picked) await mood(name).click()
+  for (const name of picked) await expect(mood(name)).toHaveAttribute("aria-pressed", "true")
+  await expect(full).toBeVisible()
+  await expect(mood("Beaming face")).toBeDisabled()
+
+  await mood("Alien").click()
+  await expect(mood("Alien")).toHaveAttribute("aria-pressed", "false")
+  await expect(full).toHaveCount(0)
+  await page.getByRole("button", { name: "Save" }).click()
+  await expect(page.getByText("Editing entry")).toBeVisible()
+
+  const expectSaved = async () => {
+    for (const name of picked.slice(0, 4)) await expect(mood(name)).toHaveAttribute("aria-pressed", "true")
+    await expect(mood("Alien")).toHaveAttribute("aria-pressed", "false")
+    await expect(page.getByRole("main").getByRole("button", { name: /🤣\s*\+3/ })).toBeVisible()
+    await expect(page.getByText("😉🤡👻")).toBeVisible()
+  }
+  await page.reload()
+  await expectSaved()
+  await page.getByRole("main").getByRole("button", { name: "Delete", exact: true }).click()
+  await confirmDelete(page)
+  await expect(mood("Ghost")).toHaveAttribute("aria-pressed", "false")
+  await restoreFromTrash(page, "A mixed day.")
+  await page.goto("/daily-life/journal")
+  await expectSaved()
+})
+
 const writeEntry = async (page: Page, text: string) => {
   await page.goto("/daily-life/journal")
   await page.locator('textarea[name="content"]').fill(text)

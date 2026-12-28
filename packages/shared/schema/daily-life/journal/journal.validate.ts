@@ -15,29 +15,37 @@ export const getDailyLifeJournalValidation = (locale?: Locale) => {
         zodValidationJournalGratitude,
         zodValidationJournalLessons,
         zodValidationJournalOptionalMood,
+        zodValidationJournalMoods,
         zodValidationJournalRequiredMood,
     } = getJournalValidation(locale);
 
-    /** The editor fields (Prisma `DailyJournal` + the day's `DailyMood`). */
+    /** The texts of an entry (Prisma `DailyJournal`). */
     const journalFields = {
         title: zodValidationJournalTitle,
         content: zodValidationJournalContent,
         highlights: zodValidationJournalHighlights,
         gratitude: zodValidationJournalGratitude,
         lessons: zodValidationJournalLessons,
-        mood: zodValidationJournalOptionalMood,
     };
 
     return {
         /** One day ("YYYY-MM-DD", today or earlier). */
         zodValidationJournalByDate: z.object({ date: zodValidationJournalDate }),
-        /** Creates or replaces the entry of that day (one entry per user and day). */
-        zodValidationSaveJournal: z.object({ date: zodValidationJournalDate, ...journalFields }),
+        /**
+         * Creates or replaces the entry of that day (one entry per user and day) and its moods.
+         * `mood` is the earlier contract, one mood; it only counts when `moods` is left out.
+         */
+        zodValidationSaveJournal: z.object({
+            date: zodValidationJournalDate,
+            ...journalFields,
+            moods: zodValidationJournalMoods.optional(),
+            mood: zodValidationJournalOptionalMood,
+        }),
         zodValidationDeleteJournal: z.object({ date: zodValidationJournalDate }),
         /** Sets the mood of a day without touching its entry (the mood question). */
         zodValidationSaveMood: z.object({ date: zodValidationJournalDate, mood: zodValidationJournalRequiredMood }),
         /** The journal editor form (the day comes from the calendar, not the form). */
-        zodValidationJournalForm: z.object(journalFields),
+        zodValidationJournalForm: z.object({ ...journalFields, moods: zodValidationJournalMoods }),
 
         // ---- Earlier contract (kept for backward compatibility) ----
         zodValidationCreateJournalEntry: z.object({

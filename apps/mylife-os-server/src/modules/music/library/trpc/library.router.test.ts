@@ -18,7 +18,7 @@ describeProcedures(
     [
         {
             path: "music.library.list", service: Library, method: "list",
-            input: { kind: "DEMO", search: "love", songId: ID, sort: "title", page: 1, limit: 20 }, invalid: { songId: "x" },
+            input: { kind: "DEMO", search: "love", songId: ID, folderId: ID, sort: "title", page: 1, limit: 20 }, invalid: { songId: "x" },
         },
         { path: "music.library.stats", service: Library, method: "stats" },
         {

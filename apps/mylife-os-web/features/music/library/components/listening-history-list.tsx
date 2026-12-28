@@ -10,7 +10,7 @@ import { formatDuration } from "@/lib/music/music-format"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { COMMON_NS, HISTORY_PAGE_SIZE, NS } from "../library.constants"
 import { useListeningHistory } from "../hooks/use-library"
-import { LibraryPager } from "./library-pager"
+import { LibraryPager } from "@/components/music/library-pager"
 import { formatDateTime } from "@/lib/dates/dates"
 
 const KNOWN_SOURCES = ["LIBRARY", "PLAYLIST", "JOURNAL"]

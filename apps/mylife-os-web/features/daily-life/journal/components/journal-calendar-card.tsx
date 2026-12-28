@@ -34,13 +34,14 @@ export function JournalCalendarCard({
         const lead = week.indexOf(first);
         const weekdays = week.map((day) => formatDayParts(day, locale, { weekday: "short" }));
 
-        const cells: { key: string; day: number; moodEmoji: string }[] = [];
+        const cells: { key: string; day: number; moodEmoji: string; moreMoods: number }[] = [];
         for (let key = first, n = 1; key.startsWith(viewMonth); key = addDays(first, n), n++) {
-            const entry = entries[key];
+            const [mainMood, ...otherMoods] = entries[key]?.moods ?? [];
             cells.push({
                 key,
                 day: n,
-                moodEmoji: entry ? EMO_MAP[entry.mood as keyof typeof EMO_MAP] : "",
+                moodEmoji: mainMood ? EMO_MAP[mainMood] : "",
+                moreMoods: otherMoods.length,
             });
         }
 
@@ -112,6 +113,7 @@ export function JournalCalendarCard({
                             <small className="text-[13px]">{cell.day}</small>
                             <em className="flex h-4 items-center not-italic text-[13px]">
                                 {cell.moodEmoji}
+                                {cell.moreMoods > 0 && <span className="text-[10px]">+{cell.moreMoods}</span>}
                             </em>
                         </button>
                     );

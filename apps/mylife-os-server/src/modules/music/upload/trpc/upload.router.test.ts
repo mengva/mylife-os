@@ -26,6 +26,11 @@ describeProcedures(
             invalid: { assetId: ID, songId: OTHER, kind: "VIDEO" },
         },
         {
+            path: "music.upload.confirm", service: Upload, method: "confirm", message: "audioUploaded",
+            input: { assetId: ID, kind: "DEMO", isPrimary: false },
+            invalid: { assetId: ID, versionId: OTHER, kind: "DEMO" }, // a version without its song
+        },
+        {
             path: "music.upload.recent", service: Upload, method: "recent",
             input: { page: 2, limit: 6 }, invalid: { limit: 500 },
         },
@@ -50,6 +55,16 @@ describe("shared audio upload schema", () => {
         for (const extension of ["mp3", "WAV", "m4a", "flac", "ogg"]) {
             expect(message("en", { fileName: `a.${extension}`, sizeBytes: MEDIA_AUDIO_MAX_BYTES })).toBeNull();
         }
+    });
+
+    it("needs no song, but a version needs its song", () => {
+        const confirm = (locale: "en" | "lo", input: object) =>
+            getMusicUploadValidation(locale).zodValidationConfirmAudioUpload.safeParse({ assetId: ID, kind: "DEMO", ...input }).error?.issues[0]?.message ?? null;
+        expect(confirm("en", {})).toBeNull();
+        expect(confirm("en", { songId: OTHER, versionId: ID })).toBeNull();
+        expect(confirm("en", { songId: "x" })).not.toBeNull();
+        expect(confirm("en", { versionId: ID })).toBe("Choose the song this version belongs to");
+        expect(confirm("lo", { versionId: ID })).toBe("ກະລຸນາເລືອກເພງຂອງເວີຊັນນີ້");
     });
 
     it("explains other files in the user's language", () => {

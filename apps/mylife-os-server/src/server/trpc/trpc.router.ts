@@ -15,6 +15,7 @@ import { tRPCFinanceRecurringRouter } from "@/server/modules/finance/recurring/t
 import { tRPCFinanceSavingsRouter } from "@/server/modules/finance/savings/trpc/savings.router";
 import { tRPCFinanceTransactionsRouter } from "@/server/modules/finance/transactions/trpc/transactions.router";
 import { tRPCGalleryRouter } from "@/server/modules/gallery/trpc/gallery.router";
+import { tRPCMusicFoldersRouter } from "@/server/modules/music/folders/trpc/folders.router";
 import { tRPCMusicHistoryRouter } from "@/server/modules/music/history/trpc/history.router";
 import { tRPCMusicLibraryRouter } from "@/server/modules/music/library/trpc/library.router";
 import { tRPCMusicPlaylistsRouter } from "@/server/modules/music/playlists/trpc/playlists.router";
@@ -58,6 +59,7 @@ export const appRouter = router({
     gallery: tRPCGalleryRouter,
     media: tRPCMediaRouter,
     music: router({
+      folders: tRPCMusicFoldersRouter,
       history: tRPCMusicHistoryRouter,
       library: tRPCMusicLibraryRouter,
       playlists: tRPCMusicPlaylistsRouter,

@@ -10,12 +10,13 @@ export const getMusicSongsValidation = (locale?: Locale) => {
         zodValidationSongTitle,
         zodValidationSongStyles,
         zodValidationSongLyrics,
+        zodValidationSongOptionalLyrics,
         zodValidationSongSearch,
         zodValidationSongFavorite,
         zodValidationSongsPage,
         zodValidationSongsLimit,
     } = getSongsValidation(locale);
-    const { zodValidationSongId, zodValidationMediaAssetId } = getUuidValidation(locale);
+    const { zodValidationSongId, zodValidationSongFolderId, zodValidationMediaAssetId } = getUuidValidation(locale);
     const msg = (key: Parameters<typeof getSongsValidationMessage>[1], params?: Record<string, string | number>) =>
         getSongsValidationMessage(locale, key, params);
 
@@ -25,19 +26,26 @@ export const getMusicSongsValidation = (locale?: Locale) => {
         styles: zodValidationSongStyles.default([]),
         lyrics: zodValidationSongLyrics,
     });
+    /** The folder of a song; null = in no folder. */
+    const folderId = zodValidationSongFolderId.nullable().optional();
+    const zodValidationCreateSong = zodValidationSongFields.extend({ folderId });
 
     return {
         zodValidationListSongs: z.object({
             search: zodValidationSongSearch.optional(),
             /** true = only the songs with a heart. */
             favoritesOnly: zodValidationSongFavorite.optional(),
+            /** Only the songs in this folder. */
+            folderId: zodValidationSongFolderId.optional(),
             page: zodValidationSongsPage,
             limit: zodValidationSongsLimit,
         }),
         zodValidationSongById: z.object({
             id: zodValidationSongId,
         }),
-        zodValidationCreateSong: zodValidationSongFields,
+        zodValidationCreateSong,
+        /** The editor of a song made from an audio file: it has no lyrics, and may stay that way. */
+        zodValidationSongWithoutLyricsForm: zodValidationCreateSong.extend({ lyrics: zodValidationSongOptionalLyrics }),
         /** New lyrics are saved as a new version; the earlier versions are kept. */
         zodValidationUpdateSong: z
             .object({
@@ -45,11 +53,13 @@ export const getMusicSongsValidation = (locale?: Locale) => {
                 title: zodValidationSongTitle.optional(),
                 styles: zodValidationSongStyles.optional(),
                 lyrics: zodValidationSongLyrics.optional(),
+                folderId,
             })
             .strict()
-            .refine((v) => v.title !== undefined || v.styles !== undefined || v.lyrics !== undefined, {
-                message: msg("nothingToUpdate"),
-            }),
+            .refine(
+                (v) => v.title !== undefined || v.styles !== undefined || v.lyrics !== undefined || v.folderId !== undefined,
+                { message: msg("nothingToUpdate") }
+            ),
         /** Sets the cover to an uploaded image (purpose SONG_COVER), or removes it with null. */
         zodValidationSetSongCover: z.object({
             id: zodValidationSongId,

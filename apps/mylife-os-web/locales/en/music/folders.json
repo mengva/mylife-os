@@ -1,0 +1,30 @@
+{
+  "title": "Folders",
+  "all": "All folders",
+  "new": "New folder",
+  "manage": "Manage folders",
+  "name": "Folder name",
+  "namePlaceholder": "e.g. Pop, Ballad",
+  "create": "Create",
+  "save": "Save",
+  "cancel": "Cancel",
+  "rename": "Rename {{name}}",
+  "delete": "Delete {{name}}",
+  "label": "Folder",
+  "none": "No folder",
+  "hint": "A song is in one folder at most.",
+  "noFolders": "No folders yet. Create one for each style you like.",
+  "empty": "No songs in this folder yet. Edit a song and choose this folder.",
+  "songCount_one": "{{count}} song",
+  "songCount_other": "{{count}} songs",
+  "confirmDelete": {
+    "title": "Delete this folder?",
+    "description": "The folder “{{name}}” is deleted for good. Its songs are kept, in no folder.",
+    "confirm": "Delete",
+    "cancel": "Cancel"
+  },
+  "error": {
+    "save": "Could not save the folder. Please try again.",
+    "delete": "Could not delete the folder. Please try again."
+  }
+}

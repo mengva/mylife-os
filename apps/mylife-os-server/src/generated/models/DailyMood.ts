@@ -49,6 +49,7 @@ export type DailyMoodCountAggregateOutputType = {
   userId: number
   date: number
   mood: number
+  moods: number
   note: number
   createdAt: number
   updatedAt: number
@@ -81,6 +82,7 @@ export type DailyMoodCountAggregateInputType = {
   userId?: true
   date?: true
   mood?: true
+  moods?: true
   note?: true
   createdAt?: true
   updatedAt?: true
@@ -164,6 +166,7 @@ export type DailyMoodGroupByOutputType = {
   userId: string
   date: Date
   mood: $Enums.MoodType
+  moods: $Enums.MoodType[]
   note: string | null
   createdAt: Date
   updatedAt: Date
@@ -195,6 +198,7 @@ export type DailyMoodWhereInput = {
   userId?: Prisma.UuidFilter<"DailyMood"> | string
   date?: Prisma.DateTimeFilter<"DailyMood"> | Date | string
   mood?: Prisma.EnumMoodTypeFilter<"DailyMood"> | $Enums.MoodType
+  moods?: Prisma.EnumMoodTypeNullableListFilter<"DailyMood">
   note?: Prisma.StringNullableFilter<"DailyMood"> | string | null
   createdAt?: Prisma.DateTimeFilter<"DailyMood"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"DailyMood"> | Date | string
@@ -206,6 +210,7 @@ export type DailyMoodOrderByWithRelationInput = {
   userId?: Prisma.SortOrder
   date?: Prisma.SortOrder
   mood?: Prisma.SortOrder
+  moods?: Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -221,6 +226,7 @@ export type DailyMoodWhereUniqueInput = Prisma.AtLeast<{
   userId?: Prisma.UuidFilter<"DailyMood"> | string
   date?: Prisma.DateTimeFilter<"DailyMood"> | Date | string
   mood?: Prisma.EnumMoodTypeFilter<"DailyMood"> | $Enums.MoodType
+  moods?: Prisma.EnumMoodTypeNullableListFilter<"DailyMood">
   note?: Prisma.StringNullableFilter<"DailyMood"> | string | null
   createdAt?: Prisma.DateTimeFilter<"DailyMood"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"DailyMood"> | Date | string
@@ -232,6 +238,7 @@ export type DailyMoodOrderByWithAggregationInput = {
   userId?: Prisma.SortOrder
   date?: Prisma.SortOrder
   mood?: Prisma.SortOrder
+  moods?: Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -248,6 +255,7 @@ export type DailyMoodScalarWhereWithAggregatesInput = {
   userId?: Prisma.UuidWithAggregatesFilter<"DailyMood"> | string
   date?: Prisma.DateTimeWithAggregatesFilter<"DailyMood"> | Date | string
   mood?: Prisma.EnumMoodTypeWithAggregatesFilter<"DailyMood"> | $Enums.MoodType
+  moods?: Prisma.EnumMoodTypeNullableListFilter<"DailyMood">
   note?: Prisma.StringNullableWithAggregatesFilter<"DailyMood"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"DailyMood"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"DailyMood"> | Date | string
@@ -257,6 +265,7 @@ export type DailyMoodCreateInput = {
   id?: string
   date: Date | string
   mood: $Enums.MoodType
+  moods?: Prisma.DailyMoodCreatemoodsInput | $Enums.MoodType[]
   note?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -268,6 +277,7 @@ export type DailyMoodUncheckedCreateInput = {
   userId: string
   date: Date | string
   mood: $Enums.MoodType
+  moods?: Prisma.DailyMoodCreatemoodsInput | $Enums.MoodType[]
   note?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -277,6 +287,7 @@ export type DailyMoodUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   mood?: Prisma.EnumMoodTypeFieldUpdateOperationsInput | $Enums.MoodType
+  moods?: Prisma.DailyMoodUpdatemoodsInput | $Enums.MoodType[]
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -288,6 +299,7 @@ export type DailyMoodUncheckedUpdateInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   mood?: Prisma.EnumMoodTypeFieldUpdateOperationsInput | $Enums.MoodType
+  moods?: Prisma.DailyMoodUpdatemoodsInput | $Enums.MoodType[]
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -298,6 +310,7 @@ export type DailyMoodCreateManyInput = {
   userId: string
   date: Date | string
   mood: $Enums.MoodType
+  moods?: Prisma.DailyMoodCreatemoodsInput | $Enums.MoodType[]
   note?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -307,6 +320,7 @@ export type DailyMoodUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   mood?: Prisma.EnumMoodTypeFieldUpdateOperationsInput | $Enums.MoodType
+  moods?: Prisma.DailyMoodUpdatemoodsInput | $Enums.MoodType[]
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -317,6 +331,7 @@ export type DailyMoodUncheckedUpdateManyInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   mood?: Prisma.EnumMoodTypeFieldUpdateOperationsInput | $Enums.MoodType
+  moods?: Prisma.DailyMoodUpdatemoodsInput | $Enums.MoodType[]
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -332,6 +347,14 @@ export type DailyMoodOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type EnumMoodTypeNullableListFilter<$PrismaModel = never> = {
+  equals?: $Enums.MoodType[] | Prisma.ListEnumMoodTypeFieldRefInput<$PrismaModel> | null
+  has?: $Enums.MoodType | Prisma.EnumMoodTypeFieldRefInput<$PrismaModel> | null
+  hasEvery?: $Enums.MoodType[] | Prisma.ListEnumMoodTypeFieldRefInput<$PrismaModel>
+  hasSome?: $Enums.MoodType[] | Prisma.ListEnumMoodTypeFieldRefInput<$PrismaModel>
+  isEmpty?: boolean
+}
+
 export type DailyMoodUserIdDateCompoundUniqueInput = {
   userId: string
   date: Date | string
@@ -342,6 +365,7 @@ export type DailyMoodCountOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   date?: Prisma.SortOrder
   mood?: Prisma.SortOrder
+  moods?: Prisma.SortOrder
   note?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -409,14 +433,24 @@ export type DailyMoodUncheckedUpdateManyWithoutUserNestedInput = {
   deleteMany?: Prisma.DailyMoodScalarWhereInput | Prisma.DailyMoodScalarWhereInput[]
 }
 
+export type DailyMoodCreatemoodsInput = {
+  set: $Enums.MoodType[]
+}
+
 export type EnumMoodTypeFieldUpdateOperationsInput = {
   set?: $Enums.MoodType
+}
+
+export type DailyMoodUpdatemoodsInput = {
+  set?: $Enums.MoodType[]
+  push?: $Enums.MoodType | $Enums.MoodType[]
 }
 
 export type DailyMoodCreateWithoutUserInput = {
   id?: string
   date: Date | string
   mood: $Enums.MoodType
+  moods?: Prisma.DailyMoodCreatemoodsInput | $Enums.MoodType[]
   note?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -426,6 +460,7 @@ export type DailyMoodUncheckedCreateWithoutUserInput = {
   id?: string
   date: Date | string
   mood: $Enums.MoodType
+  moods?: Prisma.DailyMoodCreatemoodsInput | $Enums.MoodType[]
   note?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -465,6 +500,7 @@ export type DailyMoodScalarWhereInput = {
   userId?: Prisma.UuidFilter<"DailyMood"> | string
   date?: Prisma.DateTimeFilter<"DailyMood"> | Date | string
   mood?: Prisma.EnumMoodTypeFilter<"DailyMood"> | $Enums.MoodType
+  moods?: Prisma.EnumMoodTypeNullableListFilter<"DailyMood">
   note?: Prisma.StringNullableFilter<"DailyMood"> | string | null
   createdAt?: Prisma.DateTimeFilter<"DailyMood"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"DailyMood"> | Date | string
@@ -474,6 +510,7 @@ export type DailyMoodCreateManyUserInput = {
   id?: string
   date: Date | string
   mood: $Enums.MoodType
+  moods?: Prisma.DailyMoodCreatemoodsInput | $Enums.MoodType[]
   note?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -483,6 +520,7 @@ export type DailyMoodUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   mood?: Prisma.EnumMoodTypeFieldUpdateOperationsInput | $Enums.MoodType
+  moods?: Prisma.DailyMoodUpdatemoodsInput | $Enums.MoodType[]
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -492,6 +530,7 @@ export type DailyMoodUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   mood?: Prisma.EnumMoodTypeFieldUpdateOperationsInput | $Enums.MoodType
+  moods?: Prisma.DailyMoodUpdatemoodsInput | $Enums.MoodType[]
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -501,6 +540,7 @@ export type DailyMoodUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   mood?: Prisma.EnumMoodTypeFieldUpdateOperationsInput | $Enums.MoodType
+  moods?: Prisma.DailyMoodUpdatemoodsInput | $Enums.MoodType[]
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -513,6 +553,7 @@ export type DailyMoodSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   userId?: boolean
   date?: boolean
   mood?: boolean
+  moods?: boolean
   note?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -524,6 +565,7 @@ export type DailyMoodSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   userId?: boolean
   date?: boolean
   mood?: boolean
+  moods?: boolean
   note?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -535,6 +577,7 @@ export type DailyMoodSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   userId?: boolean
   date?: boolean
   mood?: boolean
+  moods?: boolean
   note?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -546,12 +589,13 @@ export type DailyMoodSelectScalar = {
   userId?: boolean
   date?: boolean
   mood?: boolean
+  moods?: boolean
   note?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type DailyMoodOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "date" | "mood" | "note" | "createdAt" | "updatedAt", ExtArgs["result"]["dailyMood"]>
+export type DailyMoodOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "date" | "mood" | "moods" | "note" | "createdAt" | "updatedAt", ExtArgs["result"]["dailyMood"]>
 export type DailyMoodInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
 }
@@ -571,7 +615,14 @@ export type $DailyMoodPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     id: string
     userId: string
     date: Date
+    /**
+     * The first of `moods`: the main mood of the day (reports count this one).
+     */
     mood: $Enums.MoodType
+    /**
+     * Every mood of the day, in the order they were picked.
+     */
+    moods: $Enums.MoodType[]
     note: string | null
     createdAt: Date
     updatedAt: Date
@@ -1003,6 +1054,7 @@ export interface DailyMoodFieldRefs {
   readonly userId: Prisma.FieldRef<"DailyMood", 'String'>
   readonly date: Prisma.FieldRef<"DailyMood", 'DateTime'>
   readonly mood: Prisma.FieldRef<"DailyMood", 'MoodType'>
+  readonly moods: Prisma.FieldRef<"DailyMood", 'MoodType[]'>
   readonly note: Prisma.FieldRef<"DailyMood", 'String'>
   readonly createdAt: Prisma.FieldRef<"DailyMood", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"DailyMood", 'DateTime'>

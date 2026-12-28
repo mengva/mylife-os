@@ -1,11 +1,13 @@
 "use client"
 
-import { Pause, Play, Star } from "lucide-react"
+import { Pause, Pencil, Play, Star } from "lucide-react"
 import { useT } from "next-i18next/client"
+import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 import { AudioKindBadge } from "@/components/music/audio-kind-badge"
 import { MusicCover } from "@/components/music/music-cover"
 import { formatDuration, formatFileSize } from "@/lib/music/music-format"
+import { trackDetail } from "@/lib/music/track-detail"
 import { NS } from "../library.constants"
 import type { LibraryTrack } from "../library.types"
 
@@ -14,11 +16,13 @@ interface Props {
   currentId: string | null
   isPlaying: boolean
   onPlay: (track: LibraryTrack) => void
+  /** Opens the editor of the song. */
+  onEdit: (songId: string) => void
 }
 
-const ROW_GRID = "grid grid-cols-[36px_44px_1fr_28px] items-center gap-3 lg:grid-cols-[36px_44px_1fr_120px_64px_72px_28px]"
+const ROW_GRID = "grid grid-cols-[36px_44px_1fr_auto_36px] items-center gap-2 sm:gap-3 lg:grid-cols-[36px_44px_1fr_120px_64px_72px_28px_36px]"
 
-export function TrackList({ tracks, currentId, isPlaying, onPlay }: Props) {
+export function TrackList({ tracks, currentId, isPlaying, onPlay, onEdit }: Props) {
   const { t } = useT(NS)
 
   return (
@@ -32,6 +36,7 @@ export function TrackList({ tracks, currentId, isPlaying, onPlay }: Props) {
         <span role="columnheader">{t("tracks.length")}</span>
         <span role="columnheader">{t("tracks.size")}</span>
         <span role="columnheader"><span className="sr-only">{t("tracks.primary")}</span></span>
+        <span role="columnheader"><span className="sr-only">{t("player.edit")}</span></span>
       </div>
 
       {tracks.map((track) => {
@@ -63,7 +68,7 @@ export function TrackList({ tracks, currentId, isPlaying, onPlay }: Props) {
             <span role="cell" className="min-w-0">
               <b className="block truncate font-semibold">{track.title}</b>
               <small className="block truncate text-muted-foreground">
-                {track.song.title}
+                {trackDetail(track)}
                 {track.versionNumber != null && ` · v${track.versionNumber}`}
               </small>
             </span>
@@ -83,6 +88,17 @@ export function TrackList({ tracks, currentId, isPlaying, onPlay }: Props) {
                   <span className="sr-only">{t("tracks.primary")}</span>
                 </>
               )}
+            </span>
+            <span role="cell">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => onEdit(track.song.id)}
+                aria-label={t("tracks.editTrack", { title: track.title })}
+                title={t("player.edit")}
+              >
+                <Pencil className="size-4" />
+              </Button>
             </span>
           </div>
         )

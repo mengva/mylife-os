@@ -591,6 +591,7 @@ model user {
   dataBackups        DataBackup[]       @relation("UserToDataBackup")
   songAudios         SongAudio[]        @relation("UserToSongAudio")
   playlists          Playlist[]         @relation("UserToPlaylist")
+  songFolders        SongFolder[]       @relation("UserToSongFolder")
   listeningHistories ListeningHistory[] @relation("UserToListeningHistory")
 
   // Finance
@@ -924,9 +925,12 @@ model DailyMood {
   userId String @map("user_id") @db.Uuid
   user   user   @relation("UserToDailyMood", fields: [userId], references: [id], onDelete: Cascade)
 
-  date DateTime @db.Date
-  mood MoodType
-  note String?  @db.Text
+  date  DateTime   @db.Date
+  /// The first of `moods`: the main mood of the day (reports count this one).
+  mood  MoodType
+  /// Every mood of the day, in the order they were picked.
+  moods MoodType[] @default([])
+  note  String?    @db.Text
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -1166,6 +1170,9 @@ model Song {
   coverAssetId String?      @unique @map("cover_asset_id") @db.Uuid
   coverAsset   MediaAsset?  @relation("SongCoverAsset", fields: [coverAssetId], references: [id], onDelete: SetNull)
   isFavorite   Boolean      @default(false) @map("is_favorite")
+  /// The folder the user put it in, if any. Deleting the folder keeps the song.
+  folderId     String?      @map("folder_id") @db.Uuid
+  folder       SongFolder?  @relation("SongFolderToSong", fields: [folderId], references: [id], onDelete: SetNull)
 
   versions           SongVersion[]      @relation("SongToSongVersion")
   audios             SongAudio[]        @relation("SongToSongAudio")
@@ -1177,7 +1184,25 @@ model Song {
 
   @@index([userId, status])
   @@index([userId, updatedAt])
+  @@index([folderId])
   @@map("songs")
+}
+
+/// A folder the user sorts songs into, e.g. one per style. A song is in one folder at most.
+model SongFolder {
+  id     String @id @default(uuid()) @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  user   user   @relation("UserToSongFolder", fields: [userId], references: [id], onDelete: Cascade)
+
+  name String
+
+  songs Song[] @relation("SongFolderToSong")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([userId, name])
+  @@map("song_folders")
 }
 
 model SongVersion {

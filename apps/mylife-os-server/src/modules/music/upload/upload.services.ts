@@ -1,8 +1,10 @@
-import type {
-    ZodValidationConfirmAudioUpload,
-    ZodValidationCreateAudioUpload,
-    ZodValidationListUploads,
+import {
+    SONG_TITLE_MAX_LENGTH,
+    type ZodValidationConfirmAudioUpload,
+    type ZodValidationCreateAudioUpload,
+    type ZodValidationListUploads,
 } from "@workspace/shared/schema/music";
+import type { Prisma } from "@/server/generated/client";
 import { MediaServices } from "@/server/modules/media/media.services";
 import type { MediaUploadDto } from "@/server/modules/media/media.type";
 import { TrashServices } from "@/server/modules/settings/trash/trash.services";
@@ -10,6 +12,13 @@ import { musicError, toNumberBytes, type MusicActor } from "../music.utils";
 import { toCoverThumbnailUrl } from "../songs/songs.services";
 import { MusicUploadRepository as Repo, type UploadRow } from "./upload.repository";
 import type { UploadedAudioDto, UploadedAudioListDto } from "./upload.type";
+
+/** "My demo.mp3" -> "My demo": the name of a song made from a file. */
+export const songTitleOfFile = (fileName: string): string => {
+    const name = fileName.replace(/\.[^.]*$/, "").trim() || fileName;
+    // Never cut an emoji in half.
+    return name.slice(0, SONG_TITLE_MAX_LENGTH).replace(/[\uD800-\uDBFF]$/, "").trim();
+};
 
 const toUploadDto = (row: UploadRow): UploadedAudioDto => ({
     id: row.id,
@@ -29,10 +38,14 @@ export class MusicUploadServices {
         return MediaServices.createAudioUpload(actor, input);
     }
 
-    /** Step 2: checks the stored file and adds it to the caller's song. */
+    /**
+     * Step 2: checks the stored file and adds it to the caller's song. Without a song it gets a new one,
+     * named after the title or the file. The song and its audio are saved together: a file that is
+     * refused leaves no empty song behind.
+     */
     static async confirm(actor: MusicActor, input: ZodValidationConfirmAudioUpload): Promise<UploadedAudioDto> {
-        if (!(await Repo.findOwnSong(actor.userId, input.songId))) return musicError(actor, "songNotFound", "NOT_FOUND");
-        if (input.versionId && !(await Repo.findVersion(input.songId, input.versionId))) {
+        if (input.songId && !(await Repo.findOwnSong(actor.userId, input.songId))) return musicError(actor, "songNotFound", "NOT_FOUND");
+        if (input.versionId && !(input.songId && (await Repo.findVersion(input.songId, input.versionId)))) {
             return musicError(actor, "versionNotFound", "NOT_FOUND");
         }
 
@@ -41,23 +54,36 @@ export class MusicUploadServices {
 
         return Repo.transaction(async (db) => {
             // The song may have been deleted while storage was asked.
-            if (!(await Repo.findOwnSong(actor.userId, input.songId, db))) return musicError(actor, "songNotFound", "NOT_FOUND");
+            if (input.songId && !(await Repo.findOwnSong(actor.userId, input.songId, db))) return musicError(actor, "songNotFound", "NOT_FOUND");
             await MediaServices.markReady(input.assetId, ready, db);
-            if (input.isPrimary) await Repo.clearPrimary(input.songId, db);
+            const songId = input.songId ?? (await this.createSongFor(actor, input, db));
+            if (input.songId && input.isPrimary) await Repo.clearPrimary(input.songId, db);
             const row = await Repo.create(
                 {
                     userId: actor.userId,
-                    songId: input.songId,
+                    songId,
                     versionId: input.versionId ?? null,
                     assetId: input.assetId,
                     kind: input.kind,
                     title: input.title || null,
-                    isPrimary: input.isPrimary,
+                    // The only audio of a new song is its primary one.
+                    isPrimary: input.isPrimary || !input.songId,
                 },
                 db
             );
             return toUploadDto(row);
         });
+    }
+
+    private static async createSongFor(
+        actor: MusicActor,
+        input: ZodValidationConfirmAudioUpload,
+        db: Prisma.TransactionClient
+    ): Promise<string> {
+        const file = await Repo.findFileName(actor.userId, input.assetId, db);
+        if (!file) return musicError(actor, "audioNotFound", "NOT_FOUND");
+        const song = await Repo.createSong(actor.userId, input.title || songTitleOfFile(file.fileName), db);
+        return song.id;
     }
 
     static async recent(actor: MusicActor, input: ZodValidationListUploads): Promise<UploadedAudioListDto> {

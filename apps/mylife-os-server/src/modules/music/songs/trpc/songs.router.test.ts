@@ -15,7 +15,10 @@ const SONG = "55555555-5555-4555-8555-555555555555";
 describeProcedures(
     "music songs router",
     [
-        { path: "music.songs.list", service: Songs, method: "list", input: { search: "love", favoritesOnly: true, page: 1, limit: 20 }, invalid: { limit: 500 } },
+        {
+            path: "music.songs.list", service: Songs, method: "list",
+            input: { search: "love", favoritesOnly: true, folderId: SONG, page: 1, limit: 20 }, invalid: { limit: 500 },
+        },
         // get and remove hand the service only the id
         { path: "music.songs.get", service: Songs, method: "get", input: { id: SONG }, invalid: { id: "x" }, args: (input) => [input.id] },
         {
@@ -111,11 +114,30 @@ describe("shared song schemas", () => {
         expect(en.zodValidationImportSongs.safeParse({ songs: songs.slice(1) }).success).toBe(true);
     });
 
+    it("lets only the editor of a song without lyrics leave them empty", () => {
+        const { zodValidationSongWithoutLyricsForm: form, zodValidationCreateSong: create } = getMusicSongsValidation("en");
+        const song = { title: "DJ part 5", styles: [], lyrics: "  " };
+        expect(form.parse(song)).toEqual({ ...song, lyrics: "" });
+        expect(form.safeParse({ ...song, title: "" }).success).toBe(false);
+        expect(create.safeParse(song).success).toBe(false);
+    });
+
     it("needs a clear yes or no for a favorite, with the message in Lao", () => {
         const id = "55555555-5555-4555-8555-555555555555";
         expect(firstMessage(lo.zodValidationSetSongFavorite.safeParse({ id }))).toBe("ກະລຸນາລະບຸ ເພງທີ່ມັກ");
         expect(firstMessage(lo.zodValidationSetSongFavorite.safeParse({ id, isFavorite: "yes" }))).toBe("ກະລຸນາລະບຸ ເພງທີ່ມັກ");
         expect(en.zodValidationSetSongFavorite.parse({ id, isFavorite: false })).toEqual({ id, isFavorite: false });
+    });
+
+    it("takes a folder, none (null) or nothing about it, and explains a wrong one in Lao", () => {
+        const id = "55555555-5555-4555-8555-555555555555";
+        const song = { title: "a", styles: [], lyrics: "a" };
+        for (const folderId of [id, null]) {
+            expect(en.zodValidationUpdateSong.parse({ id, folderId })).toEqual({ id, folderId });
+            expect(en.zodValidationCreateSong.parse({ ...song, folderId })).toEqual({ ...song, folderId });
+        }
+        expect(en.zodValidationCreateSong.parse(song)).toEqual(song);
+        expect(firstMessage(lo.zodValidationUpdateSong.safeParse({ id, folderId: "x" }))).toBe("ຮູບແບບ ID ໂຟນເດີເພງ ບໍ່ຖືກຕ້ອງ");
     });
 
     it("refuses an update that changes nothing or carries unknown fields", () => {

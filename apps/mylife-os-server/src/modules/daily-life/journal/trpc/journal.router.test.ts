@@ -22,6 +22,11 @@ describeProcedures(
             path: `${P}.save`, service: Journal, method: "save", message: "journalSaved",
             input: { date: DAY, content: "Walked by the Mekong.", mood: "VERY_HAPPY" }, invalid: { date: DAY, content: " " },
         },
+        {
+            path: `${P}.save`, service: Journal, method: "save", message: "journalSaved",
+            input: { date: DAY, content: "Walked by the Mekong.", moods: ["VERY_HAPPY", "SLEEPING"] },
+            invalid: { date: DAY, content: "Text", moods: ["CRYING", "CRYING"] },
+        },
         { path: `${P}.getMood`, service: Journal, method: "getMood", input: { date: DAY }, invalid: { date: "2026-02-30" }, args: (input) => [input.date] },
         {
             path: `${P}.saveMood`, service: Journal, method: "saveMood", message: "moodSaved",
@@ -37,7 +42,7 @@ describeProcedures(
 
 // The rules of the mood question's schema, and the mood list both apps share.
 const { describe, expect, it } = await import("bun:test");
-const { getActivitiesValidation, getDailyLifeJournalValidation, getJournalValidation } = await import("@workspace/shared/schema/daily-life");
+const { getActivitiesValidation, getDailyLifeJournalValidation, getJournalValidation, JOURNAL_MOODS_MAX } = await import("@workspace/shared/schema/daily-life");
 const { getJournalValidationLabel, getValidationLabel } = await import("@workspace/shared/locale/daily-life");
 const { LOCALES } = await import("@workspace/shared/locale/common");
 const { MOOD_TYPES } = await import("@workspace/shared/emoji/mood.constants");
@@ -62,6 +67,35 @@ describe("zodValidationSaveMood", () => {
     it("gives the messages in Lao", () => {
         expect(firstMessage(lo.safeParse({ date: DAY, mood: "HAPPY" }))).toBe("ກະລຸນາເລືອກ ອາລົມ ທີ່ຖືກຕ້ອງ");
         expect(firstMessage(lo.safeParse({ date: "2999-01-01", mood: "CRYING" }))).toBe("ວັນທີຕ້ອງບໍ່ແມ່ນວັນທີໃນອະນາຄົດ");
+    });
+});
+
+describe("the moods of a day", () => {
+    const FIVE = MOOD_TYPES.slice(0, JOURNAL_MOODS_MAX);
+    const SIX = MOOD_TYPES.slice(0, JOURNAL_MOODS_MAX + 1);
+    const messageOf = (locale: (typeof LOCALES)[number], moods: unknown) =>
+        getJournalValidation(locale).zodValidationJournalMoods.safeParse(moods).error?.issues[0]?.message ?? null;
+
+    it("can be none and at most five, each only once", () => {
+        expect(JOURNAL_MOODS_MAX).toBe(5);
+        expect(messageOf("en", [])).toBeNull();
+        expect(messageOf("en", FIVE)).toBeNull();
+        expect(messageOf("en", SIX)).toBe("Pick at most 5 moods for one day");
+        expect(messageOf("en", ["CRYING", "SLEEPING", "CRYING"])).toBe("The same mood was picked twice");
+        expect(messageOf("en", ["HAPPY"])).toBe("Mood must be a valid mood");
+    });
+
+    it("gives the messages in Lao", () => {
+        expect(messageOf("lo", SIX)).toBe("ເລືອກອາລົມໄດ້ບໍ່ເກີນ 5 ອັນຕໍ່ມື້");
+        expect(messageOf("lo", ["CRYING", "CRYING"])).toBe("ເລືອກອາລົມດຽວກັນຊ້ຳ");
+    });
+
+    it("are part of the form, and a save may leave them out", () => {
+        const { zodValidationJournalForm: form, zodValidationSaveJournal: save } = getDailyLifeJournalValidation("en");
+        expect(form.safeParse({ content: "Text", moods: SIX }).success).toBe(false);
+        expect(form.parse({ content: "Text", moods: FIVE }).moods).toEqual(FIVE);
+        expect(save.safeParse({ date: DAY, content: "Text", moods: SIX }).success).toBe(false);
+        expect(save.parse({ date: DAY, content: "Text", mood: "CRYING" })).toEqual({ date: DAY, content: "Text", mood: "CRYING" });
     });
 });
 

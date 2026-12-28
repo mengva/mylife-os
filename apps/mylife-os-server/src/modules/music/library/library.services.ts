@@ -5,7 +5,7 @@ import {
     type ZodValidationListListeningHistory,
     type ZodValidationRecordListen,
 } from "@workspace/shared/schema/music";
-import { isUniqueViolation, musicError, toAudioStreamUrl, toNumberBytes, type MusicActor } from "../music.utils";
+import { isUniqueViolation, musicError, toAudioStreamUrl, toNumberBytes, toTrackTitle, type MusicActor } from "../music.utils";
 import {
     MusicLibraryRepository as Repo,
     type LibraryAudioRow,
@@ -22,7 +22,7 @@ import type {
 const toAudioDto = (row: LibraryAudioRow): LibraryAudioDto => ({
     id: row.id,
     kind: row.kind,
-    title: row.title?.trim() || row.asset.fileName,
+    title: toTrackTitle(row),
     fileName: row.asset.fileName,
     mimeType: row.asset.mimeType,
     sizeBytes: toNumberBytes(row.asset.sizeBytes),
@@ -56,7 +56,7 @@ export class MusicLibraryServices {
     static async list(actor: MusicActor, input: ZodValidationListLibrary): Promise<LibraryAudioListDto> {
         const [rows, total] = await Repo.findAudios(
             actor.userId,
-            { kind: input.kind, search: input.search, songId: input.songId },
+            { kind: input.kind, search: input.search, songId: input.songId, folderId: input.folderId },
             input.sort,
             (input.page - 1) * input.limit,
             input.limit

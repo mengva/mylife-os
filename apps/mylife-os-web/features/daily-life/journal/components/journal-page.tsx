@@ -141,7 +141,7 @@ export default function DailyJournalPage() {
                         <JournalEditorCard
                             selectedDate={selected}
                             entry={entry}
-                            dayMood={day.mood}
+                            dayMoods={day.moods}
                             canSave={day.canSave}
                             isFutureDate={isFutureDate}
                             onSave={saveEntry}

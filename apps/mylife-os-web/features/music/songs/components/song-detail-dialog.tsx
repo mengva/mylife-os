@@ -1,6 +1,6 @@
 "use client"
 
-import { Copy, ListPlus, Pencil, Trash2 } from "lucide-react"
+import { Copy, Folder, ListPlus, Pencil, Trash2 } from "lucide-react"
 import { useT } from "next-i18next/client"
 import toast from "react-hot-toast"
 import { Button } from "@workspace/ui/components/button"
@@ -62,14 +62,24 @@ export function SongDetailDialog({ open, onOpenChange, song, isLoading, isError,
                     <DialogDescription className="sr-only">{song.styles.join(", ")}</DialogDescription>
                     <SongStyleChips styles={song.styles} wrap className="mt-1.5" />
                     <p className="mt-1 text-xs text-muted-foreground">
-                      {t("detail.version", { version: song.versionNumber })} ·{" "}
+                      {song.versionCount > 0 && <>{t("detail.version", { version: song.versionNumber })} · </>}
                       {t("updated", { date: formatMomentDay(song.updatedAt) })}
                     </p>
+                    {song.folder && (
+                      <p className="mt-1 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                        <Folder className="size-3.5 shrink-0" aria-hidden="true" />
+                        <span className="wrap-anywhere">{song.folder.name}</span>
+                      </p>
+                    )}
                   </div>
                 </div>
               </DialogHeader>
 
-              <div className="wrap-anywhere whitespace-pre-wrap rounded-xl bg-muted p-4 leading-relaxed text-foreground">{song.lyrics}</div>
+              {song.lyrics ? (
+                <div className="wrap-anywhere whitespace-pre-wrap rounded-xl bg-muted p-4 leading-relaxed text-foreground">{song.lyrics}</div>
+              ) : (
+                <p className="rounded-xl bg-muted p-4 text-muted-foreground">{t("detail.noLyrics")}</p>
+              )}
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -91,7 +101,7 @@ export function SongDetailDialog({ open, onOpenChange, song, isLoading, isError,
             </div>
 
             <DialogFooter className="flex-row flex-wrap justify-end">
-              <Button variant="outline" onClick={copy}>
+              <Button variant="outline" onClick={copy} disabled={!song.lyrics}>
                 <Copy className="size-4" />
                 {t("detail.copy")}
               </Button>

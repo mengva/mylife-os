@@ -3,7 +3,6 @@
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
-import { COMMON_NS } from "../library.constants"
 
 interface Props {
   page: number
@@ -14,7 +13,7 @@ interface Props {
 
 /** Previous / next pager. Hidden when everything fits on one page. */
 export function LibraryPager({ page, total, pageSize, onPage }: Props) {
-  const { t } = useT(COMMON_NS)
+  const { t } = useT("music/common")
   const pages = Math.max(1, Math.ceil(total / pageSize))
   if (pages <= 1) return null
 

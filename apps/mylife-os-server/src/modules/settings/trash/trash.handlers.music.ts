@@ -62,7 +62,12 @@ export const songHandler: TrashHandler<SongSnapshot> = {
         const files = new Set(await MediaRepository.reclaim(userId, present([song.coverAssetId, ...audios.map((audio) => audio.assetId)]), db));
         const coverAssetId = song.coverAssetId && files.has(song.coverAssetId) ? song.coverAssetId : null;
 
-        await db.song.create({ data: { ...song, userId, coverAssetId } });
+        // Its folder may have been deleted since; songs deleted before folders existed have none.
+        const folder = song.folderId
+            ? await db.songFolder.findFirst({ where: { id: song.folderId, userId }, select: { id: true } })
+            : null;
+
+        await db.song.create({ data: { ...song, userId, coverAssetId, folderId: folder?.id ?? null } });
         if (versions.length > 0) await db.songVersion.createMany({ data: versions });
 
         const liveAudios = audios.filter((audio) => files.has(audio.assetId)).map((audio) => ({ ...audio, userId }));

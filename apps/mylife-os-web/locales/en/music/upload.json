@@ -12,7 +12,8 @@
     "primary": "Set as primary audio for this song",
     "searchSong": "Search songs…",
     "noSong": "No songs found.",
-    "needSong": "Audio belongs to a song. Create a song first.",
+    "newSong": "A new song for each file",
+    "newSongHint": "Each file becomes a new song named after the file. You can add the lyrics later.",
     "openSongs": "Go to my songs"
   },
   "drop": {

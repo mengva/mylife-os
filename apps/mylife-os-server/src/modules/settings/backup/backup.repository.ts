@@ -74,11 +74,12 @@ export class BackupRepository {
     }
 
     static async readMusic(userId: string) {
-        const [songs, playlists] = await Promise.all([
+        const [songs, playlists, folders] = await Promise.all([
             prisma.song.findMany({ ...own(userId), include: { versions: true, audios: { include: { asset: AUDIO_FILE } } } }),
             prisma.playlist.findMany({ ...own(userId), include: { items: true } }),
+            prisma.songFolder.findMany(own(userId)),
         ]);
-        return { songs, playlists };
+        return { songs, playlists, folders };
     }
 
     /** Record counts per section, for the backup page. */
@@ -103,6 +104,7 @@ export class BackupRepository {
             contacts,
             songs,
             playlists,
+            songFolders,
         ] = await prisma.$transaction([
             prisma.activityCategory.count(w),
             prisma.activity.count(w),
@@ -122,6 +124,7 @@ export class BackupRepository {
             prisma.contact.count(w),
             prisma.song.count(w),
             prisma.playlist.count(w),
+            prisma.songFolder.count(w),
         ]);
         return {
             profile: 1,
@@ -129,7 +132,7 @@ export class BackupRepository {
             personalGrowth: goals + habits + learningRecords,
             finance:
                 accounts + categories + monthlyBudgets + transactions + transfers + recurringExpenses + savingsGoals + debts + contacts,
-            music: songs + playlists,
+            music: songs + playlists + songFolders,
         };
     }
 }

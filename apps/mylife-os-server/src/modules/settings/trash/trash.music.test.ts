@@ -29,7 +29,7 @@ const conflict = (key: Parameters<typeof getSettingsMessage>[1]) => ({ code: "CO
 
 const song = {
     id: "s1", userId: USER, title: "ດອກຈຳປາ", language: "LO", status: "IDEA", genre: "Ballad, Khaen", styles: ["Ballad", "Khaen"], mood: null,
-    bpm: 90, musicKey: null, description: null, coverAssetId: "cover", isFavorite: true, createdAt: at, updatedAt: at,
+    bpm: 90, musicKey: null, description: null, coverAssetId: "cover", folderId: "f1", isFavorite: true, createdAt: at, updatedAt: at,
 };
 const versions = [1, 2].map((n) => ({ id: `v${n}`, songId: "s1", versionNumber: n, lyrics: `text ${n}`, note: null, createdAt: at }));
 const audio = (id: string, extra: object = {}) => ({
@@ -80,11 +80,13 @@ describe("trash: song", () => {
             "mediaAsset.findMany": ALL_FILES,
             "playlist.updateMany": () => ({ count: 1 }),
             "dailyJournal.findMany": only("j1", "j2"),
+            "songFolder.findFirst": () => ({ id: "f1" }),
         });
         await songHandler.restore(fake.db, actor, await songSnapshot());
 
         expect(fake.args("mediaAsset.updateMany")[0]).toMatchObject({ data: { status: "READY", deletedAt: null } });
         expect(fake.args("song.create")[0]).toEqual({ data: song });
+        expect(fake.args("songFolder.findFirst")[0]).toMatchObject({ where: { id: "f1", userId: USER } });
         expect(fake.args("songVersion.createMany")[0]).toEqual({ data: versions });
         expect(fake.args("songAudio.createMany")[0]).toEqual({ data: [audio("a1", { isPrimary: true }), audio("a2")] });
         expect(fake.args("playlistItem.createMany")).toEqual([
@@ -111,6 +113,19 @@ describe("trash: song", () => {
         expect(fake.args("playlist.updateMany")[0]).toMatchObject({ where: { userId: USER } });
         expect(fake.args("playlistItem.createMany")).toEqual([{ data: [place("i3", "p2", "a2", 1)], skipDuplicates: true }]);
         expect(fake.args("journalSong.createMany")[0]).toMatchObject({ data: [journals[1]] });
+    });
+
+    it("comes back in no folder when its folder was deleted since, or when it was deleted before folders existed", async () => {
+        const gone = fakeDb({ "mediaAsset.findMany": ALL_FILES, "songFolder.findFirst": () => null });
+        const snapshot = await songSnapshot();
+        await songHandler.restore(gone.db, actor, snapshot);
+        expect(gone.args("song.create")[0]).toMatchObject({ data: { id: "s1", folderId: null } });
+
+        const old = fakeDb({ "mediaAsset.findMany": ALL_FILES });
+        const { folderId: _folderId, ...before } = snapshot.song;
+        await songHandler.restore(old.db, actor, { ...snapshot, song: before as never });
+        expect(old.args("songFolder.findFirst")).toEqual([]);
+        expect(old.args("song.create")[0]).toMatchObject({ data: { id: "s1", folderId: null } });
     });
 
     it("moves a track to the end when its place was taken meanwhile, so positions stay unique", async () => {

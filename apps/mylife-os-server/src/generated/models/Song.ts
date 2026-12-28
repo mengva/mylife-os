@@ -47,6 +47,7 @@ export type SongMinAggregateOutputType = {
   description: string | null
   coverAssetId: string | null
   isFavorite: boolean | null
+  folderId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -64,6 +65,7 @@ export type SongMaxAggregateOutputType = {
   description: string | null
   coverAssetId: string | null
   isFavorite: boolean | null
+  folderId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -82,6 +84,7 @@ export type SongCountAggregateOutputType = {
   description: number
   coverAssetId: number
   isFavorite: number
+  folderId: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -109,6 +112,7 @@ export type SongMinAggregateInputType = {
   description?: true
   coverAssetId?: true
   isFavorite?: true
+  folderId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -126,6 +130,7 @@ export type SongMaxAggregateInputType = {
   description?: true
   coverAssetId?: true
   isFavorite?: true
+  folderId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -144,6 +149,7 @@ export type SongCountAggregateInputType = {
   description?: true
   coverAssetId?: true
   isFavorite?: true
+  folderId?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -249,6 +255,7 @@ export type SongGroupByOutputType = {
   description: string | null
   coverAssetId: string | null
   isFavorite: boolean
+  folderId: string | null
   createdAt: Date
   updatedAt: Date
   _count: SongCountAggregateOutputType | null
@@ -290,10 +297,12 @@ export type SongWhereInput = {
   description?: Prisma.StringNullableFilter<"Song"> | string | null
   coverAssetId?: Prisma.UuidNullableFilter<"Song"> | string | null
   isFavorite?: Prisma.BoolFilter<"Song"> | boolean
+  folderId?: Prisma.UuidNullableFilter<"Song"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Song"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Song"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.userWhereInput>
   coverAsset?: Prisma.XOR<Prisma.MediaAssetNullableScalarRelationFilter, Prisma.MediaAssetWhereInput> | null
+  folder?: Prisma.XOR<Prisma.SongFolderNullableScalarRelationFilter, Prisma.SongFolderWhereInput> | null
   versions?: Prisma.SongVersionListRelationFilter
   audios?: Prisma.SongAudioListRelationFilter
   journals?: Prisma.JournalSongListRelationFilter
@@ -314,10 +323,12 @@ export type SongOrderByWithRelationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   coverAssetId?: Prisma.SortOrderInput | Prisma.SortOrder
   isFavorite?: Prisma.SortOrder
+  folderId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.userOrderByWithRelationInput
   coverAsset?: Prisma.MediaAssetOrderByWithRelationInput
+  folder?: Prisma.SongFolderOrderByWithRelationInput
   versions?: Prisma.SongVersionOrderByRelationAggregateInput
   audios?: Prisma.SongAudioOrderByRelationAggregateInput
   journals?: Prisma.JournalSongOrderByRelationAggregateInput
@@ -341,10 +352,12 @@ export type SongWhereUniqueInput = Prisma.AtLeast<{
   musicKey?: Prisma.StringNullableFilter<"Song"> | string | null
   description?: Prisma.StringNullableFilter<"Song"> | string | null
   isFavorite?: Prisma.BoolFilter<"Song"> | boolean
+  folderId?: Prisma.UuidNullableFilter<"Song"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Song"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Song"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.userWhereInput>
   coverAsset?: Prisma.XOR<Prisma.MediaAssetNullableScalarRelationFilter, Prisma.MediaAssetWhereInput> | null
+  folder?: Prisma.XOR<Prisma.SongFolderNullableScalarRelationFilter, Prisma.SongFolderWhereInput> | null
   versions?: Prisma.SongVersionListRelationFilter
   audios?: Prisma.SongAudioListRelationFilter
   journals?: Prisma.JournalSongListRelationFilter
@@ -365,6 +378,7 @@ export type SongOrderByWithAggregationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   coverAssetId?: Prisma.SortOrderInput | Prisma.SortOrder
   isFavorite?: Prisma.SortOrder
+  folderId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.SongCountOrderByAggregateInput
@@ -391,6 +405,7 @@ export type SongScalarWhereWithAggregatesInput = {
   description?: Prisma.StringNullableWithAggregatesFilter<"Song"> | string | null
   coverAssetId?: Prisma.UuidNullableWithAggregatesFilter<"Song"> | string | null
   isFavorite?: Prisma.BoolWithAggregatesFilter<"Song"> | boolean
+  folderId?: Prisma.UuidNullableWithAggregatesFilter<"Song"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Song"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Song"> | Date | string
 }
@@ -411,6 +426,7 @@ export type SongCreateInput = {
   updatedAt?: Date | string
   user: Prisma.userCreateNestedOneWithoutSongsInput
   coverAsset?: Prisma.MediaAssetCreateNestedOneWithoutSongCoverInput
+  folder?: Prisma.SongFolderCreateNestedOneWithoutSongsInput
   versions?: Prisma.SongVersionCreateNestedManyWithoutSongInput
   audios?: Prisma.SongAudioCreateNestedManyWithoutSongInput
   journals?: Prisma.JournalSongCreateNestedManyWithoutSongInput
@@ -431,6 +447,7 @@ export type SongUncheckedCreateInput = {
   description?: string | null
   coverAssetId?: string | null
   isFavorite?: boolean
+  folderId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   versions?: Prisma.SongVersionUncheckedCreateNestedManyWithoutSongInput
@@ -455,6 +472,7 @@ export type SongUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.userUpdateOneRequiredWithoutSongsNestedInput
   coverAsset?: Prisma.MediaAssetUpdateOneWithoutSongCoverNestedInput
+  folder?: Prisma.SongFolderUpdateOneWithoutSongsNestedInput
   versions?: Prisma.SongVersionUpdateManyWithoutSongNestedInput
   audios?: Prisma.SongAudioUpdateManyWithoutSongNestedInput
   journals?: Prisma.JournalSongUpdateManyWithoutSongNestedInput
@@ -475,6 +493,7 @@ export type SongUncheckedUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverAssetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  folderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   versions?: Prisma.SongVersionUncheckedUpdateManyWithoutSongNestedInput
@@ -497,6 +516,7 @@ export type SongCreateManyInput = {
   description?: string | null
   coverAssetId?: string | null
   isFavorite?: boolean
+  folderId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -531,6 +551,7 @@ export type SongUncheckedUpdateManyInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverAssetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  folderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -564,6 +585,7 @@ export type SongCountOrderByAggregateInput = {
   description?: Prisma.SortOrder
   coverAssetId?: Prisma.SortOrder
   isFavorite?: Prisma.SortOrder
+  folderId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -585,6 +607,7 @@ export type SongMaxOrderByAggregateInput = {
   description?: Prisma.SortOrder
   coverAssetId?: Prisma.SortOrder
   isFavorite?: Prisma.SortOrder
+  folderId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -602,6 +625,7 @@ export type SongMinOrderByAggregateInput = {
   description?: Prisma.SortOrder
   coverAssetId?: Prisma.SortOrder
   isFavorite?: Prisma.SortOrder
+  folderId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -710,6 +734,48 @@ export type NullableEnumMoodTypeFieldUpdateOperationsInput = {
   set?: $Enums.MoodType | null
 }
 
+export type SongCreateNestedManyWithoutFolderInput = {
+  create?: Prisma.XOR<Prisma.SongCreateWithoutFolderInput, Prisma.SongUncheckedCreateWithoutFolderInput> | Prisma.SongCreateWithoutFolderInput[] | Prisma.SongUncheckedCreateWithoutFolderInput[]
+  connectOrCreate?: Prisma.SongCreateOrConnectWithoutFolderInput | Prisma.SongCreateOrConnectWithoutFolderInput[]
+  createMany?: Prisma.SongCreateManyFolderInputEnvelope
+  connect?: Prisma.SongWhereUniqueInput | Prisma.SongWhereUniqueInput[]
+}
+
+export type SongUncheckedCreateNestedManyWithoutFolderInput = {
+  create?: Prisma.XOR<Prisma.SongCreateWithoutFolderInput, Prisma.SongUncheckedCreateWithoutFolderInput> | Prisma.SongCreateWithoutFolderInput[] | Prisma.SongUncheckedCreateWithoutFolderInput[]
+  connectOrCreate?: Prisma.SongCreateOrConnectWithoutFolderInput | Prisma.SongCreateOrConnectWithoutFolderInput[]
+  createMany?: Prisma.SongCreateManyFolderInputEnvelope
+  connect?: Prisma.SongWhereUniqueInput | Prisma.SongWhereUniqueInput[]
+}
+
+export type SongUpdateManyWithoutFolderNestedInput = {
+  create?: Prisma.XOR<Prisma.SongCreateWithoutFolderInput, Prisma.SongUncheckedCreateWithoutFolderInput> | Prisma.SongCreateWithoutFolderInput[] | Prisma.SongUncheckedCreateWithoutFolderInput[]
+  connectOrCreate?: Prisma.SongCreateOrConnectWithoutFolderInput | Prisma.SongCreateOrConnectWithoutFolderInput[]
+  upsert?: Prisma.SongUpsertWithWhereUniqueWithoutFolderInput | Prisma.SongUpsertWithWhereUniqueWithoutFolderInput[]
+  createMany?: Prisma.SongCreateManyFolderInputEnvelope
+  set?: Prisma.SongWhereUniqueInput | Prisma.SongWhereUniqueInput[]
+  disconnect?: Prisma.SongWhereUniqueInput | Prisma.SongWhereUniqueInput[]
+  delete?: Prisma.SongWhereUniqueInput | Prisma.SongWhereUniqueInput[]
+  connect?: Prisma.SongWhereUniqueInput | Prisma.SongWhereUniqueInput[]
+  update?: Prisma.SongUpdateWithWhereUniqueWithoutFolderInput | Prisma.SongUpdateWithWhereUniqueWithoutFolderInput[]
+  updateMany?: Prisma.SongUpdateManyWithWhereWithoutFolderInput | Prisma.SongUpdateManyWithWhereWithoutFolderInput[]
+  deleteMany?: Prisma.SongScalarWhereInput | Prisma.SongScalarWhereInput[]
+}
+
+export type SongUncheckedUpdateManyWithoutFolderNestedInput = {
+  create?: Prisma.XOR<Prisma.SongCreateWithoutFolderInput, Prisma.SongUncheckedCreateWithoutFolderInput> | Prisma.SongCreateWithoutFolderInput[] | Prisma.SongUncheckedCreateWithoutFolderInput[]
+  connectOrCreate?: Prisma.SongCreateOrConnectWithoutFolderInput | Prisma.SongCreateOrConnectWithoutFolderInput[]
+  upsert?: Prisma.SongUpsertWithWhereUniqueWithoutFolderInput | Prisma.SongUpsertWithWhereUniqueWithoutFolderInput[]
+  createMany?: Prisma.SongCreateManyFolderInputEnvelope
+  set?: Prisma.SongWhereUniqueInput | Prisma.SongWhereUniqueInput[]
+  disconnect?: Prisma.SongWhereUniqueInput | Prisma.SongWhereUniqueInput[]
+  delete?: Prisma.SongWhereUniqueInput | Prisma.SongWhereUniqueInput[]
+  connect?: Prisma.SongWhereUniqueInput | Prisma.SongWhereUniqueInput[]
+  update?: Prisma.SongUpdateWithWhereUniqueWithoutFolderInput | Prisma.SongUpdateWithWhereUniqueWithoutFolderInput[]
+  updateMany?: Prisma.SongUpdateManyWithWhereWithoutFolderInput | Prisma.SongUpdateManyWithWhereWithoutFolderInput[]
+  deleteMany?: Prisma.SongScalarWhereInput | Prisma.SongScalarWhereInput[]
+}
+
 export type SongCreateNestedOneWithoutVersionsInput = {
   create?: Prisma.XOR<Prisma.SongCreateWithoutVersionsInput, Prisma.SongUncheckedCreateWithoutVersionsInput>
   connectOrCreate?: Prisma.SongCreateOrConnectWithoutVersionsInput
@@ -781,6 +847,7 @@ export type SongCreateWithoutUserInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   coverAsset?: Prisma.MediaAssetCreateNestedOneWithoutSongCoverInput
+  folder?: Prisma.SongFolderCreateNestedOneWithoutSongsInput
   versions?: Prisma.SongVersionCreateNestedManyWithoutSongInput
   audios?: Prisma.SongAudioCreateNestedManyWithoutSongInput
   journals?: Prisma.JournalSongCreateNestedManyWithoutSongInput
@@ -800,6 +867,7 @@ export type SongUncheckedCreateWithoutUserInput = {
   description?: string | null
   coverAssetId?: string | null
   isFavorite?: boolean
+  folderId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   versions?: Prisma.SongVersionUncheckedCreateNestedManyWithoutSongInput
@@ -851,6 +919,7 @@ export type SongScalarWhereInput = {
   description?: Prisma.StringNullableFilter<"Song"> | string | null
   coverAssetId?: Prisma.UuidNullableFilter<"Song"> | string | null
   isFavorite?: Prisma.BoolFilter<"Song"> | boolean
+  folderId?: Prisma.UuidNullableFilter<"Song"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Song"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Song"> | Date | string
 }
@@ -870,6 +939,7 @@ export type SongCreateWithoutCoverAssetInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.userCreateNestedOneWithoutSongsInput
+  folder?: Prisma.SongFolderCreateNestedOneWithoutSongsInput
   versions?: Prisma.SongVersionCreateNestedManyWithoutSongInput
   audios?: Prisma.SongAudioCreateNestedManyWithoutSongInput
   journals?: Prisma.JournalSongCreateNestedManyWithoutSongInput
@@ -889,6 +959,7 @@ export type SongUncheckedCreateWithoutCoverAssetInput = {
   musicKey?: string | null
   description?: string | null
   isFavorite?: boolean
+  folderId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   versions?: Prisma.SongVersionUncheckedCreateNestedManyWithoutSongInput
@@ -928,6 +999,7 @@ export type SongUpdateWithoutCoverAssetInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.userUpdateOneRequiredWithoutSongsNestedInput
+  folder?: Prisma.SongFolderUpdateOneWithoutSongsNestedInput
   versions?: Prisma.SongVersionUpdateManyWithoutSongNestedInput
   audios?: Prisma.SongAudioUpdateManyWithoutSongNestedInput
   journals?: Prisma.JournalSongUpdateManyWithoutSongNestedInput
@@ -947,12 +1019,83 @@ export type SongUncheckedUpdateWithoutCoverAssetInput = {
   musicKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  folderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   versions?: Prisma.SongVersionUncheckedUpdateManyWithoutSongNestedInput
   audios?: Prisma.SongAudioUncheckedUpdateManyWithoutSongNestedInput
   journals?: Prisma.JournalSongUncheckedUpdateManyWithoutSongNestedInput
   listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutSongNestedInput
+}
+
+export type SongCreateWithoutFolderInput = {
+  id?: string
+  title: string
+  language?: $Enums.SongLanguage
+  status?: $Enums.SongStatus
+  genre?: string | null
+  styles?: Prisma.SongCreatestylesInput | string[]
+  mood?: $Enums.MoodType | null
+  bpm?: number | null
+  musicKey?: string | null
+  description?: string | null
+  isFavorite?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.userCreateNestedOneWithoutSongsInput
+  coverAsset?: Prisma.MediaAssetCreateNestedOneWithoutSongCoverInput
+  versions?: Prisma.SongVersionCreateNestedManyWithoutSongInput
+  audios?: Prisma.SongAudioCreateNestedManyWithoutSongInput
+  journals?: Prisma.JournalSongCreateNestedManyWithoutSongInput
+  listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutSongInput
+}
+
+export type SongUncheckedCreateWithoutFolderInput = {
+  id?: string
+  userId: string
+  title: string
+  language?: $Enums.SongLanguage
+  status?: $Enums.SongStatus
+  genre?: string | null
+  styles?: Prisma.SongCreatestylesInput | string[]
+  mood?: $Enums.MoodType | null
+  bpm?: number | null
+  musicKey?: string | null
+  description?: string | null
+  coverAssetId?: string | null
+  isFavorite?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  versions?: Prisma.SongVersionUncheckedCreateNestedManyWithoutSongInput
+  audios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutSongInput
+  journals?: Prisma.JournalSongUncheckedCreateNestedManyWithoutSongInput
+  listeningHistories?: Prisma.ListeningHistoryUncheckedCreateNestedManyWithoutSongInput
+}
+
+export type SongCreateOrConnectWithoutFolderInput = {
+  where: Prisma.SongWhereUniqueInput
+  create: Prisma.XOR<Prisma.SongCreateWithoutFolderInput, Prisma.SongUncheckedCreateWithoutFolderInput>
+}
+
+export type SongCreateManyFolderInputEnvelope = {
+  data: Prisma.SongCreateManyFolderInput | Prisma.SongCreateManyFolderInput[]
+  skipDuplicates?: boolean
+}
+
+export type SongUpsertWithWhereUniqueWithoutFolderInput = {
+  where: Prisma.SongWhereUniqueInput
+  update: Prisma.XOR<Prisma.SongUpdateWithoutFolderInput, Prisma.SongUncheckedUpdateWithoutFolderInput>
+  create: Prisma.XOR<Prisma.SongCreateWithoutFolderInput, Prisma.SongUncheckedCreateWithoutFolderInput>
+}
+
+export type SongUpdateWithWhereUniqueWithoutFolderInput = {
+  where: Prisma.SongWhereUniqueInput
+  data: Prisma.XOR<Prisma.SongUpdateWithoutFolderInput, Prisma.SongUncheckedUpdateWithoutFolderInput>
+}
+
+export type SongUpdateManyWithWhereWithoutFolderInput = {
+  where: Prisma.SongScalarWhereInput
+  data: Prisma.XOR<Prisma.SongUpdateManyMutationInput, Prisma.SongUncheckedUpdateManyWithoutFolderInput>
 }
 
 export type SongCreateWithoutVersionsInput = {
@@ -971,6 +1114,7 @@ export type SongCreateWithoutVersionsInput = {
   updatedAt?: Date | string
   user: Prisma.userCreateNestedOneWithoutSongsInput
   coverAsset?: Prisma.MediaAssetCreateNestedOneWithoutSongCoverInput
+  folder?: Prisma.SongFolderCreateNestedOneWithoutSongsInput
   audios?: Prisma.SongAudioCreateNestedManyWithoutSongInput
   journals?: Prisma.JournalSongCreateNestedManyWithoutSongInput
   listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutSongInput
@@ -990,6 +1134,7 @@ export type SongUncheckedCreateWithoutVersionsInput = {
   description?: string | null
   coverAssetId?: string | null
   isFavorite?: boolean
+  folderId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   audios?: Prisma.SongAudioUncheckedCreateNestedManyWithoutSongInput
@@ -1029,6 +1174,7 @@ export type SongUpdateWithoutVersionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.userUpdateOneRequiredWithoutSongsNestedInput
   coverAsset?: Prisma.MediaAssetUpdateOneWithoutSongCoverNestedInput
+  folder?: Prisma.SongFolderUpdateOneWithoutSongsNestedInput
   audios?: Prisma.SongAudioUpdateManyWithoutSongNestedInput
   journals?: Prisma.JournalSongUpdateManyWithoutSongNestedInput
   listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutSongNestedInput
@@ -1048,6 +1194,7 @@ export type SongUncheckedUpdateWithoutVersionsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverAssetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  folderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   audios?: Prisma.SongAudioUncheckedUpdateManyWithoutSongNestedInput
@@ -1071,6 +1218,7 @@ export type SongCreateWithoutAudiosInput = {
   updatedAt?: Date | string
   user: Prisma.userCreateNestedOneWithoutSongsInput
   coverAsset?: Prisma.MediaAssetCreateNestedOneWithoutSongCoverInput
+  folder?: Prisma.SongFolderCreateNestedOneWithoutSongsInput
   versions?: Prisma.SongVersionCreateNestedManyWithoutSongInput
   journals?: Prisma.JournalSongCreateNestedManyWithoutSongInput
   listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutSongInput
@@ -1090,6 +1238,7 @@ export type SongUncheckedCreateWithoutAudiosInput = {
   description?: string | null
   coverAssetId?: string | null
   isFavorite?: boolean
+  folderId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   versions?: Prisma.SongVersionUncheckedCreateNestedManyWithoutSongInput
@@ -1129,6 +1278,7 @@ export type SongUpdateWithoutAudiosInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.userUpdateOneRequiredWithoutSongsNestedInput
   coverAsset?: Prisma.MediaAssetUpdateOneWithoutSongCoverNestedInput
+  folder?: Prisma.SongFolderUpdateOneWithoutSongsNestedInput
   versions?: Prisma.SongVersionUpdateManyWithoutSongNestedInput
   journals?: Prisma.JournalSongUpdateManyWithoutSongNestedInput
   listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutSongNestedInput
@@ -1148,6 +1298,7 @@ export type SongUncheckedUpdateWithoutAudiosInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverAssetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  folderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   versions?: Prisma.SongVersionUncheckedUpdateManyWithoutSongNestedInput
@@ -1171,6 +1322,7 @@ export type SongCreateWithoutJournalsInput = {
   updatedAt?: Date | string
   user: Prisma.userCreateNestedOneWithoutSongsInput
   coverAsset?: Prisma.MediaAssetCreateNestedOneWithoutSongCoverInput
+  folder?: Prisma.SongFolderCreateNestedOneWithoutSongsInput
   versions?: Prisma.SongVersionCreateNestedManyWithoutSongInput
   audios?: Prisma.SongAudioCreateNestedManyWithoutSongInput
   listeningHistories?: Prisma.ListeningHistoryCreateNestedManyWithoutSongInput
@@ -1190,6 +1342,7 @@ export type SongUncheckedCreateWithoutJournalsInput = {
   description?: string | null
   coverAssetId?: string | null
   isFavorite?: boolean
+  folderId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   versions?: Prisma.SongVersionUncheckedCreateNestedManyWithoutSongInput
@@ -1229,6 +1382,7 @@ export type SongUpdateWithoutJournalsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.userUpdateOneRequiredWithoutSongsNestedInput
   coverAsset?: Prisma.MediaAssetUpdateOneWithoutSongCoverNestedInput
+  folder?: Prisma.SongFolderUpdateOneWithoutSongsNestedInput
   versions?: Prisma.SongVersionUpdateManyWithoutSongNestedInput
   audios?: Prisma.SongAudioUpdateManyWithoutSongNestedInput
   listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutSongNestedInput
@@ -1248,6 +1402,7 @@ export type SongUncheckedUpdateWithoutJournalsInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverAssetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  folderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   versions?: Prisma.SongVersionUncheckedUpdateManyWithoutSongNestedInput
@@ -1271,6 +1426,7 @@ export type SongCreateWithoutListeningHistoriesInput = {
   updatedAt?: Date | string
   user: Prisma.userCreateNestedOneWithoutSongsInput
   coverAsset?: Prisma.MediaAssetCreateNestedOneWithoutSongCoverInput
+  folder?: Prisma.SongFolderCreateNestedOneWithoutSongsInput
   versions?: Prisma.SongVersionCreateNestedManyWithoutSongInput
   audios?: Prisma.SongAudioCreateNestedManyWithoutSongInput
   journals?: Prisma.JournalSongCreateNestedManyWithoutSongInput
@@ -1290,6 +1446,7 @@ export type SongUncheckedCreateWithoutListeningHistoriesInput = {
   description?: string | null
   coverAssetId?: string | null
   isFavorite?: boolean
+  folderId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   versions?: Prisma.SongVersionUncheckedCreateNestedManyWithoutSongInput
@@ -1329,6 +1486,7 @@ export type SongUpdateWithoutListeningHistoriesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.userUpdateOneRequiredWithoutSongsNestedInput
   coverAsset?: Prisma.MediaAssetUpdateOneWithoutSongCoverNestedInput
+  folder?: Prisma.SongFolderUpdateOneWithoutSongsNestedInput
   versions?: Prisma.SongVersionUpdateManyWithoutSongNestedInput
   audios?: Prisma.SongAudioUpdateManyWithoutSongNestedInput
   journals?: Prisma.JournalSongUpdateManyWithoutSongNestedInput
@@ -1348,6 +1506,7 @@ export type SongUncheckedUpdateWithoutListeningHistoriesInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverAssetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  folderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   versions?: Prisma.SongVersionUncheckedUpdateManyWithoutSongNestedInput
@@ -1368,6 +1527,7 @@ export type SongCreateManyUserInput = {
   description?: string | null
   coverAssetId?: string | null
   isFavorite?: boolean
+  folderId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1387,6 +1547,7 @@ export type SongUpdateWithoutUserInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   coverAsset?: Prisma.MediaAssetUpdateOneWithoutSongCoverNestedInput
+  folder?: Prisma.SongFolderUpdateOneWithoutSongsNestedInput
   versions?: Prisma.SongVersionUpdateManyWithoutSongNestedInput
   audios?: Prisma.SongAudioUpdateManyWithoutSongNestedInput
   journals?: Prisma.JournalSongUpdateManyWithoutSongNestedInput
@@ -1406,6 +1567,7 @@ export type SongUncheckedUpdateWithoutUserInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverAssetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  folderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   versions?: Prisma.SongVersionUncheckedUpdateManyWithoutSongNestedInput
@@ -1416,6 +1578,87 @@ export type SongUncheckedUpdateWithoutUserInput = {
 
 export type SongUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  language?: Prisma.EnumSongLanguageFieldUpdateOperationsInput | $Enums.SongLanguage
+  status?: Prisma.EnumSongStatusFieldUpdateOperationsInput | $Enums.SongStatus
+  genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  styles?: Prisma.SongUpdatestylesInput | string[]
+  mood?: Prisma.NullableEnumMoodTypeFieldUpdateOperationsInput | $Enums.MoodType | null
+  bpm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  musicKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverAssetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  folderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type SongCreateManyFolderInput = {
+  id?: string
+  userId: string
+  title: string
+  language?: $Enums.SongLanguage
+  status?: $Enums.SongStatus
+  genre?: string | null
+  styles?: Prisma.SongCreatestylesInput | string[]
+  mood?: $Enums.MoodType | null
+  bpm?: number | null
+  musicKey?: string | null
+  description?: string | null
+  coverAssetId?: string | null
+  isFavorite?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type SongUpdateWithoutFolderInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  language?: Prisma.EnumSongLanguageFieldUpdateOperationsInput | $Enums.SongLanguage
+  status?: Prisma.EnumSongStatusFieldUpdateOperationsInput | $Enums.SongStatus
+  genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  styles?: Prisma.SongUpdatestylesInput | string[]
+  mood?: Prisma.NullableEnumMoodTypeFieldUpdateOperationsInput | $Enums.MoodType | null
+  bpm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  musicKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.userUpdateOneRequiredWithoutSongsNestedInput
+  coverAsset?: Prisma.MediaAssetUpdateOneWithoutSongCoverNestedInput
+  versions?: Prisma.SongVersionUpdateManyWithoutSongNestedInput
+  audios?: Prisma.SongAudioUpdateManyWithoutSongNestedInput
+  journals?: Prisma.JournalSongUpdateManyWithoutSongNestedInput
+  listeningHistories?: Prisma.ListeningHistoryUpdateManyWithoutSongNestedInput
+}
+
+export type SongUncheckedUpdateWithoutFolderInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  language?: Prisma.EnumSongLanguageFieldUpdateOperationsInput | $Enums.SongLanguage
+  status?: Prisma.EnumSongStatusFieldUpdateOperationsInput | $Enums.SongStatus
+  genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  styles?: Prisma.SongUpdatestylesInput | string[]
+  mood?: Prisma.NullableEnumMoodTypeFieldUpdateOperationsInput | $Enums.MoodType | null
+  bpm?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  musicKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverAssetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  versions?: Prisma.SongVersionUncheckedUpdateManyWithoutSongNestedInput
+  audios?: Prisma.SongAudioUncheckedUpdateManyWithoutSongNestedInput
+  journals?: Prisma.JournalSongUncheckedUpdateManyWithoutSongNestedInput
+  listeningHistories?: Prisma.ListeningHistoryUncheckedUpdateManyWithoutSongNestedInput
+}
+
+export type SongUncheckedUpdateManyWithoutFolderInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   language?: Prisma.EnumSongLanguageFieldUpdateOperationsInput | $Enums.SongLanguage
   status?: Prisma.EnumSongStatusFieldUpdateOperationsInput | $Enums.SongStatus
@@ -1503,10 +1746,12 @@ export type SongSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   description?: boolean
   coverAssetId?: boolean
   isFavorite?: boolean
+  folderId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
   coverAsset?: boolean | Prisma.Song$coverAssetArgs<ExtArgs>
+  folder?: boolean | Prisma.Song$folderArgs<ExtArgs>
   versions?: boolean | Prisma.Song$versionsArgs<ExtArgs>
   audios?: boolean | Prisma.Song$audiosArgs<ExtArgs>
   journals?: boolean | Prisma.Song$journalsArgs<ExtArgs>
@@ -1528,10 +1773,12 @@ export type SongSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   description?: boolean
   coverAssetId?: boolean
   isFavorite?: boolean
+  folderId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
   coverAsset?: boolean | Prisma.Song$coverAssetArgs<ExtArgs>
+  folder?: boolean | Prisma.Song$folderArgs<ExtArgs>
 }, ExtArgs["result"]["song"]>
 
 export type SongSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1548,10 +1795,12 @@ export type SongSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   description?: boolean
   coverAssetId?: boolean
   isFavorite?: boolean
+  folderId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
   coverAsset?: boolean | Prisma.Song$coverAssetArgs<ExtArgs>
+  folder?: boolean | Prisma.Song$folderArgs<ExtArgs>
 }, ExtArgs["result"]["song"]>
 
 export type SongSelectScalar = {
@@ -1568,14 +1817,16 @@ export type SongSelectScalar = {
   description?: boolean
   coverAssetId?: boolean
   isFavorite?: boolean
+  folderId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type SongOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "title" | "language" | "status" | "genre" | "styles" | "mood" | "bpm" | "musicKey" | "description" | "coverAssetId" | "isFavorite" | "createdAt" | "updatedAt", ExtArgs["result"]["song"]>
+export type SongOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "title" | "language" | "status" | "genre" | "styles" | "mood" | "bpm" | "musicKey" | "description" | "coverAssetId" | "isFavorite" | "folderId" | "createdAt" | "updatedAt", ExtArgs["result"]["song"]>
 export type SongInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
   coverAsset?: boolean | Prisma.Song$coverAssetArgs<ExtArgs>
+  folder?: boolean | Prisma.Song$folderArgs<ExtArgs>
   versions?: boolean | Prisma.Song$versionsArgs<ExtArgs>
   audios?: boolean | Prisma.Song$audiosArgs<ExtArgs>
   journals?: boolean | Prisma.Song$journalsArgs<ExtArgs>
@@ -1585,10 +1836,12 @@ export type SongInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
 export type SongIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
   coverAsset?: boolean | Prisma.Song$coverAssetArgs<ExtArgs>
+  folder?: boolean | Prisma.Song$folderArgs<ExtArgs>
 }
 export type SongIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.userDefaultArgs<ExtArgs>
   coverAsset?: boolean | Prisma.Song$coverAssetArgs<ExtArgs>
+  folder?: boolean | Prisma.Song$folderArgs<ExtArgs>
 }
 
 export type $SongPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1596,6 +1849,7 @@ export type $SongPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   objects: {
     user: Prisma.$userPayload<ExtArgs>
     coverAsset: Prisma.$MediaAssetPayload<ExtArgs> | null
+    folder: Prisma.$SongFolderPayload<ExtArgs> | null
     versions: Prisma.$SongVersionPayload<ExtArgs>[]
     audios: Prisma.$SongAudioPayload<ExtArgs>[]
     journals: Prisma.$JournalSongPayload<ExtArgs>[]
@@ -1624,6 +1878,10 @@ export type $SongPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
      */
     coverAssetId: string | null
     isFavorite: boolean
+    /**
+     * The folder the user put it in, if any. Deleting the folder keeps the song.
+     */
+    folderId: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["song"]>
@@ -2022,6 +2280,7 @@ export interface Prisma__SongClient<T, Null = never, ExtArgs extends runtime.Typ
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.userDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.userDefaultArgs<ExtArgs>>): Prisma.Prisma__userClient<runtime.Types.Result.GetResult<Prisma.$userPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   coverAsset<T extends Prisma.Song$coverAssetArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Song$coverAssetArgs<ExtArgs>>): Prisma.Prisma__MediaAssetClient<runtime.Types.Result.GetResult<Prisma.$MediaAssetPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  folder<T extends Prisma.Song$folderArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Song$folderArgs<ExtArgs>>): Prisma.Prisma__SongFolderClient<runtime.Types.Result.GetResult<Prisma.$SongFolderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   versions<T extends Prisma.Song$versionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Song$versionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SongVersionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   audios<T extends Prisma.Song$audiosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Song$audiosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SongAudioPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   journals<T extends Prisma.Song$journalsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Song$journalsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$JournalSongPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2068,6 +2327,7 @@ export interface SongFieldRefs {
   readonly description: Prisma.FieldRef<"Song", 'String'>
   readonly coverAssetId: Prisma.FieldRef<"Song", 'String'>
   readonly isFavorite: Prisma.FieldRef<"Song", 'Boolean'>
+  readonly folderId: Prisma.FieldRef<"Song", 'String'>
   readonly createdAt: Prisma.FieldRef<"Song", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Song", 'DateTime'>
 }
@@ -2487,6 +2747,25 @@ export type Song$coverAssetArgs<ExtArgs extends runtime.Types.Extensions.Interna
    */
   include?: Prisma.MediaAssetInclude<ExtArgs> | null
   where?: Prisma.MediaAssetWhereInput
+}
+
+/**
+ * Song.folder
+ */
+export type Song$folderArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SongFolder
+   */
+  select?: Prisma.SongFolderSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SongFolder
+   */
+  omit?: Prisma.SongFolderOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SongFolderInclude<ExtArgs> | null
+  where?: Prisma.SongFolderWhereInput
 }
 
 /**

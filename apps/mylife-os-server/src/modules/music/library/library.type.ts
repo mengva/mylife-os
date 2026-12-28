@@ -11,7 +11,7 @@ export interface LibrarySongDto {
 export interface LibraryAudioDto {
     id: string;
     kind: AudioKind;
-    /** Audio title, or the file name when no title was given. */
+    /** Audio title, or the name of the song when no title was given. */
     title: string;
     fileName: string;
     mimeType: string;

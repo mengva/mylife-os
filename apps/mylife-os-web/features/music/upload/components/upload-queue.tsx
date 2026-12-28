@@ -12,7 +12,7 @@ interface Props {
   queue: UploadQueueItem[]
   running: boolean
   waitingCount: number
-  /** A song is chosen, so the files have somewhere to go. */
+  /** The settings are on the screen, so the user sees where the files go. */
   canStart: boolean
   hasFinished: boolean
   onRemove: (id: number) => void

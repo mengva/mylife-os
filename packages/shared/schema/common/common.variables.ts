@@ -227,6 +227,7 @@ export const zodValidationSavingsContributionId = defaultUuidSchemas.zodValidati
 export const zodValidationSavingsGoalId = defaultUuidSchemas.zodValidationSavingsGoalId;
 export const zodValidationSessionId = defaultUuidSchemas.zodValidationSessionId;
 export const zodValidationSongAudioId = defaultUuidSchemas.zodValidationSongAudioId;
+export const zodValidationSongFolderId = defaultUuidSchemas.zodValidationSongFolderId;
 export const zodValidationSongId = defaultUuidSchemas.zodValidationSongId;
 export const zodValidationSongVersionId = defaultUuidSchemas.zodValidationSongVersionId;
 export const zodValidationMediaAssetId = defaultUuidSchemas.zodValidationMediaAssetId;

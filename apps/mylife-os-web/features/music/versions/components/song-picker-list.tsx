@@ -6,7 +6,7 @@ import { cn } from "@workspace/ui/lib/utils"
 import { Input } from "@workspace/ui/components/input"
 import { SONG_SEARCH_MAX_LENGTH } from "@workspace/shared/schema/music"
 import { MusicCover } from "@/components/music/music-cover"
-import { LibraryPager } from "@/features/music/library"
+import { LibraryPager } from "@/components/music/library-pager"
 import { NS, SONG_PICKER_PAGE_SIZE } from "../versions.constants"
 import type { VersionSong } from "../versions.types"
 

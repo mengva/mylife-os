@@ -2,32 +2,33 @@
 
 import { useEffect } from "react"
 import Link from "next/link"
-import { Pause, Play, SkipBack, SkipForward, X } from "lucide-react"
+import { Pause, Play, Repeat1, SkipBack, SkipForward, X } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
+import { cn } from "@workspace/ui/lib/utils"
 import { FavoriteButton } from "@/components/music/favorite-button"
 import { MusicCover } from "@/components/music/music-cover"
 import { formatDuration } from "@/lib/music/music-format"
-import trpc from "@/lib/trpc/client"
+import { useCurrentTrack } from "../hooks/use-current-track"
 import { usePlayer } from "../hooks/use-player"
 import { playerControls } from "../player.controls"
 import { BAR_HEIGHT, LIBRARY_HREF, NS } from "../player.constants"
 import { usePlayerStore } from "../player.store"
 import type { PlayerTrack } from "../player.types"
+import { trackSubtitle } from "../player.utils"
 
 /** The one music player of the app. It stays while pages change, and shows nothing until something is played. */
 export function PlayerBar() {
   usePlayer()
-  const track = usePlayerStore((state) => state.current)
-  return track && <Bar track={track} />
+  const { track, song } = useCurrentTrack()
+  return track && <Bar track={track} song={song} />
 }
 
-function Bar({ track }: { track: PlayerTrack }) {
+function Bar({ track, song }: { track: PlayerTrack; song: ReturnType<typeof useCurrentTrack>["song"] }) {
   const { t } = useT(NS)
   const isPlaying = usePlayerStore((state) => state.isPlaying)
   const hasError = usePlayerStore((state) => state.hasError)
-  // The cover and the heart of now, not of the moment the song was started.
-  const { data: song } = trpc.app.music.songs.get.useQuery({ id: track.song.id })
+  const repeatOne = usePlayerStore((state) => state.repeatOne)
 
   // What else is at the bottom of the screen makes room: messages, and pages as high as the screen.
   useEffect(() => {
@@ -54,7 +55,7 @@ function Bar({ track }: { track: PlayerTrack }) {
               {t("player.error")}
             </small>
           ) : (
-            <small className="block truncate text-muted-foreground">{track.song.title}</small>
+            <small className="block truncate text-muted-foreground">{trackSubtitle(track)}</small>
           )}
         </div>
         <div className="flex shrink-0 items-center gap-1">
@@ -71,6 +72,18 @@ function Bar({ track }: { track: PlayerTrack }) {
           </Button>
           <Button variant="ghost" size="icon-lg" onClick={playerControls.next} aria-label={t("player.next")}>
             <SkipForward className="size-4.5" />
+          </Button>
+          {/* A phone has no room for it here: there it is in the card of the library. */}
+          <Button
+            variant="ghost"
+            size="icon-lg"
+            onClick={playerControls.toggleRepeatOne}
+            aria-pressed={repeatOne}
+            aria-label={t("player.repeatOne")}
+            title={t("player.repeatOne")}
+            className={cn("max-sm:hidden", repeatOne && "bg-brand-soft text-primary hover:bg-brand-soft hover:text-primary")}
+          >
+            <Repeat1 className="size-4.5" />
           </Button>
         </div>
         {song && <FavoriteButton songId={song.id} title={song.title} isFavorite={song.isFavorite} />}

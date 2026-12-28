@@ -1,20 +1,27 @@
 "use client"
 
-import { Disc3, Pause, Play, SkipBack, SkipForward } from "lucide-react"
+import { Disc3, Pause, Pencil, Play, Repeat1, SkipBack, SkipForward } from "lucide-react"
 import { useT } from "next-i18next/client"
+import { cn } from "@workspace/ui/lib/utils"
 import { MusicCover } from "@/components/music/music-cover"
 import { formatDuration } from "@/lib/music/music-format"
-import { playerControls, usePlayerStore } from "@/features/music/player"
+import { playerControls, trackSubtitle, useCurrentTrack, usePlayerStore } from "@/features/music/player"
 import { COMMON_NS, NS } from "../library.constants"
 
-export function NowPlayingCard() {
+interface Props {
+  /** Opens the editor of the song that plays. */
+  onEdit: (songId: string) => void
+}
+
+export function NowPlayingCard({ onEdit }: Props) {
   const { t } = useT(NS)
   const { t: tc } = useT(COMMON_NS)
-  const track = usePlayerStore((state) => state.current)
+  const { track } = useCurrentTrack()
   const isPlaying = usePlayerStore((state) => state.isPlaying)
   const position = usePlayerStore((state) => state.position)
   const duration = usePlayerStore((state) => state.duration)
   const hasError = usePlayerStore((state) => state.hasError)
+  const repeatOne = usePlayerStore((state) => state.repeatOne)
 
   return (
     <section
@@ -40,10 +47,7 @@ export function NowPlayingCard() {
           {track ? track.title : t("player.nothing")}
         </h2>
         {track && (
-          <small className="block truncate opacity-75">
-            {track.song.title}
-            {track.song.genre && ` · ${track.song.genre}`}
-          </small>
+          <small className="block truncate opacity-75">{trackSubtitle(track)}</small>
         )}
         {hasError && <p className="mt-1 text-sm font-medium text-health">{t("player.error")}</p>}
 
@@ -88,6 +92,28 @@ export function NowPlayingCard() {
                 className="grid size-10 place-items-center rounded-full bg-primary-foreground/15 transition-colors hover:bg-primary-foreground/25 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-foreground/50"
               >
                 <SkipForward className="size-4.5" />
+              </button>
+              <button
+                type="button"
+                onClick={playerControls.toggleRepeatOne}
+                aria-pressed={repeatOne}
+                aria-label={t("player.repeatOne")}
+                title={t("player.repeatOne")}
+                className={cn(
+                  "grid size-10 place-items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-foreground/50",
+                  repeatOne ? "bg-primary-foreground text-deep" : "bg-primary-foreground/15 hover:bg-primary-foreground/25",
+                )}
+              >
+                <Repeat1 className="size-4.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onEdit(track.song.id)}
+                aria-label={t("player.edit")}
+                title={t("player.edit")}
+                className="grid size-10 place-items-center rounded-full bg-primary-foreground/15 transition-colors hover:bg-primary-foreground/25 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary-foreground/50"
+              >
+                <Pencil className="size-4.5" />
               </button>
             </div>
           </>

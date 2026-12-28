@@ -9,6 +9,9 @@ export type SongDetail = SongsOutputs["get"]
 /** Form values of the song editor: one entry per style box (an empty box is allowed). */
 export type SongFormValues = { title: string; styles: string[]; lyrics: string }
 
+/** The song editor also chooses the folder; null = in no folder. */
+export type SongEditorValues = SongFormValues & { folderId: string | null }
+
 /** A song read from a file, still editable before it is saved. */
 export interface SongDraft extends SongFormValues {
   /** Stable id for React lists. */

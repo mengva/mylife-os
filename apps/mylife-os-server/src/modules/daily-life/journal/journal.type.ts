@@ -10,14 +10,17 @@ export interface JournalDto {
     highlights: string | null;
     gratitude: string | null;
     lessons: string | null;
-    /** The day's mood (`DailyMood`), or null when none was picked. */
+    /** The day's main mood (the first of `moods`), or null when none was picked. */
     mood: MoodType | null;
+    /** Every mood of the day (`DailyMood`), in the order they were picked. */
+    moods: MoodType[];
     createdAt: string;
     updatedAt: string;
 }
 
-/** The mood of one day; it can exist without a journal entry. */
+/** The moods of one day; they can exist without a journal entry. `mood` is the first of `moods`. */
 export interface DayMoodDto {
     date: string;
     mood: MoodType | null;
+    moods: MoodType[];
 }

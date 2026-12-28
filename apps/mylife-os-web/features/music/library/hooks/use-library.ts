@@ -7,13 +7,14 @@ import { HISTORY_PAGE_SIZE, LIBRARY_PAGE_SIZE } from "../library.constants"
 interface LibraryFilter {
   kind?: AudioKind
   search: string
+  folderId?: string
   sort: LibrarySort
   page: number
 }
 
-export function useLibrary({ kind, search, sort, page }: LibraryFilter) {
+export function useLibrary({ kind, search, folderId, sort, page }: LibraryFilter) {
   const query = trpc.app.music.library.list.useQuery(
-    { kind, search: search.trim() || undefined, sort, page, limit: LIBRARY_PAGE_SIZE },
+    { kind, search: search.trim() || undefined, folderId, sort, page, limit: LIBRARY_PAGE_SIZE },
     { placeholderData: (previous) => previous },
   )
   const stats = trpc.app.music.library.stats.useQuery()

@@ -8,6 +8,7 @@ import { cn } from "@workspace/ui/lib/utils"
 import { AudioKindBadge } from "@/components/music/audio-kind-badge"
 import { MusicCover } from "@/components/music/music-cover"
 import { formatDuration } from "@/lib/music/music-format"
+import { trackDetail } from "@/lib/music/track-detail"
 import type { PlaylistMoveDirection } from "@workspace/shared/schema/music"
 import { usePlayPlaylist } from "../hooks/use-play-playlist"
 import { NS } from "../playlists.constants"
@@ -92,7 +93,7 @@ export function PlaylistDetail({ playlist, busy, onDelete, onAdd, onRemove, onMo
                 </span>
                 <div className="min-w-0">
                   <b className="block truncate font-semibold">{track.title}</b>
-                  <small className="block truncate text-muted-foreground">{song.title}</small>
+                  <small className="block truncate text-muted-foreground">{trackDetail(track)}</small>
                 </div>
                 <AudioKindBadge kind={track.kind} className="hidden sm:inline-flex" />
                 <span className="hidden text-sm tabular-nums text-muted-foreground sm:block">

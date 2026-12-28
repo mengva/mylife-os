@@ -27,6 +27,8 @@
     "pause": "Pause",
     "previous": "Previous track",
     "next": "Next track",
+    "repeatOne": "Repeat this song",
+    "edit": "Edit song",
     "error": "This audio file could not be played.",
     "bar": "Music bar",
     "close": "Close player"
@@ -41,7 +43,8 @@
     "size": "Size",
     "primary": "Primary audio",
     "playTrack": "Play {{title}}",
-    "pauseTrack": "Pause {{title}}"
+    "pauseTrack": "Pause {{title}}",
+    "editTrack": "Edit {{title}}"
   },
   "history": {
     "title": "Listening history",

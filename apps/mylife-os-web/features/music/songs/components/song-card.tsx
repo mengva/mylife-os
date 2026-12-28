@@ -1,6 +1,6 @@
 "use client"
 
-import { Heart } from "lucide-react"
+import { Folder, Heart } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { MusicCover } from "@/components/music/music-cover"
 import { NS } from "../songs.constants"
@@ -35,6 +35,12 @@ export function SongCard({ song, onOpen }: Props) {
         )}
       </div>
       <p className="line-clamp-3 flex-1 text-sm text-muted-foreground">{song.lyricsPreview}</p>
+      {song.folder && (
+        <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+          <Folder className="size-3.5 shrink-0" aria-hidden="true" />
+          <span className="truncate">{song.folder.name}</span>
+        </p>
+      )}
       <p className="text-xs text-muted-foreground">
         {t("versions", { count: song.versionCount })} · {t("updated", { date: formatMomentDay(song.updatedAt) })}
       </p>

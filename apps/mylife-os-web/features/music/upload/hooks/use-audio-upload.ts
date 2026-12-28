@@ -28,7 +28,10 @@ export function useAudioUpload(onFinished: (result: { done: number; failed: numb
   const utils = trpc.useUtils()
   const createUpload = trpc.app.music.upload.createUpload.useMutation()
   // An audio file shows up in the library, playlists, versions and songs: refresh all music data.
-  const confirm = trpc.app.music.upload.confirm.useMutation({ onSuccess: () => void utils.app.music.invalidate() })
+  // It can come with a new song, and the reports count the songs.
+  const confirm = trpc.app.music.upload.confirm.useMutation({
+    onSuccess: () => void Promise.all([utils.app.music.invalidate(), utils.app.reports.invalidate()]),
+  })
 
   const [queue, setQueue] = useState<UploadQueueItem[]>([])
   const [running, setRunning] = useState(false)
