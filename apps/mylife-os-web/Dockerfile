@@ -93,10 +93,11 @@ COPY --from=prod-deps /app/package.json ./package.json
 COPY --from=prod-deps /app/node_modules ./node_modules
 COPY --from=prod-deps /app/apps/mylife-os-web/node_modules ./apps/mylife-os-web/node_modules
 
-# `next start` needs the build output plus next.config.js and the helper it imports.
+# `next start` needs the build output plus next.config.js and the helpers it imports.
 COPY --from=builder /app/apps/mylife-os-web/package.json ./apps/mylife-os-web/package.json
 COPY --from=builder /app/apps/mylife-os-web/next.config.js ./apps/mylife-os-web/next.config.js
 COPY --from=builder /app/apps/mylife-os-web/lib/api-url ./apps/mylife-os-web/lib/api-url
+COPY --from=builder /app/apps/mylife-os-web/lib/security-headers ./apps/mylife-os-web/lib/security-headers
 COPY --from=builder --chown=node:node /app/apps/mylife-os-web/.next ./apps/mylife-os-web/.next
 
 WORKDIR /app/apps/mylife-os-web
