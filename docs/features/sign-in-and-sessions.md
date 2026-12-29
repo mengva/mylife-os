@@ -101,7 +101,7 @@ Test files are in `apps/mylife-os-server/src/modules/auth/` unless another place
 | 18 | 30 days without use, 12 hours without "Remember me", 90 days at most | `apps/mylife-os-server/src/utils/util.session.test.ts`: "getSlidingExpiry", "findActiveSessionByToken" |
 | 19 | A request id works once, also when Redis is slow | `util.deviceCrypto.replay.test.ts`: "accepts an id once and refuses it when it is sent again" |
 | 20 | A signature by another key, or for another address, body or method, is not valid | `util.deviceAuth.test.ts`: "ECDSA P-256 Request Signature" |
-| 21 | `requireAuth` **refuses** the request when 19 or 20 fail, or the device is revoked or not the right one | **Not tested.** The parts are, but no test runs the real `requireAuth` with a wrong request |
+| 21 | `requireAuth` **refuses** the request when 19 or 20 fail, or the device is revoked or not the right one | `util.authMiiddleware.test.ts`, with real keys: "refuses a stolen cookie: the request is signed by another key", "is refused, although its signature is right", and one for each other check |
 | 22 | All calls of one batch are checked once | `trpc.procedures.test.ts`: "checks auth once per request, so every procedure of the batch passes" |
 | 23 | Sign-out clears the cookie always, and ends the session only when the browser proves that it is its own | `auth.lifecycle.test.ts`: "clears an invalid cookie without revoking any session" and the next test |
 | 24 | A password reset closes all live connections of the user | `auth.resetPassword.test.ts` |
@@ -139,7 +139,6 @@ Admin and chat also end or use sessions: `docs/architecture/DEPENDENCY-MAP.md`.
 
 | What | Kind |
 |---|---|
-| Rule 21: on 2026-12-29 the checks of the signature, the used request id and the revoked device were taken out of `requireAuth` in a copy. All 2,447 server tests still passed | Missing test, **the most important one** |
 | Rules 9, 11, 12, 13, 25 | Missing tests. Code sign-in and password reset have no browser test of their steps either |
 | `revokeDevice` works, but **no page uses it**. Someone who loses a phone can only reset the password, which ends all sessions | Open question for the owner |
 | Asking for a new code to sign in shows an error when the email cannot be sent. The first code hides it, so that nobody can tell which email exists | Known Issue, small |
