@@ -44,7 +44,10 @@
     "primary": "Primary audio",
     "playTrack": "Play {{title}}",
     "pauseTrack": "Pause {{title}}",
-    "editTrack": "Edit {{title}}"
+    "editTrack": "Edit {{title}}",
+    "download": "Download",
+    "downloadTrack": "Download {{title}}",
+    "downloadError": "Could not download the audio file. Check your connection and try again."
   },
   "history": {
     "title": "Listening history",

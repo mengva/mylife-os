@@ -410,6 +410,9 @@ export interface TrashCapture<S> {
     snapshot: S;
 }
 
+/** A stored file of a trash item: its media_assets id, or the file columns of an item made before those. */
+export type TrashFile = string | LegacyFile;
+
 /**
  * How one kind of data is moved into and out of the trash. Both run inside the same
  * database transaction as the trash row, so a delete or restore is all-or-nothing.
@@ -424,6 +427,8 @@ export interface TrashHandler<S> {
     capture(db: DbClient, userId: string, ref: string): Promise<TrashCapture<S> | null>;
     /** Puts the rows back. Throws a localized CONFLICT when that is not possible. */
     restore(db: DbClient, actor: SettingsActor, snapshot: S): Promise<void>;
+    /** The stored files only this item still needs, removed with it when it is deleted forever. Left out when it has none. */
+    files?(snapshot: S): TrashFile[];
 }
 
 // ---------------------------------------------------------------------------

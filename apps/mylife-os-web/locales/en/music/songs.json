@@ -48,7 +48,8 @@
     "loading": "Loading lyrics…",
     "loadError": "The song could not be loaded.",
     "save": "Save to playlist",
-    "saveNeedsAudio": "This song has no audio yet. Upload its audio to save it to a playlist."
+    "saveNeedsAudio": "This song has no audio yet. Upload its audio to download it or save it to a playlist.",
+    "download": "Download audio"
   },
   "confirmDelete": {
     "title": "Delete this song?",
@@ -90,6 +91,7 @@
   "save": "Save",
   "saving": "Saving…",
   "error": {
+    "download": "Could not download the audio file. Check your connection and try again.",
     "load": "Your songs could not be loaded.",
     "save": "The song could not be saved.",
     "delete": "The song could not be deleted.",

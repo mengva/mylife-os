@@ -46,7 +46,8 @@
     "loading": "正在加载歌词…",
     "loadError": "无法加载歌曲。",
     "save": "保存到播放列表",
-    "saveNeedsAudio": "这首歌还没有音频。请先上传音频，再保存到播放列表。"
+    "saveNeedsAudio": "这首歌还没有音频。请先上传音频，再下载或保存到播放列表。",
+    "download": "下载音频"
   },
   "confirmDelete": {
     "title": "删除这首歌曲？",
@@ -84,6 +85,7 @@
   "save": "保存",
   "saving": "正在保存…",
   "error": {
+    "download": "无法下载音频文件。请检查网络后重试。",
     "load": "无法加载您的歌曲。",
     "save": "无法保存歌曲。",
     "delete": "无法删除歌曲。",

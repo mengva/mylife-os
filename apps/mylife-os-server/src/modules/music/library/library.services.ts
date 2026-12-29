@@ -5,6 +5,7 @@ import {
     type ZodValidationListListeningHistory,
     type ZodValidationRecordListen,
 } from "@workspace/shared/schema/music";
+import { toSongDownloadUrl } from "@/server/modules/media/media.songLink";
 import { isUniqueViolation, musicError, toAudioStreamUrl, toNumberBytes, toTrackTitle, type MusicActor } from "../music.utils";
 import {
     MusicLibraryRepository as Repo,
@@ -19,7 +20,7 @@ import type {
     ListeningHistoryListDto,
 } from "./library.type";
 
-const toAudioDto = (row: LibraryAudioRow): LibraryAudioDto => ({
+const toAudioDto = (row: LibraryAudioRow, userId: string): LibraryAudioDto => ({
     id: row.id,
     kind: row.kind,
     title: toTrackTitle(row),
@@ -31,6 +32,7 @@ const toAudioDto = (row: LibraryAudioRow): LibraryAudioDto => ({
     versionNumber: row.version?.versionNumber ?? null,
     createdAt: row.createdAt.toISOString(),
     streamUrl: toAudioStreamUrl(row.asset.storageKey),
+    downloadUrl: toSongDownloadUrl(userId, row.asset.id),
     song: row.song,
 });
 
@@ -61,7 +63,7 @@ export class MusicLibraryServices {
             (input.page - 1) * input.limit,
             input.limit
         );
-        return { items: rows.map(toAudioDto), total, page: input.page, limit: input.limit };
+        return { items: rows.map((row) => toAudioDto(row, actor.userId)), total, page: input.page, limit: input.limit };
     }
 
     static async stats(actor: MusicActor): Promise<LibraryStatsDto> {

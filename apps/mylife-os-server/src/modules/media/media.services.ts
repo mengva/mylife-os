@@ -9,12 +9,13 @@ import {
     type ZodValidationCreateImageUpload,
     type ZodValidationListLibrary,
 } from "@workspace/shared/schema/media";
-import { MediaRepository as Repo, type MediaAssetRow } from "./media.repository";
-import { MediaStorage, type VideoStream } from "./media.storage";
+import { MediaRepository as Repo, type MediaAssetRow, type MediaPurgeRow } from "./media.repository";
+import { MediaStorage, type FileStream } from "./media.storage";
 import type { ChatFile, LibraryPageDto, MediaReadyData, MediaUploadDto } from "./media.type";
 import { CHAT_IMAGE_SIZE, CHAT_THUMBNAIL_SIZE, CONTACT_AVATAR_SIZE, RECEIPT_SIZE, RECEIPT_THUMBNAIL_SIZE } from "./media.avatar";
 import {
     DELETED_MEDIA_RETENTION_MS,
+    downloadContentType,
     MAX_PENDING_UPLOADS_PER_HOUR,
     ORPHAN_GRACE_MS,
     isVisualKind,
@@ -30,11 +31,15 @@ import {
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
 const PURGE_BATCH = 100;
+/** Files removed from storage at the same time when the trash is emptied. */
+const PARALLEL_REMOVALS = 5;
 
 /** A private image as WebP, null when there is none, or "unavailable" when storage fails. */
 export type PrivateImage = ArrayBuffer | null | "unavailable";
 /** A file of a chat: an image, a video (or "range": no such part), null when there is none, or "unavailable". */
-export type ChatMedia = { image: ArrayBuffer } | { video: VideoStream; contentType: string } | "range" | null | "unavailable";
+export type ChatMedia = { image: ArrayBuffer } | { video: FileStream; contentType: string } | "range" | null | "unavailable";
+/** The file as it was uploaded, to save on the device; null when there is none, or "unavailable". */
+export type MediaDownload = { file: FileStream; contentType: string; fileName: string } | null | "unavailable";
 
 /** Where a confirmed asset may already be used: the feature row that is asking. */
 export interface MediaUseCheck {
@@ -234,6 +239,39 @@ export class MediaServices {
         return image === null || image === "unavailable" ? image : { image };
     }
 
+    /**
+     * The original of a photo or video in the user's own library. Not for the other people of a chat: unlike
+     * the copy they see, the original of a photo can say where it was taken.
+     */
+    static async openDownload(userId: string, assetId: string): Promise<MediaDownload> {
+        const asset = await Repo.findLibraryFile(userId, assetId);
+        return this.toDownload(assetId, asset, ({ storageKey, format, isPrivate, kind }) =>
+            kind === "VIDEO"
+                ? MediaStorage.openVideo(storageKey, format ?? "mp4", isPrivate)
+                : MediaStorage.openImage(storageKey, format, isPrivate)
+        );
+    }
+
+    /** An audio file of one of the user's songs, as it was uploaded. */
+    static async openSongDownload(userId: string, assetId: string): Promise<MediaDownload> {
+        const asset = await Repo.findSongAudio(userId, assetId);
+        return this.toDownload(assetId, asset, ({ storageKey, isPrivate }) => MediaStorage.openAudio(storageKey, isPrivate));
+    }
+
+    private static async toDownload<A extends { format: string | null; fileName: string }>(
+        assetId: string, asset: A | null, open: (asset: A) => Promise<FileStream | "range" | null>
+    ): Promise<MediaDownload> {
+        if (!asset) return null;
+        try {
+            const file = await open(asset);
+            if (file === null || file === "range") return null;
+            return { file, contentType: downloadContentType(asset.format), fileName: asset.fileName };
+        } catch (error) {
+            console.error("[media] could not open a download", assetId, error);
+            return "unavailable";
+        }
+    }
+
     private static async readPrivateImage(what: string, assetId: string, read: () => Promise<ArrayBuffer | null>): Promise<PrivateImage> {
         try {
             return await read();
@@ -254,6 +292,38 @@ export class MediaServices {
     }
 
     /**
+     * Removes files deleted for good (MediaRepository.discard) from storage and from the table. Never
+     * throws: a file storage cannot delete now is taken by the daily clean-up. Returns how many were removed.
+     */
+    static async removeDiscarded(assetIds: string[]): Promise<number> {
+        if (assetIds.length === 0) return 0;
+        try {
+            const rows = await Repo.findDiscarded(assetIds);
+            let removed = 0;
+            for (let start = 0; start < rows.length; start += PARALLEL_REMOVALS) {
+                const results = await Promise.all(rows.slice(start, start + PARALLEL_REMOVALS).map((row) => this.removeFile(row)));
+                removed += results.filter(Boolean).length;
+            }
+            return removed;
+        } catch (error) {
+            console.error("[media] could not remove deleted files", error);
+            return 0;
+        }
+    }
+
+    /** False when storage or the table refused. The row goes last: it is what a next try finds the file by. */
+    private static async removeFile(row: MediaPurgeRow): Promise<boolean> {
+        try {
+            await MediaStorage.destroy(row.storageKey, row.resourceType as Parameters<typeof MediaStorage.destroy>[1]);
+            await Repo.deleteById(row.id);
+            return true;
+        } catch (error) {
+            console.error("[media] could not remove", row.storageKey, error);
+            return false;
+        }
+    }
+
+    /**
      * Daily clean-up. First releases READY files no row uses any more (ORPHAN_GRACE_MS),
      * then removes from storage and from the table: uploads never confirmed within a day,
      * and files released more than DELETED_MEDIA_RETENTION_MS ago. A file storage cannot
@@ -270,14 +340,8 @@ export class MediaServices {
             const rows = await Repo.findPurgeable(pendingBefore, deletedBefore, PURGE_BATCH);
             let failed = 0;
             for (const row of rows) {
-                try {
-                    await MediaStorage.destroy(row.storageKey, row.resourceType as Parameters<typeof MediaStorage.destroy>[1]);
-                    await Repo.deleteById(row.id);
-                    removed++;
-                } catch (error) {
-                    failed++;
-                    console.error("[media] could not remove", row.storageKey, error);
-                }
+                if (await this.removeFile(row)) removed++;
+                else failed++;
             }
             // Stop when this was the last batch, or when nothing could be removed (storage down).
             if (rows.length < PURGE_BATCH || failed === rows.length) return removed;

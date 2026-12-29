@@ -9,7 +9,9 @@ import { isValidChatMediaLink } from "../media.chatLink";
 import { isValidContactPhotoLink } from "../media.contactPhotoLink";
 import { PRIVATE_IMAGE_CACHE_SECONDS, type PrivateLinkQuery } from "../media.privateLink";
 import { isValidReceiptLink } from "../media.receiptLink";
-import { MediaServices, type PrivateImage } from "../media.services";
+import { MediaServices, type MediaDownload, type PrivateImage } from "../media.services";
+import { isValidSongLink } from "../media.songLink";
+import { attachmentHeader } from "../media.utils";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -85,13 +87,35 @@ mediaRouter.get("/receipts/:assetId", (c) =>
 /** One part of a file, as browsers ask for it. Anything else is ignored, and the whole file is sent. */
 const RANGE = /^bytes=(?:\d+-\d*|-\d+)$/;
 
+/** Sends the original file, to be saved on the device. Not kept by the browser: it can be large. */
+const sendDownload = (c: Context<AppEnv>, download: MediaDownload) => {
+    if (download === null) return refuse(c, 404, getMediaMessage(c.get("locale"), "assetNotFound"));
+    if (download === "unavailable") return refuse(c, 503, getMediaMessage(c.get("locale"), "storageUnavailable"));
+
+    const { file, contentType, fileName } = download;
+    c.header("Cache-Control", "no-store");
+    c.header("Content-Type", contentType);
+    c.header("Content-Disposition", attachmentHeader(fileName));
+    if (file.contentLength) c.header("Content-Length", file.contentLength);
+    return c.body(file.body, 200);
+};
+
+/** An audio file of a song, to save on the device: only for its owner. */
+mediaRouter.get("/songs/:assetId", async (c) => {
+    const link = await openPrivateLink(c, isValidSongLink);
+    if (link instanceof Response) return link;
+    return sendDownload(c, await MediaServices.openSongDownload(link.userId, link.assetId));
+});
+
 /**
  * A photo or video of a chat, for the people in it, or of the user's own library. A photo is whole, or a
  * small square with ?size=thumbnail; of a video the browser may ask for a part, to jump in it.
+ * With ?download=1 it is the original file, only for the one who has it in their library.
  */
 mediaRouter.get("/chat/:assetId", async (c) => {
     const link = await openPrivateLink(c, isValidChatMediaLink);
     if (link instanceof Response) return link;
+    if (c.req.query("download") === "1") return sendDownload(c, await MediaServices.openDownload(link.userId, link.assetId));
 
     const range = c.req.header("range");
     const media = await MediaServices.readChatFile(link.userId, link.assetId, {

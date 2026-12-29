@@ -30,6 +30,7 @@
   "previous": "上一个",
   "next": "下一个",
   "favorite": "收藏",
+  "download": "下载",
   "edit": "编辑",
   "caption": "说明",
   "takenDay": "拍摄日期",
@@ -41,6 +42,7 @@
   "deleteDescription": "文件会在回收站保留 30 天，期间可以恢复。您发送过此文件的聊天仍会显示它。",
   "saveError": "无法保存更改。",
   "deleteError": "无法删除文件。",
+  "downloadError": "无法下载文件。请检查网络后重试。",
   "camera": {
     "title": "拍照",
     "hint": "只有点按保存后照片才会保存。不会录制声音。",

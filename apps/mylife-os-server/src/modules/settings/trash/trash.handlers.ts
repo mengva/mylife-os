@@ -19,6 +19,7 @@ import {
     accountCurrenciesOf,
     accountsExist,
     accountsKeepCurrency,
+    attachmentFiles,
     dateOnlyToDate,
     insertTransactions,
     releaseAttachmentFiles,
@@ -132,6 +133,8 @@ export const transactionHandler: TrashHandler<TransactionSnapshot> = {
         }
         await insertTransactions(db, actor.userId, [snapshot]);
     },
+
+    files: (snapshot) => attachmentFiles([snapshot]),
 };
 
 /** A transfer between two accounts (`ref` = its id). */

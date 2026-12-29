@@ -1,8 +1,9 @@
 import type { Page } from "@playwright/test"
 import { attachDialog, attachFromDevice, expectPhoto, openChatBetween, recordVideo, sendButton } from "./helpers/chat"
+import { expectDownload, storedFiles, watchUploads } from "./helpers/download"
 import { breakRequests } from "./helpers/network"
 import { TALL_RECEIPT as PHOTO, TALL_RECEIPT_WIDTH as PHOTO_WIDTH, WIDE_RECEIPT as PHOTO_2, WIDE_RECEIPT_WIDTH as PHOTO_2_WIDTH } from "./helpers/receipt-image"
-import { expect, test } from "./helpers/test"
+import { expect, resetRateLimits, test } from "./helpers/test"
 import { restoreFromTrash } from "./helpers/trash"
 import { newUser, register } from "./helpers/users"
 
@@ -15,6 +16,8 @@ const viewer = (page: Page) => page.getByRole("dialog")
 
 /** Opens the gallery and adds the files to it. */
 async function addToGallery(page: Page, files: LocalFile[]): Promise<void> {
+  // All tests share one address: together they are more requests a minute than a person makes.
+  await resetRateLimits()
   await page.goto("/gallery")
   await chooseFiles(page, files)
   for (const { name } of files) await expect(tile(page, name)).toBeVisible()
@@ -63,6 +66,34 @@ test("photos and a video are added, filtered, and looked through one by one", as
   await expect(viewer(page).getByRole("button", { name: "Next" })).toBeDisabled()
   await page.keyboard.press("ArrowLeft")
   await expect.poll(widthShown).toBe(first)
+})
+
+test("a photo and a video are downloaded as they were uploaded, also when the page was open for hours", async ({ page }) => {
+  await register(page, newUser())
+  const photo = { ...PHOTO, name: "ວັງວຽງ 1.webp" }
+  const video = await recordVideo(page)
+  await addToGallery(page, [photo, video])
+
+  const button = viewer(page).getByRole("button", { name: "Download" })
+  for (const file of [photo, video]) {
+    await tile(page, file.name).click()
+    await expectDownload(page, button, file)
+    await expect(viewer(page)).toBeVisible() // the page stays as it is
+    await page.keyboard.press("Escape")
+    await expect(viewer(page)).toHaveCount(0)
+  }
+
+  // The first answer has links that no longer work: a click brings new ones.
+  let isFirst = true
+  await page.route(/gallery\.list/, async (route) => {
+    if (!isFirst) return route.fallback()
+    isFirst = false
+    const response = await route.fetch()
+    await route.fulfill({ response, body: (await response.text()).replace(/expires=\d+/g, "expires=1000") })
+  })
+  await page.reload()
+  await tile(page, photo.name).click()
+  await expectDownload(page, button, photo)
 })
 
 test("caption, date and heart are saved, and come back from the trash", async ({ page }) => {
@@ -149,6 +180,44 @@ test("a photo deleted from the gallery stays in the chats that show it", async (
   await expect(friendPage.getByText("No photos or videos yet", { exact: false })).toBeVisible()
 })
 
+test("a photo is in the cloud until it is deleted forever, except while a chat shows it", async ({ page, newBrowser }) => {
+  const friendPage = await newBrowser()
+  const friend = newUser("Kham")
+  await register(page, newUser())
+  await register(friendPage, friend)
+  await openChatBetween(page, friendPage, friend)
+  const chatUrl = page.url()
+  const uploads = watchUploads(page)
+  await attachFromDevice(page, [PHOTO], { keep: true })
+  await sendButton(page).click()
+  await expectPhoto(friendPage, PHOTO.name, PHOTO_WIDTH)
+  const video = await recordVideo(page)
+  await addToGallery(page, [PHOTO_2])
+  await addToGallery(page, [video])
+  expect(uploads).toHaveLength(3)
+
+  for (const { name } of [PHOTO, PHOTO_2, video]) {
+    await tile(page, name).click()
+    await deleteOpenItem(page)
+  }
+  expect(await storedFiles(uploads)).toEqual([200, 200, 200])
+
+  // One by its own button, the others by emptying the trash.
+  await page.goto("/settings/trash")
+  const rows = page.getByRole("main").getByRole("listitem")
+  await rows.filter({ hasText: PHOTO_2.name }).getByRole("button", { name: "Delete forever" }).click()
+  await page.getByRole("dialog").getByRole("button", { name: "Delete forever" }).click()
+  await expect(rows).toHaveCount(2)
+  await expect.poll(() => storedFiles(uploads)).toEqual([200, 404, 200])
+
+  await page.getByRole("button", { name: "Empty trash" }).click()
+  await page.getByRole("dialog").getByRole("button", { name: "Empty trash" }).click()
+  await expect(rows).toHaveCount(0)
+  await expect.poll(() => storedFiles(uploads)).toEqual([200, 404, 404])
+  await friendPage.goto(chatUrl)
+  await expectPhoto(friendPage, PHOTO.name, PHOTO_WIDTH)
+})
+
 test("a wrong file is refused with a reason, and a failed one can be tried again", async ({ page }) => {
   await register(page, newUser())
   await page.goto("/gallery")
@@ -177,7 +246,7 @@ test("the gallery and its window fit a phone", async ({ page }) => {
   const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
   expect(await overflow()).toBeLessThanOrEqual(0)
   await tile(page, PHOTO.name).click()
-  for (const name of ["Previous", "Next", "Favorite", "Edit", "Delete"]) {
+  for (const name of ["Previous", "Next", "Favorite", "Download", "Edit", "Delete"]) {
     await expect(viewer(page).getByRole("button", { name, exact: true })).toBeInViewport({ ratio: 0.99 })
   }
   await viewer(page).getByRole("button", { name: "Edit" }).click()

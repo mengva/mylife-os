@@ -4,9 +4,10 @@ import { createPatcher, errorOf } from "@/server/utils/util.testHelpers";
 // Test env comes from the bunfig preload; this loads the shared settings like server.ts does.
 await import("@/server/config/config.env");
 
-const [{ MusicLibraryServices: Library }, { MusicLibraryRepository: Repo }] = await Promise.all([
+const [{ MusicLibraryServices: Library }, { MusicLibraryRepository: Repo }, { isValidSongLink }] = await Promise.all([
     import("./library.services"),
     import("./library.repository"),
+    import("@/server/modules/media/media.songLink"),
 ]);
 
 const { patch, restore } = createPatcher();
@@ -14,7 +15,7 @@ afterEach(restore);
 
 const audio = {
     id: "a1", kind: "DEMO", title: null, isPrimary: false, createdAt: new Date(0), versionId: null,
-    asset: { fileName: "demo.mp3", storageKey: "app/audio/u/a1", mimeType: "audio/mpeg", sizeBytes: 10n, durationSeconds: 60 },
+    asset: { id: "file1", fileName: "demo.mp3", storageKey: "app/audio/u/a1", mimeType: "audio/mpeg", sizeBytes: 10n, durationSeconds: 60 },
     song: { id: "s1", title: "Song", genre: null }, version: null,
 };
 
@@ -25,6 +26,11 @@ describe("library audio", () => {
         expect(items[0]).toMatchObject({ title: "Song", fileName: "demo.mp3", mimeType: "audio/mpeg", sizeBytes: 10, durationSeconds: 60 });
         expect(items[0]!.streamUrl).toContain("/test-cloud/video/upload/");
         expect(items[0]!.streamUrl).toContain("app/audio/u/a1");
+        // The download is a link of its own, for the caller only.
+        const url = new URL(items[0]!.downloadUrl, "https://app.test");
+        expect(url.pathname).toBe("/media/songs/file1");
+        expect(isValidSongLink("u", "file1", Object.fromEntries(url.searchParams))).toBe(true);
+        expect(isValidSongLink("other", "file1", Object.fromEntries(url.searchParams))).toBe(false);
     });
 
     it("is called by its own title, or else like its song, so a renamed song shows its new name", async () => {

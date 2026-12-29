@@ -44,7 +44,10 @@
     "primary": "เสียงหลัก",
     "playTrack": "เล่น {{title}}",
     "pauseTrack": "หยุด {{title}} ชั่วคราว",
-    "editTrack": "แก้ไข {{title}}"
+    "editTrack": "แก้ไข {{title}}",
+    "download": "ดาวน์โหลด",
+    "downloadTrack": "ดาวน์โหลด {{title}}",
+    "downloadError": "ดาวน์โหลดไฟล์เสียงไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่"
   },
   "history": {
     "title": "ประวัติการฟัง",

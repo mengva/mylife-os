@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { ChevronLeft, ChevronRight, Heart, ImageOff, Pencil, Trash2 } from "lucide-react"
+import { ChevronLeft, ChevronRight, Download, Heart, ImageOff, Pencil, Trash2 } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@workspace/ui/components/dialog"
@@ -23,6 +23,7 @@ interface Props {
   onNearEnd: () => void
   onExpired: () => void
   onSave: (item: GalleryItem, changes: GalleryItemChanges) => Promise<unknown>
+  onDownload: (item: GalleryItem) => void
   onDelete: (item: GalleryItem) => void
   isSaving: boolean
 }
@@ -109,9 +110,9 @@ function ViewerMedia({ item, onExpired }: { item: GalleryItem; onExpired: () => 
   return <img src={url} alt={itemName(item)} onError={onError} className={frame} />
 }
 
-type DetailsProps = Pick<Props, "onSave" | "onDelete" | "isSaving"> & { item: GalleryItem }
+type DetailsProps = Pick<Props, "onSave" | "onDownload" | "onDelete" | "isSaving"> & { item: GalleryItem }
 
-function ViewerDetails({ item, onSave, onDelete, isSaving }: DetailsProps) {
+function ViewerDetails({ item, onSave, onDownload, onDelete, isSaving }: DetailsProps) {
   const { t } = useT(NS)
   const locale = useAppLocale()
   const [isEditing, setIsEditing] = useState(false)
@@ -144,6 +145,9 @@ function ViewerDetails({ item, onSave, onDelete, isSaving }: DetailsProps) {
           onClick={() => void onSave(item, { isFavorite: !item.isFavorite }).catch(() => undefined)}
         >
           <Heart className={cn("size-4", item.isFavorite && "fill-current text-destructive")} />
+        </Button>
+        <Button type="button" size="icon" variant="outline" aria-label={t("download")} title={t("download")} onClick={() => onDownload(item)}>
+          <Download className="size-4" />
         </Button>
         <Button type="button" size="icon" variant="outline" aria-label={t("edit")} onClick={() => setIsEditing(true)}>
           <Pencil className="size-4" />

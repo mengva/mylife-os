@@ -1,6 +1,6 @@
 "use client"
 
-import { Copy, Folder, ListPlus, Pencil, Trash2 } from "lucide-react"
+import { Copy, Download, Folder, ListPlus, Pencil, Trash2 } from "lucide-react"
 import { useT } from "next-i18next/client"
 import toast from "react-hot-toast"
 import { Button } from "@workspace/ui/components/button"
@@ -23,10 +23,13 @@ interface Props {
   onDelete: () => void
   /** Opens the playlists to add the song's audio to. */
   onSave: () => void
+  /** Saves the song's audio on the device. */
+  onDownload: () => void
+  isDownloading: boolean
 }
 
-/** A song's full lyrics, with heart, save to a playlist, edit, delete and copy. */
-export function SongDetailDialog({ open, onOpenChange, song, isLoading, isError, onEdit, onDelete, onSave }: Props) {
+/** A song's full lyrics, with heart, save to a playlist, download, edit, delete and copy. */
+export function SongDetailDialog({ open, onOpenChange, song, isLoading, isError, onEdit, onDelete, onSave, onDownload, isDownloading }: Props) {
   const { t } = useT(NS)
 
   const copy = async () => {
@@ -92,6 +95,15 @@ export function SongDetailDialog({ open, onOpenChange, song, isLoading, isError,
               >
                 <ListPlus className="size-4" />
                 {t("detail.save")}
+              </Button>
+              <Button
+                variant="outline"
+                onClick={onDownload}
+                disabled={song.audioCount === 0 || isDownloading}
+                aria-describedby={song.audioCount === 0 ? "song-save-hint" : undefined}
+              >
+                <Download className="size-4" />
+                {t("detail.download")}
               </Button>
               {song.audioCount === 0 && (
                 <small id="song-save-hint" className="text-muted-foreground">

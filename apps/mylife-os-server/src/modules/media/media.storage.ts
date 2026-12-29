@@ -41,8 +41,8 @@ const deliveryType = (isPrivate: boolean) => (isPrivate ? "authenticated" : "upl
 
 const IMAGE_FETCH_TIMEOUT_MS = 8_000;
 
-/** A video on its way from storage, whole (200) or the part that was asked for (206). */
-export interface VideoStream {
+/** A stored file on its way from storage, whole (200) or the part that was asked for (206). */
+export interface FileStream {
     status: 200 | 206;
     body: ReadableStream<Uint8Array>;
     contentLength: string | null;
@@ -170,16 +170,36 @@ export class MediaStorage {
      * the browser: it asks for parts, to jump in the video. Null when it is not stored,
      * "range" when it has no such part. The error never contains the URL (it is signed).
      */
-    static async openVideo(publicId: string, format: string, isPrivate: boolean, range?: string): Promise<VideoStream | "range" | null> {
+    static openVideo(publicId: string, format: string, isPrivate: boolean, range?: string): Promise<FileStream | "range" | null> {
+        return this.openOriginal("a video", "video", publicId, format, isPrivate, range);
+    }
+
+    /** Opens stored audio as it was uploaded (kept under "video"). Null when it is not stored. */
+    static async openAudio(publicId: string, isPrivate: boolean): Promise<FileStream | null> {
+        // Without a format, like the player: storage would make a new file of an OGG that is asked for as one.
+        const audio = await this.openOriginal("an audio file", "video", publicId, null, isPrivate);
+        return audio === "range" ? null : audio; // no part was asked for
+    }
+
+    /** Opens a stored image as it was uploaded (readImage makes a smaller WebP copy). Null when it is not stored. */
+    static async openImage(publicId: string, format: string | null, isPrivate: boolean): Promise<FileStream | null> {
+        const image = await this.openOriginal("an image", "image", publicId, format, isPrivate);
+        return image === "range" ? null : image; // no part was asked for
+    }
+
+    /** Without a transformation, and in the format it was stored in, storage sends the very same file. */
+    private static async openOriginal(
+        what: string, resourceType: "image" | "video", publicId: string, format: string | null, isPrivate: boolean, range?: string
+    ): Promise<FileStream | "range" | null> {
         const url = cloudinary.url(publicId, {
             secure: true,
             ...credentials(),
-            resource_type: "video",
+            resource_type: resourceType,
             type: deliveryType(isPrivate),
             sign_url: isPrivate,
-            format,
+            ...(format ? { format } : {}),
         });
-        // Only for the answer to begin: the video itself may take as long as it plays.
+        // Only for the answer to begin: the file itself may take as long as it plays or downloads.
         const waiting = new AbortController();
         const timer = setTimeout(() => waiting.abort(new DOMException("No answer", "TimeoutError")), IMAGE_FETCH_TIMEOUT_MS);
         let problem: string;
@@ -196,7 +216,7 @@ export class MediaStorage {
             await response.body?.cancel();
             if (response.status === 404) return null;
             if (response.status === 416) return "range";
-            problem = `Storage answered ${response.status} for a video`;
+            problem = `Storage answered ${response.status} for ${what}`;
         } catch (error) {
             // Only its name: the error itself can contain the URL.
             problem = `Storage did not answer (${error instanceof Error ? error.name : "unknown"})`;

@@ -347,3 +347,97 @@ describe("listLibrary", () => {
         expect((await Media.listLibrary(actor, { limit: 2 })).nextCursor).toBeNull();
     });
 });
+
+describe("openDownload", () => {
+    const file = { status: 200 as const, body: new Response("x").body!, contentLength: "1", contentRange: null };
+    const stored = (kind: string, format: string | null, fileName: string) =>
+        patch(Repo, "findLibraryFile", async (userId: string, id: string) =>
+            userId === USER && id === ASSET ? { storageKey: KEY, isPrivate: true, kind, format, fileName } : null);
+
+    it("opens the original of a photo, not the smaller WebP copy", async () => {
+        stored("IMAGE", "jpg", "ວັງວຽງ.jpg");
+        const openImage = mock(async () => file);
+        const readImage = mock(async () => null);
+        patch(MediaStorage, "openImage", openImage);
+        patch(MediaStorage, "readImage", readImage);
+        expect(await Media.openDownload(USER, ASSET)).toEqual({ file, contentType: "image/jpeg", fileName: "ວັງວຽງ.jpg" });
+        expect(openImage.mock.calls[0]).toEqual([KEY, "jpg", true] as never);
+        expect(readImage).not.toHaveBeenCalled();
+    });
+
+    it("opens a whole video under its real type", async () => {
+        stored("VIDEO", "mov", "trip.mov");
+        const openVideo = mock(async () => file);
+        patch(MediaStorage, "openVideo", openVideo);
+        expect(await Media.openDownload(USER, ASSET)).toEqual({ file, contentType: "video/quicktime", fileName: "trip.mov" });
+        expect(openVideo.mock.calls[0]).toEqual([KEY, "mov", true] as never);
+    });
+
+    it("finds nothing for someone else, or when the file is gone, and hides why storage failed", async () => {
+        stored("IMAGE", "png", "a.png");
+        const openImage = mock<() => Promise<null>>(async () => null);
+        patch(MediaStorage, "openImage", openImage);
+        expect(await Media.openDownload("22222222-2222-4222-8222-222222222222", ASSET)).toBeNull();
+        expect(openImage).not.toHaveBeenCalled();
+        expect(await Media.openDownload(USER, ASSET)).toBeNull();
+
+        patch(console, "error", () => undefined);
+        openImage.mockImplementation(async () => { throw new Error("Storage answered 500 for an image"); });
+        expect(await Media.openDownload(USER, ASSET)).toBe("unavailable");
+    });
+});
+
+describe("attachmentHeader", () => {
+    it("keeps any file name, and nothing in it can end the header early", () => {
+        expect(utils.attachmentHeader("trip 1.jpg")).toBe("attachment; filename=\"trip 1.jpg\"; filename*=UTF-8''trip%201.jpg");
+        expect(utils.attachmentHeader("ຮູບ.jpg")).toBe("attachment; filename=\"___.jpg\"; filename*=UTF-8''%E0%BA%AE%E0%BA%B9%E0%BA%9A.jpg");
+        expect(utils.attachmentHeader("a\"; x='(1)*\r\n.png")).toBe(
+            "attachment; filename=\"a_; x='(1)*__.png\"; filename*=UTF-8''a%22%3B%20x%3D%27%281%29%2A%0D%0A.png"
+        );
+    });
+});
+
+describe("removeDiscarded", () => {
+    const rows = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `a${i}`, storageKey: `k${i}`, resourceType: i % 2 ? "video" : "image" }));
+
+    it("removes the files from storage and then their rows", async () => {
+        const find = mock(async () => rows(12));
+        const destroy = mock(async () => undefined);
+        const remove = mock(async () => ({}));
+        patch(Repo, "findDiscarded", find);
+        patch(MediaStorage, "destroy", destroy);
+        patch(Repo, "deleteById", remove);
+        expect(await Media.removeDiscarded(["a0", "a1"])).toBe(12);
+        expect(find.mock.calls[0]).toEqual([["a0", "a1"]] as never);
+        expect(destroy.mock.calls.slice(0, 2)).toEqual([["k0", "image"], ["k1", "video"]] as never);
+        expect(remove).toHaveBeenCalledTimes(12);
+    });
+
+    it("keeps the row of a file storage could not delete, for the daily clean-up, and never throws", async () => {
+        patch(console, "error", () => undefined);
+        patch(Repo, "findDiscarded", async () => rows(3));
+        const remove = mock(async () => ({}));
+        patch(Repo, "deleteById", remove);
+        patch(MediaStorage, "destroy", async (key: string) => { if (key === "k1") throw new Error("storage down"); });
+        expect(await Media.removeDiscarded(["a0", "a1", "a2"])).toBe(2);
+        expect(remove.mock.calls).toEqual([["a0"], ["a2"]] as never);
+
+        patch(Repo, "findDiscarded", async () => { throw new Error("database down"); });
+        expect(await Media.removeDiscarded(["a0"])).toBe(0);
+        expect(await Media.removeDiscarded([])).toBe(0);
+    });
+});
+
+describe("openSongDownload", () => {
+    it("opens the original audio of the user's own song only", async () => {
+        const file = { status: 200 as const, body: new Response("x").body!, contentLength: "1", contentRange: null };
+        patch(Repo, "findSongAudio", async (userId: string) =>
+            userId === USER ? { storageKey: "k", isPrivate: false, format: "m4a", fileName: "ເພງ.m4a" } : null);
+        const openAudio = mock(async () => file);
+        patch(MediaStorage, "openAudio", openAudio);
+        expect(await Media.openSongDownload(USER, ASSET)).toEqual({ file, contentType: "audio/mp4", fileName: "ເພງ.m4a" });
+        expect(openAudio.mock.calls).toEqual([["k", false]] as never);
+        expect(await Media.openSongDownload("22222222-2222-4222-8222-222222222222", ASSET)).toBeNull();
+        expect(openAudio).toHaveBeenCalledTimes(1);
+    });
+});

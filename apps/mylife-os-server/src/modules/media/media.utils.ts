@@ -9,6 +9,7 @@ import { TRASH_RETENTION_DAYS } from "@workspace/shared/schema/settings";
 import {
     MEDIA_AUDIO_FORMATS,
     MEDIA_AUDIO_MAX_BYTES,
+    MEDIA_AUDIO_MIME_BY_FORMAT,
     MEDIA_CHAT_IMAGE_MAX_BYTES,
     MEDIA_IMAGE_FORMATS,
     MEDIA_IMAGE_MAX_BYTES,
@@ -171,6 +172,30 @@ export const legacyFileFacts = (mimeType: string): { kind: "IMAGE" | "AUDIO" | "
     if (mimeType.startsWith("audio/") || mimeType.startsWith("video/")) return { kind: "AUDIO", resourceType: "video" };
     return { kind: "DOCUMENT", resourceType: "raw" };
 };
+/** The real type of each stored format. */
+const DOWNLOAD_CONTENT_TYPES: Record<string, string> = {
+    jpg: "image/jpeg",
+    jpeg: "image/jpeg",
+    png: "image/png",
+    webp: "image/webp",
+    mp4: "video/mp4",
+    webm: "video/webm",
+    mov: "video/quicktime",
+    ...MEDIA_AUDIO_MIME_BY_FORMAT,
+};
+
+export const downloadContentType = (format: string | null): string => DOWNLOAD_CONTENT_TYPES[format ?? ""] ?? "application/octet-stream";
+
+/**
+ * Tells the browser to save the file under its own name. A header holds only plain letters: the first name
+ * is for very old browsers, the second one (RFC 5987) keeps Lao, Thai and Chinese.
+ */
+export const attachmentHeader = (fileName: string): string => {
+    const plain = fileName.replace(/[^\x20-\x7e]|["\\%]/g, "_");
+    const encoded = encodeURIComponent(fileName).replace(/['()*]/g, (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`);
+    return `attachment; filename="${plain}"; filename*=UTF-8''${encoded}`;
+};
+
 /** Uploads one user may start per hour. */
 export const MAX_PENDING_UPLOADS_PER_HOUR = 30;
 

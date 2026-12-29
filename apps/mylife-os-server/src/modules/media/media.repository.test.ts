@@ -146,6 +146,44 @@ describe("legacyFileFacts", () => {
     });
 });
 
+describe("files deleted for good", () => {
+    it("are only the user's own that nothing uses, and are found again however long ago", async () => {
+        const { prisma } = await import("@/server/config/config.db");
+        const updateMany = mock<(args: Record<string, unknown>) => Promise<unknown>>(async () => ({ count: 1 }));
+        const findMany = mock<(args: Record<string, unknown>) => Promise<unknown[]>>(async () => []);
+        const { patch, restore } = createPatcher();
+        patch(prisma.mediaAsset, "updateMany", updateMany);
+        patch(prisma.mediaAsset, "findMany", findMany);
+        try {
+            await Repo.discard(USER, ["a"]);
+            await Repo.discard(USER, []);
+            await Repo.findDiscarded(["a"]);
+        } finally {
+            restore();
+        }
+        expect(updateMany.mock.calls).toEqual([[{
+            where: { id: { in: ["a"] }, userId: USER, ...UNLINKED_ASSET },
+            data: { status: "DELETED", deletedAt: new Date(0) },
+        }]]);
+        expect(findMany.mock.calls[0]![0].where).toEqual({ id: { in: ["a"] }, status: "DELETED", deletedAt: new Date(0), ...UNLINKED_ASSET });
+    });
+});
+
+describe("who may download the audio of a song", () => {
+    it("only the owner of the song", async () => {
+        const { prisma } = await import("@/server/config/config.db");
+        const findFirst = mock<(args: { where: unknown }) => Promise<null>>(async () => null);
+        const { patch, restore } = createPatcher();
+        patch(prisma.mediaAsset, "findFirst", findFirst);
+        try {
+            await Repo.findSongAudio(USER, "a");
+        } finally {
+            restore();
+        }
+        expect(findFirst.mock.calls[0]![0].where).toEqual({ id: "a", status: "READY", songAudio: { is: { userId: USER } } });
+    });
+});
+
 describe("who may see a chat file", () => {
     it("people in a conversation with a message that has it, and its owner when it is in their library", async () => {
         const { prisma } = await import("@/server/config/config.db");
@@ -163,6 +201,21 @@ describe("who may see a chat file", () => {
                 { messageAttachments: { some: { message: { deletedAt: null, conversation: { participants: { some: { userId: USER, leftAt: null } } } } } } },
                 { galleryItem: { is: { userId: USER, deletedAt: null } } },
             ],
+        });
+    });
+
+    it("the original can be downloaded only by the one who has it in their library, not by a chat or from the trash", async () => {
+        const { prisma } = await import("@/server/config/config.db");
+        const findFirst = mock<(args: { where: unknown }) => Promise<null>>(async () => null);
+        const { patch, restore } = createPatcher();
+        patch(prisma.mediaAsset, "findFirst", findFirst);
+        try {
+            await Repo.findLibraryFile(USER, "a");
+        } finally {
+            restore();
+        }
+        expect(findFirst.mock.calls[0]![0].where).toEqual({
+            id: "a", status: "READY", kind: { in: ["IMAGE", "VIDEO"] }, galleryItem: { is: { userId: USER, deletedAt: null } },
         });
     });
 

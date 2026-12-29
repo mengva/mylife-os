@@ -14,6 +14,7 @@ import { LibraryPager } from "@/components/music/library-pager"
 import { FolderFilter, useFolderFilter } from "@/features/music/folders"
 import { SaveToPlaylistDialog } from "@/features/music/playlists"
 import { SONG_SEARCH_MAX_LENGTH } from "@workspace/shared/schema/music"
+import { useSongDownload } from "../hooks/use-song-download"
 import { useSongDetail, useSongMutations, useSongs } from "../hooks/use-songs"
 import { COMMON_NS, FOLDERS_NS, NS, SEARCH_DEBOUNCE_MS, SONGS_PAGE_SIZE } from "../songs.constants"
 import type { SongDetail } from "../songs.types"
@@ -51,6 +52,7 @@ export default function SongsPage() {
   const { songs, total, isLoading, isError, refetch } = useSongs({ search, favoritesOnly, folderId, page })
   const detail = useSongDetail(detailId)
   const { create, update, remove } = useSongMutations()
+  const { download, isDownloading } = useSongDownload()
 
 
   const openNew = () => {
@@ -153,6 +155,8 @@ export default function SongsPage() {
         }}
         onDelete={() => detail.song && setDeleting(detail.song)}
         onSave={() => detail.song && setSavingToPlaylist(detail.song)}
+        onDownload={() => detail.song && void download(detail.song.id)}
+        isDownloading={isDownloading}
       />
 
       {savingToPlaylist && (

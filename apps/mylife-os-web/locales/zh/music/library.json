@@ -44,7 +44,10 @@
     "primary": "主要音频",
     "playTrack": "播放 {{title}}",
     "pauseTrack": "暂停 {{title}}",
-    "editTrack": "编辑 {{title}}"
+    "editTrack": "编辑 {{title}}",
+    "download": "下载",
+    "downloadTrack": "下载 {{title}}",
+    "downloadError": "无法下载音频文件。请检查网络后重试。"
   },
   "history": {
     "title": "收听记录",

@@ -10,7 +10,9 @@ import type { AudioSnapshot, DbClient, PlaylistSnapshot, SongSnapshot, TrashHand
 /** Listening history rows written by one insert (every column of a row is one query parameter). */
 const HISTORY_CHUNK = 2000;
 
-const present = (ids: (string | null)[]): string[] => ids.filter((id) => id !== null);
+/** Its cover, if any, and its audio files. */
+const songFiles = (song: { coverAssetId: string | null }, audios: { assetId: string }[]): string[] =>
+    [song.coverAssetId, ...audios.map((audio) => audio.assetId)].filter((id) => id !== null);
 
 /**
  * Puts audio files back into the playlists they were in, if the playlist still exists. Each keeps
@@ -47,7 +49,7 @@ export const songHandler: TrashHandler<SongSnapshot> = {
 
         // Everything that belongs to the song goes by cascade.
         await db.song.delete({ where: { id: song.id } });
-        await MediaRepository.markDeleted(present([song.coverAssetId, ...audios.map((audio) => audio.assetId)]), db);
+        await MediaRepository.markDeleted(songFiles(song, audios), db);
 
         return {
             entityId: song.id,
@@ -59,7 +61,7 @@ export const songHandler: TrashHandler<SongSnapshot> = {
     async restore(db, actor, { song, versions, audios, playlistItems, journals, listeningHistories }) {
         const userId = actor.userId;
         // A file already removed from storage is left out: its row would point to nothing.
-        const files = new Set(await MediaRepository.reclaim(userId, present([song.coverAssetId, ...audios.map((audio) => audio.assetId)]), db));
+        const files = new Set(await MediaRepository.reclaim(userId, songFiles(song, audios), db));
         const coverAssetId = song.coverAssetId && files.has(song.coverAssetId) ? song.coverAssetId : null;
 
         // Its folder may have been deleted since; songs deleted before folders existed have none.
@@ -89,6 +91,8 @@ export const songHandler: TrashHandler<SongSnapshot> = {
             await db.listeningHistory.createMany({ data: chunk.map((entry) => ({ ...entry, userId })) });
         }
     },
+
+    files: ({ song, audios }) => songFiles(song, audios),
 };
 
 /** A playlist (`ref` = its id) with the order of its tracks. The audio files themselves stay. */
@@ -179,4 +183,6 @@ export const audioHandler: TrashHandler<AudioSnapshot> = {
         });
         await restorePlaylistItems(db, userId, playlistItems);
     },
+
+    files: ({ audio }) => [audio.assetId],
 };

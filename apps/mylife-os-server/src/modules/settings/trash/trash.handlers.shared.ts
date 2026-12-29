@@ -1,6 +1,6 @@
 import type { Prisma } from "@/server/generated/client";
 import { MediaRepository, type LegacyFile } from "@/server/modules/media/media.repository";
-import type { DbClient, TransactionAttachmentSnapshot, TransactionSnapshot } from "./trash.type";
+import type { DbClient, TransactionAttachmentSnapshot, TransactionSnapshot, TrashFile } from "./trash.type";
 
 // Helpers shared by the trash handlers.
 
@@ -80,6 +80,10 @@ const legacyFileOf = (attachment: TransactionAttachmentSnapshot): LegacyFile | n
     if (!storageKey || !fileName || !mimeType || sizeBytes === undefined) return null;
     return { storageKey, fileName, mimeType, sizeBytes, createdAt: attachment.createdAt, isPrivate: true };
 };
+
+/** The files of trashed transactions, for TrashHandler.files. */
+export const attachmentFiles = (snapshots: TransactionSnapshot[]): TrashFile[] =>
+    snapshots.flatMap(({ attachments }) => attachments.flatMap((attachment) => attachment.assetId ?? legacyFileOf(attachment) ?? []));
 
 /**
  * Attachment rows to insert again (only the columns the table has), with their files back to

@@ -58,6 +58,9 @@ export interface LegacyFile {
 const PURGE_SELECT = { id: true, storageKey: true, resourceType: true } satisfies Prisma.MediaAssetSelect;
 export type MediaPurgeRow = Prisma.MediaAssetGetPayload<{ select: typeof PURGE_SELECT }>;
 
+/** `deletedAt` of a discarded file: so long ago that every clean-up takes it, also when storage failed before. */
+const DISCARDED_AT = new Date(0);
+
 const VISUAL_KINDS: MediaVisualKind[] = ["IMAGE", "VIDEO"];
 
 export class MediaRepository {
@@ -106,6 +109,22 @@ export class MediaRepository {
                 ],
             },
             select: { storageKey: true, isPrivate: true, kind: true, format: true },
+        });
+    }
+
+    /** Where a photo or video of the user's own library is stored, and its name; null for anything else. */
+    static findLibraryFile(userId: string, id: string) {
+        return prisma.mediaAsset.findFirst({
+            where: { id, status: "READY", kind: { in: VISUAL_KINDS }, galleryItem: { is: { userId, deletedAt: null } } },
+            select: { storageKey: true, isPrivate: true, kind: true, format: true, fileName: true },
+        });
+    }
+
+    /** Where the file of one of the user's song audios is stored, and its name; null for anything else. */
+    static findSongAudio(userId: string, id: string) {
+        return prisma.mediaAsset.findFirst({
+            where: { id, status: "READY", songAudio: { is: { userId } } },
+            select: { storageKey: true, isPrivate: true, format: true, fileName: true },
         });
     }
 
@@ -184,6 +203,26 @@ export class MediaRepository {
         return db.mediaAsset.updateMany({
             where: { id: { in: ids }, status: { not: "DELETED" } },
             data: { status: "DELETED", deletedAt: new Date() },
+        });
+    }
+
+    /**
+     * Deleted for good by their owner: due for the clean-up at once, without DELETED_MEDIA_RETENTION_MS.
+     * A file something still uses (a photo in a chat) stays as it is.
+     */
+    static discard(userId: string, ids: string[], db: DbClient = prisma) {
+        if (ids.length === 0) return Promise.resolve({ count: 0 });
+        return db.mediaAsset.updateMany({
+            where: { id: { in: ids }, userId, ...UNLINKED_ASSET },
+            data: { status: "DELETED", deletedAt: DISCARDED_AT },
+        });
+    }
+
+    /** Which of these files were discarded, and are still not used by anything. */
+    static findDiscarded(ids: string[]) {
+        return prisma.mediaAsset.findMany({
+            where: { id: { in: ids }, status: "DELETED", deletedAt: DISCARDED_AT, ...UNLINKED_ASSET },
+            select: PURGE_SELECT,
         });
     }
 

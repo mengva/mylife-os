@@ -5,15 +5,19 @@ import {
     type TrashEntity,
     type ZodValidationListTrash,
 } from "@workspace/shared/schema/settings";
+import { MediaRepository } from "@/server/modules/media/media.repository";
+import { MediaServices } from "@/server/modules/media/media.services";
 import { isCheckViolation } from "@/server/utils/util.prismaErrors";
 import { settingsError, type SettingsActor } from "../settings.utils";
 import { TRASH_HANDLERS } from "./trash.handlers";
-import { TrashRepository as Repo, type TrashListRow } from "./trash.repository";
+import { TrashRepository as Repo, type TrashListRow, type TrashSnapshotRow } from "./trash.repository";
 import { canReadSnapshot, readSnapshot, SNAPSHOT_VERSION, writeSnapshot } from "./trash.snapshot";
-import type { DbClient, TrashItemDto, TrashListDto, TrashRestoreDto, TrashSummary } from "./trash.type";
+import type { DbClient, TrashFile, TrashItemDto, TrashListDto, TrashRestoreDto, TrashSummary } from "./trash.type";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const RETENTION_MS = TRASH_RETENTION_DAYS * DAY_MS;
+/** Items deleted in one database transaction when the trash is emptied. */
+const EMPTY_BATCH = 50;
 
 const isTrashEntity = (value: string): value is TrashEntity => (TRASH_ENTITIES as readonly string[]).includes(value);
 
@@ -21,6 +25,13 @@ const isTrashEntity = (value: string): value is TrashEntity => (TRASH_ENTITIES a
 const isConstraintViolation = (error: unknown): boolean => {
     const code = (error as { code?: string } | null)?.code;
     return code === "P2002" || code === "P2003" || isCheckViolation(error);
+};
+
+/** The stored files of a trash item. One that cannot be read can still be deleted: the media clean-up takes its files later. */
+const filesOf = (item: TrashSnapshotRow): TrashFile[] => {
+    if (!isTrashEntity(item.entity) || !canReadSnapshot(item.snapshotVersion)) return [];
+    const { files } = TRASH_HANDLERS[item.entity];
+    return files ? files(readSnapshot(item.snapshot, item.snapshotVersion)) : [];
 };
 
 // The summary was written by the handler of the same entity (see moveToTrash).
@@ -98,15 +109,46 @@ export class TrashServices {
         }
     }
 
+    /** Deletes the item and its stored files (photos, audio, ...). Nothing can bring them back. */
     static async deleteForever(actor: SettingsActor, id: string): Promise<{ id: string }> {
-        if ((await Repo.deleteOwned(actor.userId, id)) === 0) {
-            return settingsError(actor, "trashItemNotFound", "NOT_FOUND");
-        }
+        const fileIds = await Repo.transaction(async (db) => {
+            const item = await Repo.findOwned(db, actor.userId, id);
+            // The delete comes first: a restore of the same item waits here, or was before and has it.
+            if (!item || (await Repo.deleteOwned(actor.userId, id, db)) !== 1) {
+                return settingsError(actor, "trashItemNotFound", "NOT_FOUND");
+            }
+            return this.discardFiles(db, actor.userId, [item]);
+        });
+        // Not awaited: storage can be slow, and the daily clean-up takes what is left.
+        void MediaServices.removeDiscarded(fileIds);
         return { id };
     }
 
+    /** Deletes everything in the trash forever, with the stored files. Part by part: a song can carry a long history. */
     static async empty(actor: SettingsActor): Promise<{ count: number }> {
-        return { count: await Repo.deleteAllOwned(actor.userId) };
+        const until = new Date();
+        const fileIds: string[] = [];
+        let count = 0;
+        for (let found = EMPTY_BATCH; found === EMPTY_BATCH; ) {
+            found = await Repo.transaction(async (db) => {
+                const items = await Repo.findOwnedUntil(db, actor.userId, until, EMPTY_BATCH);
+                count += await Repo.deleteManyOwned(db, actor.userId, items.map((item) => item.id));
+                fileIds.push(...(await this.discardFiles(db, actor.userId, items)));
+                return items.length;
+            });
+        }
+        void MediaServices.removeDiscarded(fileIds);
+        return { count };
+    }
+
+    /** Marks the stored files of these items as deleted for good. Files used elsewhere (a chat) stay. Returns their ids. */
+    private static async discardFiles(db: DbClient, userId: string, items: TrashSnapshotRow[]): Promise<string[]> {
+        const ids: string[] = [];
+        for (const file of items.flatMap(filesOf)) {
+            ids.push(typeof file === "string" ? file : await MediaRepository.adoptLegacyFile(userId, file, db));
+        }
+        await MediaRepository.discard(userId, ids, db);
+        return ids;
     }
 
     /** Removes every expired item (all users). Returns how many. */

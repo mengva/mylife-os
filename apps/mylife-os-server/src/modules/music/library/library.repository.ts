@@ -7,7 +7,7 @@ const AUDIO_SELECT = {
     kind: true,
     title: true,
     // The file: name, type, size, duration and where it is stored.
-    asset: { select: { fileName: true, storageKey: true, mimeType: true, sizeBytes: true, durationSeconds: true } },
+    asset: { select: { id: true, fileName: true, storageKey: true, mimeType: true, sizeBytes: true, durationSeconds: true } },
     isPrimary: true,
     createdAt: true,
     versionId: true,

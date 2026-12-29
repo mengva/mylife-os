@@ -25,6 +25,9 @@ export const takenAtOf = (file: File, now: number = Date.now()): string => {
   return new Date(Math.min(known, now)).toISOString()
 }
 
+/** The link of an item shows it in the size of a screen; with this it is the file that was uploaded. */
+export const downloadUrlOf = (url: string): string => `${url}&download=1`
+
 /** What the user recognises an item by. */
 export const itemName = ({ caption, fileName }: Pick<GalleryItem, "caption" | "fileName">): string => caption || fileName
 
