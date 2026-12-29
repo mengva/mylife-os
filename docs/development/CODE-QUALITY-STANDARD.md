@@ -150,14 +150,12 @@ Checked on 2026-12-29.
 
 - **Large file:** `modules/auth/auth.services.ts` has about 1,750 lines. Do not add a new topic to it.
 - **`any`:** about 14 places in the server and `packages/shared` still use it.
-- **Fixed colors:** `components/layout/app-topbar.tsx` and `components/common/not-found.tsx` in the web app.
+- **Fixed colors:** the list is in `docs/ui/DYNAMIC-PALETTE-THEME.md`, section 9.
 - **Empty files:** 19 `*.schema.ts` and 39 other files in the server have no content, most of them in `rest/`
   folders. They are no pattern: do not create such files.
-- **Missing tests:** `daily-life/activities` and `settings/activity-history` have no router and service tests,
-  and `admin/users` has no router test.
-- **Unused settings:** the server does not start without the Supabase, UploadThing and Resend variables, but no
-  code uses them.
-- **Unused package:** `jsonwebtoken` is installed, but sessions do not use JWT.
+- **Missing tests:** the list is in `docs/development/TESTING-STANDARD.md`, sections 8 and 9.
+- **Unused settings:** the server needs variables that no code uses. The list is in `docs/operations/DOCKER.md`, section 1.
+- **Unused packages:** `jsonwebtoken` (sessions do not use JWT) and `next-themes` are installed, but nothing imports them.
 - **Broken script:** `bun run db:contract` calls a Prisma command that does not exist.
 - **Old comment:** `TrashItem.entity` in `schema.prisma` names 3 kinds of data. The full list is `TRASH_ENTITIES`
   in `packages/shared/schema/settings/trash`.

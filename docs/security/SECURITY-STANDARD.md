@@ -259,6 +259,19 @@ Deleting: the trash keeps the file, and a permanent delete also removes it from 
 - A new `SESSION_SECRET` makes every open link to a private file invalid. Sessions continue.
 - If a secret was ever shown or committed: tell me at once. It must be replaced; deleting the text is not enough.
 
+### What an agent may do with data
+
+| Class | What is in it | An agent |
+|---|---|---|
+| **Public** | Texts of the home page, `seo.json`, pictures and icons of the app | Reads it. Changes it after approval |
+| **Internal** | Code, documents, tests, migrations | Reads it. Changes it after approval |
+| **Sensitive** | Name, email, phone, birthday, profile photo, contacts, IP address, device, songs and their audio, activity history, server logs | Works with made-up data. Real data only with approval |
+| **Highly sensitive** | `.env` values, password hashes, codes, session tokens, device keys, finance, journal, chats, private photos and videos, data exports, trash, database backups | Never shows, copies or sends it. Reads or changes real data only with direct approval, each time |
+
+- The class of a group is the class of its most private part. When you are not sure, use the higher class.
+- A script that compares or counts secret values without showing them needs approval too.
+- Something private that was published by mistake keeps its class. Report it, and do not copy it.
+
 Tests use invented values, so they never reach a real service. Do not change that: `docs/development/TESTING-STANDARD.md`, section 4.
 
 ---
@@ -306,8 +319,8 @@ Checked on 2026-12-29.
 - **Song audio is public:** anyone who has the Cloudinary link of a song can open it. The link has a random id.
 - **More than one server:** ending a session closes the WebSockets of the same server only. Sockets on another one
   stay open.
-- **Variables without use:** the server does not start without the Supabase, UploadThing and Resend keys and
-  `USER_SECRET`, but no code uses them. Keys that nobody needs are a risk.
+- **Variables without use:** the server does not start without some keys that no code uses (`docs/operations/DOCKER.md`,
+  section 1). Keys that nobody needs are a risk.
 - **Two files that look like the rules but are not:** `RateLimitConfig` and `buildAuthorizationHeader` in
   `modules/auth/core/` have no users. The real limits are in section 5, and there is no `Authorization` header.
 - **Unverified:** branch protection on GitHub, the settings of the host, backups, and whether an error of the mail

@@ -50,6 +50,9 @@ Read every row that matches the task, completely, before you plan it.
 | Lists, large files, images, a new package, or anything slow | `docs/development/PERFORMANCE-STANDARD.md` |
 | A page for guests, titles, sitemap, crawlers | `docs/operations/SEO-STANDARD.md` |
 | Docker, deployment, environment variables | `docs/operations/DOCKER.md` |
+| Sign-in and sessions, accounts and transactions, or trash and files | Its specification in `docs/features/` |
+| Something that other modules use, or a shared table | `docs/architecture/DEPENDENCY-MAP.md` |
+| Replacing a technology, or asking "why is it like this?" | `docs/architecture/DECISIONS.md` |
 | Tests | `docs/development/TESTING-STANDARD.md`, and `apps/mylife-os-e2e/README.md` for browser tests |
 
 When no document covers something, follow the existing code of the nearest feature and the rules below. Do not invent
@@ -85,13 +88,28 @@ effect is large.
 ## 3. How to work on a task
 
 1. **Understand.** Read the request and the documents of section 2. If a goal is unclear, ask.
-2. **Analyze.** Read the code that will change and everything that uses it: page, hook, procedure, service, repository, shared schema, tests. Search for something that already does the job.
-3. **Plan.** Report section 1 with the files you will change, what stays the same, and the risks. Wait for approval.
-4. **Implement.** Only what was approved. When you find that more is needed, stop and ask.
-5. **Verify.** Run the checks of section 6 and read your own diff.
-6. **Report.** What changed and in which files, the real result of each check, what was not tested and why, and problems you found but did not fix.
+2. **Analyze.** Find the cause, not only the symptom. Read the code that will change and everything that uses it: page, hook, procedure, service, repository, shared schema, tables, tests. Search for something that already does the job.
+3. **Plan.** Report section 1 with the risk level, the files you will change, what stays the same, and the tests. Wait for approval.
+4. **Implement.** Only what was approved. When you find that more is needed, or that the risk is higher, stop and ask.
+5. **Verify.** Run the checks of section 6 and read your own diff. When the change makes a document wrong, correct the document in the same task.
+6. **Report.** What changed and why, in which files, the real result of each check, what was not tested and why, and problems you found but did not fix. Say "done" only when nothing important is left.
 
-Commit, push or open a pull request only when I ask.
+Say what is a fact (with the file, test or commit that shows it), what you infer, and what is unknown. Never invent a
+reason or a business rule.
+
+Commit, push or open a pull request only when I ask. A pull request uses `.github/pull_request_template.md`.
+
+### Risk levels
+
+**Every level needs my approval before a file changes, also Low.** The level decides how much the plan must say.
+When a change fits two levels, the higher one counts.
+
+| Level | What | The plan also has |
+|---|---|---|
+| **Low** | Documents, a text or a typing mistake. No logic, data, API, design or settings | Nothing more: a few lines are enough |
+| **Medium** | Logic or UI of one feature, with the same API and tables | What else uses it, and the tests |
+| **High** | Sign-in, sessions, permissions, private files, API contract, database schema, shared packages, settings, packages, CI | Effect on data, security and other modules, the tests, and how to undo it |
+| **Critical** | Can lose data, show a secret or private data, or sign everyone out. Every command of section 5 | All of High, and a backup. Approval of **exactly this step, every time** |
 
 ---
 

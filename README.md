@@ -49,6 +49,9 @@ You need [Bun](https://bun.sh/) 1.4.4, Node.js 20.9 or newer, a PostgreSQL datab
 | [Frontend structure](docs/architecture/FRONTEND-STRUCTURE.md) | Folders, names and state of the web app |
 | [Backend architecture](docs/architecture/BACKEND-ARCHITECTURE.md) | How the server is built, and how to add an API |
 | [Database](docs/architecture/DATABASE-STANDARD.md) | Tables, queries and migrations |
+| [Dependency map](docs/architecture/DEPENDENCY-MAP.md) | What else a change can break |
+| [Decisions](docs/architecture/DECISIONS.md) | What was decided, and why |
+| [Feature specifications](docs/features/README.md) | Rules of sign-in, money, trash and files, each with its test |
 | [Security](docs/security/SECURITY-STANDARD.md) | Sign-in, permissions, private files, secrets |
 | [Shared schema and locale](docs/development/SHARED-SCHEMA-LOCALE.md) | Validation in four languages |
 | [Palette and theme](docs/ui/DYNAMIC-PALETTE-THEME.md) | Colors, light and dark mode |
