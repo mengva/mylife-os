@@ -5,6 +5,7 @@ type ProfileOutputs = RouterOutputs["app"]["settings"]["profile"]
 
 export type ProfileOverview = ProfileOutputs["get"]
 export type Profile = ProfileOverview["profile"]
+export type ProfileDevice = ProfileOutputs["devices"][number]
 export type ProfileSecurity = ProfileOverview["security"]
 
 /** Form values: every text field is a string ("" = empty), gender may be null. */

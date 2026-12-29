@@ -32,6 +32,25 @@
     "lastSignIn": "上次登录",
     "never": "尚未登录"
   },
+  "devices": {
+    "title": "您的设备",
+    "hint": "这些设备登录时不需要邮件验证码。",
+    "name": "{{system}} 上的 {{browser}}",
+    "unknown": "未知设备",
+    "current": "此设备",
+    "lastUsed": "上次使用：{{date}}",
+    "neverUsed": "尚未使用",
+    "remove": "移除",
+    "removeNamed": "移除 {{name}}",
+    "cancel": "取消",
+    "confirmTitle": "移除 {{name}}？",
+    "confirmDescription": "{{lastUsed}}。该设备会立即登出，再次登录时需要邮件验证码。",
+    "stolen": "设备被盗？请同时更改密码：先登出，然后在登录页面选择“忘记密码？”。",
+    "error": {
+      "load": "无法加载您的设备。",
+      "remove": "无法移除该设备。"
+    }
+  },
   "sections": {
     "personal": "个人信息",
     "personalHint": "您在 MyLife OS 中显示的姓名。",

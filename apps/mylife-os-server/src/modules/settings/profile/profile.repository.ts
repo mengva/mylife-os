@@ -3,6 +3,9 @@ import type { Prisma } from "@/server/generated/client";
 
 type DbClient = Prisma.TransactionClient | typeof prisma;
 
+/** The most devices that are shown at once, the last used first. */
+const MAX_DEVICES = 50;
+
 /** Never select credentials, tokens or soft-delete internals here. */
 export const PROFILE_SELECT = {
     id: true,
@@ -98,6 +101,16 @@ export class ProfileRepository {
             }),
         ]);
         return { activeSessions, trustedDevices, lastSignInAt: lastSession?.createdAt ?? null };
+    }
+
+    /** The devices that can sign in without a code. Never select the key or the fingerprint here. */
+    static findTrustedDevices(userId: string) {
+        return prisma.userDevice.findMany({
+            where: { userId, isTrusted: true, revokedAt: null },
+            orderBy: [{ lastUsedAt: { sort: "desc", nulls: "last" } }, { createdAt: "desc" }],
+            take: MAX_DEVICES,
+            select: { id: true, userAgent: true, lastUsedAt: true },
+        });
     }
 
     static transaction<T>(handler: (db: Prisma.TransactionClient) => Promise<T>) {

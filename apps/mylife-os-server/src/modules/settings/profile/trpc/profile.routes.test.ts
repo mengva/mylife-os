@@ -4,15 +4,17 @@ export {};
 // Test env comes from the bunfig preload; this loads the shared settings like server.ts does.
 await import("@/server/config/config.env");
 
-const [{ describeProcedures }, { getSettingsMessage }, { ProfileServices: Profile }] = await Promise.all([
+const [{ describeProcedures, SESSION_DEVICE }, { getSettingsMessage }, { ProfileServices: Profile }] = await Promise.all([
     import("@/server/server/trpc/trpc.test.utils"),
     import("@/server/locales/settings/locale.settings"),
     import("../profile.services"),
 ]);
 
 describeProcedures(
-    "settings profile router (avatar)",
+    "settings profile router (devices, avatar)",
     [
+        // The service gets the device of the session, so that it can be marked in the list.
+        { path: "settings.profile.devices", service: Profile, method: "devices", args: () => [SESSION_DEVICE] },
         // The message depends on the input: a new photo or a removed one.
         {
             path: "settings.profile.setAvatar", service: Profile, method: "setAvatar", message: "avatarUpdated",

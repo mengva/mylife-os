@@ -4,7 +4,7 @@ import { createPatcher, errorOf } from "@/server/utils/util.testHelpers";
 // Test env comes from the bunfig preload; this loads the shared settings like server.ts does.
 await import("@/server/config/config.env");
 
-const [{ ProfileServices: Profile }, { ProfileRepository: Repo }, { ActivityHistoryRepository: Audit }, { MediaServices }, { MediaStorage }, { PROFILE_AVATAR_SIZE }] =
+const [{ ProfileServices: Profile }, { ProfileRepository: Repo }, { ActivityHistoryRepository: Audit }, { MediaServices }, { MediaStorage }, { PROFILE_AVATAR_SIZE }, { prisma }] =
     await Promise.all([
         import("./profile.services"),
         import("./profile.repository"),
@@ -12,6 +12,7 @@ const [{ ProfileServices: Profile }, { ProfileRepository: Repo }, { ActivityHist
         import("@/server/modules/media/media.services"),
         import("@/server/modules/media/media.storage"),
         import("@/server/modules/media/media.avatar"),
+        import("@/server/config/config.db"),
     ]);
 
 const USER = "11111111-1111-4111-8111-111111111111";
@@ -38,6 +39,42 @@ describe("profile avatar URL", () => {
         patch(Repo, "findById", async () => row({ avatarAsset: { id: ASSET, storageKey: "k" } }) as never);
         patch(Repo, "findSecurity", async () => ({ activeSessions: 1, trustedDevices: 0, lastSignInAt: null }));
         expect((await Profile.get(actor)).profile.avatar).toBe(`img:k:${PROFILE_AVATAR_SIZE}`);
+    });
+});
+
+describe("devices", () => {
+    const DEVICE = "88888888-8888-4888-8888-888888888888";
+    const CURRENT = "99999999-9999-4999-8999-999999999999";
+    const CHROME_ON_MAC = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36";
+
+    it("names each device and marks the one that asks", async () => {
+        patch(prisma.userDevice, "findMany", async () => [
+            { id: CURRENT, userAgent: CHROME_ON_MAC, lastUsedAt: new Date("2026-12-29T08:00:00.000Z") },
+            { id: DEVICE, userAgent: null, lastUsedAt: null },
+        ]);
+        expect(await Profile.devices(actor, CURRENT)).toEqual([
+            { id: CURRENT, browser: "Chrome", system: "Mac", lastUsedAt: "2026-12-29T08:00:00.000Z", isCurrent: true },
+            { id: DEVICE, browser: null, system: null, lastUsedAt: null, isCurrent: false },
+        ]);
+    });
+
+    it("sends no key, fingerprint, address or raw browser text, also when the row has them", async () => {
+        patch(prisma.userDevice, "findMany", async () => [
+            { id: DEVICE, userAgent: CHROME_ON_MAC, lastUsedAt: null, publicKey: "key", deviceFingerprint: "print", ipAddress: "127.0.0.1" },
+        ]);
+        const [device] = await Profile.devices(actor, CURRENT);
+        expect(Object.keys(device!).sort()).toEqual(["browser", "id", "isCurrent", "lastUsedAt", "system"]);
+    });
+
+    it("asks only for trusted devices of this user that were not removed, with a maximum", async () => {
+        const findMany = mock<(query: Record<string, unknown>) => Promise<unknown[]>>(async () => []);
+        patch(prisma.userDevice, "findMany", findMany);
+        expect(await Profile.devices(actor, CURRENT)).toEqual([]);
+        expect(findMany.mock.calls[0]![0]).toMatchObject({
+            where: { userId: USER, isTrusted: true, revokedAt: null },
+            take: 50,
+            select: { id: true, userAgent: true, lastUsedAt: true },
+        });
     });
 });
 

@@ -52,6 +52,39 @@ test("a new device needs the code from the mail as well as the password", async 
   await expect(other).toHaveURL(/\/dashboard$/)
 })
 
+test("removing another device signs it out, and its password is no longer enough", async ({ page, newBrowser }) => {
+  const user = newUser()
+  await register(page, user)
+  const mails = await countMails(user.email)
+  const lost = await newBrowser()
+  await submitSignIn(lost, user.email, user.password)
+  await lost.getByLabel("6-digit verification code").last().fill(await readCode(user.email, mails))
+  await expect(lost).toHaveURL(/\/dashboard$/)
+
+  await page.goto("/settings/profile")
+  const devices = page.locator("section").filter({ has: page.getByRole("heading", { name: "Your devices" }) })
+  await expect(devices.getByRole("listitem")).toHaveCount(2)
+  // The device in use says so and cannot be removed here.
+  await expect(devices.getByRole("listitem").filter({ hasText: "This device" })).toHaveCount(1)
+  await expect(devices.getByRole("button", { name: /^Remove / })).toHaveCount(1)
+
+  await devices.getByRole("button", { name: /^Remove / }).click()
+  await page.getByRole("dialog").getByRole("button", { name: "Cancel" }).click()
+  await expect(devices.getByRole("listitem")).toHaveCount(2)
+
+  await devices.getByRole("button", { name: /^Remove / }).click()
+  await page.getByRole("dialog").getByRole("button", { name: "Remove" }).click()
+  await expect(devices.getByRole("listitem")).toHaveCount(1)
+  await expect(devices.getByRole("listitem")).toContainText("This device")
+
+  await lost.goto("/settings/profile")
+  await expect(lost).toHaveURL(/\/login/)
+  await submitSignIn(lost, user.email, user.password)
+  await expect(lost).toHaveURL(/\/login-otp/)
+  await page.reload()
+  await expect(devices.getByRole("listitem")).toHaveCount(1)
+})
+
 test("a wrong password is refused", async ({ page }) => {
   const user = newUser()
   await register(page, user)

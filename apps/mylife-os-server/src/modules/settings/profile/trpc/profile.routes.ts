@@ -7,6 +7,8 @@ const { zodValidationUpdateProfile, zodValidationSetAvatar } = getSettingsProfil
 
 export const tRPCSettingsProfileRouter = router({
     get: protectedProcedure.query(({ ctx }) => Controller.get(ctx)),
+    /** The trusted devices of the user. Removing one is auth.revokeDevice. */
+    devices: protectedProcedure.query(({ ctx }) => Controller.devices(ctx)),
     update: protectedProcedure.input(zodValidationUpdateProfile).mutation(({ ctx, input }) => Controller.update(ctx, input)),
     /** Image from media.createImageUpload (purpose PROFILE_AVATAR), or null to remove. */
     setAvatar: protectedProcedure.input(zodValidationSetAvatar).mutation(({ ctx, input }) => Controller.setAvatar(ctx, input)),

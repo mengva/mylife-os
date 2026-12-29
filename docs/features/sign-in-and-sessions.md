@@ -18,6 +18,7 @@ sections 2 and 3. **Read that first.** This file adds the steps, the rules with 
 | Check of every signed-in request | `requireAuth` in `apps/mylife-os-server/src/utils/util.authMiiddleware.ts` |
 | Life of a session | `apps/mylife-os-server/src/utils/util.session.ts` |
 | Pages | `apps/mylife-os-web/features/auth/` |
+| List of devices, and the button to remove one | `apps/mylife-os-web/features/settings/profile/` (`settings.profile.devices`, `auth.revokeDevice`) |
 | Key and signature in the browser | `apps/mylife-os-web/lib/device/device-crypto.ts` |
 
 ---
@@ -108,6 +109,8 @@ Test files are in `apps/mylife-os-server/src/modules/auth/` unless another place
 | 25 | Sign-out and removing a device close the live connections of that device | `auth.codes.test.ts`: "signing out closes the live connections of this device only", "removing another device ends its sessions, its trust and its live connections" |
 | 26 | The next person in the same tab sees nothing of the one before | Browser: `session.spec.ts`: "the next person in the same tab does not see the data of the one before" |
 | 27 | A page stays open when the server does not answer for a moment. Only a refusal signs out | Browser: `session.spec.ts`: "a form keeps its text while the server does not answer for a moment" |
+| 28 | A user sees only their own trusted devices, without keys or fingerprints, and the one in use is marked | `profile.services.test.ts` in `modules/settings/profile`: "asks only for trusted devices of this user that were not removed, with a maximum", "sends no key, fingerprint, address or raw browser text, also when the row has them" |
+| 29 | A removed device is signed out and needs a code again. The device in use cannot be removed on the page: signing out does that | Browser: `account.spec.ts`: "removing another device signs it out, and its password is no longer enough" |
 
 ---
 
@@ -140,5 +143,5 @@ Admin and chat also end or use sessions: `docs/architecture/DEPENDENCY-MAP.md`.
 | What | Kind |
 |---|---|
 | Code sign-in and password reset in the browser | Missing tests: the server is tested, the pages are not. The time that hides whether an email exists is not tested either |
-| `revokeDevice` works, but **no page uses it**. Someone who loses a phone can only reset the password, which ends all sessions | Open question for the owner |
+| A stolen device: removing it is not enough when the thief knows the password and can read the email. There is no page to change the password while signed in, so the list of devices says to sign out and reset it | Open question for the owner |
 | Asking for a new code to sign in shows an error when the email cannot be sent. The first code hides it, so that nobody can tell which email exists | Known Issue, small |

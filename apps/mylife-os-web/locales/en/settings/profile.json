@@ -32,6 +32,25 @@
     "lastSignIn": "Last sign-in",
     "never": "No sign-in yet"
   },
+  "devices": {
+    "title": "Your devices",
+    "hint": "These devices can sign in without a code from your email.",
+    "name": "{{browser}} on {{system}}",
+    "unknown": "Unknown device",
+    "current": "This device",
+    "lastUsed": "Last used {{date}}",
+    "neverUsed": "Not used yet",
+    "remove": "Remove",
+    "removeNamed": "Remove {{name}}",
+    "cancel": "Cancel",
+    "confirmTitle": "Remove {{name}}?",
+    "confirmDescription": "{{lastUsed}}. It is signed out at once and needs a code from your email to sign in again.",
+    "stolen": "Was a device stolen? Change your password too: sign out, then choose “Forgot password?” on the sign-in page.",
+    "error": {
+      "load": "Could not load your devices.",
+      "remove": "Could not remove the device."
+    }
+  },
   "sections": {
     "personal": "Personal information",
     "personalHint": "Your name as it appears across MyLife OS.",
