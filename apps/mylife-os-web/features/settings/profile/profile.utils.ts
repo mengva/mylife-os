@@ -1,10 +1,13 @@
-import type { Profile, ProfileFormValues } from "./profile.types"
+import type { Profile, ProfileDevice, ProfileFormValues } from "./profile.types"
 
 export { formatDateTime, formatMomentDay } from "@/lib/dates/dates"
 
 /** Initials for the avatar (first letter of first and last name). */
 export const initialsOf = (profile: Pick<Profile, "firstName" | "lastName">) =>
   `${profile.firstName.trim().charAt(0)}${profile.lastName.trim().charAt(0)}`.toUpperCase() || "?"
+
+/** Only chooses the icon. */
+export const isPhone = ({ system }: Pick<ProfileDevice, "system">) => system === "iPhone" || system === "Android"
 
 const text = (value: string | null) => value ?? ""
 

@@ -9,6 +9,11 @@ export class tRPCProfileController {
         return runSettings(actor, () => Services.get(actor));
     }
 
+    static devices(ctx: MyContext) {
+        const actor = toSettingsActor(ctx);
+        return runSettings(actor, () => Services.devices(actor, ctx.userInfo.deviceId));
+    }
+
     static update(ctx: MyContext, input: ZodValidationUpdateProfile) {
         const actor = toSettingsActor(ctx);
         return runSettings(actor, async () =>

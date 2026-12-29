@@ -1,6 +1,7 @@
 import type { ZodValidationSetAvatar, ZodValidationUpdateProfile } from "@workspace/shared/schema/settings";
 import { PROFILE_AVATAR_SIZE, toAvatarUrl } from "@/server/modules/media/media.avatar";
 import { MediaServices } from "@/server/modules/media/media.services";
+import { describeUserAgent } from "@/server/utils/util.userAgent";
 import { getSettingsMessage } from "@/server/locales/settings/locale.settings";
 import { ActivityHistoryRepository } from "../activity-history/activity-history.repository";
 import {
@@ -12,7 +13,7 @@ import {
     type SettingsActor,
 } from "../settings.utils";
 import { ProfileRepository as Repo, type ProfileRow } from "./profile.repository";
-import type { ProfileDto, ProfileOverviewDto } from "./profile.type";
+import type { ProfileDeviceDto, ProfileDto, ProfileOverviewDto } from "./profile.type";
 
 export const toProfileDto = (row: ProfileRow): ProfileDto => ({
     id: row.id,
@@ -63,6 +64,17 @@ export class ProfileServices {
             profile: toProfileDto(row),
             security: { ...security, lastSignInAt: security.lastSignInAt?.toISOString() ?? null },
         };
+    }
+
+    /** The user's trusted devices. Removing one is `auth.revokeDevice`. */
+    static async devices(actor: SettingsActor, currentDeviceId: string | undefined): Promise<ProfileDeviceDto[]> {
+        const rows = await Repo.findTrustedDevices(actor.userId);
+        return rows.map((row) => ({
+            id: row.id,
+            ...describeUserAgent(row.userAgent),
+            lastUsedAt: row.lastUsedAt?.toISOString() ?? null,
+            isCurrent: row.id === currentDeviceId,
+        }));
     }
 
     /** Saves the user and profile rows and the audit entry in one transaction. */

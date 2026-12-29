@@ -95,7 +95,7 @@ A page of one module mostly calls its own procedures. These pages call others to
 | `finance/accounts` | settings |
 | `music/songs`, `music/upload` | reports |
 | `settings/preferences` | dashboard, finance, personalGrowth, reports |
-| `settings/profile` | chat |
+| `settings/profile` | auth, chat |
 
 **After a save**, `apps/mylife-os-web/lib/trpc/use-refresh.ts` loads finance, daily life or personal growth again, and
 always the dashboard and the reports. A restore from the trash loads everything again.
