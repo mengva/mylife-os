@@ -33,6 +33,11 @@ jobs:
       - name: Test
         run: bun run test
 
+      # Only reports, next to the lines of the pull request. It never stops a merge.
+      - name: Report broken references in documents and new fixed colors
+        continue-on-error: true
+        run: bun run check:rules
+
       - name: Build web
         run: bun run build:web
 

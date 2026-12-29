@@ -36,6 +36,7 @@ mylife-os/
 │   ├── ui/                       # Palette and theme, accessibility
 │   ├── operations/               # Docker, SEO
 │   └── archive/                  # Deprecated: kept for history, do not follow
+├── scripts/                      # check-rules.ts: broken references in documents, new fixed colors
 ├── AGENTS.md                     # Main rules for agents, and which document to read
 ├── CLAUDE.md, .clinerules/, .github/copilot-instructions.md   # Only point to AGENTS.md
 ├── .github/                      # CI (workflows/ci.yml, actions/setup)
@@ -62,6 +63,7 @@ bun run build          # turbo build
 bun run lint           # turbo lint
 bun run typecheck      # turbo typecheck
 bun run test           # turbo test (server and web)
+bun run check:rules    # report broken references in documents and new fixed colors
 bun run e2e            # build the web app, then the browser tests
 bun run server         # run backend with hot reload (src/server/server.ts)
 bun run dev:web        # run frontend

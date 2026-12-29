@@ -90,12 +90,13 @@ Copy `src/modules/music/songs/`.
 | `bun test <file>` | in the app | One file, while you work |
 | `bun run test` | root | Server and web |
 | `bun run typecheck`, `bun run lint` | root | A warning of lint also fails |
+| `bun run check:rules` | root | Reports broken references in documents and new fixed colors. Never fails; `--strict` makes it fail |
 | `bun run e2e` | root | Builds the web app, then all browser tests |
 | `bun run e2e:run <name>` | `apps/mylife-os-e2e` | One browser test, with the last build |
 
 - Only one browser run at a time: the ports are fixed. Do not raise the number of workers (2).
 - After a change in the web app, run `bun run e2e:build` before `bun run e2e:run`. Otherwise you test the old app.
-- CI runs all of them for a push to `main` and for every pull request.
+- CI runs these checks for a push to `main` and for every pull request.
 
 ---
 

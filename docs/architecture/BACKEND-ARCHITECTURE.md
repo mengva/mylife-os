@@ -38,6 +38,8 @@ Do not change the order without approval.
   stay in the repository.
 - A service may call the service of another feature, for example `TrashServices`. It does not call the repository
   of another feature when that feature has a service method for it.
+- ESLint (`eslint.config.mjs`) refuses the wrong imports: a router or controller that uses Prisma or a repository, and a
+  service or repository that uses Hono, tRPC, a router or a controller. The other rules of the table are not checked.
 - Do not add a layer, a base class or dependency injection. The project does not use them.
 
 ### Example (real: `modules/music/folders`)

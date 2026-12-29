@@ -169,11 +169,13 @@ bun run typecheck    # from the repository root
 bun run lint         # a warning also fails
 bun run test         # server and web
 bun run e2e          # when something a user does in the browser changed
+bun run check:rules  # when a document, a file name, a command or a color changed
 ```
 
 - CI runs the same checks and builds the web app (`.github/workflows/ci.yml`).
 - `bun run e2e` uses fixed ports: only one run at a time.
-- For a change in documents only: check that every path, link and command in it exists.
+- `bun run check:rules` only reports: broken paths, links, commands and test names in documents, and new fixed colors.
+  It never fails, so read what it says. For a change in documents only, this check is enough.
 
 ---
 
