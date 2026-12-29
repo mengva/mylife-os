@@ -74,16 +74,16 @@ Test files are in `apps/mylife-os-server/src/modules/auth/` unless another place
 | 6 | The proof of a device works once | "uses the login nonce once, also when the device proof was checked before the password" |
 | 7 | When Redis cannot count or check, nobody gets in | "refuses the sign-in when the email limit cannot be checked", "refuses the sign-in when the login nonce cannot be recorded" |
 | 8 | An older, weaker password hash is replaced after a correct password | "saves a cost-12 hash after a correct password, only if the old hash is still stored" |
-| 9 | A new session ends the older ones of the **same** device only | **Not tested** |
+| 9 | A new session ends the older ones of the **same** device only | `auth.codes.test.ts`: "a new sign-in ends the older session of the same device only" |
 
 ### Codes
 
 | # | Rule | Test |
 |---|---|---|
 | 10 | Registration: 5 wrong tries, 60 seconds between codes, only in the browser that started | `auth.register.test.ts`: "locks the code after too many wrong attempts", "waits for the cooldown before resending", "refuses a pending registration from another device" |
-| 11 | New device: the same limits, and a code works once | **Not tested.** Only the right code is |
-| 12 | Code sign-in: the same limits, a code works once, and an unknown email looks the same | **Not tested** |
-| 13 | Password reset: the same as 12 | **Not tested.** Only one wrong code is: `auth.resetPassword.test.ts` |
+| 11 | New device: the same limits, valid for 5 minutes, and a code works once | `auth.codes.test.ts`, the same tests for 11, 12 and 13: "is lost after 5 wrong tries, and the right one comes too late", "can be asked for again after 60 seconds, and then the old one is refused", "works only in the browser that asked for it", "works once, also when the old cookie comes back", "works for one of two requests at the same moment" |
+| 12 | Code sign-in: the same limits, a code works once, and an unknown email looks the same | The tests of 11, and "gets the same answers at every step, but no mail", "looks like a known one when the mail cannot be sent" |
+| 13 | Password reset: the same as 12, but valid for 10 minutes. It ends every session of the user | The tests of 12, and "a new password ends every session of the user, and of nobody else" |
 
 ### Registration
 
@@ -105,7 +105,7 @@ Test files are in `apps/mylife-os-server/src/modules/auth/` unless another place
 | 22 | All calls of one batch are checked once | `trpc.procedures.test.ts`: "checks auth once per request, so every procedure of the batch passes" |
 | 23 | Sign-out clears the cookie always, and ends the session only when the browser proves that it is its own | `auth.lifecycle.test.ts`: "clears an invalid cookie without revoking any session" and the next test |
 | 24 | A password reset closes all live connections of the user | `auth.resetPassword.test.ts` |
-| 25 | Sign-out and removing a device close the live connections of that device | **Not tested** |
+| 25 | Sign-out and removing a device close the live connections of that device | `auth.codes.test.ts`: "signing out closes the live connections of this device only", "removing another device ends its sessions, its trust and its live connections" |
 | 26 | The next person in the same tab sees nothing of the one before | Browser: `session.spec.ts`: "the next person in the same tab does not see the data of the one before" |
 | 27 | A page stays open when the server does not answer for a moment. Only a refusal signs out | Browser: `session.spec.ts`: "a form keeps its text while the server does not answer for a moment" |
 
@@ -139,6 +139,6 @@ Admin and chat also end or use sessions: `docs/architecture/DEPENDENCY-MAP.md`.
 
 | What | Kind |
 |---|---|
-| Rules 9, 11, 12, 13, 25 | Missing tests. Code sign-in and password reset have no browser test of their steps either |
+| Code sign-in and password reset in the browser | Missing tests: the server is tested, the pages are not. The time that hides whether an email exists is not tested either |
 | `revokeDevice` works, but **no page uses it**. Someone who loses a phone can only reset the password, which ends all sessions | Open question for the owner |
 | Asking for a new code to sign in shows an error when the email cannot be sent. The first code hides it, so that nobody can tell which email exists | Known Issue, small |
