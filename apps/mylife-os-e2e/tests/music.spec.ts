@@ -1,4 +1,6 @@
 import type { Page } from "@playwright/test"
+import { expectDownload, storedFiles, watchUploads } from "./helpers/download"
+import { confirmDelete } from "./helpers/finance"
 import { menuLink, openMenuGroup } from "./helpers/menu"
 import {
   createSong,
@@ -42,6 +44,40 @@ test("audio files uploaded without a song become songs of their own, which can b
   await page.getByRole("button", { name: "Play The Battle of Destiny", exact: true }).click()
   await expectPlaying(page)
   await expect(playerBar(page)).toContainText("The Battle of Destiny")
+})
+
+test("a song is downloaded from the library and from its lyrics, and leaves the cloud when it is deleted forever", async ({ page }) => {
+  const uploads = watchUploads(page)
+  await createSongWithAudio(page, "ດອກຈຳປາ", 2)
+  const file = { name: "ດອກຈຳປາ.wav", buffer: wav(2) }
+
+  // The first answer has links that no longer work: a click brings new ones.
+  let isFirst = true
+  await page.route(/music\.library\.list/, async (route) => {
+    if (!isFirst) return route.fallback()
+    isFirst = false
+    const response = await route.fetch()
+    await route.fulfill({ response, body: (await response.text()).replace(/expires=\d+/g, "expires=1000") })
+  })
+  await page.goto("/music/library")
+  await expectDownload(page, page.getByRole("button", { name: "Download ດອກຈຳປາ", exact: true }), file)
+  await expectDownload(page, page.getByRole("button", { name: "Download ດອກຈຳປາ", exact: true }), file)
+
+  await createSong(page, "Only words")
+  let dialog = await openSong(page, "Only words")
+  await expect(dialog.getByRole("button", { name: "Download audio" })).toBeDisabled()
+  await page.keyboard.press("Escape")
+  dialog = await openSong(page, "ດອກຈຳປາ")
+  await expectDownload(page, dialog.getByRole("button", { name: "Download audio" }), file)
+
+  await dialog.getByRole("button", { name: "Delete" }).click()
+  await confirmDelete(page)
+  await expect(songCard(page, "ດອກຈຳປາ")).toHaveCount(0)
+  expect(await storedFiles(uploads)).toEqual([200])
+  await page.goto("/settings/trash")
+  await page.getByRole("main").getByRole("listitem").getByRole("button", { name: "Delete forever" }).click()
+  await page.getByRole("dialog").getByRole("button", { name: "Delete forever" }).click()
+  await expect.poll(() => storedFiles(uploads)).toEqual([404])
 })
 
 test("music goes on while the language changes, and what was typed stays", async ({ page }) => {

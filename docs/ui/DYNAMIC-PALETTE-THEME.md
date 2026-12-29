@@ -1,7 +1,7 @@
 # Dynamic Palette & Theme UI Standard
 ## MyLife OS — Global UI Design System
 
-**Status:** Mandatory  
+**Status:** Mandatory. Compared with the code on 2026-12-29.  
 **Scope:** Entire MyLife OS project  
 **Applies to:** All AI Coding Agents and Developers
 
@@ -20,6 +20,16 @@ Every UI component and page must dynamically respond to:
 - Tailwind semantic design tokens
 
 This document is the single source of truth for UI palette and theme implementation.
+
+### Where it is in the code
+
+| What | File |
+|---|---|
+| Colors of every palette, light and dark | `apps/mylife-os-web/theme/palettes.ts` |
+| Names of the palettes in four languages | `apps/mylife-os-web/theme/palettes.ts` (Lao, English) and `apps/mylife-os-web/theme/palette-names.ts` (Thai, Chinese) |
+| `PaletteProvider`, `usePalette` | `apps/mylife-os-web/components/theme/palette-provider.tsx` |
+| `ThemeProvider`, `useTheme` | `apps/mylife-os-web/components/theme/theme-provider.tsx` |
+| Tailwind classes and fonts | `packages/ui/src/styles/globals.css` |
 
 No UI should introduce an independent color system.
 
@@ -51,6 +61,7 @@ Use the existing project CSS variables.
 | Brand foreground | `--p-brand-foreground` |
 | Soft highlight | `--p-soft` |
 | Deep background | `--p-deep` |
+| Sidebar background | `--p-side` |
 | Decorative wave 1 | `--p-w1` |
 | Decorative wave 2 | `--p-w2` |
 | Decorative wave 3 | `--p-w3` |
@@ -60,6 +71,11 @@ Use the existing project CSS variables.
 | Wants | `--p-wants` |
 | Savings | `--p-savings` |
 | Warning / accent | `--p-sun` |
+| Second accent (profile button) | `--p-accent2` |
+| Soft background of the second accent | `--p-accent2-soft` |
+
+These are all of them. `globals.css` also has older variables without `--p-`, such as `--bg`, `--brand` and `--line`.
+They keep the colors of one palette: **do not use them.**
 
 Use the existing Tailwind semantic classes whenever appropriate.
 
@@ -70,6 +86,9 @@ Use the existing Tailwind semantic classes whenever appropriate.
 - `bg-surface`
 - `bg-muted`
 - `bg-tint`
+- `bg-popover`
+- `bg-deep`
+- `bg-sidebar`
 
 ### Text
 
@@ -84,6 +103,8 @@ Use the existing Tailwind semantic classes whenever appropriate.
 - `text-primary-foreground`
 - `bg-secondary`
 - `text-secondary-foreground`
+- `bg-brand`, `text-brand`
+- `bg-brand-soft` (this is `--p-soft`; there is no `bg-soft`)
 
 ### Borders and states
 
@@ -91,6 +112,17 @@ Use the existing Tailwind semantic classes whenever appropriate.
 - `ring-ring`
 - `text-destructive`
 - `bg-destructive`
+
+### Money, categories and charts
+
+Each name works with `bg-`, `text-`, `border-` and so on:
+
+- `income`, `expense`, `needs`, `wants`, `savings`
+- `health` (this is `--p-sun`) and `accent-2` (this is `--p-accent2`)
+- `chart-1` to `chart-5`, and `heatmap-1` to `heatmap-3`
+
+`accent` and `accent-2` are different: `bg-accent` is the soft highlight `--p-soft`.
+For the color of a category use `components/finance/category-color.ts`.
 
 Important: Use only semantic classes and CSS variables that actually exist in the project.
 
@@ -152,13 +184,15 @@ Use the existing project font tokens:
 
 Preserve:
 
-- Lao language (`ລາວ`)
-- English language (`EN`)
+- Lao (`lo`), English (`en`), Thai (`th`) and Simplified Chinese (`zh`)
 - Existing font configuration
 - Existing language switching
 - Responsive typography
 
 Never replace the existing global font system with unrelated hardcoded font stacks.
+
+The project loads fonts for Lao and Latin letters only. Thai and Chinese use the font of the device, so check the
+height and width of text in these languages too.
 
 ## 7. Light and Dark Mode
 
@@ -179,17 +213,25 @@ Do not implement a separate dark mode system inside individual components.
 
 Always follow the existing project theme configuration.
 
+The user chooses light, dark or the setting of the device. A new user starts in **dark**. The mode is kept in
+`localStorage` as `mode`, and shown as the class `light` or `dark` on `<html>`.
+
+How much contrast text needs, and which colors are too weak for small text, is in `docs/ui/ACCESSIBILITY-STANDARD.md`.
+
 ## 8. Palette Switching
 
 The application must support all palettes configured in `PaletteProvider`.
 
-Examples:
+| Id | English name | |
+|---|---|---|
+| `terra` | Warm terracotta | What a new user sees (`DEFAULT_PALETTE`) |
+| `teal` | Teal (current) | |
+| `ocean` | Ocean blue | |
+| `indigo` | Indigo & gold | |
+| `plum` | Calm plum | |
 
-- Warm Orange / Brown
-- Emerald Green
-- Ocean Blue
-
-Do not assume these are the only available palettes.
+Do not assume these are the only palettes: the list is `PALETTES` in `theme/palettes.ts`. The choice is kept in the
+cookie `palette`, so the server draws the first page in the right colors.
 
 When a user changes the active palette, every relevant UI element must update without requiring a page reload.
 
@@ -208,6 +250,18 @@ Unless explicitly authorized by the user, do not modify:
 UI implementation should consume the existing design system rather than changing the design system itself.
 
 If a required token is missing, explain the problem and ask for authorization before modifying global configuration.
+
+### Known issues (do not copy, do not fix without approval)
+
+Checked on 2026-12-29.
+
+- **Fixed colors:** `text-white` and `bg-white/...` in `app-sidebar.tsx`, a brown text in `app-topbar.tsx`, `bg-white` in
+  `not-found.tsx`, `text-white` in `login-form.tsx`, and two light colors of the sign-in page in `globals.css`.
+- **Dark layer behind a dialog:** `bg-black/10` or `bg-black/50` in `packages/ui` and `app-shell.tsx`. It is the same in every
+  palette.
+- **Color of the bar of the browser on a phone:** `ThemeProvider` sets it from the old variable `--bg`, which has the
+  color of one palette. It may replace the right color. Found by reading the code, not tested.
+- **Contrast:** several colors are too weak for small text (`docs/ui/ACCESSIBILITY-STANDARD.md`, section 9).
 
 ## 10. Existing Functionality Protection
 
@@ -241,7 +295,7 @@ Before considering any UI task complete, verify:
 - [ ] Light mode was checked.
 - [ ] Dark mode was checked.
 - [ ] Multiple available palettes were checked.
-- [ ] Lao and English support was preserved.
+- [ ] Lao, English, Thai and Chinese support was preserved.
 - [ ] Responsive behavior was preserved.
 - [ ] Existing business logic and functionality were preserved.
 

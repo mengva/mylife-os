@@ -34,6 +34,11 @@ MediaStorage.readImage = async (publicId) => {
   const response = await askFakes(imagePath(publicId))
   return response.status === 404 ? null : response.arrayBuffer()
 }
+MediaStorage.openImage = MediaStorage.openAudio = async (publicId) => {
+  const response = await askFakes(imagePath(publicId))
+  if (response.status === 404 || !response.body) return null
+  return { status: 200, body: response.body, contentLength: response.headers.get("content-length"), contentRange: null }
+}
 MediaStorage.openVideo = async (publicId, _format, _isPrivate, range) => {
   const response = await askFakes(imagePath(publicId), { headers: range ? { range } : {} })
   if (response.status === 404 || !response.body) return null

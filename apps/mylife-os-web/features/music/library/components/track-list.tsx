@@ -1,6 +1,6 @@
 "use client"
 
-import { Pause, Pencil, Play, Star } from "lucide-react"
+import { Download, Pause, Pencil, Play, Star } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
@@ -16,13 +16,15 @@ interface Props {
   currentId: string | null
   isPlaying: boolean
   onPlay: (track: LibraryTrack) => void
+  /** Saves the audio file on the device. */
+  onDownload: (track: LibraryTrack) => void
   /** Opens the editor of the song. */
   onEdit: (songId: string) => void
 }
 
-const ROW_GRID = "grid grid-cols-[36px_44px_1fr_auto_36px] items-center gap-2 sm:gap-3 lg:grid-cols-[36px_44px_1fr_120px_64px_72px_28px_36px]"
+const ROW_GRID = "grid grid-cols-[36px_44px_1fr_auto_32px_32px] items-center gap-2 sm:gap-3 lg:grid-cols-[36px_44px_1fr_120px_64px_72px_28px_32px_32px]"
 
-export function TrackList({ tracks, currentId, isPlaying, onPlay, onEdit }: Props) {
+export function TrackList({ tracks, currentId, isPlaying, onPlay, onDownload, onEdit }: Props) {
   const { t } = useT(NS)
 
   return (
@@ -36,6 +38,7 @@ export function TrackList({ tracks, currentId, isPlaying, onPlay, onEdit }: Prop
         <span role="columnheader">{t("tracks.length")}</span>
         <span role="columnheader">{t("tracks.size")}</span>
         <span role="columnheader"><span className="sr-only">{t("tracks.primary")}</span></span>
+        <span role="columnheader"><span className="sr-only">{t("tracks.download")}</span></span>
         <span role="columnheader"><span className="sr-only">{t("player.edit")}</span></span>
       </div>
 
@@ -88,6 +91,17 @@ export function TrackList({ tracks, currentId, isPlaying, onPlay, onEdit }: Prop
                   <span className="sr-only">{t("tracks.primary")}</span>
                 </>
               )}
+            </span>
+            <span role="cell">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => onDownload(track)}
+                aria-label={t("tracks.downloadTrack", { title: track.title })}
+                title={t("tracks.download")}
+              >
+                <Download className="size-4" />
+              </Button>
             </span>
             <span role="cell">
               <Button

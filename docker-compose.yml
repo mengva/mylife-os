@@ -1,5 +1,5 @@
 # myLifeOS production stack.
-# See docs/DOCKER.md for setup and commands.
+# See docs/operations/DOCKER.md for setup and commands.
 #
 # PostgreSQL is NOT started here: the server uses the existing DATABASE_URL
 # from apps/mylife-os-server/.env. Redis is Upstash (HTTP), also external.
@@ -23,7 +23,7 @@ services:
       NODE_ENV: production
       PORT: "8001"
     ports:
-      # BIND_ADDRESS=127.0.0.1 when the reverse proxy runs on this host (docs/DOCKER.md).
+      # BIND_ADDRESS=127.0.0.1 when the reverse proxy runs on this host (docs/operations/DOCKER.md).
       - "${BIND_ADDRESS:-0.0.0.0}:${SERVER_PORT:-8001}:8001"
     stop_grace_period: 30s
 

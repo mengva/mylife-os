@@ -1,3 +1,7 @@
+> **Status: Deprecated. Do not follow this document.**
+> Its titles, its addresses for each language and its structured data are not what the code uses.
+> It is kept for its history. Current rules: `docs/operations/SEO-STANDARD.md`.
+
 # Page Metadata Table
 
 Based on the audit of the mylifeOS project, here is the complete table of all pages with their final SEO titles and descriptions:

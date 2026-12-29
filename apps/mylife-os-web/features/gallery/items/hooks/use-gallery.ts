@@ -19,6 +19,8 @@ export function useGallery(filter: GalleryFilter) {
     isError: query.isError && !query.data,
     /** Many pictures can fail at once: one load is enough for all of them. */
     refetch: () => void query.refetch({ cancelRefetch: false }),
+    /** The same, for who needs the new links at once. */
+    reload: async () => (await query.refetch({ cancelRefetch: false })).data?.pages.flatMap((page) => page.items) ?? [],
     hasMore: query.hasNextPage,
     isLoadingMore: query.isFetchingNextPage,
     loadMore: () => {

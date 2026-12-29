@@ -11,6 +11,11 @@ const TRASH_SELECT = {
     expiresAt: true,
 } satisfies Prisma.TrashItemSelect;
 
+/** What a restore or a delete forever needs. */
+const SNAPSHOT_SELECT = { id: true, entity: true, snapshot: true, snapshotVersion: true } satisfies Prisma.TrashItemSelect;
+
+export type TrashSnapshotRow = Prisma.TrashItemGetPayload<{ select: typeof SNAPSHOT_SELECT }>;
+
 export type TrashListRow = Prisma.TrashItemGetPayload<{ select: typeof TRASH_SELECT }>;
 
 /** Only the owner's items that have not expired yet. */
@@ -37,7 +42,7 @@ export class TrashRepository {
     static findLive(db: DbClient, userId: string, id: string, now: Date) {
         return db.trashItem.findFirst({
             where: { id, ...liveWhere(userId, now) },
-            select: { id: true, entity: true, snapshot: true, snapshotVersion: true },
+            select: SNAPSHOT_SELECT,
         });
     }
 
@@ -47,8 +52,18 @@ export class TrashRepository {
         return count;
     }
 
-    static async deleteAllOwned(userId: string) {
-        const { count } = await prisma.trashItem.deleteMany({ where: { userId } });
+    /** One item with its copy of the rows, also when it expired. */
+    static findOwned(db: DbClient, userId: string, id: string) {
+        return db.trashItem.findFirst({ where: { id, userId }, select: SNAPSHOT_SELECT });
+    }
+
+    /** Some of what the user deleted until `until`, for emptying the trash part by part. */
+    static findOwnedUntil(db: DbClient, userId: string, until: Date, take: number) {
+        return db.trashItem.findMany({ where: { userId, deletedAt: { lte: until } }, select: SNAPSHOT_SELECT, take });
+    }
+
+    static async deleteManyOwned(db: DbClient, userId: string, ids: string[]) {
+        const { count } = await db.trashItem.deleteMany({ where: { id: { in: ids }, userId } });
         return count;
     }
 

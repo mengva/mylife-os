@@ -19,6 +19,7 @@ import { formatDayParts } from "@/lib/dates/dates"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { pickVisualFiles, visualFileError } from "@/lib/media/visual-files"
 import { useGallery, useGalleryMutations } from "../hooks/use-gallery"
+import { useGalleryDownload } from "../hooks/use-gallery-download"
 import { useGalleryUploads } from "../hooks/use-gallery-uploads"
 import { GALLERY_FILTER_KEYS, MAX_FILES_AT_ONCE, NS, type GalleryFilter } from "../items.constants"
 import type { GalleryItem } from "../items.types"
@@ -39,6 +40,7 @@ export default function GalleryPage() {
   const [pendingDelete, setPendingDelete] = useState<GalleryItem | null>(null)
   const gallery = useGallery(filter)
   const { save, remove, isSaving } = useGalleryMutations()
+  const download = useGalleryDownload(gallery.reload)
   const { uploads, addFiles, ...uploadActions } = useGalleryUploads()
 
   const choose = (chosen: File[]) => {
@@ -155,6 +157,7 @@ export default function GalleryPage() {
         onNearEnd={gallery.loadMore}
         onExpired={gallery.refetch}
         onSave={save}
+        onDownload={(item) => void download(item)}
         onDelete={setPendingDelete}
         isSaving={isSaving}
       />

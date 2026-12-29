@@ -16,6 +16,7 @@ import { FolderFilter, useFolderFilter } from "@/features/music/folders"
 import { SongEditDialog } from "@/features/music/songs"
 import { playerControls, usePlayerStore, type PlayerQueue } from "@/features/music/player"
 import { useLibrary } from "../hooks/use-library"
+import { useTrackDownload } from "../hooks/use-track-download"
 import { COMMON_NS, LIBRARY_PAGE_SIZE, LIBRARY_QUEUE_ID, NS, SEARCH_DEBOUNCE_MS, UPLOAD_HREF } from "../library.constants"
 import type { LibraryTab, LibraryTrack } from "../library.types"
 import { LibraryPager } from "@/components/music/library-pager"
@@ -48,7 +49,8 @@ export default function LibraryPage() {
     return () => clearTimeout(id)
   }, [searchInput])
 
-  const { tracks, total, isLoading, isError, refetch, stats } = useLibrary({ kind, search, folderId, sort, page })
+  const { tracks, total, isLoading, isError, refetch, reload, stats } = useLibrary({ kind, search, folderId, sort, page })
+  const download = useTrackDownload(reload)
   const currentId = usePlayerStore((state) => state.current?.id ?? null)
   const isPlaying = usePlayerStore((state) => state.isPlaying)
 
@@ -173,6 +175,7 @@ export default function LibraryPage() {
               tracks={tracks}
               currentId={currentId}
               isPlaying={isPlaying}
+              onDownload={(track) => void download(track)}
               onEdit={setEditingSongId}
               onPlay={(track) =>
                 // Also when it was started from a playlist: that goes on afterwards.

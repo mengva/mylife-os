@@ -9,10 +9,11 @@ process.env.UPSTASH_REDIS_REST_TOKEN ??= "test-token";
 
 await import("@/server/config/config.env");
 
-const [{ TrashServices }, { TrashRepository: Repo }, { TRASH_RETENTION_DAYS }] = await Promise.all([
+const [{ TrashServices }, { TrashRepository: Repo }, { TRASH_RETENTION_DAYS }, { MediaServices }] = await Promise.all([
     import("./trash.services"),
     import("./trash.repository"),
     import("@workspace/shared/schema/settings"),
+    import("@/server/modules/media/media.services"),
 ]);
 
 // ---------------------------------------------------------------------------
@@ -28,6 +29,8 @@ const OTHER = "22222222-2222-4222-8222-222222222222";
 const dbError = (code: string) => Object.assign(new Error(code), { code });
 
 let tables: Record<string, Row[]>;
+/** The files each delete forever asked to remove from storage. */
+let removedFiles: string[][];
 let patches: Array<() => void> = [];
 const replace = (target: object, key: string, value: unknown) => {
     const mutable = target as Record<string, unknown>;
@@ -115,11 +118,13 @@ const fakeDb = {
     transactionAttachment: {
         createMany: async ({ data }: { data: Row[] }) => void t("attachments").push(...data.map((row) => ({ ...row }))),
     },
-    // Only the filters MediaRepository uses (markDeleted, reclaim, adoptLegacyFile).
+    // Only the filters MediaRepository uses (markDeleted, discard, reclaim, adoptLegacyFile).
     mediaAsset: {
-        updateMany: async ({ where, data }: { where: { id: { in: string[] }; status?: { not: string } }; data: Row }) => {
+        updateMany: async ({ where, data }: { where: { id: { in: string[] }; userId?: string; status?: { not: string }; galleryItem?: unknown }; data: Row }) => {
             let count = 0;
             for (const row of t("assets")) {
+                if (where.userId && row.userId !== where.userId) continue;
+                if (where.galleryItem && row.isUsed) continue; // UNLINKED_ASSET
                 if (where.id.in.includes(row.id as string) && (!where.status || row.status !== where.status.not)) {
                     Object.assign(row, data);
                     count++;
@@ -188,6 +193,8 @@ const decimal = (value: string) => ({ toString: () => value });
 
 beforeEach(() => {
     patches = [];
+    removedFiles = [];
+    replace(MediaServices, "removeDiscarded", async (ids: string[]) => removedFiles.push(ids));
     const day = new Date("2026-12-20T00:00:00.000Z");
     tables = {
         journals: [
@@ -262,6 +269,15 @@ beforeEach(() => {
     replace(Repo, "deleteOwned", async (userId: string, id: string) => {
         const before = t("trash").length;
         remove("trash", (item) => !(item.id === id && item.userId === userId));
+        return before - t("trash").length;
+    });
+    replace(Repo, "findOwned", async (_db: unknown, userId: string, id: string) =>
+        t("trash").find((item) => item.id === id && item.userId === userId) ?? null);
+    replace(Repo, "findOwnedUntil", async (_db: unknown, userId: string, until: Date, take: number) =>
+        t("trash").filter((item) => item.userId === userId && (item.deletedAt as Date) <= until).slice(0, take));
+    replace(Repo, "deleteManyOwned", async (_db: unknown, userId: string, ids: string[]) => {
+        const before = t("trash").length;
+        remove("trash", (item) => !(ids.includes(item.id as string) && item.userId === userId));
         return before - t("trash").length;
     });
     replace(Repo, "deleteExpired", async (now: Date, userId?: string) => {
@@ -630,11 +646,6 @@ describe("trash: access, expiry and clean-up", () => {
 
         await TrashServices.deleteForever(actor(), second!);
         expect(t("trash")).toHaveLength(1);
-        replace(Repo, "deleteAllOwned", async (userId: string) => {
-            const before = t("trash").length;
-            remove("trash", (item) => item.userId !== userId);
-            return before - t("trash").length;
-        });
         expect(await TrashServices.empty(actor())).toEqual({ count: 1 });
         expect(t("trash")).toHaveLength(0);
     });
@@ -646,5 +657,69 @@ describe("trash: access, expiry and clean-up", () => {
 
         expect(await TrashServices.purgeExpired()).toBe(1);
         expect(t("trash").map((item) => item.entity)).toEqual(["transaction"]);
+    });
+});
+
+describe("the files of an item deleted forever", () => {
+    const file = () => t("assets")[0]!;
+
+    it("wait in storage while the item can be restored, and go when it is deleted forever", async () => {
+        const id = await TrashServices.trash(USER, "transaction", "t1");
+        expect(file().status).toBe("DELETED");
+        expect((file().deletedAt as Date).getTime()).toBeGreaterThan(0);
+        expect(removedFiles).toEqual([]);
+
+        expect(await TrashServices.deleteForever(actor(), id!)).toEqual({ id: id! });
+        expect(file()).toMatchObject({ status: "DELETED", deletedAt: new Date(0) });
+        expect(removedFiles).toEqual([["m1"]]);
+        expect((await errorOf(TrashServices.restore(actor(), id!)))?.code).toBe("NOT_FOUND");
+    });
+
+    it("are still there after a restore", async () => {
+        const id = await TrashServices.trash(USER, "transaction", "t1");
+        await TrashServices.restore(actor(), id!);
+        expect((await errorOf(TrashServices.deleteForever(actor(), id!)))?.code).toBe("NOT_FOUND");
+        expect(file()).toMatchObject({ status: "READY", deletedAt: null });
+        expect(removedFiles).toEqual([]);
+    });
+
+    it("are not touched by someone else", async () => {
+        const id = await TrashServices.trash(USER, "transaction", "t1");
+        expect((await errorOf(TrashServices.deleteForever(actor(OTHER), id!)))?.code).toBe("NOT_FOUND");
+        expect(await TrashServices.empty(actor(OTHER))).toEqual({ count: 0 });
+        expect((file().deletedAt as Date).getTime()).toBeGreaterThan(0);
+        expect(t("trash")).toHaveLength(1);
+    });
+
+    it("stay when something else still uses them, like a chat", async () => {
+        const id = await TrashServices.trash(USER, "transaction", "t1");
+        Object.assign(file(), { status: "READY", deletedAt: null, isUsed: true });
+        await TrashServices.deleteForever(actor(), id!);
+        expect(file()).toMatchObject({ status: "READY", deletedAt: null });
+    });
+
+    it("of every item go when the trash is emptied, also when it is long", async () => {
+        const id = await TrashServices.trash(USER, "transaction", "t1");
+        const item = t("trash").find((row) => row.id === id)!;
+        for (let n = 0; n < 120; n++) {
+            t("assets").push({ id: `x${n}`, userId: USER, status: "DELETED", deletedAt: new Date() });
+            const snapshot = JSON.parse(JSON.stringify(item.snapshot).replaceAll('"m1"', `"x${n}"`));
+            t("trash").push({ ...item, id: `more-${n}`, snapshot });
+        }
+        t("trash").push({ ...item, id: "theirs", userId: OTHER });
+
+        expect(await TrashServices.empty(actor())).toEqual({ count: 121 });
+        expect(t("trash").map((row) => row.id)).toEqual(["theirs"]);
+        expect(t("assets").every((row) => (row.deletedAt as Date).getTime() === 0)).toBe(true);
+        expect(removedFiles).toHaveLength(1);
+        expect(new Set(removedFiles[0]).size).toBe(121);
+    });
+
+    it("that cannot be read do not keep the item in the trash", async () => {
+        const id = await TrashServices.trash(USER, "transaction", "t1");
+        t("trash")[0]!.snapshotVersion = 99;
+        await TrashServices.deleteForever(actor(), id!);
+        expect(t("trash")).toHaveLength(0);
+        expect(removedFiles).toEqual([[]]);
     });
 });

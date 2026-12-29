@@ -25,6 +25,8 @@ export function useLibrary({ kind, search, folderId, sort, page }: LibraryFilter
     isLoading: query.isLoading,
     isError: query.isError,
     refetch: query.refetch,
+    /** The same, for who needs the new links at once. */
+    reload: async () => (await query.refetch()).data?.items ?? [],
     stats: stats.data,
   }
 }

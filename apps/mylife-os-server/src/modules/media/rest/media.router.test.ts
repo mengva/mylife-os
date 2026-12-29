@@ -13,6 +13,7 @@ const [
     { toChatMediaUrl, toChatThumbnailUrl },
     { toReceiptThumbnailUrl, toReceiptUrl },
     { getMediaMessage },
+    { toSongDownloadUrl },
 ] = await Promise.all([
     import("@/server/server/app"),
     import("@/server/middleware/middleware.http.rateLimit"),
@@ -23,6 +24,7 @@ const [
     import("../media.chatLink"),
     import("../media.receiptLink"),
     import("@/server/locales/media/locale.media"),
+    import("../media.songLink"),
 ]);
 
 const OWNER = "11111111-1111-4111-8111-111111111111";
@@ -252,5 +254,119 @@ describe("GET /media/chat/:assetId", () => {
             expect(response.status).toBe(503);
             expect(await response.json()).toEqual({ success: false, message: getMediaMessage("lo", "storageUnavailable") });
         }
+    });
+});
+
+describe("GET /media/chat/:assetId?download=1", () => {
+    const IMAGE = "88888888-8888-4888-8888-888888888888";
+    const VIDEO = "99999999-9999-4999-8999-999999999999";
+    const downloadUrl = (userId: string, id: string, now?: number) => `${toChatMediaUrl(userId, id, now)}&download=1`;
+    let openImage: ReturnType<typeof mock<(...args: unknown[]) => Promise<unknown>>>;
+    let openVideo: ReturnType<typeof mock<(...args: unknown[]) => Promise<unknown>>>;
+    const opened = () => mock<(...args: unknown[]) => Promise<unknown>>(async () => ({
+        status: 200, body: new Response(BYTES).body, contentLength: "3", contentRange: null,
+    }));
+
+    beforeEach(() => {
+        // In the library of OWNER; OTHER is in a chat that shows both.
+        patch(Repo, "findLibraryFile", async (userId: string, id: string) => {
+            if (userId !== OWNER) return null;
+            if (id === IMAGE) return { storageKey: "app/gallery-images/u/a", isPrivate: true, kind: "IMAGE", format: "jpg", fileName: "ຮູບ.jpg" };
+            return id === VIDEO ? { storageKey: "app/gallery-videos/u/a", isPrivate: true, kind: "VIDEO", format: "mov", fileName: "trip.mov" } : null;
+        });
+        patch(Repo, "findChatFile", async () => ({ storageKey: "app/gallery-images/u/a", isPrivate: true, kind: "IMAGE", format: "jpg" }));
+        openImage = opened();
+        openVideo = opened();
+        patch(MediaStorage, "openImage", openImage);
+        patch(MediaStorage, "openVideo", openVideo);
+    });
+
+    it("sends the original photo as a file with its own name, also in Lao", async () => {
+        const response = await open(downloadUrl(OWNER, IMAGE), "owner");
+        expect(response.status).toBe(200);
+        expect(response.headers.get("content-type")).toBe("image/jpeg");
+        expect(response.headers.get("content-disposition")).toBe("attachment; filename=\"___.jpg\"; filename*=UTF-8''%E0%BA%AE%E0%BA%B9%E0%BA%9A.jpg");
+        expect(response.headers.get("cache-control")).toBe("no-store");
+        expect(new Uint8Array(await response.arrayBuffer())).toEqual(BYTES);
+        expect(openImage.mock.calls[0]).toEqual(["app/gallery-images/u/a", "jpg", true]);
+        expect(readImage).not.toHaveBeenCalled();
+    });
+
+    it("sends the whole video, also when a part is asked for", async () => {
+        const response = await open(downloadUrl(OWNER, VIDEO), "owner", "en", { range: "bytes=0-1" });
+        expect(response.status).toBe(200);
+        expect(response.headers.get("content-type")).toBe("video/quicktime");
+        expect(response.headers.get("content-disposition")).toStartWith('attachment; filename="trip.mov"');
+        expect(new Uint8Array(await response.arrayBuffer())).toEqual(BYTES);
+        expect(openVideo.mock.calls[0]).toEqual(["app/gallery-videos/u/a", "mov", true]);
+    });
+
+    it("refuses a visitor, a friend who only sees it in a chat, and a link that expired or was changed", async () => {
+        for (const id of [IMAGE, VIDEO]) {
+            await expectRefused(await open(downloadUrl(OWNER, id)), 401);
+            await expectRefused(await open(downloadUrl(OTHER, id), "other"), 404);
+            await expectRefused(await open(downloadUrl(OWNER, id), "other"), 404);
+            await expectRefused(await open(downloadUrl(OWNER, id, Date.now() - 3 * 60 * 60 * 1000), "owner"), 404);
+            await expectRefused(await open(`/media/chat/${id}?download=1`, "owner"), 404);
+        }
+        await expectRefused(await open(downloadUrl(OWNER, "not-an-id"), "owner"), 404);
+        expect(openImage).not.toHaveBeenCalled();
+        expect(openVideo).not.toHaveBeenCalled();
+    });
+
+    it("answers 404 when the file is gone and 503 when storage fails, and never as a file to save", async () => {
+        openImage.mockImplementation(async () => null);
+        const gone = await open(downloadUrl(OWNER, IMAGE), "owner");
+        expect(gone.status).toBe(404);
+        expect(gone.headers.get("content-disposition")).toBeNull();
+        openImage.mockImplementation(async () => { throw new Error("Storage answered 500 for an image"); });
+        const failed = await open(downloadUrl(OWNER, IMAGE), "owner", "lo");
+        expect(failed.status).toBe(503);
+        expect(failed.headers.get("content-disposition")).toBeNull();
+        expect(await failed.json()).toEqual({ success: false, message: getMediaMessage("lo", "storageUnavailable") });
+    });
+});
+
+describe("GET /media/songs/:assetId", () => {
+    const AUDIO = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+    let openAudio: ReturnType<typeof mock<(...args: unknown[]) => Promise<unknown>>>;
+
+    beforeEach(() => {
+        patch(Repo, "findSongAudio", async (userId: string, id: string) =>
+            userId === OWNER && id === AUDIO ? { storageKey: "app/song-audios/u/a", isPrivate: false, format: "mp3", fileName: "ເພງ.mp3" } : null);
+        openAudio = mock<(...args: unknown[]) => Promise<unknown>>(async () => ({
+            status: 200, body: new Response(BYTES).body, contentLength: "3", contentRange: null,
+        }));
+        patch(MediaStorage, "openAudio", openAudio);
+    });
+
+    it("sends the original audio as a file with its own name", async () => {
+        const response = await open(toSongDownloadUrl(OWNER, AUDIO), "owner");
+        expect(response.status).toBe(200);
+        expect(response.headers.get("content-type")).toBe("audio/mpeg");
+        expect(response.headers.get("content-disposition")).toBe("attachment; filename=\"___.mp3\"; filename*=UTF-8''%E0%BB%80%E0%BA%9E%E0%BA%87.mp3");
+        expect(response.headers.get("cache-control")).toBe("no-store");
+        expect(new Uint8Array(await response.arrayBuffer())).toEqual(BYTES);
+        expect(openAudio.mock.calls[0]).toEqual(["app/song-audios/u/a", false]);
+    });
+
+    it("refuses a visitor, someone else, a link that expired or is for something else, and a wrong id", async () => {
+        await expectRefused(await open(toSongDownloadUrl(OWNER, AUDIO)), 401);
+        await expectRefused(await open(toSongDownloadUrl(OWNER, AUDIO), "other"), 404);
+        await expectRefused(await open(toSongDownloadUrl(OTHER, AUDIO), "other"), 404);
+        await expectRefused(await open(toSongDownloadUrl(OWNER, AUDIO, Date.now() - 3 * 60 * 60 * 1000), "owner"), 404);
+        await expectRefused(await open(toChatMediaUrl(OWNER, AUDIO).replace("/chat/", "/songs/"), "owner"), 404);
+        await expectRefused(await open(`/media/songs/${AUDIO}`, "owner"), 404);
+        await expectRefused(await open(toSongDownloadUrl(OWNER, "not-an-id"), "owner"), 404);
+        expect(openAudio).not.toHaveBeenCalled();
+    });
+
+    it("answers 404 when the file is gone and 503 when storage fails", async () => {
+        openAudio.mockImplementation(async () => null);
+        expect((await open(toSongDownloadUrl(OWNER, AUDIO), "owner")).status).toBe(404);
+        openAudio.mockImplementation(async () => { throw new Error("Storage answered 500"); });
+        const failed = await open(toSongDownloadUrl(OWNER, AUDIO), "owner", "lo");
+        expect(failed.status).toBe(503);
+        expect(await failed.json()).toEqual({ success: false, message: getMediaMessage("lo", "storageUnavailable") });
     });
 });

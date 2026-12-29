@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "bun:test"
 import { DEFAULT_DATE_SETTINGS, setDateSettings } from "@/lib/dates/date-settings"
 import type { GalleryItem } from "./items.types"
-import { changesOf, detailsOf, groupByMonth, itemName, takenAtOf } from "./items.utils"
+import { changesOf, detailsOf, downloadUrlOf, groupByMonth, itemName, takenAtOf } from "./items.utils"
 
 beforeEach(() => setDateSettings({ ...DEFAULT_DATE_SETTINGS, timeZone: "Asia/Vientiane" }))
 afterEach(() => setDateSettings(DEFAULT_DATE_SETTINGS))
@@ -42,6 +42,10 @@ describe("details of an item", () => {
   it("is named by its caption, or by its file", () => {
     expect(itemName(photo)).toBe("Vang Vieng")
     expect(itemName(item("a", photo.takenAt))).toBe("a.jpg")
+  })
+
+  it("is downloaded with a link that asks for the original file", () => {
+    expect(downloadUrlOf("/media/chat/a?expires=1&signature=x")).toBe("/media/chat/a?expires=1&signature=x&download=1")
   })
 
   it("sends only what was changed", () => {

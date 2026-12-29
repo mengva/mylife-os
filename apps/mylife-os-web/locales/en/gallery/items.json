@@ -30,6 +30,7 @@
   "previous": "Previous",
   "next": "Next",
   "favorite": "Favorite",
+  "download": "Download",
   "edit": "Edit",
   "caption": "Caption",
   "takenDay": "Date taken",
@@ -41,6 +42,7 @@
   "deleteDescription": "It moves to the trash for 30 days, where you can restore it. Chats where you sent it keep showing it.",
   "saveError": "Could not save the changes.",
   "deleteError": "Could not delete the file.",
+  "downloadError": "Could not download the file. Check your connection and try again.",
   "camera": {
     "title": "Take a photo",
     "hint": "The photo is saved only when you press save. No sound is recorded.",

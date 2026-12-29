@@ -8,6 +8,7 @@ import {
     accountCurrenciesOf,
     accountsExist,
     accountsKeepCurrency,
+    attachmentFiles,
     inChunks,
     insertTransactions,
     releaseAttachmentFiles,
@@ -223,6 +224,8 @@ export const debtHandler: TrashHandler<DebtSnapshot> = {
         await insertTransactions(db, userId, transactions);
         if (payments.length > 0) await db.debtPayment.createMany({ data: payments });
     },
+
+    files: ({ transactions }) => attachmentFiles(transactions),
 };
 
 /** A contact (`ref` = its id) with its photo. Its debts stay, with the person's name. */
@@ -262,6 +265,8 @@ export const contactHandler: TrashHandler<ContactSnapshot> = {
             db.debt.updateMany({ where: { id: { in: chunk }, userId, contactId: null }, data: { contactId: contact.id } })
         );
     },
+
+    files: ({ contact }) => (contact.avatarAssetId ? [contact.avatarAssetId] : []),
 };
 
 /** A receipt (`ref` = its transaction_attachments id). Its transaction stays. */
@@ -310,6 +315,8 @@ export const receiptHandler: TrashHandler<ReceiptSnapshot> = {
         if (!file) settingsError(actor, "trashRestoreReceiptFileMissing", "CONFLICT");
         await db.transactionAttachment.create({ data: { ...attachment, userId } });
     },
+
+    files: ({ attachment }) => [attachment.assetId],
 };
 
 /** A savings goal (`ref` = its id), with its contributions and the transactions they created. */
@@ -387,6 +394,8 @@ export const savingsGoalHandler: TrashHandler<SavingsGoalSnapshot> = {
             });
         }
     },
+
+    files: ({ transactions = [] }) => attachmentFiles(transactions),
 };
 
 /** A recurring item (`ref` = its id), with its history. The transactions it recorded are not touched. */
@@ -581,6 +590,8 @@ export const debtPaymentHandler: TrashHandler<DebtPaymentSnapshot> = {
         const status = statusAfterPayments(debt.status, debt.principalAmount, paid);
         if (status !== debt.status) await db.debt.update({ where: { id: debt.id }, data: { status } });
     },
+
+    files: ({ transaction }) => attachmentFiles([transaction]),
 };
 
 /**
@@ -668,6 +679,8 @@ export const savingsContributionHandler: TrashHandler<SavingsContributionSnapsho
             data: { isCompleted: saved.gte(goal.targetAmount) },
         });
     },
+
+    files: ({ transaction }) => (transaction ? attachmentFiles([transaction]) : []),
 };
 
 const paidOn = async (db: DbClient, debtId: string) =>

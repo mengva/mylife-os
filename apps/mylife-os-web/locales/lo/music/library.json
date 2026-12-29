@@ -44,7 +44,10 @@
     "primary": "ສຽງຫຼັກ",
     "playTrack": "ຫຼິ້ນ {{title}}",
     "pauseTrack": "ຢຸດ {{title}}",
-    "editTrack": "ແກ້ໄຂ {{title}}"
+    "editTrack": "ແກ້ໄຂ {{title}}",
+    "download": "ດາວໂຫຼດ",
+    "downloadTrack": "ດາວໂຫຼດ {{title}}",
+    "downloadError": "ບໍ່ສາມາດດາວໂຫຼດໄຟລ໌ສຽງໄດ້. ກະລຸນາກວດອິນເຕີເນັດແລ້ວລອງໃໝ່."
   },
   "history": {
     "title": "ປະຫວັດການຟັງ",

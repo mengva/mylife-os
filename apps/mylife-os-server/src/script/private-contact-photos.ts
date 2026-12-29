@@ -1,4 +1,4 @@
-// Makes contact photos that are still public private in Cloudinary (see docs/DOCKER.md).
+// Makes contact photos that are still public private in Cloudinary (see docs/operations/DOCKER.md).
 //   bun run media:private-contacts            counts them, changes nothing
 //   bun run media:private-contacts --apply    changes them; safe to run again
 import "../config/config.env";

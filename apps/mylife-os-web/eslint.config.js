@@ -1,7 +1,7 @@
 import tseslint from "typescript-eslint"
 import { nextJsConfig } from "@workspace/eslint-config/next-js"
 
-// The borders of docs/FRONTEND-STRUCTURE.md, section 6.
+// The borders of docs/architecture/FRONTEND-STRUCTURE.md, section 6.
 const SERVER_CODE = {
   group: ["@/server/*", "**/mylife-os-server/**"],
   allowTypeImports: true,

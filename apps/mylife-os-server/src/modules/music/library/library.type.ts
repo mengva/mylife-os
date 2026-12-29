@@ -23,6 +23,8 @@ export interface LibraryAudioDto {
     createdAt: string;
     /** URL the browser can play directly. */
     streamUrl: string;
+    /** Link to save the original file. Works for its owner only, for one to two hours. */
+    downloadUrl: string;
     song: LibrarySongDto;
 }
 

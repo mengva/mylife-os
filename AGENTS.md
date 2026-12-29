@@ -1,4 +1,14 @@
-## Mandatory Pre-Change Instruction Verification
+# AGENTS.md: rules for every AI coding agent
+
+**Status:** Mandatory. This is the main rule file and the entry point to all other documentation.
+**Applies to:** every AI agent and developer who changes anything in this repository.
+
+`CLAUDE.md`, `.clinerules/global-ui-rules.md` and `.github/copilot-instructions.md` only point here.
+Change a rule in this file or in the document it names, never in those three.
+
+---
+
+## 1. Mandatory Pre-Change Instruction Verification
 
 Before making ANY changes to the project, you MUST inspect and verify the project instructions.
 
@@ -6,8 +16,8 @@ First, report the following information to me:
 
 1. Which project instruction files did you discover and read?
 2. Did you read the root `AGENTS.md` file?
-3. Did you read `docs/DYNAMIC-PALETTE-THEME.md` and `docs/GLOBAL-MONOREPO-ARCHITECTURE-ZOD-PROMPT.md` completely?
-4. What are the mandatory UI color, palette, and theme rules?
+3. Which documents of the table in section 2 does this task need, and did you read them completely?
+4. What are the mandatory UI color, palette, and theme rules? (For a task without UI: say that it has none.)
 5. Which existing UI elements, functionality, logic, and API behavior must you preserve?
 6. Are there any instruction files that you could not find or read? If yes, identify them.
 
@@ -21,15 +31,135 @@ First, report the following information to me:
 
 Wait for my approval before proceeding with any implementation.
 
-## Shared Validation (Zod) and Locale Rule
+---
 
-Any change in `packages/shared/schema/` or `packages/shared/locale/` MUST follow `docs/SHARED-SCHEMA-LOCALE.md` exactly (folder structure, file names, en + lo text, import paths). Read it before writing any validation code.
+## 2. Which document to read
 
-## Frontend Structure Rule
+Read every row that matches the task, completely, before you plan it.
 
-Any change in `apps/mylife-os-web` MUST follow `docs/FRONTEND-STRUCTURE.md` exactly (routes only in `app/`, feature code in `features/<module>/<feature>/`, kebab-case names, en + lo translations). Read it before writing frontend code.
+| The task touches | Read |
+|---|---|
+| Anything (where things are) | `docs/architecture/PROJECT-STRUCTURE.md` |
+| Any code | `docs/development/CODE-QUALITY-STANDARD.md` |
+| `apps/mylife-os-web` | `docs/architecture/FRONTEND-STRUCTURE.md` |
+| Anything a user sees | `docs/ui/DYNAMIC-PALETTE-THEME.md` and `docs/ui/ACCESSIBILITY-STANDARD.md` |
+| `packages/shared/schema/`, `packages/shared/locale/` | `docs/development/SHARED-SCHEMA-LOCALE.md` |
+| `apps/mylife-os-server`, or any API | `docs/architecture/BACKEND-ARCHITECTURE.md`, and section 7 of this file |
+| `prisma/`, a migration, or a database query | `docs/architecture/DATABASE-STANDARD.md` |
+| Sign-in, sessions, permissions, private files, secrets, security headers, a new package | `docs/security/SECURITY-STANDARD.md` |
+| Lists, large files, images, a new package, or anything slow | `docs/development/PERFORMANCE-STANDARD.md` |
+| A page for guests, titles, sitemap, crawlers | `docs/operations/SEO-STANDARD.md` |
+| Docker, deployment, environment variables | `docs/operations/DOCKER.md` |
+| Tests | `docs/development/TESTING-STANDARD.md`, and `apps/mylife-os-e2e/README.md` for browser tests |
 
-## Backend API Test Rule
+When no document covers something, follow the existing code of the nearest feature and the rules below. Do not invent
+a standard.
+
+**Deprecated, do not follow:** `docs/archive/GLOBAL-MONOREPO-ARCHITECTURE-ZOD-PROMPT.md`, `docs/archive/PAGE_METADATA_TABLE.md`,
+`docs/archive/SEO_AUDIT_SUMMARY.md`.
+
+### When sources disagree
+
+1. What I ask for in the task.
+2. This file.
+3. The document for that area.
+4. READMEs and comments.
+
+When a document and the code disagree, do not guess and do not simply rewrite the document to match:
+the code may be the mistake. Find out which one is wrong, report it, and wait for my decision when the
+effect is large.
+
+### Status words in the documents
+
+| Status | Meaning |
+|---|---|
+| Mandatory / Implemented | True in the code today. Follow it. |
+| Partially Implemented | True in some places. Follow it in new code; do not change old code for it without approval. |
+| Planned | Not there yet. Do not assume that it exists. |
+| Known Issue | Wrong today. Do not copy it, and do not fix it without approval. |
+| Deprecated | Do not follow. |
+| Unverified | Nobody has checked it. Check it before you rely on it. |
+
+---
+
+## 3. How to work on a task
+
+1. **Understand.** Read the request and the documents of section 2. If a goal is unclear, ask.
+2. **Analyze.** Read the code that will change and everything that uses it: page, hook, procedure, service, repository, shared schema, tests. Search for something that already does the job.
+3. **Plan.** Report section 1 with the files you will change, what stays the same, and the risks. Wait for approval.
+4. **Implement.** Only what was approved. When you find that more is needed, stop and ask.
+5. **Verify.** Run the checks of section 6 and read your own diff.
+6. **Report.** What changed and in which files, the real result of each check, what was not tested and why, and problems you found but did not fix.
+
+Commit, push or open a pull request only when I ask.
+
+---
+
+## 4. Strict rules
+
+1. Do not change source code before you understand the part of the system it belongs to.
+2. Do not delete or overwrite a file without a reason. Look at it first. Never undo changes you did not make.
+3. Do not change the UI design or how the app is used without approval.
+4. Do not change an API contract (procedure names, routes, inputs, answers) without approval.
+5. Do not change the database schema or write a migration without approval. See section 5.
+6. Do not change environment variables or secrets unless the task needs it. Never print, log, copy or commit a secret value; write only its name.
+7. Do not add a package without a technical reason and approval.
+8. Do not change the architecture because another way seems better.
+9. Do not create a second component, helper or service for something that exists.
+10. Do not hardcode a color or theme value: `docs/ui/DYNAMIC-PALETTE-THEME.md`.
+11. Do not write validation again when a shared schema has it: `docs/development/SHARED-SCHEMA-LOCALE.md`.
+12. Do not leave out error handling. A user sees a message in their language, never a raw error.
+13. Do not leave out authorization. Every query on a user's data is limited to that user on the server.
+14. Do not report success without evidence. Say "not tested" when you did not test it.
+15. Do not change a document to match wrong code without finding the cause first.
+
+### Rules for one area
+
+- **Shared validation (Zod) and locale:** any change in `packages/shared/schema/` or `packages/shared/locale/` MUST follow `docs/development/SHARED-SCHEMA-LOCALE.md` exactly (folder structure, file names, text in all four languages, import paths). Read it before writing any validation code.
+- **Frontend structure:** any change in `apps/mylife-os-web` MUST follow `docs/architecture/FRONTEND-STRUCTURE.md` exactly (routes only in `app/`, feature code in `features/<module>/<feature>/`, kebab-case names, translations in all four languages). Read it before writing frontend code.
+
+### Four languages
+
+Every text a user can see exists in **English (`en`), Lao (`lo`), Thai (`th`) and Simplified Chinese (`zh`)**:
+
+| Text | Place |
+|---|---|
+| UI text | `apps/mylife-os-web/locales/<locale>/` |
+| Validation messages | `packages/shared/locale/<module>/` |
+| Server answers and emails | `apps/mylife-os-server/src/locales/` |
+
+---
+
+## 5. Commands that need approval every time
+
+| Command | Why |
+|---|---|
+| `bun run db:reset` | Deletes **all data** of the database in `DATABASE_URL` |
+| `bun run db:push` | Changes the database without a migration, and can drop columns with their data |
+| `bun run db:migrate`, `bun run docker:migrate`, `prisma migrate deploy` | Change the database |
+| `bun run seed:demo`, `media:private-contacts --apply` | Write to the real database or storage |
+
+Never drop a table, rename a column or write a migration that can lose data without approval.
+An approved plan to change code does not include running any of these.
+
+---
+
+## 6. Checks before you finish
+
+```bash
+bun run typecheck    # from the repository root
+bun run lint         # a warning also fails
+bun run test         # server and web
+bun run e2e          # when something a user does in the browser changed
+```
+
+- CI runs the same checks and builds the web app (`.github/workflows/ci.yml`).
+- `bun run e2e` uses fixed ports: only one run at a time.
+- For a change in documents only: check that every path, link and command in it exists.
+
+---
+
+## 7. Backend API Test Rule
 
 Every time you create a backend API (a new tRPC procedure or REST route in `apps/mylife-os-server`), you MUST create its test files and run them in the same task, without being asked. The tests must prove that the API does what I asked for. When you change an existing API, update its tests and run them too. An API without passing tests is not finished.
 
@@ -47,7 +177,7 @@ Create the test files below for every new feature. If the feature already has th
 | Service | `<feature>/<feature>.services.test.ts` | Every goal from step 1, not found, another user's data is refused, every business rule and edge case |
 | REST route | next to the route | Status code and body for success, invalid input and a caller who is not signed in |
 
-- `describeProcedures` already checks sign-in, invalid input, the user passed to the service, en + lo messages and hidden server errors. Do not write those again by hand.
+- `describeProcedures` already checks sign-in, invalid input, the user passed to the service, the messages in every language and hidden server errors. Do not write those again by hand.
 - For an admin or role-limited API, also test that a user without the role is refused.
 - For a new shared Zod schema, test its rules, including one Lao message.
 - Copy the style of `src/modules/music/songs/` (`trpc/songs.router.test.ts` and `songs.services.test.ts`).

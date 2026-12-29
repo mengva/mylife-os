@@ -32,4 +32,6 @@ export const galleryItemHandler: TrashHandler<GalleryItemSnapshot> = {
         if (!file) settingsError(actor, "trashRestoreGalleryFileMissing", "CONFLICT");
         await db.galleryItem.create({ data: { ...item, userId: actor.userId } });
     },
+
+    files: ({ item }) => [item.assetId],
 };
