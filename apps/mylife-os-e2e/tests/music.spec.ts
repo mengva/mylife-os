@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test"
 import { expectDownload, storedFiles, watchUploads } from "./helpers/download"
+import { confirmDelete } from "./helpers/finance"
 import { menuLink, openMenuGroup } from "./helpers/menu"
 import {
   createSong,
@@ -70,7 +71,7 @@ test("a song is downloaded from the library and from its lyrics, and leaves the 
   await expectDownload(page, dialog.getByRole("button", { name: "Download audio" }), file)
 
   await dialog.getByRole("button", { name: "Delete" }).click()
-  await page.getByRole("dialog", { name: "Delete this song?" }).getByRole("button", { name: "Delete" }).click()
+  await confirmDelete(page)
   await expect(songCard(page, "ດອກຈຳປາ")).toHaveCount(0)
   expect(await storedFiles(uploads)).toEqual([200])
   await page.goto("/settings/trash")
