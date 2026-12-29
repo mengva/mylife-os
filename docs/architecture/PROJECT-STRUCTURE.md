@@ -29,7 +29,8 @@ mylife-os/
 │   ├── eslint-config/            # @workspace/eslint-config
 │   └── typescript-config/        # @workspace/typescript-config
 ├── docs/                         # Project documentation
-│   ├── architecture/             # Structure, frontend, backend, database
+│   ├── architecture/             # Structure, frontend, backend, database, dependencies, decisions
+│   ├── features/                 # Specifications: sign-in, accounts and transactions, trash and files
 │   ├── development/              # Code quality, shared schema, testing, performance
 │   ├── security/                 # Security
 │   ├── ui/                       # Palette and theme, accessibility

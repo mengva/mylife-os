@@ -1,0 +1,145 @@
+# Sign-in and sessions
+
+**Status:** Compared with the code and tests on 2026-12-29. Words are explained in [README.md](README.md).
+**Risk:** High, or Critical when it can sign everyone out (`AGENTS.md`, section 3).
+
+The rules of security, the table of codes and what ends a session are in `docs/security/SECURITY-STANDARD.md`,
+sections 2 and 3. **Read that first.** This file adds the steps, the rules with their tests, and what is not tested.
+
+---
+
+## 1. Where the code is
+
+| Part | Place |
+|---|---|
+| Steps of every way to sign in | `apps/mylife-os-server/src/modules/auth/auth.services.ts` |
+| Queries and Redis keys | `apps/mylife-os-server/src/modules/auth/auth.repository.ts` |
+| Times and limits | `AUTH_CONSTANTS` in `apps/mylife-os-server/src/modules/auth/auth.type.ts` |
+| Check of every signed-in request | `requireAuth` in `apps/mylife-os-server/src/utils/util.authMiiddleware.ts` |
+| Life of a session | `apps/mylife-os-server/src/utils/util.session.ts` |
+| Pages | `apps/mylife-os-web/features/auth/` |
+| Key and signature in the browser | `apps/mylife-os-web/lib/device/device-crypto.ts` |
+
+---
+
+## 2. Who may call what
+
+16 procedures in `app.auth`. The same ones exist as REST routes under `/api/v1/auth`.
+
+| Who | Procedures |
+|---|---|
+| Everyone | `signOut`, `registrationStatus` |
+| Only someone who is not signed in | `signIn`, `verifyOtp`, `resendOtp`, `sendCodeSignInOTP`, `resendCodeSignInOTP`, `signInOTP`, `sendResetPasswordOTP`, `resendResetPasswordOTP`, `resetPassword`, `register`, `resendRegisterCode`, `verifyRegister` |
+| Only someone who is signed in | `getSession`, `revokeDevice` |
+
+---
+
+## 3. Flow
+
+### Password
+
+1. Count the try, for this address and for this account.
+2. Compare the password. An unknown email does the same work.
+3. The device proves itself with its key: signed in.
+4. It cannot: a code goes out by email. The right code makes the device trusted and signs in (`/login-otp`).
+
+### Code, registration and password reset
+
+Email → code → the last step. Between the steps, a cookie points to an entry in Redis. It works only in the browser
+that started.
+
+### States
+
+| Thing | States |
+|---|---|
+| Code | waiting → used, or too old, or too many wrong tries. A new code replaces the old one |
+| Device | unknown → trusted → revoked. A revoked device needs a code again |
+| Session | active → ended (sign-out, device removed, password reset, admin) or too old. It never becomes active again |
+
+---
+
+## 4. Rules
+
+Test files are in `apps/mylife-os-server/src/modules/auth/` unless another place is named.
+
+### Signing in
+
+| # | Rule | Test |
+|---|---|---|
+| 1 | A new device needs a code once. After sign-out, the password is enough there | `auth.lifecycle.test.ts`: "verifies a new device once, preserves trust on logout, then skips OTP"; browser: `account.spec.ts` |
+| 2 | 10 tries for one account from one address, in 15 minutes | `auth.signIn.test.ts`: "stops one address after 10 wrong tries, without checking the password again" |
+| 3 | 30 tries for one account from all addresses together | "stops guessing spread over many addresses after 30 tries for one account" |
+| 4 | Strangers cannot lock out the owner: a trusted device may still try, 10 times | "lets a trusted device in even from an address that is stopped", "limits the tries of a trusted device too (stolen browser)" |
+| 5 | An unknown email gets the same answer | "answers the same for an email without an account" |
+| 6 | The proof of a device works once | "uses the login nonce once, also when the device proof was checked before the password" |
+| 7 | When Redis cannot count or check, nobody gets in | "refuses the sign-in when the email limit cannot be checked", "refuses the sign-in when the login nonce cannot be recorded" |
+| 8 | An older, weaker password hash is replaced after a correct password | "saves a cost-12 hash after a correct password, only if the old hash is still stored" |
+| 9 | A new session ends the older ones of the **same** device only | **Not tested** |
+
+### Codes
+
+| # | Rule | Test |
+|---|---|---|
+| 10 | Registration: 5 wrong tries, 60 seconds between codes, only in the browser that started | `auth.register.test.ts`: "locks the code after too many wrong attempts", "waits for the cooldown before resending", "refuses a pending registration from another device" |
+| 11 | New device: the same limits, and a code works once | **Not tested.** Only the right code is |
+| 12 | Code sign-in: the same limits, a code works once, and an unknown email looks the same | **Not tested** |
+| 13 | Password reset: the same as 12 | **Not tested.** Only one wrong code is: `auth.resetPassword.test.ts` |
+
+### Registration
+
+| # | Rule | Test |
+|---|---|---|
+| 14 | Always creates a `USER`, whatever the request says | `auth.register.test.ts`: "never accepts a role from the request" |
+| 15 | An email or phone that is used is refused before a code is sent | "refuses an email that is already registered, before any code is generated or sent", and the same for the phone |
+| 16 | Two people with the same phone at the same time: one account | "lets only one of two concurrent registrations with the same phone create an account" |
+| 17 | Closed unless it is switched on, except in development | "is closed when PUBLIC_REGISTRATION=false", "is closed by default outside development" |
+
+### Sessions and requests
+
+| # | Rule | Test |
+|---|---|---|
+| 18 | 30 days without use, 12 hours without "Remember me", 90 days at most | `apps/mylife-os-server/src/utils/util.session.test.ts`: "getSlidingExpiry", "findActiveSessionByToken" |
+| 19 | A request id works once, also when Redis is slow | `util.deviceCrypto.replay.test.ts`: "accepts an id once and refuses it when it is sent again" |
+| 20 | A signature by another key, or for another address, body or method, is not valid | `util.deviceAuth.test.ts`: "ECDSA P-256 Request Signature" |
+| 21 | `requireAuth` **refuses** the request when 19 or 20 fail, or the device is revoked or not the right one | **Not tested.** The parts are, but no test runs the real `requireAuth` with a wrong request |
+| 22 | All calls of one batch are checked once | `trpc.procedures.test.ts`: "checks auth once per request, so every procedure of the batch passes" |
+| 23 | Sign-out clears the cookie always, and ends the session only when the browser proves that it is its own | `auth.lifecycle.test.ts`: "clears an invalid cookie without revoking any session" and the next test |
+| 24 | A password reset closes all live connections of the user | `auth.resetPassword.test.ts` |
+| 25 | Sign-out and removing a device close the live connections of that device | **Not tested** |
+| 26 | The next person in the same tab sees nothing of the one before | Browser: `session.spec.ts`: "the next person in the same tab does not see the data of the one before" |
+| 27 | A page stays open when the server does not answer for a moment. Only a refusal signs out | Browser: `session.spec.ts`: "a form keeps its text while the server does not answer for a moment" |
+
+---
+
+## 5. Validation and errors
+
+- Fields: `packages/shared/schema/auth/`. New passwords have 12 characters or more; sign-in still accepts older ones
+  (`auth.validation.test.ts`).
+- Wrong email and wrong password give the same message.
+- The reason of an unexpected error is only in the log (`app.security.test.ts`: "server errors").
+- `UNAUTHORIZED` and `NOT_FOUND` from `getSession` mean "signed out" for the web app
+  (`apps/mylife-os-web/lib/auth/session-state.ts`). Any other error keeps the page open. Keep these codes.
+
+---
+
+## 6. Data and other modules
+
+| Uses | For |
+|---|---|
+| Tables `user`, `userCredentials`, `UserDevice`, `UserSession`, `DeviceVerification` | Accounts, devices, sessions, codes for a new device |
+| Redis | All other codes, limits, used request ids. **Without Redis nobody can sign in** |
+| Email | Every code |
+| Activity history (settings) | A registration is written there |
+
+Admin and chat also end or use sessions: `docs/architecture/DEPENDENCY-MAP.md`.
+
+---
+
+## 7. Not tested, problems and open questions
+
+| What | Kind |
+|---|---|
+| Rule 21: on 2026-12-29 the checks of the signature, the used request id and the revoked device were taken out of `requireAuth` in a copy. All 2,447 server tests still passed | Missing test, **the most important one** |
+| Rules 9, 11, 12, 13, 25 | Missing tests. Code sign-in and password reset have no browser test of their steps either |
+| `revokeDevice` works, but **no page uses it**. Someone who loses a phone can only reset the password, which ends all sessions | Open question for the owner |
+| Asking for a new code to sign in shows an error when the email cannot be sent. The first code hides it, so that nobody can tell which email exists | Known Issue, small |

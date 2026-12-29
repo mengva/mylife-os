@@ -50,6 +50,9 @@ Read every row that matches the task, completely, before you plan it.
 | Lists, large files, images, a new package, or anything slow | `docs/development/PERFORMANCE-STANDARD.md` |
 | A page for guests, titles, sitemap, crawlers | `docs/operations/SEO-STANDARD.md` |
 | Docker, deployment, environment variables | `docs/operations/DOCKER.md` |
+| Sign-in and sessions, accounts and transactions, or trash and files | Its specification in `docs/features/` |
+| Something that other modules use, or a shared table | `docs/architecture/DEPENDENCY-MAP.md` |
+| Replacing a technology, or asking "why is it like this?" | `docs/architecture/DECISIONS.md` |
 | Tests | `docs/development/TESTING-STANDARD.md`, and `apps/mylife-os-e2e/README.md` for browser tests |
 
 When no document covers something, follow the existing code of the nearest feature and the rules below. Do not invent
