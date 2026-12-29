@@ -120,12 +120,51 @@ Give the real numbers of each command. Say what was **not** tested and why. Thes
 
 ---
 
-## 8. Known issues (do not copy, do not fix without approval)
+## 8. Which test covers what
+
+Compared with the test files on 2026-12-29. It says that a test exists, not that it covers everything.
+"Pages only" means that `pages.spec.ts` opens the page, but no browser test uses it.
+A new feature, or the first test of a kind, changes this table in the same task.
+
+| Feature | Router test | Service test | Browser test |
+|---|---|---|---|
+| Sign-in, registration, sessions | Yes (REST) | Yes | `account`, `session` |
+| Password reset | Yes (REST) | Yes | Pages only |
+| `admin/users` | **None** | Yes | **None**, not in `pages.spec.ts` either |
+| `chat/conversations` | Yes | Yes | `chat` |
+| `chat/friends` | Yes | Yes | Only as a step of `chat` |
+| `daily-life/activities` | **None** | **None** | `daily-life`, `slow-list` |
+| `daily-life/journal` | Yes | Yes | `daily-life`, `dashboard` |
+| `dashboard` | Yes | Yes | `dashboard`, `session` |
+| `finance`: accounts, transactions | Yes | Yes | `transactions` |
+| `finance`: debts, savings | Yes | Yes | `debts-savings` |
+| `finance`: receipts (`attachments`) | Yes | Yes | `receipts` |
+| `finance`: budgets, categories, contacts, overview, recurring | Yes | Yes | Pages only |
+| `gallery` | Yes | Yes | `gallery`, `camera` |
+| `media` (files, private links) | Yes, also REST | Yes, also tables | As a step of `chat`, `gallery`, `receipts` |
+| `music`: folders, history, library, playlists, songs, upload | Yes | Yes | `music` |
+| `music`: versions | Yes | Yes | Pages only |
+| `personal-growth`: goals, habits | Yes | Yes | `personal-growth` |
+| `personal-growth`: learning | Yes | Yes | Pages only |
+| `reports` | Yes | Yes | Pages only |
+| `settings/trash` | Yes | Yes | A step of most delete tests |
+| `settings`: backup, preferences, profile | Yes | Yes | Pages only |
+| `settings/activity-history` | **None** | **None** | Pages only |
+
+Rules for the whole project: values of the database (`util.databaseRules.test.ts`), four languages (`locales.test.ts`,
+`resources.test.ts`), limits and headers (`middleware.http.rateLimit.test.ts`, `app.security.test.ts`), permissions
+(`trpc.permissions.test.ts`), every page on a phone (`pages.spec.ts`).
+
+---
+
+## 9. Known issues (do not copy, do not fix without approval)
 
 Checked on 2026-12-29.
 
-- **Missing tests:** `daily-life/activities` and `settings/activity-history` have no router and service tests, and
-  `admin/users` has no router test.
+- **Missing tests:** the rows with "None" in section 8.
+- **Two server test files fail when they run alone:** `media.tables.test.ts` and `recurring.services.test.ts` stop with
+  "Missing environment variable: VALIDATE_MAX_FILE_SIZE_STR". They pass in `bun test`, because another file loads the
+  settings first.
 - **How much is covered is not measured.** There is no coverage report and no goal for it.
 - **Only Chrome.** Safari on the iPhone is not tested, and it differs in camera, sound and full height.
 - **No test under load**, and no automatic accessibility check (`docs/ui/ACCESSIBILITY-STANDARD.md`).
@@ -135,9 +174,9 @@ Checked on 2026-12-29.
 
 ---
 
-## 9. Checklist
+## 10. Checklist
 
-- [ ] Every expected result of the task has a test.
+- [ ] Every expected result of the task has a test, and the table of section 8 is still right.
 - [ ] The new test fails when I take the change away.
 - [ ] Nothing real is used, and everything replaced is put back.
 - [ ] Typecheck, lint and tests pass, and the browser tests when a person sees the change.

@@ -120,7 +120,6 @@ Checked on 2026-12-29, by reading the code. **No speed was measured**, so it is 
   loaded at once.
 - **Some searches write the delay by hand** with `setTimeout` (songs, music library, history, learning) and not
   `useDebouncedValue`.
-- **Unused package:** nothing imports `next-themes`.
 - **Unverified:** whether answers are compressed on the way (the server does not do it itself; the host may), how large
   the JavaScript of a page is, and how many connections to the database are open under load.
 

@@ -86,7 +86,7 @@ no prefix.
 
 | File | Contains | Example |
 |---|---|---|
-| `<module>.constants.ts` | Plain values and helpers. **No Zod, no translated text.** | `PASSWORD_MIN_LENGTH = 6`, `ACTIVITY_NAME_MAX_LENGTH = 120`, `normalizeLaoMobile()` |
+| `<module>.constants.ts` | Plain values and helpers. **No Zod, no translated text.** | `PASSWORD_MIN_LENGTH = 12`, `ACTIVITY_NAME_MAX_LENGTH = 120`, `normalizeLaoMobile()` |
 | `<module>.variables.ts` | **Field** schemas, one rule per field, built per locale and cached, plus English exports | `zodValidationEmail`, `zodValidationActivityName` |
 | `<module>.validate.ts` | **Request** schemas (`z.object`) that combine field schemas, cross-field refinements, `z.infer` types | `zodValidationSignIn`, `ZodValidationSignIn` |
 | `index.ts` | `export *` from the three files above | — |

@@ -151,7 +151,7 @@ Frontend: zodResolver(schema)        Backend: tRPC .input(schema) / REST parse
 
 **Stack:** Next.js 16.4.6 (App Router), React 19, TypeScript, Tailwind CSS v4,
 shadcn/ui via `@workspace/ui`, tRPC v11 + @tanstack/react-query,
-react-hook-form + `@hookform/resolvers/zod`, next-themes, next-i18next.
+react-hook-form + `@hookform/resolvers/zod`, next-i18next. The light and dark mode is our own `ThemeProvider`.
 
 ```text
 apps/mylife-os-web/
