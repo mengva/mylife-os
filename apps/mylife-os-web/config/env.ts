@@ -37,11 +37,11 @@ export const serverEnv = {
     get proxySecret() {
         return process.env.WEB_PROXY_SECRET || undefined
     },
-    /** The proxies in front of this server: "false", a number from 1 to 10, or "cloudflare" (docs/DOCKER.md). */
+    /** The proxies in front of this server: "false", a number from 1 to 10, or "cloudflare" (docs/operations/DOCKER.md). */
     get trustProxy() {
         return process.env.WEB_TRUST_PROXY || undefined
     },
-    /** "true": the browser only reports what the Content-Security-Policy would block (docs/DOCKER.md). */
+    /** "true": the browser only reports what the Content-Security-Policy would block (docs/operations/DOCKER.md). */
     get cspReportOnly() {
         return process.env.WEB_CSP_REPORT_ONLY || undefined
     },

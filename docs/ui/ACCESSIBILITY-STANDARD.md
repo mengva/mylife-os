@@ -4,7 +4,7 @@
 Compared with the code on 2026-12-29.
 **Applies to:** everything a user sees in `apps/mylife-os-web` and `packages/ui`.
 
-Colors are in `docs/DYNAMIC-PALETTE-THEME.md`. Folders and shared components are in `docs/FRONTEND-STRUCTURE.md`.
+Colors are in `docs/ui/DYNAMIC-PALETTE-THEME.md`. Folders and shared components are in `docs/architecture/FRONTEND-STRUCTURE.md`.
 
 **Goal (Planned, not reached):** WCAG 2.2, level AA. The app does not meet it today: section 9.
 Do not say that the app or a page meets it.

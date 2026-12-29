@@ -1,6 +1,6 @@
 > **Status: Deprecated. Do not follow this document.**
 > It is the prompt of one finished task, kept for its history. Current rules: `AGENTS.md`,
-> `docs/SHARED-SCHEMA-LOCALE.md` (shared validation) and `docs/PROJECT_STRUCTURE_MD.md` (structure).
+> `docs/development/SHARED-SCHEMA-LOCALE.md` (shared validation) and `docs/architecture/PROJECT-STRUCTURE.md` (structure).
 
 Prompt: Global Monorepo Architecture & Shared Zod Validation
 Objective
@@ -19,7 +19,7 @@ Before changing anything:
    - CLAUDE.md, if present
    - .clinerules/, if present
    - .github/copilot-instructions.md, if present
-   - docs/DYNAMIC-PALETTE-THEME.md, if present (for any UI work)
+   - docs/ui/DYNAMIC-PALETTE-THEME.md, if present (for any UI work)
 3. Inspect the existing shared schema files, frontend usage, backend usage, package exports, TypeScript path aliases, and build configuration.
 4. Report what exists, what is duplicated, what can safely be shared, and what should remain application-specific.
 5. Do not create, modify, move, rename, or delete files during this inspection stage.
@@ -75,7 +75,7 @@ packages/shared/schema/
     │   └── index.ts
     ├── transactions/            # same four files
     └── index.ts
-Each schema module has a matching packages/shared/locale/<module>/ folder with en + lo + th + zh text (<module>.locale.validate.ts, or <module>.locale.<feature>.ts per feature). Follow docs/SHARED-SCHEMA-LOCALE.md exactly — it is the only guide for shared validation.
+Each schema module has a matching packages/shared/locale/<module>/ folder with en + lo + th + zh text (<module>.locale.validate.ts, or <module>.locale.<feature>.ts per feature). Follow docs/development/SHARED-SCHEMA-LOCALE.md exactly — it is the only guide for shared validation.
 The structure above is illustrative. Do not create empty folders or files just to match the example. Create domain folders only when there are real schemas for those domains.
 Rules
 - Reuse existing shared schemas before creating new ones.
@@ -84,7 +84,7 @@ Rules
 - Do not put React, Next.js, Hono, Prisma runtime dependencies, database clients, or server-only code in shared schema modules.
 - Shared schema modules must be safe to import from both browser and server environments.
 - Do not create circular imports between schema modules.
-- Use the mandatory file names: <module>.constants.ts, <module>.variables.ts, <module>.validate.ts and index.ts (see docs/SHARED-SCHEMA-LOCALE.md).
+- Use the mandatory file names: <module>.constants.ts, <module>.variables.ts, <module>.validate.ts and index.ts (see docs/development/SHARED-SCHEMA-LOCALE.md).
 - Preserve existing public exports and imports where practical. If imports must change, update all affected usages and verify them.
 - Do not move or delete existing schema files until all usages and package export behavior have been checked.
 2. Frontend and Backend Validation Flow

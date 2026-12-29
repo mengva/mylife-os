@@ -5,9 +5,9 @@
 
 How to write code in this project. Where files go is not in here:
 
-- Web app: `docs/FRONTEND-STRUCTURE.md`
-- Shared validation and its messages: `docs/SHARED-SCHEMA-LOCALE.md`
-- Everything else: `docs/PROJECT_STRUCTURE_MD.md`
+- Web app: `docs/architecture/FRONTEND-STRUCTURE.md`
+- Shared validation and its messages: `docs/development/SHARED-SCHEMA-LOCALE.md`
+- Everything else: `docs/architecture/PROJECT-STRUCTURE.md`
 
 ---
 
@@ -71,7 +71,7 @@ Move code to a shared place when a second feature really needs it, not before.
 | Booleans | a question | `isPersistent`, `isUserOnline` |
 | Fixed values | UPPER_SNAKE_CASE, with the unit | `SESSION_IDLE_SECONDS` |
 
-- Names of web files: `docs/FRONTEND-STRUCTURE.md`, section 5.
+- Names of web files: `docs/architecture/FRONTEND-STRUCTURE.md`, section 5.
 - Give a number or text with a meaning a name. Do not repeat it in the code.
 
 ---

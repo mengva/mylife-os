@@ -4,8 +4,8 @@
 **Applies to:** every change in `apps/mylife-os-server`, `apps/mylife-os-web` and `packages/shared` that touches
 sign-in, sessions, permissions, a user's data, files, secrets or headers.
 
-How a feature is built is in `docs/BACKEND-ARCHITECTURE.md`. Queries are in `docs/DATABASE-STANDARD.md`.
-Environment variables and proxies are in `docs/DOCKER.md`.
+How a feature is built is in `docs/architecture/BACKEND-ARCHITECTURE.md`. Queries are in `docs/architecture/DATABASE-STANDARD.md`.
+Environment variables and proxies are in `docs/operations/DOCKER.md`.
 
 Do not change anything described in sections 2, 3, 5 and 7 without approval. A small change there can sign
 every user out, or let someone in.
@@ -154,7 +154,7 @@ The redirect to `/login` only looks for the cookie; it does not check it. The se
 - A new sign-in or code procedure must be added to `AUTH_LIMITED_PROCEDURES`
   (`apps/mylife-os-server/src/middleware/middleware.http.rateLimit.ts`), or it gets only the normal limit.
 - Never read `X-Forwarded-For` yourself. The address comes from the rate limiter, by the rules of `TRUST_PROXY`,
-  `WEB_TRUST_PROXY` and `WEB_PROXY_SECRET`. A wrong value lets people avoid the limits: `docs/DOCKER.md`.
+  `WEB_TRUST_PROXY` and `WEB_PROXY_SECRET`. A wrong value lets people avoid the limits: `docs/operations/DOCKER.md`.
 
 ---
 
@@ -162,7 +162,7 @@ The redirect to `/login` only looks for the cookie; it does not check it. The se
 
 ### Input
 
-- Validate with a shared Zod schema: `docs/SHARED-SCHEMA-LOCALE.md`.
+- Validate with a shared Zod schema: `docs/development/SHARED-SCHEMA-LOCALE.md`.
 - Give every text and every list a maximum (`.max`), and every page of results a limit.
 - Text from users is plain text. `zodSanitizeInput` refuses HTML and links; `zodForbidHtml` refuses only HTML.
 - A field for a link accepts only `http://` and `https://`. Anything else, such as `javascript:`, could run code.
@@ -259,7 +259,7 @@ Deleting: the trash keeps the file, and a permanent delete also removes it from 
 - A new `SESSION_SECRET` makes every open link to a private file invalid. Sessions continue.
 - If a secret was ever shown or committed: tell me at once. It must be replaced; deleting the text is not enough.
 
-Tests use invented values, so they never reach a real service. Do not change that: `docs/TESTING-STANDARD.md`, section 4.
+Tests use invented values, so they never reach a real service. Do not change that: `docs/development/TESTING-STANDARD.md`, section 4.
 
 ---
 
@@ -302,7 +302,7 @@ Checked on 2026-12-29.
   contain the place where it was recorded, and the other people of the chat could read it. Found by reading the code,
   not tested with a real video.
 - **Old contact photos:** photos from before they became private stay public until `bun run media:private-contacts --apply`
-  has run (`docs/DOCKER.md`). Whether it has run is **Unverified**.
+  has run (`docs/operations/DOCKER.md`). Whether it has run is **Unverified**.
 - **Song audio is public:** anyone who has the Cloudinary link of a song can open it. The link has a random id.
 - **More than one server:** ending a session closes the WebSockets of the same server only. Sockets on another one
   stay open.

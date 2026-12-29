@@ -3,7 +3,7 @@
 **Status:** Mandatory, except where a line says Planned or Known Issue. Compared with the code on 2026-12-29.
 **Applies to:** `apps/mylife-os-web`, `apps/mylife-os-server` and database queries.
 
-The rules for queries are in `docs/DATABASE-STANDARD.md`.
+The rules for queries are in `docs/architecture/DATABASE-STANDARD.md`.
 
 ---
 
@@ -26,7 +26,7 @@ The rules for queries are in `docs/DATABASE-STANDARD.md`.
 - **A list has a limit:** `take` with a page or a cursor, and a maximum in the shared schema (20 is usual, 100 the most).
 - Sum and count in the database (`groupBy`, `aggregate`), not in a loop over rows.
 - A transaction is short. No mail, upload or call to another service inside it.
-- A new filter or order on a large table needs a fitting index: `docs/DATABASE-STANDARD.md`.
+- A new filter or order on a large table needs a fitting index: `docs/architecture/DATABASE-STANDARD.md`.
 - Work that nobody waits for does not hold up the answer. It must catch its own error, like the clean-up of the trash.
 - An answer is at most what the page shows. Files are sent as a stream, never read into memory.
 

@@ -6,8 +6,8 @@
 
 This is the **only** guide for frontend folder structure and file naming.
 Follow it exactly. For UI colors and theme also follow
-`docs/DYNAMIC-PALETTE-THEME.md`. For shared Zod validation follow
-`docs/SHARED-SCHEMA-LOCALE.md`.
+`docs/ui/DYNAMIC-PALETTE-THEME.md`. For shared Zod validation follow
+`docs/development/SHARED-SCHEMA-LOCALE.md`.
 
 ---
 
@@ -238,7 +238,7 @@ build relies on it to leave out what a page does not use of a barrel, so do not 
   ternaries in components; put the text in `locales/` and use `t()`.
   Interpolate values with `{{name}}`, e.g. `"resendWait": "Resend in {{seconds}}s"`.
 - UI text goes in `locales/`. **Validation messages** go in
-  `packages/shared/locale/` (see `docs/SHARED-SCHEMA-LOCALE.md`). Do not mix them.
+  `packages/shared/locale/` (see `docs/development/SHARED-SCHEMA-LOCALE.md`). Do not mix them.
 - For a locale type use `Locale` from `@workspace/shared/locale/common`; do not
   write `"lo" | "en"` again. The current one is `useAppLocale()`; the Intl name for
   dates and numbers is `intlLocale(locale)` from `@/lib/i18n/intl-format`.
@@ -292,7 +292,7 @@ Rules for Zustand (the only state library; do not add Recoil, which does not wor
 
 ## 9. UI
 
-Follow `docs/DYNAMIC-PALETTE-THEME.md`: semantic Tailwind classes and `--p-*`
+Follow `docs/ui/DYNAMIC-PALETTE-THEME.md`: semantic Tailwind classes and `--p-*`
 variables, light/dark mode, palette switching, Lao/English fonts
 (Thai and Chinese use the fonts of the device). Ask before a delete with `ConfirmDialog` from
 `@workspace/ui/components/confirm-dialog`, never with `window.confirm`. Do not change

@@ -163,7 +163,7 @@ database that is, without showing the value.
 | `bun run db:reset` | Deletes all data | **Every time.** Never on production |
 | `bun run db:studio` | Opens an editor that can change real rows | **Every time** |
 
-Migrations do not run when the server starts. How to run them in production: `docs/DOCKER.md`, section 3.
+Migrations do not run when the server starts. How to run them in production: `docs/operations/DOCKER.md`, section 3.
 
 ---
 

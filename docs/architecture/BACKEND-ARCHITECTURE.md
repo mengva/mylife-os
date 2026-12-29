@@ -3,9 +3,9 @@
 **Status:** Mandatory for new and changed code. Compared with the code on 2026-12-29.
 **Applies to:** every AI agent and developer who changes the server or an API.
 
-Related documents: tables and queries in `docs/DATABASE-STANDARD.md`, validation in
-`docs/SHARED-SCHEMA-LOCALE.md`, code style and errors in `docs/CODE-QUALITY-STANDARD.md`, required tests in
-`AGENTS.md` (section 7), all modules in `docs/PROJECT_STRUCTURE_MD.md` (section 5).
+Related documents: tables and queries in `docs/architecture/DATABASE-STANDARD.md`, validation in
+`docs/development/SHARED-SCHEMA-LOCALE.md`, code style and errors in `docs/development/CODE-QUALITY-STANDARD.md`, required tests in
+`AGENTS.md` (section 7), all modules in `docs/architecture/PROJECT-STRUCTURE.md` (section 5).
 
 ---
 

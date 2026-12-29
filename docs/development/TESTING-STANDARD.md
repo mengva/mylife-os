@@ -4,7 +4,7 @@
 **Applies to:** every change in the code of this repository.
 
 Which tests an API needs is in section 7 of `AGENTS.md`; that section wins. Extra tests for a security change are in
-`docs/SECURITY-STANDARD.md`, section 11. How to run the browser tests is in `apps/mylife-os-e2e/README.md`.
+`docs/security/SECURITY-STANDARD.md`, section 11. How to run the browser tests is in `apps/mylife-os-e2e/README.md`.
 
 ---
 
@@ -30,13 +30,13 @@ There is no library that shows a React component in a unit test. So:
 |---|---|
 | New or changed API | Router and service tests (`AGENTS.md`, section 7) |
 | New shared Zod schema | Its rules, with one Lao message, in the test of the server feature that uses it |
-| New table, column or CHECK rule | Good and bad values in `util.databaseRules.test.ts` (`docs/DATABASE-STANDARD.md`) |
+| New table, column or CHECK rule | Good and bad values in `util.databaseRules.test.ts` (`docs/architecture/DATABASE-STANDARD.md`) |
 | New calculation or format in the web app | A test of the function |
 | New page | Nothing: `pages.spec.ts` finds it. Give it a heading and texts in four languages |
 | New step a person takes (save, delete, upload, sign in) | A browser test |
 | New kind of data in the trash | Delete, restore and permanent delete |
 | Fixed bug | A test that fails without the fix |
-| Text, color or space only | No new test. Look at it: `docs/DYNAMIC-PALETTE-THEME.md` |
+| Text, color or space only | No new test. Look at it: `docs/ui/DYNAMIC-PALETTE-THEME.md` |
 
 ---
 
@@ -128,7 +128,7 @@ Checked on 2026-12-29.
   `admin/users` has no router test.
 - **How much is covered is not measured.** There is no coverage report and no goal for it.
 - **Only Chrome.** Safari on the iPhone is not tested, and it differs in camera, sound and full height.
-- **No test under load**, and no automatic accessibility check (`docs/ACCESSIBILITY-STANDARD.md`).
+- **No test under load**, and no automatic accessibility check (`docs/ui/ACCESSIBILITY-STANDARD.md`).
 - **Web unit tests** can still call the network when the code under test does. Replace `fetch` there.
 
 **Planned:** no decision yet on any of these.

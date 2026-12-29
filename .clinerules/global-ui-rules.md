@@ -10,6 +10,6 @@ Until you have read it, these rules already apply:
 2. Do not claim that you read, ran or tested something when you did not.
 3. Do not change the database, run a migration, or touch environment variables or secrets without approval.
 4. Do not change the UI design, API contracts, authentication or authorization without approval.
-5. Never hardcode colors: `docs/DYNAMIC-PALETTE-THEME.md`.
+5. Never hardcode colors: `docs/ui/DYNAMIC-PALETTE-THEME.md`.
 6. Every text a user can see exists in `en`, `lo`, `th` and `zh`.
 7. A new or changed backend API needs tests that you have run (`AGENTS.md`, section 7).

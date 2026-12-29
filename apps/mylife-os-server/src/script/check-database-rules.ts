@@ -1,4 +1,4 @@
-// Counts the rows that break a CHECK rule of prisma/migrations (see docs/DOCKER.md). It only reads.
+// Counts the rows that break a CHECK rule of prisma/migrations (see docs/operations/DOCKER.md). It only reads.
 //   bun run db:check-rules    run it before a migration that adds rules: one bad row stops the migration
 import "../config/config.env";
 import { prisma } from "../config/config.db";

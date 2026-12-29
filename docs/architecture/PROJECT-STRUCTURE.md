@@ -9,8 +9,8 @@ The whole project supports four languages: **Lao (`lo`)**, **English (`en`)**, *
 and **Simplified Chinese (`zh`)**. Zod validation messages support all four.
 
 > Before changing anything, read `AGENTS.md`. For UI work also read
-> `docs/DYNAMIC-PALETTE-THEME.md`. For any work in `packages/shared/schema` or
-> `packages/shared/locale`, follow **`docs/SHARED-SCHEMA-LOCALE.md`** (the only
+> `docs/ui/DYNAMIC-PALETTE-THEME.md`. For any work in `packages/shared/schema` or
+> `packages/shared/locale`, follow **`docs/development/SHARED-SCHEMA-LOCALE.md`** (the only
 > guide for shared Zod validation and its translated text).
 
 ---
@@ -29,10 +29,16 @@ mylife-os/
 │   ├── eslint-config/            # @workspace/eslint-config
 │   └── typescript-config/        # @workspace/typescript-config
 ├── docs/                         # Project documentation
+│   ├── architecture/             # Structure, frontend, backend, database
+│   ├── development/              # Code quality, shared schema, testing, performance
+│   ├── security/                 # Security
+│   ├── ui/                       # Palette and theme, accessibility
+│   ├── operations/               # Docker, SEO
+│   └── archive/                  # Deprecated: kept for history, do not follow
 ├── AGENTS.md                     # Main rules for agents, and which document to read
 ├── CLAUDE.md, .clinerules/, .github/copilot-instructions.md   # Only point to AGENTS.md
 ├── .github/                      # CI (workflows/ci.yml, actions/setup)
-├── docker-compose.yml, docker-compose.local.yml   # See docs/DOCKER.md
+├── docker-compose.yml, docker-compose.local.yml   # See docs/operations/DOCKER.md
 ├── package.json                  # Root scripts + workspaces
 └── turbo.json                    # Turborepo task pipeline
 ```
@@ -69,7 +75,7 @@ bun run db:studio      # prisma studio
 ```
 
 The commands that change the database need approval every time (`AGENTS.md`, section 5).
-The `docker:*` commands are in `docs/DOCKER.md`.
+The `docker:*` commands are in `docs/operations/DOCKER.md`.
 
 ---
 
@@ -115,7 +121,7 @@ Modules in both `schema/` and `locale/`: `common`, `admin`, `auth`, `chat`, `dai
 features has one folder per feature in `schema/`. `schema/user`, `locale/user` and `locale/schema` are empty.
 
 File roles, templates for new modules, and the checklist are in
-**`docs/SHARED-SCHEMA-LOCALE.md`**.
+**`docs/development/SHARED-SCHEMA-LOCALE.md`**.
 
 ### Current usage of shared schemas
 
@@ -139,7 +145,7 @@ Frontend: zodResolver(schema)        Backend: tRPC .input(schema) / REST parse
 - The backend resolves the request locale in
   `apps/mylife-os-server/src/server/trpc/trpc.context.ts` (`getLocale`) and
   stores it on the context as `locale`.
-- Full rules: **`docs/SHARED-SCHEMA-LOCALE.md`**.
+- Full rules: **`docs/development/SHARED-SCHEMA-LOCALE.md`**.
 
 ## 4. Frontend: `apps/mylife-os-web`
 
@@ -168,13 +174,13 @@ apps/mylife-os-web/
 ```
 
 Full rules (structure, naming, imports, translations, checklist):
-**`docs/FRONTEND-STRUCTURE.md`**.
+**`docs/architecture/FRONTEND-STRUCTURE.md`**.
 
 - **tRPC client** (`lib/trpc/`): typed by the server `AppRouter`; the provider
   adds device fingerprint, locale, canonical request signing, and SuperJSON.
 - **UI translations** live in `apps/mylife-os-web/locales/{lo,en,th,zh}/` (JSON).
   **Validation messages** live in `packages/shared/locale/`. Do not mix them.
-- **UI theme:** follow `docs/DYNAMIC-PALETTE-THEME.md` (palette tokens
+- **UI theme:** follow `docs/ui/DYNAMIC-PALETTE-THEME.md` (palette tokens
   `--p-*`, semantic Tailwind classes, light/dark mode).
 
 Commands (inside `apps/mylife-os-web`): `bun run dev`, `bun run build`,
@@ -271,7 +277,7 @@ Do not convert tRPC into REST or the other way round.
 - shadcn/ui components in `packages/ui/src/components`, hooks in `src/hooks`,
   utils in `src/lib`, global styles in `src/styles`.
 - Import: `import { Button } from "@workspace/ui/components/button";`
-- Theme tokens and palette rules: `docs/DYNAMIC-PALETTE-THEME.md`.
+- Theme tokens and palette rules: `docs/ui/DYNAMIC-PALETTE-THEME.md`.
   Do not modify `globals.css` or `PaletteProvider` without approval.
 
 ---
@@ -298,6 +304,6 @@ Do not convert tRPC into REST or the other way round.
 - Types: derived from Zod (`z.infer`); Prisma types stay for database models.
 - Imports from shared code: `@workspace/shared/...`.
 - Backend always re-validates; authorization and business rules stay in services.
-- UI: dynamic palette + light/dark compliance per `docs/DYNAMIC-PALETTE-THEME.md`.
+- UI: dynamic palette + light/dark compliance per `docs/ui/DYNAMIC-PALETTE-THEME.md`.
 - Preserve existing behavior, exports, API routes, and procedure names unless
   a change is explicitly approved.

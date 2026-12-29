@@ -4,7 +4,7 @@
 **Applies to:** every page of `apps/mylife-os-web` that people can open without signing in, and the texts and files that
 search engines, AI assistants and shared links read.
 
-It replaces `docs/SEO_AUDIT_SUMMARY.md` and `docs/PAGE_METADATA_TABLE.md`, which are Deprecated.
+It replaces `docs/archive/SEO_AUDIT_SUMMARY.md` and `docs/archive/PAGE_METADATA_TABLE.md`, which are Deprecated.
 
 ---
 
@@ -42,7 +42,7 @@ Paths are inside `apps/mylife-os-web`.
 | `/register`, `/reset-password`, `/login-otp`, `/login-email-code` | No | `createPageMetadata` with `index: false` |
 | Everything in `app/(protected)/` | No | The layout of the group sets `noindex`, and `robots.ts` closes the folders |
 
-Hiding a page from search engines does **not** protect it. The server does: `docs/SECURITY-STANDARD.md`.
+Hiding a page from search engines does **not** protect it. The server does: `docs/security/SECURITY-STANDARD.md`.
 
 ---
 
@@ -80,7 +80,7 @@ the redirect to sign-in and `robots.ts` both use that list.
 - **Description:** one or two sentences a person would click on, about 160 characters or less.
 - Search engines may cut or change both. The numbers are a guide, not a rule.
 - Write each language for its readers, not word for word. No list of repeated keywords.
-- One `<h1>` for each page: `docs/ACCESSIBILITY-STANDARD.md`.
+- One `<h1>` for each page: `docs/ui/ACCESSIBILITY-STANDARD.md`.
 - Never put a person's name, an amount or any private data in a title, a description or an address.
 
 ---
@@ -112,7 +112,7 @@ What this means for Lao, Thai and Chinese is in section 9.
 ## 8. Address of the site
 
 `NEXT_PUBLIC_SITE_URL` is the public address, with `https://`. It is used for the sitemap, `robots.txt`, canonical links and
-shared images, and is fixed when the web app is **built**. How to set it: `docs/DOCKER.md`, section 2.
+shared images, and is fixed when the web app is **built**. How to set it: `docs/operations/DOCKER.md`, section 2.
 
 ### Check after a deployment
 

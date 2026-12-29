@@ -1,6 +1,6 @@
 > **Status: Deprecated. Do not follow this document.**
 > Its titles, its addresses for each language and its structured data are not what the code uses.
-> It is kept for its history. Current rules: `docs/SEO-STANDARD.md`.
+> It is kept for its history. Current rules: `docs/operations/SEO-STANDARD.md`.
 
 # Page Metadata Table
 

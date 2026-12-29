@@ -216,7 +216,7 @@ Always follow the existing project theme configuration.
 The user chooses light, dark or the setting of the device. A new user starts in **dark**. The mode is kept in
 `localStorage` as `mode`, and shown as the class `light` or `dark` on `<html>`.
 
-How much contrast text needs, and which colors are too weak for small text, is in `docs/ACCESSIBILITY-STANDARD.md`.
+How much contrast text needs, and which colors are too weak for small text, is in `docs/ui/ACCESSIBILITY-STANDARD.md`.
 
 ## 8. Palette Switching
 
@@ -261,7 +261,7 @@ Checked on 2026-12-29.
   palette.
 - **Color of the bar of the browser on a phone:** `ThemeProvider` sets it from the old variable `--bg`, which has the
   color of one palette. It may replace the right color. Found by reading the code, not tested.
-- **Contrast:** several colors are too weak for small text (`docs/ACCESSIBILITY-STANDARD.md`, section 9).
+- **Contrast:** several colors are too weak for small text (`docs/ui/ACCESSIBILITY-STANDARD.md`, section 9).
 
 ## 10. Existing Functionality Protection
 

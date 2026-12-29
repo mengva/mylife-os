@@ -44,19 +44,19 @@ You need [Bun](https://bun.sh/) 1.4.4, Node.js 20.9 or newer, a PostgreSQL datab
 | Document | About |
 |---|---|
 | [AGENTS.md](AGENTS.md) | **Start here before you change anything.** Rules, workflow, and which document to read |
-| [Project structure](docs/PROJECT_STRUCTURE_MD.md) | Where everything is |
-| [Code quality](docs/CODE-QUALITY-STANDARD.md) | How to write code here |
-| [Frontend structure](docs/FRONTEND-STRUCTURE.md) | Folders, names and state of the web app |
-| [Backend architecture](docs/BACKEND-ARCHITECTURE.md) | How the server is built, and how to add an API |
-| [Database](docs/DATABASE-STANDARD.md) | Tables, queries and migrations |
-| [Security](docs/SECURITY-STANDARD.md) | Sign-in, permissions, private files, secrets |
-| [Shared schema and locale](docs/SHARED-SCHEMA-LOCALE.md) | Validation in four languages |
-| [Palette and theme](docs/DYNAMIC-PALETTE-THEME.md) | Colors, light and dark mode |
-| [Accessibility and small screens](docs/ACCESSIBILITY-STANDARD.md) | Keyboard, screen readers, contrast, phones |
-| [Performance](docs/PERFORMANCE-STANDARD.md) | Loading data, lists, images, how to measure |
-| [Testing](docs/TESTING-STANDARD.md) | Which test for which change |
-| [SEO](docs/SEO-STANDARD.md) | Pages for guests, titles, sitemap, crawlers |
-| [Docker](docs/DOCKER.md) | Production and local containers, every environment variable |
+| [Project structure](docs/architecture/PROJECT-STRUCTURE.md) | Where everything is |
+| [Code quality](docs/development/CODE-QUALITY-STANDARD.md) | How to write code here |
+| [Frontend structure](docs/architecture/FRONTEND-STRUCTURE.md) | Folders, names and state of the web app |
+| [Backend architecture](docs/architecture/BACKEND-ARCHITECTURE.md) | How the server is built, and how to add an API |
+| [Database](docs/architecture/DATABASE-STANDARD.md) | Tables, queries and migrations |
+| [Security](docs/security/SECURITY-STANDARD.md) | Sign-in, permissions, private files, secrets |
+| [Shared schema and locale](docs/development/SHARED-SCHEMA-LOCALE.md) | Validation in four languages |
+| [Palette and theme](docs/ui/DYNAMIC-PALETTE-THEME.md) | Colors, light and dark mode |
+| [Accessibility and small screens](docs/ui/ACCESSIBILITY-STANDARD.md) | Keyboard, screen readers, contrast, phones |
+| [Performance](docs/development/PERFORMANCE-STANDARD.md) | Loading data, lists, images, how to measure |
+| [Testing](docs/development/TESTING-STANDARD.md) | Which test for which change |
+| [SEO](docs/operations/SEO-STANDARD.md) | Pages for guests, titles, sitemap, crawlers |
+| [Docker](docs/operations/DOCKER.md) | Production and local containers, every environment variable |
 | [Browser tests](apps/mylife-os-e2e/README.md) | How to run and write them |
 
 ## License

@@ -7,11 +7,11 @@ The API of myLifeOS: Bun, Hono, tRPC, Prisma, PostgreSQL, Upstash Redis, Cloudin
 | Document | About |
 |---|---|
 | [AGENTS.md](../../AGENTS.md) | Rules, and the tests every API needs. Read it first |
-| [Backend architecture](../../docs/BACKEND-ARCHITECTURE.md) | Layers, permissions, API contract, a real example to copy |
-| [Database](../../docs/DATABASE-STANDARD.md) | Tables, queries, migrations |
-| [Shared schema and locale](../../docs/SHARED-SCHEMA-LOCALE.md) | Input validation |
-| [Project structure](../../docs/PROJECT_STRUCTURE_MD.md) | All modules and folders (section 5) |
-| [Docker](../../docs/DOCKER.md) | Production, environment variables |
+| [Backend architecture](../../docs/architecture/BACKEND-ARCHITECTURE.md) | Layers, permissions, API contract, a real example to copy |
+| [Database](../../docs/architecture/DATABASE-STANDARD.md) | Tables, queries, migrations |
+| [Shared schema and locale](../../docs/development/SHARED-SCHEMA-LOCALE.md) | Input validation |
+| [Project structure](../../docs/architecture/PROJECT-STRUCTURE.md) | All modules and folders (section 5) |
+| [Docker](../../docs/operations/DOCKER.md) | Production, environment variables |
 
 ## Structure
 
@@ -49,7 +49,7 @@ The env files are needed first: see "Getting started" in the [root README](../..
 | `bun run media:private-contacts` | Counts public contact photos; with `--apply` it **changes** them |
 
 Commands for the database (`db:generate`, `db:migrate`, ...) run from the repository root. Some can delete data:
-read section 7 of the [database standard](../../docs/DATABASE-STANDARD.md) first.
+read section 7 of the [database standard](../../docs/architecture/DATABASE-STANDARD.md) first.
 
 `GET /health` says that the process runs, and `GET /ready` that the database and Redis answer too.
 

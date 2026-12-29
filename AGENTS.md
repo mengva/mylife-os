@@ -39,24 +39,24 @@ Read every row that matches the task, completely, before you plan it.
 
 | The task touches | Read |
 |---|---|
-| Anything (where things are) | `docs/PROJECT_STRUCTURE_MD.md` |
-| Any code | `docs/CODE-QUALITY-STANDARD.md` |
-| `apps/mylife-os-web` | `docs/FRONTEND-STRUCTURE.md` |
-| Anything a user sees | `docs/DYNAMIC-PALETTE-THEME.md` and `docs/ACCESSIBILITY-STANDARD.md` |
-| `packages/shared/schema/`, `packages/shared/locale/` | `docs/SHARED-SCHEMA-LOCALE.md` |
-| `apps/mylife-os-server`, or any API | `docs/BACKEND-ARCHITECTURE.md`, and section 7 of this file |
-| `prisma/`, a migration, or a database query | `docs/DATABASE-STANDARD.md` |
-| Sign-in, sessions, permissions, private files, secrets, security headers, a new package | `docs/SECURITY-STANDARD.md` |
-| Lists, large files, images, a new package, or anything slow | `docs/PERFORMANCE-STANDARD.md` |
-| A page for guests, titles, sitemap, crawlers | `docs/SEO-STANDARD.md` |
-| Docker, deployment, environment variables | `docs/DOCKER.md` |
-| Tests | `docs/TESTING-STANDARD.md`, and `apps/mylife-os-e2e/README.md` for browser tests |
+| Anything (where things are) | `docs/architecture/PROJECT-STRUCTURE.md` |
+| Any code | `docs/development/CODE-QUALITY-STANDARD.md` |
+| `apps/mylife-os-web` | `docs/architecture/FRONTEND-STRUCTURE.md` |
+| Anything a user sees | `docs/ui/DYNAMIC-PALETTE-THEME.md` and `docs/ui/ACCESSIBILITY-STANDARD.md` |
+| `packages/shared/schema/`, `packages/shared/locale/` | `docs/development/SHARED-SCHEMA-LOCALE.md` |
+| `apps/mylife-os-server`, or any API | `docs/architecture/BACKEND-ARCHITECTURE.md`, and section 7 of this file |
+| `prisma/`, a migration, or a database query | `docs/architecture/DATABASE-STANDARD.md` |
+| Sign-in, sessions, permissions, private files, secrets, security headers, a new package | `docs/security/SECURITY-STANDARD.md` |
+| Lists, large files, images, a new package, or anything slow | `docs/development/PERFORMANCE-STANDARD.md` |
+| A page for guests, titles, sitemap, crawlers | `docs/operations/SEO-STANDARD.md` |
+| Docker, deployment, environment variables | `docs/operations/DOCKER.md` |
+| Tests | `docs/development/TESTING-STANDARD.md`, and `apps/mylife-os-e2e/README.md` for browser tests |
 
 When no document covers something, follow the existing code of the nearest feature and the rules below. Do not invent
 a standard.
 
-**Deprecated, do not follow:** `docs/GLOBAL-MONOREPO-ARCHITECTURE-ZOD-PROMPT.md`, `docs/PAGE_METADATA_TABLE.md`,
-`docs/SEO_AUDIT_SUMMARY.md`.
+**Deprecated, do not follow:** `docs/archive/GLOBAL-MONOREPO-ARCHITECTURE-ZOD-PROMPT.md`, `docs/archive/PAGE_METADATA_TABLE.md`,
+`docs/archive/SEO_AUDIT_SUMMARY.md`.
 
 ### When sources disagree
 
@@ -106,8 +106,8 @@ Commit, push or open a pull request only when I ask.
 7. Do not add a package without a technical reason and approval.
 8. Do not change the architecture because another way seems better.
 9. Do not create a second component, helper or service for something that exists.
-10. Do not hardcode a color or theme value: `docs/DYNAMIC-PALETTE-THEME.md`.
-11. Do not write validation again when a shared schema has it: `docs/SHARED-SCHEMA-LOCALE.md`.
+10. Do not hardcode a color or theme value: `docs/ui/DYNAMIC-PALETTE-THEME.md`.
+11. Do not write validation again when a shared schema has it: `docs/development/SHARED-SCHEMA-LOCALE.md`.
 12. Do not leave out error handling. A user sees a message in their language, never a raw error.
 13. Do not leave out authorization. Every query on a user's data is limited to that user on the server.
 14. Do not report success without evidence. Say "not tested" when you did not test it.
@@ -115,8 +115,8 @@ Commit, push or open a pull request only when I ask.
 
 ### Rules for one area
 
-- **Shared validation (Zod) and locale:** any change in `packages/shared/schema/` or `packages/shared/locale/` MUST follow `docs/SHARED-SCHEMA-LOCALE.md` exactly (folder structure, file names, text in all four languages, import paths). Read it before writing any validation code.
-- **Frontend structure:** any change in `apps/mylife-os-web` MUST follow `docs/FRONTEND-STRUCTURE.md` exactly (routes only in `app/`, feature code in `features/<module>/<feature>/`, kebab-case names, translations in all four languages). Read it before writing frontend code.
+- **Shared validation (Zod) and locale:** any change in `packages/shared/schema/` or `packages/shared/locale/` MUST follow `docs/development/SHARED-SCHEMA-LOCALE.md` exactly (folder structure, file names, text in all four languages, import paths). Read it before writing any validation code.
+- **Frontend structure:** any change in `apps/mylife-os-web` MUST follow `docs/architecture/FRONTEND-STRUCTURE.md` exactly (routes only in `app/`, feature code in `features/<module>/<feature>/`, kebab-case names, translations in all four languages). Read it before writing frontend code.
 
 ### Four languages
 

@@ -8,9 +8,9 @@ TanStack Query, Zustand and next-i18next.
 | Document | About |
 |---|---|
 | [AGENTS.md](../../AGENTS.md) | Rules and workflow. Read it first |
-| [Frontend structure](../../docs/FRONTEND-STRUCTURE.md) | Folders, names, imports, translations, state |
-| [Palette and theme](../../docs/DYNAMIC-PALETTE-THEME.md) | Colors, light and dark mode |
-| [Shared schema and locale](../../docs/SHARED-SCHEMA-LOCALE.md) | Validation of forms |
+| [Frontend structure](../../docs/architecture/FRONTEND-STRUCTURE.md) | Folders, names, imports, translations, state |
+| [Palette and theme](../../docs/ui/DYNAMIC-PALETTE-THEME.md) | Colors, light and dark mode |
+| [Shared schema and locale](../../docs/development/SHARED-SCHEMA-LOCALE.md) | Validation of forms |
 | [Browser tests](../mylife-os-e2e/README.md) | Tests in a real browser |
 
 ## Structure
@@ -49,8 +49,8 @@ You need Bun 1.4.4, Node.js 20.9 or newer, a running API, and the env files: see
 | `NEXT_PUBLIC_API_URL` | The same; it comes first when both are set |
 | `NEXT_PUBLIC_API_PREFIX` | Path of the API. The same value as `API_PREFIX` of the server |
 | `NEXT_PUBLIC_SITE_URL` | Address of this site, for search engines |
-| `WEB_PROXY_SECRET`, `WEB_TRUST_PROXY` | The visitor's IP in production (`docs/DOCKER.md`) |
-| `WEB_CSP_REPORT_ONLY` | Finding a problem with the Content-Security-Policy (`docs/DOCKER.md`) |
+| `WEB_PROXY_SECRET`, `WEB_TRUST_PROXY` | The visitor's IP in production (`docs/operations/DOCKER.md`) |
+| `WEB_CSP_REPORT_ONLY` | Finding a problem with the Content-Security-Policy (`docs/operations/DOCKER.md`) |
 
 Everyone can read a `NEXT_PUBLIC_` value: never put a secret in one. A change needs a new build.
 
