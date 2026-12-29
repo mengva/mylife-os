@@ -135,6 +135,29 @@ test("says what to do when the camera is not allowed or is missing", async ({ pa
   await expect(camera(page).getByRole("alert")).toContainText("No camera was found")
 })
 
+test("a countdown ends when the camera is lost, and does not go on when it is opened again", async ({ page, context }) => {
+  await context.grantPermissions(["camera"])
+  await watchCameras(page)
+  await register(page, newUser())
+  await openCamera(page)
+  await camera(page).getByRole("button", { name: "10 s" }).click()
+  await shutter(page).click()
+  await expect(camera(page).getByRole("timer")).toHaveText("9")
+
+  // As if it was unplugged: the browser says so only when it was not the page that stopped it.
+  await page.evaluate(() => {
+    const [track] = (window as unknown as { opened: MediaStreamTrack[] }).opened
+    track.stop()
+    track.dispatchEvent(new Event("ended"))
+  })
+  await expect(camera(page).getByRole("alert")).toContainText("No camera was found")
+  await camera(page).getByRole("button", { name: /again|retry/i }).click()
+  // While it counts, this button is "Stop the timer".
+  await expect(shutter(page)).toBeEnabled()
+  await expect(camera(page).getByRole("timer")).toHaveCount(0)
+  await expect(taken(page)).toHaveCount(0)
+})
+
 test("the camera fits a phone in every language, light and dark", async ({ page, context }) => {
   await context.grantPermissions(["camera"])
   await page.setViewportSize({ width: 375, height: 812 })

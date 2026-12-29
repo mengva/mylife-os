@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { Camera, Check, RotateCcw, Timer, X } from "lucide-react"
 import { useT } from "next-i18next/client"
 import toast from "react-hot-toast"
@@ -58,7 +58,17 @@ function CameraBody({ timer, onTimerChange, onSave }: BodyProps) {
   const [isReady, setIsReady] = useState(false)
   /** Seconds left before the photo is taken. */
   const [left, setLeft] = useState<number | null>(null)
+  const [isTaking, setIsTaking] = useState(false)
   const [photo, setPhoto] = useState<Photo | null>(null)
+  const isMounted = useRef(true)
+  const isTakingRef = useRef(false)
+
+  useEffect(() => {
+    isMounted.current = true
+    return () => {
+      isMounted.current = false
+    }
+  }, [])
 
   useEffect(() => {
     if (video.current) video.current.srcObject = stream
@@ -69,29 +79,38 @@ function CameraBody({ timer, onTimerChange, onSave }: BodyProps) {
     if (photo) URL.revokeObjectURL(photo.url)
   }, [photo])
 
-  const shoot = async () => {
+  const shoot = useCallback(async () => {
     setLeft(null)
-    if (!video.current || !stream) return
+    if (!video.current || !stream || isTakingRef.current) return
+    isTakingRef.current = true
+    setIsTaking(true)
     try {
       const file = await takePhoto(video.current)
-      setPhoto({ file, url: URL.createObjectURL(file) })
+      if (isMounted.current) setPhoto({ file, url: URL.createObjectURL(file) })
     } catch {
-      toast.error(t("camera.photoError"))
+      if (isMounted.current) toast.error(t("camera.photoError"))
+    } finally {
+      isTakingRef.current = false
+      if (isMounted.current) setIsTaking(false)
     }
-  }
+  }, [stream, t])
 
   useEffect(() => {
-    if (left === null) return
+    if (left === null || !stream || !isReady) return
     const tick = setTimeout(() => (left > 1 ? setLeft(left - 1) : void shoot()), 1000)
     return () => clearTimeout(tick)
-    // shoot is new on every render; only the second that is left starts the next one.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [left])
+  }, [left, stream, isReady, shoot])
 
-  if (problem) return <LoadError message={t(`camera.problem.${problem}`)} onRetry={retry} />
+  const tryAgain = () => {
+    // A countdown of the camera that was lost must not take a photo with the next one.
+    setLeft(null)
+    setIsReady(false)
+    retry()
+  }
+  if (problem) return <LoadError message={t(`camera.problem.${problem}`)} onRetry={tryAgain} />
 
-  const isCounting = left !== null
   const canShoot = stream !== null && isReady
+  const isCounting = left !== null && canShoot
   // As large as fits, in the shape of the picture.
   const frame = { aspectRatio: `${size.width} / ${size.height}`, width: `min(100%, calc(50dvh * ${size.width / size.height}))` }
 
@@ -106,7 +125,10 @@ function CameraBody({ timer, onTimerChange, onSave }: BodyProps) {
           aria-label={t("camera.live")}
           onLoadedMetadata={({ currentTarget }) => setSize({ width: currentTarget.videoWidth || 16, height: currentTarget.videoHeight || 9 })}
           onPlaying={() => setIsReady(true)}
-          onEmptied={() => setIsReady(false)}
+          onEmptied={() => {
+            setIsReady(false)
+            setLeft(null)
+          }}
           className={cn("size-full object-contain", stream && isMirror(stream) && "-scale-x-100")}
         />
         {!canShoot && (
@@ -154,12 +176,12 @@ function CameraBody({ timer, onTimerChange, onSave }: BodyProps) {
           <button
             type="button"
             aria-label={t(isCounting ? "camera.stopTimer" : "camera.shoot")}
-            disabled={!canShoot}
+            disabled={!canShoot || isTaking}
             onClick={() => (isCounting ? setLeft(null) : timer > 0 ? setLeft(timer) : void shoot())}
             className="grid size-16 place-items-center rounded-full border-4 border-primary transition-transform outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-95 disabled:opacity-50"
           >
             <span className="grid size-12 place-items-center rounded-full bg-primary text-primary-foreground">
-              {isCounting ? <X className="size-6" /> : <Camera className="size-6" />}
+              {isCounting ? <X className="size-6" aria-hidden="true" /> : <Camera className="size-6" aria-hidden="true" />}
             </span>
           </button>
           <div className="flex flex-wrap items-center justify-center gap-1.5" role="group" aria-label={t("camera.timer")}>
