@@ -39,6 +39,9 @@ Every module folder in `schema/` has a folder **with the same name** in `locale/
 
 ## 3. Current structure
 
+Modules in both folders: `common`, `admin`, `auth`, `chat`, `daily-life`, `dashboard`, `finance`, `gallery`,
+`media`, `music`, `personal-growth`, `reports`, `settings`.
+
 ```text
 packages/shared/
 ├── locale/
@@ -50,13 +53,7 @@ packages/shared/
 │   │   ├── common.locale.sanitize.ts    # no-HTML / no-link messages
 │   │   ├── common.locale.file.ts        # file upload messages
 │   │   └── index.ts
-│   ├── auth/
-│   │   ├── auth.locale.validate.ts      # auth messages + labels
-│   │   └── index.ts
-│   └── daily-life/
-│       ├── daily-life.locale.activities.ts
-│       ├── daily-life.locale.journal.ts
-│       └── index.ts
+│   └── <module>/                        # <module>.locale.validate.ts, or one file per feature, + index.ts
 └── schema/
     ├── common/
     │   ├── common.constants.ts          # regex, file limits/types, Cloudinary, PROJECT_NAME, MAX_TZ_OFFSET_MS
@@ -64,25 +61,19 @@ packages/shared/
     │   │                                # buildPastOrTodayDateSchema, zodValidationUserEnum, UUID schemas
     │   ├── common.validate.ts           # file, files, filter (page/limit), orderBy
     │   └── index.ts
-    ├── auth/
-    │   ├── auth.constants.ts            # PASSWORD_MIN/MAX_LENGTH, normalizeLaoMobile
-    │   ├── auth.variables.ts            # field schemas (email, password, OTP, phone, ...)
-    │   ├── auth.validate.ts             # sign-in, sign-up, OTP, reset password + types
-    │   └── index.ts
-    └── daily-life/
-        ├── activities/
-        │   ├── activities.constants.ts
-        │   ├── activities.variables.ts
-        │   ├── activities.validate.ts
-        │   └── index.ts
-        ├── journal/
-        │   ├── journal.constants.ts
-        │   ├── journal.variables.ts
-        │   ├── journal.validate.ts
-        │   └── index.ts
-        ├── daily-life.variables.ts      # getDailyLifeValidation (backward-compatible aggregate)
-        └── index.ts
+    └── <module>/                        # the shape depends on its features:
 ```
+
+| Shape of `schema/<module>/` | Modules |
+|---|---|
+| Four files directly in the folder | `auth`, `dashboard`, `gallery`, `media`, `reports` |
+| One folder per feature, each with the four files | `admin`, `chat`, `music` |
+| The same, plus `<module>.constants.ts` / `<module>.variables.ts` for what the features share | `finance`, `personal-growth`, `settings`, `daily-life` (only `.variables.ts`) |
+
+`finance/overview` has only a `.validate.ts`. Leave out a file that would be empty.
+
+`schema/user`, `locale/user` and `locale/schema` are empty folders. Do not use them: the fields of a user are in
+`auth` and `settings/profile`.
 
 ---
 
@@ -394,10 +385,9 @@ When refactoring shared validation, keep exactly:
   the email-code forms (`getAuthOtpValidation`) and register
   (`getAuthRegisterValidation`) have a `locale` factory. The other request
   schemas are English only, and `withMatchingPasswords` uses a hardcoded English
-  message instead of the `confirmMismatch` locale key.
+  message instead of the `confirmMismatch` locale key. (Checked on 2026-12-29.)
 - `locale/auth/auth.locale.validate.ts` uses hand-written getters instead of
   `createValidationLocale`.
-- daily-life sanitize labels are hardcoded English strings (`"activity name"`).
 - `zodSanitizeInput` uses the `noHtmlTags` message for both the HTML and the link check.
 - `schema/common/common.constants.ts` reads environment variables through
   `env/env.ts`; check browser compatibility before importing it in client components.

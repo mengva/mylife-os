@@ -1,3 +1,7 @@
+> **Status: Deprecated. Do not follow this document.**
+> It is the prompt of one finished task, kept for its history. Current rules: `AGENTS.md`,
+> `docs/SHARED-SCHEMA-LOCALE.md` (shared validation) and `docs/PROJECT_STRUCTURE_MD.md` (structure).
+
 Prompt: Global Monorepo Architecture & Shared Zod Validation
 Objective
 Understand and document the existing myLifeOS monorepo architecture, then design a consistent shared validation and type strategy for both frontend and backend.

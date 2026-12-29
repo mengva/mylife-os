@@ -1,3 +1,7 @@
+> **Status: Deprecated. Do not follow this document.**
+> It describes the web app before its SEO was built: most of what it calls missing exists today.
+> It is kept for its history. Current rules: `docs/SEO-STANDARD.md`.
+
 # SEO Audit Summary
 
 ## Project Context

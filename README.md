@@ -1,33 +1,63 @@
 # myLifeOS
 
-A personal life operating system that integrates a backend API server with a modern frontend web application.
+A personal life operating system: daily life, finances, music, photos, goals and chat in one app.
+It works in English, Lao, Thai and Simplified Chinese.
 
-## Overview
+## What is in this repository
 
-myLifeOS is a full-stack application consisting of:
+| Folder | What it is |
+|---|---|
+| `apps/mylife-os-web` | The web app (Next.js, tRPC client, Tailwind CSS) |
+| `apps/mylife-os-server` | The API (Bun, Hono, tRPC, Prisma, PostgreSQL, WebSocket) |
+| `apps/mylife-os-e2e` | Tests of both in a real browser (Playwright) |
+| `packages/shared` | Validation (Zod), its messages, and helpers that both apps use |
+| `packages/ui` | UI components (shadcn/ui) |
+| `packages/eslint-config`, `packages/typescript-config` | Shared configuration |
 
-- **mylife-os-server**: Backend API server built with Hono, tRPC, and Prisma
-- **mylife-os-web**: Frontend web application built with Next.js and shadcn/ui
+## Getting started
 
-## Packages
+You need [Bun](https://bun.sh/) 1.4.4, Node.js 20.9 or newer, a PostgreSQL database and an Upstash Redis database.
 
-- `apps/mylife-os-server` - Backend API server
-- `apps/mylife-os-web` - Frontend web application
-- `apps/mylife-os-e2e` - End-to-end tests (`bun run e2e`)
-- `packages/ui` - UI component library using shadcn/ui
+1. Install the packages: `bun install`
+2. Create the env files `packages/.env`, `apps/mylife-os-server/.env` and `apps/mylife-os-web/.env`.
+   They are not in Git, and there is no example file. The names are in:
+   - `packages/.env`: `.github/actions/setup/action.yml`, with values that work
+   - server: `REQUIRED_VARS` in `apps/mylife-os-server/src/config/config.secureEnv.ts`. The server stops and lists what is missing.
+   - web: `apps/mylife-os-web/config/env.ts`
+3. Create the Prisma client: `bun run db:generate`
+4. Create the tables: `bun run db:migrate`. This **changes** the database in `DATABASE_URL`, so check that value first.
+5. Start the API with `bun run server` (port from `PORT`), and the web app with `bun run dev:web` (http://localhost:3000).
 
-## Backend API (mylife-os-server)
+## Common commands
 
-The backend API provides type-safe endpoints via tRPC and REST. Key features include:
+| Command | Does |
+|---|---|
+| `bun run typecheck`, `bun run lint`, `bun run test` | The checks of all apps and packages |
+| `bun run e2e` | Builds the web app and runs the browser tests |
+| `bun run build:server`, `bun run build:web` | Production builds |
+| `bun run docker:local:up` | Runs both in Docker on this computer |
 
-- **Authentication**: Login, logout, refresh token, OTP verification
-- **User Management**: Profile management, settings
-- **Database Models**: extensive Prisma schema for activities, journals, goals, habits, music, finance, and more
-- **API Patterns**: tRPC type-safe procedures, REST endpoints, WebSocket support, pagination
+`bun run db:reset` deletes all data, and `bun run db:push` can. Do not use them on a database you want to keep.
 
-## Getting Started
+## Documentation
 
-Please refer to the individual README files in each package for detailed setup instructions.
+| Document | About |
+|---|---|
+| [AGENTS.md](AGENTS.md) | **Start here before you change anything.** Rules, workflow, and which document to read |
+| [Project structure](docs/PROJECT_STRUCTURE_MD.md) | Where everything is |
+| [Code quality](docs/CODE-QUALITY-STANDARD.md) | How to write code here |
+| [Frontend structure](docs/FRONTEND-STRUCTURE.md) | Folders, names and state of the web app |
+| [Backend architecture](docs/BACKEND-ARCHITECTURE.md) | How the server is built, and how to add an API |
+| [Database](docs/DATABASE-STANDARD.md) | Tables, queries and migrations |
+| [Security](docs/SECURITY-STANDARD.md) | Sign-in, permissions, private files, secrets |
+| [Shared schema and locale](docs/SHARED-SCHEMA-LOCALE.md) | Validation in four languages |
+| [Palette and theme](docs/DYNAMIC-PALETTE-THEME.md) | Colors, light and dark mode |
+| [Accessibility and small screens](docs/ACCESSIBILITY-STANDARD.md) | Keyboard, screen readers, contrast, phones |
+| [Performance](docs/PERFORMANCE-STANDARD.md) | Loading data, lists, images, how to measure |
+| [Testing](docs/TESTING-STANDARD.md) | Which test for which change |
+| [SEO](docs/SEO-STANDARD.md) | Pages for guests, titles, sitemap, crawlers |
+| [Docker](docs/DOCKER.md) | Production and local containers, every environment variable |
+| [Browser tests](apps/mylife-os-e2e/README.md) | How to run and write them |
 
 ## License
 

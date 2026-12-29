@@ -1,5 +1,7 @@
 # Docker (production)
 
+**Status:** Mandatory. Variables and commands compared with the code on 2026-12-29. The images were not built then.
+
 Two images, built from the monorepo root:
 
 | Service | Dockerfile | Port | Runs |
@@ -37,6 +39,53 @@ Check `apps/mylife-os-server/.env` for production:
   - `cloudflare`: use `CF-Connecting-IP`. Only when the server accepts traffic from
     Cloudflare alone.
   - Any other value stops the server at startup.
+
+### Every variable
+
+Names only. Never write a value in Git, a report or a chat. The server checks its list at the start (`REQUIRED_VARS` in
+`apps/mylife-os-server/src/config/config.secureEnv.ts`) and stops with the names that are missing. In production it also
+refuses a value that contains `CHANGE_ME`.
+
+**`apps/mylife-os-server/.env`, all required:**
+
+| Variables | For |
+|---|---|
+| `API_ORIGIN`, `CORS_ORIGIN`, `API_PREFIX`, `TRUST_PROXY` | See above. The first two must be `https://` in production |
+| `DATABASE_URL` | **Secret.** PostgreSQL. Write `@` in the password as `%40` |
+| `SESSION_SECRET` | **Secret.** Signs the links to private files. 32 characters or more |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | **Secret** (token). Limits, codes, protection against repeated requests |
+| `EMAIL_ADDRESS`, `EMAIL_PASSWORD` | **Secret** (password). The account that sends the mails |
+| `CLOUDINARY_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_SECRET`, `CLOUDINARY_URL` | **Secret** (the last two). Files. Our code does not read `CLOUDINARY_URL`, but the package of Cloudinary can: all four must be of the same account |
+| `EMAIL`, `PASSWORD` | **Secret.** Only for the demo accounts, never needed to run. Do not use a real password |
+| `NODE_ENV`, `PORT` | Compose sets them |
+
+**Required, but no code uses them** (Known Issue): `USER_SECRET`, `ALGORITHM`, `ACCESS_TOKEN_EXPIRES_IN`, `SUPABASE_URL`,
+`SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `SUPABASE_JWKS_URL`, `UPLOADTHING_TOKEN`, `UPLOADTHING_SECRET`,
+`UPLOADTHING_APP_ID`, `RESEND_API_KEY`. They only have to pass the check: `USER_SECRET` has 32 characters or more and differs
+from `SESSION_SECRET`, `ACCESS_TOKEN_EXPIRES_IN` looks like `15m`, and the two Supabase addresses are URLs. Do not put a real
+key there.
+
+**Optional for the server:**
+
+| Variable | When it is missing |
+|---|---|
+| `PUBLIC_REGISTRATION` | In production nobody can register; only an administrator adds people |
+| `WEB_PROXY_SECRET` | Visitors of the web app share one limit: see "Client IP" |
+
+**`packages/.env`, all required, nothing secret:** `PROJECT_NAME`, `VALIDATE_MAX_FILE_SIZE_STR`, `VALIDATE_MAX_FILE_SIZE_NUMBER`,
+`MAX_FILE_SIZE`, `ALLOWED_IMAGE_FORMATS`, `ALLOWED_IMAGE_MIME_TYPES`, `ALLOWED_DOCUMENT_FORMATS`, `ALLOWED_DOCUMENT_MIME_TYPES`,
+`ALLOWED_FILE_FORMATS`, `ALLOWED_FILE_MIME_TYPES`, `ALLOWED_FILE_TYPES`, `ALLOWED_FILE_SIGNATURES`, `CLOUDINARY_FOLDER`,
+`CLOUDINARY_IMAGE_RESOURCE_TYPE`, `CLOUDINARY_DOCUMENT_RESOURCE_TYPE`. Values that work are in `.github/actions/setup/action.yml`.
+The web app takes them in when it is **built**, so this file must exist before the build. **Never put a secret in it:** it is
+copied into the build, and the values reach the browser.
+
+**`apps/mylife-os-web/.env`, all optional:** `WEB_PROXY_SECRET` (**secret**), `WEB_TRUST_PROXY`, `WEB_CSP_REPORT_ONLY`. The
+`NEXT_PUBLIC_*` values for Docker are in the root `.env`: section 2. `AUTH_SECRET` is not used.
+
+**Root `.env`, all optional:** the `NEXT_PUBLIC_*` values, `BIND_ADDRESS`, `SERVER_PORT`, `WEB_PORT`.
+
+A new required variable must be added to `REQUIRED_VARS`, to `config.testEnv.ts`, to `src/env.ts` of the browser tests and to
+this list, and be set on the host **before** the new version is deployed. Otherwise the server does not start.
 
 ### Client IP
 
@@ -92,7 +141,8 @@ NEXT_PUBLIC_SITE_URL=https://your-domain.com
 
 `NEXT_PUBLIC_API_BASE_URL` must be the API's **public** URL. The browser opens
 WebSockets to it, and the web container uses it for the `/api/v1/trpc` and `/media` rewrites and
-server-side tRPC calls. The default `http://localhost:8001` only works when the
+server-side tRPC calls. Without `NEXT_PUBLIC_SITE_URL` the build gives no warning, and the sitemap and
+shared links lead to `localhost`. The default `http://localhost:8001` only works when the
 browser and the API are on the same machine. Inside the web container,
 `localhost` is the container itself, so server-side calls fail with that value.
 
