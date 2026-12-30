@@ -37,7 +37,6 @@ test("the saved language and theme are used on every page, also after a reload",
 test("a theme is only shown until it is saved, and can be discarded", async ({ page }) => {
   await page.goto("/settings/preferences")
   const html = page.locator("html")
-  await choose(page, "#pref-locale", "English")
   await page.getByRole("radio", { name: "Light" }).click()
   await page.getByRole("button", { name: "Save preferences" }).click()
   await expect(page.getByText("Preferences saved.")).toBeVisible()
@@ -49,9 +48,43 @@ test("a theme is only shown until it is saved, and can be discarded", async ({ p
   await expect(page.getByRole("radio", { name: "Light" })).toBeChecked()
 })
 
+test("saving another preference keeps the language and the theme in use, also when they were changed at the top", async ({ page }) => {
+  const html = page.locator("html")
+  const save = page.locator("main button[type=submit]")
+  const saveAll = async () => {
+    const answer = page.waitForResponse((response) => response.url().includes("preferences.update"))
+    await save.click()
+    expect((await answer).ok()).toBe(true)
+    // The form is filled again: there is nothing left to save.
+    await expect(save).toBeDisabled()
+  }
+  // Nothing is saved yet. The app is in English and dark here; the defaults are Lao and the theme of the device.
+  await page.goto("/settings/preferences")
+  await choose(page, "#pref-week-start", "Sunday")
+  await saveAll()
+  await page.reload()
+  await expect(html).toHaveAttribute("lang", "en")
+  await expect(html).toHaveClass(/\bdark\b/)
+
+  // Now English and dark are saved. The form follows a change at the top, and keeps what was chosen in it.
+  await choose(page, "#pref-week-start", "Saturday")
+  await page.locator("header").getByRole("button", { name: /: Dark$/ }).click()
+  await page.getByRole("menuitem", { name: "Light" }).click()
+  await expect(page.getByRole("radio", { name: "Light" })).toBeChecked()
+  await page.getByRole("button", { name: "Language: English" }).click()
+  await page.getByRole("menuitem", { name: "ไทย" }).click()
+  await expect(html).toHaveAttribute("lang", "th")
+  await expect(page.locator("#pref-locale")).toContainText("ไทย")
+  await expect(page.locator("#pref-week-start")).toContainText("วันเสาร์")
+  await saveAll()
+  await page.reload()
+  await expect(html).toHaveAttribute("lang", "th")
+  await expect(html).toHaveClass(/\blight\b/)
+  await expect(page.locator("#pref-week-start")).toContainText("วันเสาร์")
+})
+
 test("the default currency is filled in for a new account", async ({ page }) => {
   await page.goto("/settings/preferences")
-  await choose(page, "#pref-locale", "English")
   await choose(page, "#pref-currency", "THB · Thai baht")
   await page.getByRole("button", { name: "Save preferences" }).click()
   await expect(page.getByText("Preferences saved.")).toBeVisible()

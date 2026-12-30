@@ -23,3 +23,7 @@ export const THEME_TO_LOCAL = { LIGHT: "light", DARK: "dark", SYSTEM: "system" }
   PreferenceThemeValue,
   "light" | "dark" | "system"
 >
+export const LOCAL_TO_THEME = { light: "LIGHT", dark: "DARK", system: "SYSTEM" } as const satisfies Record<
+  (typeof THEME_TO_LOCAL)[PreferenceThemeValue],
+  PreferenceThemeValue
+>

@@ -1,6 +1,6 @@
 import { DEFAULT_PREFERENCES } from "@workspace/shared/schema/settings"
-import { CURRENCIES, DATE_FORMATS, LOCALES, THEMES, TIMEZONES, WEEK_STARTS } from "./preferences.constants"
-import type { Preferences, PreferencesFormValues } from "./preferences.types"
+import { CURRENCIES, DATE_FORMATS, TIMEZONES, WEEK_STARTS } from "./preferences.constants"
+import type { AppearanceInUse, Preferences, PreferencesFormValues } from "./preferences.types"
 import { deviceTimezone } from "@/lib/dates/date-settings"
 import { todayDateOnly, writeDay } from "@/lib/dates/dates"
 
@@ -11,17 +11,19 @@ const pick = <T extends string | number>(options: readonly T[], value: unknown, 
 /**
  * Server preferences -> form values (old values outside the option lists fall back to defaults).
  * Nothing saved yet: the time zone of the device, which the pages use until then.
+ * Language and theme are the ones in use, not the saved ones: a save applies them, so
+ * saving another field would switch them.
  */
-export const toFormValues = (preferences: Preferences): PreferencesFormValues => ({
+export const toFormValues = (preferences: Preferences, inUse: AppearanceInUse): PreferencesFormValues => ({
   currencyCode: pick(CURRENCIES, preferences.currencyCode, DEFAULT_PREFERENCES.currencyCode),
-  locale: pick(LOCALES, preferences.locale, DEFAULT_PREFERENCES.locale),
+  locale: inUse.locale,
   timezone: pick(
     TIMEZONES,
     preferences.updatedAt === null ? deviceTimezone() : preferences.timezone,
     DEFAULT_PREFERENCES.timezone
   ),
   dateFormat: pick(DATE_FORMATS, preferences.dateFormat, DEFAULT_PREFERENCES.dateFormat),
-  theme: pick(THEMES, preferences.theme, DEFAULT_PREFERENCES.theme),
+  theme: inUse.theme,
   weekStartsOn: pick(WEEK_STARTS, preferences.weekStartsOn, DEFAULT_PREFERENCES.weekStartsOn),
 })
 
