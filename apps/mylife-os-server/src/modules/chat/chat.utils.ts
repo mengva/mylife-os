@@ -86,13 +86,17 @@ export interface ChatUserDto {
     isOnline: boolean;
 }
 
-export const toChatUserDto = (row: ChatUserRow): ChatUserDto => ({
+/**
+ * `seesOnline`: whether the reader may know that this user is online. Only the user and accepted friends may; everyone
+ * else is told "offline", so nobody can see from the answer that it was hidden.
+ */
+export const toChatUserDto = (row: ChatUserRow, seesOnline: boolean): ChatUserDto => ({
     id: row.id,
     firstName: row.firstName,
     lastName: row.lastName,
     displayName: `${row.firstName} ${row.lastName}`.trim(),
     avatar: toAvatarUrl(row.profile, CHAT_AVATAR_SIZE),
-    isOnline: isUserOnline(row.id),
+    isOnline: seesOnline && isUserOnline(row.id),
 });
 
 /** Users who can still sign in (not deactivated, not deleted). */

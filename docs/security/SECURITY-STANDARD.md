@@ -131,6 +131,9 @@ session must do the same.
 - Put `userId` in the `where` of the query itself. Do not read a row first and compare afterwards.
 - Check also every id inside the input: the category, folder, account or file must belong to the same user.
 - Data that friends share (chat) is checked by membership, on every read and write.
+- Only accepted friends are told that a user is online or has read a message, in answers and in live events. Everyone
+  else is told "offline" and gets no read time (`toChatUserDto` in `modules/chat/chat.utils.ts` in the server). In a group,
+  every member is told what was read.
 
 ### Pages
 
