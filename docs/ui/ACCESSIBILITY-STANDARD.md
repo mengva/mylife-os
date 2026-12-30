@@ -94,7 +94,8 @@ Safe in every palette and both modes: `text-foreground`, and the colored texts `
 `bg-income/15`. `theme/palettes.test.ts` checks this for every palette. Not on a surface that is dark in both modes:
 `docs/ui/DYNAMIC-PALETTE-THEME.md`, section 3.
 
-`text-muted-foreground`, for less important text, is very close: 4.4 : 1 in light teal on the page.
+White on the brand color (`bg-primary text-primary-foreground`) is safe too, but only just: do not make it fainter, for
+example with `/85` or `opacity-75`. `text-muted-foreground`, for less important text, is safe on the page, a card and `bg-tint`.
 
 ---
 
@@ -133,13 +134,14 @@ Checked on 2026-12-29. Changing a color of a palette always needs approval.
 
 | Pair | Light | Dark | Needs |
 |---|---|---|---|
-| White on the brand color (main button) | teal 4.26, terra 4.42, others 5.25 and more | the same | 4.5 |
+| `text-muted-foreground` on `bg-brand-soft` | teal 4.6, others 4.08 to 4.38 | 4.45 and more | 4.5 |
 | Bar or dot of wants, sun and the second accent on a card | 1.86 to 2.14 | 7.08 and more | 3 |
-| Bar or dot of the brand color on a card | 4.26 and more | ocean and indigo 2.74, others 3.30 and more | 3 |
+| Bar or dot of the brand color on a card | 4.58 and more | ocean and indigo 2.74, others 3.30 and more | 3 |
 | Bar or dot of needs on a card | 3.72 and more | teal 2.87, others 3.02 and more | 3 |
 | Border of a field on a card | 1.27 to 1.32 | 1.26 to 1.40 | 3 |
 
 `terra` is the palette a new user sees. Colored text was too weak until 2026-12-30 and has colors of its own now.
+A main button under the mouse is paler (`bg-primary/80`): in light mode its white text then has only 3.25 to 3.97.
 
 ### Other
 

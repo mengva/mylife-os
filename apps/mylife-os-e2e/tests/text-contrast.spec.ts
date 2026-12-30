@@ -7,7 +7,7 @@ import { newUser, register } from "./helpers/users"
 // Text needs a contrast of 4.5 to 1, and large text 3 to 1. palettes.test.ts checks the colors themselves; this
 // looks at what the pages make of them.
 
-const PAGES = ["/dashboard", "/finance/transactions", "/finance/accounts", "/daily-life/journal"]
+const PAGES = ["/dashboard", "/finance/transactions", "/finance/accounts", "/daily-life/journal", "/music/library"]
 
 /** The texts that are too weak, e.g. "Coffee: 2.91". */
 const findWeakTexts = (page: Page): Promise<string[]> =>
@@ -30,9 +30,6 @@ const findWeakTexts = (page: Page): Promise<string[]> =>
       const [r, g, b] = color.map((value) => (value / 255 <= 0.04045 ? value / 255 / 12.92 : ((value / 255 + 0.055) / 1.055) ** 2.4))
       return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!
     }
-    const variable = (name: string) => read(getComputedStyle(document.documentElement).getPropertyValue(name)).join()
-    // Known, in docs/ui/ACCESSIBILITY-STANDARD.md: white on the brand color, and the less important text.
-    const [brand, muted] = [variable("--p-brand"), variable("--p-muted")]
 
     const weak: string[] = []
     for (const element of document.querySelectorAll<HTMLElement>("body *")) {
@@ -50,7 +47,7 @@ const findWeakTexts = (page: Page): Promise<string[]> =>
       }
       const ground = layers.reduce((under, layer) => paint(layer, under), [255, 255, 255, 1] as Color)
       const { color, fontSize, fontWeight } = getComputedStyle(element)
-      if (hasPicture || ground.join() === brand || read(color).join() === muted) continue
+      if (hasPicture) continue
 
       const [light, dark] = [luminance(paint(read(color), ground)), luminance(ground)].sort((a, b) => b - a)
       const ratio = (light! + 0.05) / (dark! + 0.05)

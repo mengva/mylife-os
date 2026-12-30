@@ -160,7 +160,7 @@ Rules for the whole project: values of the database (`util.databaseRules.test.ts
 `resources.test.ts`), limits and headers (`middleware.http.rateLimit.test.ts`, `app.security.test.ts`, `app.longLists.test.ts`), permissions
 (`trpc.permissions.test.ts`), every page on a phone (`pages.spec.ts`), errors that belong to their field
 (`form-errors.spec.ts`, `empty-amounts.spec.ts`), names for screen readers (`screen-reader-texts.spec.ts`), the keyboard (`keyboard.spec.ts`), the chosen language (`language.spec.ts`),
-the color of the browser bar (`browser-bar.spec.ts`), and colored text that can be read in every palette (`palettes.test.ts`).
+the color of the browser bar (`browser-bar.spec.ts`), and text that can be read in every palette (`palettes.test.ts`, `text-contrast.spec.ts`).
 
 ---
 

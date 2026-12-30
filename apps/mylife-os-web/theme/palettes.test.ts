@@ -44,6 +44,12 @@ describe("text colors", () => {
       it(`can be read in ${id}, ${mode}`, () => {
         expect(weakTexts(resolvePaletteColors(id, mode === "dark"))).toEqual([])
       })
+
+      it(`can be read in ${id}, ${mode}: white on a button, and less important text`, () => {
+        const { brand, muted, surface, bg, tint } = resolvePaletteColors(id, mode === "dark")
+        expect(contrast(rgb("#FFFFFF"), rgb(brand))).toBeGreaterThanOrEqual(4.5)
+        for (const ground of [surface, bg, tint]) expect(contrast(rgb(muted), rgb(ground))).toBeGreaterThanOrEqual(4.5)
+      })
     }
   }
 })
