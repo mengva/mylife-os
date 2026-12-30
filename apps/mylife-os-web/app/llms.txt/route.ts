@@ -3,6 +3,7 @@ import loSeo from "@/locales/lo/seo.json"
 import thSeo from "@/locales/th/seo.json"
 import zhSeo from "@/locales/zh/seo.json"
 import enLanding from "@/locales/en/marketing/landing.json"
+import { PROTECTED_ROUTE_PREFIXES } from "@/config/constants"
 import { PUBLIC_PAGES, absoluteUrl } from "@/lib/seo/site"
 
 // Static: built once from the translation files, so it never drifts from the site text.
@@ -11,9 +12,10 @@ export const dynamic = "force-static"
 /** /llms.txt (https://llmstxt.org): a plain-markdown summary of the site for AI agents. */
 export function GET() {
   const f = enLanding.features
-  const modules = [f.finance, f.dailyLife, f.personalGrowth, f.music]
+  const modules = [f.finance, f.dailyLife, f.personalGrowth, f.music, f.gallery, f.chat]
     .map((m) => `- **${m.title}**: ${m.description} (${m.items.join(", ")})`)
     .concat(`- **${f.reports.title}**: ${f.reports.description}`)
+  const privateParts = PROTECTED_ROUTE_PREFIXES.map((path) => path.slice(1).replaceAll("-", " ")).join(", ")
 
   const pages = PUBLIC_PAGES.map(
     ({ path, page }) =>
@@ -34,7 +36,7 @@ export function GET() {
     pages.join("\n"),
     `## Notes for agents`,
     [
-      "- The workspace (dashboard, finance, daily life, personal growth, music, reports, settings) is private: every page requires sign-in and is blocked in robots.txt.",
+      `- The workspace (${privateParts}) is private: every page requires sign-in and is blocked in robots.txt.`,
       "- The interface is available in Lao, English, Thai and Chinese (Simplified); the language is chosen with a cookie, so every page has a single URL.",
     ].join("\n"),
     `## FAQ`,

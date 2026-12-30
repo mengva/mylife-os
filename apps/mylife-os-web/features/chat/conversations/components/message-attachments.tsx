@@ -62,7 +62,7 @@ function AttachmentFrame({ file, isSingle, onExpired }: { file: ThreadAttachment
   const image = (
     // Already sized by our API, and private: next/image could not read it.
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={url} alt={file.fileName} onError={onError} className="size-full object-cover" />
+    <img src={url} alt={file.fileName} loading="lazy" onError={onError} className="size-full object-cover" />
   )
   // A picture of this device (still being sent) has no page of its own.
   if (url.startsWith("blob:")) {

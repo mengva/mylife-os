@@ -42,31 +42,37 @@ jobs:
         run: bun run build:web
 
   # The real web app and server in Chrome, with a database, mail and image storage in memory
-  # (apps/mylife-os-e2e). Runs next to the job above, so it does not make CI longer.
+  # (apps/mylife-os-e2e). Runs next to the job above, in two halves on two computers: one alone
+  # needs about 16 minutes.
   e2e:
-    name: End-to-end tests
+    name: End-to-end tests (${{ matrix.half }}/2)
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      # A failure in one half does not hide what fails in the other.
+      fail-fast: false
+      matrix:
+        half: [1, 2]
 
     steps:
       - uses: actions/checkout@v4
 
       - uses: ./.github/actions/setup
 
-      # Without it Chinese letters are 0 px wide here: a text in Chinese counts as hidden, and
-      # the tests of narrow screens cannot see that it is too long.
-      - name: Install a Chinese font
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+      # Without them Chinese and Thai letters are 0 px wide here: a text counts as hidden, and
+      # the tests of narrow screens cannot see that it is too long. The app brings its own Lao font.
+      - name: Install a Chinese and a Thai font
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-noto-cjk fonts-thai-tlwg
 
       - name: Build and test
-        run: bun run e2e
+        run: bun run e2e --shard=${{ matrix.half }}/2
 
       # Everything in it is made up by the tests: no real person or password.
       - name: Keep the screenshots and traces of failed tests
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: e2e-report
+          name: e2e-report-${{ matrix.half }}
           path: |
             apps/mylife-os-e2e/playwright-report/
             apps/mylife-os-e2e/test-results/

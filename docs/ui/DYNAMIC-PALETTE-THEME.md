@@ -26,6 +26,7 @@ This document is the single source of truth for UI palette and theme implementat
 | What | File |
 |---|---|
 | Colors of every palette, light and dark | `apps/mylife-os-web/theme/palettes.ts` |
+| Color of the browser bar on a phone: the page color of the active palette | `setBrowserBarColor` in `apps/mylife-os-web/theme/palettes.ts` |
 | Names of the palettes in four languages | `apps/mylife-os-web/theme/palettes.ts` (Lao, English) and `apps/mylife-os-web/theme/palette-names.ts` (Thai, Chinese) |
 | `PaletteProvider`, `usePalette` | `apps/mylife-os-web/components/theme/palette-provider.tsx` |
 | `ThemeProvider`, `useTheme` | `apps/mylife-os-web/components/theme/theme-provider.tsx` |
@@ -73,6 +74,7 @@ Use the existing project CSS variables.
 | Warning / accent | `--p-sun` |
 | Second accent (profile button) | `--p-accent2` |
 | Soft background of the second accent | `--p-accent2-soft` |
+| The same colors for text | `--p-brand-text`, `--p-income-text`, `--p-expense-text`, `--p-needs-text`, `--p-wants-text`, `--p-savings-text`, `--p-sun-text`, `--p-accent2-text` |
 
 These are all of them. `globals.css` also has older variables without `--p-`, such as `--bg`, `--brand` and `--line`.
 They keep the colors of one palette: **do not use them.**
@@ -120,6 +122,11 @@ Each name works with `bg-`, `text-`, `border-` and so on:
 - `income`, `expense`, `needs`, `wants`, `savings`
 - `health` (this is `--p-sun`) and `accent-2` (this is `--p-accent2`)
 - `chart-1` to `chart-5`, and `heatmap-1` to `heatmap-3`
+
+**Text has a stronger form of these colors.** `text-primary`, `text-brand`, `text-destructive` and `text-` with a name of
+the list above use `--p-...-text`; `bg-`, `border-` and the others use the plain color. In a style of your own, write
+`text-[var(--p-brand-text)]`, not `text-[var(--p-brand)]`. On a surface that is dark in both modes (the sidebar, the
+dark cards of the dashboard and the player) these texts are too dark in light mode: use the text color of that surface.
 
 `accent` and `accent-2` are different: `bg-accent` is the soft highlight `--p-soft`.
 For the color of a category use `components/finance/category-color.ts`.
@@ -217,7 +224,7 @@ The user chooses light, dark or the setting of the device. A new user starts in 
 `localStorage` as `mode`, and shown as the class `light` or `dark` on `<html>`. Settings > Preferences also saves it in
 the account, and a browser that is new to the user takes it from there at sign-in.
 
-How much contrast text needs, and which colors are too weak for small text, is in `docs/ui/ACCESSIBILITY-STANDARD.md`.
+How much contrast text needs, and which pairs are too weak, is in `docs/ui/ACCESSIBILITY-STANDARD.md`.
 
 ## 8. Palette Switching
 
@@ -258,11 +265,9 @@ Checked on 2026-12-29.
 
 - **Fixed colors:** `text-white` and `bg-white/...` in `app-sidebar.tsx`, a brown text in `app-topbar.tsx`, `bg-white` in
   `not-found.tsx`, `text-white` in `login-form.tsx` and `error-page.tsx`, and two light colors of the sign-in page in `globals.css`.
-- **Dark layer behind a dialog:** `bg-black/10` or `bg-black/50` in `packages/ui` and `app-shell.tsx`. It is the same in every
+- **Dark layer behind a dialog:** `bg-black/10` or `bg-black/50` in `packages/ui` and `mobile-menu.tsx`. It is the same in every
   palette.
-- **Color of the bar of the browser on a phone:** `ThemeProvider` sets it from the old variable `--bg`, which has the
-  color of one palette. It may replace the right color. Found by reading the code, not tested.
-- **Contrast:** several colors are too weak for small text (`docs/ui/ACCESSIBILITY-STANDARD.md`, section 9).
+- **Contrast:** some pairs are still too weak (`docs/ui/ACCESSIBILITY-STANDARD.md`, section 9).
 
 ## 10. Existing Functionality Protection
 

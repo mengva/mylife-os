@@ -155,7 +155,8 @@ describe("conversations: delete and read", () => {
     });
 
     it("sends a read receipt only when the read position moved", async () => {
-        patch(Repo, "findParticipant", async () => ({ userId: ME }));
+        patch(Repo, "findParticipant", async () => ({ userId: ME, conversation: { type: "DIRECT" } }));
+        patch(ChatFriendsServices, "canChat", async () => true);
         patch(Repo, "findMessage", async () => message("m1", { senderId: THEM }));
         patch(Repo, "findActiveParticipantIds", async () => [ME, THEM]);
         const counts = [0, 1];
@@ -169,6 +170,63 @@ describe("conversations: delete and read", () => {
         expect(sockets.received.find((r) => r.event === CHAT_SERVER_EVENTS.MESSAGE_READ)?.data).toEqual({
             conversationId: "c1", userId: ME, messageId: "m1", readAt: at.toISOString(),
         });
+    });
+
+    it("does not tell someone I removed or blocked that I read their messages, only my own devices", async () => {
+        directChat({ friends: false });
+        patch(Repo, "findMessage", async () => message("m1", { senderId: THEM }));
+        patch(Repo, "markRead", async () => ({ count: 1 }));
+
+        await Conversations.markRead(actor, { conversationId: "c1", messageId: "m1" });
+
+        expect(sockets.recipientsOf(CHAT_SERVER_EVENTS.MESSAGE_READ)).toEqual([ME]);
+    });
+
+    it("tells everyone in a group that I read it", async () => {
+        directChat({ friends: false });
+        patch(Repo, "findParticipant", async () => ({ userId: ME, conversation: { type: "GROUP" } }));
+        patch(Repo, "findMessage", async () => message("m1", { senderId: THEM }));
+        patch(Repo, "markRead", async () => ({ count: 1 }));
+
+        await Conversations.markRead(actor, { conversationId: "c1", messageId: "m1" });
+
+        expect(sockets.recipientsOf(CHAT_SERVER_EVENTS.MESSAGE_READ)).toEqual([ME, THEM]);
+    });
+});
+
+describe("conversations: who sees that someone is online and has read", () => {
+    const OTHER = "33333333-3333-4333-8333-333333333333";
+    /** Everyone is online, and THEM has read the conversation. */
+    const open = async (row: Record<string, unknown>, friendIds: string[]) => {
+        for (const id of [ME, THEM, OTHER]) sockets.connect(id);
+        const [me, them] = conversation("c1").participants;
+        const participants = [me, { ...them, lastReadAt: at }, { userId: OTHER, user: user(OTHER), lastReadAt: at }];
+        patch(Repo, "findForUser", async () =>
+            conversation("c1", { participants: row.type === "GROUP" ? participants : participants.slice(0, 2), ...row })
+        );
+        patch(Repo, "countUnread", async () => 0);
+        patch(ChatFriendsServices, "canChat", async (_me: string, them: string) => friendIds.includes(them));
+        patch(ChatFriendsServices, "findFriendIds", async () => friendIds);
+        const dto = await Conversations.get(actor, { conversationId: "c1" });
+        return { dto, online: dto.participants.filter((p) => p.isOnline).map((p) => p.id) };
+    };
+
+    it("a friend does", async () => {
+        const { dto, online } = await open({}, [THEM]);
+        expect(dto).toMatchObject({ canSend: true, otherUser: { id: THEM, isOnline: true }, otherLastReadAt: at.toISOString() });
+        expect(online).toEqual([ME, THEM]);
+    });
+
+    it("someone who was removed or blocked does not, in the chat they still have", async () => {
+        const { dto, online } = await open({}, []);
+        expect(dto).toMatchObject({ canSend: false, otherUser: { id: THEM, isOnline: false }, otherLastReadAt: null });
+        expect(online).toEqual([ME]);
+    });
+
+    it("in a group, only friends do", async () => {
+        const { dto, online } = await open({ type: "GROUP", title: "Family" }, [OTHER]);
+        expect(dto).toMatchObject({ canSend: true, otherUser: null, otherLastReadAt: null });
+        expect(online).toEqual([ME, OTHER]);
     });
 });
 
@@ -253,6 +311,7 @@ describe("conversations: lists and pages", () => {
             conversation("direct", { messages: [message("m1", { senderId: THEM })] }),
             conversation("group", { type: "GROUP", title: "Family" }),
         ]);
+        patch(ChatFriendsServices, "findFriendIds", async () => []);
         patch(Repo, "countUnread", async () => 2);
         patch(ChatFriendsServices, "canChat", async () => true);
 
@@ -272,6 +331,7 @@ describe("conversations: lists and pages", () => {
             conversation("with-photo", { type: "GROUP", title: "Band", avatarAsset: { storageKey: "app/groups/g1" } }),
             conversation("no-photo", { type: "GROUP", title: "Family" }),
         ]);
+        patch(ChatFriendsServices, "findFriendIds", async () => []);
         patch(Repo, "countUnread", async () => 0);
 
         const list = await Conversations.list(actor);

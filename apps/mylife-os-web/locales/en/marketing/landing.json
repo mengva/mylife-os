@@ -14,7 +14,7 @@
   },
   "features": {
     "title": "Everything you need to run your life",
-    "subtitle": "Four modules that work together, so you do not need a separate app for each part of your life.",
+    "subtitle": "Six modules that work together, so you do not need a separate app for each part of your life.",
     "finance": {
       "title": "Finance",
       "description": "See where your money goes and plan where it should go.",
@@ -28,12 +28,22 @@
     "personalGrowth": {
       "title": "Personal growth",
       "description": "Turn intentions into progress you can measure.",
-      "items": ["Goals with milestones", "Habit tracking", "Learning progress"]
+      "items": ["Goals with progress history", "Habit tracking", "Learning progress"]
     },
     "music": {
       "title": "Music",
       "description": "Keep your own songs and recordings organized.",
       "items": ["Music library", "Playlists", "Audio upload", "Song versions"]
+    },
+    "gallery": {
+      "title": "Gallery",
+      "description": "Keep your photos and videos together, sorted by month.",
+      "items": ["Photos and videos", "Camera in the app", "Favorites and captions"]
+    },
+    "chat": {
+      "title": "Chat",
+      "description": "Talk with your friends in real time.",
+      "items": ["Friends you choose yourself", "Photos and videos in a chat", "Replies and reactions"]
     },
     "reports": {
       "title": "Reports",
@@ -48,7 +58,7 @@
     },
     "secure": {
       "title": "Private by design",
-      "description": "Your workspace is only visible to you. Sign-in uses one-time codes and trusted-device checks."
+      "description": "Your finances, journal and other records are shown only to you. A chat is shared with the people in it. Sign-in uses one-time codes and trusted-device checks."
     },
     "personal": {
       "title": "Make it yours",
@@ -60,7 +70,7 @@
     "items": [
       {
         "question": "What is myLife OS?",
-        "answer": "myLife OS is a web app for managing your personal life: finances, daily activities, journal, goals, habits, learning and music, in one workspace."
+        "answer": "myLife OS is a web app for managing your personal life: finances, daily activities, journal, goals, habits, learning, music, photos and chat, in one workspace."
       },
       {
         "question": "Which languages does myLife OS support?",
@@ -68,7 +78,7 @@
       },
       {
         "question": "Who can see my data?",
-        "answer": "Only you. Every page of your workspace needs you to sign in, and sign-in is protected with one-time codes and trusted-device checks."
+        "answer": "Your finances, journal, goals and other records are shown only to you. People you chat with see your name, your profile photo and what you send them, when you are online, and when you have read their messages. A user who knows your exact email or phone number can find your name and photo, to ask to be your friend. Administrators see your name, email, phone number and when you last used the app. Every page of your workspace needs you to sign in."
       },
       {
         "question": "Do I need to install anything?",

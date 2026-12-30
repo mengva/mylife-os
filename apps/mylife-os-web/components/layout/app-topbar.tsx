@@ -11,7 +11,7 @@ import {
 } from "lucide-react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { useContext, useState } from "react"
+import { useContext, useState, type RefObject } from "react"
 import toast from "react-hot-toast"
 import { useT } from "next-i18next/client"
 import trpc from "@/lib/trpc/client"
@@ -26,7 +26,7 @@ import {
     DropdownMenuTrigger,
 } from "@workspace/ui/components/dropdown-menu"
 import { UserAuthContext, type UserData } from "@/lib/auth/user-auth-context"
-import { IResources, NavLink, resources } from "@/config/navigation"
+import { pageTitleKey } from "@/config/navigation"
 import { stopPlayer } from "@/features/music/player"
 import { TopbarNotifications } from "./topbar-notifications"
 import {
@@ -42,21 +42,11 @@ type AppTopbarProps = {
     userRole: UserRoleDto
     /** Opens the sidebar on mobile */
     onOpenSidebar: () => void
+    /** The button that does it: it gets the focus back when the sidebar closes */
+    menuButtonRef: RefObject<HTMLButtonElement | null>
 }
 
-// Build the page title map from `resources` so it never goes out of sync with the menu
-const pageTitleKeys: Record<string, string> = resources.reduce<Record<string, string>>(
-    (acc, item: IResources) => {
-        acc[item.href] = item.title
-        item.sub?.forEach((child: NavLink) => {
-            acc[child.href] = child.title
-        })
-        return acc
-    },
-    {}
-)
-
-export function AppTopbar({ userRole, onOpenSidebar }: AppTopbarProps) {
+export function AppTopbar({ userRole, onOpenSidebar, menuButtonRef }: AppTopbarProps) {
     const userAuthContext = useContext(UserAuthContext)
     const userData = userAuthContext?.userData as UserData | undefined
     const fullName = userData ? `${userData.firstName} ${userData.lastName}` : ""
@@ -67,7 +57,7 @@ export function AppTopbar({ userRole, onOpenSidebar }: AppTopbarProps) {
     const { t: tTopbar } = useT("layout/topbar")
     const [signOutDialogOpen, setSignOutDialogOpen] = useState(false)
     const signOutMutation = trpc.app.auth.signOut.useMutation()
-    const titleKey = pageTitleKeys[pathname]
+    const titleKey = pageTitleKey(pathname)
     const pageTitle = titleKey ? tSidebar(titleKey) : "MyLife OS"
 
     const signOut = async () => {
@@ -101,6 +91,7 @@ export function AppTopbar({ userRole, onOpenSidebar }: AppTopbarProps) {
             <header className="sticky top-0 z-30 flex min-h-[68px] flex-wrap items-center justify-between gap-3 border-b border-border bg-background/88 px-4 py-2 backdrop-blur-md">
                 <div className="flex min-w-0 items-center gap-3">
                     <button
+                        ref={menuButtonRef}
                         type="button"
                         onClick={onOpenSidebar}
                         className="grid size-10 shrink-0 place-items-center rounded-xl border border-border bg-surface transition-colors hover:bg-brand-soft md:hidden"
@@ -109,9 +100,10 @@ export function AppTopbar({ userRole, onOpenSidebar }: AppTopbarProps) {
                         <Menu className="size-[18px]" aria-hidden="true" />
                     </button>
                     <div className="min-w-0 hidden md:block">
-                        <h1 className="font-display truncate text-base font-bold leading-5 sm:text-lg">
+                        {/* No heading: each page has its own title in <h1>. */}
+                        <p className="font-display truncate text-base font-bold leading-5 sm:text-lg">
                             {pageTitle}
-                        </h1>
+                        </p>
                         <p className="hidden truncate text-xs text-muted-foreground sm:block">
                             {tTopbar("topbar.tagline")}
                         </p>
@@ -122,7 +114,7 @@ export function AppTopbar({ userRole, onOpenSidebar }: AppTopbarProps) {
                     <div className="flex items-center gap-2.5">
                         <Link
                             href="/finance/transactions"
-                            className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-3.5 text-sm font-semibold text-primary-foreground transition-all hover:brightness-105 sm:px-4"
+                            className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-3.5 text-sm font-semibold text-primary-foreground transition-all hover:bg-[color-mix(in_oklch,var(--p-brand),var(--p-deep)_15%)] sm:px-4"
                         >
                             <Plus className="size-4" aria-hidden="true" />
                             <span className="hidden xl:inline text-nowrap">

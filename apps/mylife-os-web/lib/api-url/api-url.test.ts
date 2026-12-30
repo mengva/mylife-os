@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { resolveApiBaseUrl, resolveTrpcPath } from "./api-url.js";
+import { resolveApiBaseUrl, resolveTrpcPath, siteUrlProblem } from "./api-url.js";
 
 describe("resolveApiBaseUrl", () => {
   it("uses NEXT_PUBLIC_API_URL when both API variables are configured", () => {
@@ -33,5 +33,24 @@ describe("resolveTrpcPath", () => {
     for (const value of ["/", "api/v1", "/api", "/api/v0", "/api/v1/trpc", "https://api.example.test/api/v1"]) {
       expect(() => resolveTrpcPath(value)).toThrow("NEXT_PUBLIC_API_PREFIX");
     }
+  });
+});
+
+describe("siteUrlProblem", () => {
+  it("accepts the address of a site that is online", () => {
+    for (const value of ["https://mylifeos.example", "https://www.mylifeos.example/", "https://localhost.example"]) {
+      expect(siteUrlProblem(value)).toBeNull();
+    }
+  });
+
+  it("names what is wrong with any other value", () => {
+    for (const value of [undefined, "", " "]) expect(siteUrlProblem(value)).toBe("is not set");
+    for (const value of ["mylifeos.example", "mylifeos.example:443", "ftp://mylifeos.example", "https://"]) {
+      expect(siteUrlProblem(value)).toBe("is not a full address");
+    }
+    for (const value of ["http://localhost:3000", "https://localhost", "http://127.0.0.1:3000", "http://[::1]:3000"]) {
+      expect(siteUrlProblem(value)).toBe("is the address of this computer");
+    }
+    expect(siteUrlProblem("http://mylifeos.example")).toBe("does not start with https://");
   });
 });

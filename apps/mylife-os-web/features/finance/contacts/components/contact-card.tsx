@@ -15,9 +15,11 @@ interface Props {
   onEdit: () => void
   onToggleActive: () => void
   onDelete: () => void
+  /** The link of the photo no longer works. */
+  onPhotoExpired: () => void
 }
 
-export function ContactCard({ contact, onEdit, onToggleActive, onDelete }: Props) {
+export function ContactCard({ contact, onEdit, onToggleActive, onDelete, onPhotoExpired }: Props) {
   const { t } = useT(NS)
   const { t: tc } = useT(COMMON_NS)
 
@@ -29,7 +31,7 @@ export function ContactCard({ contact, onEdit, onToggleActive, onDelete }: Props
       )}
     >
       <div className="flex items-start gap-3">
-        <ContactAvatar name={contact.name} imageUrl={contact.avatar?.url ?? null} />
+        <ContactAvatar name={contact.name} imageUrl={contact.avatar?.url ?? null} onExpired={onPhotoExpired} />
         <div className="min-w-0 flex-1">
           <h3 className="truncate font-semibold">{contact.name}</h3>
           {contact.nickname && <p className="truncate text-sm text-muted-foreground">{contact.nickname}</p>}

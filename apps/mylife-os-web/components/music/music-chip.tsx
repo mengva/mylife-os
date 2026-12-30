@@ -15,8 +15,8 @@ export function MusicChip({ active = false, className, children, ...props }: Pro
         "inline-flex h-9 items-center gap-2 rounded-full border px-3.5 text-sm font-medium transition-colors",
         "focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
         active
-          ? "border-primary bg-primary text-primary-foreground [&_small]:text-primary-foreground/85"
-          : "border-border bg-card text-card-foreground hover:bg-brand-soft [&_small]:text-muted-foreground",
+          ? "border-primary bg-primary text-primary-foreground"
+          : "border-border bg-card text-card-foreground hover:bg-brand-soft [&_small]:text-muted-foreground hover:[&_small]:text-foreground",
         className,
       )}
       {...props}

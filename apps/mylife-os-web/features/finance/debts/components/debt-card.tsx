@@ -6,6 +6,7 @@ import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 import { MoneyText } from "@/components/finance/money-text"
 import { formatDateOnly } from "@/lib/dates/dates"
+import { useNewestLink } from "@/lib/media/use-expiring-link"
 import { COMMON_NS, DEBT_STATUS_CLASS, NS } from "../debts.constants"
 import type { Debt } from "../debts.types"
 
@@ -15,21 +16,24 @@ interface Props {
   onHistory: () => void
   onEdit: () => void
   onDelete: () => void
+  /** The link of the contact's photo no longer works. */
+  onPhotoExpired: () => void
 }
 
-export function DebtCard({ debt, onPay, onHistory, onEdit, onDelete }: Props) {
+export function DebtCard({ debt, onPay, onHistory, onEdit, onDelete, onPhotoExpired }: Props) {
   const { t } = useT(NS)
   const { t: tc } = useT(COMMON_NS)
+  const photo = useNewestLink(debt.contact?.avatarUrl ?? null, onPhotoExpired)
   const iOwe = debt.direction === "MONEY_I_OWE"
   const paidPercent = debt.principalAmount > 0 ? Math.min(100, Math.round((debt.paidAmount / debt.principalAmount) * 100)) : 0
 
   return (
     <article className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 text-card-foreground">
       <div className="flex items-start gap-3">
-        {debt.contact?.avatarUrl ? (
+        {photo.url ? (
           // The contact's photo, already sized by storage.
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={debt.contact.avatarUrl} alt="" className="size-11 shrink-0 rounded-xl bg-muted object-cover" />
+          <img src={photo.url} alt="" loading="lazy" onError={photo.onError} className="size-11 shrink-0 rounded-xl bg-muted object-cover" />
         ) : (
           <div
             className={cn(

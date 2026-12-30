@@ -23,7 +23,7 @@ const otherUserOf = (row: FriendshipRow, me: string): ChatUserRow => (row.userAI
 
 const toRequestDto = (row: FriendshipRow, me: string): FriendRequestDto => ({
     friendshipId: row.id,
-    user: toChatUserDto(otherUserOf(row, me)),
+    user: toChatUserDto(otherUserOf(row, me), false),
     createdAt: row.updatedAt.toISOString(),
 });
 
@@ -46,7 +46,7 @@ export class ChatFriendsServices {
             if (row.status === "ACCEPTED") {
                 const friend: FriendDto = {
                     friendshipId: row.id,
-                    user: toChatUserDto(otherUserOf(row, actor.userId)),
+                    user: toChatUserDto(otherUserOf(row, actor.userId), true),
                     since: (row.respondedAt ?? row.updatedAt).toISOString(),
                 };
                 friends.push(friend);
@@ -58,7 +58,7 @@ export class ChatFriendsServices {
 
         friends.sort((a, b) => a.user.displayName.localeCompare(b.user.displayName));
 
-        return { friends, incoming, outgoing, acceptedRequests, blocked: blocks.map((b) => toChatUserDto(b.blocked)) };
+        return { friends, incoming, outgoing, acceptedRequests, blocked: blocks.map((b) => toChatUserDto(b.blocked, false)) };
     }
 
     /** Exact match on email or phone. Never lists users, and hides users who blocked the caller. */
@@ -89,7 +89,7 @@ export class ChatFriendsServices {
             friendshipId = pair.id;
         }
 
-        return { user: toChatUserDto(user), relation, friendshipId };
+        return { user: toChatUserDto(user, relation === "FRIEND"), relation, friendshipId };
     }
 
     static async sendRequest(actor: ChatActor, input: ZodValidationSendFriendRequest): Promise<{ friendshipId: string; accepted: boolean }> {

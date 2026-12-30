@@ -72,6 +72,8 @@ export const test = base.extend<Fixtures>({
   newBrowser: async ({ browser }, use) => {
     const opened: BrowserContext[] = []
     await use(async () => {
+      // Another person has another address in real life. Here all share one, and its limit.
+      await resetRateLimits()
       const context = await browser.newContext()
       opened.push(context)
       await stayLocal(context)

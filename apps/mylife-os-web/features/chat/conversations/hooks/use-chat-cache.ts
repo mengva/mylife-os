@@ -105,11 +105,13 @@ export function useChatCache() {
 
       /** Someone read the conversation: the other person ("Seen"), or me on another device. */
       markRead({ conversationId, userId, readAt }: MessageReadEventDto) {
-        patchConversation(conversationId, (c) =>
+        const found = patchConversation(conversationId, (c) =>
           c.otherUser && c.otherUser.id === userId
             ? { ...c, otherLastReadAt: readAt }
             : { ...c, unreadCount: 0 }
         )
+        // The first message was read while the list is still loading: that answer can be from before it was read.
+        if (!found) void chat.list.invalidate()
       },
 
       clearUnread(conversationId: string) {

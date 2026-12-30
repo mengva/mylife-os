@@ -39,7 +39,7 @@ export function useContacts(filters: ContactFilters, page: number) {
     total: query.data?.total ?? 0,
     isLoading: query.isLoading,
     isError: query.isError,
-    refetch: query.refetch,
+    refetch: () => void query.refetch({ cancelRefetch: false }),
     create: (input: ZodValidationCreateContact) => runWithToast(createMutation.mutateAsync(input), fallback),
     update: (input: ZodValidationUpdateContact) => runWithToast(updateMutation.mutateAsync(input), fallback),
     remove: (contactId: string) => runWithUndo(deleteMutation.mutateAsync({ contactId }), fallback),
