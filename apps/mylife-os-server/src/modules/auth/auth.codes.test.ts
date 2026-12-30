@@ -140,6 +140,8 @@ afterAll(() => redisServer.stop(true));
 
 let mails: { to: string; html: string }[];
 let isMailDown: boolean;
+/** Set: every mail waits for this before it is sent, or fails with it. */
+let mailWaits: Promise<void> | undefined;
 let codesMade: number;
 const lastCode = () => String(100_000 + codesMade);
 const WRONG_CODE = "999999";
@@ -186,6 +188,7 @@ beforeEach(async () => {
     maxAges = {};
     mails = [];
     isMailDown = false;
+    mailWaits = undefined;
     codesMade = 0;
     errors = spyOn(console, "error").mockImplementation(() => undefined);
 
@@ -213,6 +216,7 @@ beforeEach(async () => {
     patch(EmailHelper, "transporter", () => ({
         sendMail: async (mail: { to: string; html: string }) => {
             if (isMailDown) throw new Error("mail is down");
+            if (mailWaits) await mailWaits;
             mails.push(mail);
         },
     }));
@@ -395,6 +399,46 @@ for (const flow of [CODE_SIGN_IN, PASSWORD_RESET]) {
         it("looks like a known one when the mail cannot be sent", async () => {
             isMailDown = true;
             expect(await flow.start()).toEqual(await flow.start(UNKNOWN_EMAIL));
+            expect(errors).toHaveBeenCalledTimes(1);
+        });
+
+        it("looks like a known one when the mail of a second code cannot be sent", async () => {
+            const askTwice = async (email: string) => {
+                jar = {};
+                isMailDown = false;
+                await flow.start(email);
+                wait(60);
+                isMailDown = true;
+                const answer = await flow.resend();
+                return [answer, maxAges[flow.cookie], await errorOf(flow.resend())];
+            };
+            expect(await askTwice(EMAIL)).toEqual(await askTwice(UNKNOWN_EMAIL));
+            // The reason is only in the log.
+            expect(errors).toHaveBeenCalledTimes(1);
+        });
+
+        it("is answered without waiting for the mail, also for a second code", async () => {
+            // Never sent: waiting for it would never end.
+            mailWaits = new Promise(() => undefined);
+            expect((await flow.start()).success).toBe(true);
+            wait(60);
+            expect((await flow.resend()).success).toBe(true);
+
+            // The notice of a new password is waited for.
+            mailWaits = undefined;
+            await flow.finish(lastCode());
+            expect(isDone(flow)).toBe(true);
+        });
+
+        it("a mail that fails after the answer is only in the log", async () => {
+            const { promise, reject: fail } = Promise.withResolvers<void>();
+            mailWaits = promise;
+            expect((await flow.start()).success).toBe(true);
+            expect(errors).not.toHaveBeenCalled();
+
+            // An error that nobody catches would stop the server, and this test.
+            fail(new Error("mail timed out"));
+            await new Promise((done) => setImmediate(done));
             expect(errors).toHaveBeenCalledTimes(1);
         });
     });

@@ -253,6 +253,8 @@ Stop `bun run start:server` / `next start` first: they use the same ports.
 
 - Both containers run as non-root users (`bun` / `node`) and have a
   `HEALTHCHECK`. `web` starts only once `server` reports healthy (`/health`).
+- `server` must run all the time. It sends the codes for code sign-in and password reset after the answer, and has live
+  connections and daily jobs. A serverless host can stop it after an answer, and slow emails would be lost.
 - `server` handles SIGTERM with a graceful shutdown. `stop_grace_period` is 30s.
 - The web image uses `next start` with production `node_modules`. Adding
   `output: "standalone"` to `next.config.js` would shrink it, but that change
