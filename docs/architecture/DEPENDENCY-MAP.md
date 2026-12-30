@@ -137,7 +137,7 @@ to the server that sends it (**Inferred** from `util.wsRegistry.ts`, never teste
 |---|---|---|
 | PostgreSQL | All data | Nothing works |
 | Upstash Redis | Codes, limits, used request ids, WebSocket tickets | The server does not start. Later: signed requests and sign-in are refused. The limits per address continue in memory |
-| Email | Codes for sign-in, registration and password reset; notice of a changed password | Sign-in on a new device fails with an error. The first code of the other ways seems sent: the failure is only in the log |
+| Email | Codes for sign-in, registration and password reset; notice of a changed password | Sign-in on a new device fails with an error, after 10 to 15 seconds when nothing answers. The codes of the other ways seem sent: the failure is only in the log |
 | Cloudinary | Photos, videos, audio, receipts | Uploads fail. Private files answer 503. Deleting is tried again the next day |
 | Hosting | **Unknown:** not decided yet | |
 
