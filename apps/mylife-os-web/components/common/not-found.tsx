@@ -195,7 +195,7 @@ export function NotFoundPage() {
                         <div className="mt-[22px] flex flex-wrap justify-center gap-2.5">
                             <Button
                                 // asChild
-                                className="h-11 flex-1 rounded-xl bg-[var(--p-brand)] px-5 font-semibold text-[var(--p-brand-foreground)] hover:bg-[var(--p-brand)]/90 sm:flex-initial"
+                                className="h-11 flex-1 rounded-xl bg-[var(--p-brand)] px-5 font-semibold text-[var(--p-brand-foreground)] sm:flex-initial"
                             >
                                 <Link href="/dashboard" className="flex gap-x-1">
                                     <LayoutDashboard className="size-[18px]" aria-hidden="true" />

@@ -1,6 +1,6 @@
-import type { Page } from "@playwright/test"
+import type { Locator, Page } from "@playwright/test"
 import { PALETTES } from "../../mylife-os-web/theme/palettes"
-import { addTransaction, createAccount } from "./helpers/finance"
+import { addTransaction, createAccount, transactionRow } from "./helpers/finance"
 import { expect, test } from "./helpers/test"
 import { newUser, register } from "./helpers/users"
 
@@ -39,9 +39,11 @@ const findWeakTexts = (page: Page): Promise<string[]> =>
 
       const layers: Color[] = []
       let hasPicture = false
+      let brightness = 1
       for (let box: HTMLElement | null = element; box; box = box.parentElement) {
         const style = getComputedStyle(box)
         hasPicture ||= style.backgroundImage !== "none"
+        brightness *= Number(/brightness\(([\d.]+)\)/.exec(style.filter)?.[1] ?? 1)
         layers.unshift(read(style.backgroundColor))
         if (layers[0]![3] === 1) break
       }
@@ -49,7 +51,9 @@ const findWeakTexts = (page: Page): Promise<string[]> =>
       const { color, fontSize, fontWeight } = getComputedStyle(element)
       if (hasPicture) continue
 
-      const [light, dark] = [luminance(paint(read(color), ground)), luminance(ground)].sort((a, b) => b - a)
+      const [light, dark] = [paint(read(color), ground), ground]
+        .map((shown) => luminance(shown.map((value) => Math.min(255, value * brightness)) as Color))
+        .sort((a, b) => b - a)
       const ratio = (light! + 0.05) / (dark! + 0.05)
       const size = parseFloat(fontSize)
       const isLarge = size >= 24 || (size >= 18.66 && Number(fontWeight) >= 700)
@@ -57,6 +61,28 @@ const findWeakTexts = (page: Page): Promise<string[]> =>
     }
     return weak
   })
+
+/** Shows the open page in every palette, light and dark, and says which texts are too weak. */
+async function weakTextsInEveryPalette(page: Page, where: string): Promise<string[]> {
+  // Without the slow change of colors, and with all of a page that fades in.
+  await page.addStyleTag({ content: "* { transition: none !important; animation: none !important }" })
+  const problems: string[] = []
+  for (const palette of Object.keys(PALETTES)) {
+    for (const mode of ["light", "dark"]) {
+      await page.evaluate(([name, theme]) => {
+        document.cookie = `palette=${name};path=/`
+        localStorage.setItem("mode", theme!)
+        // The script in the page that sets the colors before React starts.
+        const script = [...document.scripts].find(({ text }) => text.includes("--p-brand-foreground"))!
+        new Function(script.text)()
+      }, [palette, mode])
+      await expect(page.locator("html")).toHaveClass(new RegExp(`\\b${mode}\\b`))
+      await expect(page.locator("html")).toHaveAttribute("data-palette", palette)
+      problems.push(...(await findWeakTexts(page)).map((text) => `${where}, ${palette}, ${mode}: ${text}`))
+    }
+  }
+  return problems
+}
 
 test("text can be read in every palette, light and dark", async ({ page }) => {
   test.setTimeout(120_000)
@@ -71,22 +97,35 @@ test("text can be read in every palette, light and dark", async ({ page }) => {
   for (const path of PAGES) {
     await page.goto(path)
     await page.waitForLoadState("networkidle")
-    // Without the slow change of colors, and with all of a page that fades in.
-    await page.addStyleTag({ content: "* { transition: none !important; animation: none !important }" })
-    for (const palette of Object.keys(PALETTES)) {
-      for (const mode of ["light", "dark"]) {
-        await page.evaluate(([name, theme]) => {
-          document.cookie = `palette=${name};path=/`
-          localStorage.setItem("mode", theme!)
-          // The script in the page that sets the colors before React starts.
-          const script = [...document.scripts].find(({ text }) => text.includes("--p-brand-foreground"))!
-          new Function(script.text)()
-        }, [palette, mode])
-        await expect(page.locator("html")).toHaveClass(new RegExp(`\\b${mode}\\b`))
-        await expect(page.locator("html")).toHaveAttribute("data-palette", palette)
-        problems.push(...(await findWeakTexts(page)).map((text) => `${path}, ${palette}, ${mode}: ${text}`))
-      }
-    }
+    problems.push(...(await weakTextsInEveryPalette(page, path)))
   }
+  expect(problems).toEqual([])
+})
+
+test("a button can still be read under the mouse", async ({ page }) => {
+  test.setTimeout(120_000)
+  await register(page, newUser())
+  await page.goto("/finance/accounts")
+  await createAccount(page, { name: "Wallet", opening: 500 })
+  await page.goto("/finance/transactions")
+  await addTransaction(page, { type: "Expense", amount: 45, note: "Coffee" })
+
+  const problems: string[] = []
+  const hover = async (button: Locator, name: string) => {
+    await page.waitForLoadState("networkidle")
+    await button.hover()
+    problems.push(...(await weakTextsInEveryPalette(page, name)))
+    // Still there: nothing else came between the mouse and the button.
+    expect(await button.evaluate((element) => element.matches(":hover")), name).toBe(true)
+  }
+
+  await hover(page.getByRole("main").getByRole("button", { name: "New transaction" }), "main button")
+  await hover(page.getByRole("banner").getByRole("link", { name: "New transaction" }), "button in the top bar")
+  await transactionRow(page, "Coffee").getByRole("button", { name: "Delete" }).click()
+  await hover(page.getByRole("alertdialog").or(page.getByRole("dialog")).getByRole("button", { name: "Delete" }), "delete button")
+  await page.goto("/music/library")
+  await hover(page.getByRole("main").getByRole("button", { pressed: false }).filter({ hasText: /\d/ }).first(), "music filter")
+  await page.goto("/daily-life/journal")
+  await hover(page.getByRole("main").getByRole("button", { name: "Write today" }), "button of the journal")
   expect(problems).toEqual([])
 })

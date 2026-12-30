@@ -94,8 +94,10 @@ Safe in every palette and both modes: `text-foreground`, and the colored texts `
 `bg-income/15`. `theme/palettes.test.ts` checks this for every palette. Not on a surface that is dark in both modes:
 `docs/ui/DYNAMIC-PALETTE-THEME.md`, section 3.
 
-White on the brand color (`bg-primary text-primary-foreground`) is safe too, but only just: do not make it fainter, for
-example with `/85` or `opacity-75`. `text-muted-foreground`, for less important text, is safe on the page, a card and `bg-tint`.
+White on the brand color (`bg-primary text-primary-foreground`) is safe too, but only just. Do not make it fainter, for
+example with `/85` or `opacity-75`. Under the mouse such a button gets darker, as in `button.tsx`, never paler or brighter.
+`text-muted-foreground`, for less important text, is safe on the page, a card and `bg-tint`. On `bg-brand-soft` use
+`text-foreground`, also when the ground changes only under the mouse. `text-contrast.spec.ts` checks some pages and buttons.
 
 ---
 
@@ -141,14 +143,14 @@ Checked on 2026-12-29. Changing a color of a palette always needs approval.
 | Border of a field on a card | 1.27 to 1.32 | 1.26 to 1.40 | 3 |
 
 `terra` is the palette a new user sees. Colored text was too weak until 2026-12-30 and has colors of its own now.
-A main button under the mouse is paler (`bg-primary/80`): in light mode its white text then has only 3.25 to 3.97.
 
 ### Other
 
 - **Names in English only:** in parts of `packages/ui` that the app does not use yet (sheet, sidebar, pagination, breadcrumb,
   spinner, toast), and in `theme-switch.tsx`, which nothing uses. Translate them before you use one.
 - **No link to skip the menu** for guests. The landing page and the sign-in pages have only a few links before the content.
-- **No automatic check.** No tool looks for accessibility problems, in lint or in the browser tests.
+- **No automatic check** apart from contrast, names, the keyboard and form errors in some browser tests. No tool looks for other
+  accessibility problems.
 - **Unverified:** nobody has tested the app with a screen reader (VoiceOver, TalkBack), with 200 % zoom, or with the
   keyboard alone.
 

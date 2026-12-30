@@ -114,7 +114,7 @@ export function AppTopbar({ userRole, onOpenSidebar, menuButtonRef }: AppTopbarP
                     <div className="flex items-center gap-2.5">
                         <Link
                             href="/finance/transactions"
-                            className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-3.5 text-sm font-semibold text-primary-foreground transition-all hover:brightness-105 sm:px-4"
+                            className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-3.5 text-sm font-semibold text-primary-foreground transition-all hover:bg-[color-mix(in_oklch,var(--p-brand),var(--p-deep)_15%)] sm:px-4"
                         >
                             <Plus className="size-4" aria-hidden="true" />
                             <span className="hidden xl:inline text-nowrap">
