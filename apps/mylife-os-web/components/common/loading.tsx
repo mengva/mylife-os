@@ -1,9 +1,10 @@
 "use client"
 
+import { useT } from "next-i18next/client"
 import { cn } from "@workspace/ui/lib/utils"
 
 type LoadingProps = {
-  /** Accessible label, pass a translated string if you need one */
+  /** What a screen reader says, already translated. Default: "Loading" in the user's language. */
   label?: string
   /**
    * Cover the whole screen (with the animated waves). Use it only where nothing
@@ -54,7 +55,8 @@ const WAVES = [
  *   <Loading className="min-h-[60vh]" />          // taller area
  *   <Loading fullScreen />                        // whole screen (no other UI yet)
  */
-export function Loading({ label = "Loading", fullScreen = false, className }: LoadingProps) {
+export function Loading({ label, fullScreen = false, className }: LoadingProps) {
+  const { t } = useT("translation")
   return (
     <div
       role="status"
@@ -92,7 +94,7 @@ export function Loading({ label = "Loading", fullScreen = false, className }: Lo
       {/* Indeterminate progress bar */}
       <div
         role="progressbar"
-        aria-label={label}
+        aria-label={label ?? t("loading")}
         className={cn(
           "relative overflow-hidden rounded-full bg-[var(--p-soft)]",
           fullScreen ? "h-3 w-[min(90vw,1200px)]" : "h-2 w-full max-w-xs"

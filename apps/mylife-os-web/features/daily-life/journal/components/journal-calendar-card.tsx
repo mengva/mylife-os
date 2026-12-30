@@ -2,9 +2,11 @@
 
 import React, { useMemo } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useT } from "next-i18next/client";
 import { Button } from "@workspace/ui/components/button";
 import { JournalEntry } from "../journal.types";
 import { EMO_MAP } from "../data/mood-items";
+import { NS } from "../journal.constants";
 import type { Locale } from "@workspace/shared/locale/common";
 import { addDays, formatDayParts, startOfWeek } from "@/lib/dates/dates";
 
@@ -27,6 +29,7 @@ export function JournalCalendarCard({
     onSelectDate,
     onShiftMonth,
 }: JournalCalendarCardProps) {
+    const { t } = useT(NS);
     const calendarData = useMemo(() => {
         const first = `${viewMonth}-01`;
         const weekStart = startOfWeek(first);
@@ -66,7 +69,7 @@ export function JournalCalendarCard({
                     type="button"
                     variant="outline"
                     size="icon"
-                    aria-label="Previous month"
+                    aria-label={t("journal.previousMonth")}
                     onClick={() => onShiftMonth(-1)}
                     className="size-10 rounded-[12px] border-[var(--p-line)] bg-[var(--p-surface)] text-[var(--p-ink)] hover:bg-[var(--p-soft)] focus-visible:border-[var(--p-brand)] focus-visible:ring-[var(--p-brand)]/25 dark:border-[var(--p-line)] dark:bg-[var(--p-surface)] dark:hover:bg-[var(--p-soft)]"
                 >
@@ -76,7 +79,7 @@ export function JournalCalendarCard({
                     type="button"
                     variant="outline"
                     size="icon"
-                    aria-label="Next month"
+                    aria-label={t("journal.nextMonth")}
                     onClick={() => onShiftMonth(1)}
                     className="size-10 rounded-[12px] border-[var(--p-line)] bg-[var(--p-surface)] text-[var(--p-ink)] hover:bg-[var(--p-soft)] focus-visible:border-[var(--p-brand)] focus-visible:ring-[var(--p-brand)]/25 dark:border-[var(--p-line)] dark:bg-[var(--p-surface)] dark:hover:bg-[var(--p-soft)]"
                 >

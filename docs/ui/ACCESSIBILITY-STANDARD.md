@@ -142,8 +142,8 @@ Checked on 2026-12-29. Changing a color of a palette always needs approval.
 
 ### Other
 
-- **Names in English only:** `Loading`, `Close` in the dialogs, `Toggle theme`, `Previous month` and `Next month` in the
-  journal, `Shortcuts` on the page for a wrong address, `MyLife OS home`. Several more are in `packages/ui`.
+- **Names in English only:** in parts of `packages/ui` that the app does not use yet (sheet, sidebar, pagination, breadcrumb,
+  spinner, toast), and in `theme-switch.tsx`, which nothing uses. Translate them before you use one.
 - **Two `<h1>`** on most pages from `md:` on: one in the top bar, one in the page.
 - **No link to skip the menu.**
 - **The menu on a phone** closes with Escape, but it is no dialog: the focus can leave it.
