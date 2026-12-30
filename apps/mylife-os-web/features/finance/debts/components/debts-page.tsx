@@ -177,6 +177,7 @@ function DebtsView() {
                   setFormOpen(true)
                 }}
                 onDelete={() => setPendingDelete(debt)}
+                onPhotoExpired={refetch}
               />
             ))
           )}

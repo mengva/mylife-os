@@ -74,7 +74,9 @@ The rules for queries are in `docs/architecture/DATABASE-STANDARD.md`.
   `CHAT_THUMBNAIL_SIZE` (320), `CHAT_IMAGE_SIZE` (1600). Use the small one in a list.
 - The app uses a plain `<img>` and not `next/image`, on purpose: the sizes come from storage, and private images need the
   session. Keep the comment and the `eslint-disable` line that explain it.
-- Images in a long list have `loading="lazy"`. Give an image its size with a class, so that the page does not jump.
+- Images in a long list have `loading="lazy"`. The link of a private one can be too old when it is scrolled to: use
+  `useExpiringLink`, or `useNewestLink` when the photo can be replaced (`lib/media/use-expiring-link.ts`).
+- Give an image its size with a class, so that the page does not jump.
 - A private image may stay in the browser for one hour, and its link stays the same within the hour. Do not make a new
   link for each call.
 - A video is sent in parts (Range). Do not load it before the user wants to see it.
@@ -116,8 +118,8 @@ Checked on 2026-12-29, by reading the code. **No speed was measured**, so it is 
   of a savings goal are the same.
 - **Every page waits for the session.** The app shows a full loading screen until the browser has asked for it, and the
   data of the page is asked for after that.
-- **Three images with `loading="lazy"`** (songs, library in the chat, gallery). Receipts, chat photos and contact photos are
-  loaded at once.
+- **Receipts are loaded at once.** They are only in a window with a few small photos. Every other list of photos has
+  `loading="lazy"`.
 - **Some searches write the delay by hand** with `setTimeout` (songs, music library, history, learning) and not
   `useDebouncedValue`.
 - **Unverified:** whether answers are compressed on the way (the server does not do it itself; the host may), how large

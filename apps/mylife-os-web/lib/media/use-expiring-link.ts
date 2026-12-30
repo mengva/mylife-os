@@ -21,3 +21,16 @@ export function useExpiringLink(latest: string | null, onExpired: () => void) {
   }
   return { url, failed, onError }
 }
+
+/**
+ * For a photo that can be replaced by another one: always the newest link. A link that fails is null, and
+ * `onExpired` loads the data for a new one. When the same link comes back, the file is gone, and it stays null.
+ */
+export function useNewestLink(latest: string | null, onExpired?: () => void) {
+  const [failedUrl, setFailedUrl] = useState<string | null>(null)
+  const onError = () => {
+    setFailedUrl(latest)
+    onExpired?.()
+  }
+  return { url: latest === failedUrl ? null : latest, onError }
+}

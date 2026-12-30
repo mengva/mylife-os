@@ -116,6 +116,7 @@ export default function ContactsPage() {
                   }}
                   onToggleActive={() => update({ contactId: contact.id, isActive: !contact.isActive }).catch(() => undefined)}
                   onDelete={() => setPendingDelete(contact)}
+                  onPhotoExpired={refetch}
                 />
               ))
             )}

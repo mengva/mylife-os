@@ -1,4 +1,7 @@
+"use client"
+
 import { cn } from "@workspace/ui/lib/utils"
+import { useNewestLink } from "@/lib/media/use-expiring-link"
 
 const SIZE_CLASS = {
   sm: "size-6 rounded-full text-xs",
@@ -22,15 +25,18 @@ interface Props {
   imageUrl: string | null
   size?: keyof typeof SIZE_CLASS
   className?: string
+  /** The link of the photo no longer works. */
+  onExpired?: () => void
 }
 
 /** The contact's photo, or the first letter of the name. */
-export function ContactAvatar({ name, imageUrl, size = "md", className }: Props) {
+export function ContactAvatar({ name, imageUrl, size = "md", className, onExpired }: Props) {
+  const { url, onError } = useNewestLink(imageUrl, onExpired)
   const base = cn("shrink-0 overflow-hidden", SIZE_CLASS[size], className)
-  if (imageUrl) {
+  if (url) {
     // Already sized and compressed by storage; next/image would only add another copy.
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={imageUrl} alt="" className={cn(base, "bg-muted object-cover")} />
+    return <img src={url} alt="" loading="lazy" onError={onError} className={cn(base, "bg-muted object-cover")} />
   }
   return (
     <div aria-hidden className={cn(base, "grid place-items-center bg-primary/10 font-bold text-primary")}>

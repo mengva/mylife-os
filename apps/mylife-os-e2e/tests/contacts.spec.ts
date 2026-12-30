@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test"
 import { card, confirmDelete } from "./helpers/finance"
-import { TALL_RECEIPT, TALL_RECEIPT_WIDTH } from "./helpers/receipt-image"
+import { expireLinksOnce, fileRequests, lengthenList } from "./helpers/network"
+import { TALL_RECEIPT, TALL_RECEIPT_WIDTH, WIDE_RECEIPT, WIDE_RECEIPT_WIDTH } from "./helpers/receipt-image"
 import { expect, test } from "./helpers/test"
 import { restoreFromTrash } from "./helpers/trash"
 import { newUser, register } from "./helpers/users"
@@ -56,6 +57,47 @@ test("a contact is saved with its photo and can be searched; a wrong phone numbe
   await expect(card(page, "Kham")).toBeVisible()
   await page.getByRole("searchbox").fill("nobody")
   await expect(page.getByText("No contacts match your search.")).toBeVisible()
+})
+
+const addContactWithPhoto = (page: Page, name: string) =>
+  addContact(page, name, async (form) => {
+    await form.getByLabel("Choose photo").setInputFiles(TALL_RECEIPT)
+  })
+
+test("the photo of a contact or a debt far down is loaded when it is scrolled to", async ({ page }) => {
+  await addContactWithPhoto(page, "Kham")
+  await addDebt(page, { contact: "Kham" })
+  await lengthenList(page, "app.finance.contacts.list", 20, { name: "Vanh", avatar: null })
+  await lengthenList(page, "app.finance.debts.list", 20, { personName: "Vanh", contact: null })
+  await page.setViewportSize({ width: 375, height: 700 })
+
+  for (const path of ["/finance/contacts", "/finance/debts"]) {
+    await page.goto(path, { waitUntil: "networkidle" })
+    const photo = card(page, "Kham").locator("img")
+    await expect(photo).toBeAttached()
+    await expect(photo).toHaveJSProperty("complete", false)
+    await photo.scrollIntoViewIfNeeded()
+    await expect(photo).toHaveJSProperty("naturalWidth", TALL_RECEIPT_WIDTH)
+  }
+})
+
+test("a photo whose link no longer works comes back by itself, and a new photo is shown at once", async ({ page }) => {
+  await addContactWithPhoto(page, "Kham")
+  await addDebt(page, { contact: "Kham" })
+  const asked = fileRequests(page)
+  for (const [path, procedure] of [["/finance/contacts", "app.finance.contacts.list"], ["/finance/debts", "app.finance.debts.list"]] as const) {
+    await expireLinksOnce(page, procedure)
+    await page.goto(path)
+    await expect(card(page, "Kham").locator("img")).toHaveJSProperty("naturalWidth", TALL_RECEIPT_WIDTH)
+    expect(asked.filter((url) => url.includes("expires=1000"))).toHaveLength(1)
+    asked.length = 0
+  }
+
+  await page.goto("/finance/contacts")
+  await card(page, "Kham").getByRole("button", { name: "Edit" }).click()
+  await page.getByRole("dialog").getByLabel("Choose photo").setInputFiles(WIDE_RECEIPT)
+  await page.getByRole("dialog").getByRole("button", { name: "Save" }).click()
+  await expect(card(page, "Kham").locator("img")).toHaveJSProperty("naturalWidth", WIDE_RECEIPT_WIDTH)
 })
 
 test("a contact leads to the debts with this person only", async ({ page }) => {

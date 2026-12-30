@@ -10,6 +10,7 @@ import {
   recordVideo,
   sendButton,
 } from "./helpers/chat"
+import { fileRequests } from "./helpers/network"
 import { TALL_RECEIPT as PHOTO, TALL_RECEIPT_WIDTH as PHOTO_WIDTH, WIDE_RECEIPT as PHOTO_2, WIDE_RECEIPT_WIDTH as PHOTO_2_WIDTH } from "./helpers/receipt-image"
 import { expect, test } from "./helpers/test"
 import { newUser, register } from "./helpers/users"
@@ -139,6 +140,25 @@ test("only the people in the chat can open a photo, and nobody after it is delet
   await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click()
   await expect(photo).toHaveCount(0)
   expect(await openIn(friendPage)).toBe(404)
+})
+
+test("a photo far up in the chat is loaded when it is scrolled to", async ({ page }) => {
+  await attachFromDevice(page, [PHOTO])
+  await sendButton(page).click()
+  await expectPhoto(friendPage, PHOTO.name, PHOTO_WIDTH)
+  await composer(page).fill(Array.from({ length: 150 }, (_, line) => `Line ${line + 1}`).join("\n"))
+  await sendButton(page).click()
+  await expect(friendPage.getByRole("main").getByText("Line 150").last()).toBeVisible()
+
+  const asked = fileRequests(friendPage)
+  await friendPage.reload({ waitUntil: "networkidle" })
+  const photo = friendPage.getByRole("main").getByRole("img", { name: PHOTO.name })
+  await expect(photo).toBeAttached()
+  // The chat opens at its end.
+  await expect(photo).not.toBeInViewport()
+  expect(asked).toEqual([])
+  await photo.scrollIntoViewIfNeeded()
+  await expectPhoto(friendPage, PHOTO.name, PHOTO_WIDTH)
 })
 
 /** Keeps the next answer with the list of chats until `release`, as on a slow connection. */

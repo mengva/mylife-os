@@ -40,7 +40,7 @@ export function useDebts(direction: DebtDirectionFilter, status: DebtStatusFilte
     totals: query.data?.totals ?? [],
     isLoading: query.isLoading,
     isError: query.isError,
-    refetch: query.refetch,
+    refetch: () => void query.refetch({ cancelRefetch: false }),
     create: (input: ZodValidationCreateDebt) => runWithToast(createMutation.mutateAsync(input), fallback),
     update: (input: ZodValidationUpdateDebt) => runWithToast(updateMutation.mutateAsync(input), fallback),
     remove: (debtId: string) => runWithUndo(deleteMutation.mutateAsync({ debtId }), fallback),
