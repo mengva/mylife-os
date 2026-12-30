@@ -225,7 +225,9 @@ Rules:
 - Answers use `Cache-Control: private` or `no-store`. Never `public`.
 - A Cloudinary link of a private file never leaves the server.
 - An original can contain the place where a photo was taken. Only its owner can
-  download it. Other people of a chat get a smaller copy of a photo. For videos this is not so yet: section 12.
+  download it. For viewing, also in a chat, a photo is a smaller copy, and an MP4 or MOV
+  video is sent without its notes, such as the place and the phone (`media.videoPrivacy.ts`). A video whose structure
+  cannot be read is not sent.
 
 Deleting: the trash keeps the file, and a permanent delete also removes it from Cloudinary.
 
@@ -312,9 +314,8 @@ Checked on 2026-12-29.
 - **CI does not check security:** no package audit and no search for secrets.
 - **List without a maximum:** `sections` in `packages/shared/schema/settings/backup/backup.validate.ts`. Only the 1 MB
   limit of the body holds it back.
-- **Videos in a chat are sent as the original file** (`readChatFile` in `media.services.ts`). A video from a phone can
-  contain the place where it was recorded, and the other people of the chat could read it. Found by reading the code,
-  not tested with a real video.
+- **What a video in a chat can still tell:** the date of the recording; the place, when an action camera wrote it between
+  the pictures; and the notes of a WebM video, which is sent as it is.
 - **Old contact photos:** photos from before they became private stay public until `bun run media:private-contacts --apply`
   has run (`docs/operations/DOCKER.md`). Whether it has run is **Unverified**.
 - **Song audio is public:** anyone who has the Cloudinary link of a song can open it. The link has a random id.

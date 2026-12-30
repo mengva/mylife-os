@@ -11,6 +11,7 @@ import {
 } from "@workspace/shared/schema/media";
 import { MediaRepository as Repo, type MediaAssetRow, type MediaPurgeRow } from "./media.repository";
 import { MediaStorage, type FileStream } from "./media.storage";
+import { openVideoWithoutNotes } from "./media.videoPrivacy";
 import type { ChatFile, LibraryPageDto, MediaReadyData, MediaUploadDto } from "./media.type";
 import { CHAT_IMAGE_SIZE, CHAT_THUMBNAIL_SIZE, CONTACT_AVATAR_SIZE, RECEIPT_SIZE, RECEIPT_THUMBNAIL_SIZE } from "./media.avatar";
 import {
@@ -218,13 +219,18 @@ export class MediaServices {
         );
     }
 
-    /** A photo (whole, or a small square) or video the user may see: of a chat they are in, or of their library. */
+    /**
+     * A photo (whole, or a small square) or video the user may see: of a chat they are in, or of their library.
+     * Neither says where it was taken: a photo is a copy, and a video of a phone is sent without its notes.
+     */
     static async readChatFile(userId: string, assetId: string, options: { thumbnail: boolean; range?: string }): Promise<ChatMedia> {
         const asset = await Repo.findChatFile(userId, assetId);
         if (!asset) return null;
         if (asset.kind === "VIDEO") {
             try {
-                const video = await MediaStorage.openVideo(asset.storageKey, asset.format ?? "mp4", asset.isPrivate, options.range);
+                const { storageKey, isPrivate, format } = asset;
+                const open = (range?: string) => MediaStorage.openVideo(storageKey, format ?? "mp4", isPrivate, range);
+                const video = format === "webm" ? await open(options.range) : await openVideoWithoutNotes(storageKey, open, options.range);
                 return video === null || video === "range" ? video : { video, contentType: videoContentType(asset.format) };
             } catch (error) {
                 console.error("[media] could not read a chat video", assetId, error);
@@ -241,7 +247,7 @@ export class MediaServices {
 
     /**
      * The original of a photo or video in the user's own library. Not for the other people of a chat: unlike
-     * the copy they see, the original of a photo can say where it was taken.
+     * the copy they see, the original can say where it was taken.
      */
     static async openDownload(userId: string, assetId: string): Promise<MediaDownload> {
         const asset = await Repo.findLibraryFile(userId, assetId);

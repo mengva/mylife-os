@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, mock } from "bun:test";
 import { createPatcher } from "@/server/utils/util.testHelpers";
+import { PHONE_VIDEO, PLACE, serveVideo } from "../media.testVideos";
 
 // Requests go through the real app; only the session, the table and storage are replaced.
 await import("@/server/config/config.env");
@@ -191,9 +192,7 @@ describe("GET /media/chat/:assetId", () => {
             if (id === IMAGE) return { storageKey: "app/chat-images/u/a", isPrivate: true, kind: "IMAGE", format: "jpg" };
             return id === VIDEO ? { storageKey: "app/chat-videos/u/a", isPrivate: true, kind: "VIDEO", format: "mov" } : null;
         });
-        openVideo = mock<(...args: unknown[]) => Promise<unknown>>(async (_key, _format, _private, range) => ({
-            status: range ? 206 : 200, body: new Response(BYTES).body, contentLength: "3", contentRange: range ? "bytes 0-2/9" : null,
-        }));
+        openVideo = mock<(...args: unknown[]) => Promise<unknown>>(async (_key, _format, _private, range) => serveVideo(PHONE_VIDEO, range as string));
         patch(MediaStorage, "openVideo", openVideo);
     });
 
@@ -216,16 +215,47 @@ describe("GET /media/chat/:assetId", () => {
         expect(whole.status).toBe(200);
         expect(whole.headers.get("content-type")).toBe("video/mp4");
         expect(whole.headers.get("accept-ranges")).toBe("bytes");
-        expect(new Uint8Array(await whole.arrayBuffer())).toEqual(BYTES);
+        expect(whole.headers.get("content-length")).toBe(String(PHONE_VIDEO.length));
+        const shown = Buffer.from(await whole.arrayBuffer());
+        expect(shown).toHaveLength(PHONE_VIDEO.length);
+        expect(shown.includes("the picture")).toBe(true);
 
         const part = await open(url, "friend", "en", { range: "bytes=0-2" });
         expect(part.status).toBe(206);
-        expect(part.headers.get("content-range")).toBe("bytes 0-2/9");
-        await open(url, "friend", "en", { range: "bytes=0-2,5-6" });
-        expect(openVideo.mock.calls.map((call) => call[3])).toEqual([undefined, "bytes=0-2", undefined]);
+        expect(part.headers.get("content-range")).toBe(`bytes 0-2/${PHONE_VIDEO.length}`);
+        expect(Buffer.from(await part.arrayBuffer())).toEqual(shown.subarray(0, 3));
+        // Several parts in one request: the whole video.
+        expect((await open(url, "friend", "en", { range: "bytes=0-2,5-6" })).status).toBe(200);
 
         openVideo.mockImplementation(async () => "range");
         expect((await open(url, "friend", "en", { range: "bytes=99-" })).status).toBe(416);
+    });
+
+    it("never says where a video was recorded, also to its owner and in any part", async () => {
+        expect(Buffer.from(PHONE_VIDEO).includes(PLACE)).toBe(true);
+        for (const [id, token] of [[OWNER, "owner"], [FRIEND, "friend"]] as const) {
+            for (const headers of [undefined, { range: "bytes=0-" }, { range: "bytes=20-" }]) {
+                const response = await open(toChatMediaUrl(id, VIDEO), token, "en", headers);
+                expect(Buffer.from(await response.arrayBuffer()).includes(PLACE)).toBe(false);
+            }
+        }
+    });
+
+    it("does not send a video whose structure it cannot read", async () => {
+        patch(Repo, "findChatFile", async () => ({ storageKey: "app/chat-videos/u/damaged", isPrivate: true, kind: "VIDEO", format: "mp4" }));
+        openVideo.mockImplementation(async (_key, _format, _private, range) => serveVideo(new TextEncoder().encode(`no video, but ${PLACE}`), range as string));
+        const response = await open(toChatMediaUrl(FRIEND, VIDEO), "friend");
+        expect(response.status).toBe(503);
+        expect(await response.text()).not.toContain(PLACE);
+    });
+
+    it("sends a WebM video as it is", async () => {
+        patch(Repo, "findChatFile", async () => ({ storageKey: "app/chat-videos/u/webm", isPrivate: true, kind: "VIDEO", format: "webm" }));
+        openVideo.mockImplementation(async (_key, _format, _private, range) => serveVideo(BYTES, range as string));
+        const response = await open(toChatMediaUrl(FRIEND, VIDEO), "friend");
+        expect(response.headers.get("content-type")).toBe("video/webm");
+        expect(new Uint8Array(await response.arrayBuffer())).toEqual(BYTES);
+        expect(openVideo).toHaveBeenCalledTimes(1);
     });
 
     it("refuses a visitor who is not signed in, and someone who is not in the conversation", async () => {
