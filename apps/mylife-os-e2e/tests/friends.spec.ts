@@ -155,12 +155,6 @@ test("only a friend is told that someone is online and has read a message", asyn
   await openChatBetween(noy, anna, annaUser)
   const chat = noy.url()
   await resetRateLimits()
-  // The first message of a chat makes both pages load their lists again, which can hide "Seen". So this is the second.
-  await composer(anna).fill("Hello Noy")
-  await sendButton(anna).click()
-  await expect(noy.getByRole("button", { name: /Anna Tester.*Hello Noy/ })).toBeVisible()
-  await Promise.all([noy, anna].map((page) => page.reload({ waitUntil: "networkidle" })))
-
   await composer(noy).fill("Hello Anna")
   await sendButton(noy).click()
   await expect(noy.getByText("Seen")).toBeVisible()

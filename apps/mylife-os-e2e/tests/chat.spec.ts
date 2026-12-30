@@ -11,7 +11,7 @@ import {
   sendButton,
 } from "./helpers/chat"
 import { TALL_RECEIPT as PHOTO, TALL_RECEIPT_WIDTH as PHOTO_WIDTH, WIDE_RECEIPT as PHOTO_2, WIDE_RECEIPT_WIDTH as PHOTO_2_WIDTH } from "./helpers/receipt-image"
-import { expect, test } from "./helpers/test"
+import { expect, resetRateLimits, test } from "./helpers/test"
 import { newUser, register } from "./helpers/users"
 
 let friendPage: Page
@@ -139,4 +139,45 @@ test("only the people in the chat can open a photo, and nobody after it is delet
   await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click()
   await expect(photo).toHaveCount(0)
   expect(await openIn(friendPage)).toBe(404)
+})
+
+/** Keeps the next answer with the list of chats until `release`, as on a slow connection. */
+async function holdNextList(page: Page, release: Promise<unknown>): Promise<{ answered: Promise<void>; arrived: Promise<void> }> {
+  const answered = Promise.withResolvers<void>()
+  const arrived = Promise.withResolvers<void>()
+  let isNext = true
+  await page.route(/app\.chat\.conversations\.list(?!Messages)/, async (route) => {
+    const isHeld = isNext
+    isNext = false
+    const response = await route.fetch()
+    if (isHeld) {
+      answered.resolve()
+      await release
+    }
+    await route.fulfill({ response })
+    if (isHeld) arrived.resolve()
+  })
+  return { answered: answered.promise, arrived: arrived.promise }
+}
+
+test("the first message of a chat stays seen when an older list arrives later", async ({ page }) => {
+  await resetRateLimits()
+  // The new chat is not in the lists yet, so both load them again. Those answers are from before Anna read the message.
+  const seen = Promise.withResolvers<void>()
+  const lists = [await holdNextList(page, seen.promise), await holdNextList(friendPage, seen.promise)]
+  await friendPage.route(/conversations\.markRead/, async (route) => {
+    await Promise.all(lists.map((list) => list.answered))
+    await route.continue()
+  })
+
+  await composer(page).fill("Hello Anna")
+  await sendButton(page).click()
+  await expect(page.getByText("Seen")).toBeVisible()
+  seen.resolve()
+  await Promise.all(lists.map((list) => list.arrived))
+
+  await expect(page.getByRole("button", { name: /Anna Tester.*Hello Anna/ })).toBeVisible()
+  await expect(page.getByText("Seen")).toBeVisible()
+  await expect(friendPage.getByRole("button", { name: /Noy Tester.*Hello Anna/ })).toBeVisible()
+  await expect(friendPage.getByLabel(/unread/)).toHaveCount(0)
 })
