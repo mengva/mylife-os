@@ -4,7 +4,7 @@ import type { Page } from "@playwright/test"
 import { WEB_URL } from "../src/settings"
 import { addTransaction, createAccount } from "./helpers/finance"
 import { expect, resetRateLimits, test } from "./helpers/test"
-import { newUser, register } from "./helpers/users"
+import { giveRole, newUser, register } from "./helpers/users"
 
 // Opens every page in every language on a narrow phone. It finds the pages itself, so a new one is
 // tested without a change here.
@@ -18,8 +18,9 @@ const pagesIn = (group: string): string[] =>
     .map((file) => `/${dirname(file).split(sep).join("/")}`)
     .sort()
 
-/** Pages for an administrator send everybody else away. */
-const MEMBER_PAGES = pagesIn("(protected)").filter((path) => !path.startsWith("/admin"))
+const [ADMIN_PAGES, MEMBER_PAGES] = [true, false].map((isAdmin) =>
+  pagesIn("(protected)").filter((path) => path.startsWith("/admin") === isAdmin)
+) as [string[], string[]]
 /** The code page follows a step on the sign-in page. */
 const GUEST_PAGES = ["/", ...pagesIn("(auth)").filter((path) => path !== "/login-otp")]
 
@@ -86,13 +87,17 @@ for (const [language, letter] of Object.entries(LANGUAGES)) {
     // Lists with something in them show more than empty ones.
     await useLanguage("en")
     current = "preparation"
-    await register(page, newUser())
+    const user = newUser()
+    await register(page, user)
     await createAccount(page, { name: "Wallet", opening: 1_000_000 })
     await page.goto("/finance/transactions")
     await addTransaction(page, { amount: 120_000, note: "Market" })
 
     await useLanguage(language)
     await visit(MEMBER_PAGES)
+    current = "becoming an administrator"
+    await giveRole(page, user, "ADMIN")
+    await visit(ADMIN_PAGES)
     expect(problems).toEqual([])
   })
 }

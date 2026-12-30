@@ -13,7 +13,6 @@ import {
   getBrowserDeviceName,
   getOrCreateDeviceKeyPair,
   PUBLIC_KEY_ALGORITHM,
-  setStoredDeviceId,
 } from "@/lib/device/device-crypto"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { getApiErrorMessage } from "@/lib/toast/run-with-toast"
@@ -180,11 +179,7 @@ export const useRegisterForm = () => {
       }
 
       const responseData = result.data as { deviceId?: string } | undefined
-      if (responseData?.deviceId) {
-        await setStoredDeviceId(responseData.deviceId)
-      }
-
-      await startSession()
+      await startSession(responseData?.deviceId)
       toast.success(result.message || t("toast.registered"))
       router.replace("/dashboard")
       router.refresh()

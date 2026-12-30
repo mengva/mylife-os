@@ -85,6 +85,44 @@ test("removing another device signs it out, and its password is no longer enough
   await expect(devices.getByRole("listitem")).toHaveCount(1)
 })
 
+test("changing the password signs out the other device, keeps this one, and only the new password works", async ({ page, newBrowser }) => {
+  const user = newUser()
+  const newPassword = "Another-Horse-8!"
+  await register(page, user)
+  const mails = await countMails(user.email)
+  const other = await newBrowser()
+  await submitSignIn(other, user.email, user.password)
+  await other.getByLabel("6-digit verification code").last().fill(await readCode(user.email, mails))
+  await expect(other).toHaveURL(/\/dashboard$/)
+
+  await page.goto("/settings/profile")
+  await page.getByRole("button", { name: "Change password" }).click()
+  const dialog = page.getByRole("dialog", { name: "Change password" })
+  const save = dialog.getByRole("button", { name: "Save new password" })
+  await dialog.getByLabel("Current password").fill("Wrong-Password-1!")
+  await dialog.getByLabel("New password", { exact: false }).first().fill(newPassword)
+  await dialog.getByLabel("Confirm new password").fill(newPassword)
+  await save.click()
+  // A wrong password is an error of its field: the person stays signed in.
+  await expect(dialog.getByRole("alert")).toHaveText("The current password is not correct.")
+
+  await dialog.getByLabel("Current password").fill(user.password)
+  await save.click()
+  await expect(dialog).toBeHidden()
+  await expect(page.getByText("Password changed. Other devices were signed out.")).toBeVisible()
+  // The code for the other device, and then the notice.
+  await expect.poll(() => countMails(user.email)).toBe(mails + 2)
+  await page.reload()
+  await expect(page.getByRole("heading", { name: "Your devices" })).toBeVisible()
+
+  await other.goto("/settings/profile")
+  await expect(other).toHaveURL(/\/login/)
+  await submitSignIn(other, user.email, user.password)
+  await expect(other.locator(".login-error")).toHaveText("Invalid email or password.")
+  await submitSignIn(other, user.email, newPassword)
+  await expect(other).toHaveURL(/\/dashboard$/)
+})
+
 test("a wrong password is refused", async ({ page }) => {
   const user = newUser()
   await register(page, user)

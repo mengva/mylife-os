@@ -3,6 +3,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, mock } from "bun:test";
 import { LOCALES, type Locale } from "@workspace/shared/locale/common";
+import type { UserRoleValue } from "@workspace/shared/schema/auth";
 import { AuthError } from "@/server/modules/auth/core/error/auth.error";
 import { AppError } from "@/server/utils/util.errors";
 import { UserAuthMiddlewareHelper } from "@/server/utils/util.authMiiddleware";
@@ -13,7 +14,7 @@ import { appRouter } from "./trpc.router";
 export const SESSION_USER = "11111111-1111-4111-8111-111111111111";
 export const SESSION_DEVICE = "44444444-4444-4444-8444-444444444444";
 
-type Session = { deviceId?: string } | null;
+type Session = { deviceId?: string; role?: UserRoleValue } | null;
 
 /**
  * A caller for the real app router. Each call gets a new Request, because the auth
@@ -32,13 +33,13 @@ export const createCaller = (locale: Locale = "en") =>
         locale,
     } as never);
 
-/** Replaces the session check: signed in as SESSION_USER, or refused like an expired session. */
+/** Replaces the session check: signed in as SESSION_USER (a member, unless `role` says otherwise), or refused like an expired session. */
 export const stubSession = (patch: ReturnType<typeof createPatcher>["patch"], session: Session = {}) => {
     const requireAuth = mock(async () => {
         if (!session) throw new AuthError("Session expired", "UNAUTHORIZED");
         return {
             userId: SESSION_USER,
-            role: "USER",
+            role: session.role ?? "USER",
             deviceId: "deviceId" in session ? session.deviceId : SESSION_DEVICE,
             sessionId: "session-1",
             deviceFingerprint: "fingerprint",
@@ -88,6 +89,8 @@ export type ModuleMessages = {
     logTag: string;
     /** Fields the module's actor has besides userId and locale (e.g. settings: request metadata for audit entries). */
     actor?: Record<string, unknown>;
+    /** Who calls; a member when left out. For procedures that need a permission. */
+    role?: UserRoleValue;
 };
 
 /**
@@ -123,7 +126,7 @@ export const describeProcedures = (title: string, cases: ProcedureCase[], messag
 
                 if (c.invalid !== undefined) {
                     it("refuses an invalid input before the service runs", async () => {
-                        stubSession(patch);
+                        stubSession(patch, { role: messages.role });
                         const service = stubService();
 
                         expect((await errorOf(callProcedure(createCaller(), c.path, c.invalid)))?.code).toBe("BAD_REQUEST");
@@ -133,7 +136,7 @@ export const describeProcedures = (title: string, cases: ProcedureCase[], messag
 
                 for (const locale of LOCALES) {
                     it(`passes the session user and "${locale}" to the service and answers in "${locale}"`, async () => {
-                        stubSession(patch);
+                        stubSession(patch, { role: messages.role });
                         const result = c.result ?? { from: c.path };
                         const service = stubService(async () => result);
 
@@ -149,7 +152,7 @@ export const describeProcedures = (title: string, cases: ProcedureCase[], messag
                 }
 
                 it("keeps the code and message of an expected service error", async () => {
-                    stubSession(patch);
+                    stubSession(patch, { role: messages.role });
                     stubService(async () => {
                         throw new AppError("Not yours", "NOT_FOUND");
                     });
@@ -160,7 +163,7 @@ export const describeProcedures = (title: string, cases: ProcedureCase[], messag
                 });
 
                 it("hides an unexpected error behind a localized message and logs it", async () => {
-                    stubSession(patch);
+                    stubSession(patch, { role: messages.role });
                     stubService(async () => {
                         throw new Error('relation "transactions" does not exist');
                     });

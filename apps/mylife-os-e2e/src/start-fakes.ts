@@ -1,6 +1,7 @@
 import { startDatabase } from "./fakes/database"
 import { handleMail } from "./fakes/mailbox"
 import { handleRedis, resetRateLimits } from "./fakes/redis"
+import { handleRole } from "./fakes/roles"
 import { handleImages, handleUpload } from "./fakes/storage"
 import { FAKES_PORT } from "./settings"
 
@@ -15,6 +16,7 @@ Bun.serve({
     if (pathname === "/health") return new Response("ok")
     if (pathname === "/reset-rate-limits") return Response.json({ removed: resetRateLimits() })
     if (pathname === "/mail") return handleMail(request, searchParams)
+    if (pathname === "/role") return handleRole(searchParams)
     if (pathname === "/upload") return handleUpload(request)
     if (pathname.startsWith("/images/")) return handleImages(request, pathname)
     return handleRedis(request, pathname)

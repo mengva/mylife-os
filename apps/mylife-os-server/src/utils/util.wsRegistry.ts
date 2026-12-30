@@ -115,6 +115,12 @@ export const closeDeviceSockets = (deviceId: string, reason = "Session ended"): 
 export const closeUserSockets = (userId: string, reason = "Session ended"): number =>
     userId ? closeWhere((identity) => identity.userId === userId, WS_CLOSE.POLICY_VIOLATION, reason) : 0;
 
+/** Closes every socket of one user, except on the device they are using. Returns how many were closed. */
+export const closeOtherDeviceSockets = (userId: string, keepDeviceId: string, reason = "Session ended"): number =>
+    userId
+        ? closeWhere((identity) => identity.userId === userId && identity.deviceId !== keepDeviceId, WS_CLOSE.POLICY_VIOLATION, reason)
+        : 0;
+
 /** Closes every socket (graceful shutdown). Returns how many were closed. */
 export const closeAllSockets = (code: number = WS_CLOSE.GOING_AWAY, reason = "Server shutting down"): number =>
     closeWhere(() => true, code, reason);

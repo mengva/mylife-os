@@ -90,12 +90,16 @@ export const buildCommonValidation = (locale: Locale) => {
         requireStrong: false,
     });
 
-    // Signing in checks an existing password, so the rules for new passwords do not apply:
+    // Checks an existing password, so the rules for new passwords do not apply:
     // accounts created under the older 6-character rule must still get in.
-    const zodValidationSignInPassword = z
-        .string()
-        .min(1, msg("required", { label: lbl("password") }))
-        .max(SIGN_IN_PASSWORD_MAX_LENGTH, msg("tooLong", { label: lbl("password") }));
+    const createExistingPasswordSchema = (label: string) =>
+        z
+            .string()
+            .min(1, msg("required", { label }))
+            .max(SIGN_IN_PASSWORD_MAX_LENGTH, msg("tooLong", { label }));
+
+    const zodValidationSignInPassword = createExistingPasswordSchema(lbl("password"));
+    const zodValidationCurrentPassword = createExistingPasswordSchema(lbl("currentPassword"));
 
     const zodValidationGender = z.enum(["MALE", "FEMALE"]).default("MALE");
 
@@ -173,6 +177,7 @@ export const buildCommonValidation = (locale: Locale) => {
         zodValidationPassword,
         zodValidationConfirmPassword,
         zodValidationSignInPassword,
+        zodValidationCurrentPassword,
         zodValidationGender,
         zodRegistrationPassword,
         zodValidationBirthday,

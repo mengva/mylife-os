@@ -13,6 +13,7 @@ import {
 } from "@/server/modules/auth/core/cookie/auth.cookie";
 import { tRPCAuthServices } from "../auth.services";
 import type {
+    ZodValidationChangePassword,
     ZodValidationRegister,
     ZodValidationRevokeDeviceInput,
     ZodValidationSendOTPToEmail,
@@ -140,6 +141,10 @@ export class tRPCAuthController {
 
     public static async resetPassword(ctx: MyContext, input: ZodValidationServerResetPassword): Promise<ServerResponseDto> {
         return this.run(ctx, (authContext) => tRPCAuthServices.resetPassword(authContext, input));
+    }
+
+    public static async changePassword(ctx: MyContext, input: ZodValidationChangePassword): Promise<ServerResponseDto> {
+        return this.run(ctx, (authContext) => tRPCAuthServices.changePassword(authContext, input));
     }
 
     // ───────── Self-registration ─────────

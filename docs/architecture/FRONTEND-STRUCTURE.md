@@ -68,8 +68,9 @@ apps/mylife-os-web/
 ├── lib/                              # technical infrastructure
 │   ├── trpc/                         # client.ts, provider.tsx, query-client.ts (loading again after a save), use-refresh.ts, types.ts (RouterOutputs), index.ts
 │   ├── device/                       # device-crypto.ts, fingerprint.ts
-│   ├── auth/                         # use-can.ts (permissions), user-auth-context.ts, session-state.ts, use-start-session.ts (after every sign-in), remember-me.ts
+│   ├── auth/                         # use-can.ts (permissions), user-auth-context.ts, session-state.ts, use-start-session.ts (after every sign-in), saved-appearance.ts, remember-me.ts, password-strength.ts
 │   ├── store/                        # user-store.ts: Zustand stores that are emptied at sign-in (see section 8)
+│   ├── theme/                        # theme-values.ts (theme in the account <-> ThemeProvider)
 │   ├── layout/                       # sidebar-store.ts (collapsed or open, saved in the browser)
 │   ├── emoji/                        # insert-emoji.ts
 │   ├── realtime/                     # realtime-client.ts, use-realtime.ts (live updates)
@@ -262,8 +263,9 @@ build relies on it to leave out what a page does not use of a barrel, so do not 
 - After a save, use `useRefresh()` from `@/lib/trpc/use-refresh`:
   `const { finance: onSuccess } = useRefresh()`. It also refreshes the dashboard and the reports, which
   add up the other modules. A module without an entry there refreshes itself, and those two when they show it.
-- Every way to sign in calls `useStartSession()` before it opens the dashboard, so that the next person
-  in the same tab never sees the data of the one before.
+- Every way to sign in calls `useStartSession()` with the device id of the answer, before it opens the
+  dashboard. It saves that id, makes sure that the next person in the same tab never sees the data of the one
+  before, and uses the saved language and theme on a browser that is new to this user.
 - API calls go through tRPC (`@/lib/trpc/client`), which adds the device
   signature, locale and SuperJSON. Do not call `fetch` directly in new code.
 

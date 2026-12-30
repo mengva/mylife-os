@@ -27,7 +27,7 @@ import. Before you change something, search for its name: `git grep -n "<name>"`
 | A shared schema or constant | Both apps, and texts in four languages |
 | The name or answer of a procedure | Every use in the web app: `git grep "trpc.app.<module>"` |
 | A chat event | The senders and listeners in section 5 |
-| Preferences | Default currency in finance accounts, and habits |
+| Preferences | Default currency in finance accounts, habits, and signing in on a new device (language and theme) |
 
 ---
 
@@ -96,6 +96,7 @@ A page of one module mostly calls its own procedures. These pages call others to
 | `music/songs`, `music/upload` | reports |
 | `settings/preferences` | dashboard, finance, personalGrowth, reports |
 | `settings/profile` | auth, chat |
+| Every way to sign in (`lib/auth/use-start-session.ts`) | settings |
 
 **After a save**, `apps/mylife-os-web/lib/trpc/use-refresh.ts` loads finance, daily life or personal growth again, and
 always the dashboard and the reports. A restore from the trash loads everything again.
@@ -123,7 +124,7 @@ Names: `packages/shared/schema/chat/conversations/conversations.constants.ts`.
 | `chat.presence` | `conversations.realtime.ts`, when `app.ts` opens or closes a connection | `use-chat-realtime.ts` |
 | `chat.friends.changed` | `friends.services.ts` | `use-chat-realtime.ts` |
 
-Sign-out, removing a device, a password reset and an admin who ends sessions also close these connections.
+Sign-out, removing a device, a password reset or change, and an admin who ends sessions also close these connections.
 
 Open connections are kept in the memory of one server. With two servers, an event reaches only the people connected
 to the server that sends it (**Inferred** from `util.wsRegistry.ts`, never tested).
@@ -136,7 +137,7 @@ to the server that sends it (**Inferred** from `util.wsRegistry.ts`, never teste
 |---|---|---|
 | PostgreSQL | All data | Nothing works |
 | Upstash Redis | Codes, limits, used request ids, WebSocket tickets | The server does not start. Later: signed requests and sign-in are refused. The limits per address continue in memory |
-| Email | Codes for sign-in, registration and password reset | Sign-in on a new device fails with an error. The first code of the other ways seems sent: the failure is only in the log |
+| Email | Codes for sign-in, registration and password reset; notice of a changed password | Sign-in on a new device fails with an error. The first code of the other ways seems sent: the failure is only in the log |
 | Cloudinary | Photos, videos, audio, receipts | Uploads fail. Private files answer 503. Deleting is tried again the next day |
 | Hosting | **Unknown:** not decided yet | |
 

@@ -374,6 +374,13 @@ export class tRPCAuthRepository {
         });
     }
 
+    static async findActiveUserWithCredentialsById(id: string) {
+        return prisma.user.findFirst({
+            where: { id, isActive: true, deletedAt: null },
+            select: { id: true, email: true, userCredentials: { select: { password: true } } },
+        });
+    }
+
     static async findActiveUserByIdAndEmail(id: string, email: string) {
         return prisma.user.findFirst({
             where: { id, email, isActive: true, deletedAt: null },
@@ -524,6 +531,32 @@ export class tRPCAuthRepository {
                 where: { userId, revokedAt: null },
                 data: { revokedAt: new Date() },
             });
+        });
+    }
+
+    /**
+     * Sets the new password hash and revokes the sessions of every OTHER device, in one transaction.
+     * False, and nothing is changed, when `oldHash` is no longer the stored one: a password reset at
+     * the same moment wins.
+     */
+    static async changePasswordAndRevokeOtherSessions(p: {
+        userId: string;
+        oldHash: string;
+        newHash: string;
+        keepDeviceId: string;
+    }): Promise<boolean> {
+        return prisma.$transaction(async (tx) => {
+            const changed = await tx.userCredentials.updateMany({
+                where: { userId: p.userId, password: p.oldHash },
+                data: { password: p.newHash },
+            });
+            if (changed.count === 0) return false;
+
+            await tx.userSession.updateMany({
+                where: { userId: p.userId, deviceId: { not: p.keepDeviceId }, revokedAt: null },
+                data: { revokedAt: new Date() },
+            });
+            return true;
         });
     }
 

@@ -6,7 +6,7 @@ const DEFAULT_LOCALE = 'en' as Locale;
 export type AuthMailKind = 'deviceVerification' | 'signInCode' | 'passwordReset' | 'registerCode';
 
 /** Auth emails without a code (notices). */
-export type AuthNoticeMailKind = 'registerExisting';
+export type AuthNoticeMailKind = 'registerExisting' | 'passwordChanged';
 
 type AuthMailText = {
   subject: string;
@@ -159,6 +159,12 @@ const AUTH_NOTICE_MAIL_TEXT: Record<Locale, Record<AuthNoticeMailKind, AuthNotic
       intro: 'Someone tried to create a new MyLife OS account with this email. This email already has an account, so no new account was created. You can sign in, or use "Forgot password" if you do not remember your password.',
       ignore: 'If this was not you, you can ignore this email. Your account has not changed.',
     },
+    passwordChanged: {
+      subject: 'MyLife OS: your password was changed',
+      heading: 'Your password was changed',
+      intro: 'The password of your MyLife OS account was changed, and your other devices were signed out.',
+      ignore: 'If this was not you, choose "Forgot password" on the sign-in page now to set a new password, then remove devices you do not know in your profile.',
+    },
   },
   lo: {
     registerExisting: {
@@ -166,6 +172,12 @@ const AUTH_NOTICE_MAIL_TEXT: Record<Locale, Record<AuthNoticeMailKind, AuthNotic
       heading: 'ທ່ານມີບັນຊີແລ້ວ',
       intro: 'ມີຄົນພະຍາຍາມສ້າງບັນຊີ MyLife OS ໃໝ່ດ້ວຍອີເມວນີ້. ອີເມວນີ້ມີບັນຊີຢູ່ແລ້ວ ຈຶ່ງບໍ່ໄດ້ສ້າງບັນຊີໃໝ່. ທ່ານສາມາດເຂົ້າສູ່ລະບົບ ຫຼື ໃຊ້ "ລືມລະຫັດຜ່ານ" ຖ້າຈື່ລະຫັດຜ່ານບໍ່ໄດ້.',
       ignore: 'ຖ້າບໍ່ແມ່ນທ່ານ, ທ່ານສາມາດລະເລີຍອີເມວນີ້ໄດ້. ບັນຊີຂອງທ່ານບໍ່ມີການປ່ຽນແປງ.',
+    },
+    passwordChanged: {
+      subject: 'MyLife OS: ລະຫັດຜ່ານຂອງທ່ານຖືກປ່ຽນແລ້ວ',
+      heading: 'ລະຫັດຜ່ານຂອງທ່ານຖືກປ່ຽນແລ້ວ',
+      intro: 'ລະຫັດຜ່ານຂອງບັນຊີ MyLife OS ຂອງທ່ານຖືກປ່ຽນແລ້ວ ແລະ ອຸປະກອນອື່ນຂອງທ່ານອອກຈາກລະບົບແລ້ວ.',
+      ignore: 'ຖ້າບໍ່ແມ່ນທ່ານ, ໃຫ້ເລືອກ "ລືມລະຫັດຜ່ານ" ໃນໜ້າເຂົ້າສູ່ລະບົບດຽວນີ້ ເພື່ອຕັ້ງລະຫັດຜ່ານໃໝ່ ແລ້ວລຶບອຸປະກອນທີ່ທ່ານບໍ່ຮູ້ຈັກອອກໃນໂປຣໄຟລ໌ຂອງທ່ານ.',
     },
   },
   th: {
@@ -175,6 +187,12 @@ const AUTH_NOTICE_MAIL_TEXT: Record<Locale, Record<AuthNoticeMailKind, AuthNotic
       intro: 'มีคนพยายามสร้างบัญชี MyLife OS ใหม่ด้วยอีเมลนี้ อีเมลนี้มีบัญชีอยู่แล้ว จึงไม่ได้สร้างบัญชีใหม่ คุณสามารถเข้าสู่ระบบ หรือใช้ "ลืมรหัสผ่าน" หากจำรหัสผ่านไม่ได้',
       ignore: 'หากไม่ใช่คุณ คุณไม่ต้องสนใจอีเมลนี้ บัญชีของคุณไม่มีการเปลี่ยนแปลง',
     },
+    passwordChanged: {
+      subject: 'MyLife OS: รหัสผ่านของคุณถูกเปลี่ยนแล้ว',
+      heading: 'รหัสผ่านของคุณถูกเปลี่ยนแล้ว',
+      intro: 'รหัสผ่านของบัญชี MyLife OS ของคุณถูกเปลี่ยนแล้ว และอุปกรณ์อื่นของคุณออกจากระบบแล้ว',
+      ignore: 'หากไม่ใช่คุณ ให้เลือก "ลืมรหัสผ่าน" ในหน้าเข้าสู่ระบบทันทีเพื่อตั้งรหัสผ่านใหม่ แล้วนำอุปกรณ์ที่คุณไม่รู้จักออกในโปรไฟล์ของคุณ',
+    },
   },
   zh: {
     registerExisting: {
@@ -182,6 +200,12 @@ const AUTH_NOTICE_MAIL_TEXT: Record<Locale, Record<AuthNoticeMailKind, AuthNotic
       heading: '您已有账户',
       intro: '有人尝试使用此邮箱创建新的 MyLife OS 账户。该邮箱已有账户，因此没有创建新账户。您可以直接登录；如果忘记密码，请使用“忘记密码”。',
       ignore: '如果不是您本人操作，可以忽略此邮件。您的账户没有任何更改。',
+    },
+    passwordChanged: {
+      subject: 'MyLife OS：您的密码已更改',
+      heading: '您的密码已更改',
+      intro: '您的 MyLife OS 账户密码已更改，其他设备已登出。',
+      ignore: '如果不是您本人操作，请立即在登录页面选择“忘记密码”设置新密码，然后在个人资料中移除您不认识的设备。',
     },
   },
 };

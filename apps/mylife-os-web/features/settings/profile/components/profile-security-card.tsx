@@ -1,12 +1,15 @@
 "use client"
 
+import { useState } from "react"
 import { Clock, KeyRound, MonitorSmartphone } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 import { useT } from "next-i18next/client"
+import { Button } from "@workspace/ui/components/button"
 import type { Locale } from "@workspace/shared/locale/common"
 import { NS } from "../profile.constants"
 import type { ProfileSecurity } from "../profile.types"
 import { formatDateTime } from "../profile.utils"
+import { ChangePasswordDialog } from "./change-password-dialog"
 
 function Row({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: string }) {
   return (
@@ -24,6 +27,7 @@ function Row({ icon: Icon, label, value }: { icon: LucideIcon; label: string; va
 
 export function ProfileSecurityCard({ security, locale }: { security: ProfileSecurity; locale: Locale }) {
   const { t } = useT(NS)
+  const [changing, setChanging] = useState(false)
 
   return (
     <section className="space-y-4 rounded-2xl border border-border bg-card p-5 text-card-foreground">
@@ -37,6 +41,11 @@ export function ProfileSecurityCard({ security, locale }: { security: ProfileSec
           value={security.lastSignInAt ? formatDateTime(security.lastSignInAt, locale) : t("security.never")}
         />
       </dl>
+      <Button type="button" variant="outline" size="sm" onClick={() => setChanging(true)}>
+        <KeyRound className="size-4" aria-hidden="true" />
+        {t("password.title")}
+      </Button>
+      <ChangePasswordDialog open={changing} onOpenChange={setChanging} />
     </section>
   )
 }

@@ -32,6 +32,19 @@
     "lastSignIn": "上次登录",
     "never": "尚未登录"
   },
+  "password": {
+    "title": "更改密码",
+    "description": "您的其他设备将被登出。忘记当前密码？请先登出，然后在登录页面选择“忘记密码？”。",
+    "currentPassword": "当前密码",
+    "password": "新密码",
+    "confirmPassword": "确认新密码",
+    "show": "显示密码",
+    "hide": "隐藏密码",
+    "cancel": "取消",
+    "submit": "保存新密码",
+    "saving": "正在保存…",
+    "error": "无法更改密码，请重试。"
+  },
   "devices": {
     "title": "您的设备",
     "hint": "这些设备登录时不需要邮件验证码。",
@@ -45,7 +58,7 @@
     "cancel": "取消",
     "confirmTitle": "移除 {{name}}？",
     "confirmDescription": "{{lastUsed}}。该设备会立即登出，再次登录时需要邮件验证码。",
-    "stolen": "设备被盗？请同时更改密码：先登出，然后在登录页面选择“忘记密码？”。",
+    "stolen": "设备被盗？请在此移除该设备，并使用“更改密码”。",
     "error": {
       "load": "无法加载您的设备。",
       "remove": "无法移除该设备。"

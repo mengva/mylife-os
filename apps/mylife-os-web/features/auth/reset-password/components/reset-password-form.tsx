@@ -19,7 +19,7 @@ import type { ZodValidationClientResetPassword } from "@workspace/shared/schema/
 import { OtpCodeInput } from "@/components/common/otp-code-input"
 import { useResetPasswordForm } from "../hooks/use-reset-password-form"
 import { OTP_LENGTH, RESET_PASSWORD_NS } from "../reset-password.constants"
-import { PasswordStrength } from "./password-strength"
+import { PasswordStrength } from "@/components/common/password-strength"
 import { RequiredMark } from "@/components/common/required-mark"
 
 type PasswordFieldName = "password" | "confirmPassword"

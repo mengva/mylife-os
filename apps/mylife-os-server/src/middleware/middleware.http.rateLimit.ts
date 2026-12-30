@@ -22,6 +22,7 @@ const AUTH_LIMITED_PROCEDURES: ReadonlySet<string> = new Set([
     'sendResetPasswordOTP',
     'resendResetPasswordOTP',
     'resetPassword',
+    'changePassword',
     'register',
     'resendRegisterCode',
     'verifyRegister',

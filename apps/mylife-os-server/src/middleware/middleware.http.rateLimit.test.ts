@@ -121,6 +121,10 @@ describe("countAuthCalls", () => {
         }
     });
 
+    it("puts changing the password under the strict auth limit: it checks a password", async () => {
+        expect(await count("/api/v1/trpc/app.auth.changePassword")).toBe(1);
+    });
+
     it("counts each auth call in a tRPC batch", async () => {
         expect(await count("/api/v1/trpc/app.auth.register,app.auth.verifyRegister,app.auth.registrationStatus?batch=1")).toBe(2);
     });

@@ -56,7 +56,7 @@ Copy `src/modules/music/songs/`.
 
 | Helper | For |
 |---|---|
-| `describeProcedures` (`trpc.test.utils.ts`) | Sign-in, invalid input, messages and hidden errors of a procedure |
+| `describeProcedures` (`trpc.test.utils.ts`) | Sign-in, invalid input, messages and hidden errors of a procedure. `role` says who calls, for a procedure that needs a permission |
 | `createPatcher` (`util.testHelpers.ts`) | Replace a repository method, then put it back |
 | `errorOf`, `money`, `fakeSockets` (`util.testHelpers.ts`) | Read an error, compare an amount, watch live events |
 | `createTestDatabase` (`util.testDatabase.ts`) | A PostgreSQL in memory with every migration |
@@ -123,34 +123,38 @@ Give the real numbers of each command. Say what was **not** tested and why. Thes
 
 ## 8. Which test covers what
 
-Compared with the test files on 2026-12-29. It says that a test exists, not that it covers everything.
-"Pages only" means that `pages.spec.ts` opens the page, but no browser test uses it.
+Compared with the test files on 2026-12-30. It says that a test exists, not that it covers everything.
+Write "Pages only" when `pages.spec.ts` opens the page, but no browser test uses it, and "None" when there is no test.
 A new feature, or the first test of a kind, changes this table in the same task.
 
 | Feature | Router test | Service test | Browser test |
 |---|---|---|---|
-| Sign-in, registration, sessions | Yes (REST) | Yes | `account`, `session` |
-| Password reset | Yes (REST) | Yes | Pages only |
-| `admin/users` | **None** | Yes | **None**, not in `pages.spec.ts` either |
+| Sign-in, registration, sessions | Yes (REST) | Yes | `account`, `email-code`, `session` |
+| Password reset | Yes (REST) | Yes | `email-code` |
+| Change password, list of devices | Yes | Yes | `account` |
+| `admin/users` | Yes | Yes | `admin-users` |
 | `chat/conversations` | Yes | Yes | `chat` |
 | `chat/friends` | Yes | Yes | Only as a step of `chat` |
-| `daily-life/activities` | **None** | **None** | `daily-life`, `slow-list` |
+| `daily-life/activities` | Yes | Yes | `daily-life`, `slow-list` |
 | `daily-life/journal` | Yes | Yes | `daily-life`, `dashboard` |
 | `dashboard` | Yes | Yes | `dashboard`, `session` |
 | `finance`: accounts, transactions | Yes | Yes | `transactions` |
 | `finance`: debts, savings | Yes | Yes | `debts-savings` |
 | `finance`: receipts (`attachments`) | Yes | Yes | `receipts` |
-| `finance`: budgets, categories, contacts, overview, recurring | Yes | Yes | Pages only |
+| `finance`: budgets, categories | Yes | Yes | `budgets` |
+| `finance`: recurring | Yes | Yes | `recurring` |
+| `finance`: contacts | Yes | Yes | `contacts` |
+| `finance`: overview | Yes | Yes | `reports` |
 | `gallery` | Yes | Yes | `gallery`, `camera` |
 | `media` (files, private links) | Yes, also REST | Yes, also tables | As a step of `chat`, `gallery`, `receipts` |
 | `music`: folders, history, library, playlists, songs, upload | Yes | Yes | `music` |
-| `music`: versions | Yes | Yes | Pages only |
+| `music`: versions | Yes | Yes | `versions` |
 | `personal-growth`: goals, habits | Yes | Yes | `personal-growth` |
-| `personal-growth`: learning | Yes | Yes | Pages only |
-| `reports` | Yes | Yes | Pages only |
+| `personal-growth`: learning | Yes | Yes | `learning` |
+| `reports` | Yes | Yes | `reports` (not the habits, goals, mood and songs parts) |
 | `settings/trash` | Yes | Yes | A step of most delete tests |
-| `settings`: backup, preferences, profile | Yes | Yes | Pages only |
-| `settings/activity-history` | **None** | **None** | Pages only |
+| `settings`: backup, preferences, profile | Yes | Yes | `settings` |
+| `settings/activity-history` | Yes | Yes | `settings` |
 
 Rules for the whole project: values of the database (`util.databaseRules.test.ts`), four languages (`locales.test.ts`,
 `resources.test.ts`), limits and headers (`middleware.http.rateLimit.test.ts`, `app.security.test.ts`), permissions
@@ -160,9 +164,9 @@ Rules for the whole project: values of the database (`util.databaseRules.test.ts
 
 ## 9. Known issues (do not copy, do not fix without approval)
 
-Checked on 2026-12-29.
+Checked on 2026-12-30.
 
-- **Missing tests:** the rows with "None" in section 8.
+- **Missing tests:** no row of section 8 is "None" or "Pages only" now. `chat/friends` has no browser test of its own.
 - **Two server test files fail when they run alone:** `media.tables.test.ts` and `recurring.services.test.ts` stop with
   "Missing environment variable: VALIDATE_MAX_FILE_SIZE_STR". They pass in `bun test`, because another file loads the
   settings first.

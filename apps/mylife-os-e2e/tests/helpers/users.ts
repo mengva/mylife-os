@@ -53,6 +53,13 @@ export async function register(page: Page, user: User): Promise<void> {
   await expect(page).toHaveURL(/\/dashboard$/)
 }
 
+/** Makes a registered person an administrator (or a member again), and shows it in their browser. */
+export async function giveRole(page: Page, user: User, role: "USER" | "ADMIN" | "SUPER_ADMIN"): Promise<void> {
+  const answer = await fetch(`${FAKES_URL}/role?${new URLSearchParams({ email: user.email, role })}`)
+  if (!answer.ok) throw new Error(await answer.text())
+  await page.reload()
+}
+
 /** Fills in the sign-in form and sends it. */
 export async function submitSignIn(page: Page, email: string, password: string): Promise<void> {
   await page.goto("/login")

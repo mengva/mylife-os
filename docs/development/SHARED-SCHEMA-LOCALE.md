@@ -382,8 +382,8 @@ When refactoring shared validation, keep exactly:
 ## 8. Known gaps (not fixed yet — do not copy these patterns)
 
 - In `schema/auth/auth.validate.ts`, only sign-in (`getAuthSignInValidation`),
-  the email-code forms (`getAuthOtpValidation`) and register
-  (`getAuthRegisterValidation`) have a `locale` factory. The other request
+  the email-code forms (`getAuthOtpValidation`), register
+  (`getAuthRegisterValidation`) and change password (`getAuthChangePasswordValidation`) have a `locale` factory. The other request
   schemas are English only, and `withMatchingPasswords` uses a hardcoded English
   message instead of the `confirmMismatch` locale key. (Checked on 2026-12-29.)
 - `locale/auth/auth.locale.validate.ts` uses hand-written getters instead of

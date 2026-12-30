@@ -1,4 +1,4 @@
-// Pure helpers for the reset-password feature.
+// How strong a new password looks, for the hints under the field.
 import { PASSWORD_MIN_LENGTH } from "@workspace/shared/schema/auth"
 
 export type PasswordChecks = {

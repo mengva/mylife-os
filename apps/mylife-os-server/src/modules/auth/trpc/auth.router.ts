@@ -7,6 +7,7 @@ import {
 } from "@/server/server/trpc/trpc.procedures";
 import { tRPCAuthController } from "./auth.controller";
 import {
+    getAuthChangePasswordValidation,
     getAuthRegisterValidation,
     ZodValidationRevokeDevice,
     zodValidationSendOTPToEmail,
@@ -24,6 +25,13 @@ const registerSchemas = {
     th: getAuthRegisterValidation("th"),
     zh: getAuthRegisterValidation("zh"),
 } satisfies Record<Locale, ReturnType<typeof getAuthRegisterValidation>>;
+
+const changePasswordSchemas = {
+    en: getAuthChangePasswordValidation("en").zodValidationChangePassword,
+    lo: getAuthChangePasswordValidation("lo").zodValidationChangePassword,
+    th: getAuthChangePasswordValidation("th").zodValidationChangePassword,
+    zh: getAuthChangePasswordValidation("zh").zodValidationChangePassword,
+} satisfies Record<Locale, ReturnType<typeof getAuthChangePasswordValidation>["zodValidationChangePassword"]>;
 
 export const tRPCAuthRouter = router({
     getSession: protectedProcedure
@@ -72,6 +80,12 @@ export const tRPCAuthRouter = router({
     resetPassword: guestProcedure
         .input(zodValidationServerResetPassword)
         .mutation(({ ctx, input }) => tRPCAuthController.resetPassword(ctx, input)),
+
+    // While signed in: needs the current password, and signs out every other device.
+    changePassword: protectedProcedure
+        .use(localizedInput((locale) => changePasswordSchemas[locale]))
+        .input(changePasswordSchemas.en)
+        .mutation(({ ctx, input }) => tRPCAuthController.changePassword(ctx, input)),
 
     // Self-registration: details -> email code -> USER account, signed in on this device.
     // The role is never read from the request; the server always creates USER.

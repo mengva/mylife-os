@@ -2,8 +2,7 @@
 
 import { Check, Circle } from "lucide-react"
 import { useT } from "next-i18next/client"
-import { RESET_PASSWORD_NS } from "../reset-password.constants"
-import { getPasswordChecks, getPasswordStrength, type PasswordChecks } from "../reset-password.utils"
+import { getPasswordChecks, getPasswordStrength, type PasswordChecks } from "@/lib/auth/password-strength"
 
 // Palette tokens per strength level (1-4).
 const LEVEL_BAR_CLASS = ["bg-destructive", "bg-health", "bg-income", "bg-brand"] as const
@@ -12,7 +11,7 @@ const CHECK_KEYS: ReadonlyArray<keyof PasswordChecks> = ["length", "mixedCase", 
 
 /** Strength bar + checklist under the new-password field. Hints only, not validation. */
 export function PasswordStrength({ value }: { value: string }) {
-  const { t } = useT(RESET_PASSWORD_NS)
+  const { t } = useT("auth/reset-password")
   const level = getPasswordStrength(value)
   const checks = getPasswordChecks(value)
   const barClass = level > 0 ? LEVEL_BAR_CLASS[level - 1] : ""
