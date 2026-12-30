@@ -1,5 +1,7 @@
 import { z } from "zod";
 import type { Locale } from "../../../locale/common/common.locale.type";
+import { zodLimitedList } from "../../common/common.variables";
+import { BACKUP_SECTIONS } from "./backup.constants";
 import { getBackupFieldValidation } from "./backup.variables";
 
 export const getSettingsBackupValidation = (locale?: Locale) => {
@@ -7,10 +9,12 @@ export const getSettingsBackupValidation = (locale?: Locale) => {
 
     return {
         zodValidationExportBackup: z.object({
-            sections: z
-                .array(v.zodValidationBackupSection)
-                .min(1, v.selectAtLeastOneMessage)
-                .transform((sections) => Array.from(new Set(sections))),
+            // There are no more sections than these, so a longer list is wrong.
+            sections: zodLimitedList(
+                z.array(v.zodValidationBackupSection).min(1, v.selectAtLeastOneMessage),
+                BACKUP_SECTIONS.length,
+                v.invalidSectionMessage
+            ).transform((sections) => Array.from(new Set(sections))),
         }),
     };
 };

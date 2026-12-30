@@ -37,6 +37,23 @@ export const zodSanitizeInput =
                     message: getValidationMessage(locale, "noHtmlTags", { label: inputName }),
                 });
 
+/**
+ * A list with a maximum. Use it for every list instead of `.max()`: Zod 3 checks every item before
+ * the length, so one request with a huge list used about 500 MB of memory. Here a list that is too long
+ * is refused with this one message, before anything looks at its items.
+ */
+export const zodLimitedList = <T extends z.ZodTypeAny, Min extends z.ArrayCardinality>(
+    list: z.ZodArray<T, Min>,
+    max: number,
+    message: string
+) =>
+    z.preprocess((value, ctx) => {
+        if (!Array.isArray(value) || value.length <= max) return value;
+        // fatal: rules that come after this one do not run
+        ctx.addIssue({ code: z.ZodIssueCode.too_big, type: "array", maximum: max, inclusive: true, message, fatal: true });
+        return z.NEVER;
+    }, list) as z.ZodType<z.output<typeof list>, z.ZodTypeDef, z.input<typeof list>>;
+
 const decodeBase64PrefixToBytes = (
     base64Str: string,
     byteCount: number

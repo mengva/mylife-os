@@ -157,7 +157,7 @@ A new feature, or the first test of a kind, changes this table in the same task.
 | `settings/activity-history` | Yes | Yes | `settings` |
 
 Rules for the whole project: values of the database (`util.databaseRules.test.ts`), four languages (`locales.test.ts`,
-`resources.test.ts`), limits and headers (`middleware.http.rateLimit.test.ts`, `app.security.test.ts`), permissions
+`resources.test.ts`), limits and headers (`middleware.http.rateLimit.test.ts`, `app.security.test.ts`, `app.longLists.test.ts`), permissions
 (`trpc.permissions.test.ts`), every page on a phone (`pages.spec.ts`).
 
 ---

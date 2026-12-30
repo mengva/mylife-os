@@ -57,7 +57,7 @@ packages/shared/
 └── schema/
     ├── common/
     │   ├── common.constants.ts          # regex, file limits/types, Cloudinary, PROJECT_NAME, MAX_TZ_OFFSET_MS
-    │   ├── common.variables.ts          # zodSanitizeInput, zodForbidHtml, isValidMagicBytes,
+    │   ├── common.variables.ts          # zodSanitizeInput, zodForbidHtml, zodLimitedList, isValidMagicBytes,
     │   │                                # buildPastOrTodayDateSchema, zodValidationUserEnum, UUID schemas
     │   ├── common.validate.ts           # file, files, filter (page/limit), orderBy
     │   └── index.ts
@@ -151,6 +151,8 @@ label key and message key. Reuse what exists:
   `<`, `>` and links, and is the default for every text input.
 - Text where links are allowed → `zodForbidHtml` from the same file. It refuses only `<` and `>`.
   Use it only when users are meant to share links (today: chat messages).
+- A list → `zodLimitedList(z.array(item), MAX, message)` from the same file, not `.max()` on the array. It checks the
+  length before the items. `app.longLists.test.ts` in the server fails when a list of the API does not use it.
 - Date "not in the future" → `buildPastOrTodayDateSchema` from `schema/common/common.variables.ts`.
 - Email, password, phone, OTP, names → `schema/auth/auth.variables.ts`.
 

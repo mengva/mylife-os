@@ -6,7 +6,7 @@ import {
     type SongsValidationMessageKey,
 } from "../../../locale/music";
 import type { Locale } from "../../../locale/common/common.locale.type";
-import { zodSanitizeInput } from "../../common/common.variables";
+import { zodLimitedList, zodSanitizeInput } from "../../common/common.variables";
 import {
     SONG_LYRICS_MAX_LENGTH,
     SONG_SEARCH_MAX_LENGTH,
@@ -47,18 +47,19 @@ const buildSongsValidation = (locale: Locale) => {
      * The song's styles. Empty boxes are dropped and repeated styles kept once
      * (compared without case), so a form can send its boxes as they are.
      */
-    const zodValidationSongStyles = z
-        .array(zodValidationSongStyle)
-        .max(SONG_STYLES_MAX, msg("tooManyStyles", { max: SONG_STYLES_MAX }))
-        .transform((styles) => {
-            const seen = new Set<string>();
-            return styles.filter((style) => {
-                const key = style.toLocaleLowerCase();
-                if (!style || seen.has(key)) return false;
-                seen.add(key);
-                return true;
-            });
+    const zodValidationSongStyles = zodLimitedList(
+        z.array(zodValidationSongStyle),
+        SONG_STYLES_MAX,
+        msg("tooManyStyles", { max: SONG_STYLES_MAX })
+    ).transform((styles) => {
+        const seen = new Set<string>();
+        return styles.filter((style) => {
+            const key = style.toLocaleLowerCase();
+            if (!style || seen.has(key)) return false;
+            seen.add(key);
+            return true;
         });
+    });
     const zodValidationSongLyrics = text("lyrics", SONG_LYRICS_MAX_LENGTH, true);
     /** An empty string means "no lyrics yet". */
     const zodValidationSongOptionalLyrics = text("lyrics", SONG_LYRICS_MAX_LENGTH, false);

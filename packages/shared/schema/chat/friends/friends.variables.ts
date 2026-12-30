@@ -6,7 +6,7 @@ import {
     type FriendsValidationMessageKey,
 } from "../../../locale/chat";
 import type { Locale } from "../../../locale/common/common.locale.type";
-import { getUuidValidation, zodSanitizeInput } from "../../common/common.variables";
+import { getUuidValidation, zodLimitedList, zodSanitizeInput } from "../../common/common.variables";
 import {
     FRIEND_REQUEST_ACTIONS,
     FRIEND_SEARCH_MAX_LENGTH,
@@ -35,10 +35,11 @@ const buildFriendsValidation = (locale: Locale) => {
         errorMap: () => ({ message: msg("invalidOption", { label: lbl("requestAction") }) }),
     });
 
-    const zodValidationFriendshipIds = z
-        .array(getUuidValidation(locale).zodValidationFriendshipId)
-        .min(1, msg("required", { label: lbl("friendships") }))
-        .max(MARK_ACCEPTANCES_MAX, msg("tooMany", { label: lbl("friendships"), max: MARK_ACCEPTANCES_MAX }));
+    const zodValidationFriendshipIds = zodLimitedList(
+        z.array(getUuidValidation(locale).zodValidationFriendshipId).min(1, msg("required", { label: lbl("friendships") })),
+        MARK_ACCEPTANCES_MAX,
+        msg("tooMany", { label: lbl("friendships"), max: MARK_ACCEPTANCES_MAX })
+    );
 
     return { zodValidationFriendSearchQuery, zodValidationFriendRequestAction, zodValidationFriendshipIds };
 };

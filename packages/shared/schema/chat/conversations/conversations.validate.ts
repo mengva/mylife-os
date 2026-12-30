@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { getConversationsValidationLabel, getConversationsValidationMessage } from "../../../locale/chat";
 import type { Locale } from "../../../locale/common/common.locale.type";
-import { getUuidValidation } from "../../common/common.variables";
+import { getUuidValidation, zodLimitedList } from "../../common/common.variables";
 import { MESSAGE_MAX_ATTACHMENTS } from "./conversations.constants";
 import { getConversationsValidation } from "./conversations.variables";
 
@@ -44,10 +44,11 @@ export const getChatConversationsValidation = (locale?: Locale) => {
             content: zodValidationMessageCaption.default(""),
             clientMessageId: zodValidationClientMessageId,
             replyToId: zodValidationMessageId.optional(),
-            attachments: z
-                .array(attachment)
-                .max(MESSAGE_MAX_ATTACHMENTS, getConversationsValidationMessage(locale, "tooManyAttachments", { max: MESSAGE_MAX_ATTACHMENTS }))
-                .default([]),
+            attachments: zodLimitedList(
+                z.array(attachment),
+                MESSAGE_MAX_ATTACHMENTS,
+                getConversationsValidationMessage(locale, "tooManyAttachments", { max: MESSAGE_MAX_ATTACHMENTS })
+            ).default([]),
         }).superRefine((data, ctx) => {
             if (!data.content && data.attachments.length === 0) {
                 ctx.addIssue({
