@@ -64,7 +64,7 @@ export function HabitRow({ habit, weekDates, pending, onToggle, onSetActive, onE
                   "grid size-8.5 place-items-center rounded-lg border transition-colors disabled:cursor-not-allowed disabled:opacity-40",
                   done
                     ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border bg-card text-muted-foreground hover:bg-brand-soft",
+                    : "border-border bg-card text-muted-foreground hover:bg-brand-soft hover:text-foreground",
                   isPending && "opacity-70",
                 )}
               >

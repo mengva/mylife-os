@@ -52,7 +52,7 @@ export function BalanceHero({ summary }: { summary: DashboardSummary }) {
             <span
               className={cn(
                 "mt-2 inline-flex rounded-full px-2.5 py-0.5 text-xs",
-                netChange >= 0 ? "bg-income/15 text-income" : "bg-expense/15 text-expense",
+                netChange >= 0 ? "bg-income/15" : "bg-expense/15",
               )}
             >
               {t("hero.netChange", { value: formatSignedPercent(netChange, locale) })}

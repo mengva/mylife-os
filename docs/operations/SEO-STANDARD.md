@@ -31,6 +31,7 @@ Paths are inside `apps/mylife-os-web`.
 | Summary for AI assistants | `app/llms.txt/route.ts` |
 | Image for shared links, icons, install data | `app/opengraph-image.tsx`, `app/icon.tsx`, `app/apple-icon.tsx`, `app/manifest.ts` |
 | Private folders | `PROTECTED_ROUTE_PREFIXES` in `config/constants.ts` |
+| Tests | `lib/seo/search-engines.test.ts`, `lib/seo/page-titles.test.ts` |
 
 ---
 
@@ -62,14 +63,19 @@ Hiding a page from search engines does **not** protect it. The server does: `doc
 3. To be found: add it to `PUBLIC_PAGES`. The sitemap and `llms.txt` then list it by themselves.
 4. Not to be found: `index: false`, and do not add it to `PUBLIC_PAGES`.
 
-A page outside `(protected)` without `createPageMetadata` **can be found**, with the title of the home page. Do not forget it.
+A page outside `(protected)` without `createPageMetadata` **can be found**, with the title of the home page. Do not forget it:
+`search-engines.test.ts` fails without it.
 
-Whether a page is offered to search engines is a decision of the owner. Ask.
+Whether a page is offered to search engines is a decision of the owner. Ask. The answer is the list `FOUND` in that test.
 
 ### A page for members
 
-Nothing for SEO, when it is in a folder that exists. A new folder in `(protected)` must be added to `PROTECTED_ROUTE_PREFIXES`:
-the redirect to sign-in and `robots.ts` both use that list.
+1. Add it to the menu in `config/navigation.tsx`. Its name there is also its title in the tab of the browser.
+2. In `page.tsx`: `export const generateMetadata = memberPageMetadata("/finance/accounts")`, with its own address.
+   `lib/seo/page-titles.test.ts` finds a page without it. A screen reader says this title when the page opens.
+
+It is hidden from search engines by itself, when it is in a folder that exists. A new folder in `(protected)` must be added to `PROTECTED_ROUTE_PREFIXES`:
+the redirect to sign-in, `robots.ts` and `llms.txt` use that list. `search-engines.test.ts` fails without it.
 
 ---
 
@@ -115,6 +121,9 @@ What this means for Lao, Thai and Chinese is in section 9.
 `NEXT_PUBLIC_SITE_URL` is the public address, with `https://`. It is used for the sitemap, `robots.txt`, canonical links and
 shared images, and is fixed when the web app is **built**. How to set it: `docs/operations/DOCKER.md`, section 2.
 
+When it is missing, not a full address, the address of this computer or without `https://`, the build shows a warning and
+goes on (`siteUrlProblem` in `lib/api-url/api-url.js`, called by `next.config.js`). On your own computer that is fine.
+
 ### Check after a deployment
 
 - [ ] `/robots.txt` and `/sitemap.xml` show the real address, not `localhost`.
@@ -131,12 +140,8 @@ Checked on 2026-12-29, by reading the code. The app is not online yet, so nothin
 
 - **Only English can be found.** A crawler sends no cookie, so it sees English. The Lao, Thai and Chinese texts exist,
   but no search engine can reach them. Changing this needs an address for each language, which is a large change.
-- **A missing `NEXT_PUBLIC_SITE_URL` is not noticed.** The build then uses `http://localhost:3000` without a warning, and the
-  sitemap leads nowhere.
-- **`llms.txt` does not name the gallery and the chat**, neither as modules nor as private parts.
-- **All member pages have the same title** in the tab of the browser.
 - **The shared image is in English only.** Its font has no Lao letters.
-- **No test** looks at the metadata, `robots.ts` or the sitemap.
+- **No test** looks at the structured data, the shared image or the icons.
 
 ---
 
