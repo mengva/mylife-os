@@ -56,7 +56,7 @@ Copy `src/modules/music/songs/`.
 
 | Helper | For |
 |---|---|
-| `describeProcedures` (`trpc.test.utils.ts`) | Sign-in, invalid input, messages and hidden errors of a procedure |
+| `describeProcedures` (`trpc.test.utils.ts`) | Sign-in, invalid input, messages and hidden errors of a procedure. `role` says who calls, for a procedure that needs a permission |
 | `createPatcher` (`util.testHelpers.ts`) | Replace a repository method, then put it back |
 | `errorOf`, `money`, `fakeSockets` (`util.testHelpers.ts`) | Read an error, compare an amount, watch live events |
 | `createTestDatabase` (`util.testDatabase.ts`) | A PostgreSQL in memory with every migration |
@@ -123,7 +123,7 @@ Give the real numbers of each command. Say what was **not** tested and why. Thes
 
 ## 8. Which test covers what
 
-Compared with the test files on 2026-12-29. It says that a test exists, not that it covers everything.
+Compared with the test files on 2026-12-30. It says that a test exists, not that it covers everything.
 "Pages only" means that `pages.spec.ts` opens the page, but no browser test uses it.
 A new feature, or the first test of a kind, changes this table in the same task.
 
@@ -132,10 +132,10 @@ A new feature, or the first test of a kind, changes this table in the same task.
 | Sign-in, registration, sessions | Yes (REST) | Yes | `account`, `email-code`, `session` |
 | Password reset | Yes (REST) | Yes | `email-code` |
 | Change password, list of devices | Yes | Yes | `account` |
-| `admin/users` | **None** | Yes | **None**, not in `pages.spec.ts` either |
+| `admin/users` | Yes | Yes | **None**, not in `pages.spec.ts` either |
 | `chat/conversations` | Yes | Yes | `chat` |
 | `chat/friends` | Yes | Yes | Only as a step of `chat` |
-| `daily-life/activities` | **None** | **None** | `daily-life`, `slow-list` |
+| `daily-life/activities` | Yes | Yes | `daily-life`, `slow-list` |
 | `daily-life/journal` | Yes | Yes | `daily-life`, `dashboard` |
 | `dashboard` | Yes | Yes | `dashboard`, `session` |
 | `finance`: accounts, transactions | Yes | Yes | `transactions` |
@@ -151,7 +151,7 @@ A new feature, or the first test of a kind, changes this table in the same task.
 | `reports` | Yes | Yes | Pages only |
 | `settings/trash` | Yes | Yes | A step of most delete tests |
 | `settings`: backup, preferences, profile | Yes | Yes | Pages only |
-| `settings/activity-history` | **None** | **None** | Pages only |
+| `settings/activity-history` | Yes | Yes | Pages only |
 
 Rules for the whole project: values of the database (`util.databaseRules.test.ts`), four languages (`locales.test.ts`,
 `resources.test.ts`), limits and headers (`middleware.http.rateLimit.test.ts`, `app.security.test.ts`), permissions
