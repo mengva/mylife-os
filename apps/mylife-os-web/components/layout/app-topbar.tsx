@@ -26,7 +26,7 @@ import {
     DropdownMenuTrigger,
 } from "@workspace/ui/components/dropdown-menu"
 import { UserAuthContext, type UserData } from "@/lib/auth/user-auth-context"
-import { IResources, NavLink, resources } from "@/config/navigation"
+import { pageTitleKey } from "@/config/navigation"
 import { stopPlayer } from "@/features/music/player"
 import { TopbarNotifications } from "./topbar-notifications"
 import {
@@ -46,18 +46,6 @@ type AppTopbarProps = {
     menuButtonRef: RefObject<HTMLButtonElement | null>
 }
 
-// Build the page title map from `resources` so it never goes out of sync with the menu
-const pageTitleKeys: Record<string, string> = resources.reduce<Record<string, string>>(
-    (acc, item: IResources) => {
-        acc[item.href] = item.title
-        item.sub?.forEach((child: NavLink) => {
-            acc[child.href] = child.title
-        })
-        return acc
-    },
-    {}
-)
-
 export function AppTopbar({ userRole, onOpenSidebar, menuButtonRef }: AppTopbarProps) {
     const userAuthContext = useContext(UserAuthContext)
     const userData = userAuthContext?.userData as UserData | undefined
@@ -69,7 +57,7 @@ export function AppTopbar({ userRole, onOpenSidebar, menuButtonRef }: AppTopbarP
     const { t: tTopbar } = useT("layout/topbar")
     const [signOutDialogOpen, setSignOutDialogOpen] = useState(false)
     const signOutMutation = trpc.app.auth.signOut.useMutation()
-    const titleKey = pageTitleKeys[pathname]
+    const titleKey = pageTitleKey(pathname)
     const pageTitle = titleKey ? tSidebar(titleKey) : "MyLife OS"
 
     const signOut = async () => {

@@ -133,12 +133,15 @@ Only create files that have real content.
 
 ## 4. Routes stay thin
 
-`page.tsx` only renders the feature page. No state, no data fetching, no UI
-logic in `app/`.
+`page.tsx` only names the page and renders the feature page. No state, no data fetching, no UI
+logic in `app/`. The title comes from the menu (`config/navigation.tsx`): `docs/operations/SEO-STANDARD.md`, section 4.
 
 ```tsx
 // app/(protected)/daily-life/activities/page.tsx
 import { ActivitiesPage } from "@/features/daily-life/activities"
+import { memberPageMetadata } from "@/lib/seo/metadata"
+
+export const generateMetadata = memberPageMetadata("/daily-life/activities")
 
 export default function Page() {
   return <ActivitiesPage />
@@ -312,7 +315,7 @@ variables, light/dark mode, palette switching, Lao/English fonts
 
 ## 11. Checklist
 
-- [ ] New route: only `page.tsx` / `loading.tsx` in `app/`, page renders a feature component.
+- [ ] New route: only `page.tsx` / `loading.tsx` in `app/`, page has its title and renders a feature component.
 - [ ] Feature code in `features/<module>/<feature>/` with the same names as `packages/shared/schema`.
 - [ ] kebab-case files, `hooks/` plural, `<feature>.<role>.ts` names.
 - [ ] Imports: relative inside the feature, `@/` across folders, barrel from routes and other features.

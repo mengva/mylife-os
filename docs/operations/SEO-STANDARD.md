@@ -68,7 +68,11 @@ Whether a page is offered to search engines is a decision of the owner. Ask.
 
 ### A page for members
 
-Nothing for SEO, when it is in a folder that exists. A new folder in `(protected)` must be added to `PROTECTED_ROUTE_PREFIXES`:
+1. Add it to the menu in `config/navigation.tsx`. Its name there is also its title in the tab of the browser.
+2. In `page.tsx`: `export const generateMetadata = memberPageMetadata("/finance/accounts")`, with its own address.
+   `lib/seo/page-titles.test.ts` finds a page without it. A screen reader says this title when the page opens.
+
+It is hidden from search engines by itself, when it is in a folder that exists. A new folder in `(protected)` must be added to `PROTECTED_ROUTE_PREFIXES`:
 the redirect to sign-in and `robots.ts` both use that list.
 
 ---
@@ -134,7 +138,6 @@ Checked on 2026-12-29, by reading the code. The app is not online yet, so nothin
 - **A missing `NEXT_PUBLIC_SITE_URL` is not noticed.** The build then uses `http://localhost:3000` without a warning, and the
   sitemap leads nowhere.
 - **`llms.txt` does not name the gallery and the chat**, neither as modules nor as private parts.
-- **All member pages have the same title** in the tab of the browser.
 - **The shared image is in English only.** Its font has no Lao letters.
 - **No test** looks at the metadata, `robots.ts` or the sitemap.
 

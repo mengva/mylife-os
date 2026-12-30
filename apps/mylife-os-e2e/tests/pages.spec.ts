@@ -58,6 +58,8 @@ for (const [language, letter] of Object.entries(LANGUAGES)) {
   test(`every page works on a phone in "${language}"`, async ({ page, context }) => {
     test.setTimeout(240_000)
     const problems: string[] = []
+    /** Title in the tab of the browser -> the page that has it. */
+    const titles = new Map<string, string>()
     let current = ""
     const report = (problem: string) => problems.push(`${current}: ${problem}`)
     page.on("pageerror", (error) => report(`error "${error.message}"`))
@@ -81,6 +83,10 @@ for (const [language, letter] of Object.entries(LANGUAGES)) {
         const { pathname } = new URL(page.url())
         if (pathname !== path && !pathname.startsWith(`${path}/`)) report(`leads to ${pathname}`)
         ;(await findProblems(page)).forEach(report)
+        const title = await page.title()
+        const other = titles.get(title)
+        if (other && other !== pathname) report(`has the same title as ${other}, "${title}"`)
+        titles.set(title, pathname)
       }
     }
 
