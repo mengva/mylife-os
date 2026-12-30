@@ -124,7 +124,7 @@ Give the real numbers of each command. Say what was **not** tested and why. Thes
 ## 8. Which test covers what
 
 Compared with the test files on 2026-12-30. It says that a test exists, not that it covers everything.
-"Pages only" means that `pages.spec.ts` opens the page, but no browser test uses it.
+Write "Pages only" when `pages.spec.ts` opens the page, but no browser test uses it, and "None" when there is no test.
 A new feature, or the first test of a kind, changes this table in the same task.
 
 | Feature | Router test | Service test | Browser test |
@@ -144,14 +144,14 @@ A new feature, or the first test of a kind, changes this table in the same task.
 | `finance`: budgets, categories | Yes | Yes | `budgets` |
 | `finance`: recurring | Yes | Yes | `recurring` |
 | `finance`: contacts | Yes | Yes | `contacts` |
-| `finance`: overview | Yes | Yes | Pages only |
+| `finance`: overview | Yes | Yes | `reports` |
 | `gallery` | Yes | Yes | `gallery`, `camera` |
 | `media` (files, private links) | Yes, also REST | Yes, also tables | As a step of `chat`, `gallery`, `receipts` |
 | `music`: folders, history, library, playlists, songs, upload | Yes | Yes | `music` |
-| `music`: versions | Yes | Yes | Pages only |
+| `music`: versions | Yes | Yes | `versions` |
 | `personal-growth`: goals, habits | Yes | Yes | `personal-growth` |
-| `personal-growth`: learning | Yes | Yes | Pages only |
-| `reports` | Yes | Yes | Pages only |
+| `personal-growth`: learning | Yes | Yes | `learning` |
+| `reports` | Yes | Yes | `reports` (not the habits, goals, mood and songs parts) |
 | `settings/trash` | Yes | Yes | A step of most delete tests |
 | `settings`: backup, preferences, profile | Yes | Yes | `settings` |
 | `settings/activity-history` | Yes | Yes | `settings` |
@@ -164,9 +164,9 @@ Rules for the whole project: values of the database (`util.databaseRules.test.ts
 
 ## 9. Known issues (do not copy, do not fix without approval)
 
-Checked on 2026-12-29.
+Checked on 2026-12-30.
 
-- **Missing tests:** the rows with "None" in section 8.
+- **Missing tests:** no row of section 8 is "None" or "Pages only" now. `chat/friends` has no browser test of its own.
 - **Two server test files fail when they run alone:** `media.tables.test.ts` and `recurring.services.test.ts` stop with
   "Missing environment variable: VALIDATE_MAX_FILE_SIZE_STR". They pass in `bun test`, because another file loads the
   settings first.
