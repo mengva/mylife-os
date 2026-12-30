@@ -21,7 +21,7 @@ import {
 } from "@workspace/shared/schema/finance"
 import { CurrencyOptions } from "@/components/finance/currency-options"
 import { FormField } from "@/components/common/form-field"
-import { moneyInputProps } from "@/lib/finance/money-input"
+import { moneyInputProps, toOptionalAmount } from "@/lib/finance/money-input"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { useDefaultCurrency } from "@/features/finance/accounts"
 import { useContactOptions } from "@/features/finance/contacts"
@@ -188,7 +188,7 @@ export function DebtFormDialog({ open, onOpenChange, debt, onCreate, onUpdate }:
                 {...amountInput}
                 min={amountInput.step}
                 aria-invalid={!!errors.principalAmount}
-                {...register("principalAmount", { valueAsNumber: true })}
+                {...register("principalAmount", { setValueAs: toOptionalAmount })}
               />
             </FormField>
             <FormField id="db-due" label={t("form.dueDate")} error={errors.dueDate?.message}>

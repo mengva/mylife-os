@@ -144,7 +144,7 @@ export function ContributionDialog({ goal, mode, accounts, onOpenChange, onSave 
                 min={amountInput.step}
                 autoFocus
                 aria-invalid={!!errors.amount}
-                {...register("amount", { valueAsNumber: true })}
+                {...register("amount", { setValueAs: toOptionalAmount })}
               />
             </FormField>
             {isExchange && (

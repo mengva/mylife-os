@@ -141,6 +141,7 @@ export function RecurringRecordDialog({ target, accounts, onOpenChange, onSave }
                 hint={t("recordDialog.amountHint")}
                 error={errors.amount?.message}
               >
+                {/* Not `toOptionalAmount`: a missing amount means "the saved one" here, so an empty field would be recorded. */}
                 <Input
                   id="rr-amount"
                   {...amountInput}

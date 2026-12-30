@@ -16,7 +16,7 @@ import {
 } from "@workspace/shared/schema/finance"
 import { BUCKET_COLOR_CLASS } from "@/components/finance/category-color"
 import { FormField } from "@/components/common/form-field"
-import { moneyInputProps } from "@/lib/finance/money-input"
+import { moneyInputProps, toOptionalAmount } from "@/lib/finance/money-input"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { COMMON_NS, NS } from "../budgets.constants"
 import type { BudgetPeriod, MonthlyBudget } from "../budgets.types"
@@ -86,7 +86,7 @@ export function BudgetFormDialog({ open, onOpenChange, period, currencyCode, bud
               id="bd-income"
               {...moneyInputProps(currencyCode)}
               min={0}
-              {...register("plannedIncomeAmount", { valueAsNumber: true })}
+              {...register("plannedIncomeAmount", { setValueAs: toOptionalAmount })}
             />
           </FormField>
 
@@ -100,7 +100,7 @@ export function BudgetFormDialog({ open, onOpenChange, period, currencyCode, bud
                   min={0}
                   max={100}
                   step={1}
-                  {...register(name, { valueAsNumber: true })}
+                  {...register(name, { setValueAs: toOptionalAmount })}
                 />
               </FormField>
             ))}

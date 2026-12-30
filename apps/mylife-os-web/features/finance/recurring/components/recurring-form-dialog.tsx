@@ -21,7 +21,7 @@ import {
 import { CurrencyOptions } from "@/components/finance/currency-options"
 import { FormField } from "@/components/common/form-field"
 import { timezoneOffset, todayDateOnly } from "@/lib/dates/dates"
-import { moneyInputProps } from "@/lib/finance/money-input"
+import { moneyInputProps, toOptionalAmount } from "@/lib/finance/money-input"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { useAccountLabel, useDefaultCurrency, type FinanceAccount } from "@/features/finance/accounts"
 import type { FinanceCategory } from "@/features/finance/categories"
@@ -160,7 +160,7 @@ export function RecurringFormDialog({ open, onOpenChange, item, accounts, catego
                 {...amountInput}
                 min={amountInput.step}
                 aria-invalid={!!errors.amount}
-                {...register("amount", { valueAsNumber: true })}
+                {...register("amount", { setValueAs: toOptionalAmount })}
               />
             </FormField>
           </div>
