@@ -56,11 +56,6 @@ const [theme, _setTheme] = useState<Theme>(getInitialTheme);
       const systemTheme = mediaQuery.matches ? 'dark' : 'light'
       const effectiveTheme = theme === 'system' ? systemTheme : theme
       root.classList.add(effectiveTheme)
-      const themeColor = getComputedStyle(root).getPropertyValue('--bg').trim()
-      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
-      if (themeColor && metaThemeColor) {
-        metaThemeColor.setAttribute('content', themeColor)
-      }
     }
 
     const handleChange = () => {

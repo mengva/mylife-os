@@ -33,6 +33,9 @@ const findProblems = (page: Page): Promise<string[]> =>
     const problems: string[] = []
     const heading = document.querySelector("h1, h2")
     if (!heading?.textContent?.trim()) problems.push("has no heading")
+    // One title for each page, also for a screen reader. The title in the bar at the top is none.
+    const titles = document.querySelectorAll("h1").length
+    if (titles !== 1) problems.push(`has ${titles} main titles`)
     // The page scrolls in a box of its own, so the document alone never looks too wide.
     for (let box = heading?.parentElement; box; box = box.parentElement) {
       const extra = box.scrollWidth - box.clientWidth
@@ -55,6 +58,8 @@ for (const [language, letter] of Object.entries(LANGUAGES)) {
   test(`every page works on a phone in "${language}"`, async ({ page, context }) => {
     test.setTimeout(240_000)
     const problems: string[] = []
+    /** Title in the tab of the browser -> the page that has it. */
+    const titles = new Map<string, string>()
     let current = ""
     const report = (problem: string) => problems.push(`${current}: ${problem}`)
     page.on("pageerror", (error) => report(`error "${error.message}"`))
@@ -78,6 +83,10 @@ for (const [language, letter] of Object.entries(LANGUAGES)) {
         const { pathname } = new URL(page.url())
         if (pathname !== path && !pathname.startsWith(`${path}/`)) report(`leads to ${pathname}`)
         ;(await findProblems(page)).forEach(report)
+        const title = await page.title()
+        const other = titles.get(title)
+        if (other && other !== pathname) report(`has the same title as ${other}, "${title}"`)
+        titles.set(title, pathname)
       }
     }
 

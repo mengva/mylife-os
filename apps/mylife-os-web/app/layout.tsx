@@ -16,7 +16,6 @@ import {
   DEFAULT_PALETTE,
   getPaletteCssVariables,
   isPaletteId,
-  PALETTES,
   type PaletteId,
 } from "@/theme/palettes"
 import type { Metadata, Viewport } from "next"
@@ -47,20 +46,11 @@ export function generateMetadata(): Promise<Metadata> {
   return createRootMetadata()
 }
 
-const defaultPalette = PALETTES[DEFAULT_PALETTE]
-
-// Initial browser UI color before JS runs; ThemeSwitch updates it at runtime.
+// No `themeColor`: theme/palettes.ts sets the one of the active palette.
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   colorScheme: "light dark",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: defaultPalette.light.bg },
-    {
-      media: "(prefers-color-scheme: dark)",
-      color: defaultPalette.dark.bg ?? defaultPalette.light.deep,
-    },
-  ],
 }
 
 export default async function RootLayout({

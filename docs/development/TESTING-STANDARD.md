@@ -32,7 +32,7 @@ There is no library that shows a React component in a unit test. So:
 | New shared Zod schema | Its rules, with one Lao message, in the test of the server feature that uses it |
 | New table, column or CHECK rule | Good and bad values in `util.databaseRules.test.ts` (`docs/architecture/DATABASE-STANDARD.md`) |
 | New calculation or format in the web app | A test of the function |
-| New page | Nothing: `pages.spec.ts` finds it. Give it a heading and texts in four languages |
+| New page | Nothing: `pages.spec.ts` and `page-titles.test.ts` find it. Give it a heading, a title and texts in four languages |
 | New step a person takes (save, delete, upload, sign in) | A browser test |
 | New kind of data in the trash | Delete, restore and permanent delete |
 | Fixed bug | A test that fails without the fix |
@@ -159,7 +159,8 @@ A new feature, or the first test of a kind, changes this table in the same task.
 Rules for the whole project: values of the database (`util.databaseRules.test.ts`), four languages (`locales.test.ts`,
 `resources.test.ts`), limits and headers (`middleware.http.rateLimit.test.ts`, `app.security.test.ts`, `app.longLists.test.ts`), permissions
 (`trpc.permissions.test.ts`), every page on a phone (`pages.spec.ts`), errors that belong to their field
-(`form-errors.spec.ts`, `empty-amounts.spec.ts`), names for screen readers (`screen-reader-texts.spec.ts`), and the chosen language (`language.spec.ts`).
+(`form-errors.spec.ts`, `empty-amounts.spec.ts`), names for screen readers (`screen-reader-texts.spec.ts`), the keyboard (`keyboard.spec.ts`), the chosen language (`language.spec.ts`),
+the color of the browser bar (`browser-bar.spec.ts`), and text that can be read in every palette (`palettes.test.ts`, `text-contrast.spec.ts`).
 
 ---
 

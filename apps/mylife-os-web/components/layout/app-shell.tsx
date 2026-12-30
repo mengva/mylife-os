@@ -2,13 +2,14 @@
 "use client"
 
 import { usePathname } from "next/navigation"
-import { useEffect, useState } from "react"
-import { useT } from "next-i18next/client"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { PlayerBar } from "@/features/music/player"
 import { useSidebarStore } from "@/lib/layout/sidebar-store"
 import { UserRoleDto } from "@/types/common.types"
 import { AppSidebar } from "./app-sidebar"
 import { AppTopbar } from "./app-topbar"
+import { MobileMenu } from "./mobile-menu"
+import { SkipLink } from "./skip-link"
 
 type AppShellProps = {
   children: React.ReactNode
@@ -17,67 +18,57 @@ type AppShellProps = {
 
 export function AppShell({ children, userRole }: AppShellProps) {
   const pathname = usePathname()
-  const { t: tTopbar } = useT("layout/topbar")
   const sidebarCollapsed = useSidebarStore((state) => state.collapsed)
   const toggleCollapsed = useSidebarStore((state) => state.toggleCollapsed)
   const expandSidebar = useSidebarStore((state) => state.expand)
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false)
+  const menuButtonRef = useRef<HTMLButtonElement>(null)
+  const contentRef = useRef<HTMLElement>(null)
 
   // Close the mobile sidebar whenever the route changes
   useEffect(() => {
     setMobileSidebarOpen(false)
   }, [pathname])
 
-  // Close the mobile sidebar with the Escape key
-  useEffect(() => {
-    if (!mobileSidebarOpen) return
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMobileSidebarOpen(false)
-    }
-    window.addEventListener("keydown", onKeyDown)
-    return () => window.removeEventListener("keydown", onKeyDown)
-  }, [mobileSidebarOpen])
+  const closeMobileSidebar = useCallback(() => setMobileSidebarOpen(false), [])
 
   const sidebarProps = {
     collapsed: sidebarCollapsed,
     onToggleCollapsed: toggleCollapsed,
     onExpand: expandSidebar,
-    onNavigate: () => setMobileSidebarOpen(false),
+    onNavigate: closeMobileSidebar,
   }
 
   return (
     <div className="flex min-h-screen bg-background text-foreground">
+      <div inert={mobileSidebarOpen} className="contents">
+        <SkipLink target={contentRef} />
+      </div>
+
       {/* Desktop sidebar */}
       <div className="sticky top-0 hidden h-screen shrink-0 md:flex print:hidden!">
         <AppSidebar {...sidebarProps} />
       </div>
 
-      {/* Mobile sidebar */}
       {mobileSidebarOpen && (
-        <div className="fixed inset-0 z-40 md:hidden">
-          {/* Backdrop: clicking anywhere outside the sidebar closes it */}
-          <button
-            type="button"
-            className="absolute inset-0 z-0 bg-black/50"
-            aria-label={tTopbar("topbar.closeNavigation")}
-            onClick={() => setMobileSidebarOpen(false)}
-          />
-          {/* Wrapper width matches the sidebar so it doesn't cover the backdrop */}
-          <div className="relative z-10 h-full w-67 max-w-[85vw]">
-            <AppSidebar {...sidebarProps} />
-          </div>
-        </div>
+        <MobileMenu onClose={closeMobileSidebar} openedBy={menuButtonRef}>
+          <AppSidebar {...sidebarProps} />
+        </MobileMenu>
       )}
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div inert={mobileSidebarOpen} className="flex min-w-0 flex-1 flex-col">
         <div className="contents print:hidden!">
           <AppTopbar
             userRole={userRole}
+            menuButtonRef={menuButtonRef}
             onOpenSidebar={() => setMobileSidebarOpen(true)}
           />
         </div>
 
-        <main className="mx-auto w-full flex-1 p-4 print:p-0">{children}</main>
+        {/* It takes the focus from the skip link; it is no control, so it shows no ring. */}
+        <main id="content" ref={contentRef} tabIndex={-1} className="mx-auto w-full flex-1 scroll-mt-20 p-4 outline-none print:p-0">
+          {children}
+        </main>
         <PlayerBar />
       </div>
     </div>

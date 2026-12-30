@@ -1,7 +1,9 @@
 import type { Metadata } from "next"
 import { cookies } from "next/headers"
 import { LOCALES, resolveLocale, type Locale } from "@workspace/shared/locale/common"
+import { pageTitleKey } from "@/config/navigation"
 import { LOCALE_COOKIE } from "@/lib/i18n/languages"
+import { i18nResources } from "@/lib/i18n/resources"
 import {
   OG_LOCALES,
   SEO_TEXT,
@@ -107,3 +109,20 @@ export async function createPageMetadata(
     ...(index ? {} : { robots: { index: false, follow: false } }),
   }
 }
+
+/** The name a page for members has in the menu. */
+export function memberPageTitle(path: string, locale: Locale): string {
+  const [group, name] = (pageTitleKey(path) ?? "").split(".")
+  const texts = i18nResources[locale]["layout/sidebar"] as Record<string, Record<string, string>>
+  const title = texts[group ?? ""]?.[name ?? ""]
+  if (!title) throw new Error(`${path} has no name in config/navigation.tsx`)
+  return title
+}
+
+/**
+ * `generateMetadata` of a page in `app/(protected)`. The rest (not for search engines, name of the site)
+ * comes from the layout.
+ */
+export const memberPageMetadata = (path: string) => async (): Promise<Metadata> => ({
+  title: memberPageTitle(path, await getRequestLocale()),
+})

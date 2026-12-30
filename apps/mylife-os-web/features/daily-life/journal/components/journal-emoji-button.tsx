@@ -65,7 +65,7 @@ export function JournalEmojiButton({ lang, label, value, maxLength, disabled, on
                         size="icon-sm"
                         variant="ghost"
                         title={title}
-                        className="text-[var(--p-muted)] hover:bg-[var(--p-soft)] hover:text-[var(--p-ink)] aria-expanded:bg-[var(--p-soft)] aria-expanded:text-[var(--p-brand)]"
+                        className="text-[var(--p-muted)] hover:bg-[var(--p-soft)] hover:text-[var(--p-ink)] aria-expanded:bg-[var(--p-soft)] aria-expanded:text-[var(--p-brand-text)]"
                     />
                 }
             >
