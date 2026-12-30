@@ -141,7 +141,9 @@ A new feature, or the first test of a kind, changes this table in the same task.
 | `finance`: accounts, transactions | Yes | Yes | `transactions` |
 | `finance`: debts, savings | Yes | Yes | `debts-savings` |
 | `finance`: receipts (`attachments`) | Yes | Yes | `receipts` |
-| `finance`: budgets, categories, contacts, overview, recurring | Yes | Yes | Pages only |
+| `finance`: budgets, categories | Yes | Yes | `budgets` |
+| `finance`: recurring | Yes | Yes | `recurring` |
+| `finance`: contacts, overview | Yes | Yes | Pages only |
 | `gallery` | Yes | Yes | `gallery`, `camera` |
 | `media` (files, private links) | Yes, also REST | Yes, also tables | As a step of `chat`, `gallery`, `receipts` |
 | `music`: folders, history, library, playlists, songs, upload | Yes | Yes | `music` |
