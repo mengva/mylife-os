@@ -143,7 +143,8 @@ A new feature, or the first test of a kind, changes this table in the same task.
 | `finance`: receipts (`attachments`) | Yes | Yes | `receipts` |
 | `finance`: budgets, categories | Yes | Yes | `budgets` |
 | `finance`: recurring | Yes | Yes | `recurring` |
-| `finance`: contacts, overview | Yes | Yes | Pages only |
+| `finance`: contacts | Yes | Yes | `contacts` |
+| `finance`: overview | Yes | Yes | Pages only |
 | `gallery` | Yes | Yes | `gallery`, `camera` |
 | `media` (files, private links) | Yes, also REST | Yes, also tables | As a step of `chat`, `gallery`, `receipts` |
 | `music`: folders, history, library, playlists, songs, upload | Yes | Yes | `music` |
@@ -152,8 +153,8 @@ A new feature, or the first test of a kind, changes this table in the same task.
 | `personal-growth`: learning | Yes | Yes | Pages only |
 | `reports` | Yes | Yes | Pages only |
 | `settings/trash` | Yes | Yes | A step of most delete tests |
-| `settings`: backup, preferences, profile | Yes | Yes | Pages only |
-| `settings/activity-history` | Yes | Yes | Pages only |
+| `settings`: backup, preferences, profile | Yes | Yes | `settings` |
+| `settings/activity-history` | Yes | Yes | `settings` |
 
 Rules for the whole project: values of the database (`util.databaseRules.test.ts`), four languages (`locales.test.ts`,
 `resources.test.ts`), limits and headers (`middleware.http.rateLimit.test.ts`, `app.security.test.ts`), permissions
