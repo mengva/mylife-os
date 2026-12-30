@@ -57,8 +57,11 @@ test("a request is in the friend's notifications at once, and accepting it tells
   // Seen once, the notification does not come back.
   await noy.getByRole("button", { name: "Notifications, 1 waiting" }).click()
   await expect(noy.getByRole("dialog")).toContainText("Accepted your friend request")
+  // The notification leaves before the server has saved that it was seen, and a reload would stop the request.
+  const saved = noy.waitForResponse((response) => response.url().includes("markAcceptancesSeen") && response.ok())
   await noy.keyboard.press("Escape")
   await expect(noy.getByRole("button", { name: "Notifications", exact: true })).toBeVisible()
+  await saved
   await noy.reload()
   await expect(tab(noy, "Friends", 1)).toBeVisible()
   await expect(noy.getByRole("button", { name: "Notifications", exact: true })).toBeVisible()

@@ -54,6 +54,18 @@
     --color-heatmap-1: var(--p-soft);
     --color-heatmap-2: var(--p-brand);
     --color-heatmap-3: var(--p-income);
+
+    /* Only for text-*: bg-*, border-* and the others keep the colors above. */
+    --text-color-primary: var(--p-brand-text);
+    --text-color-brand: var(--p-brand-text);
+    --text-color-destructive: var(--p-expense-text);
+    --text-color-income: var(--p-income-text);
+    --text-color-expense: var(--p-expense-text);
+    --text-color-needs: var(--p-needs-text);
+    --text-color-wants: var(--p-wants-text);
+    --text-color-savings: var(--p-savings-text);
+    --text-color-health: var(--p-sun-text);
+    --text-color-accent-2: var(--p-accent2-text);
 }
 
 /* ==================================================================
@@ -267,7 +279,7 @@
 
 .login-error {
     margin: -6px 0 12px;
-    color: var(--p-expense);
+    color: var(--p-expense-text);
     font-size: 13px;
 }
 
@@ -293,7 +305,7 @@
 }
 
 .login-forgot {
-    color: var(--p-brand);
+    color: var(--p-brand-text);
     font-weight: 500;
     text-decoration: none;
 }
@@ -324,7 +336,7 @@
 }
 
 .otp-resend {
-    color: var(--p-brand);
+    color: var(--p-brand-text);
     font-weight: 600;
     text-decoration: none;
 }
@@ -507,7 +519,7 @@
 
 .palette-dropdown-check {
     visibility: hidden;
-    color: var(--p-brand);
+    color: var(--p-brand-text);
 }
 
 .palette-dropdown-option[aria-selected="true"] .palette-dropdown-check {
@@ -794,9 +806,9 @@
     --p-bg: #F3F6F4;
     --p-surface: #FFFFFF;
     --p-ink: #12302D;
-    --p-muted: #5F7773;
+    --p-muted: #596F6C;
     --p-line: #DDE6E2;
-    --p-brand: #1F8A70;
+    --p-brand: #1E846C;
     --p-soft: #DDF1EA;
     --p-deep: #0F3D3A;
     --p-expense: #D8604C;
@@ -812,6 +824,14 @@
     --p-needs: #2C6E9B;
     --p-wants: #E3A72F;
     --p-savings: #1F8A70;
+    --p-brand-text: #19715C;
+    --p-income-text: #19715C;
+    --p-expense-text: #9E4637;
+    --p-needs-text: #2A6892;
+    --p-wants-text: #87631C;
+    --p-savings-text: #19715C;
+    --p-sun-text: #87631C;
+    --p-accent2-text: #87631C;
     --p-brand-foreground: #FFFFFF;
     accent-color: var(--p-brand);
     scrollbar-color: var(--p-brand) var(--p-tint);

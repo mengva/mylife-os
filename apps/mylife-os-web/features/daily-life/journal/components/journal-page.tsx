@@ -99,7 +99,7 @@ export default function DailyJournalPage() {
                 <Button
                     type="button"
                     onClick={writeToday}
-                    className="bg-[var(--p-brand)] text-[var(--p-brand-foreground)] hover:opacity-90 focus-visible:border-[var(--p-brand)] focus-visible:ring-[var(--p-brand)]/30"
+                    className="bg-[var(--p-brand)] text-[var(--p-brand-foreground)] focus-visible:border-[var(--p-brand)] focus-visible:ring-[var(--p-brand)]/30"
                 >
                     <Plus className="mr-2 size-4" />
                     {t("journal.today")}

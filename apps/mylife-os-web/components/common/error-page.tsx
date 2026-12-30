@@ -37,13 +37,13 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
     default:
-        "bg-[var(--p-brand)] text-[var(--p-brand-foreground)] hover:brightness-110 border border-transparent",
+        "bg-[var(--p-brand)] text-[var(--p-brand-foreground)] hover:bg-[color-mix(in_oklch,var(--p-brand),var(--p-deep)_15%)] border border-transparent",
     outline:
         "bg-[var(--p-surface)] text-[var(--p-ink)] border border-[var(--p-line)] hover:bg-[var(--p-tint)]",
     ghost:
         "bg-transparent text-[var(--p-ink)] hover:bg-[var(--p-tint)]",
     secondary:
-        "bg-[var(--p-soft)] text-[var(--p-brand)] hover:brightness-95",
+        "bg-[var(--p-soft)] text-[var(--p-brand-text)] hover:brightness-95",
 };
 
 const BUTTON_SIZES: Record<ButtonSize, string> = {

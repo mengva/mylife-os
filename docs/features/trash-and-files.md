@@ -63,14 +63,14 @@ data → delete → in the trash (30 days) → restore → data
 
 | # | Rule | Test |
 |---|---|---|
-| 1 | Copy and delete happen together, or not at all | Browser: `transactions.spec.ts`: "a transaction that cannot be copied to the trash is not deleted" |
+| 1 | Copy and delete happen together, or not at all | Every kind: `trash.tables.test.ts`: "stays as it was when the copy to the trash fails"; browser: `transactions.spec.ts`: "a transaction that cannot be copied to the trash is not deleted" |
 | 2 | Nobody can restore or delete an item of someone else | `trash.test.ts`: "never lets another user restore or delete an item" |
 | 3 | An item is restored once | "restores an item only once" |
 | 4 | After 30 days it cannot come back | "cannot restore an expired item, and the list removes expired items" |
 | 5 | A restore never overwrites newer data. It stops with a message, and the item stays in the trash | "stops with a message when the day has a new entry, and keeps the item in the trash", and tests like it for other kinds |
 | 6 | A link to something deleted since is left out, except where money would be wrong | "comes back without a category when the category was deleted meanwhile", "stops with a message when the account no longer exists" |
 | 7 | Money comes back only into accounts with the same currency | "stops with a message when the account now uses another currency" |
-| 8 | Amounts, dates and file sizes come back exactly | `trash.snapshot.test.ts` |
+| 8 | Every row, column and link comes back exactly, also amounts, dates and file sizes | Every kind: `trash.tables.test.ts`: "comes back with every row, column and link"; `trash.snapshot.test.ts` |
 | 9 | Items made by an older version of the app can still be restored | "reads version 1: every finance amount becomes a decimal, file sizes stay BigInt" |
 | 10 | Every kind has a handler | `trash.music.test.ts`: "has a handler that knows its own name" |
 | 11 | Restoring a debt, a payment or a contribution brings its transactions back too | `trash.finance.test.ts` |
@@ -117,10 +117,13 @@ data → delete → in the trash (30 days) → restore → data
 Tables: `TrashItem`, `MediaAsset`, and the tables of all 21 kinds. Every feature that deletes uses the trash.
 
 **When you add a kind of data:** its name in `TRASH_ENTITIES`, a handler, the type of its summary in `trash.type.ts`, the
-texts and the row on the trash page in four languages, and tests for delete, restore and someone else's data.
+texts and the row on the trash page in four languages, and tests for delete, restore and someone else's data. In
+`trash.tables.test.ts` it needs a row in `seed` and its delete in `REMOVE`.
 
 **When you change a table that a handler copies:** items in the trash keep the old shape for 30 days. Raise
-`SNAPSHOT_VERSION` in `trash.snapshot.ts` and teach `readSnapshot` the older shape.
+`SNAPSHOT_VERSION` in `trash.snapshot.ts` and teach `readSnapshot` the older shape. A new column, or a new table that
+is deleted or unlinked with it, makes `trash.tables.test.ts` fail until `seed` fills it: the test then checks that the
+trash brings it back.
 
 **When a table gets a file:** add the link to `UNLINKED_ASSET` and to `usedElsewhere`, and give its handler `files`.
 
@@ -130,7 +133,6 @@ texts and the row on the trash page in four languages, and tests for delete, res
 
 | What | Kind |
 |---|---|
-| Rule 1 for the other 20 kinds of data | Not tested. They use the same code (`TrashServices.moveToTrash`) |
 | Nothing here was tested with the real Cloudinary. The tests use a copy of its behavior | Not tested |
 | Rules 23 and 24 with a video of a real phone | Not tested. Checked once by hand with playable MOV and MP4 files made on a Mac |
 | Two servers would both run the clean-ups. The code says that this is safe | **Not tested** |

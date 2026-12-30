@@ -20,7 +20,7 @@ const MAIL_COLORS = {
     ink: "#34211A",
     muted: "#7D6558",
     line: "#EADFD5",
-    brand: "#B8602F",
+    brand: "#B45E2E",
     soft: "#F6E4D6",
 } as const;
 

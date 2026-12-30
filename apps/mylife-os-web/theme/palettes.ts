@@ -22,6 +22,15 @@ export type PaletteColors = {
   needs: string;
   wants: string;
   savings: string;
+  // The same colors for text: strong enough to read on a card, on the page and on a pale form of themselves.
+  brandText: string;
+  incomeText: string;
+  expenseText: string;
+  needsText: string;
+  wantsText: string;
+  savingsText: string;
+  sunText: string;
+  accent2Text: string;
 };
 
 type PaletteDefinition = {
@@ -45,9 +54,9 @@ export const PALETTES = {
       bg: "#F3F6F4",
       surface: "#FFFFFF",
       ink: "#12302D",
-      muted: "#5F7773",
+      muted: "#596F6C",
       line: "#DDE6E2",
-      brand: "#1F8A70",
+      brand: "#1E846C",
       soft: "#DDF1EA",
       deep: "#0F3D3A",
       expense: "#D8604C",
@@ -63,6 +72,14 @@ export const PALETTES = {
       needs: "#2C6E9B",
       wants: "#E3A72F",
       savings: "#1F8A70",
+      brandText: "#19715C",
+      incomeText: "#19715C",
+      expenseText: "#9E4637",
+      needsText: "#2A6892",
+      wantsText: "#87631C",
+      savingsText: "#19715C",
+      sunText: "#87631C",
+      accent2Text: "#87631C",
     },
     {
       bg: "#0B1B19",
@@ -74,6 +91,14 @@ export const PALETTES = {
       tint: "#0E201E",
       side: "#08201E",
       accent2Soft: "#3A2F12",
+      brandText: "#69B19F",
+      incomeText: "#69B19F",
+      expenseText: "#E38D7F",
+      needsText: "#81A9C4",
+      wantsText: "#E3A72F",
+      savingsText: "#69B19F",
+      sunText: "#E3A72F",
+      accent2Text: "#E3A72F",
     }
   ),
   ocean: makePalette(
@@ -100,6 +125,14 @@ export const PALETTES = {
       needs: "#6B7FD7",
       wants: "#E3A72F",
       savings: "#1F8A70",
+      brandText: "#2A6892",
+      incomeText: "#19715C",
+      expenseText: "#9E4637",
+      needsText: "#5262A6",
+      wantsText: "#85621B",
+      savingsText: "#19715C",
+      sunText: "#846321",
+      accent2Text: "#846321",
     },
     {
       bg: "#0A1824",
@@ -111,6 +144,14 @@ export const PALETTES = {
       tint: "#0D2132",
       side: "#081A2A",
       accent2Soft: "#3A2F12",
+      brandText: "#79A3C0",
+      incomeText: "#5EAB98",
+      expenseText: "#E18575",
+      needsText: "#8A9ADF",
+      wantsText: "#E3A72F",
+      savingsText: "#5EAB98",
+      sunText: "#F0B43C",
+      accent2Text: "#F0B43C",
     }
   ),
   indigo: makePalette(
@@ -137,6 +178,14 @@ export const PALETTES = {
       needs: "#2C6E9B",
       wants: "#E3A72F",
       savings: "#1F8A70",
+      brandText: "#4A56C8",
+      incomeText: "#19715C",
+      expenseText: "#9E4637",
+      needsText: "#2A6892",
+      wantsText: "#84611B",
+      savingsText: "#19715C",
+      sunText: "#84611B",
+      accent2Text: "#84611B",
     },
     {
       bg: "#0D1030",
@@ -148,6 +197,14 @@ export const PALETTES = {
       tint: "#11153A",
       side: "#0A0D2A",
       accent2Soft: "#3A2F12",
+      brandText: "#858DDB",
+      incomeText: "#4DA28D",
+      expenseText: "#DF7B6A",
+      needsText: "#6A99B9",
+      wantsText: "#E3A72F",
+      savingsText: "#4DA28D",
+      sunText: "#E3A72F",
+      accent2Text: "#E3A72F",
     }
   ),
   terra: makePalette(
@@ -158,7 +215,7 @@ export const PALETTES = {
       ink: "#34211A",
       muted: "#7D6558",
       line: "#EADFD5",
-      brand: "#B8602F",
+      brand: "#B45E2E",
       soft: "#F6E4D6",
       deep: "#3B2316",
       expense: "#C93C3C",
@@ -174,6 +231,14 @@ export const PALETTES = {
       needs: "#2C6E9B",
       wants: "#E3A72F",
       savings: "#3F8F5F",
+      brandText: "#9A5027",
+      incomeText: "#32714B",
+      expenseText: "#AA3333",
+      needsText: "#2A6892",
+      wantsText: "#84611B",
+      savingsText: "#32714B",
+      sunText: "#84611B",
+      accent2Text: "#84611B",
     },
     {
       bg: "#1A100B",
@@ -185,6 +250,14 @@ export const PALETTES = {
       tint: "#22150F",
       side: "#140B07",
       accent2Soft: "#3A2F12",
+      brandText: "#C7815A",
+      incomeText: "#5CA077",
+      expenseText: "#DA7878",
+      needsText: "#6897B8",
+      wantsText: "#E3A72F",
+      savingsText: "#5CA077",
+      sunText: "#E3A72F",
+      accent2Text: "#E3A72F",
     }
   ),
   plum: makePalette(
@@ -211,6 +284,14 @@ export const PALETTES = {
       needs: "#2C6E9B",
       wants: "#E3A72F",
       savings: "#1F8A70",
+      brandText: "#6F4EB7",
+      incomeText: "#19705B",
+      expenseText: "#9D4637",
+      needsText: "#296792",
+      wantsText: "#83601B",
+      savingsText: "#19705B",
+      sunText: "#83601B",
+      accent2Text: "#83601B",
     },
     {
       bg: "#130D22",
@@ -222,6 +303,14 @@ export const PALETTES = {
       tint: "#181129",
       side: "#0F0A1C",
       accent2Soft: "#3A2F12",
+      brandText: "#9B7FD6",
+      incomeText: "#439D87",
+      expenseText: "#DE7968",
+      needsText: "#6394B5",
+      wantsText: "#E3A72F",
+      savingsText: "#439D87",
+      sunText: "#E3A72F",
+      accent2Text: "#E3A72F",
     }
   ),
 } as const satisfies Record<PaletteId, PaletteDefinition>;
@@ -249,6 +338,21 @@ export function getPaletteCssVariables(
   return vars;
 }
 
+/**
+ * Gives the bar of the browser on a phone the color of the page. The script below does the same before React starts.
+ * It is the only `theme-color`: do not set one in the `viewport` of a layout. React takes an element with the same color
+ * for its own then, and removes it when another page opens.
+ */
+function setBrowserBarColor(color: string): void {
+  let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  if (!meta) {
+    meta = document.createElement("meta");
+    meta.name = "theme-color";
+    document.head.append(meta);
+  }
+  meta.content = color;
+}
+
 export function applyPalette(id: PaletteId, isDark: boolean): void {
   const root = document.documentElement;
   const colors = resolvePaletteColors(id, isDark);
@@ -257,9 +361,7 @@ export function applyPalette(id: PaletteId, isDark: boolean): void {
     root.style.setProperty(tokenName(key), value)
   );
   root.style.setProperty("--p-brand-foreground", "#FFFFFF");
-  document
-    .querySelector('meta[name="theme-color"]')
-    ?.setAttribute("content", colors.bg);
+  setBrowserBarColor(colors.bg);
 }
 
 export function readCookiePalette(): PaletteId | null {
@@ -285,5 +387,5 @@ export function readSavedPalette(): PaletteId {
 }
 
 export function createPaletteBootstrapScript(): string {
-  return `(function(){try{var r=document.documentElement,p=${JSON.stringify(PALETTES)},cm=document.cookie.match(/(?:^|;\\s*)palette=([^;]+)/),cid=cm&&cm[1]?decodeURIComponent(cm[1]):null,id=p[cid]?cid:localStorage.getItem("palette"),t=localStorage.getItem("mode");if(!p[id])id="${DEFAULT_PALETTE}";var d=t==="light"?false:t==="system"?matchMedia("(prefers-color-scheme: dark)").matches:true,c=Object.assign({},p[id].light,d?p[id].dark:{});r.dataset.palette=id;r.classList.toggle("dark",d);r.classList.toggle("light",!d);Object.keys(c).forEach(function(k){r.style.setProperty("--p-"+k.replace(/([A-Z])/g,"-$1").toLowerCase(),c[k])});r.style.setProperty("--p-brand-foreground","#FFFFFF");var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=c.bg}catch(e){}})();`;
+  return `(function(){try{var r=document.documentElement,p=${JSON.stringify(PALETTES)},cm=document.cookie.match(/(?:^|;\\s*)palette=([^;]+)/),cid=cm&&cm[1]?decodeURIComponent(cm[1]):null,id=p[cid]?cid:localStorage.getItem("palette"),t=localStorage.getItem("mode");if(!p[id])id="${DEFAULT_PALETTE}";var d=t==="light"?false:t==="system"?matchMedia("(prefers-color-scheme: dark)").matches:true,c=Object.assign({},p[id].light,d?p[id].dark:{});r.dataset.palette=id;r.classList.toggle("dark",d);r.classList.toggle("light",!d);Object.keys(c).forEach(function(k){r.style.setProperty("--p-"+k.replace(/([A-Z])/g,"-$1").toLowerCase(),c[k])});r.style.setProperty("--p-brand-foreground","#FFFFFF");var m=document.querySelector('meta[name="theme-color"]')||document.createElement("meta");m.name="theme-color";m.content=c.bg;document.head.append(m)}catch(e){}})();`;
 }
