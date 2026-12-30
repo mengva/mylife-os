@@ -986,36 +986,18 @@ export class tRPCAuthServices {
                 }
             }
 
-            const otpCode = OtpHelper.generateSecureOtp();
-            const otpHash = await BcryptHelper.bcryptHash(otpCode);
-
-            // Overwrite the previous OTP so old codes die immediately, and reset the attempt counter.
-            const record: SignInOtpRecord = { otpHash, lastSentAt: Date.now() };
-            const refreshedSession: SignInOtpSession = {
+            // The old code dies, and the attempt counter starts again.
+            await this.dispatchSignInOtp({
+                signInToken: tokenFromCookie,
                 userId: session.userId,
                 email: realUser?.email ?? session.email,
                 deviceFingerprint,
                 userAgent,
-                isDecoy: session.isDecoy,
-            };
-
-            await Promise.all([
-                repo.setSignInOtp(session.userId, deviceFingerprint, record),
-                repo.deleteSignInOtpAttempts(session.userId, deviceFingerprint),
-                repo.setSignInSession(tokenFromCookie, refreshedSession),
-            ]);
+                locale: authContext.locale,
+                isDecoy: session.isDecoy ?? false,
+            });
 
             this.recordSetCookie(cookies, SIGNIN_OTP_TOKEN_NAME, tokenFromCookie, C.SIGN_IN_OTP_TTL_SECONDS);
-
-            if (realUser) {
-                await this.sendAuthCodeEmail({
-                    kind: "signInCode",
-                    to: realUser.email,
-                    code: otpCode,
-                    ttlSeconds: C.SIGN_IN_OTP_TTL_SECONDS,
-                    locale: authContext.locale,
-                });
-            }
 
             await this.padResponseTime(startedAt);
 

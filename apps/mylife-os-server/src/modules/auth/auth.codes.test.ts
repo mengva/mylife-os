@@ -397,6 +397,21 @@ for (const flow of [CODE_SIGN_IN, PASSWORD_RESET]) {
             expect(await flow.start()).toEqual(await flow.start(UNKNOWN_EMAIL));
             expect(errors).toHaveBeenCalledTimes(1);
         });
+
+        it("looks like a known one when the mail of a second code cannot be sent", async () => {
+            const askTwice = async (email: string) => {
+                jar = {};
+                isMailDown = false;
+                await flow.start(email);
+                wait(60);
+                isMailDown = true;
+                const answer = await flow.resend();
+                return [answer, maxAges[flow.cookie], await errorOf(flow.resend())];
+            };
+            expect(await askTwice(EMAIL)).toEqual(await askTwice(UNKNOWN_EMAIL));
+            // The reason is only in the log.
+            expect(errors).toHaveBeenCalledTimes(1);
+        });
     });
 
     it(`${flow.name}: at most 5 first codes for one email in 15 minutes`, async () => {
