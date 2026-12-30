@@ -142,8 +142,9 @@ NEXT_PUBLIC_SITE_URL=https://your-domain.com
 `NEXT_PUBLIC_API_BASE_URL` must be the API's **public** URL. The browser opens
 WebSockets to it, and the web container uses it for the `/api/v1/trpc` and `/media` rewrites and
 server-side tRPC calls. `NEXT_PUBLIC_API_URL` is the same address and comes first
-when both are set: leave it out. Without `NEXT_PUBLIC_SITE_URL` the build gives no warning, and the sitemap and
-shared links lead to `localhost`. The default `http://localhost:8001` only works when the
+when both are set: leave it out. Without `NEXT_PUBLIC_SITE_URL` the sitemap and shared links lead to `localhost`. The build
+then shows a warning that starts with `⚠ NEXT_PUBLIC_SITE_URL`, but does not stop. Docker hides most of the output of a build:
+look with `docker compose --progress plain build web`. The default `http://localhost:8001` only works when the
 browser and the API are on the same machine. Inside the web container,
 `localhost` is the container itself, so server-side calls fail with that value.
 
