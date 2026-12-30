@@ -28,7 +28,7 @@ export function JournalStreakCard({ entries, today }: JournalStreakCardProps) {
   return (
     <section className="rounded-[18px] border border-[var(--p-line)] bg-[var(--p-surface)] p-5 text-[var(--p-ink)]">
       <div className="flex items-center gap-3">
-        <div className="grid size-11 shrink-0 place-items-center rounded-[14px] bg-[var(--p-accent2-soft)] text-[var(--p-accent2)]">
+        <div className="grid size-11 shrink-0 place-items-center rounded-[14px] bg-[var(--p-accent2-soft)] text-[var(--p-accent2-text)]">
           <Flame className="size-6" />
         </div>
         <div>

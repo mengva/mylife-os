@@ -31,7 +31,7 @@ These already do most of the work. Do not build your own.
 - An action is a `<button type="button">`, and a way to another page is a `<Link>`. Never a `<div>` with `onClick`:
   there is none today.
 - Each page has one title in `<h1>`, then `<h2>` and `<h3>` in order. Choose the level by meaning, not by size.
-- The page is already inside `<main>`. Do not add another one.
+- The page is already inside `<main>`. Do not add another one. The name of the page in the top bar is no heading.
 - Things of the same kind are a list (`<ul>`), and rows with columns are a table.
 
 ---
@@ -55,6 +55,8 @@ Every control has a name that a screen reader can say, in the four languages.
 - The focus can always be seen. When you remove the outline, add `focus-visible:ring-2 focus-visible:ring-ring`, or the
   same as the controls in `packages/ui`.
 - A dialog takes the focus, keeps it, closes with Escape and gives the focus back. The shared dialogs do this.
+- The first Tab reaches "Skip to content" (`skip-link.tsx`), which leads past the menu.
+- The menu on a phone is a dialog (`mobile-menu.tsx`): everything else is `inert` while it is open.
 - `autoFocus` only in a dialog or a step that asks for one thing.
 - Do not use a `tabIndex` above 0.
 - What appears on hover also appears on focus, and can be reached on a phone, which has no hover.
@@ -86,12 +88,16 @@ The control must be a direct child with the same `id`. When it is deeper inside,
 | Normal text | 4.5 : 1 |
 | Large text (24 px, or 19 px and bold), icons, borders of fields | 3 : 1 |
 
-Safe in every palette and both modes, or very close: `text-foreground`, and `text-muted-foreground` for less important text
-(4.4 : 1 in light teal on the page).
+Safe in every palette and both modes: `text-foreground`, and the colored texts `text-primary`, `text-brand`,
+`text-destructive`, `text-income`, `text-expense`, `text-needs`, `text-wants`, `text-savings`, `text-health` and
+`text-accent-2`. They can be read on the page, a card, `bg-tint`, `bg-brand-soft` and a pale form of the same color, such as
+`bg-income/15`. `theme/palettes.test.ts` checks this for every palette. Not on a surface that is dark in both modes:
+`docs/ui/DYNAMIC-PALETTE-THEME.md`, section 3.
 
-**Not safe for small text:** the money colors, `text-brand`, and above all `text-wants` and `text-health` in light mode
-(about 2 : 1). Use them for an icon, a dot or a bar, or for a large number, and put the words in `text-foreground`.
-The numbers are in section 9.
+White on the brand color (`bg-primary text-primary-foreground`) is safe too, but only just. Do not make it fainter, for
+example with `/85` or `opacity-75`. Under the mouse such a button gets darker, as in `button.tsx`, never paler or brighter.
+`text-muted-foreground`, for less important text, is safe on the page, a card and `bg-tint`. On `bg-brand-soft` use
+`text-foreground`, also when the ground changes only under the mouse. `text-contrast.spec.ts` checks some pages and buttons.
 
 ---
 
@@ -130,24 +136,21 @@ Checked on 2026-12-29. Changing a color of a palette always needs approval.
 
 | Pair | Light | Dark | Needs |
 |---|---|---|---|
-| White on the brand color (main button) | teal 4.26, terra 4.42, others 5.25 and more | the same | 4.5 |
-| Brand color as text on a card | teal 4.26, terra 4.42, others 5.25 and more | 2.74 to 3.79 | 4.5 |
-| Income as text on a card | 3.96 to 4.26 | 3.55 to 4.23 | 4.5 |
-| Expense and error text on a card | 3.69, terra 5.01 | 3.34 to 4.70 | 4.5 |
-| Wants on a card | 2.14 | 7.08 and more | 4.5 |
-| Sun (`text-health`) on a card | 1.86 to 2.14 | 7.40 and more | 4.5 |
+| `text-muted-foreground` on `bg-brand-soft` | teal 4.6, others 4.08 to 4.38 | 4.45 and more | 4.5 |
+| Bar or dot of wants, sun and the second accent on a card | 1.86 to 2.14 | 7.08 and more | 3 |
+| Bar or dot of the brand color on a card | 4.58 and more | ocean and indigo 2.74, others 3.30 and more | 3 |
+| Bar or dot of needs on a card | 3.72 and more | teal 2.87, others 3.02 and more | 3 |
 | Border of a field on a card | 1.27 to 1.32 | 1.26 to 1.40 | 3 |
 
-`terra` is the palette a new user sees. Badges put the color on a pale form of itself, which was not calculated.
+`terra` is the palette a new user sees. Colored text was too weak until 2026-12-30 and has colors of its own now.
 
 ### Other
 
 - **Names in English only:** in parts of `packages/ui` that the app does not use yet (sheet, sidebar, pagination, breadcrumb,
   spinner, toast), and in `theme-switch.tsx`, which nothing uses. Translate them before you use one.
-- **Two `<h1>`** on most pages from `md:` on: one in the top bar, one in the page.
-- **No link to skip the menu.**
-- **The menu on a phone** closes with Escape, but it is no dialog: the focus can leave it.
-- **No automatic check.** No tool looks for accessibility problems, in lint or in the browser tests.
+- **No link to skip the menu** for guests. The landing page and the sign-in pages have only a few links before the content.
+- **No automatic check** apart from contrast, names, the keyboard and form errors in some browser tests. No tool looks for other
+  accessibility problems.
 - **Unverified:** nobody has tested the app with a screen reader (VoiceOver, TalkBack), with 200 % zoom, or with the
   keyboard alone.
 

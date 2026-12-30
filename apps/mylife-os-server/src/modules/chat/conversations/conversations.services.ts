@@ -64,16 +64,23 @@ export const toMessageDto = (row: MessageRow, viewerId: string): MessageDto => (
     editedAt: row.editedAt?.toISOString() ?? null,
 });
 
+/** Who in the conversation is a friend of the viewer. Only friends see that someone is online or has read a message. */
+const findFriendsIn = async (row: ConversationRow, viewerId: string): Promise<Set<string>> => {
+    if (row.type !== "DIRECT") return new Set(await ChatFriendsServices.findFriendIds(viewerId));
+    const other = row.participants.find((p) => p.userId !== viewerId);
+    return new Set(other && (await ChatFriendsServices.canChat(viewerId, other.userId)) ? [other.userId] : []);
+};
+
 const toConversationDto = async (row: ConversationRow, viewerId: string): Promise<ConversationDto> => {
     const me = row.participants.find((p) => p.userId === viewerId);
     const others = row.participants.filter((p) => p.userId !== viewerId);
     const other = row.type === "DIRECT" ? others[0] ?? null : null;
-    const otherUser = other ? toChatUserDto(other.user) : null;
-
-    const [unreadCount, canSend] = await Promise.all([
+    const [unreadCount, friendIds] = await Promise.all([
         Repo.countUnread(row.id, viewerId, me?.lastReadAt ?? null),
-        row.type === "DIRECT" ? (other ? ChatFriendsServices.canChat(viewerId, other.userId) : false) : true,
+        findFriendsIn(row, viewerId),
     ]);
+    const isFriend = other !== null && friendIds.has(other.userId);
+    const otherUser = other ? toChatUserDto(other.user, isFriend) : null;
 
     const lastRow = row.messages[0];
     return {
@@ -82,12 +89,12 @@ const toConversationDto = async (row: ConversationRow, viewerId: string): Promis
         title: row.type === "DIRECT" ? otherUser?.displayName ?? "" : row.title ?? "",
         avatar: row.type === "DIRECT" ? otherUser?.avatar ?? null : toAvatarUrl(row, CHAT_AVATAR_SIZE),
         otherUser,
-        participants: row.participants.map((p) => toChatUserDto(p.user)),
+        participants: row.participants.map((p) => toChatUserDto(p.user, p.userId === viewerId || friendIds.has(p.userId))),
         lastMessage: lastRow ? toMessageDto(lastRow, viewerId) : null,
         lastMessageAt: row.lastMessageAt?.toISOString() ?? null,
         unreadCount,
-        otherLastReadAt: other?.lastReadAt?.toISOString() ?? null,
-        canSend,
+        otherLastReadAt: isFriend ? other.lastReadAt?.toISOString() ?? null : null,
+        canSend: row.type !== "DIRECT" || isFriend,
     };
 };
 
@@ -215,13 +222,16 @@ export class ChatConversationsServices {
         const { count } = await Repo.markRead(input.conversationId, actor.userId, message.id, message.createdAt);
         if (count > 0) {
             const participantIds = await Repo.findActiveParticipantIds(input.conversationId);
+            const otherId = participant.conversation.type === "DIRECT" ? participantIds.find((id) => id !== actor.userId) : undefined;
+            // Someone who was removed or blocked is not told. The reader's other devices are.
+            const isPrivate = otherId !== undefined && !(await ChatFriendsServices.canChat(actor.userId, otherId));
             const event: MessageReadEventDto = {
                 conversationId: input.conversationId,
                 userId: actor.userId,
                 messageId: message.id,
                 readAt: message.createdAt.toISOString(),
             };
-            sendToUsers(participantIds, CHAT_SERVER_EVENTS.MESSAGE_READ, event);
+            sendToUsers(isPrivate ? [actor.userId] : participantIds, CHAT_SERVER_EVENTS.MESSAGE_READ, event);
         }
         return { conversationId: input.conversationId };
     }

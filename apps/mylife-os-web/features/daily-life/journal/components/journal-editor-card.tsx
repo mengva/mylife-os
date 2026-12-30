@@ -122,7 +122,7 @@ export function JournalEditorCard({
                     <h2 className="font-display text-lg font-bold">{formatDayHeading(selectedDate, appLocale)}</h2>
                     {isFutureDate ? (
                         <p role="status" className="flex items-center gap-1.5 text-sm text-[var(--p-muted)]">
-                            <CalendarX2 className="size-4 shrink-0 text-[var(--p-sun)]" aria-hidden="true" />
+                            <CalendarX2 className="size-4 shrink-0 text-[var(--p-sun-text)]" aria-hidden="true" />
                             <span>{t("journal.futureLocked")}</span>
                         </p>
                     ) : (
@@ -314,7 +314,7 @@ export function JournalEditorCard({
                         {savedNotice && (
                             <span
                                 role="status"
-                                className="flex items-center gap-1.5 font-medium text-[var(--p-brand)]"
+                                className="flex items-center gap-1.5 font-medium text-[var(--p-brand-text)]"
                             >
                                 <CheckCircle2 className="size-4" />
                                 <span>{t("journal.saved")}</span>
@@ -325,7 +325,7 @@ export function JournalEditorCard({
                             variant="destructive"
                             disabled={!entry || isLoading}
                             onClick={onRequestDelete}
-                            className="border-[var(--p-expense)]/30 bg-[var(--p-expense)]/10 text-[var(--p-expense)] hover:bg-[var(--p-expense)]/20 focus-visible:border-[var(--p-expense)] focus-visible:ring-[var(--p-expense)]/25 dark:bg-[var(--p-expense)]/15 dark:hover:bg-[var(--p-expense)]/25"
+                            className="border-[var(--p-expense)]/30 bg-[var(--p-expense)]/10 text-[var(--p-expense-text)] hover:bg-[var(--p-expense)]/20 focus-visible:border-[var(--p-expense)] focus-visible:ring-[var(--p-expense)]/25"
                         >
                             <Trash2 className="mr-2 size-4" />
                             <span>{t("journal.del")}</span>
@@ -333,7 +333,7 @@ export function JournalEditorCard({
                         <Button
                             type="submit"
                             disabled={isLoading || isFutureDate || !canSave}
-                            className="bg-[var(--p-brand)] text-[var(--p-brand-foreground)] hover:opacity-90 focus-visible:border-[var(--p-brand)] focus-visible:ring-[var(--p-brand)]/30"
+                            className="bg-[var(--p-brand)] text-[var(--p-brand-foreground)] focus-visible:border-[var(--p-brand)] focus-visible:ring-[var(--p-brand)]/30"
                         >
                             {isLoading ? (
                                 <Loader2 className="mr-2 size-4 animate-spin" aria-hidden="true" />

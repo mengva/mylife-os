@@ -195,7 +195,7 @@ export function NotFoundPage() {
                         <div className="mt-[22px] flex flex-wrap justify-center gap-2.5">
                             <Button
                                 // asChild
-                                className="h-11 flex-1 rounded-xl bg-[var(--p-brand)] px-5 font-semibold text-[var(--p-brand-foreground)] hover:bg-[var(--p-brand)]/90 sm:flex-initial"
+                                className="h-11 flex-1 rounded-xl bg-[var(--p-brand)] px-5 font-semibold text-[var(--p-brand-foreground)] sm:flex-initial"
                             >
                                 <Link href="/dashboard" className="flex gap-x-1">
                                     <LayoutDashboard className="size-[18px]" aria-hidden="true" />
@@ -226,7 +226,7 @@ export function NotFoundPage() {
                                     <Link
                                         key={href}
                                         href={href}
-                                        className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--p-soft)] px-3.5 text-sm font-semibold text-[var(--p-brand)] no-underline transition-colors hover:bg-[var(--p-brand)] hover:text-white dark:bg-[var(--p-soft)] dark:hover:text-[var(--p-ink)]"
+                                        className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--p-soft)] px-3.5 text-sm font-semibold text-[var(--p-brand-text)] no-underline transition-colors hover:bg-[var(--p-brand)] hover:text-white dark:bg-[var(--p-soft)] dark:hover:text-[var(--p-ink)]"
                                     >
                                         <Icon className="size-[15px]" aria-hidden="true" />
                                         <span>{t(label)}</span>

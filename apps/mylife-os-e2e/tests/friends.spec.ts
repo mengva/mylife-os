@@ -1,6 +1,6 @@
-import type { Locator, Page } from "@playwright/test"
-import { composer, openChatBetween } from "./helpers/chat"
-import { expect, test } from "./helpers/test"
+import type { Locator, Page, Response } from "@playwright/test"
+import { composer, openChatBetween, sendButton } from "./helpers/chat"
+import { expect, resetRateLimits, test } from "./helpers/test"
 import { newUser, register, type User } from "./helpers/users"
 
 // Noy asks, Anna answers. Both have the app open, so each step also shows that the other one is told at once.
@@ -57,8 +57,11 @@ test("a request is in the friend's notifications at once, and accepting it tells
   // Seen once, the notification does not come back.
   await noy.getByRole("button", { name: "Notifications, 1 waiting" }).click()
   await expect(noy.getByRole("dialog")).toContainText("Accepted your friend request")
+  // The notification leaves before the server has saved that it was seen, and a reload would stop the request.
+  const saved = noy.waitForResponse((response) => response.url().includes("markAcceptancesSeen") && response.ok())
   await noy.keyboard.press("Escape")
   await expect(noy.getByRole("button", { name: "Notifications", exact: true })).toBeVisible()
+  await saved
   await noy.reload()
   await expect(tab(noy, "Friends", 1)).toBeVisible()
   await expect(noy.getByRole("button", { name: "Notifications", exact: true })).toBeVisible()
@@ -121,4 +124,62 @@ test("a blocked person cannot find the one who blocked, until they are unblocked
   await expect(tab(noy, "Blocked", 0)).toBeVisible()
   await search(anna, noyUser)
   await expect(anna.getByRole("button", { name: "Add friend" })).toBeVisible()
+})
+
+/** What the server tells Noy about Anna, in the chat, the lists and a search. The page shows only a part of it. */
+async function toldAboutAnna(chat: string): Promise<{ online: Set<unknown>; readAt: Set<unknown> }> {
+  const answers: Promise<string>[] = []
+  const listen = (response: Response) => {
+    if (response.url().includes("app.chat.") && response.ok()) answers.push(response.text())
+  }
+  await resetRateLimits()
+  await noy.goto("about:blank")
+  noy.on("response", listen)
+  await noy.goto(chat)
+  await expect(noy.getByRole("main").getByText("Hello Anna").last()).toBeVisible()
+  await noy.waitForLoadState("networkidle")
+  await search(noy, annaUser)
+  await expect(noy.getByRole("main").getByText("Anna Tester").first()).toBeVisible()
+  noy.off("response", listen)
+
+  const told = { online: new Set<unknown>(), readAt: new Set<unknown>() }
+  JSON.parse(`[${(await Promise.all(answers)).join(",")}]`, (key, value) => {
+    if (value?.firstName === "Anna") told.online.add(value.isOnline)
+    if (key === "otherLastReadAt") told.readAt.add(value)
+    return value
+  })
+  return told
+}
+
+test("only a friend is told that someone is online and has read a message", async () => {
+  await openChatBetween(noy, anna, annaUser)
+  const chat = noy.url()
+  await resetRateLimits()
+  // The first message of a chat makes both pages load their lists again, which can hide "Seen". So this is the second.
+  await composer(anna).fill("Hello Noy")
+  await sendButton(anna).click()
+  await expect(noy.getByRole("button", { name: /Anna Tester.*Hello Noy/ })).toBeVisible()
+  await Promise.all([noy, anna].map((page) => page.reload({ waitUntil: "networkidle" })))
+
+  await composer(noy).fill("Hello Anna")
+  await sendButton(noy).click()
+  await expect(noy.getByText("Seen")).toBeVisible()
+  await expect(noy.getByRole("main").getByText("Online", { exact: true })).toBeVisible()
+  const asFriend = await toldAboutAnna(chat)
+  expect([...asFriend.online]).toEqual([true])
+  expect([...asFriend.readAt]).toEqual([expect.any(String)])
+
+  // Noy has the chat open while Anna removes them as a friend.
+  await noy.goto(chat)
+  await expect(noy.getByRole("main").getByText("Online", { exact: true })).toBeVisible()
+  await anna.goto("/chat/friends")
+  await anna.getByRole("button", { name: "Remove friend" }).click()
+  await confirm(anna, "Remove Noy Tester from friends?", "Remove friend")
+  await expect(noy.getByText("You can only message friends.")).toBeVisible()
+  await expect(noy.getByRole("main").getByText("Offline", { exact: true })).toBeVisible()
+  await expect(noy.getByText("Seen")).toHaveCount(0)
+
+  const asStranger = await toldAboutAnna(chat)
+  expect([...asStranger.online]).toEqual([false])
+  expect([...asStranger.readAt]).toEqual([null])
 })

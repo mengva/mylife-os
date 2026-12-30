@@ -253,3 +253,37 @@ describe("friends: search and chat rules", () => {
         expect(await Friends.canChat(ME, THEM)).toBe(false);
     });
 });
+
+describe("friends: who is told that someone is online", () => {
+    /** What `search` and `overview` say about THEM, who is online. */
+    const seen = async (row: Record<string, unknown> | null, { iBlockedThem = false } = {}) => {
+        sockets.connect(THEM);
+        patch(Repo, "findActiveUserByEmail", async () => user(THEM));
+        patch(Repo, "findBlock", async (blocker: string) => (iBlockedThem && blocker === ME ? { id: "b1" } : null));
+        patch(Repo, "findPair", async () => (row ? pair(row) : null));
+        patch(Repo, "findAllForUser", async () => (row ? [pair(row)] : []));
+        patch(Repo, "findBlockedUsers", async () => (iBlockedThem ? [{ blocked: user(THEM) }] : []));
+        const found = await Friends.search(actor, { query: "them@example.test" });
+        const { friends, incoming, outgoing, blocked } = await Friends.overview(actor);
+        const listed = [...[...friends, ...incoming, ...outgoing].map((entry) => entry.user), ...blocked];
+        return { relation: found?.relation, found: found?.user.isOnline, listed: listed.map((entry) => entry.isOnline) };
+    };
+
+    it("a friend is", async () => {
+        expect(await seen({ status: "ACCEPTED" })).toEqual({ relation: "FRIEND", found: true, listed: [true] });
+    });
+
+    it("a stranger who knows the email is not", async () => {
+        expect(await seen(null)).toEqual({ relation: "NONE", found: false, listed: [] });
+    });
+
+    it("someone who only asked, or was asked or declined, is not", async () => {
+        expect(await seen({ status: "PENDING", requestedById: ME })).toEqual({ relation: "REQUEST_SENT", found: false, listed: [false] });
+        expect(await seen({ status: "PENDING", requestedById: THEM })).toEqual({ relation: "REQUEST_RECEIVED", found: false, listed: [false] });
+        expect(await seen({ status: "DECLINED", requestedById: ME })).toEqual({ relation: "NONE", found: false, listed: [] });
+    });
+
+    it("the one who blocked is not", async () => {
+        expect(await seen(null, { iBlockedThem: true })).toEqual({ relation: "BLOCKED", found: false, listed: [false] });
+    });
+});

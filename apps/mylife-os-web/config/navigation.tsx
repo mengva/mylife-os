@@ -303,3 +303,7 @@ export const resources: IResources[] = [
     ],
   },
 ];
+
+/** The name of a page in the menu, as a key of `layout/sidebar`; undefined for a page that is not in it. */
+export const pageTitleKey = (path: string): string | undefined =>
+  resources.flatMap((item): NavLink[] => [item, ...(item.sub ?? [])]).find(({ href }) => href === path)?.title;

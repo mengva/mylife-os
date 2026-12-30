@@ -14,3 +14,16 @@ export function resolveTrpcPath(apiPrefix) {
   }
   return `${prefix}/trpc`;
 }
+
+/**
+ * What is wrong with NEXT_PUBLIC_SITE_URL for a site that is online, or null. Kept in this folder because the
+ * Docker image copies it for next.config.js.
+ */
+export function siteUrlProblem(siteUrl) {
+  if (!siteUrl?.trim()) return "is not set";
+  const url = URL.canParse(siteUrl) ? new URL(siteUrl) : null;
+  if (!url || !/^https?:$/.test(url.protocol)) return "is not a full address";
+  if (/^(localhost|127\..*|0\.0\.0\.0|\[::1\])$/.test(url.hostname)) return "is the address of this computer";
+  if (url.protocol !== "https:") return "does not start with https://";
+  return null;
+}
