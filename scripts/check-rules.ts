@@ -96,7 +96,7 @@ for (const file of documents) {
  */
 const KNOWN_COLORS: Record<string, number> = {
   "apps/mylife-os-web/components/common/error-page.tsx": 1,
-  "apps/mylife-os-web/components/common/not-found.tsx": 3,
+  "apps/mylife-os-web/components/common/not-found.tsx": 2,
   "apps/mylife-os-web/components/layout/mobile-menu.tsx": 1,
   "apps/mylife-os-web/components/layout/app-sidebar.tsx": 10,
   "apps/mylife-os-web/components/layout/app-topbar.tsx": 1,

@@ -4,6 +4,7 @@ import { Download, Pause, Pencil, Play, Star } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
+import { HIGHLIGHT_ON_HOVER, HIGHLIGHTED } from "@/components/common/highlight"
 import { AudioKindBadge } from "@/components/music/audio-kind-badge"
 import { MusicCover } from "@/components/music/music-cover"
 import { formatDuration, formatFileSize } from "@/lib/music/music-format"
@@ -48,7 +49,7 @@ export function TrackList({ tracks, currentId, isPlaying, onPlay, onDownload, on
           <div
             key={track.id}
             role="row"
-            className={cn(ROW_GRID, "rounded-xl px-2.5 py-2 transition-colors hover:bg-brand-soft", isCurrent && "bg-brand-soft")}
+            className={cn(ROW_GRID, "rounded-xl px-2.5 py-2 transition-colors", isCurrent ? HIGHLIGHTED : HIGHLIGHT_ON_HOVER)}
           >
             <span role="cell">
               <button

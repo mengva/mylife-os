@@ -6,6 +6,8 @@ import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
 import { ConfirmDialog } from "@workspace/ui/components/confirm-dialog"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@workspace/ui/components/dialog"
+import { cn } from "@workspace/ui/lib/utils"
+import { HIGHLIGHT_ON_HOVER } from "@/components/common/highlight"
 import { Loading } from "@/components/common/loading"
 import { MusicLoadError } from "@/components/music/music-load-error"
 import { useFolderMutations, useFolders } from "../hooks/use-folders"
@@ -55,7 +57,7 @@ export function FolderManagerDialog({ onClose }: { onClose: () => void }) {
               ) : (
                 <ul className="space-y-1">
                   {folders.map((folder) => (
-                    <li key={folder.id} className="flex items-center gap-2 rounded-xl px-2 py-1.5 hover:bg-brand-soft">
+                    <li key={folder.id} className={cn("flex items-center gap-2 rounded-xl px-2 py-1.5", HIGHLIGHT_ON_HOVER)}>
                       {naming?.id === folder.id ? (
                         <FolderNameField
                           name={folder.name}

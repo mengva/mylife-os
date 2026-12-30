@@ -97,7 +97,8 @@ Safe in every palette and both modes: `text-foreground`, and the colored texts `
 White on the brand color (`bg-primary text-primary-foreground`) is safe too, but only just. Do not make it fainter, for
 example with `/85` or `opacity-75`. Under the mouse such a button gets darker, as in `button.tsx`, never paler or brighter.
 `text-muted-foreground`, for less important text, is safe on the page, a card and `bg-tint`. On `bg-brand-soft` use
-`text-foreground`, also when the ground changes only under the mouse. `text-contrast.spec.ts` checks some pages and buttons.
+`text-foreground`, also when the ground changes only under the mouse: a row takes `HIGHLIGHT_ON_HOVER`, or `HIGHLIGHTED` when
+it is chosen, from `components/common/highlight.ts`. `text-contrast.spec.ts` checks some pages, buttons and highlighted rows.
 
 ---
 
@@ -136,7 +137,7 @@ Checked on 2026-12-29. Changing a color of a palette always needs approval.
 
 | Pair | Light | Dark | Needs |
 |---|---|---|---|
-| `text-muted-foreground` on `bg-brand-soft` | teal 4.6, others 4.08 to 4.38 | 4.45 and more | 4.5 |
+| `text-muted-foreground` on `bg-brand-soft` (do not combine them, section 6) | teal 4.6, others 4.08 to 4.38 | 4.45 and more | 4.5 |
 | Bar or dot of wants, sun and the second accent on a card | 1.86 to 2.14 | 7.08 and more | 3 |
 | Bar or dot of the brand color on a card | 4.58 and more | ocean and indigo 2.74, others 3.30 and more | 3 |
 | Bar or dot of needs on a card | 3.72 and more | teal 2.87, others 3.02 and more | 3 |

@@ -67,7 +67,9 @@ export function SongImportDialog({ open, onOpenChange }: Props) {
             className={cn(
               "w-full rounded-2xl border-2 border-dashed px-5 py-7 text-center text-muted-foreground transition-colors",
               "focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60",
-              over ? "border-primary bg-brand-soft" : "border-border bg-muted hover:border-primary hover:bg-brand-soft",
+              over
+                ? "border-primary bg-brand-soft text-foreground"
+                : "border-border bg-muted hover:border-primary hover:bg-brand-soft hover:text-foreground",
             )}
           >
             <span className="mx-auto mb-2 grid size-12 place-items-center rounded-2xl bg-brand-soft text-primary">

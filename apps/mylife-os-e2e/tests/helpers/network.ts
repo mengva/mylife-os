@@ -55,3 +55,14 @@ export async function emptyList(page: Page, procedure: string): Promise<void> {
     await route.fulfill({ response, json: answers })
   })
 }
+
+/** Answers with something that is no list, so that whatever shows it breaks. */
+export async function breakAnswer(page: Page, procedure: string): Promise<void> {
+  await page.route((url) => calls(url, procedure), async (route) => {
+    const response = await route.fetch()
+    const answers = (await response.json()) as { result: { data: unknown } }[]
+    const asked = new URL(route.request().url()).pathname.replace(TRPC_PREFIX, "").split(",")
+    answers[asked.indexOf(procedure)]!.result.data = { json: {} }
+    await route.fulfill({ response, json: answers })
+  })
+}

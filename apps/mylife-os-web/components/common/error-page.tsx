@@ -43,7 +43,7 @@ const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
     ghost:
         "bg-transparent text-[var(--p-ink)] hover:bg-[var(--p-tint)]",
     secondary:
-        "bg-[var(--p-soft)] text-[var(--p-brand-text)] hover:brightness-95",
+        "bg-[var(--p-soft)] text-[var(--p-brand-text)] hover:text-[var(--p-ink)] hover:brightness-95",
 };
 
 const BUTTON_SIZES: Record<ButtonSize, string> = {

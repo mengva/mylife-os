@@ -6,6 +6,8 @@ import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@workspace/ui/components/dialog"
 import { NativeSelect, NativeSelectOption } from "@workspace/ui/components/native-select"
+import { cn } from "@workspace/ui/lib/utils"
+import { HIGHLIGHT_ON_HOVER } from "@/components/common/highlight"
 import { Loading } from "@/components/common/loading"
 import { MusicLoadError } from "@/components/music/music-load-error"
 import { formatDuration } from "@/lib/music/music-format"
@@ -86,7 +88,7 @@ export function SaveToPlaylistDialog({ song, onClose }: Props) {
                       type="button"
                       disabled={isChanging}
                       onClick={() => void save(playlist.id)}
-                      className="flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-brand-soft focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset disabled:opacity-50"
+                      className={cn("flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset disabled:opacity-50", HIGHLIGHT_ON_HOVER)}
                     >
                       <ListMusic className="size-4.5 shrink-0 text-primary" aria-hidden="true" />
                       <span className="min-w-0 flex-1 truncate font-medium">{playlist.name}</span>

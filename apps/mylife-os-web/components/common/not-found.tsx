@@ -226,7 +226,7 @@ export function NotFoundPage() {
                                     <Link
                                         key={href}
                                         href={href}
-                                        className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--p-soft)] px-3.5 text-sm font-semibold text-[var(--p-brand-text)] no-underline transition-colors hover:bg-[var(--p-brand)] hover:text-white dark:bg-[var(--p-soft)] dark:hover:text-[var(--p-ink)]"
+                                        className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--p-soft)] px-3.5 text-sm font-semibold text-[var(--p-brand-text)] no-underline transition-colors hover:bg-[var(--p-brand)] hover:text-[var(--p-brand-foreground)]"
                                     >
                                         <Icon className="size-[15px]" aria-hidden="true" />
                                         <span>{t(label)}</span>

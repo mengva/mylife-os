@@ -1,6 +1,9 @@
 import type { Locator, Page } from "@playwright/test"
 import { PALETTES } from "../../mylife-os-web/theme/palettes"
+import { composer, openChatBetween, sendButton } from "./helpers/chat"
 import { addTransaction, createAccount, transactionRow } from "./helpers/finance"
+import { breakAnswer } from "./helpers/network"
+import { createPlaylist, createSongWithAudio, listenedTo, openSong, playInLibrary } from "./helpers/music"
 import { expect, test } from "./helpers/test"
 import { newUser, register } from "./helpers/users"
 
@@ -84,6 +87,19 @@ async function weakTextsInEveryPalette(page: Page, where: string): Promise<strin
   return problems
 }
 
+/** Collects the texts that are too weak while the mouse is over something. */
+function hoverCheck(page: Page) {
+  const problems: string[] = []
+  const hover = async (target: Locator, name: string) => {
+    await page.waitForLoadState("networkidle")
+    await target.hover()
+    problems.push(...(await weakTextsInEveryPalette(page, name)))
+    // Still there: nothing else came between the mouse and it.
+    expect(await target.evaluate((element) => element.matches(":hover")), name).toBe(true)
+  }
+  return { problems, hover }
+}
+
 test("text can be read in every palette, light and dark", async ({ page }) => {
   test.setTimeout(120_000)
   await register(page, newUser())
@@ -110,15 +126,7 @@ test("a button can still be read under the mouse", async ({ page }) => {
   await page.goto("/finance/transactions")
   await addTransaction(page, { type: "Expense", amount: 45, note: "Coffee" })
 
-  const problems: string[] = []
-  const hover = async (button: Locator, name: string) => {
-    await page.waitForLoadState("networkidle")
-    await button.hover()
-    problems.push(...(await weakTextsInEveryPalette(page, name)))
-    // Still there: nothing else came between the mouse and the button.
-    expect(await button.evaluate((element) => element.matches(":hover")), name).toBe(true)
-  }
-
+  const { problems, hover } = hoverCheck(page)
   await hover(page.getByRole("main").getByRole("button", { name: "New transaction" }), "main button")
   await hover(page.getByRole("banner").getByRole("link", { name: "New transaction" }), "button in the top bar")
   await transactionRow(page, "Coffee").getByRole("button", { name: "Delete" }).click()
@@ -127,5 +135,83 @@ test("a button can still be read under the mouse", async ({ page }) => {
   await hover(page.getByRole("main").getByRole("button", { pressed: false }).filter({ hasText: /\d/ }).first(), "music filter")
   await page.goto("/daily-life/journal")
   await hover(page.getByRole("main").getByRole("button", { name: "Write today" }), "button of the journal")
+  expect(problems).toEqual([])
+})
+
+test("a highlighted playlist, version or upload box can be read", async ({ page }) => {
+  test.setTimeout(120_000)
+  await register(page, newUser())
+  await createSongWithAudio(page, "Long song", 60)
+  const main = page.getByRole("main")
+  const { problems, hover } = hoverCheck(page)
+  await hover(main.getByRole("button", { name: /\d+ MB/ }), "upload box")
+
+  await createPlaylist(page, "Evening", ["Long song"])
+  await hover(main.getByRole("button", { name: /^Evening/ }), "playlist")
+  await hover(main.getByRole("listitem").filter({ hasText: "Long song" }), "track of a playlist")
+  await page.goto("/music/versions")
+  await hover(main.getByRole("button", { name: /Long song\s*1 version/ }), "song with versions")
+
+  await page.goto("/music/songs")
+  await (await openSong(page, "Long song")).getByRole("button", { name: "Save to playlist" }).click()
+  await hover(page.getByRole("dialog").last().getByRole("button", { name: /^Evening/ }), "playlist to save to")
+  expect(problems).toEqual([])
+})
+
+test("a highlighted folder, song or listen can be read", async ({ page }) => {
+  test.setTimeout(120_000)
+  await register(page, newUser())
+  await createSongWithAudio(page, "Long song", 60)
+  const main = page.getByRole("main")
+  const { problems, hover } = hoverCheck(page)
+  await page.goto("/music/songs")
+  await page.getByRole("button", { name: "New folder" }).click()
+  const folders = page.getByRole("dialog", { name: "Folders" })
+  await folders.getByRole("button", { name: "New folder" }).click()
+  await folders.getByLabel("Folder name").fill("Pop")
+  await folders.getByRole("button", { name: "Create" }).click()
+  await hover(folders.getByRole("listitem").filter({ hasText: "Pop" }), "folder")
+  await page.keyboard.press("Escape")
+  await main.getByRole("button", { name: "Import" }).first().click()
+  await hover(page.getByRole("dialog").getByRole("button", { name: /\d+ MB/ }), "import box")
+
+  // The song that plays is always highlighted, also without the mouse.
+  await playInLibrary(page, "Long song")
+  await page.mouse.move(0, 0)
+  problems.push(...(await weakTextsInEveryPalette(page, "song that plays")))
+  await listenedTo(page, 6)
+  await page.goto("/music/history")
+  await hover(main.getByRole("listitem").filter({ hasText: "Long song" }), "history")
+  expect(problems).toEqual([])
+})
+
+test("a new message in the notifications can be read under the mouse", async ({ page, newBrowser }) => {
+  test.setTimeout(120_000)
+  const friendPage = await newBrowser()
+  const friend = newUser("Anna")
+  await register(page, newUser())
+  await register(friendPage, friend)
+  await openChatBetween(page, friendPage, friend)
+  await page.goto("/dashboard")
+  await composer(friendPage).fill("Hello")
+  await sendButton(friendPage).click()
+  await page.getByRole("button", { name: /^Notifications, / }).click()
+
+  const { problems, hover } = hoverCheck(page)
+  await hover(page.getByRole("dialog").getByRole("link", { name: /Anna Tester/ }), "notification")
+  expect(problems).toEqual([])
+})
+
+test("the links of the page for a wrong address and the page for an error can be read under the mouse", async ({ page }) => {
+  test.setTimeout(120_000)
+  const { problems, hover } = hoverCheck(page)
+  await page.goto("/no-such-page")
+  await hover(page.getByRole("navigation", { name: "Quick links" }).getByRole("link").first(), "quick link")
+
+  await register(page, newUser())
+  // An answer the menu cannot show breaks the whole screen, not only the page.
+  await breakAnswer(page, "app.chat.conversations.list")
+  await page.goto("/dashboard")
+  await hover(page.getByRole("button", { name: "Copy" }), "button of the error page")
   expect(problems).toEqual([])
 })

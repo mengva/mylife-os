@@ -5,6 +5,7 @@ import { ChevronDown, ChevronUp, Pause, Play, Trash2, X } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
+import { HIGHLIGHT_ON_HOVER, HIGHLIGHTED } from "@/components/common/highlight"
 import { AudioKindBadge } from "@/components/music/audio-kind-badge"
 import { MusicCover } from "@/components/music/music-cover"
 import { formatDuration } from "@/lib/music/music-format"
@@ -71,8 +72,8 @@ export function PlaylistDetail({ playlist, busy, onDelete, onAdd, onRemove, onMo
                 key={audioId}
                 aria-current={isCurrent || undefined}
                 className={cn(
-                  "grid grid-cols-[28px_40px_1fr_auto] items-center gap-3 rounded-xl px-2.5 py-2 transition-colors hover:bg-brand-soft sm:grid-cols-[28px_40px_1fr_auto_auto_auto]",
-                  isCurrent && "bg-brand-soft",
+                  "grid grid-cols-[28px_40px_1fr_auto] items-center gap-3 rounded-xl px-2.5 py-2 transition-colors sm:grid-cols-[28px_40px_1fr_auto_auto_auto]",
+                  isCurrent ? HIGHLIGHTED : HIGHLIGHT_ON_HOVER,
                 )}
               >
                 <span className="text-center tabular-nums text-muted-foreground">{index + 1}</span>

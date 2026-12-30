@@ -5,6 +5,7 @@ import { useT } from "next-i18next/client"
 import { cn } from "@workspace/ui/lib/utils"
 import { Input } from "@workspace/ui/components/input"
 import { SONG_SEARCH_MAX_LENGTH } from "@workspace/shared/schema/music"
+import { HIGHLIGHT_ON_HOVER, HIGHLIGHTED } from "@/components/common/highlight"
 import { MusicCover } from "@/components/music/music-cover"
 import { LibraryPager } from "@/components/music/library-pager"
 import { NS, SONG_PICKER_PAGE_SIZE } from "../versions.constants"
@@ -50,8 +51,8 @@ export function SongPickerList({ songs, total, page, search, selectedId, onSearc
             onClick={() => onSelect(song.id)}
             aria-current={song.id === selectedId}
             className={cn(
-              "flex w-full items-center gap-3 rounded-xl p-2.5 text-left transition-colors hover:bg-brand-soft focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-              song.id === selectedId && "bg-brand-soft",
+              "flex w-full items-center gap-3 rounded-xl p-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+              song.id === selectedId ? HIGHLIGHTED : HIGHLIGHT_ON_HOVER,
             )}
           >
             <MusicCover seed={song.id} title={song.title} imageUrl={song.cover?.thumbnailUrl} />

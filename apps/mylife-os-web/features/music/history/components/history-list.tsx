@@ -4,6 +4,8 @@ import { useMemo } from "react"
 import { Trash2 } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
+import { cn } from "@workspace/ui/lib/utils"
+import { HIGHLIGHT_ON_HOVER } from "@/components/common/highlight"
 import { MusicCover } from "@/components/music/music-cover"
 import { usePlayerStore } from "@/features/music/player"
 import { formatDayHeading } from "@/lib/dates/dates"
@@ -59,7 +61,7 @@ export function HistoryList({ entries, onRemove }: Props) {
               {day.entries.map((entry) => (
                 <li
                   key={entry.id}
-                  className="grid grid-cols-[44px_1fr_auto] items-center gap-3 rounded-xl px-2.5 py-2 transition-colors hover:bg-brand-soft"
+                  className={cn("grid grid-cols-[44px_1fr_auto] items-center gap-3 rounded-xl px-2.5 py-2 transition-colors", HIGHLIGHT_ON_HOVER)}
                 >
                   <MusicCover seed={entry.song.id} title={entry.song.title} imageUrl={entry.song.coverUrl} />
                   <div className="min-w-0">

@@ -11,6 +11,7 @@ import { Button, buttonVariants } from "@workspace/ui/components/button"
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@workspace/ui/components/popover"
 import { cn } from "@workspace/ui/lib/utils"
 import type { FriendRequestAction } from "@workspace/shared/schema/chat"
+import { HIGHLIGHT_ON_HOVER } from "@/components/common/highlight"
 import {
   ChatAvatar,
   CONVERSATIONS_NS as CHAT_NS,
@@ -196,7 +197,10 @@ export function TopbarNotifications() {
                   <Link
                     href={conversationHref(chat.id)}
                     onClick={close}
-                    className="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-brand-soft focus-visible:bg-brand-soft focus-visible:outline-none"
+                    className={cn(
+                      "flex items-center gap-3 px-4 py-2.5 transition-colors focus-visible:bg-brand-soft focus-visible:outline-none focus-visible:[&_.text-muted-foreground]:text-foreground",
+                      HIGHLIGHT_ON_HOVER
+                    )}
                   >
                     <ChatAvatar name={chat.title} src={chat.avatar} isOnline={chat.otherUser?.isOnline} />
                     <span className="min-w-0 flex-1">

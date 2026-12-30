@@ -88,3 +88,20 @@ export async function openHistory(page: Page): Promise<Locator> {
   await expect(page.getByRole("heading", { name: "Listening history" }).last()).toBeVisible()
   return page.getByRole("main").getByRole("listitem")
 }
+
+/** A track in the open playlist. */
+export const track = (page: Page, song: string) => page.getByRole("main").getByRole("listitem").filter({ hasText: `${song}.wav` })
+
+/** Makes a playlist of these songs, in this order, and leaves its page open. */
+export async function createPlaylist(page: Page, name: string, songs: string[]): Promise<void> {
+  await page.goto("/music/playlists")
+  await page.getByRole("button", { name: "New playlist" }).click()
+  await page.getByLabel("Playlist name…").fill(name)
+  await page.getByRole("button", { name: "Create" }).click()
+  await expect(page.getByRole("heading", { name, exact: true, level: 2 })).toBeVisible()
+  for (const song of songs) {
+    await page.getByLabel("Add audio…").selectOption({ label: `${song} · ${song}.wav · 1:00` })
+    await page.getByRole("button", { name: "Add", exact: true }).click()
+    await expect(track(page, song)).toBeVisible()
+  }
+}

@@ -36,7 +36,9 @@ export function UploadDropZone({ onFiles }: { onFiles: (files: FileList) => void
         className={cn(
           "w-full rounded-2xl border-2 border-dashed px-5 py-9 text-center text-muted-foreground transition-colors",
           "focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-          over ? "border-primary bg-brand-soft" : "border-border bg-muted hover:border-primary hover:bg-brand-soft",
+          over
+            ? "border-primary bg-brand-soft text-foreground"
+            : "border-border bg-muted hover:border-primary hover:bg-brand-soft hover:text-foreground",
         )}
       >
         <span className="mx-auto mb-3 grid size-14 place-items-center rounded-2xl bg-brand-soft text-primary">

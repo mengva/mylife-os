@@ -4,6 +4,7 @@ import type { ReactNode } from "react"
 import { ListMusic } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { cn } from "@workspace/ui/lib/utils"
+import { HIGHLIGHT_ON_HOVER, HIGHLIGHTED } from "@/components/common/highlight"
 import { formatDuration } from "@/lib/music/music-format"
 import { NS } from "../playlists.constants"
 import type { PlaylistSummary } from "../playlists.types"
@@ -39,8 +40,8 @@ export function PlaylistList({ playlists, selectedId, onSelect, form }: Props) {
             onClick={() => onSelect(p.id)}
             aria-current={p.id === selectedId}
             className={cn(
-              "flex w-full items-center gap-3 rounded-xl p-2.5 text-left transition-colors hover:bg-brand-soft focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-              p.id === selectedId && "bg-brand-soft",
+              "flex w-full items-center gap-3 rounded-xl p-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+              p.id === selectedId ? HIGHLIGHTED : HIGHLIGHT_ON_HOVER,
             )}
           >
             <PlaylistCover songs={p.coverSongs} />

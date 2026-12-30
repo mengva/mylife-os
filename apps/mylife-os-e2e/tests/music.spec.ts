@@ -1,8 +1,8 @@
-import type { Page } from "@playwright/test"
 import { expectDownload, storedFiles, watchUploads } from "./helpers/download"
 import { confirmDelete } from "./helpers/finance"
 import { menuLink, openMenuGroup } from "./helpers/menu"
 import {
+  createPlaylist,
   createSong,
   createSongWithAudio,
   expectPlaying,
@@ -12,6 +12,7 @@ import {
   playerBar,
   playInLibrary,
   songCard,
+  track,
   wav,
 } from "./helpers/music"
 import { expect, test } from "./helpers/test"
@@ -357,21 +358,6 @@ test("a song is saved to a playlist from its lyrics, once", async ({ page }) => 
   await page.goto("/music/playlists")
   await expect(page.getByRole("main").getByRole("listitem").filter({ hasText: "Long song.wav" })).toHaveCount(1)
 })
-
-/** Makes a playlist of these songs, in this order, and leaves its page open. */
-async function createPlaylist(page: Page, name: string, songs: string[]): Promise<void> {
-  await page.goto("/music/playlists")
-  await page.getByRole("button", { name: "New playlist" }).click()
-  await page.getByLabel("Playlist name…").fill(name)
-  await page.getByRole("button", { name: "Create" }).click()
-  await expect(page.getByRole("heading", { name, exact: true, level: 2 })).toBeVisible()
-  for (const song of songs) {
-    await page.getByLabel("Add audio…").selectOption({ label: `${song} · ${song}.wav · 1:00` })
-    await page.getByRole("button", { name: "Add", exact: true }).click()
-    await expect(track(page, song)).toBeVisible()
-  }
-}
-const track = (page: Page, song: string) => page.getByRole("main").getByRole("listitem").filter({ hasText: `${song}.wav` })
 
 test("a playlist plays in its order on every page, also after a look at the library", async ({ page }) => {
   for (const song of ["One", "Two", "Three"]) await createSongWithAudio(page, song, 60)
