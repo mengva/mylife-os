@@ -44,18 +44,21 @@ describe("proxy", () => {
     expect(response.headers.get("location")).toBe("https://app.test/login");
   });
 
-  it("still removes the language from the address and keeps it in a cookie", async () => {
+  it("removes the language from the address and keeps it in a cookie for a year", async () => {
     for (const locale of ["lo", "en", "th", "zh"]) {
       const response = await visit(`/${locale}/login?next=1`);
       expect(response.headers.get("location")).toBe("https://app.test/login?next=1");
       expect(response.headers.get("set-cookie")).toContain(`NEXT_LOCALE=${locale}`);
+      expect(response.headers.get("set-cookie")).toContain("Max-Age=31536000");
     }
   });
 
-  it("keeps the chosen language, and uses English for one the app does not have", async () => {
-    for (const [cookie, expected] of [["th", "th"], ["zh", "zh"], ["lo", "lo"], ["fr", "en"]]) {
-      const response = await visit("/login", { cookie: `NEXT_LOCALE=${cookie}` });
-      expect(response.headers.get("set-cookie")).toContain(`NEXT_LOCALE=${expected}`);
+  // An answer that comes after the user chose another language would bring the earlier one back.
+  it("does not write the language cookie on a page or a redirect, with or without a choice", async () => {
+    for (const path of ["/", "/login", "/dashboard", "/no-such-page"]) {
+      for (const cookie of ["", "NEXT_LOCALE=th", "NEXT_LOCALE=fr", "NEXT_LOCALE=lo; tok_auth=a-session"]) {
+        expect((await visit(path, { cookie })).headers.get("set-cookie")).toBeNull();
+      }
     }
   });
 });
@@ -78,10 +81,6 @@ describe("content security policy", () => {
     const nonces = [await visit("/login", forged), await visit("/login", forged)].map((r) => forwarded(r, "x-nonce"));
     expect(new Set(nonces).size).toBe(2);
     expect(nonces).not.toContain("forged");
-  });
-
-  it("keeps the language cookie on the page", async () => {
-    expect((await visit("/login")).headers.get("set-cookie")).toContain("NEXT_LOCALE=en");
   });
 
   it("does not touch API calls", async () => {

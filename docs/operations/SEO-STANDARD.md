@@ -89,7 +89,8 @@ the redirect to sign-in and `robots.ts` both use that list.
 
 A page has **one address for all languages**. The language is in the cookie `NEXT_LOCALE`.
 
-- `/lo/...`, `/th/...`, `/zh/...` and `/en/...` only save the language and lead to the address without it.
+- `/lo/...`, `/th/...`, `/zh/...` and `/en/...` only save the language, for one year, and lead to the address without it.
+- The language menu saves it for one year too. A page never writes the cookie: a late answer would bring an earlier language back.
 - Someone without the cookie gets English. The language of the browser is not used.
 - So do not add `hreflang`, or addresses with a language in the sitemap: these pages do not exist.
 
