@@ -13,7 +13,7 @@ Which tests an API needs is in section 7 of `AGENTS.md`; that section wins. Extr
 | Kind | Where | Tool | Proves |
 |---|---|---|---|
 | Server | next to the file, `*.test.ts` in `apps/mylife-os-server/src` | `bun test` | Rules, permissions, answers in every language |
-| Tables | `util.databaseRules.test.ts`, `media.tables.test.ts` | `bun test` with PostgreSQL in memory | Every migration runs, and the database refuses wrong values |
+| Tables | `util.databaseRules.test.ts`, `media.tables.test.ts`, `trash.tables.test.ts` | `bun test` with PostgreSQL in memory | Every migration runs, the database refuses wrong values, and the trash brings everything back |
 | Web | next to the file, `*.test.ts` in `apps/mylife-os-web` | `bun test` | Calculations, formats, state, translations |
 | Browser | `apps/mylife-os-e2e/tests/*.spec.ts` | Playwright with Chrome | What a person does, from the page to the table |
 
@@ -32,9 +32,9 @@ There is no library that shows a React component in a unit test. So:
 | New shared Zod schema | Its rules, with one Lao message, in the test of the server feature that uses it |
 | New table, column or CHECK rule | Good and bad values in `util.databaseRules.test.ts` (`docs/architecture/DATABASE-STANDARD.md`) |
 | New calculation or format in the web app | A test of the function |
-| New page | Nothing: `pages.spec.ts` finds it. Give it a heading and texts in four languages |
+| New page | Nothing: `pages.spec.ts` and `page-titles.test.ts` find it. Give it a heading, a title and texts in four languages |
 | New step a person takes (save, delete, upload, sign in) | A browser test |
-| New kind of data in the trash | Delete, restore and permanent delete |
+| New kind of data in the trash, or a new column or table that belongs to one | Delete, restore and permanent delete, and its row in `trash.tables.test.ts` |
 | Fixed bug | A test that fails without the fix |
 | Text, color or space only | No new test. Look at it: `docs/ui/DYNAMIC-PALETTE-THEME.md` |
 
@@ -60,6 +60,7 @@ Copy `src/modules/music/songs/`.
 | `createPatcher` (`util.testHelpers.ts`) | Replace a repository method, then put it back |
 | `errorOf`, `money`, `fakeSockets` (`util.testHelpers.ts`) | Read an error, compare an amount, watch live events |
 | `createTestDatabase` (`util.testDatabase.ts`) | A PostgreSQL in memory with every migration |
+| `createTestPrisma` (`util.testDatabase.ts`) | Prisma on that database, to run a real service or repository. One transaction at a time |
 
 - Import a service only after the settings: `await import("@/server/config/config.env")`, as `songs.services.test.ts` does.
 - Compare money with `toEqual(money(...))`, not with a number.
@@ -156,10 +157,12 @@ A new feature, or the first test of a kind, changes this table in the same task.
 | `settings`: backup, preferences, profile | Yes | Yes | `settings` |
 | `settings/activity-history` | Yes | Yes | `settings` |
 
-Rules for the whole project: values of the database (`util.databaseRules.test.ts`), four languages (`locales.test.ts`,
+Rules for the whole project: values of the database (`util.databaseRules.test.ts`), a complete restore from the trash
+(`trash.tables.test.ts`), four languages (`locales.test.ts`,
 `resources.test.ts`), limits and headers (`middleware.http.rateLimit.test.ts`, `app.security.test.ts`, `app.longLists.test.ts`), permissions
 (`trpc.permissions.test.ts`), every page on a phone (`pages.spec.ts`), errors that belong to their field
-(`form-errors.spec.ts`, `empty-amounts.spec.ts`), names for screen readers (`screen-reader-texts.spec.ts`), and the chosen language (`language.spec.ts`).
+(`form-errors.spec.ts`, `empty-amounts.spec.ts`), names for screen readers (`screen-reader-texts.spec.ts`), the keyboard (`keyboard.spec.ts`), the chosen language (`language.spec.ts`),
+the color of the browser bar (`browser-bar.spec.ts`), and text that can be read in every palette (`palettes.test.ts`, `text-contrast.spec.ts`).
 
 ---
 

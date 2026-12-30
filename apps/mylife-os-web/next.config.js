@@ -1,5 +1,6 @@
 /* eslint-disable no-undef */
-import { resolveApiBaseUrl, resolveTrpcPath } from './lib/api-url/api-url.js';
+import { PHASE_PRODUCTION_BUILD } from 'next/constants.js';
+import { resolveApiBaseUrl, resolveTrpcPath, siteUrlProblem } from './lib/api-url/api-url.js';
 import { getStaticSecurityHeaders } from './lib/security-headers/static-headers.js';
 import { config as loadEnv } from 'dotenv';
 import { resolve } from 'node:path';
@@ -26,14 +27,29 @@ const sharedEnvKeys = [
   'ALLOWED_FILE_SIGNATURES',
 ];
 
-/** @type {import('next').NextConfig} */
 const apiBaseUrl = resolveApiBaseUrl(
   process.env.NEXT_PUBLIC_API_URL,
   process.env.NEXT_PUBLIC_API_BASE_URL,
 );
 const trpcPath = resolveTrpcPath(process.env.NEXT_PUBLIC_API_PREFIX);
 
-export default {
+/** The address of the site is fixed by the build: one for this computer leads search engines and shared links nowhere. */
+const warnAboutSiteUrl = () => {
+  const problem = siteUrlProblem(process.env.NEXT_PUBLIC_SITE_URL);
+  // Once: a build reads this file in several processes, and each gets the environment of the first.
+  // This is a note to those processes, not a setting, so turbo.json does not need to know it.
+  /* eslint-disable turbo/no-undeclared-env-vars */
+  if (!problem || process.env.SITE_URL_WARNED) return;
+  process.env.SITE_URL_WARNED = 'true';
+  /* eslint-enable turbo/no-undeclared-env-vars */
+  console.warn(
+    `\n⚠ NEXT_PUBLIC_SITE_URL ${problem}. The sitemap, robots.txt and shared links use this address.\n` +
+      '  Before the site goes online, set it (like https://your-domain.com) and build again: docs/operations/DOCKER.md, section 2.\n',
+  );
+};
+
+/** @type {import('next').NextConfig} */
+const nextConfig = {
   // The e2e tests build into a folder of their own (apps/mylife-os-e2e).
   distDir: process.env.NEXT_DIST_DIR || '.next',
   devIndicators: false,
@@ -53,3 +69,9 @@ export default {
     ];
   },
 };
+
+/** @param {string} phase */
+export default function config(phase) {
+  if (phase === PHASE_PRODUCTION_BUILD) warnAboutSiteUrl();
+  return nextConfig;
+}

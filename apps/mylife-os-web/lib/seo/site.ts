@@ -31,14 +31,12 @@ const DEV_SITE_URL = "http://localhost:3000"
 
 /**
  * Absolute site origin for canonical URLs, Open Graph, sitemap and robots.
- * Set NEXT_PUBLIC_SITE_URL to the production domain (e.g. https://mylifeos.app).
+ * Set NEXT_PUBLIC_SITE_URL to the production domain (e.g. https://mylifeos.app). When it is missing or not an
+ * address, the build warns (next.config.js) and uses this computer.
  */
 export const getSiteUrl = (): URL => {
-  try {
-    return new URL(publicEnv.siteUrl || DEV_SITE_URL)
-  } catch {
-    return new URL(DEV_SITE_URL)
-  }
+  const url = URL.parse(publicEnv.siteUrl ?? "")
+  return url && /^https?:$/.test(url.protocol) ? url : new URL(DEV_SITE_URL)
 }
 
 /** Absolute URL for a path on this site. */
