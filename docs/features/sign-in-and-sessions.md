@@ -105,7 +105,7 @@ Test files are in `apps/mylife-os-server/src/modules/auth/` unless another place
 | 21 | `requireAuth` **refuses** the request when 19 or 20 fail, or the device is revoked or not the right one | `util.authMiiddleware.test.ts`, with real keys: "refuses a stolen cookie: the request is signed by another key", "is refused, although its signature is right", and one for each other check |
 | 22 | All calls of one batch are checked once | `trpc.procedures.test.ts`: "checks auth once per request, so every procedure of the batch passes" |
 | 23 | Sign-out clears the cookie always, and ends the session only when the browser proves that it is its own | `auth.lifecycle.test.ts`: "clears an invalid cookie without revoking any session" and the next test |
-| 24 | A password reset closes all live connections of the user | `auth.resetPassword.test.ts` |
+| 24 | A password reset closes all live connections of the user, and tells the user by email. A mail that fails does not stop the reset | `auth.resetPassword.test.ts`; browser: `email-code.spec.ts` |
 | 25 | Sign-out and removing a device close the live connections of that device | `auth.codes.test.ts`: "signing out closes the live connections of this device only", "removing another device ends its sessions, its trust and its live connections" |
 | 26 | The next person in the same tab sees nothing of the one before | Browser: `session.spec.ts`: "the next person in the same tab does not see the data of the one before" |
 | 27 | A page stays open when the server does not answer for a moment. Only a refusal signs out | Browser: `session.spec.ts`: "a form keeps its text while the server does not answer for a moment" |
@@ -142,7 +142,7 @@ Test files are in `apps/mylife-os-server/src/modules/auth/` unless another place
 |---|---|
 | Tables `user`, `userCredentials`, `UserDevice`, `UserSession`, `DeviceVerification` | Accounts, devices, sessions, codes for a new device |
 | Redis | All other codes, limits, used request ids. **Without Redis nobody can sign in** |
-| Email | Every code, and the notice that the password was changed |
+| Email | Every code, and the notice that the password was changed or reset |
 | Activity history (settings) | A registration is written there |
 
 Admin and chat also end or use sessions: `docs/architecture/DEPENDENCY-MAP.md`.
@@ -155,5 +155,4 @@ Admin and chat also end or use sessions: `docs/architecture/DEPENDENCY-MAP.md`.
 |---|---|
 | The time that hides whether an email exists | Missing test |
 | A stolen device: removing it is not enough when the thief knows the password and can read the email. The list of devices says to change the password too | Known limit |
-| A password **reset** sends no notice by email. A change does | Open question for the owner |
 | Asking for a new code to sign in shows an error when the email cannot be sent. The first code hides it, so that nobody can tell which email exists | Known Issue, small |

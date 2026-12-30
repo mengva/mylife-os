@@ -1400,6 +1400,8 @@ export class tRPCAuthServices {
             await Promise.all([
                 repo.deletePasswordResetAttempts(session.userId),
                 repo.deletePasswordResetSession(token),
+                // The new password is saved: a failed mail never fails the reset.
+                this.sendAuthNoticeEmail({ kind: "passwordChanged", to: session.email, locale: authContext.locale }),
             ]);
             this.recordClearCookie(cookies, RESET_TOKEN_NAME);
             // Every session was revoked, including any on this browser.

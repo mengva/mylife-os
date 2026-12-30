@@ -95,6 +95,8 @@ test("a forgotten password is replaced with a code, and every device is signed o
   await other.locator('input[name="code"]').fill(code)
   await other.getByRole("button", { name: "Reset password" }).click()
   await expect(other.getByRole("heading", { name: "Password updated" })).toBeVisible()
+  // The code, and then the notice that the password was changed.
+  await expect.poll(() => countMails(user.email)).toBe(mails + 2)
 
   await page.goto("/settings/profile")
   await expect(page).toHaveURL(/\/login/)
