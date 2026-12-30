@@ -43,6 +43,7 @@ the signature, Upstash itself.
   phone, so a new page needs no change there. A new language does.
 - Greeting boxes are closed for you; `test.use({ withoutGreetings: false })` keeps them.
 - When a test fails, look in `test-results/`: a screenshot and a trace
-  (`bunx playwright show-trace <trace.zip>`). In CI they are the artifact `e2e-report`.
+  (`bunx playwright show-trace <trace.zip>`). CI runs the tests in two halves (`--shard=1/2`, `--shard=2/2`),
+  and keeps these files as the artifacts `e2e-report-1` and `e2e-report-2`.
 - When the **build** stops with "node process exited before we could connect to it", its cache is damaged. Delete
   `apps/mylife-os-web/.next-e2e/cache/turbopack` and build again; Next.js makes the folder new.
