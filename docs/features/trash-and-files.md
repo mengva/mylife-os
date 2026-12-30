@@ -15,6 +15,7 @@ Cloudinary and follow the data they belong to. Who may see which file is in `doc
 | Trash | `apps/mylife-os-server/src/modules/settings/trash/trash.services.ts` |
 | One handler for each kind of data | `trash.handlers.ts` and the other `trash.handlers.*.ts` beside it |
 | Files: upload, check, clean-up | `apps/mylife-os-server/src/modules/media/media.services.ts`, `media.repository.ts` |
+| Videos without the place where they were recorded | `media.videoPrivacy.ts` beside it |
 | Kinds, sizes and folders of files | `MEDIA_PURPOSE_RULES` in `media.utils.ts` |
 | Cloudinary | `media.storage.ts` |
 | Page `/settings/trash` and "Undo" | `apps/mylife-os-web/features/settings/trash/` |
@@ -89,6 +90,8 @@ data → delete → in the trash (30 days) → restore → data
 | 20 | At most 30 uploads waiting for one user in an hour | "refuses when the caller started too many uploads in the last hour" |
 | 21 | The original can be downloaded only by its owner, and not from the trash | `media.repository.test.ts`: "the original can be downloaded only by the one who has it in their library, not by a chat or from the trash" |
 | 22 | Both clean-ups start with the server: after 60 and 90 seconds, then once a day | **Not tested.** What they do is tested, their timer is not |
+| 23 | Viewing a video never shows where it was recorded, in any part of it. The stored file does not change | `media.videoPrivacy.test.ts`; `rest/media.router.test.ts`: "never says where a video was recorded, also to its owner and in any part" |
+| 24 | A video whose structure cannot be read is not sent (503) | `rest/media.router.test.ts`: "does not send a video whose structure it cannot read" |
 
 ---
 
@@ -105,7 +108,7 @@ data → delete → in the trash (30 days) → restore → data
 |---|---|
 | `NOT_FOUND` | Not there, too old, or of someone else |
 | `CONFLICT` | It cannot come back now, with the reason in the user's language |
-| 404 and 503 for a private file | The file is gone; Cloudinary does not answer |
+| 404 and 503 for a private file | The file is gone; Cloudinary does not answer, or the video cannot be read (rule 24) |
 
 ---
 
@@ -129,5 +132,6 @@ texts and the row on the trash page in four languages, and tests for delete, res
 |---|---|
 | Rules 1 and 22 | Missing tests. Rule 1 needs a real database |
 | Nothing here was tested with the real Cloudinary. The tests use a copy of its behavior | Not tested |
+| Rules 23 and 24 with a video of a real phone | Not tested. Checked once by hand with playable MOV and MP4 files made on a Mac |
 | `apps/mylife-os-server/src/server/server.ts` says that files are removed "after 30 days". It is 37 | Wrong comment, not corrected |
 | Two servers would both run the clean-ups. The code says that this is safe | **Not tested** |
