@@ -214,7 +214,8 @@ Do not implement a separate dark mode system inside individual components.
 Always follow the existing project theme configuration.
 
 The user chooses light, dark or the setting of the device. A new user starts in **dark**. The mode is kept in
-`localStorage` as `mode`, and shown as the class `light` or `dark` on `<html>`.
+`localStorage` as `mode`, and shown as the class `light` or `dark` on `<html>`. Settings > Preferences also saves it in
+the account, and a browser that is new to the user takes it from there at sign-in.
 
 How much contrast text needs, and which colors are too weak for small text, is in `docs/ui/ACCESSIBILITY-STANDARD.md`.
 

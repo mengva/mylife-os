@@ -13,7 +13,7 @@ import {
 } from "@workspace/shared/schema/settings"
 import type { Locale } from "@workspace/shared/locale/common"
 import { LOCALE_COOKIE } from "@/lib/i18n/languages"
-import { LOCAL_TO_THEME, THEME_TO_LOCAL } from "../preferences.constants"
+import { LOCAL_TO_THEME, THEME_TO_LOCAL } from "@/lib/theme/theme-values"
 import type { Preferences, PreferencesFormValues } from "../preferences.types"
 import { toFormValues } from "../preferences.utils"
 

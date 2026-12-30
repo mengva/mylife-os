@@ -13,7 +13,6 @@ import {
   getBrowserDeviceName,
   getOrCreateDeviceKeyPair,
   PUBLIC_KEY_ALGORITHM,
-  setStoredDeviceId,
 } from "@/lib/device/device-crypto"
 import { useCountdown } from "@/hooks/use-countdown"
 import {
@@ -120,11 +119,7 @@ export const useLoginEmailCode = () => {
       }
 
       const responseData = result.data as { deviceId?: string } | undefined
-      if (responseData?.deviceId) {
-        await setStoredDeviceId(responseData.deviceId)
-      }
-
-      await startSession()
+      await startSession(responseData?.deviceId)
       toast.success(t("toast.signedIn"))
       router.replace("/dashboard")
       router.refresh()

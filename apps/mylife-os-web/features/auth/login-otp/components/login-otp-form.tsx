@@ -25,7 +25,6 @@ import {
   getBrowserDeviceName,
   getOrCreateDeviceKeyPair,
   PUBLIC_KEY_ALGORITHM,
-  setStoredDeviceId,
 } from "@/lib/device/device-crypto"
 import { zodValidationVerifyOtp } from "@workspace/shared/schema/auth"
 import { LOGIN_OTP_NS } from "../login-otp.constants"
@@ -103,11 +102,7 @@ export function LoginOtpForm() {
 
       clearPendingRememberMe()
       const responseData = result.data as { deviceId?: string } | undefined
-      if (responseData?.deviceId) {
-        await setStoredDeviceId(responseData.deviceId)
-      }
-
-      await startSession()
+      await startSession(responseData?.deviceId)
       toast.success(t("toast.signedIn"))
       router.replace("/dashboard")
       router.refresh()

@@ -123,6 +123,16 @@ Test files are in `apps/mylife-os-server/src/modules/auth/` unless another place
 | 34 | The new password differs from the current one, and follows the rules for new passwords | "for an input that breaks a rule, before a try is counted, in the user's language" |
 | 35 | A password reset at the same moment wins | "when the password was reset at the same moment: the reset stays" |
 
+### Language and theme after signing in
+
+| # | Rule | Test |
+|---|---|---|
+| 36 | A browser where this user was not the last one to sign in takes the language and theme saved in the account, if any were saved | `apps/mylife-os-web/lib/auth/saved-appearance.test.ts`; browser: `settings.spec.ts`: "a new device uses the saved language and theme from the first page" |
+| 37 | The same user again: nothing changes, because the menus at the top do not save to the account | Browser: `settings.spec.ts`: "signing in again keeps what was chosen at the top, until somebody else used the browser" |
+| 38 | When they cannot be loaded, signing in goes on. This browser does not try again until 36 is true again | Browser: `settings.spec.ts`: "signing in works when the saved language and theme cannot be loaded" |
+
+`useStartSession` decides it by the device id: each account has its own, and the browser keeps the last one.
+
 ---
 
 ## 5. Validation and errors
@@ -144,6 +154,7 @@ Test files are in `apps/mylife-os-server/src/modules/auth/` unless another place
 | Redis | All other codes, limits, used request ids. **Without Redis nobody can sign in** |
 | Email | Every code, and the notice that the password was changed or reset |
 | Activity history (settings) | A registration is written there |
+| Preferences (settings) | The web app reads the saved language and theme (rule 36) |
 
 Admin and chat also end or use sessions: `docs/architecture/DEPENDENCY-MAP.md`.
 

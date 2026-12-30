@@ -1,9 +1,10 @@
 import { readFile } from "node:fs/promises"
 import type { Page } from "@playwright/test"
 import { accountCard, createAccount } from "./helpers/finance"
+import { breakRequests } from "./helpers/network"
 import { TALL_RECEIPT } from "./helpers/receipt-image"
 import { expect, test } from "./helpers/test"
-import { newUser, register, type User } from "./helpers/users"
+import { countMails, newUser, readCode, register, signOut, submitSignIn, type User } from "./helpers/users"
 
 // Preferences, profile, activity history and backup. Devices and the password: account.spec.ts. Trash: most delete tests.
 
@@ -81,6 +82,78 @@ test("saving another preference keeps the language and the theme in use, also wh
   await expect(html).toHaveAttribute("lang", "th")
   await expect(html).toHaveClass(/\blight\b/)
   await expect(page.locator("#pref-week-start")).toContainText("วันเสาร์")
+})
+
+const saveThaiAndLight = async (page: Page) => {
+  await page.goto("/settings/preferences")
+  await choose(page, "#pref-locale", "ไทย (Thai)")
+  await page.getByRole("radio", { name: "Light" }).click()
+  await page.getByRole("button", { name: "Save preferences" }).click()
+  await expect(page.locator("html")).toHaveAttribute("lang", "th")
+}
+
+const signInOnNewDevice = async (page: Page) => {
+  const mails = await countMails(user.email)
+  await submitSignIn(page, user.email, user.password)
+  await expect(page).toHaveURL(/\/login-otp/)
+  // The form sends itself when the code is complete.
+  await page.getByLabel("6-digit verification code").last().fill(await readCode(user.email, mails))
+  await expect(page).toHaveURL(/\/dashboard$/)
+}
+
+test("a new device uses the saved language and theme from the first page", async ({ page, newBrowser }) => {
+  await saveThaiAndLight(page)
+  const other = await newBrowser()
+  await other.goto("/login")
+  const html = other.locator("html")
+  await expect(html).toHaveAttribute("lang", "en")
+  await expect(html).toHaveClass(/\bdark\b/)
+
+  await signInOnNewDevice(other)
+  await expect(html).toHaveAttribute("lang", "th")
+  await expect(html).toHaveClass(/\blight\b/)
+  await other.goto("/settings/preferences")
+  await expect(html).toHaveAttribute("lang", "th")
+  await expect(html).toHaveClass(/\blight\b/)
+  await expect(other.locator("#pref-locale")).toContainText("ไทย")
+})
+
+test("signing in again keeps what was chosen at the top, until somebody else used the browser", async ({ page }) => {
+  const html = page.locator("html")
+  await saveThaiAndLight(page)
+  await page.getByRole("button", { name: /: ไทย$/ }).click()
+  await page.getByRole("menuitem", { name: "English" }).click()
+  await page.locator("header").getByRole("button", { name: /: Light$/ }).click()
+  await page.getByRole("menuitem", { name: "Dark" }).click()
+  await signOut(page)
+  await submitSignIn(page, user.email, user.password)
+  await expect(page).toHaveURL(/\/dashboard$/)
+  await expect(page.getByRole("button", { name: "Open profile menu" })).toBeVisible()
+  await expect(html).toHaveAttribute("lang", "en")
+  await expect(html).toHaveClass(/\bdark\b/)
+
+  // Somebody who has saved nothing: the browser stays as it is.
+  await signOut(page)
+  await register(page, newUser("Kham"))
+  await expect(html).toHaveAttribute("lang", "en")
+  await expect(html).toHaveClass(/\bdark\b/)
+
+  await signOut(page)
+  await submitSignIn(page, user.email, user.password)
+  await expect(page).toHaveURL(/\/dashboard$/)
+  await expect(html).toHaveAttribute("lang", "th")
+  await expect(html).toHaveClass(/\blight\b/)
+})
+
+test("signing in works when the saved language and theme cannot be loaded", async ({ page, newBrowser }) => {
+  await saveThaiAndLight(page)
+  const other = await newBrowser()
+  const allow = await breakRequests(other, "preferences.get")
+  await signInOnNewDevice(other)
+  allow()
+  await expect(other.getByRole("button", { name: "Open profile menu" })).toBeVisible()
+  await expect(other.locator("html")).toHaveAttribute("lang", "en")
+  await expect(other.locator("html")).toHaveClass(/\bdark\b/)
 })
 
 test("the default currency is filled in for a new account", async ({ page }) => {

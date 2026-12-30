@@ -11,7 +11,6 @@ import { useT } from "next-i18next/client";
 import {
   getBrowserDeviceName,
   getOrCreateDeviceKeyPair,
-  setStoredDeviceId,
   signLoginProof,
 } from "@/lib/device/device-crypto";
 import { clearPendingRememberMe, savePendingRememberMe } from "@/lib/auth/remember-me";
@@ -100,11 +99,9 @@ export const useLoginForm = () => {
 
       clearPendingRememberMe();
 
-      if ("deviceId" in result.data && typeof result.data.deviceId === "string") {
-        await setStoredDeviceId(result.data.deviceId);
-      }
-
-      await startSession();
+      await startSession(
+        "deviceId" in result.data && typeof result.data.deviceId === "string" ? result.data.deviceId : undefined
+      );
 
       toast.success(t("toast.signedIn"));
       router.replace("/dashboard");

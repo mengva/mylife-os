@@ -27,7 +27,7 @@ import. Before you change something, search for its name: `git grep -n "<name>"`
 | A shared schema or constant | Both apps, and texts in four languages |
 | The name or answer of a procedure | Every use in the web app: `git grep "trpc.app.<module>"` |
 | A chat event | The senders and listeners in section 5 |
-| Preferences | Default currency in finance accounts, and habits |
+| Preferences | Default currency in finance accounts, habits, and signing in on a new device (language and theme) |
 
 ---
 
@@ -96,6 +96,7 @@ A page of one module mostly calls its own procedures. These pages call others to
 | `music/songs`, `music/upload` | reports |
 | `settings/preferences` | dashboard, finance, personalGrowth, reports |
 | `settings/profile` | auth, chat |
+| Every way to sign in (`lib/auth/use-start-session.ts`) | settings |
 
 **After a save**, `apps/mylife-os-web/lib/trpc/use-refresh.ts` loads finance, daily life or personal growth again, and
 always the dashboard and the reports. A restore from the trash loads everything again.
