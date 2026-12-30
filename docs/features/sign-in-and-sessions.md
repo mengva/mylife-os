@@ -83,8 +83,8 @@ Test files are in `apps/mylife-os-server/src/modules/auth/` unless another place
 |---|---|---|
 | 10 | Registration: 5 wrong tries, 60 seconds between codes, only in the browser that started | `auth.register.test.ts`: "locks the code after too many wrong attempts", "waits for the cooldown before resending", "refuses a pending registration from another device" |
 | 11 | New device: the same limits, valid for 5 minutes, and a code works once | `auth.codes.test.ts`, the same tests for 11, 12 and 13: "is lost after 5 wrong tries, and the right one comes too late", "can be asked for again after 60 seconds, and then the old one is refused", "works only in the browser that asked for it", "works once, also when the old cookie comes back", "works for one of two requests at the same moment" |
-| 12 | Code sign-in: the same limits, a code works once, and an unknown email looks the same | The tests of 11, and "gets the same answers at every step, but no mail", "looks like a known one when the mail cannot be sent" |
-| 13 | Password reset: the same as 12, but valid for 10 minutes. It ends every session of the user | The tests of 12, and "a new password ends every session of the user, and of nobody else" |
+| 12 | Code sign-in: the same limits, a code works once, and an unknown email looks the same | The tests of 11, and "gets the same answers at every step, but no mail", "looks like a known one when the mail cannot be sent"; browser: `email-code.spec.ts`: "signs in on a new device with a code, and later there with the password alone", "a page does not show whether an email has an account" |
+| 13 | Password reset: the same as 12, but valid for 10 minutes. It ends every session of the user | The tests of 12, and "a new password ends every session of the user, and of nobody else"; browser: `email-code.spec.ts`: "a forgotten password is replaced with a code, and every device is signed out" |
 
 ### Registration
 
@@ -153,7 +153,7 @@ Admin and chat also end or use sessions: `docs/architecture/DEPENDENCY-MAP.md`.
 
 | What | Kind |
 |---|---|
-| Code sign-in and password reset in the browser | Missing tests: the server is tested, the pages are not. The time that hides whether an email exists is not tested either |
+| The time that hides whether an email exists | Missing test |
 | A stolen device: removing it is not enough when the thief knows the password and can read the email. The list of devices says to change the password too | Known limit |
 | A password **reset** sends no notice by email. A change does | Open question for the owner |
 | Asking for a new code to sign in shows an error when the email cannot be sent. The first code hides it, so that nobody can tell which email exists | Known Issue, small |

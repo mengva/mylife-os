@@ -129,8 +129,8 @@ A new feature, or the first test of a kind, changes this table in the same task.
 
 | Feature | Router test | Service test | Browser test |
 |---|---|---|---|
-| Sign-in, registration, sessions | Yes (REST) | Yes | `account`, `session` |
-| Password reset | Yes (REST) | Yes | Pages only |
+| Sign-in, registration, sessions | Yes (REST) | Yes | `account`, `email-code`, `session` |
+| Password reset | Yes (REST) | Yes | `email-code` |
 | Change password, list of devices | Yes | Yes | `account` |
 | `admin/users` | **None** | Yes | **None**, not in `pages.spec.ts` either |
 | `chat/conversations` | Yes | Yes | `chat` |
