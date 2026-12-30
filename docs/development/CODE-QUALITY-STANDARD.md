@@ -155,7 +155,6 @@ Checked on 2026-12-29.
   folders. They are no pattern: do not create such files.
 - **Missing tests:** the list is in `docs/development/TESTING-STANDARD.md`, sections 8 and 9.
 - **Unused settings:** the server needs variables that no code uses. The list is in `docs/operations/DOCKER.md`, section 1.
-- **Unused packages:** `jsonwebtoken` (sessions do not use JWT) and `next-themes` are installed, but nothing imports them.
 - **Broken script:** `bun run db:contract` calls a Prisma command that does not exist.
 - **Old comment:** `TrashItem.entity` in `schema.prisma` names 3 kinds of data. The full list is `TRASH_ENTITIES`
   in `packages/shared/schema/settings/trash`.

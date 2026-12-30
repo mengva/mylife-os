@@ -139,10 +139,10 @@ A new feature, or the first test of a kind, changes this table in the same task.
 | `daily-life/journal` | Yes | Yes | `daily-life`, `dashboard` |
 | `dashboard` | Yes | Yes | `dashboard`, `session` |
 | `finance`: accounts, transactions | Yes | Yes | `transactions`, `transfers` |
-| `finance`: debts, savings | Yes | Yes | `debts-savings` |
+| `finance`: debts, savings | Yes | Yes | `debts-savings`, `two-currencies` |
 | `finance`: receipts (`attachments`) | Yes | Yes | `receipts` |
 | `finance`: budgets, categories | Yes | Yes | `budgets` |
-| `finance`: recurring | Yes | Yes | `recurring` |
+| `finance`: recurring | Yes | Yes | `recurring`, `two-currencies` |
 | `finance`: contacts | Yes | Yes | `contacts` |
 | `finance`: overview | Yes | Yes | `reports` |
 | `gallery` | Yes | Yes | `gallery`, `camera` |
@@ -167,9 +167,6 @@ Rules for the whole project: values of the database (`util.databaseRules.test.ts
 Checked on 2026-12-30.
 
 - **Missing tests:** no row of section 8 is "None" or "Pages only" now.
-- **Two server test files fail when they run alone:** `media.tables.test.ts` and `recurring.services.test.ts` stop with
-  "Missing environment variable: VALIDATE_MAX_FILE_SIZE_STR". They pass in `bun test`, because another file loads the
-  settings first.
 - **How much is covered is not measured.** There is no coverage report and no goal for it.
 - **Only Chrome.** Safari on the iPhone is not tested, and it differs in camera, sound and full height.
 - **No test under load**, and no automatic accessibility check (`docs/ui/ACCESSIBILITY-STANDARD.md`).

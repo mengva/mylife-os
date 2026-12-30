@@ -51,7 +51,7 @@ test("between two currencies both amounts are asked for, and each account gets i
   const form = await openTransfer(page)
   await fillTransfer(form, { from: "Wallet", to: "Travel", amount: 430_000, note: "Trip" })
   await submit(form)
-  await expect(form).toContainText("Amount received must be a number")
+  await expect(form).toContainText("The two accounts use different currencies. Enter the amount received too")
 
   await form.locator("#tr-received").fill("20.5")
   await expect(form).toContainText("Rate: 1 USD = 20,975.6 LAK")

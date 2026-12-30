@@ -1,7 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, mock } from "bun:test";
 import { createPatcher, errorOf, money } from "@/server/utils/util.testHelpers";
-import { userToday } from "../finance.utils";
-import { firstDueFrom } from "./recurring.utils";
 
 Reflect.set(process.env, "NODE_ENV", "test");
 process.env.DATABASE_URL ??= "postgresql://test:test@localhost:5432/test";
@@ -19,6 +17,8 @@ const [
     { TrashServices },
     { prisma },
     { getFinanceRecurringValidation },
+    { userToday },
+    { firstDueFrom },
 ] = await Promise.all([
     import("./recurring.services"),
     import("./recurring.repository"),
@@ -27,6 +27,8 @@ const [
     import("@/server/modules/settings/trash/trash.services"),
     import("@/server/config/config.db"),
     import("@workspace/shared/schema/finance"),
+    import("../finance.utils"),
+    import("./recurring.utils"),
 ]);
 
 const USER = "11111111-1111-4111-8111-111111111111";

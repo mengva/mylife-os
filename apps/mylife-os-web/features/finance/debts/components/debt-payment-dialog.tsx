@@ -20,7 +20,7 @@ import { FormField } from "@/components/common/form-field"
 import { MoneyText } from "@/components/finance/money-text"
 import { formatExchangeRate } from "@/lib/finance/exchange-rate"
 import { todayDateOnly } from "@/lib/dates/dates"
-import { moneyInputProps } from "@/lib/finance/money-input"
+import { moneyInputProps, toOptionalAmount } from "@/lib/finance/money-input"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { useAccountLabel, type FinanceAccount } from "@/features/finance/accounts"
 import { COMMON_NS, NS } from "../debts.constants"
@@ -152,7 +152,7 @@ export function DebtPaymentDialog({ debt, accounts, onOpenChange, onSave }: Prop
                     {...accountAmountInput}
                     min={accountAmountInput.step}
                     aria-invalid={!!errors.accountAmount}
-                    {...register("accountAmount", { valueAsNumber: true, shouldUnregister: true })}
+                    {...register("accountAmount", { setValueAs: toOptionalAmount, shouldUnregister: true })}
                   />
                 </FormField>
               )}

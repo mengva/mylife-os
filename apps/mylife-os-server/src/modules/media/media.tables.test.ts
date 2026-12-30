@@ -1,8 +1,14 @@
 import type { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
-import { ATTACHMENT_SOURCES, MESSAGE_TYPES } from "@workspace/shared/schema/chat";
-import { MEDIA_KINDS } from "@workspace/shared/schema/media";
 import { createTestDatabase } from "@/server/utils/util.testDatabase";
+
+// Test env comes from the bunfig preload; this loads the shared settings like server.ts does.
+await import("@/server/config/config.env");
+
+const [{ ATTACHMENT_SOURCES, MESSAGE_TYPES }, { MEDIA_KINDS }] = await Promise.all([
+    import("@workspace/shared/schema/chat"),
+    import("@workspace/shared/schema/media"),
+]);
 
 // The gallery, backup and chat file tables as the migrations make them, in a PostgreSQL in memory.
 

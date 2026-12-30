@@ -75,7 +75,7 @@ Test files are in the folder of the feature on the server.
 | # | Rule | Test |
 |---|---|---|
 | 9 | Both accounts belong to the user and are active | "needs both accounts to be the caller's and active" |
-| 10 | Two currencies: the user enters both amounts. The server knows no exchange rate | "refuses a transfer between two currencies without the amount received, in the caller's language" |
+| 10 | Two currencies: the user enters both amounts, and an empty one says why it is needed. The server knows no exchange rate | "refuses a transfer between two currencies without the amount received, in the caller's language"; browser: "between two currencies both amounts are asked for, and each account gets its own" |
 | 11 | One currency: one amount. Two different ones are refused | "keeps one amount between accounts of one currency, and refuses two different ones" |
 | 12 | From an account to itself is refused | `finance.router.test.ts`: the invalid input of `createTransfer`. The database refuses it too |
 
