@@ -159,7 +159,7 @@ A new feature, or the first test of a kind, changes this table in the same task.
 Rules for the whole project: values of the database (`util.databaseRules.test.ts`), four languages (`locales.test.ts`,
 `resources.test.ts`), limits and headers (`middleware.http.rateLimit.test.ts`, `app.security.test.ts`, `app.longLists.test.ts`), permissions
 (`trpc.permissions.test.ts`), every page on a phone (`pages.spec.ts`), errors that belong to their field
-(`form-errors.spec.ts`, `empty-amounts.spec.ts`), names for screen readers (`screen-reader-texts.spec.ts`), and the chosen language (`language.spec.ts`).
+(`form-errors.spec.ts`, `empty-amounts.spec.ts`), names for screen readers (`screen-reader-texts.spec.ts`), the keyboard (`keyboard.spec.ts`), and the chosen language (`language.spec.ts`).
 
 ---
 

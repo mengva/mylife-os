@@ -258,7 +258,7 @@ Checked on 2026-12-29.
 
 - **Fixed colors:** `text-white` and `bg-white/...` in `app-sidebar.tsx`, a brown text in `app-topbar.tsx`, `bg-white` in
   `not-found.tsx`, `text-white` in `login-form.tsx` and `error-page.tsx`, and two light colors of the sign-in page in `globals.css`.
-- **Dark layer behind a dialog:** `bg-black/10` or `bg-black/50` in `packages/ui` and `app-shell.tsx`. It is the same in every
+- **Dark layer behind a dialog:** `bg-black/10` or `bg-black/50` in `packages/ui` and `mobile-menu.tsx`. It is the same in every
   palette.
 - **Color of the bar of the browser on a phone:** `ThemeProvider` sets it from the old variable `--bg`, which has the
   color of one palette. It may replace the right color. Found by reading the code, not tested.

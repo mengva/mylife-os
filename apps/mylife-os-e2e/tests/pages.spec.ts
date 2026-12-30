@@ -33,6 +33,9 @@ const findProblems = (page: Page): Promise<string[]> =>
     const problems: string[] = []
     const heading = document.querySelector("h1, h2")
     if (!heading?.textContent?.trim()) problems.push("has no heading")
+    // One title for each page, also for a screen reader. The title in the bar at the top is none.
+    const titles = document.querySelectorAll("h1").length
+    if (titles !== 1) problems.push(`has ${titles} main titles`)
     // The page scrolls in a box of its own, so the document alone never looks too wide.
     for (let box = heading?.parentElement; box; box = box.parentElement) {
       const extra = box.scrollWidth - box.clientWidth

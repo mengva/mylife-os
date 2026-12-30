@@ -31,7 +31,7 @@ These already do most of the work. Do not build your own.
 - An action is a `<button type="button">`, and a way to another page is a `<Link>`. Never a `<div>` with `onClick`:
   there is none today.
 - Each page has one title in `<h1>`, then `<h2>` and `<h3>` in order. Choose the level by meaning, not by size.
-- The page is already inside `<main>`. Do not add another one.
+- The page is already inside `<main>`. Do not add another one. The name of the page in the top bar is no heading.
 - Things of the same kind are a list (`<ul>`), and rows with columns are a table.
 
 ---
@@ -55,6 +55,8 @@ Every control has a name that a screen reader can say, in the four languages.
 - The focus can always be seen. When you remove the outline, add `focus-visible:ring-2 focus-visible:ring-ring`, or the
   same as the controls in `packages/ui`.
 - A dialog takes the focus, keeps it, closes with Escape and gives the focus back. The shared dialogs do this.
+- The first Tab reaches "Skip to content" (`skip-link.tsx`), which leads past the menu.
+- The menu on a phone is a dialog (`mobile-menu.tsx`): everything else is `inert` while it is open.
 - `autoFocus` only in a dialog or a step that asks for one thing.
 - Do not use a `tabIndex` above 0.
 - What appears on hover also appears on focus, and can be reached on a phone, which has no hover.
@@ -144,9 +146,7 @@ Checked on 2026-12-29. Changing a color of a palette always needs approval.
 
 - **Names in English only:** in parts of `packages/ui` that the app does not use yet (sheet, sidebar, pagination, breadcrumb,
   spinner, toast), and in `theme-switch.tsx`, which nothing uses. Translate them before you use one.
-- **Two `<h1>`** on most pages from `md:` on: one in the top bar, one in the page.
-- **No link to skip the menu.**
-- **The menu on a phone** closes with Escape, but it is no dialog: the focus can leave it.
+- **No link to skip the menu** for guests. The landing page and the sign-in pages have only a few links before the content.
 - **No automatic check.** No tool looks for accessibility problems, in lint or in the browser tests.
 - **Unverified:** nobody has tested the app with a screen reader (VoiceOver, TalkBack), with 200 % zoom, or with the
   keyboard alone.
