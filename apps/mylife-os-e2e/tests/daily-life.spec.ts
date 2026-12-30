@@ -105,7 +105,8 @@ const writeEntry = async (page: Page, text: string) => {
 test("a journal day that cannot be loaded offers no empty form, and is there after trying again", async ({ page }) => {
   const content = page.locator('textarea[name="content"]')
   await writeEntry(page, "Written before.")
-  const repair = await breakRequests(page, "journal.getByDate")
+  // Also the list: when it is answered by itself, the entry in it is shown instead of the error.
+  const repair = await breakRequests(page, "dailyLife.journal.")
   await page.reload()
   await expect(page.getByText("Could not load this day.")).toBeVisible()
   await expect(content).toHaveCount(0)

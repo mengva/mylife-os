@@ -154,7 +154,6 @@ async function toldAboutAnna(chat: string): Promise<{ online: Set<unknown>; read
 test("only a friend is told that someone is online and has read a message", async () => {
   await openChatBetween(noy, anna, annaUser)
   const chat = noy.url()
-  await resetRateLimits()
   await composer(noy).fill("Hello Anna")
   await sendButton(noy).click()
   await expect(noy.getByText("Seen")).toBeVisible()

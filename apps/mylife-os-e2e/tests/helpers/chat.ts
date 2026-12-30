@@ -1,5 +1,5 @@
 import type { Locator, Page } from "@playwright/test"
-import { expect } from "./test"
+import { expect, resetRateLimits } from "./test"
 import type { User } from "./users"
 
 /** Asks `friend` to be friends, who accepts; then both have their conversation open. */
@@ -20,6 +20,8 @@ export async function openChatBetween(page: Page, friendPage: Page, friend: User
   await page.reload()
   await page.getByRole("main").getByRole("button", { name: "Message", exact: true }).click()
   await expect(composer(page)).toBeVisible()
+  // Two people have made many requests from one address by now.
+  await resetRateLimits()
 }
 
 export const composer = (page: Page): Locator => page.getByRole("textbox", { name: "Write a message…" })

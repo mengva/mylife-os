@@ -53,10 +53,10 @@ jobs:
 
       - uses: ./.github/actions/setup
 
-      # Without it Chinese letters are 0 px wide here: a text in Chinese counts as hidden, and
-      # the tests of narrow screens cannot see that it is too long.
-      - name: Install a Chinese font
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+      # Without them Chinese and Thai letters are 0 px wide here: a text counts as hidden, and
+      # the tests of narrow screens cannot see that it is too long. The app brings its own Lao font.
+      - name: Install a Chinese and a Thai font
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-noto-cjk fonts-thai-tlwg
 
       - name: Build and test
         run: bun run e2e
