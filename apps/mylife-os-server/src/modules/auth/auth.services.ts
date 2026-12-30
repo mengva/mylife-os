@@ -34,6 +34,7 @@ import {
     type SignInResponseDto,
 } from "./auth.type";
 import {
+    ZodValidationChangePassword,
     ZodValidationRegister,
     ZodValidationRevokeDeviceInput,
     ZodValidationSendOTPToEmail,
@@ -49,7 +50,7 @@ import { getAuthRegisterMessage, type AuthRegisterMessageKey } from "@/server/lo
 import { isPublicRegistrationOpen } from "@/server/config/config.env";
 import { Locale } from "@workspace/shared/locale/common";
 import { UserAuthMiddlewareHelper } from "@/server/utils/util.authMiiddleware";
-import { closeDeviceSockets, closeUserSockets } from "@/server/utils/util.wsRegistry";
+import { closeDeviceSockets, closeOtherDeviceSockets, closeUserSockets } from "@/server/utils/util.wsRegistry";
 import { toRateLimitIp } from "@/server/utils/util.rateLimitIp";
 
 // ---------------------------------------------------------------------------
@@ -1410,6 +1411,65 @@ export class tRPCAuthServices {
                 ),
                 cookies,
                 clearUserInfo: true,
+            };
+        } catch (error) {
+            return this.rethrow(error);
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // Change password (signed in)
+    // -----------------------------------------------------------------------
+
+    /**
+     * Needs the current password, so an unlocked phone is not enough to take over the account.
+     * Every other device is signed out; this one keeps its session.
+     */
+    public static async changePassword(
+        authContext: AuthContext,
+        input: ZodValidationChangePassword
+    ): Promise<AuthServiceResult<ServerResponseDto>> {
+        try {
+            const { userId, deviceId } = authContext;
+            if (!userId || !deviceId) {
+                throw new AuthError(getAuthErrorMessage(authContext.locale, "authRequired"), "UNAUTHORIZED");
+            }
+
+            // Not UNAUTHORIZED: the web app would take that for a session that has ended.
+            const wrongPassword = () => {
+                const message = getAuthErrorMessage(authContext.locale, "currentPasswordWrong");
+                return new AuthError(message, "BAD_REQUEST", undefined, { currentPassword: message });
+            };
+
+            // Counted BEFORE the password is compared, so parallel tries cannot pass the limit together.
+            const rateKey = `change_password:${userId}`;
+            await this.enforceRateLimit(rateKey, C.CHANGE_PASSWORD_MAX_ATTEMPTS, authContext);
+
+            const user = await repo.findActiveUserWithCredentialsById(userId);
+            const oldHash = user?.userCredentials?.password;
+            if (!user || !oldHash || !(await BcryptHelper.bcryptCompare(input.currentPassword, oldHash))) {
+                throw wrongPassword();
+            }
+
+            const newHash = await BcryptHelper.bcryptHash(input.password);
+            const isChanged = await repo.changePasswordAndRevokeOtherSessions({
+                userId,
+                oldHash,
+                newHash,
+                keepDeviceId: deviceId,
+            });
+            if (!isChanged) {
+                throw wrongPassword();
+            }
+            closeOtherDeviceSockets(userId, deviceId, "Password changed");
+
+            // The change is saved: neither of these can fail it.
+            await this.resetRateLimit(rateKey);
+            await this.sendAuthNoticeEmail({ kind: "passwordChanged", to: user.email, locale: authContext.locale });
+
+            return {
+                response: HandlerSuccess.success(getAuthSuccessMessage(authContext.locale, "passwordChanged")),
+                cookies: [],
             };
         } catch (error) {
             return this.rethrow(error);

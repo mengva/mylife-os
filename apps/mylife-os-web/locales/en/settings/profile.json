@@ -32,6 +32,19 @@
     "lastSignIn": "Last sign-in",
     "never": "No sign-in yet"
   },
+  "password": {
+    "title": "Change password",
+    "description": "Your other devices will be signed out. Forgot your current password? Sign out, then choose “Forgot password?” on the sign-in page.",
+    "currentPassword": "Current password",
+    "password": "New password",
+    "confirmPassword": "Confirm new password",
+    "show": "Show passwords",
+    "hide": "Hide passwords",
+    "cancel": "Cancel",
+    "submit": "Save new password",
+    "saving": "Saving…",
+    "error": "Could not change your password. Please try again."
+  },
   "devices": {
     "title": "Your devices",
     "hint": "These devices can sign in without a code from your email.",
@@ -45,7 +58,7 @@
     "cancel": "Cancel",
     "confirmTitle": "Remove {{name}}?",
     "confirmDescription": "{{lastUsed}}. It is signed out at once and needs a code from your email to sign in again.",
-    "stolen": "Was a device stolen? Change your password too: sign out, then choose “Forgot password?” on the sign-in page.",
+    "stolen": "Was a device stolen? Remove it here, and use “Change password” too.",
     "error": {
       "load": "Could not load your devices.",
       "remove": "Could not remove the device."

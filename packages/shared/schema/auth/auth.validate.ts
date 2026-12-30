@@ -136,6 +136,35 @@ export const getAuthOtpValidation = (locale?: Locale) => {
 };
 
 // ---------------------------------------------------------------------------
+// Change password while signed in. Same schema in the form and on the server.
+// ---------------------------------------------------------------------------
+
+export const getAuthChangePasswordValidation = (locale?: Locale) => {
+    const v = getCommonValidation(locale);
+
+    return {
+        zodValidationChangePassword: z
+            .object({
+                currentPassword: v.zodValidationCurrentPassword,
+                password: v.zodValidationPassword,
+                confirmPassword: v.zodValidationConfirmPassword,
+            })
+            .refine((data) => data.password !== data.currentPassword, {
+                message: getValidationMessage(locale, "sameAsCurrent"),
+                path: ["password"],
+            })
+            .refine((data) => data.password === data.confirmPassword, {
+                message: getValidationMessage(locale, "confirmMismatch"),
+                path: ["confirmPassword"],
+            }),
+    };
+};
+
+export type ZodValidationChangePassword = z.infer<
+    ReturnType<typeof getAuthChangePasswordValidation>["zodValidationChangePassword"]
+>;
+
+// ---------------------------------------------------------------------------
 // Self-registration (email code). Same schema in the register form and on the server.
 // There is no role field: the server always creates the account with role USER.
 // ---------------------------------------------------------------------------

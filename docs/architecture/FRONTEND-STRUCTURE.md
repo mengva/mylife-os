@@ -68,7 +68,7 @@ apps/mylife-os-web/
 ├── lib/                              # technical infrastructure
 │   ├── trpc/                         # client.ts, provider.tsx, query-client.ts (loading again after a save), use-refresh.ts, types.ts (RouterOutputs), index.ts
 │   ├── device/                       # device-crypto.ts, fingerprint.ts
-│   ├── auth/                         # use-can.ts (permissions), user-auth-context.ts, session-state.ts, use-start-session.ts (after every sign-in), remember-me.ts
+│   ├── auth/                         # use-can.ts (permissions), user-auth-context.ts, session-state.ts, use-start-session.ts (after every sign-in), remember-me.ts, password-strength.ts
 │   ├── store/                        # user-store.ts: Zustand stores that are emptied at sign-in (see section 8)
 │   ├── layout/                       # sidebar-store.ts (collapsed or open, saved in the browser)
 │   ├── emoji/                        # insert-emoji.ts

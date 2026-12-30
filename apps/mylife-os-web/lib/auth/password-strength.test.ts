@@ -7,10 +7,10 @@ import enRegister from "@/locales/en/auth/register.json"
 import loRegister from "@/locales/lo/auth/register.json"
 
 // The shared auth schemas read the shared, non-secret settings when they load (next.config.js does the same).
-loadEnv({ path: fileURLToPath(new URL("../../../../../packages/.env", import.meta.url)), quiet: true })
+loadEnv({ path: fileURLToPath(new URL("../../../../packages/.env", import.meta.url)), quiet: true })
 const [{ PASSWORD_MIN_LENGTH }, { getPasswordChecks }] = await Promise.all([
   import("@workspace/shared/schema/auth"),
-  import("./reset-password.utils"),
+  import("./password-strength"),
 ])
 
 describe("password length hints", () => {

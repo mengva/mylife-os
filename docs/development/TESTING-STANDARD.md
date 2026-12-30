@@ -131,6 +131,7 @@ A new feature, or the first test of a kind, changes this table in the same task.
 |---|---|---|---|
 | Sign-in, registration, sessions | Yes (REST) | Yes | `account`, `session` |
 | Password reset | Yes (REST) | Yes | Pages only |
+| Change password, list of devices | Yes | Yes | `account` |
 | `admin/users` | **None** | Yes | **None**, not in `pages.spec.ts` either |
 | `chat/conversations` | Yes | Yes | `chat` |
 | `chat/friends` | Yes | Yes | Only as a step of `chat` |

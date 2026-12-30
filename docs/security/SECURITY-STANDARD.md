@@ -90,9 +90,10 @@ The fingerprint header is only an extra sign, not a proof. Never use it alone to
 | Sign out | This session |
 | Remove a device | Its sessions and its trust |
 | Password reset | All sessions of the user |
+| Password changed while signed in | All sessions of the user, except those of this device |
 | Admin deactivates a user, or ends their sessions | All sessions of the user |
 
-Each of these also closes the live WebSockets (`closeDeviceSockets`, `closeUserSockets`). A new way to end a
+Each of these also closes the live WebSockets (`closeDeviceSockets`, `closeOtherDeviceSockets`, `closeUserSockets`). A new way to end a
 session must do the same.
 
 ---

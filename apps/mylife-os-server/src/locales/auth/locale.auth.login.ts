@@ -36,6 +36,8 @@ const AUTH_ERROR_MESSAGES: Record<
     codeResendWait: string; // {seconds}
     // reset password
     resetCodeInvalid: string;
+    // change password
+    currentPasswordWrong: string;
   }
 > = {
   lo: {
@@ -64,6 +66,7 @@ const AUTH_ERROR_MESSAGES: Record<
     otpResendWait: 'ກະລຸນາລໍຖ້າ {seconds} ວິນາທີ ກ່ອນຂໍລະຫັດ OTP ໃໝ່.',
     codeResendWait: 'ກະລຸນາລໍຖ້າ {seconds} ວິນາທີ ກ່ອນຂໍລະຫັດໃໝ່.',
     resetCodeInvalid: 'ລະຫັດບໍ່ຖືກຕ້ອງ ຫຼື ໝົດອາຍຸແລ້ວ.',
+    currentPasswordWrong: 'ລະຫັດຜ່ານປັດຈຸບັນບໍ່ຖືກຕ້ອງ.',
   },
   en: {
     invalidCredentials: 'Invalid email or password.',
@@ -91,6 +94,7 @@ const AUTH_ERROR_MESSAGES: Record<
     otpResendWait: 'Please wait {seconds} seconds before requesting another OTP.',
     codeResendWait: 'Please wait {seconds} seconds before requesting another code.',
     resetCodeInvalid: 'The code is incorrect or has expired.',
+    currentPasswordWrong: 'The current password is not correct.',
   },
   th: {
     invalidCredentials: 'อีเมลหรือรหัสผ่านไม่ถูกต้อง',
@@ -117,6 +121,7 @@ const AUTH_ERROR_MESSAGES: Record<
     otpResendWait: 'กรุณารอ {seconds} วินาทีก่อนขอรหัส OTP ใหม่',
     codeResendWait: 'กรุณารอ {seconds} วินาทีก่อนขอรหัสใหม่',
     resetCodeInvalid: 'รหัสไม่ถูกต้องหรือหมดอายุแล้ว',
+    currentPasswordWrong: 'รหัสผ่านปัจจุบันไม่ถูกต้อง',
   },
   zh: {
     invalidCredentials: '邮箱或密码不正确。',
@@ -143,6 +148,7 @@ const AUTH_ERROR_MESSAGES: Record<
     otpResendWait: '请等待 {seconds} 秒后再获取新的验证码。',
     codeResendWait: '请等待 {seconds} 秒后再获取新的代码。',
     resetCodeInvalid: '验证码不正确或已过期。',
+    currentPasswordWrong: '当前密码不正确。',
   },
 };
 
@@ -161,6 +167,7 @@ const AUTH_SUCCESS_MESSAGES: Record<
     passwordResetCodeSent: string;
     passwordResetCodeResent: string;
     passwordReset: string;
+    passwordChanged: string;
   }
 > = {
   lo: {
@@ -176,6 +183,7 @@ const AUTH_SUCCESS_MESSAGES: Record<
     passwordResetCodeSent: 'ຖ້າມີບັນຊີນີ້, ເຮົາໄດ້ສົ່ງລະຫັດຕັ້ງລະຫັດຜ່ານໃໝ່ໄປຫາອີເມວແລ້ວ.',
     passwordResetCodeResent: 'ສົ່ງລະຫັດຕັ້ງລະຫັດຜ່ານໃໝ່ອີກຄັ້ງແລ້ວ.',
     passwordReset: 'ປ່ຽນລະຫັດຜ່ານສຳເລັດ. ກະລຸນາເຂົ້າສູ່ລະບົບດ້ວຍລະຫັດຜ່ານໃໝ່.',
+    passwordChanged: 'ປ່ຽນລະຫັດຜ່ານແລ້ວ. ອຸປະກອນອື່ນອອກຈາກລະບົບແລ້ວ.',
   },
   en: {
     session: 'Get session successfully.',
@@ -190,6 +198,7 @@ const AUTH_SUCCESS_MESSAGES: Record<
     passwordResetCodeSent: 'If an account exists for this email, we sent a reset code to it.',
     passwordResetCodeResent: 'A new reset code has been sent.',
     passwordReset: 'Password updated. Please sign in with your new password.',
+    passwordChanged: 'Password changed. Other devices were signed out.',
   },
   th: {
     session: 'โหลดข้อมูลเซสชันสำเร็จ',
@@ -204,6 +213,7 @@ const AUTH_SUCCESS_MESSAGES: Record<
     passwordResetCodeSent: 'หากมีบัญชีของอีเมลนี้ เราได้ส่งรหัสตั้งรหัสผ่านใหม่ไปให้แล้ว',
     passwordResetCodeResent: 'ส่งรหัสตั้งรหัสผ่านใหม่อีกครั้งแล้ว',
     passwordReset: 'เปลี่ยนรหัสผ่านแล้ว กรุณาเข้าสู่ระบบด้วยรหัสผ่านใหม่',
+    passwordChanged: 'เปลี่ยนรหัสผ่านแล้ว อุปกรณ์อื่นออกจากระบบแล้ว',
   },
   zh: {
     session: '会话获取成功。',
@@ -218,6 +228,7 @@ const AUTH_SUCCESS_MESSAGES: Record<
     passwordResetCodeSent: '如果该邮箱已有账户，我们已向其发送重置验证码。',
     passwordResetCodeResent: '新的重置验证码已发送。',
     passwordReset: '密码已更新，请使用新密码登录。',
+    passwordChanged: '密码已更改，其他设备已登出。',
   },
 };
 
