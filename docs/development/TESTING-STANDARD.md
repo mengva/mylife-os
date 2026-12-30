@@ -132,7 +132,7 @@ A new feature, or the first test of a kind, changes this table in the same task.
 | Sign-in, registration, sessions | Yes (REST) | Yes | `account`, `email-code`, `session` |
 | Password reset | Yes (REST) | Yes | `email-code` |
 | Change password, list of devices | Yes | Yes | `account` |
-| `admin/users` | Yes | Yes | **None**, not in `pages.spec.ts` either |
+| `admin/users` | Yes | Yes | `admin-users` |
 | `chat/conversations` | Yes | Yes | `chat` |
 | `chat/friends` | Yes | Yes | Only as a step of `chat` |
 | `daily-life/activities` | Yes | Yes | `daily-life`, `slow-list` |
