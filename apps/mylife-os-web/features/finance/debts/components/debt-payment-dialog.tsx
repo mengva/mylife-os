@@ -136,7 +136,7 @@ export function DebtPaymentDialog({ debt, accounts, onOpenChange, onSave }: Prop
                   min={amountInput.step}
                   max={debt?.remainingAmount}
                   aria-invalid={!!errors.amount}
-                  {...register("amount", { valueAsNumber: true })}
+                  {...register("amount", { setValueAs: toOptionalAmount })}
                 />
               </FormField>
               {isExchange && (

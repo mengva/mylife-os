@@ -106,7 +106,7 @@ Test files are in the folder of the feature on the server.
 
 | Field | Rule |
 |---|---|
-| Amount | More than 0, at most 10,000,000,000,000. Two decimals for baht and dollar, none for kip |
+| Amount | More than 0, at most 10,000,000,000,000. Two decimals for baht and dollar, none for kip. An empty field says that it is needed (`toOptionalAmount`) |
 | Opening balance | The same, but may be 0 or negative |
 | Date | Today or earlier |
 | Note | At most 500 characters |

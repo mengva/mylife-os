@@ -23,7 +23,7 @@ import {
 } from "@workspace/shared/schema/finance"
 import { CurrencyOptions } from "@/components/finance/currency-options"
 import { FormField } from "@/components/common/form-field"
-import { moneyInputProps } from "@/lib/finance/money-input"
+import { moneyInputProps, toOptionalAmount } from "@/lib/finance/money-input"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { COMMON_NS, NS } from "../accounts.constants"
 import type { FinanceAccount } from "../accounts.types"
@@ -223,7 +223,7 @@ export function AccountFormDialog({ open, onOpenChange, account, onSave }: Props
               id="acc-opening"
               {...moneyInputProps(currencyCode)}
               aria-invalid={!!errors.openingBalance}
-              {...register("openingBalance", { valueAsNumber: true })}
+              {...register("openingBalance", { setValueAs: toOptionalAmount })}
             />
           </FormField>
 

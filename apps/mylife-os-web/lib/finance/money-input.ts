@@ -11,8 +11,9 @@ export function moneyInputProps(currencyCode: string) {
 }
 
 /**
- * `setValueAs` for an amount that is only sometimes needed: an empty field is `undefined`, "not entered".
- * With `valueAsNumber` it would be NaN, and the form would say "must be a number" instead of why it is needed.
+ * `setValueAs` for an amount: an empty field is `undefined`, "not entered", so the form says that it is needed.
+ * With `valueAsNumber` it would be NaN, and the form would say "must be a number".
+ * Not where the shared schema gives a missing amount a meaning of its own: `recurring-record-dialog.tsx`.
  */
 export const toOptionalAmount = (value: unknown): number | undefined =>
   value === "" || value == null ? undefined : Number(value)

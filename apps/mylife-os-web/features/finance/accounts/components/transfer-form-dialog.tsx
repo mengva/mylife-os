@@ -128,7 +128,7 @@ export function TransferFormDialog({ open, onOpenChange, accounts, onSave }: Pro
                   {...amountInput}
                   min={amountInput.step}
                   aria-invalid={!!errors.amount}
-                  {...register("amount", { valueAsNumber: true })}
+                  {...register("amount", { setValueAs: toOptionalAmount })}
                 />
               </FormField>
               {isExchange && (
