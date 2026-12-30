@@ -1,7 +1,9 @@
 import {
   BarChart3,
   CalendarDays,
+  Images,
   Languages,
+  MessagesSquare,
   Music,
   Palette,
   ShieldCheck,
@@ -26,6 +28,8 @@ export const LANDING_MODULES = [
   { key: "dailyLife", icon: CalendarDays },
   { key: "personalGrowth", icon: Sprout },
   { key: "music", icon: Music },
+  { key: "gallery", icon: Images },
+  { key: "chat", icon: MessagesSquare },
 ] as const satisfies ReadonlyArray<{ key: string; icon: LucideIcon }>
 
 export const LANDING_REPORTS_ICON: LucideIcon = BarChart3
