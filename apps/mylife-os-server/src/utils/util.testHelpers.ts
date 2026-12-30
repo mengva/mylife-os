@@ -71,5 +71,21 @@ export const fakeSockets = () => {
     return { connect, close, received, recipientsOf };
 };
 
+/** Replaces the timers with a list that a test starts by hand. Give it the `patch` of createPatcher, which puts them back. */
+export const fakeTimers = (patch: ReturnType<typeof createPatcher>["patch"]) => {
+    const timers: Array<{ kind: "once" | "repeat"; ms: number; run: () => void }> = [];
+    const start = (kind: "once" | "repeat") => (run: () => void, ms: number) => {
+        const timer = { kind, ms, run };
+        timers.push(timer);
+        return timer;
+    };
+    const stop = (timer: unknown) => void timers.splice(timers.findIndex((active) => active === timer), 1);
+    patch(globalThis, "setTimeout", start("once"));
+    patch(globalThis, "setInterval", start("repeat"));
+    patch(globalThis, "clearTimeout", stop);
+    patch(globalThis, "clearInterval", stop);
+    return timers;
+};
+
 /** An amount as the database returns it. Compare with toEqual, not toBe. */
 export const money = (value: number | string) => new Prisma.Decimal(value);

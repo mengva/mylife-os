@@ -219,7 +219,7 @@ export function NotFoundPage() {
                                 {t("quickLinks")}
                             </small>
                             <nav
-                                aria-label="Shortcuts"
+                                aria-label={t("quickLinks")}
                                 className="flex flex-wrap justify-center gap-2"
                             >
                                 {QUICK_LINKS.map(({ href, Icon, label }) => (

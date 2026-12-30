@@ -205,6 +205,8 @@ test("a profile photo is saved at once, and can be removed", async ({ page }) =>
 
   await page.getByRole("button", { name: "Remove photo" }).click()
   await page.getByRole("dialog").getByRole("button", { name: "Remove photo" }).click()
+  // The page behind an open question is hidden from `getByRole`: until it closes, the photo only seems gone.
+  await expect(page.getByRole("dialog")).toBeHidden()
   await expect(photo).toHaveCount(0)
   await page.reload()
   await expect(page.getByRole("button", { name: "Add photo" })).toBeVisible()

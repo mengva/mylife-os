@@ -19,7 +19,7 @@ import {
 import { FormField } from "@/components/common/form-field"
 import { formatExchangeRate } from "@/lib/finance/exchange-rate"
 import { formatDateOnly, todayDateOnly } from "@/lib/dates/dates"
-import { moneyInputProps } from "@/lib/finance/money-input"
+import { moneyInputProps, toOptionalAmount } from "@/lib/finance/money-input"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { useAccountLabel, type FinanceAccount } from "@/features/finance/accounts"
 import { COMMON_NS, NS } from "../recurring.constants"
@@ -162,7 +162,7 @@ export function RecurringRecordDialog({ target, accounts, onOpenChange, onSave }
                     {...accountAmountInput}
                     min={accountAmountInput.step}
                     aria-invalid={!!errors.accountAmount}
-                    {...register("accountAmount", { valueAsNumber: true, shouldUnregister: true })}
+                    {...register("accountAmount", { setValueAs: toOptionalAmount, shouldUnregister: true })}
                   />
                 </FormField>
               )}

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { getSongsValidationMessage } from "../../../locale/music";
 import type { Locale } from "../../../locale/common/common.locale.type";
-import { getUuidValidation } from "../../common/common.variables";
+import { getUuidValidation, zodLimitedList } from "../../common/common.variables";
 import { SONG_IMPORT_MAX_SONGS } from "./songs.constants";
 import { getSongsValidation } from "./songs.variables";
 
@@ -72,10 +72,11 @@ export const getMusicSongsValidation = (locale?: Locale) => {
         }),
         /** Songs read from a Word or Excel file, saved together. */
         zodValidationImportSongs: z.object({
-            songs: z
-                .array(zodValidationSongFields)
-                .min(1, msg("importEmpty"))
-                .max(SONG_IMPORT_MAX_SONGS, msg("importTooMany", { max: SONG_IMPORT_MAX_SONGS })),
+            songs: zodLimitedList(
+                z.array(zodValidationSongFields).min(1, msg("importEmpty")),
+                SONG_IMPORT_MAX_SONGS,
+                msg("importTooMany", { max: SONG_IMPORT_MAX_SONGS })
+            ),
         }),
     };
 };

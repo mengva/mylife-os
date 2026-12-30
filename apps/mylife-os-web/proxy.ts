@@ -18,8 +18,8 @@ import { resolveApiBaseUrl, resolveTrpcPath } from "./lib/api-url/api-url.js";
 // Adds the visitor's real IP address to request headers
 import { withClientIp } from "./lib/client-ip/client-ip";
 
-// Name of the cookie that stores the user's chosen language
-import { LOCALE_COOKIE } from "./lib/i18n/languages";
+// Name and lifetime of the cookie that stores the user's chosen language
+import { LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE } from "./lib/i18n/languages";
 
 // Helpers for Content Security Policy (CSP), a browser security rule
 import {
@@ -30,25 +30,10 @@ import {
 } from "./lib/security-headers/content-security-policy";
 
 
-// Fallback language when no valid language cookie exists
-const DEFAULT_LOCALE = "en";
-
-
 // Type guard: returns true if the string is a supported locale.
 // TypeScript then treats the value as type Locale.
 const isLocale = (value: string): value is Locale =>
   LOCALES.includes(value as Locale);
-
-
-// Reads the user's language from the cookie.
-// Returns the default language if the cookie is missing or invalid.
-const getLocale = (request: NextRequest): Locale => {
-  const cookieLocale = request.cookies.get(LOCALE_COOKIE)?.value;
-  if (cookieLocale && isLocale(cookieLocale)) {
-    return cookieLocale;
-  }
-  return DEFAULT_LOCALE;
-};
 
 
 // Splits a path like "/lo/dashboard" into its language and the rest.
@@ -167,10 +152,6 @@ export async function proxy(request: NextRequest) {
   // Separate the language prefix (if any) from the path
   const { locale: pathLocale, pathWithoutLocale } = stripLocalePrefix(pathname);
 
-  // Use the language from the URL first, otherwise the cookie, otherwise "en"
-  const activeLocale = pathLocale ?? getLocale(request);
-
-
   // If the URL has /en/..., /lo/..., /th/... or /zh/..., remove the prefix
   // and redirect to the normal path
   if (pathLocale) {
@@ -181,8 +162,10 @@ export async function proxy(request: NextRequest) {
 
 
     const response = NextResponse.redirect(url);
-    // Save the language in a cookie so it is remembered
-    response.cookies.set(LOCALE_COOKIE, pathLocale, { path: "/" });
+    // Save the language in a cookie so it is remembered, also after the browser was closed.
+    // Only here: a page must not write the cookie. Its answer can arrive after the user chose
+    // another language, and would bring the earlier one back.
+    response.cookies.set(LOCALE_COOKIE, pathLocale, { path: "/", maxAge: LOCALE_COOKIE_MAX_AGE, sameSite: "lax" });
     return response;
   }
 
@@ -204,25 +187,18 @@ export async function proxy(request: NextRequest) {
   // 1. Root route ("/"): signed-in users go to /dashboard. Guests (and search / AI
   //    crawlers) get the public landing page, so the site has content to index.
   if (isRootRoute && token) {
-    const response = NextResponse.redirect(new URL("/dashboard", request.url));
-    response.cookies.set(LOCALE_COOKIE, activeLocale, { path: "/" });
-    return response;
+    return NextResponse.redirect(new URL("/dashboard", request.url));
   }
 
 
   // 2. Protected route without a session token: not signed in, so redirect to /login.
   if (!token && isProtectedRoute) {
-    const response = NextResponse.redirect(new URL("/login", request.url));
-    response.cookies.set(LOCALE_COOKIE, activeLocale, { path: "/" });
-    return response;
+    return NextResponse.redirect(new URL("/login", request.url));
   }
 
 
-  // Everything else: show the page with the security headers,
-  // and refresh the language cookie
-  const response = nextWithPolicy(request);
-  response.cookies.set(LOCALE_COOKIE, activeLocale, { path: "/" });
-  return response;
+  // Everything else: show the page with the security headers
+  return nextWithPolicy(request);
 }
 
 

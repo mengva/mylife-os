@@ -171,7 +171,7 @@ apps/mylife-os-web/
 ├── locales/<lo|en|th|zh>/ # namespace = path, e.g. daily-life/activities.json
 ├── theme/palettes.ts
 ├── hooks/                 # shared hooks
-├── proxy.ts               # Locale cookie (NEXT_LOCALE), auth route protection, visitor IP, CSP
+├── proxy.ts               # Addresses with a language (/lo/...), auth route protection, visitor IP, CSP
 ├── i18n.json
 └── tsconfig.json          # aliases: @/*, @workspace/ui/*, @/server/*, @workspace/shared/*
 ```

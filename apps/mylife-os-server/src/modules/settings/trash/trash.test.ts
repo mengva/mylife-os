@@ -1,5 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it } from "bun:test";
-import { money } from "@/server/utils/util.testHelpers";
+import { afterEach, beforeEach, describe, expect, it, mock } from "bun:test";
+import { fakeTimers, money } from "@/server/utils/util.testHelpers";
 import { getSettingsMessage } from "@/server/locales/settings/locale.settings";
 
 Reflect.set(process.env, "NODE_ENV", "test");
@@ -721,5 +721,29 @@ describe("the files of an item deleted forever", () => {
         await TrashServices.deleteForever(actor(), id!);
         expect(t("trash")).toHaveLength(0);
         expect(removedFiles).toEqual([[]]);
+    });
+});
+
+describe("daily clean-up", () => {
+    it("starts 60 seconds after the server, then once a day, also after one that failed", async () => {
+        const timers = fakeTimers(replace);
+        const logged = mock(() => undefined);
+        replace(console, "error", logged);
+        const purge = mock(async () => 0).mockRejectedValueOnce(new Error("database down"));
+        replace(TrashServices, "purgeExpired", purge);
+
+        const stop = TrashServices.startDailyPurge();
+        expect(timers.map(({ kind, ms }) => [kind, ms])).toEqual([["once", 60_000], ["repeat", 86_400_000]]);
+        expect(purge).not.toHaveBeenCalled();
+
+        timers[0]!.run();
+        await Promise.resolve().then(() => undefined);
+        expect(purge).toHaveBeenCalledTimes(1);
+        expect(logged).toHaveBeenCalledTimes(1);
+        timers[1]!.run();
+        expect(purge).toHaveBeenCalledTimes(2);
+
+        stop();
+        expect(timers).toEqual([]);
     });
 });

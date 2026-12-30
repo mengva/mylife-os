@@ -19,7 +19,7 @@ import {
     type ZodValidationCreateGoal,
     type ZodValidationCreateGoalInput,
 } from "@workspace/shared/schema/personal-growth"
-import { FormField } from "@/components/common/form-field"
+import { fieldMessageId, FormField } from "@/components/common/form-field"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { NS, STATUSES } from "../goals.constants"
 import { todayDateOnly } from "@/lib/dates/dates"
@@ -96,7 +96,11 @@ export function GoalFormDialog({ open, onOpenChange, goal, onSave }: Props) {
                             name="status"
                             render={({ field }) => (
                                 <Select items={statusItems} value={field.value} onValueChange={(v) => field.onChange(v as GoalStatus)}>
-                                    <SelectTrigger id="g-status">
+                                    <SelectTrigger
+                                        id="g-status"
+                                        aria-invalid={errors.status ? true : undefined}
+                                        aria-describedby={errors.status ? fieldMessageId("g-status") : undefined}
+                                    >
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>

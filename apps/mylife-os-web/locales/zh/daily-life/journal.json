@@ -4,6 +4,8 @@
     "h1": "日记",
     "sub": "写下您的一天、成就和收获。",
     "today": "写今天的日记",
+    "previousMonth": "上个月",
+    "nextMonth": "下个月",
     "search": "搜索日记…",
     "recent": "最近的日记",
     "streak": "天连续",

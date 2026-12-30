@@ -54,7 +54,7 @@ async function startServer() {
 
   // Removes trash items older than TRASH_RETENTION_DAYS once a day (and a minute after start).
   const stopTrashPurge = TrashServices.startDailyPurge();
-  // Removes unconfirmed uploads (after a day) and released files (after 30 days) from storage.
+  // Removes unconfirmed uploads (after a day) and released files (after 37 days) from storage.
   const stopMediaPurge = MediaServices.startDailyPurge();
 
   server.on('error', (err: NodeJS.ErrnoException) => {

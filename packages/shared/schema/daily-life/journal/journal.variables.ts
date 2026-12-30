@@ -7,7 +7,7 @@ import {
 } from "../../../locale/daily-life";
 import type { Locale } from "../../../locale/common/common.locale.type";
 import { DEFAULT_MOOD, MOOD_TYPES } from "../../../emoji/mood.constants";
-import { buildPastOrTodayDateSchema, zodSanitizeInput } from "../../common/common.variables";
+import { buildPastOrTodayDateSchema, zodLimitedList, zodSanitizeInput } from "../../common/common.variables";
 import {
     JOURNAL_CONTENT_MAX_LENGTH,
     JOURNAL_ENTRY_MAX_LENGTH,
@@ -78,10 +78,11 @@ const buildJournalValidation = (locale: Locale) => {
     const zodValidationJournalOptionalMood = zodValidationJournalRequiredMood.nullish();
 
     /** Every mood of the day, the main one first; an empty list means "no mood for this day". */
-    const zodValidationJournalMoods = z
-        .array(zodValidationJournalRequiredMood)
-        .max(JOURNAL_MOODS_MAX, msg("tooManyMoods", { max: JOURNAL_MOODS_MAX }))
-        .refine((moods) => new Set(moods).size === moods.length, msg("duplicateMood"));
+    const zodValidationJournalMoods = zodLimitedList(
+        z.array(zodValidationJournalRequiredMood),
+        JOURNAL_MOODS_MAX,
+        msg("tooManyMoods", { max: JOURNAL_MOODS_MAX })
+    ).refine((moods) => new Set(moods).size === moods.length, msg("duplicateMood"));
 
     return {
         zodValidationJournalEntry,

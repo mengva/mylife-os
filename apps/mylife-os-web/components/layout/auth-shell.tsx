@@ -2,6 +2,7 @@
 
 import { useEffect, type ReactNode } from "react"
 import Link from "next/link"
+import { useT } from "next-i18next/client"
 import { MyLifeOsLogo } from "@/components/common/my-life-os-logo"
 import { AppearanceControls } from "@/components/theme/appearance-controls"
 
@@ -19,6 +20,8 @@ type AuthShellProps = {
  * Uses the `.login-shell` styles.
  */
 export function AuthShell({ documentTitle, tagline, intro, children }: AuthShellProps) {
+  const { t } = useT("translation")
+
   useEffect(() => {
     document.title = documentTitle
   }, [documentTitle])
@@ -26,7 +29,7 @@ export function AuthShell({ documentTitle, tagline, intro, children }: AuthShell
   return (
     <main className="login-shell">
       <section className="brand-panel">
-        <Link href="/" className="brand-logo" aria-label="MyLife OS home">
+        <Link href="/" className="brand-logo" aria-label={t("homeLink")}>
           <MyLifeOsLogo width={40} height={40} />
           <span>MyLife OS</span>
         </Link>

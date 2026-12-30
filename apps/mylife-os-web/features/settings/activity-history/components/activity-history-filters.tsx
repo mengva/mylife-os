@@ -96,6 +96,7 @@ export function ActivityHistoryFiltersBar({ filters, entities, rangeInvalid, onC
           type="date"
           aria-label={t("filters.to")}
           aria-invalid={rangeInvalid ? true : undefined}
+          aria-describedby={rangeInvalid ? "activity-range-error" : undefined}
           value={filters.to}
           min={filters.from || undefined}
           onChange={(event) => set({ to: event.target.value })}
@@ -114,7 +115,7 @@ export function ActivityHistoryFiltersBar({ filters, entities, rangeInvalid, onC
       </Button>
 
       {rangeInvalid && (
-        <p role="alert" className="text-sm text-destructive md:col-span-full">
+        <p id="activity-range-error" role="alert" className="text-sm text-destructive md:col-span-full">
           {t("error.range")}
         </p>
       )}

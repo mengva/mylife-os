@@ -74,6 +74,7 @@ export function DashboardPeriodFilter({ period, onApply, disabled }: Props) {
                   onChange={field.onChange}
                   onBlur={field.onBlur}
                   invalid={!!errors[name]}
+                  describedBy={errors[name] ? "dashboard-period-error" : undefined}
                   placeholder={t("period.placeholder")}
                   pickerLabel={t("period.openPicker")}
                 />
@@ -94,7 +95,7 @@ export function DashboardPeriodFilter({ period, onApply, disabled }: Props) {
         </div>
       </div>
       {error && (
-        <p role="alert" className="text-xs text-destructive">
+        <p id="dashboard-period-error" role="alert" className="text-xs text-destructive">
           {error}
         </p>
       )}

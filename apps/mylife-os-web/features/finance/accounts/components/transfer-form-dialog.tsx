@@ -20,7 +20,7 @@ import { FormField } from "@/components/common/form-field"
 import { formatExchangeRate } from "@/lib/finance/exchange-rate"
 import { formatMoney } from "@/lib/finance/finance-format"
 import { todayDateOnly } from "@/lib/dates/dates"
-import { moneyInputProps } from "@/lib/finance/money-input"
+import { moneyInputProps, toOptionalAmount } from "@/lib/finance/money-input"
 import { useAppLocale } from "@/lib/i18n/use-app-locale"
 import { COMMON_NS, NS } from "../accounts.constants"
 import type { FinanceAccount } from "../accounts.types"
@@ -144,7 +144,7 @@ export function TransferFormDialog({ open, onOpenChange, accounts, onSave }: Pro
                     {...receivedInput}
                     min={receivedInput.step}
                     aria-invalid={!!errors.toAmount}
-                    {...register("toAmount", { valueAsNumber: true, shouldUnregister: true })}
+                    {...register("toAmount", { setValueAs: toOptionalAmount, shouldUnregister: true })}
                   />
                 </FormField>
               )}

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, mock } from "bun:test";
-import { createPatcher, errorOf } from "@/server/utils/util.testHelpers";
+import { createPatcher, errorOf, fakeTimers } from "@/server/utils/util.testHelpers";
 
 // Test env comes from the bunfig preload; this loads the shared settings like server.ts does.
 await import("@/server/config/config.env");
@@ -439,5 +439,29 @@ describe("openSongDownload", () => {
         expect(openAudio.mock.calls).toEqual([["k", false]] as never);
         expect(await Media.openSongDownload("22222222-2222-4222-8222-222222222222", ASSET)).toBeNull();
         expect(openAudio).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe("daily clean-up", () => {
+    it("starts 90 seconds after the server, then once a day, also after one that failed", async () => {
+        const timers = fakeTimers(patch);
+        const logged = mock(() => undefined);
+        patch(console, "error", logged);
+        const purge = mock(async () => 0).mockRejectedValueOnce(new Error("database down"));
+        patch(Media, "purge", purge);
+
+        const stop = Media.startDailyPurge();
+        expect(timers.map(({ kind, ms }) => [kind, ms])).toEqual([["once", 90_000], ["repeat", 86_400_000]]);
+        expect(purge).not.toHaveBeenCalled();
+
+        timers[0]!.run();
+        await Promise.resolve().then(() => undefined);
+        expect(purge).toHaveBeenCalledTimes(1);
+        expect(logged).toHaveBeenCalledTimes(1);
+        timers[1]!.run();
+        expect(purge).toHaveBeenCalledTimes(2);
+
+        stop();
+        expect(timers).toEqual([]);
     });
 });

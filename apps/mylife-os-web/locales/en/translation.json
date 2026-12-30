@@ -14,6 +14,9 @@
   "buttonCancelDialogLogOut": "Cancel",
   "buttonConfirmDialogLogOut": "Confirm",
   "required": "required",
+  "close": "Close",
+  "loading": "Loading",
+  "homeLink": "MyLife OS home",
   "appearance": {
     "palette": "Palette",
     "theme": "Theme",

@@ -4,6 +4,8 @@
         "h1": "Daily Journal",
         "sub": "Write down your day, your wins and what you learned.",
         "today": "Write today",
+        "previousMonth": "Previous month",
+        "nextMonth": "Next month",
         "search": "Search entries…",
         "recent": "Recent entries",
         "streak": "day streak",

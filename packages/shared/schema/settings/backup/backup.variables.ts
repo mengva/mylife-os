@@ -11,6 +11,7 @@ const buildBackupValidation = (locale: Locale) => {
 
     return {
         zodValidationBackupSection: f.enumOf(BACKUP_SECTIONS, f.lbl("backupSection")),
+        invalidSectionMessage: f.msg("invalidOption", { label: f.lbl("backupSection") }),
         selectAtLeastOneMessage: f.msg("selectAtLeastOne", { label: f.lbl("backupSection") }),
     };
 };

@@ -6,6 +6,7 @@ import { LOCALES, resolveLocale } from "@workspace/shared/locale/common"
 import { cookies, headers } from "next/headers"
 import { I18nProvider } from "next-i18next/client"
 import { AppToaster } from "@/components/common/app-toaster"
+import { TranslatedUiTexts } from "@/components/common/translated-ui-texts"
 import { PaletteProvider } from "@/components/theme/palette-provider"
 import { ThemeProvider } from "@/components/theme/theme-provider"
 import { LOCALE_COOKIE } from "@/lib/i18n/languages"
@@ -113,7 +114,9 @@ export default async function RootLayout({
                 id="web"
                 className="fixed inset-0 h-screen w-full overflow-y-auto"
               >
-                <TRPCProvider>{children}</TRPCProvider>
+                <TranslatedUiTexts>
+                  <TRPCProvider>{children}</TRPCProvider>
+                </TranslatedUiTexts>
               </div>
               <AppToaster />
             </I18nProvider>

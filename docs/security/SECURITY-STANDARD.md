@@ -164,7 +164,7 @@ The redirect to `/login` only looks for the cookie; it does not check it. The se
 ### Input
 
 - Validate with a shared Zod schema: `docs/development/SHARED-SCHEMA-LOCALE.md`.
-- Give every text and every list a maximum (`.max`), and every page of results a limit.
+- Give every text a maximum (`.max`), every list a maximum with `zodLimitedList`, and every page of results a limit.
 - Text from users is plain text. `zodSanitizeInput` refuses HTML and links; `zodForbidHtml` refuses only HTML.
 - A field for a link accepts only `http://` and `https://`. Anything else, such as `javascript:`, could run code.
 
@@ -308,12 +308,13 @@ Examples: `app.security.test.ts`, `util.deviceAuth.test.ts`, `util.deviceCrypto.
 
 Checked on 2026-12-29.
 
-- **Packages with known problems:** `bun audit` reports 11: 1 critical, 6 high, 1 moderate and 3 low. The critical one is
-  in `cross-spawn` and is about Windows. The high ones are in `cross-spawn`, `effect`, `mysql2`, `tmp` and
-  `zod` 3.25.76 (a very large list can use up the memory). Whether each can be reached in this app is **Unverified**.
+- **Packages with known problems:** `bun audit` reports 3, all high (2026-12-30). Each needs a new main version.
+  - `zod` 3.25.76: a very large list can use up the memory. `zodLimitedList` prevents it for every list of the API
+    (`app.longLists.test.ts`). The real fix is Zod 4.
+  - `effect` and `mysql2` come with the `prisma` command. No code of the app imports them, and the database is
+    PostgreSQL. Prisma 7 has no version without them. Prisma 8 is a large change (there is no
+    `@prisma/client` 8), and its packages have 33 other known problems today. So stay on 7 for now.
 - **CI does not check security:** no package audit and no search for secrets.
-- **List without a maximum:** `sections` in `packages/shared/schema/settings/backup/backup.validate.ts`. Only the 1 MB
-  limit of the body holds it back.
 - **What a video in a chat can still tell:** the date of the recording; the place, when an action camera wrote it between
   the pictures; and the notes of a WebM video, which is sent as it is.
 - **Old contact photos:** photos from before they became private stay public until `bun run media:private-contacts --apply`

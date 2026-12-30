@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useId, useState } from "react"
 import { Check, X } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
@@ -21,6 +21,7 @@ interface Props {
 export function FolderNameField({ name: saved = "", onSave, onCancel }: Props) {
   const { t } = useT(NS)
   const locale = useAppLocale()
+  const errorId = useId()
   const [name, setName] = useState(saved)
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
@@ -57,6 +58,7 @@ export function FolderNameField({ name: saved = "", onSave, onCancel }: Props) {
           placeholder={t("namePlaceholder")}
           aria-label={t("name")}
           aria-invalid={error !== null}
+          aria-describedby={error ? errorId : undefined}
           className="min-w-0 flex-1"
         />
         <Button type="button" onClick={() => void save()} disabled={saving || !name.trim()}>
@@ -68,7 +70,7 @@ export function FolderNameField({ name: saved = "", onSave, onCancel }: Props) {
         </Button>
       </div>
       {error && (
-        <p role="alert" className="text-xs text-destructive">
+        <p id={errorId} role="alert" className="text-xs text-destructive">
           {error}
         </p>
       )}

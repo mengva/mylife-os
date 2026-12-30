@@ -63,7 +63,7 @@ data → delete → in the trash (30 days) → restore → data
 
 | # | Rule | Test |
 |---|---|---|
-| 1 | Copy and delete happen together, or not at all | The code runs both in one database transaction. **Not tested** |
+| 1 | Copy and delete happen together, or not at all | Browser: `transactions.spec.ts`: "a transaction that cannot be copied to the trash is not deleted" |
 | 2 | Nobody can restore or delete an item of someone else | `trash.test.ts`: "never lets another user restore or delete an item" |
 | 3 | An item is restored once | "restores an item only once" |
 | 4 | After 30 days it cannot come back | "cannot restore an expired item, and the list removes expired items" |
@@ -89,7 +89,7 @@ data → delete → in the trash (30 days) → restore → data
 | 19 | A file is used in one place. Only gallery files can be in many messages | "refuses a file already attached to a transaction, a message or a song audio, used as a contact or group photo, or kept in the gallery or a backup" |
 | 20 | At most 30 uploads waiting for one user in an hour | "refuses when the caller started too many uploads in the last hour" |
 | 21 | The original can be downloaded only by its owner, and not from the trash | `media.repository.test.ts`: "the original can be downloaded only by the one who has it in their library, not by a chat or from the trash" |
-| 22 | Both clean-ups start with the server: after 60 and 90 seconds, then once a day | **Not tested.** What they do is tested, their timer is not |
+| 22 | Both clean-ups start with the server: after 60 and 90 seconds, then once a day | `trash.test.ts`: "starts 60 seconds after the server, then once a day, also after one that failed", and the same with 90 in `media.services.test.ts` |
 | 23 | Viewing a video never shows where it was recorded, in any part of it. The stored file does not change | `media.videoPrivacy.test.ts`; `rest/media.router.test.ts`: "never says where a video was recorded, also to its owner and in any part" |
 | 24 | A video whose structure cannot be read is not sent (503) | `rest/media.router.test.ts`: "does not send a video whose structure it cannot read" |
 
@@ -130,8 +130,7 @@ texts and the row on the trash page in four languages, and tests for delete, res
 
 | What | Kind |
 |---|---|
-| Rules 1 and 22 | Missing tests. Rule 1 needs a real database |
+| Rule 1 for the other 20 kinds of data | Not tested. They use the same code (`TrashServices.moveToTrash`) |
 | Nothing here was tested with the real Cloudinary. The tests use a copy of its behavior | Not tested |
 | Rules 23 and 24 with a video of a real phone | Not tested. Checked once by hand with playable MOV and MP4 files made on a Mac |
-| `apps/mylife-os-server/src/server/server.ts` says that files are removed "after 30 days". It is 37 | Wrong comment, not corrected |
 | Two servers would both run the clean-ups. The code says that this is safe | **Not tested** |

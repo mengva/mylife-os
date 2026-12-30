@@ -123,7 +123,7 @@ export type EnvOptionalBooleanKey = (typeof OPTIONAL_BOOLEAN_VARS)[number];
 // The web app reads its own WEB_TRUST_PROXY with the same rules.
 export { parseTrustProxy };
 
-// e.g. "30d", "15m", "3600" (jsonwebtoken / ms style)
+// e.g. "30d", "15m", "3600"
 const EXPIRES_IN_REGEX = /^\d+\s*(ms|s|m|h|d|w|y)?$/i;
 
 const PLACEHOLDER_MARKER = "CHANGE_ME";

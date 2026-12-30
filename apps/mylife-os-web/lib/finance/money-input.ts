@@ -9,3 +9,10 @@ export function moneyInputProps(currencyCode: string) {
     step: decimals === 0 ? 1 : 1 / 10 ** decimals,
   } as const
 }
+
+/**
+ * `setValueAs` for an amount that is only sometimes needed: an empty field is `undefined`, "not entered".
+ * With `valueAsNumber` it would be NaN, and the form would say "must be a number" instead of why it is needed.
+ */
+export const toOptionalAmount = (value: unknown): number | undefined =>
+  value === "" || value == null ? undefined : Number(value)
