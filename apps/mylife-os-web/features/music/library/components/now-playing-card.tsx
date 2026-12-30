@@ -49,7 +49,8 @@ export function NowPlayingCard({ onEdit }: Props) {
         {track && (
           <small className="block truncate opacity-75">{trackSubtitle(track)}</small>
         )}
-        {hasError && <p className="mt-1 text-sm font-medium text-health">{t("player.error")}</p>}
+        {/* This card is dark in both modes, so not `text-health`: that one is dark in light mode. */}
+        {hasError && <p className="mt-1 text-sm font-medium text-[var(--p-sun)]">{t("player.error")}</p>}
 
         {track && (
           <>
