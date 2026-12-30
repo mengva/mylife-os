@@ -12,6 +12,8 @@ interface Props {
   onChange: (value: string) => void
   onBlur?: () => void
   invalid?: boolean
+  /** Id of the error text that belongs to this date. */
+  describedBy?: string
   placeholder: string
   pickerLabel: string
 }
@@ -20,7 +22,7 @@ interface Props {
  * Date typed as "YYYY/MM/DD", with a button that opens the browser's date picker.
  * The picked date is written back in the same "YYYY/MM/DD" form.
  */
-export function DateTextInput({ id, value, onChange, onBlur, invalid, placeholder, pickerLabel }: Props) {
+export function DateTextInput({ id, value, onChange, onBlur, invalid, describedBy, placeholder, pickerLabel }: Props) {
   const pickerRef = useRef<HTMLInputElement>(null)
   const pickerValue = isValidDashboardDate(value) ? normalizeDashboardDate(value) : ""
 
@@ -45,6 +47,7 @@ export function DateTextInput({ id, value, onChange, onBlur, invalid, placeholde
         placeholder={placeholder}
         value={value}
         aria-invalid={invalid || undefined}
+        aria-describedby={describedBy}
         onChange={(event) => onChange(event.target.value)}
         onBlur={onBlur}
         className="h-9 w-36 bg-card pr-9 tabular-nums"

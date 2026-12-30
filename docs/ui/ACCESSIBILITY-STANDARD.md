@@ -71,8 +71,9 @@ Every control has a name that a screen reader can say, in the four languages.
 | A switch or filter that is on | `aria-pressed`, or `aria-current` for a place in a menu |
 | Something that opens | `aria-expanded` |
 
-`FormField` shows the error but does not link it to the field. Set `aria-invalid` and `aria-describedby` on the field
-yourself, as `profile-form.tsx` does.
+`FormField` links its error or hint to the control inside it, and marks that control as wrong while there is an error.
+The control must be a direct child with the same `id`. When it is deeper inside, set `aria-invalid` and
+`aria-describedby={fieldMessageId(id)}` on it yourself, as `folder-select.tsx` does. A field without `FormField` needs both too.
 
 **Color is never the only sign.** Add a word, an icon or a sign. `MoneyText` writes + and − as well as a color.
 
@@ -143,7 +144,6 @@ Checked on 2026-12-29. Changing a color of a palette always needs approval.
 
 - **Names in English only:** `Loading`, `Close` in the dialogs, `Toggle theme`, `Previous month` and `Next month` in the
   journal, `Shortcuts` on the page for a wrong address, `MyLife OS home`. Several more are in `packages/ui`.
-- **Errors are not linked to their field:** `FormField` has no `aria-describedby`; only the profile form adds it.
 - **Two `<h1>`** on most pages from `md:` on: one in the top bar, one in the page.
 - **No link to skip the menu.**
 - **The menu on a phone** closes with Escape, but it is no dialog: the focus can leave it.

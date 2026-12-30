@@ -5,7 +5,7 @@ import { FolderPlus } from "lucide-react"
 import { useT } from "next-i18next/client"
 import { Button } from "@workspace/ui/components/button"
 import { NativeSelect, NativeSelectOption } from "@workspace/ui/components/native-select"
-import { FormField } from "@/components/common/form-field"
+import { fieldMessageId, FormField } from "@/components/common/form-field"
 import { useFolderMutations, useFolders } from "../hooks/use-folders"
 import { NS } from "../folders.constants"
 import { FolderNameField } from "./folder-name-field"
@@ -31,6 +31,8 @@ export function FolderSelect({ id, value, onChange, error, disabled = false }: P
       <div className="flex items-center gap-2">
         <NativeSelect
           id={id}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={fieldMessageId(id)}
           value={value ?? ""}
           onChange={(e) => onChange(e.target.value || null)}
           disabled={disabled || isLoading || isError}

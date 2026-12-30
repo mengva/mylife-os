@@ -90,10 +90,11 @@ export function FriendSearchCard({ onAdd, onAccept, onDecline, onCancel, onUnblo
             placeholder={t("searchPlaceholder")}
             aria-label={t("searchPlaceholder")}
             aria-invalid={error ? true : undefined}
+            aria-describedby={error ? "friend-search-error" : undefined}
             autoComplete="off"
           />
           {error && (
-            <p role="alert" className="mt-1.5 text-xs text-destructive">
+            <p id="friend-search-error" role="alert" className="mt-1.5 text-xs text-destructive">
               {error}
             </p>
           )}

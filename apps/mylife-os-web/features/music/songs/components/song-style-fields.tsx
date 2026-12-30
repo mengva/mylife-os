@@ -24,6 +24,7 @@ interface Props {
 export function SongStyleFields({ idPrefix, styles, onChange, error, itemErrors, disabled }: Props) {
   const { t } = useT(NS)
   const boxes = styles.length > 0 ? styles : [""]
+  const messageId = `${idPrefix}-styles-message`
 
   const change = (index: number, value: string) => onChange(boxes.map((s, i) => (i === index ? value : s)))
   const remove = (index: number) => {
@@ -49,7 +50,8 @@ export function SongStyleFields({ idPrefix, styles, onChange, error, itemErrors,
                 rows={2}
                 maxLength={SONG_STYLE_MAX_LENGTH}
                 placeholder={index === 0 ? t("form.stylePlaceholder") : t("form.styleMorePlaceholder")}
-                aria-invalid={Boolean(itemError)}
+                aria-invalid={Boolean(itemError || error)}
+                aria-describedby={itemError ? `${id}-error` : messageId}
                 className="max-h-40 min-h-11 resize-none overflow-y-auto"
                 onChange={(e) => change(index, e.target.value)}
               />
@@ -66,7 +68,7 @@ export function SongStyleFields({ idPrefix, styles, onChange, error, itemErrors,
               </Button>
             </div>
             {itemError && (
-              <p role="alert" className="text-xs text-destructive">
+              <p id={`${id}-error`} role="alert" className="text-xs text-destructive">
                 {itemError}
               </p>
             )}
@@ -90,11 +92,11 @@ export function SongStyleFields({ idPrefix, styles, onChange, error, itemErrors,
         </span>
       </div>
       {error ? (
-        <p role="alert" className="text-xs text-destructive">
+        <p id={messageId} role="alert" className="text-xs text-destructive">
           {error}
         </p>
       ) : (
-        <p className="text-xs text-muted-foreground">{t("form.styleHint")}</p>
+        <p id={messageId} className="text-xs text-muted-foreground">{t("form.styleHint")}</p>
       )}
     </fieldset>
   )
