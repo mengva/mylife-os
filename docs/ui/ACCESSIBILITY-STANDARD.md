@@ -88,12 +88,13 @@ The control must be a direct child with the same `id`. When it is deeper inside,
 | Normal text | 4.5 : 1 |
 | Large text (24 px, or 19 px and bold), icons, borders of fields | 3 : 1 |
 
-Safe in every palette and both modes, or very close: `text-foreground`, and `text-muted-foreground` for less important text
-(4.4 : 1 in light teal on the page).
+Safe in every palette and both modes: `text-foreground`, and the colored texts `text-primary`, `text-brand`,
+`text-destructive`, `text-income`, `text-expense`, `text-needs`, `text-wants`, `text-savings`, `text-health` and
+`text-accent-2`. They can be read on the page, a card, `bg-tint`, `bg-brand-soft` and a pale form of the same color, such as
+`bg-income/15`. `theme/palettes.test.ts` checks this for every palette. Not on a surface that is dark in both modes:
+`docs/ui/DYNAMIC-PALETTE-THEME.md`, section 3.
 
-**Not safe for small text:** the money colors, `text-brand`, and above all `text-wants` and `text-health` in light mode
-(about 2 : 1). Use them for an icon, a dot or a bar, or for a large number, and put the words in `text-foreground`.
-The numbers are in section 9.
+`text-muted-foreground`, for less important text, is very close: 4.4 : 1 in light teal on the page.
 
 ---
 
@@ -133,14 +134,12 @@ Checked on 2026-12-29. Changing a color of a palette always needs approval.
 | Pair | Light | Dark | Needs |
 |---|---|---|---|
 | White on the brand color (main button) | teal 4.26, terra 4.42, others 5.25 and more | the same | 4.5 |
-| Brand color as text on a card | teal 4.26, terra 4.42, others 5.25 and more | 2.74 to 3.79 | 4.5 |
-| Income as text on a card | 3.96 to 4.26 | 3.55 to 4.23 | 4.5 |
-| Expense and error text on a card | 3.69, terra 5.01 | 3.34 to 4.70 | 4.5 |
-| Wants on a card | 2.14 | 7.08 and more | 4.5 |
-| Sun (`text-health`) on a card | 1.86 to 2.14 | 7.40 and more | 4.5 |
+| Bar or dot of wants, sun and the second accent on a card | 1.86 to 2.14 | 7.08 and more | 3 |
+| Bar or dot of the brand color on a card | 4.26 and more | ocean and indigo 2.74, others 3.30 and more | 3 |
+| Bar or dot of needs on a card | 3.72 and more | teal 2.87, others 3.02 and more | 3 |
 | Border of a field on a card | 1.27 to 1.32 | 1.26 to 1.40 | 3 |
 
-`terra` is the palette a new user sees. Badges put the color on a pale form of itself, which was not calculated.
+`terra` is the palette a new user sees. Colored text was too weak until 2026-12-30 and has colors of its own now.
 
 ### Other
 
