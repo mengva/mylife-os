@@ -70,7 +70,7 @@ Test files are in the folder of the feature on the server.
 | 7 | A bank or e-wallet needs its name. Cash has none, and no account number | "accounts: bank or e-wallet", "shared account schema: bank or e-wallet" |
 | 8 | New accounts are in kip, baht or dollar. An older currency stays usable | "offers kip, baht and dollar only for a new account", "keeps an older currency that is no longer offered, but nothing changes to one" |
 
-### Transfers (`accounts.services.test.ts`)
+### Transfers (`accounts.services.test.ts`; browser: `transfers.spec.ts`)
 
 | # | Rule | Test |
 |---|---|---|
@@ -89,8 +89,8 @@ Test files are in the folder of the feature on the server.
 | 16 | A transaction made by a debt payment or a savings goal cannot be changed or deleted here | "refuses to edit or delete a transaction created by a debt payment", and the same for savings |
 | 17 | Moved to an account in another currency: all amounts are entered again | "needs the amount again when it moves to an account in another currency", "needs the shared bill again too" |
 | 18 | A shared bill is at least as large as the user's part | "checks the bill total against the merged amount (stored bill, new amount)" |
-| 19 | A search counts the whole last day, and adds the totals of everything found, not only of the page | "filters by the session user and includes the whole 'to' day". The second half is **not tested** |
-| 20 | An old transaction in an archived account can still be changed | **Not tested** |
+| 19 | A search counts the whole last day, and adds the totals of everything found, not only of the page | "filters by the session user and includes the whole 'to' day", "counts and adds up everything that was found, not only the page" |
+| 20 | An old transaction in an archived account can still be changed | "still changes an old transaction in an archived account, but moves none there" |
 
 ### Receipts (`attachments.services.test.ts`)
 
@@ -130,7 +130,7 @@ Test files are in the folder of the feature on the server.
 Tables: `FinanceAccount`, `Transaction`, `Transfer`, `TransactionAttachment`, `Category`. What the database does on delete:
 `docs/architecture/DEPENDENCY-MAP.md`, section 3.
 
-Browser tests: `transactions.spec.ts`, `receipts.spec.ts`, `debts-savings.spec.ts`.
+Browser tests: `transactions.spec.ts`, `transfers.spec.ts`, `receipts.spec.ts`, `debts-savings.spec.ts`.
 
 ---
 
@@ -138,7 +138,5 @@ Browser tests: `transactions.spec.ts`, `receipts.spec.ts`, `debts-savings.spec.t
 
 | What | Kind |
 |---|---|
-| Rules 19 (second half) and 20 | Missing tests |
-| Transfers have no browser test | Missing test |
 | Nothing in the database stops two default accounts. Two requests at the same moment could make two (**Inferred**, never seen) | Known Issue, small |
 | The column `exchangeRate` of a transfer is never filled. Only the trash copies it | Open question: is it still needed? |

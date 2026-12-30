@@ -38,6 +38,7 @@ the signature, Upstash itself.
 - Find things by what a person sees: role, label or text.
 - Everybody registers as a member. `giveRole(page, user, "ADMIN")` makes the person an administrator, straight in the
   database in memory (`src/fakes/roles.ts`).
+- `refuseTrash(user)` makes the database refuse everything this person puts in the trash (`src/fakes/trash-failure.ts`).
 - `tests/pages.spec.ts` finds the pages in the web app by itself and opens each one in every language on a
   phone, so a new page needs no change there. A new language does.
 - Greeting boxes are closed for you; `test.use({ withoutGreetings: false })` keeps them.

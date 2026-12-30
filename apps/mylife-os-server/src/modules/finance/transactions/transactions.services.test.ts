@@ -15,12 +15,14 @@ const [
     { FinanceAccountsRepository: AccountsRepo },
     { FinanceCategoriesRepository: CategoriesRepo },
     { TrashServices },
+    { prisma },
 ] = await Promise.all([
     import("./transactions.services"),
     import("./transactions.repository"),
     import("../accounts/accounts.repository"),
     import("../categories/categories.repository"),
     import("@/server/modules/settings/trash/trash.services"),
+    import("@/server/config/config.db"),
 ]);
 
 const USER = "11111111-1111-4111-8111-111111111111";
@@ -214,6 +216,18 @@ describe("transactions: currency of the account", () => {
         expect(update).toHaveBeenCalledTimes(2);
     });
 
+    it("still changes an old transaction in an archived account, but moves none there", async () => {
+        patch(AccountsRepo, "findById", async (_user: string, id: string) => account(id, false));
+        patch(Repo, "findById", async () => transaction());
+        const { update } = echoWrites();
+
+        await Transactions.update(actor, { transactionId: "t1", accountId: "a1", amount: 700, note: "Corrected" } as never);
+        expect(update.mock.calls[0]![1]).toMatchObject({ note: "Corrected", amount: money(700) });
+
+        expect((await errorOf(Transactions.update(actor, { transactionId: "t1", accountId: "a2" } as never)))?.code).toBe("BAD_REQUEST");
+        expect(update).toHaveBeenCalledTimes(1);
+    });
+
     it("moves to an account in the same currency without the amount", async () => {
         const { update } = setUp();
         await Transactions.update(actor, { transactionId: "t1", accountId: "lak2" } as never);
@@ -264,5 +278,21 @@ describe("transactions: list", () => {
         patch(Repo, "findPage", async () => [[], 0, []]);
         patch(Repo, "findAccountCurrencies", async () => [{ id: "lak1", currencyCode: "LAK" }]);
         expect((await Transactions.list(actor, { page: 1, limit: 10 } as never)).totals).toEqual([]);
+    });
+});
+
+describe("transactions: one page", () => {
+    it("counts and adds up everything that was found, not only the page", async () => {
+        const calls: Record<string, Record<string, unknown>> = {};
+        for (const method of ["findMany", "count", "groupBy"]) {
+            patch(prisma.transaction, method, async (args: Record<string, unknown>) => void (calls[method] = args));
+        }
+        const where = { userId: USER, type: "EXPENSE" as const };
+
+        await Repo.findPage(where, 20, 10);
+
+        expect(calls.findMany).toMatchObject({ where, skip: 20, take: 10 });
+        expect(calls.count).toEqual({ where });
+        expect(calls.groupBy).toEqual({ by: ["accountId", "type"], where, _sum: { amount: true } });
     });
 });

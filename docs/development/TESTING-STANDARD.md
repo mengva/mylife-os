@@ -134,11 +134,11 @@ A new feature, or the first test of a kind, changes this table in the same task.
 | Change password, list of devices | Yes | Yes | `account` |
 | `admin/users` | Yes | Yes | `admin-users` |
 | `chat/conversations` | Yes | Yes | `chat` |
-| `chat/friends` | Yes | Yes | Only as a step of `chat` |
+| `chat/friends` | Yes | Yes | `friends`, `chat` |
 | `daily-life/activities` | Yes | Yes | `daily-life`, `slow-list` |
 | `daily-life/journal` | Yes | Yes | `daily-life`, `dashboard` |
 | `dashboard` | Yes | Yes | `dashboard`, `session` |
-| `finance`: accounts, transactions | Yes | Yes | `transactions` |
+| `finance`: accounts, transactions | Yes | Yes | `transactions`, `transfers` |
 | `finance`: debts, savings | Yes | Yes | `debts-savings` |
 | `finance`: receipts (`attachments`) | Yes | Yes | `receipts` |
 | `finance`: budgets, categories | Yes | Yes | `budgets` |
@@ -166,7 +166,7 @@ Rules for the whole project: values of the database (`util.databaseRules.test.ts
 
 Checked on 2026-12-30.
 
-- **Missing tests:** no row of section 8 is "None" or "Pages only" now. `chat/friends` has no browser test of its own.
+- **Missing tests:** no row of section 8 is "None" or "Pages only" now.
 - **Two server test files fail when they run alone:** `media.tables.test.ts` and `recurring.services.test.ts` stop with
   "Missing environment variable: VALIDATE_MAX_FILE_SIZE_STR". They pass in `bun test`, because another file loads the
   settings first.

@@ -1,9 +1,13 @@
 import { accountCard, addTransaction, confirmDelete, createAccount, openTransactionForm, total, transactionRow, undo } from "./helpers/finance"
 import { expect, test } from "./helpers/test"
-import { newUser, register } from "./helpers/users"
+import { refuseTrash } from "./helpers/trash"
+import { newUser, register, type User } from "./helpers/users"
+
+let user: User
 
 test.beforeEach(async ({ page }) => {
-  await register(page, newUser())
+  user = newUser()
+  await register(page, user)
   await createAccount(page, { name: "Wallet", opening: 1_000_000 })
   await expect(accountCard(page, "Wallet")).toContainText("₭1,000,000")
   await page.goto("/finance/transactions")
@@ -91,4 +95,18 @@ test("amounts in another currency are totalled apart", async ({ page }) => {
 
   await expect(transactionRow(page, "Hosting")).toContainText("−$10.50")
   await expect(total(page, "Expense")).toHaveText(["₭120,000", "$10.50"])
+})
+
+test("a transaction that cannot be copied to the trash is not deleted", async ({ page }) => {
+  await addTransaction(page, { amount: 120_000, note: "Market" })
+  await refuseTrash(user)
+
+  await transactionRow(page, "Market").getByRole("button", { name: "Delete" }).click()
+  await confirmDelete(page)
+  await expect(page.getByText("Something went wrong. Please try again.")).toBeVisible()
+  await expect(page.getByRole("button", { name: "Undo" })).toHaveCount(0)
+
+  await page.reload()
+  await expect(transactionRow(page, "Market")).toContainText("−₭120,000")
+  await expect(total(page, "Expense")).toHaveText("₭120,000")
 })
