@@ -26,6 +26,7 @@ This document is the single source of truth for UI palette and theme implementat
 | What | File |
 |---|---|
 | Colors of every palette, light and dark | `apps/mylife-os-web/theme/palettes.ts` |
+| Color of the browser bar on a phone: the page color of the active palette | `setBrowserBarColor` in `apps/mylife-os-web/theme/palettes.ts` |
 | Names of the palettes in four languages | `apps/mylife-os-web/theme/palettes.ts` (Lao, English) and `apps/mylife-os-web/theme/palette-names.ts` (Thai, Chinese) |
 | `PaletteProvider`, `usePalette` | `apps/mylife-os-web/components/theme/palette-provider.tsx` |
 | `ThemeProvider`, `useTheme` | `apps/mylife-os-web/components/theme/theme-provider.tsx` |
@@ -260,8 +261,6 @@ Checked on 2026-12-29.
   `not-found.tsx`, `text-white` in `login-form.tsx` and `error-page.tsx`, and two light colors of the sign-in page in `globals.css`.
 - **Dark layer behind a dialog:** `bg-black/10` or `bg-black/50` in `packages/ui` and `mobile-menu.tsx`. It is the same in every
   palette.
-- **Color of the bar of the browser on a phone:** `ThemeProvider` sets it from the old variable `--bg`, which has the
-  color of one palette. It may replace the right color. Found by reading the code, not tested.
 - **Contrast:** several colors are too weak for small text (`docs/ui/ACCESSIBILITY-STANDARD.md`, section 9).
 
 ## 10. Existing Functionality Protection

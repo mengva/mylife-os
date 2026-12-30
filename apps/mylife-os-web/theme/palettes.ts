@@ -249,6 +249,21 @@ export function getPaletteCssVariables(
   return vars;
 }
 
+/**
+ * Gives the bar of the browser on a phone the color of the page. The script below does the same before React starts.
+ * It is the only `theme-color`: do not set one in the `viewport` of a layout. React takes an element with the same color
+ * for its own then, and removes it when another page opens.
+ */
+function setBrowserBarColor(color: string): void {
+  let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  if (!meta) {
+    meta = document.createElement("meta");
+    meta.name = "theme-color";
+    document.head.append(meta);
+  }
+  meta.content = color;
+}
+
 export function applyPalette(id: PaletteId, isDark: boolean): void {
   const root = document.documentElement;
   const colors = resolvePaletteColors(id, isDark);
@@ -257,9 +272,7 @@ export function applyPalette(id: PaletteId, isDark: boolean): void {
     root.style.setProperty(tokenName(key), value)
   );
   root.style.setProperty("--p-brand-foreground", "#FFFFFF");
-  document
-    .querySelector('meta[name="theme-color"]')
-    ?.setAttribute("content", colors.bg);
+  setBrowserBarColor(colors.bg);
 }
 
 export function readCookiePalette(): PaletteId | null {
@@ -285,5 +298,5 @@ export function readSavedPalette(): PaletteId {
 }
 
 export function createPaletteBootstrapScript(): string {
-  return `(function(){try{var r=document.documentElement,p=${JSON.stringify(PALETTES)},cm=document.cookie.match(/(?:^|;\\s*)palette=([^;]+)/),cid=cm&&cm[1]?decodeURIComponent(cm[1]):null,id=p[cid]?cid:localStorage.getItem("palette"),t=localStorage.getItem("mode");if(!p[id])id="${DEFAULT_PALETTE}";var d=t==="light"?false:t==="system"?matchMedia("(prefers-color-scheme: dark)").matches:true,c=Object.assign({},p[id].light,d?p[id].dark:{});r.dataset.palette=id;r.classList.toggle("dark",d);r.classList.toggle("light",!d);Object.keys(c).forEach(function(k){r.style.setProperty("--p-"+k.replace(/([A-Z])/g,"-$1").toLowerCase(),c[k])});r.style.setProperty("--p-brand-foreground","#FFFFFF");var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=c.bg}catch(e){}})();`;
+  return `(function(){try{var r=document.documentElement,p=${JSON.stringify(PALETTES)},cm=document.cookie.match(/(?:^|;\\s*)palette=([^;]+)/),cid=cm&&cm[1]?decodeURIComponent(cm[1]):null,id=p[cid]?cid:localStorage.getItem("palette"),t=localStorage.getItem("mode");if(!p[id])id="${DEFAULT_PALETTE}";var d=t==="light"?false:t==="system"?matchMedia("(prefers-color-scheme: dark)").matches:true,c=Object.assign({},p[id].light,d?p[id].dark:{});r.dataset.palette=id;r.classList.toggle("dark",d);r.classList.toggle("light",!d);Object.keys(c).forEach(function(k){r.style.setProperty("--p-"+k.replace(/([A-Z])/g,"-$1").toLowerCase(),c[k])});r.style.setProperty("--p-brand-foreground","#FFFFFF");var m=document.querySelector('meta[name="theme-color"]')||document.createElement("meta");m.name="theme-color";m.content=c.bg;document.head.append(m)}catch(e){}})();`;
 }
